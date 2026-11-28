@@ -2737,6 +2737,14 @@ test('4.12.120 días relativos, quincenas y números en palabras hasta sesenta',
   assert.equal(enMinutos('quince minutos'), enMinutos('15 min')); assert.equal(enMinutos('veinte min'), enMinutos(20));
 });
 
+test('4.12.149 próxima semana / mes que entra y «(aprox.)» al final', () => {
+  assert.equal(llegaBarco('la próxima semana'), 'llega en 7 d'); assert.equal(faltanDias('Semana que entra'), 'en 7 d'); assert.equal(llegaBarco('la proxima semana.'), 'llega en 7 d');
+  assert.equal(faltanDias('el próximo mes'), 'en 30 d'); assert.equal(llegaBarco('el mes que viene'), 'llega en 30 d');
+  assert.equal(haceDias('la próxima semana'), 'hoy'); assert.equal(haceDias('el mes que entra'), 'hoy');
+  assert.equal(llegaBarco('5 días (aprox)'), 'llega en 5 d'); assert.equal(haceDias('10 días (aprox.)'), 'hace 10 d'); assert.equal(llegaBarco('2 semanas ( ~ )'), 'llega en 14 d');
+  assert.equal(llegaBarco('próxima'), 'sin ETA'); assert.equal(llegaBarco('(aprox)'), 'sin ETA'); assert.equal(llegaBarco('la semana pasada'), 'sin ETA');
+});
+
 test('4.12.124 apóstrofo y guion bajo como separador de miles', () => {
   assert.equal(numero("1'200,000"), 1200000); assert.equal(numero('1’200.50'), 1200.5); assert.equal(numero('1_200_000'), 1200000);
   assert.equal(numero("1'234'567"), 1234567); assert.equal(numero("$1'500"), 1500); assert.equal(cifraCorta("1'200,000"), '1.2 M');

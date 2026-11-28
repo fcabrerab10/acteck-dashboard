@@ -1104,7 +1104,7 @@ export function haceDias(v) {
   if (typeof v === 'string') {
     const t = v.trim().replace(/\.$/, '').toLowerCase();
     if (t === 'ayer') return 'ayer'; if (/^(?:antier|anteayer|antes\s+de\s+ayer)$/.test(t)) return 'hace 2 d';
-    if (/^(?:pasado\s+)?ma[ñn]ana$/.test(t)) return 'hoy';
+    if (/^(?:pasado\s+)?ma[ñn]ana$/.test(t) || FUTURO_REL.test(t)) return 'hoy'; // 4.12.149: «la próxima semana» aún no pasa
   }
   if (typeof v === 'string') v = v.replace(/^\s*(?:desde\s+)?hace\s+(?=\S)/i, '').replace(/\s+(?:atr[aá]s|de\s+antig[uü]edad)\.?\s*$/i, '');
   const n = leeDias(v); if (n == null) return ''; const k = Math.round(n);
@@ -1262,6 +1262,7 @@ const PALABRAS_NUM = { un: 1, una: 1, uno: 1, medio: 0.5, media: 0.5, dos: 2, tr
 const NUM_PALABRA = /^\s*(un|una|uno|medio|media|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|veinte|treinta|cuarenta|sesenta)\s+(?=\S)/i;
 // 4.12.120: quincenas (× 15): «una quincena», «2 quincenas» (antes «sin ETA» / sin texto).
 const QUINCENAS = /^\s*([-+]?\d+(?:[.,]\d+)?)\s*quincenas?\.?\s*$/i;
+const FUTURO_REL = /^\s*(?:(?:la|el)\s+)?(?:pr[óo]xim[ao]\s+(?:semana|mes)|(?:semana|mes)\s+que\s+(?:entra|viene))\.?\s*$/i;
 const leeDias = (v) => {
   if (typeof v !== 'string') return leeNum(v);
   // 4.12.114: aproximaciones («~5 días», «≈ 3 semanas», «aprox. 10 días», «unos 5 días», «cerca de 4 días», «5 días aprox.») se
@@ -1272,7 +1273,10 @@ const leeDias = (v) => {
   // 4.12.120: días relativos de plazo: «hoy» = 0, «mañana» = 1, «pasado mañana» = 2 (antes «sin ETA»). «Ayer»/«antier» sólo
   // valen como antigüedad (`haceDias()`): en una ETA no son plazo.
   const rel = /^\s*(hoy|ma[ñn]ana|pasado\s+ma[ñn]ana)\.?\s*$/i.exec(v); if (rel) return /^hoy/i.test(rel[1]) ? 0 : /^pasado/i.test(rel[1]) ? 2 : 1;
-  v = v.replace(/^\s*(?:~|≈|aprox(?:imadamente|\.)?|unos|unas|cerca\s+de|alrededor\s+de|como)\s*(?=[\d\p{L}])/iu, '').replace(/\s+(?:aprox(?:imadamente|\.)?|aprox)\s*$/i, '');
+  // 4.12.149: «la próxima semana», «la semana que entra/viene» = 7 d y «el próximo mes», «el mes que entra/viene» = 30.4 d
+  // (antes «sin ETA» / sin texto); «(aprox.)» entre paréntesis al final también se quita.
+  const prox = FUTURO_REL.exec(v); if (prox) return /semana/i.test(prox[0]) ? 7 : 30.4;
+  v = v.replace(/^\s*(?:~|≈|aprox(?:imadamente|\.)?|unos|unas|cerca\s+de|alrededor\s+de|como)\s*(?=[\d\p{L}])/iu, '').replace(/\s*\(\s*(?:aprox(?:imadamente|\.)?|aprox|~)\s*\)\s*$/i, '').replace(/\s+(?:aprox(?:imadamente|\.)?|aprox)\s*$/i, '');
   const w = NUM_PALABRA.exec(v); if (w) v = `${PALABRAS_NUM[w[1].toLowerCase()]} ${v.slice(w[0].length)}`;
   // 4.12.112: «y medio/a» al final suma media unidad («1 año y medio» = 1.5 años, «2 semanas y media» = 17.5 d).
   const y = /^\s*(\d+)\s+(\S+)\s+y\s+medi[oa]\.?\s*$/i.exec(v); if (y) v = `${Number(y[1]) + 0.5} ${y[2]}`;
