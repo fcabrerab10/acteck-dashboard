@@ -978,7 +978,7 @@ test('nombreCiudad: acentos, conectores y CDMX', () => {
 
 test('cifraCorta / pesosCorto: miles de millones en «B» y texto con $ / comas', () => {
   assert.equal(cifraCorta(1e12), '1,000.0 B'); assert.equal(cifraCorta(1e15), '1,000,000.0 B'); assert.equal(pesosCorto(-2.5e12), '-$2,500.0 B'); assert.equal(cifraCorta(999.94e9), '999.9 B'); assert.equal(cifraCorta(1.24e9), '1.2 B'); assert.equal(cifraCorta(999.96e6), '1.0 B'); assert.equal(cifraCorta(999.9e6), '999.9 M');
-  assert.equal(cifraCorta('$1,200'), '1 K'); assert.equal(cifraCorta(' 2,500 '), '3 K'); assert.equal(cifraCorta('-15,400'), '-15 K'); assert.equal(cifraCorta('1500'), '2 K');
+  assert.equal(cifraCorta('$1,200'), '1.2 K'); assert.equal(cifraCorta(' 2,500 '), '2.5 K'); assert.equal(cifraCorta('-15,400'), '-15 K'); assert.equal(cifraCorta('1500'), '1.5 K'); assert.equal(cifraCorta(1000), '1 K'); assert.equal(cifraCorta(9940), '9.9 K'); assert.equal(cifraCorta(9950), '10 K'); assert.equal(cifraCorta(-1499), '-1.5 K'); assert.equal(cifraCorta(1040), '1 K');
   assert.equal(cifraCorta(true), '0'); assert.equal(cifraCorta([]), '0'); assert.equal(cifraCorta({}), '0'); assert.equal(cifraCorta('  '), '0'); assert.equal(cifraCorta('abc'), '0');
   assert.equal(pesosCorto(-2.5e9), '-$2.5 B'); assert.equal(pesosCorto('$3,400,000'), '$3.4 M');
 });
@@ -986,7 +986,7 @@ test('cifraCorta / pesosCorto: redondeo en el borde K→M y negativos', () => {
   assert.equal(cifraCorta(999600), '1.0 M'); assert.equal(cifraCorta(999400), '999 K'); assert.equal(cifraCorta(999.6), '1 K');
   assert.equal(cifraCorta(1.25e6), '1.3 M'); assert.equal(cifraCorta(15400), '15 K'); assert.equal(cifraCorta(42.4), '42');
   assert.equal(cifraCorta(-15400), '-15 K'); assert.equal(cifraCorta(-0.2), '0'); assert.equal(cifraCorta(NaN), '0'); assert.equal(cifraCorta(undefined), '0');
-  assert.equal(pesosCorto(999600), '$1.0 M'); assert.equal(pesosCorto(-2500), '-$3 K'); assert.equal(pesosCorto(15000), '$15 K');
+  assert.equal(pesosCorto(999600), '$1.0 M'); assert.equal(pesosCorto(-2500), '-$2.5 K'); assert.equal(pesosCorto(15000), '$15 K');
 });
 
 test('racksPorMarca / demanda3Meses: SKU con espacios o minúsculas cuenta una vez y encuentra su demanda', () => {
@@ -1114,7 +1114,7 @@ test('tarjeta del edificio: pesos cortos y renglones nulos (4.3.9)', () => {
   assert.deepEqual(tarjetaDe({ tipo: 'puerto' }, mod).numeros[3], ['Descargando', '0'], 'tarima nula no cuenta');
   const ci = tarjetaDe({ tipo: 'ciudad', ciudad: 'LEON' }, mod); assert.deepEqual(ci.numeros[0], ['Tiendas activas', '1 de 1']); assert.equal(ci.numeros[1][1], '-$5 K');
   assert.equal(tarjetaDe({ tipo: 'tienda', ciudad: 'LEON', cuenta: 'ct', titulo: 'CT · Centro' }, mod).numeros[0][1], '-$5 K');
-  assert.equal(tarjetaDe({ tipo: 'camion', folio: 'F1' }, mod).numeros[1][1], '$2 K');
+  assert.equal(tarjetaDe({ tipo: 'camion', folio: 'F1' }, mod).numeros[1][1], '$1.5 K');
   assert.equal(tarjetaDe({ tipo: 'vendedorErp', titulo: 'Ana' }, mod).numeros[3][1], 'Y');
 });
 test('encuadre, minimapa y top SKUs aguantan parámetros inválidos', () => {
@@ -2611,7 +2611,7 @@ test('numero / cifraCorta: montos abreviados «1.2M», «2.5K», «3 mil», «1.
   assert.equal(numero('3 mil'), 3000); assert.equal(numero('1.5 millones'), 1500000); assert.equal(numero('1 millón'), 1000000); assert.equal(numero('4 MDP'), 4000000);
   assert.equal(numero('4.35MM'), 4350000, 'sin error de punto flotante'); assert.equal(numero('(1,5 M)'), -1500000); assert.equal(numero('MXN 5,000'), 5000);
   assert.equal(numero('90 m'), 0, 'm minúscula sola no es millón'); assert.equal(numero('M'), 0); assert.equal(numero('k'), 0); assert.equal(numero('1e6'), 1000000);
-  assert.equal(cifraCorta('1.2M'), '1.2 M'); assert.equal(pesosCorto('$2.5K'), '$3 K'); assert.equal(numero('1,200'), 1200, 'miles siguen');
+  assert.equal(cifraCorta('1.2M'), '1.2 M'); assert.equal(pesosCorto('$2.5K'), '$2.5 K'); assert.equal(numero('1,200'), 1200, 'miles siguen');
 });
 
 test('4.12.96: plural() lee el número en texto con unidad, «$» y «K»', () => {

@@ -1236,7 +1236,10 @@ export function cifraCorta(v) {
   // 4.12.68: los miles de millones con miles es-MX («1,000.0 B»; antes «1000000.0 B» con montos enormes).
   if (a >= 999.95e6) return `${s}${(a / 1e9).toLocaleString('es-MX', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} B`;
   if (a >= 999500) return `${s}${(a / 1e6).toFixed(1)} M`;
-  if (a >= 999.5) return `${s}${Math.round(a / 1e3)} K`;
+  // 4.12.148: debajo de 10 K lleva un decimal (1,200 → «1.2 K», 2,500 → «2.5 K»; antes «1 K» / «3 K» perdían casi la mitad);
+  // sin «.0» (1,000 → «1 K») y desde 9,950 sigue entero («10 K»).
+  if (a >= 9950) return `${s}${Math.round(a / 1e3)} K`;
+  if (a >= 999.5) return `${s}${(a / 1e3).toFixed(1).replace(/\.0$/, '')} K`;
   return `${s}${Math.round(a)}`;
 }
 export const pesosCorto = (v) => { const c = cifraCorta(v); return c[0] === '-' ? `-$${c.slice(1)}` : `$${c}`; };

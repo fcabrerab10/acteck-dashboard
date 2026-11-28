@@ -446,6 +446,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (4.12.142) 2026-11-28 04:36 · `nombreCiudad()` muestra las siglas de ciudad sueltas con su nombre («GDL» → «Guadalajara», «MTY» → «Monterrey», «EDOMEX» → «Estado de México») y un estado suelto con su sigla («SLP» → «S.L.P.», «NL» → «N.L.», «QRO» → «Qro.»); «MEX» tras «DE» es México («EDO. DE MEX» → «Estado de México», antes «Estado de Mex»); +1 prueba (234).
   - [x] (4.12.143) 2026-11-28 04:56 · `nombreCiudad()` pone espacio en la coma pegada y lee la sigla del estado tras coma («MONTERREY,NL» / «MONTERREY, NL» → «Monterrey, N.L.», «LEON,GTO.» → «León, Gto.»; antes «Monterrey,nl» / «Leon,gto.») y «EDO MEX» / «EDO. MEX.» → «Estado de México» (antes «Edo, Mex.»); +1 prueba (234).
   - [x] (4.12.144) 2026-11-28 05:16 · `nombreCiudad()` lee «MEXICO D.F.», «MÉXICO, DF», «CIUDAD DE MEXICO, CDMX» y «CD. DE MEXICO D.F.» como «CDMX» (antes «México D.F.» / «México, D.F.»); «Edo. de México», «Nuevo México» y «Mexicali» no cambian; +1 prueba (235).
+  - [x] (4.12.148) 2026-11-28 15:16 · `cifraCorta()` / `pesosCorto()` llevan un decimal debajo de 10 K («$1.2 K», «$2.5 K», «9.9 K»; antes «$1 K» / «$3 K» perdían casi la mitad) sin «.0» (1,000 → «1 K»); desde 9,950 sigue entero; +aserciones.
 
 ## Necesita a Fernando (el agente no lo hace)
 
@@ -460,6 +461,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-11-28 15:16 · v4.12.148 · cifraCorta/pesosCorto con un decimal debajo de 10 K («$1.2 K» en vez de «$1 K»).
 - 2026-11-28 05:56 · v4.12.146 · `nombreCiudad()`: estado completo al final sin coma («ZAPOPAN JALISCO» → «Zapopan, Jalisco») y «TUXTLA GTZ» → «Tuxtla Gutiérrez»; +1 prueba.
 - 2026-11-28 05:36 · v4.12.145 · nombreCiudad: sigla de estado con puntos sin coma (B.C., N. L., Q.ROO), Morelos y Sinaloa, «Rosalía».
 - 2026-11-28 05:16 · v4.12.144 · `nombreCiudad()`: «MEXICO D.F.» / «CIUDAD DE MEXICO, CDMX» → «CDMX»; +1 prueba.
