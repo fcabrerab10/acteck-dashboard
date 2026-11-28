@@ -17,7 +17,9 @@ import { estadoCobertura, PERFILES } from '../../lib/cobertura.js';
 // vacío: DSO, temperatura, piezas y ETA en texto no salían); la unidad sola («días», «pz») sigue siendo basura.
 // 4.12.109: más unidades de conteo del ERP/Sheets: «pzs», «pcs», «pc», «u», «tiendas», «sucursales», «clientes», «cajas»,
 // «tarimas», «contenedores», «personas», «SKUs» y «días hábiles/naturales» (antes 0: «1,500 pzs» salía «0 pz»).
-const UNIDAD_FINAL = /(\d|\))\s*(?:piezas?|pzas?|pzs|pz|pcs?|d[ií]as?(?:\s+(?:h[aá]biles|naturales))?|d|°\s*c?|grados?|mxn|pesos?|unidades?|uds?|u|tiendas?|sucursal(?:es)?|clientes?|cajas?|tarimas?|contenedor(?:es)?|personas?|skus?)\.?$/i;
+// 4.12.150: la unidad también va tras el múltiplo («1.2 mil pz», «2.5k piezas», «3 millones de unidades») y cuentan «pendientes»,
+// «hechas» y «tareas» («3 pendientes», «12 tareas»); antes 0 («0 pz», «0 pendientes hoy»).
+const UNIDAD_FINAL = /(\d|\)|(?<=\d\s*)(?:k|mil|mill[oó]n(?:es)?|mdp|mm))\s*(?:(?:de\s+)?(?:piezas?|pzas?|pzs|pz|pcs?|unidades?|uds?)(?=\.?$)|pendientes?|hechas?|tareas?|piezas?|pzas?|pzs|pz|pcs?|d[ií]as?(?:\s+(?:h[aá]biles|naturales))?|d|°\s*c?|grados?|mxn|pesos?|unidades?|uds?|u|tiendas?|sucursal(?:es)?|clientes?|cajas?|tarimas?|contenedor(?:es)?|personas?|skus?)\.?$/i;
 // 4.12.94: coma decimal de Sheets/Excel en español («24,5», «-3,2», «45,5 días», «$1,50»): una sola coma con 1–2 dígitos
 // detrás y sin puntos es decimal (antes «24,5» se leía 245: «245°», «DSO 455 días»); «1,200» / «1,234,567» siguen siendo miles.
 const COMA_DECIMAL = /^([-+(]?\s*\$?\s*\(?\s*-?\d+),(\d{1,2}\s*%?\)?)$/;

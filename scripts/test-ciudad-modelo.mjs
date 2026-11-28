@@ -2818,3 +2818,8 @@ test('nombreCiudad: estado completo al final sin coma y «GTZ» (4.12.146)', () 
     ['VICENTE GUERRERO', 'Vicente Guerrero'], ['SAN LUIS POTOSI', 'San Luis Potosí'], ['NUEVO LEON', 'Nuevo León'], ['JALISCO', 'Jalisco'], ['ZAPOPAN, JALISCO', 'Zapopan, Jalisco'],
     ['SANTIAGO DE QUERETARO', 'Santiago de Querétaro'], ['CD. JUAREZ', 'Ciudad Juárez'], ['LEON GTO', 'León, Gto.']]) assert.equal(nombreCiudad(s), r, s);
 });
+test('numero(): unidad tras el múltiplo y conteos de tareas (4.12.150)', () => {
+  for (const [s, r] of [['1.2 mil pz', 1200], ['2.5k piezas', 2500], ['3 millones de unidades', 3e6], ['12 tareas', 12], ['3 pendientes', 3], ['2 hechas', 2],
+    ['1,200 pz', 1200], ['5 mil pesos', 5000], ['3 mil', 3000], ['5 m pz', 0], ['mil', 0], ['pz', 0]]) assert.equal(numero(s), r, s);
+  assert.equal(piezasTexto('1.2 mil pz'), '1,200 pz'); assert.equal(pendientesTexto('3 pendientes', '2 hechas'), '3 pendientes hoy · 2 hechas');
+});
