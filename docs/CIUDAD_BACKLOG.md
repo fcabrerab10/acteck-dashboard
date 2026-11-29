@@ -198,6 +198,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (4.3.10) `rumboBarcos()` toma la ETA en texto («3», « 4 ») y trata la vacía o basura como sin ETA (antes «» se leía como 0 y el barco salía atracado) y acepta algo que no es lista; `acomodoEscritorios()` redondea n (3.7 → 3) y `cols` 0 ya no da NaN.
   - [x] (4.3.11) `acomodoRacks()` aguanta `cols` 0/decimal (antes x NaN/Infinity en los racks del CEDIS), `maxNiveles` inválido, marcas vacías y algo que no es lista; `circuitoVendedor()` acepta `tieneRuta` que no es función y `max` 0/decimal.
   - [x] (4.12.178) 2026-11-29 15:16 · `leeDias()` aparta la etiqueta al inicio («ETA: 5 días», «ETA 5», «Días: 5», «Plazo = 2 semanas», «Tránsito: 20 d», «Tiempo de entrega: 10 días») y lee «entre 5 y 7 días» como rango (a más tardar); antes «sin ETA» en barcos, puerto y cadena.
+  - [x] (4.12.179) 2026-11-29 15:36 · `porcentaje()` aparta la etiqueta al inicio («Avance: 45 %», «Cumplimiento 80%», «% = 12», «Ocupación 70 %») y el complemento tras el «%» («80 % de la cuota», «12 % vs meta»); antes «—».
   - [x] (4.12.157) 2026-11-29 00:16 · `nombreCiudad()` / `nombrePersona()` con más palabras acentuadas (Colón, Villagrán, Pabellón, Constitución, Ixtlahuacán, Juanacatlán, Cihuatlán, Etzatlán, Periférico, Matías, Álamo…; antes «Colon, Qro.», «Pabellon de Arteaga»).
   - [x] (4.12.166) 2026-11-29 02:55 · `textoSync()` ignora la puntuación alrededor del estado («Success.», «OK!», «error:», «[running]»), lee «completed with errors» / «partial success» / «con errores» / «advertencias» como «con avisos» y «processing» / «syncing» / «sincronizando» / «en ejecución» como en curso; antes la bitácora mostraba la frase cruda; +1 prueba (248).
   - [x] (4.12.165) 2026-11-29 02:37 · `estatusBarco()` traduce estatus de naviera en inglés («In transit»/«At sea»/«Sailed» → «En el mar», «Arrived»/«At port» → «En puerto», «In customs» → «En aduana», «Ready to sail», «Pending», «In production»); antes salían crudos en la tarjeta del barco.
@@ -488,6 +489,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-11-29 15:36 · v4.12.179 · `porcentaje()` lee etiqueta al inicio y complemento tras el «%» («Avance: 45 %», «80 % de la cuota»).
 - 2026-11-29 15:16 · v4.12.178 · `leeDias()` lee ETAs con etiqueta («ETA: 5 días», «Días: 5», «Plazo = 2 semanas») y «entre 5 y 7 días»; antes «sin ETA»; +1 prueba.
 - 2026-11-29 04:57 · v4.12.173 · `enMinutos()` lee segundos («45 s», «90 segundos», «2 min 30 s», «1:30 min»); antes sin texto en la cuenta regresiva; +aserciones.
 - 2026-11-29 04:16 · v4.12.171 · `temperaturaTexto()` aparta la etiqueta al inicio («Temp: 24°C», «Máx 24°», «T=24») y con doble unidad toma la primera («24°C / 75°F»); antes vacío en el clima de la barra; +aserciones.

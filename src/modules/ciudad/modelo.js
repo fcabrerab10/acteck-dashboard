@@ -1179,6 +1179,7 @@ export function vaA(parada) {
 }
 // Porcentaje legible (4.7.24): entero redondeado con miles es-MX («1,250 %»), `signo` antepone «+» a los positivos
 // (sell out vs mes anterior) y lo ilegible (null, NaN, texto basura) dice «—» en vez de «NaN %» o «null %».
+const ETIQUETA_PCT = /^\s*(?:%|(?:pct|porc(?:entaje)?|avance|cumplimiento|logro|alcance|progreso|ocupaci[oó]n|cobertura|margen|cuota|meta|vencid[ao]|total)\b\.?)\s*[:=]?\s*(?=[-+(]?\s*\d)/i;
 export function porcentaje(v, op) { // 4.7.62: opciones null o que no son objeto → sin signo (antes lanzaba error)
   const signo = !!(op && typeof op === 'object' && op.signo);
   // 4.7.55: texto con comas, espacios o «%» («1,250», « 45 %») se lee (antes «—»).
@@ -1187,6 +1188,9 @@ export function porcentaje(v, op) { // 4.7.62: opciones null o que no son objeto
   // 4.12.90: negativo contable entre paréntesis («(12 %)», «(3.5)», como `numero()`) se lee negativo (antes «—»).
   // 4.12.129: también «12 por cien», «12 porc.» y en inglés «12 percent» / «12 per cent» (reportes y CSV en inglés; antes «—»).
   // 4.12.126: «12 por ciento», «12 porciento», «12.5 pct» (como lo escriben en una hoja o un correo) se leen (antes «—»).
+  // 4.12.179: aparta la etiqueta al inicio («Avance: 45 %», «Cumplimiento 80%», «% = 12», «Pct. 12», «Ocupación 70 %») y el
+  // complemento tras el «%» («80 % de la cuota», «45 % del total», «12 % vs meta»); antes «—» en tarjetas y capas.
+  if (typeof v === 'string') v = v.replace(ETIQUETA_PCT, '').replace(/(\d\s*%)\s*(?:de|del|vs\.?|sobre|contra)\s+[^\d%]*$/i, '$1');
   const crudo = typeof v === 'string' ? textoNum(v.replace(/(\d)\s*(?:por\s?ciento|por\s?cien|porc\.?|per\s?cent|pct\.?)\s*(\)?)\s*$/i, '$1$2'), /[\s,%]/g) : v;
   const k = Math.round(crudo); if (!Number.isFinite(k)) return '—';
   // 4.12.147: un positivo chico que redondea a 0 (0.3 % del inventario, 0.4 % de la cuota) dice «<1 %», no «0 %» como si no hubiera nada.

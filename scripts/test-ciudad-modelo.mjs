@@ -2972,3 +2972,10 @@ test('4.12.178 leeDias(): etiqueta al inicio (ETA, Días:, Plazo =, Tránsito:) 
   assert.equal(llegaBarco('entre 5 y 7 días'), 'llega en 7 d'); assert.equal(faltanDias('en entre 2 y 3 semanas'), 'en 21 d');
   assert.equal(llegaBarco('eta'), 'sin ETA'); assert.equal(faltanDias('Días'), ''); assert.equal(faltanDias('Etapa 3'), ''); assert.equal(llegaBarco('5 días'), 'llega en 5 d');
 });
+
+test('4.12.179 porcentaje() aparta etiqueta y complemento', () => {
+  for (const [t, r] of [['Avance: 45 %', '45 %'], ['Cumplimiento 80%', '80 %'], ['% = 12', '12 %'], ['Pct. 12', '12 %'], ['Ocupación 70 %', '70 %'],
+    ['80 % de la cuota', '80 %'], ['45 % del total', '45 %'], ['12 % vs meta', '12 %'], ['Avance: (12 %)', '-12 %'], ['Cuota 0.4 %', '<1 %']]) assert.equal(porcentaje(t), r, t);
+  assert.equal(porcentaje('Avance: 45 %', { signo: true }), '+45 %'); assert.equal(porcentaje('Avance'), '—'); assert.equal(porcentaje('80 de 100'), '—');
+  assert.equal(porcentaje('12 por ciento'), '12 %'); assert.equal(porcentaje(' 45 % '), '45 %');
+});
