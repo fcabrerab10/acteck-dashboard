@@ -2886,3 +2886,8 @@ test('nombreSucursal() / nombreCiudad(): plazas, colonias y giros acentuados (4.
     ['HEROES TECAMAC', 'Héroes Tecámac'], ['OPTICA LINEA ELECTRONICA', 'Óptica Línea Electrónica'], ['Plaza Americas', 'Plaza Americas']]) assert.equal(nombreSucursal(s), r, s);
   assert.equal(nombreCiudad('SAN ANGEL'), 'San Ángel');
 });
+test('nombreCiudad: palabras con guion y «Gustavo A. Madero» (4.12.162)', () => {
+  for (const [s, r] of [['XALAPA-ENRIQUEZ', 'Xalapa-Enríquez'], ['XALAPA-ENRIQUEZ, VER.', 'Xalapa-Enríquez, Ver.'], ['HUAJUAPAN-LEON', 'Huajuapan-León'],
+    ['GUSTAVO A MADERO', 'Gustavo A. Madero'], ['GUSTAVO A. MADERO, CDMX', 'Gustavo A. Madero, Cdmx'], ['CIUDAD MADERO', 'Ciudad Madero'],
+    ['San Pedro Garza-García', 'San Pedro Garza-García'], ['LOCAL 3-A', 'Local 3-a'], ['NAUCALPAN DE JUAREZ', 'Naucalpan de Juárez']]) assert.equal(nombreCiudad(s), r, s);
+});

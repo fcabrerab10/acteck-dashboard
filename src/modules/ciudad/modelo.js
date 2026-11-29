@@ -246,7 +246,7 @@ export const EXTREMOS_MEXICO = [[32.53, -117.12], [32.72, -114.72], [31.75, -106
 // Pin de cada ciudad en la Vista Mapa: tiendas activas (físicas; las virtuales no son un lugar) y camiones que van hacia ella.
 // Nombre legible de una ciudad (pulido de etiquetas): las claves vienen sin acentos y en mayúsculas («SAN LUIS POTOSI»);
 // se devuelven con acentos y conectores en minúscula («San Luis Potosí», «Lagos de Moreno»); CDMX abreviada.
-const ACENTOS = { MERIDA: 'Mérida', JUAREZ: 'Juárez', CULIACAN: 'Culiacán', MAZATLAN: 'Mazatlán', TORREON: 'Torreón', POTOSI: 'Potosí', LEON: 'León', QUERETARO: 'Querétaro', GUTIERREZ: 'Gutiérrez', CANCUN: 'Cancún', MEXICO: 'México', OBREGON: 'Obregón', TEHUACAN: 'Tehuacán', CORDOBA: 'Córdoba', SAHAGUN: 'Sahagún', ATIZAPAN: 'Atizapán', TONALA: 'Tonalá', MINATITLAN: 'Minatitlán', LAZARO: 'Lázaro', CARDENAS: 'Cárdenas',
+const ACENTOS = { MERIDA: 'Mérida', ENRIQUEZ: 'Enríquez', JUAREZ: 'Juárez', CULIACAN: 'Culiacán', MAZATLAN: 'Mazatlán', TORREON: 'Torreón', POTOSI: 'Potosí', LEON: 'León', QUERETARO: 'Querétaro', GUTIERREZ: 'Gutiérrez', CANCUN: 'Cancún', MEXICO: 'México', OBREGON: 'Obregón', TEHUACAN: 'Tehuacán', CORDOBA: 'Córdoba', SAHAGUN: 'Sahagún', ATIZAPAN: 'Atizapán', TONALA: 'Tonalá', MINATITLAN: 'Minatitlán', LAZARO: 'Lázaro', CARDENAS: 'Cárdenas',
   // 4.12.51: más palabras de ciudades/estados/sucursales del ERP (antes «San Nicolás» salía «San Nicolas», «Ciudad Acuña» «Ciudad Acuna»).
   MICHOACAN: 'Michoacán', ROSALIA: 'Rosalía', YUCATAN: 'Yucatán', NICOLAS: 'Nicolás', GARCIA: 'García', JOSE: 'José', RIO: 'Río', GOMEZ: 'Gómez', MARTIN: 'Martín', ANDRES: 'Andrés', CRISTOBAL: 'Cristóbal', CUAUHTEMOC: 'Cuauhtémoc', COYOACAN: 'Coyoacán', ALVARO: 'Álvaro', NEZAHUALCOYOTL: 'Nezahualcóyotl', MARTINEZ: 'Martínez', TECAMAC: 'Tecámac', CUAUTITLAN: 'Cuautitlán', TULTITLAN: 'Tultitlán', TLAHUAC: 'Tláhuac', OCOTLAN: 'Ocotlán', TEPATITLAN: 'Tepatitlán', AUTLAN: 'Autlán', APATZINGAN: 'Apatzingán', ZITACUARO: 'Zitácuaro', PENJAMO: 'Pénjamo', ACAMBARO: 'Acámbaro', RINCON: 'Rincón', JUCHITAN: 'Juchitán', COMITAN: 'Comitán', PATZCUARO: 'Pátzcuaro', TECOMAN: 'Tecomán', QUINTIN: 'Quintín', ACUNA: 'Acuña', PENASCO: 'Peñasco',
   // 4.12.71: más municipios con acento o eñe (antes «Tlajomulco de Zuniga», «Ciudad Guzman», «Ciudad Lopez Mateos», «Chimalhuacan»).
@@ -317,6 +317,8 @@ export function nombreCiudad(ciudad) {
       if (ESTADO_NOMBRE.has(norm(ws.slice(-n).join(' '))) && /\p{L}\.?$/u.test(antes) && !CONECTORES.has(ak) && !PREFIJO_LUGAR.has(ak)) { o = `${ws.slice(0, -n).join(' ')}, ${ws.slice(-n).join(' ')}`; break; }
     }
   }
+  // 4.12.162: la alcaldía «GUSTAVO A MADERO» lleva el punto de la inicial («Gustavo A. Madero», antes «Gustavo A Madero»).
+  o = o.replace(/(^|\s)GUSTAVO\s+A\.?\s+MADERO(?=$|[\s,.;)])/u, '$1GUSTAVO A. MADERO');
   return o.replace(/^(CD|GRAL|STA|STO|PTO|EDO)\.(?=\p{L})/u, '$1. ').split(/\s+/).map((w, i, ws) => {
     // 4.12.142: «MEX» tras «DE» es México («EDO. DE MEX» → «Estado de México», «NAUCALPAN, EDO DE MEX.»; antes «Estado de Mex»).
     if (i > 0 && norm(ws[i - 1]) === 'DE' && /^MEX\.?[,;)]?$/.test(norm(w))) return `México${w.replace(/^MEX\.?/i, '')}`;
@@ -324,7 +326,11 @@ export function nombreCiudad(ciudad) {
     if (/^(\p{L}\.){2,}$/u.test(w.replace(/^[("«'“¿¡[]+|[,;:)"»'”\]]+$/gu, ''))) return w; // 4.12.102: «(S.A.» / «C.V.)» siguen siglas
     // 4.12.102: signos al inicio («(», comillas, «¿») se apartan como los del final («(PERISUR)» → «(Perisur)», antes «(perisur)»).
     const [, a, c, p] = /^([("«'“¿¡[]*)(.*?)([.,;:)"»'”\]]*)$/u.exec(w), n = norm(c);
-    return a + (ACENTOS[n] || (i > 0 && CONECTORES.has(n) ? c.toLocaleLowerCase('es-MX') : c.charAt(0) + c.slice(1).toLocaleLowerCase('es-MX'))) + p;
+    const cap = (x) => ACENTOS[norm(x)] || x.charAt(0) + x.slice(1).toLocaleLowerCase('es-MX');
+    // 4.12.162: palabra con guion entre letras lleva mayúscula y acento en cada parte («XALAPA-ENRIQUEZ» → «Xalapa-Enríquez»,
+    // antes «Xalapa-enriquez»).
+    if (!ACENTOS[n] && /\p{L}-\p{L}/u.test(c)) return a + c.split('-').map(cap).join('-') + p;
+    return a + (ACENTOS[n] || (i > 0 && CONECTORES.has(n) ? c.toLocaleLowerCase('es-MX') : cap(c))) + p;
   }).join(' ');
 }
 export function pinCiudad(distrito, camiones = []) {
