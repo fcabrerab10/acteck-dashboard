@@ -2681,6 +2681,11 @@ test('nombreCiudad: conserva la eñe y los acentos del original (4.12.103)', () 
   assert.equal(nombreCiudad('PONCITLAN'), 'Poncitlán'); assert.equal(nombreCiudad('UNION DE TULA'), 'Unión de Tula');
   assert.equal(nombreCiudad('SAN SEBASTIAN DEL OESTE'), 'San Sebastián del Oeste'); assert.equal(nombreCiudad('CORTAZAR GTO'), 'Cortázar, Gto.');
   assert.equal(nombreCiudad('LA HUERTA'), 'La Huerta');
+  // 4.12.159: norte, sureste y Edomex
+  assert.equal(nombreCiudad('JALPA DE MENDEZ'), 'Jalpa de Méndez'); assert.equal(nombreCiudad('GRAL. TERAN'), 'General Terán');
+  assert.equal(nombreCiudad('VILLA DEL CARBON'), 'Villa del Carbón'); assert.equal(nombreCiudad('SAN MARTIN DE LAS PIRAMIDES'), 'San Martín de las Pirámides');
+  assert.equal(nombreCiudad('CD. SERDAN'), 'Ciudad Serdán'); assert.equal(nombreCiudad('HUNUCMA YUC'), 'Hunucmá, Yuc.');
+  assert.equal(nombreCiudad('GENERAL TREVINO'), 'General Treviño'); assert.equal(nombreCiudad('PLUTARCO ELIAS CALLES'), 'Plutarco Elías Calles');
   assert.equal(nombreCiudad(123), ''); assert.equal(nombreCiudad(null), '');
 });
 test('nombreCiudad / nombreSucursal: plazas comunes con acento (4.12.103)', () => {

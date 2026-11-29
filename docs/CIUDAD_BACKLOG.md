@@ -199,6 +199,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (4.3.11) `acomodoRacks()` aguanta `cols` 0/decimal (antes x NaN/Infinity en los racks del CEDIS), `maxNiveles` inválido, marcas vacías y algo que no es lista; `circuitoVendedor()` acepta `tieneRuta` que no es función y `max` 0/decimal.
   - [x] (4.12.157) 2026-11-29 00:16 · `nombreCiudad()` / `nombrePersona()` con más palabras acentuadas (Colón, Villagrán, Pabellón, Constitución, Ixtlahuacán, Juanacatlán, Cihuatlán, Etzatlán, Periférico, Matías, Álamo…; antes «Colon, Qro.», «Pabellon de Arteaga»).
   - [x] (4.12.158) 2026-11-29 00:37 · `nombreCiudad()` con más municipios de Jalisco y el Bajío acentuados (Poncitlán, Tototlán, Tecolotlán, Unión de Tula, Cortázar, Gómez Farías, San Sebastián del Oeste, Purificación…; antes sin acento).
+  - [x] (4.12.159) 2026-11-29 00:57 · `nombreCiudad()` con municipios del norte, sureste y Edomex acentuados (Jalpa de Méndez, General Terán, Villa del Carbón, San Martín de las Pirámides, Ciudad Serdán, Hunucmá, Plutarco Elías Calles…; antes sin acento); +aserciones.
   - [x] (4.12.153) 2026-11-28 22:56 · `nombrePersona()`: el nombre sacado del correo también recupera acentos comunes («jose.perez@x.com» → «José Pérez», «MARIA_NUNEZ@» → «María Núñez»; antes «Jose Perez»).
   - [x] (4.12.154) 2026-11-28 23:16 · `nombrePersona()` pone en orden natural «APELLIDOS, NOMBRE» del ERP/nómina («PEREZ HERNANDEZ, JOSE» → «José Pérez Hernández», «López,Ana María» → «Ana María López»); un área o título tras la coma («Ana López, Ventas») no se voltea; +aserciones.
   - [x] (4.12.88) 2026-11-26 15:57 · `nombreSucursal()` pone en minúscula las abreviaturas de domicilio del ERP («PCEL SUC. GUADALAJARA CENTRO» → «Pcel Suc. Guadalajara Centro»; «AV.», «BLVD», «COL.», «NO.», «KM» → «km»; «SUC.CENTRO» se separa). Antes «SUC.» y «BLVD» quedaban en mayúsculas en tarjetas y etiquetas.
@@ -469,6 +470,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-11-29 00:57 · v4.12.159 · `nombreCiudad()`: 31 palabras nuevas con acento (municipios del norte, sureste y Edomex: Méndez, Cunduacán, Hunucmá, Terán, Treviño, Castaños, Carbón, Pirámides, Serdán, Cosalá, Elías…).
 - 2026-11-29 00:37 · v4.12.158 · `nombreCiudad()`: 26 palabras nuevas con acento (municipios de Jalisco y el Bajío).
 - 2026-11-28 23:56 · v4.12.156 · `nombrePersona()`: conectores (de, la, del, los) no cuentan al voltear «APELLIDOS, NOMBRE» («GARCIA DE LA ROSA, MARIA DEL CARMEN» → «María del Carmen García de la Rosa»).
 - 2026-11-28 23:35 · v4.12.155 · `nombrePersona()`: inicial suelta del correo con punto («j.perez@» → «J. Pérez»); +3 aserciones.
