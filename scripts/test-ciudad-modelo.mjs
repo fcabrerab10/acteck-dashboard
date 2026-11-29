@@ -2673,6 +2673,10 @@ test('nombreCiudad: conserva la eñe y los acentos del original (4.12.103)', () 
   assert.equal(nombreCiudad('Ciudad de México'), 'CDMX'); assert.equal(nombreCiudad('CD.OBREGÓN'), 'Ciudad Obregón');
   assert.equal(nombreCiudad('San Luis Potosí, S.L.P.'), 'San Luis Potosí, S.L.P.');
   assert.equal(nombreCiudad('CAN\u0303ADA'), 'Cañada'); // ñ descompuesta (NFD)
+  // 4.12.157: más municipios con acento
+  assert.equal(nombreCiudad('COLON QRO'), 'Colón, Qro.'); assert.equal(nombreCiudad('PABELLON DE ARTEAGA'), 'Pabellón de Arteaga');
+  assert.equal(nombreCiudad('CD. CONSTITUCION'), 'Ciudad Constitución'); assert.equal(nombreCiudad('IXTLAHUACAN DE LOS MEMBRILLOS'), 'Ixtlahuacán de los Membrillos');
+  assert.equal(nombreCiudad('ALAMO TEMAPACHE'), 'Álamo Temapache'); assert.equal(nombreCiudad('COLONIA CENTRO'), 'Colonia Centro');
   assert.equal(nombreCiudad(123), ''); assert.equal(nombreCiudad(null), '');
 });
 test('nombreCiudad / nombreSucursal: plazas comunes con acento (4.12.103)', () => {
