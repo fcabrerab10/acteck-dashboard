@@ -2917,5 +2917,10 @@ test('estatusBarco(): estatus de naviera en inglés con los nombres cortos (4.12
     ['Discharged', 'En puerto'], ['BERTHED', 'En puerto'], ['en route', 'En el mar'], ['Under-way', 'En el mar'], ['Booked', 'Por zarpar'], ['LOADED ON VESSEL', 'Por zarpar'], ['customs hold', 'En aduana']]) assert.equal(estatusBarco(v), r, v);
   assert.equal(estatusBarco('ETA 2026-11-30'), 'Eta 2026-11-30', 'la de en medio se queda'); assert.equal(estatusBarco('(EN REVISION)'), 'En revisión');
   assert.equal(estatusBarco('...'), ''); assert.equal(estatusBarco('[ ]'), ''); assert.equal(estatusBarco('gate out'), 'Gate out');
+});test('estatusBarco(): acentos de aduana y transporte (4.12.168)', () => {
+  assert.equal(estatusBarco('EN TRAMITE DE IMPORTACION'), 'En trámite de importación'); assert.equal(estatusBarco('VIA MARITIMA'), 'Vía marítima');
+  assert.equal(estatusBarco('semaforo rojo'), 'Semáforo rojo'); assert.equal(estatusBarco('EN MODULACION'), 'En modulación'); assert.equal(estatusBarco('CARGA AEREA'), 'Carga aérea');
+  assert.equal(estatusBarco('VIAJE'), 'Viaje', 'sólo palabras completas'); assert.equal(estatusBarco('TRANSITO MARITIMO'), 'En el mar');
 });
+
 

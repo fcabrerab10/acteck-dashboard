@@ -1025,7 +1025,12 @@ const ESTATUS_BARCO = { 'TRANSITO MARITIMO': 'en el mar', 'PROXIMO A ZARPAR': 'p
   'CUSTOMS HOLD': 'en aduana', 'UNDER CUSTOMS INSPECTION': 'en aduana', 'CUSTOMS INSPECTION': 'en aduana', 'IN PRODUCTION PROCESS': 'en producción' };
 // 4.12.98: el estatus que no está en la tabla recupera sus acentos («EN TRANSITO» → «En tránsito», antes «En transito»)
 // y «EN_TRANSITO» / «en-puerto» se leen con espacios, como vienen de algunos ERP y Sheets.
-const ACENTOS_ESTATUS = { transito: 'tránsito', maritimo: 'marítimo', produccion: 'producción', liberacion: 'liberación', revision: 'revisión', inspeccion: 'inspección', recepcion: 'recepción', almacen: 'almacén', camion: 'camión', deposito: 'depósito', llego: 'llegó', despacho: 'despacho', documentacion: 'documentación', consolidacion: 'consolidación', fabricacion: 'fabricación' };
+const ACENTOS_ESTATUS = { transito: 'tránsito', maritimo: 'marítimo', produccion: 'producción', liberacion: 'liberación', revision: 'revisión', inspeccion: 'inspección', recepcion: 'recepción', almacen: 'almacén', camion: 'camión', deposito: 'depósito', llego: 'llegó', despacho: 'despacho', documentacion: 'documentación', consolidacion: 'consolidación', fabricacion: 'fabricación',
+  // 4.12.168: más palabras de aduana y transporte («EN TRAMITE DE IMPORTACION» → «En trámite de importación», «VIA MARITIMA»
+  // → «Vía marítima», «SEMAFORO ROJO» → «Semáforo rojo»; antes sin acentos en la tarjeta del barco).
+  tramite: 'trámite', importacion: 'importación', exportacion: 'exportación', modulacion: 'modulación', semaforo: 'semáforo', validacion: 'validación',
+  autorizacion: 'autorización', facturacion: 'facturación', transportacion: 'transportación', logistica: 'logística', via: 'vía', maritima: 'marítima',
+  aerea: 'aérea', aereo: 'aéreo', transitos: 'tránsitos' };
 // 4.12.100: contenedor que ya no viaja (no se dibuja barco ni tarima): concluido/a, cancelado/a o cerrado/a, en cualquier
 // caso, con acentos o guiones bajos, como `CONCLUIDOS` / `CANCELADOS` de `forecast/reuniones/cruce.js`. Antes sólo
 // «CONCLUIDO» / «CANCELADO» exactos: «Cancelada» o «Concluida» seguían saliendo como barco en el mar.
