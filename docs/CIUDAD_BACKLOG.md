@@ -382,6 +382,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (4.7.75) `claveVista()` limpia el user_id (« u1 » = «u1») y con objeto, lista, booleano, NaN o en blanco usa «anon» (antes la última vista se guardaba en «acteck.ciudad.vista.[object Object]»).
   - [x] (4.7.76) `juntarCapas()` / `capaVisible()` sólo aceptan nombres de capa en texto y sin espacios: un objeto ya no da la capa «[object Object]» y ' mapa ' empata con 'mapa' (antes se repetía y el objeto de la capa mapa se veía de cerca).
   - [x] (4.12.87) 2026-11-26 15:36 · `enMinutos()` lee con `leeNum()` y la unidad de minutos al final («15 min», «90 minutos», «5 mins.»; antes salía vacío en la misión y la burbuja de la reunión); +1 prueba.
+  - [x] (4.12.177) 2026-11-29 06:16 · `dsoTexto()` aparta las etiquetas «Días», «Plazo», «Días de cobro», «Días cartera» («Días: 45» → «DSO 45 días»; antes vacío).
 
   - [x] (4.7.77) `llegaBarco()`, `enMinutos()` y `haceDias()` sólo leen número o texto: una ETA/minutos/antigüedad que llega como lista u objeto ya no sale «llega hoy» / «empieza ya» / «hoy» (`[]` valía 0) y `haceDias(' ')` en blanco ya no dice «hoy».
   - [x] (4.7.78) `hexCss()` sólo acepta enteros 0..0xFFFFFF: un color decimal (255.7, -0.4) ya no se redondea a otro color (#000100 / negro), sale gris como dato roto.
@@ -874,3 +875,4 @@ Principios que no se rompen en ninguna etapa:
 - 2026-11-29 05:16 · v4.12.174 · `enMinutos()` lee días con horas («1 d 3 h», «1 día 4 horas», «2 días y 18 h») y «1 día y medio» / «2 días y medio»; antes sin texto en la cuenta regresiva; +1 prueba.
 - 2026-11-29 05:36 · v4.12.175 · `cifraCorta()` / `pesosCorto()` desde 100 M (y 100 B) salen enteros como los K desde 10 K («950 M», «100 M», «1,200 B»; antes «950.0 M» / «1,200.0 B», más largos en etiquetas y tarjetas); debajo de 100 sigue un decimal («15.4 M»); +aserciones.
 - 2026-11-29 05:57 · v4.12.176 · `fechaCorta()` también lee «hoy / ayer / antier / mañana / pasado mañana» y fechas sin año («29 nov», «29 de noviembre», «Nov 29», «29/11») contra hoy (antes sin fecha en tarjetas de barco y camión); `fechaIso()` no cambia.
+- 2026-11-29 06:16 · v4.12.177 · `dsoTexto()` lee «Días: 45», «Plazo 45», «Días de cobro = 45», «Días cartera: 45 d» (antes sin DSO en la tarjeta del banco); +2 aserciones.
