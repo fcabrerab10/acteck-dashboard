@@ -197,6 +197,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (4.3.9) `tarjetaDe()` usa `pesosCorto()` (999 600 ya no sale «$1000 K» sino «$1.0 M»; negativos «-$5 K») y salta personas, reuniones, racks, barcos, tarimas, distritos, tiendas, camiones, vendedores y destinos nulos (antes lanzaba error al tocar el edificio).
   - [x] (4.3.10) `rumboBarcos()` toma la ETA en texto («3», « 4 ») y trata la vacía o basura como sin ETA (antes «» se leía como 0 y el barco salía atracado) y acepta algo que no es lista; `acomodoEscritorios()` redondea n (3.7 → 3) y `cols` 0 ya no da NaN.
   - [x] (4.3.11) `acomodoRacks()` aguanta `cols` 0/decimal (antes x NaN/Infinity en los racks del CEDIS), `maxNiveles` inválido, marcas vacías y algo que no es lista; `circuitoVendedor()` acepta `tieneRuta` que no es función y `max` 0/decimal.
+  - [x] (4.12.153) 2026-11-28 22:56 · `nombrePersona()`: el nombre sacado del correo también recupera acentos comunes («jose.perez@x.com» → «José Pérez», «MARIA_NUNEZ@» → «María Núñez»; antes «Jose Perez»).
   - [x] (4.12.88) 2026-11-26 15:57 · `nombreSucursal()` pone en minúscula las abreviaturas de domicilio del ERP («PCEL SUC. GUADALAJARA CENTRO» → «Pcel Suc. Guadalajara Centro»; «AV.», «BLVD», «COL.», «NO.», «KM» → «km»; «SUC.CENTRO» se separa). Antes «SUC.» y «BLVD» quedaban en mayúsculas en tarjetas y etiquetas.
   - [x] (4.12.151) 2026-11-28 22:15 · `haceDias()` trata un plazo escrito a futuro («en 3 días», «dentro de 2 semanas», «faltan 5 días», «llega en 4 d») como «hoy», igual que un número futuro; antes salía «hace 3 d», leído como antigüedad, en la bitácora y la tarjeta del camión; +1 prueba.
   - [x] (4.12.147) 2026-11-28 06:16 · `porcentaje()` dice «<1 %» (o «+<1 %» con signo) cuando un positivo chico redondea a 0 (0.3 % del inventario en la tarjeta del rack, 0.4 % de la cuota); antes «0 %», como si no hubiera nada. Negativos chicos y el 0 siguen «0 %».
@@ -463,6 +464,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-11-28 22:56 · v4.12.153 · `nombrePersona()`: el nombre que sale del correo recupera acentos («jose.perez@» → «José Pérez»); +3 aserciones.
 - 2026-11-28 15:16 · v4.12.148 · cifraCorta/pesosCorto con un decimal debajo de 10 K («$1.2 K» en vez de «$1 K»).
 - 2026-11-28 05:56 · v4.12.146 · `nombreCiudad()`: estado completo al final sin coma («ZAPOPAN JALISCO» → «Zapopan, Jalisco») y «TUXTLA GTZ» → «Tuxtla Gutiérrez»; +1 prueba.
 - 2026-11-28 05:36 · v4.12.145 · nombreCiudad: sigla de estado con puntos sin coma (B.C., N. L., Q.ROO), Morelos y Sinaloa, «Rosalía».

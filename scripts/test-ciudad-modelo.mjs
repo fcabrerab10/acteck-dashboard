@@ -1720,8 +1720,8 @@ test('títulos de reunión vacíos o nulos (4.7.36)', () => {
 
 test('nombrePersona(): sin nombre usa el correo y sin nada dice «Persona» (antes null)', () => {
   assert.equal(nombrePersona({ nombre: ' Ana López ' }), 'Ana López');
-  assert.equal(nombrePersona({ nombre: null, email: 'ana.lopez@x.com' }), 'Ana Lopez');
-  assert.equal(nombrePersona({ nombre: '', email: ' JUAN_perez-ruiz@x.com ' }), 'Juan Perez Ruiz');
+  assert.equal(nombrePersona({ nombre: null, email: 'ana.lopez@x.com' }), 'Ana López');
+  assert.equal(nombrePersona({ nombre: '', email: ' JUAN_perez-ruiz@x.com ' }), 'Juan Pérez Ruiz');
   assert.equal(nombrePersona({ email: 'maría+ventas@x.com' }), 'María Ventas');
   assert.equal(nombrePersona({ email: '123.@x.com' }), 'Persona');
   assert.equal(nombrePersona({ email: 'ana2@x.com' }), 'Ana2');
@@ -1752,7 +1752,10 @@ test('nombrePersona(): el nombre en mayúsculas sin acentos recupera los de nomb
   assert.equal(nombrePersona({ nombre: 'Jose Perez' }), 'Jose Perez'); // mixto: se respeta
   assert.equal(nombrePersona({ nombre: 'LUIS RUIZ ORTIZ' }), 'Luis Ruiz Ortiz');
   assert.equal(nombrePersona({ nombre: 'DE LEON' }), 'De León');
-  assert.equal(nombrePersona({ email: 'jose.perez@x.com' }), 'Jose Perez'); // el correo sigue tal cual
+  assert.equal(nombrePersona({ email: 'jose.perez@x.com' }), 'José Pérez'); // 4.12.153: el correo también recupera acentos
+  assert.equal(nombrePersona({ email: 'MARIA_NUNEZ@x.com' }), 'María Núñez');
+  assert.equal(nombrePersona({ email: 'maria.núñez@x.com' }), 'María Núñez');
+  assert.equal(nombrePersona({ email: 'jperez@x.com' }), 'Jperez');
 });
 test('nombreTienda(): sin sucursal o sin nombre de cuenta ya no dice «null» y la tarjeta la encuentra', () => {
   assert.equal(nombreTienda({ nombreCuenta: 'Pcel', cuenta: '10', sucursal: ' Centro ' }), 'Pcel · Centro');

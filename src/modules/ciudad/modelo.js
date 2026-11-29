@@ -1014,6 +1014,7 @@ export function tituloCamion(c, promo) {
 // 4.12.152: el nombre en mayúsculas/minúsculas sin acentos recupera los de los nombres y apellidos comunes («JOSE PEREZ
 // HERNANDEZ» → «José Pérez Hernández», «MARIA NUÑEZ» → «María Núñez», «JOSE-RAMON» → «José-Ramón»; antes «Jose Perez»
 // en el escritorio, la tarjeta y el globo). Una palabra que ya trae acento se respeta; uno escrito con mayúsculas y minúsculas, también.
+// 4.12.153: lo mismo para el nombre que sale del correo («jose.perez@x.com» → «José Pérez»).
 const ACENTOS_NOMBRE = Object.fromEntries(('José Jesús María Ramón Raúl Rubén Simón Héctor Óscar Iván Víctor César Ángel Ángeles '
   + 'Andrés Tomás Nicolás Joaquín Germán Adrián Julián Sebastián Martín Agustín Fermín Efraín Benjamín Inés Mónica Verónica '
   + 'Sofía Lucía Rocío Belén Bárbara Débora Noé Moisés Matías Elías Isaías Jonás Lázaro Néstor Íñigo Álvaro Hernán '
@@ -1037,7 +1038,9 @@ export function nombrePersona(p) {
   }
   if (n) return n;
   const e = unirTexto(p?.email).split('@')[0].split(/[._\-+\s]+/).filter((w) => /\p{L}/u.test(w))
-    .map((w) => w.charAt(0).toLocaleUpperCase('es-MX') + w.slice(1).toLocaleLowerCase('es-MX')).join(' ');
+    .map((w) => w.charAt(0).toLocaleUpperCase('es-MX') + w.slice(1).toLocaleLowerCase('es-MX'))
+    // 4.12.153: el nombre sacado del correo también recupera acentos comunes («jose.perez@» → «José Pérez»; antes «Jose Perez»).
+    .map((w) => (/[áéíóúñ]/i.test(w) ? w : ACENTOS_NOMBRE[norm(w)] || w)).join(' ');
   return e || 'Persona';
 }
 // Nombre de la tienda (4.7.39): «Pcel · Centro»; sin nombre de cuenta usa la clave, sin sucursal sólo la cuenta,
