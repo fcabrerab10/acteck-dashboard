@@ -1017,7 +1017,12 @@ const ESTATUS_BARCO = { 'TRANSITO MARITIMO': 'en el mar', 'PROXIMO A ZARPAR': 'p
   // salían crudos en la tarjeta del barco («In transit», «Arrived»).
   'IN TRANSIT': 'en el mar', 'AT SEA': 'en el mar', 'ON BOARD': 'en el mar', 'SAILED': 'en el mar', 'DEPARTED': 'en el mar',
   'READY TO SAIL': 'por zarpar', 'IN PRODUCTION': 'en producción', 'ARRIVED': 'en puerto', 'AT PORT': 'en puerto', 'IN PORT': 'en puerto',
-  'CUSTOMS': 'en aduana', 'IN CUSTOMS': 'en aduana', 'CUSTOMS CLEARANCE': 'en aduana', 'PENDING': 'pendiente' };
+  'CUSTOMS': 'en aduana', 'IN CUSTOMS': 'en aduana', 'CUSTOMS CLEARANCE': 'en aduana', 'PENDING': 'pendiente',
+  // 4.12.167: más estatus de naviera (rastreo de Maersk/MSC/Hapag y del forwarder); antes salían crudos («Discharged»).
+  'EN ROUTE': 'en el mar', 'UNDERWAY': 'en el mar', 'UNDER WAY': 'en el mar', 'ON THE WAY': 'en el mar', 'VESSEL DEPARTED': 'en el mar', 'SHIPPED': 'en el mar',
+  'BERTHED': 'en puerto', 'DOCKED': 'en puerto', 'DISCHARGED': 'en puerto', 'UNLOADED': 'en puerto', 'VESSEL ARRIVED': 'en puerto', 'ARRIVED AT PORT': 'en puerto',
+  'BOOKED': 'por zarpar', 'BOOKING CONFIRMED': 'por zarpar', 'AWAITING DEPARTURE': 'por zarpar', 'LOADED ON VESSEL': 'por zarpar',
+  'CUSTOMS HOLD': 'en aduana', 'UNDER CUSTOMS INSPECTION': 'en aduana', 'CUSTOMS INSPECTION': 'en aduana', 'IN PRODUCTION PROCESS': 'en producción' };
 // 4.12.98: el estatus que no está en la tabla recupera sus acentos («EN TRANSITO» → «En tránsito», antes «En transito»)
 // y «EN_TRANSITO» / «en-puerto» se leen con espacios, como vienen de algunos ERP y Sheets.
 const ACENTOS_ESTATUS = { transito: 'tránsito', maritimo: 'marítimo', produccion: 'producción', liberacion: 'liberación', revision: 'revisión', inspeccion: 'inspección', recepcion: 'recepción', almacen: 'almacén', camion: 'camión', deposito: 'depósito', llego: 'llegó', despacho: 'despacho', documentacion: 'documentación', consolidacion: 'consolidación', fabricacion: 'fabricación' };
@@ -1029,7 +1034,9 @@ export function contenedorCerrado(x) {
   return /(^|[^A-Z])(CONCLUID[OA]S?|CANCELAD[OA]S?|CERRAD[OA]S?)([^A-Z]|$)/.test(s.replace(/_/g, ' '));
 }
 export function estatusBarco(x) {
-  const s = unirTexto(x).replace(/[_]+/g, ' ').replace(/(\p{L})-(\p{L})/gu, '$1 $2').replace(/\s+/g, ' ').trim(); if (!s) return '';
+  // 4.12.167: sin puntuación alrededor («In transit.», «[ARRIVED]», «EN PUERTO:», «*Por zarpar*» → como la palabra sola;
+  // antes «In transit.» no empataba la tabla y salía crudo). La de en medio se queda («ETA 2026-11-30»).
+  const s = unirTexto(x).replace(/[_]+/g, ' ').replace(/(\p{L})-(\p{L})/gu, '$1 $2').replace(/^[\s.,;:!¡?¿…()[\]{}"'*]+|[\s.,;:!¡?¿…()[\]{}"'*]+$/g, '').replace(/\s+/g, ' ').trim(); if (!s) return '';
   const clave = s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
   const t = ESTATUS_BARCO[clave] || s.toLowerCase().replace(/\p{L}+/gu, (w) => ACENTOS_ESTATUS[w] || w);
   return t.charAt(0).toUpperCase() + t.slice(1);

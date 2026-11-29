@@ -464,6 +464,7 @@ Principios que no se rompen en ninguna etapa:
 
   - [x] (4.12.155) 2026-11-28 23:35 · `nombrePersona()`: en el nombre sacado del correo una inicial suelta lleva punto («j.perez@» → «J. Pérez», «m.a.lopez@» → «M. A. López»; antes «J Pérez»).
   - [x] (4.12.156) 2026-11-28 23:56 · `nombrePersona()`: en «APELLIDOS, NOMBRE» los conectores no cuentan en el límite de palabras («GARCIA DE LA ROSA, MARIA DEL CARMEN» → «María del Carmen García de la Rosa»; antes se quedaba volteado); +4 aserciones.
+  - [x] (4.12.167) 2026-11-29 03:16 · `estatusBarco()` quita la puntuación alrededor («In transit.», «[ARRIVED]», «EN PUERTO:» → empatan la tabla) y lee más estatus de naviera en inglés (Discharged, Berthed, En route, Booked, Loaded on vessel, Customs hold…); +1 prueba (249).
 ## Necesita a Fernando (el agente no lo hace)
 
 - Nombres del personal de almacén/ventas que no está en el dashboard.
@@ -477,6 +478,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-11-29 03:16 · v4.12.167 · `estatusBarco()`: sin puntuación alrededor y más estatus de naviera en inglés (Discharged, Berthed, En route, Booked…); +1 prueba.
 - 2026-11-29 02:37 · v4.12.165 · `estatusBarco()`: estatus de naviera en inglés con los nombres cortos del Plan de compras (En el mar, En puerto, En aduana, Por zarpar…); +1 prueba.
 - 2026-11-29 01:17 · v4.12.160 · Barcos con arribo al CEDIS programado se dibujan por su ETA del puerto (atracado / en fila / llegando) en vez de mar abierto; +1 prueba.
 - 2026-11-29 00:57 · v4.12.159 · `nombreCiudad()`: 31 palabras nuevas con acento (municipios del norte, sureste y Edomex: Méndez, Cunduacán, Hunucmá, Terán, Treviño, Castaños, Carbón, Pirámides, Serdán, Cosalá, Elías…).

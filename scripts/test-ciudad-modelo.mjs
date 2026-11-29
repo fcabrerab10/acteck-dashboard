@@ -2912,4 +2912,10 @@ test('estatusBarco(): estatus de naviera en inglés con los nombres cortos (4.12
   for (const [v, r] of [['in transit', 'En el mar'], ['IN_TRANSIT', 'En el mar'], ['In-Transit', 'En el mar'], ['At sea', 'En el mar'], ['SAILED', 'En el mar'],
     ['ready to sail', 'Por zarpar'], ['Arrived', 'En puerto'], ['AT PORT', 'En puerto'], ['in customs', 'En aduana'], ['Pending', 'Pendiente'], ['In production', 'En producción']]) assert.equal(estatusBarco(v), r, v);
   assert.equal(estatusBarco('TRANSITO MARITIMO'), 'En el mar'); assert.equal(estatusBarco('EN TRANSITO'), 'En tránsito'); assert.equal(estatusBarco('gate out'), 'Gate out'); assert.equal(estatusBarco(null), '');
+});test('estatusBarco(): puntuación alrededor y más estatus de naviera (4.12.167)', () => {
+  for (const [v, r] of [['In transit.', 'En el mar'], ['[ARRIVED]', 'En puerto'], ['EN PUERTO:', 'En puerto'], ['*Por zarpar*', 'Por zarpar'], ['"Tránsito marítimo"', 'En el mar'],
+    ['Discharged', 'En puerto'], ['BERTHED', 'En puerto'], ['en route', 'En el mar'], ['Under-way', 'En el mar'], ['Booked', 'Por zarpar'], ['LOADED ON VESSEL', 'Por zarpar'], ['customs hold', 'En aduana']]) assert.equal(estatusBarco(v), r, v);
+  assert.equal(estatusBarco('ETA 2026-11-30'), 'Eta 2026-11-30', 'la de en medio se queda'); assert.equal(estatusBarco('(EN REVISION)'), 'En revisión');
+  assert.equal(estatusBarco('...'), ''); assert.equal(estatusBarco('[ ]'), ''); assert.equal(estatusBarco('gate out'), 'Gate out');
 });
+
