@@ -869,3 +869,4 @@ Principios que no se rompen en ninguna etapa:
 - 2026-11-29 01:56 · v4.12.162 · `nombreCiudad()` con palabras con guion («Xalapa-Enríquez», «Huajuapan-León»; antes «Xalapa-enriquez») y «Gustavo A. Madero» con punto; +1 prueba.
 - 2026-11-29 01:57 · v4.12.163 · `nombreCiudad()` deja «CDMX» en mayúsculas tras la alcaldía («Coyoacán, CDMX»; antes «Coyoacán, Cdmx»); +1 prueba.
 - 2026-11-29 02:16 · v4.12.164 · `cifraCorta()` / `pesosCorto()`: positivo chico que redondea a 0 sale «<1» / «<$1» (antes «$0»); +1 prueba.
+- 2026-11-29 05:16 · v4.12.174 · `enMinutos()` lee días con horas («1 d 3 h», «1 día 4 horas», «2 días y 18 h») y «1 día y medio» / «2 días y medio»; antes sin texto en la cuenta regresiva; +1 prueba.

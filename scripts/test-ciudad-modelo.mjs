@@ -2943,5 +2943,8 @@ test('estatusBarco(): estatus de naviera en inglés con los nombres cortos (4.12
   assert.equal(estatusBarco('semaforo rojo'), 'Semáforo rojo'); assert.equal(estatusBarco('EN MODULACION'), 'En modulación'); assert.equal(estatusBarco('CARGA AEREA'), 'Carga aérea');
   assert.equal(estatusBarco('VIAJE'), 'Viaje', 'sólo palabras completas'); assert.equal(estatusBarco('TRANSITO MARITIMO'), 'En el mar');
 });
-
-
+test('enMinutos(): días con horas y «día y medio» (4.12.174)', () => {
+  assert.equal(enMinutos('1 d 3 h'), 'en 1 d'); assert.equal(enMinutos('1 día 4 horas'), 'en 1 d'); assert.equal(enMinutos('2 días y 18 h'), 'en 3 d');
+  assert.equal(enMinutos('1 día y medio'), 'en 2 d'); assert.equal(enMinutos('2 días y medio'), 'en 3 d'); assert.equal(enMinutos('en 3 días y 2 hrs'), 'en 3 d');
+  assert.equal(enMinutos('1 d y'), ''); assert.equal(enMinutos('2 días'), 'en 2 d');
+});
