@@ -2308,6 +2308,15 @@ test('textoSync: más palabras de fallo, avisos y en curso (4.12.84)', () => {
   assert.deepEqual(b.map((x) => [x.icono, x.cuando, x.texto]), [['⚠️', '10:40', 'Falló una actualización de datos']]);
 });
 
+test('textoSync: puntuación alrededor, terminó con detalles y más palabras en curso (4.12.166)', () => {
+  for (const e of ['Success.', 'OK!', ' [done] ', '"completed"', 'Listo…']) assert.deepEqual(textoSync(e), { icono: '🔄', texto: 'Se actualizaron los datos' });
+  for (const e of ['error:', 'FAILED!', '(timeout)']) assert.equal(textoSync(e).icono, '⚠️');
+  for (const w of ['Completed with errors', 'success_with_warnings', 'Partial success.', 'con errores', 'Advertencias', 'terminado con avisos']) assert.equal(textoSync(w).texto, 'Se actualizaron los datos · con avisos');
+  for (const r of ['processing', 'Syncing...', 'sincronizando', 'en ejecución', 'in-queue']) assert.deepEqual(textoSync(r), { icono: '🔄', texto: 'Actualizando los datos' });
+  assert.equal(textoSync('¿raro?').texto, 'Se actualizaron los datos · raro');
+  assert.equal(textoSync('...').texto, 'Se actualizaron los datos');
+});
+
 test('textoSync: sinónimos de éxito y de fallo (4.12.101)', () => {
   for (const e of ['COMPLETED', ' done ', 'Terminado', 'finished', 'succeeded', 'Listo', 'completada']) assert.deepEqual(textoSync(e), { icono: '🔄', texto: 'Se actualizaron los datos' });
   for (const f of ['timeout', 'TIMED_OUT', 'timed-out', 'Aborted']) assert.deepEqual(textoSync(f), { icono: '⚠️', texto: 'Falló una actualización de datos' });

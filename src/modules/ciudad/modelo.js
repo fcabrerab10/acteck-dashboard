@@ -982,15 +982,18 @@ export function fechaCorta(x, hoy) {
 // avisos («warn», «warnings», «aviso(s)», «partial», «parcial») y en curso («running», «pending», «en_curso», «en proceso»
 // → 🔄 «Actualizando los datos»); antes salía la palabra cruda («Se actualizaron los datos · running»).
 export function textoSync(status, fuente) {
-  const st = unirTexto(typeof status === 'string' ? status.toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ') : status), f = unirTexto(fuente);
+  // 4.12.166: sin puntuación alrededor («Success.», «OK!», «error:», «[running]» → como la palabra sola; antes «· success.»).
+  const st = unirTexto(typeof status === 'string' ? status.toLowerCase().replace(/[_-]+/g, ' ').replace(/^[\s.,;:!¡?¿…()[\]{}"'*]+|[\s.,;:!¡?¿…()[\]{}"'*]+$/g, '').replace(/\s+/g, ' ') : status), f = unirTexto(fuente);
   // 4.12.101: «timeout» / «timed out» / «aborted» también son fallo, y «completed», «done», «terminado», «listo»… son éxito
   // (antes la bitácora decía «Se actualizaron los datos · completed» con la palabra cruda).
   if (['error', 'errors', 'errored', 'failed', 'fail', 'failure', 'fallo', 'falló', 'fallido', 'fallida', 'timeout', 'timed out', 'time out', 'aborted', 'abortado', 'abortada'].includes(st)) return { icono: '⚠️', texto: unirTexto('Falló una actualización de datos', f) };
-  if (['warning', 'warnings', 'warn', 'aviso', 'avisos', 'partial', 'parcial'].includes(st)) return { icono: '🔄', texto: unirTexto('Se actualizaron los datos', f, 'con avisos') };
+  // 4.12.166: terminó con detalles («completed with errors», «success with warnings», «partial success», «con errores»,
+  // «advertencias») = con avisos; antes salía la frase cruda tras «Se actualizaron los datos».
+  if (['warning', 'warnings', 'warn', 'aviso', 'avisos', 'partial', 'parcial', 'advertencia', 'advertencias', 'partially completed', 'partial success', 'partially successful', 'completed with errors', 'completed with warnings', 'success with warnings', 'succeeded with warnings', 'done with errors', 'done with warnings', 'con errores', 'con avisos', 'con advertencias', 'completado con errores', 'completado con avisos', 'terminado con errores', 'terminado con avisos', 'parcialmente completado'].includes(st)) return { icono: '🔄', texto: unirTexto('Se actualizaron los datos', f, 'con avisos') };
   // 4.12.106: «cancelled» / «skipped» / «cancelado» / «omitido» ya no se anuncian como actualización (antes «Se actualizaron los
   // datos · cancelled»): ⏸️ «Se canceló una actualización de datos»; «queued» / «en cola» / «esperando» cuentan como en curso.
   if (['cancelled', 'canceled', 'cancel', 'cancelado', 'cancelada', 'skipped', 'skip', 'omitido', 'omitida', 'stopped', 'detenido', 'detenida'].includes(st)) return { icono: '⏸️', texto: unirTexto('Se canceló una actualización de datos', f) };
-  if (['running', 'pending', 'started', 'in progress', 'en curso', 'en proceso', 'procesando', 'queued', 'waiting', 'en cola', 'esperando', 'pendiente'].includes(st)) return { icono: '🔄', texto: unirTexto('Actualizando los datos', f) };
+  if (['running', 'pending', 'started', 'in progress', 'en curso', 'en proceso', 'procesando', 'queued', 'waiting', 'en cola', 'esperando', 'pendiente', 'processing', 'syncing', 'in queue', 'sincronizando', 'actualizando', 'iniciado', 'en ejecución', 'en ejecucion', 'ejecutando'].includes(st)) return { icono: '🔄', texto: unirTexto('Actualizando los datos', f) };
   return { icono: '🔄', texto: unirTexto('Se actualizaron los datos', f, ['', 'success', 'succeeded', 'successful', 'ok', 'exito', 'éxito', 'exitoso', 'exitosa', 'completed', 'complete', 'completado', 'completada', 'done', 'finished', 'terminado', 'terminada', 'listo', 'lista', 'correcto', 'correcta'].includes(st) ? '' : st) };
 }
 // Fuente de la última sincronización (4.12.47): el `status_key` de `sync_events` con el título del catálogo del importador
