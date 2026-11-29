@@ -263,7 +263,14 @@ const ACENTOS = { MERIDA: 'Mérida', JUAREZ: 'Juárez', CULIACAN: 'Culiacán', M
   MENDEZ: 'Méndez', CUNDUACAN: 'Cunduacán', HUNUCMA: 'Hunucmá', HALACHO: 'Halachó', MAXCANU: 'Maxcanú', ZIMATLAN: 'Zimatlán', TARIMBARO: 'Tarímbaro', PERIBAN: 'Peribán',
   JERECUARO: 'Jerécuaro', XICHU: 'Xichú', PENAMILLER: 'Peñamiller', SERDAN: 'Serdán', XONACATLAN: 'Xonacatlán', ZUMPAHUACAN: 'Zumpahuacán', TOMAS: 'Tomás', SIMON: 'Simón',
   POLOTITLAN: 'Polotitlán', CARBON: 'Carbón', PIRAMIDES: 'Pirámides', COCOTITLAN: 'Cocotitlán', MARIN: 'Marín', TERAN: 'Terán', TREVINO: 'Treviño', CASTANOS: 'Castaños',
-  COSALA: 'Cosalá', BACUM: 'Bácum', BENJAMIN: 'Benjamín', ELIAS: 'Elías', MAZATAN: 'Mazatán', YECORA: 'Yécora', HUEPAC: 'Huépac', BAVIACORA: 'Baviácora', BANAMICHI: 'Banámichi' };
+  COSALA: 'Cosalá', BACUM: 'Bácum', BENJAMIN: 'Benjamín', ELIAS: 'Elías', MAZATAN: 'Mazatán', YECORA: 'Yécora', HUEPAC: 'Huépac', BAVIACORA: 'Baviácora', BANAMICHI: 'Banámichi',
+  // 4.12.161: palabras comunes de plazas, colonias y giros de sucursal (antes «Plaza Americas», «Centro Historico», «Plaza Pacifico»,
+  // «San Angel», «Av. Revolucion», «Papeleria», «Optica»).
+  AMERICAS: 'Américas', HISTORICO: 'Histórico', PACIFICO: 'Pacífico', ATLANTICO: 'Atlántico', PENINSULA: 'Península', OCEANO: 'Océano',
+  PUBLICA: 'Pública', AVIACION: 'Aviación', REPUBLICA: 'República', REVOLUCION: 'Revolución', MARTIRES: 'Mártires', HEROES: 'Héroes',
+  MINERIA: 'Minería', TECNOLOGICO: 'Tecnológico', POLITECNICO: 'Politécnico', AUTONOMA: 'Autónoma', ANGEL: 'Ángel', JERONIMO: 'Jerónimo',
+  LINEA: 'Línea', ELECTRONICA: 'Electrónica', COMPUTACION: 'Computación', PAPELERIA: 'Papelería', TELEFONIA: 'Telefonía', OPTICA: 'Óptica',
+  MUSICA: 'Música', CAFETERIA: 'Cafetería' };
 const CONECTORES = new Set(['DE', 'DEL', 'LA', 'LAS', 'LOS', 'Y', 'EL']);
 const EDO_SIGLA = Object.fromEntries(['AGS', 'CAMP', 'CHIS', 'CHIH', 'COAH', 'COL', 'DGO', 'GTO', 'GRO', 'HGO', 'JAL', 'MEX', 'MICH', 'MOR', 'NAY', 'OAX', 'PUE', 'QRO', 'SIN', 'SON', 'TAB', 'TAMPS', 'TLAX', 'VER', 'YUC', 'ZAC']
   .map((s) => [s, `${s}.`]).concat([['NL', 'N.L.'], ['SLP', 'S.L.P.'], ['BC', 'B.C.'], ['BCS', 'B.C.S.'], ['QROO', 'Q. ROO']]));

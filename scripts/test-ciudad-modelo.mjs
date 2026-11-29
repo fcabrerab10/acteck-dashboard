@@ -2879,3 +2879,10 @@ test('numero(): unidad tras el múltiplo y conteos de tareas (4.12.150)', () => 
     ['1,200 pz', 1200], ['5 mil pesos', 5000], ['3 mil', 3000], ['5 m pz', 0], ['mil', 0], ['pz', 0]]) assert.equal(numero(s), r, s);
   assert.equal(piezasTexto('1.2 mil pz'), '1,200 pz'); assert.equal(pendientesTexto('3 pendientes', '2 hechas'), '3 pendientes hoy · 2 hechas');
 });
+
+test('nombreSucursal() / nombreCiudad(): plazas, colonias y giros acentuados (4.12.161)', () => {
+  for (const [s, r] of [['PLAZA AMERICAS CANCUN', 'Plaza Américas Cancún'], ['CENTRO HISTORICO', 'Centro Histórico'], ['SAN ANGEL', 'San Ángel'],
+    ['AV. REVOLUCION', 'Av. Revolución'], ['PAPELERIA SAN JERONIMO', 'Papelería San Jerónimo'], ['PLAZA PACIFICO', 'Plaza Pacífico'],
+    ['HEROES TECAMAC', 'Héroes Tecámac'], ['OPTICA LINEA ELECTRONICA', 'Óptica Línea Electrónica'], ['Plaza Americas', 'Plaza Americas']]) assert.equal(nombreSucursal(s), r, s);
+  assert.equal(nombreCiudad('SAN ANGEL'), 'San Ángel');
+});
