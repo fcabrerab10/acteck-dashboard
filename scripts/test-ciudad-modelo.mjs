@@ -2677,6 +2677,10 @@ test('nombreCiudad: conserva la eñe y los acentos del original (4.12.103)', () 
   assert.equal(nombreCiudad('COLON QRO'), 'Colón, Qro.'); assert.equal(nombreCiudad('PABELLON DE ARTEAGA'), 'Pabellón de Arteaga');
   assert.equal(nombreCiudad('CD. CONSTITUCION'), 'Ciudad Constitución'); assert.equal(nombreCiudad('IXTLAHUACAN DE LOS MEMBRILLOS'), 'Ixtlahuacán de los Membrillos');
   assert.equal(nombreCiudad('ALAMO TEMAPACHE'), 'Álamo Temapache'); assert.equal(nombreCiudad('COLONIA CENTRO'), 'Colonia Centro');
+  // 4.12.158: municipios de Jalisco y el Bajío
+  assert.equal(nombreCiudad('PONCITLAN'), 'Poncitlán'); assert.equal(nombreCiudad('UNION DE TULA'), 'Unión de Tula');
+  assert.equal(nombreCiudad('SAN SEBASTIAN DEL OESTE'), 'San Sebastián del Oeste'); assert.equal(nombreCiudad('CORTAZAR GTO'), 'Cortázar, Gto.');
+  assert.equal(nombreCiudad('LA HUERTA'), 'La Huerta');
   assert.equal(nombreCiudad(123), ''); assert.equal(nombreCiudad(null), '');
 });
 test('nombreCiudad / nombreSucursal: plazas comunes con acento (4.12.103)', () => {
