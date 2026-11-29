@@ -1303,9 +1303,12 @@ export function cifraCorta(v) {
   // sin «.0» (1,000 → «1 K») y desde 9,950 sigue entero («10 K»).
   if (a >= 9950) return `${s}${Math.round(a / 1e3)} K`;
   if (a >= 999.5) return `${s}${(a / 1e3).toFixed(1).replace(/\.0$/, '')} K`;
+  // 4.12.164: un positivo chico que redondea a 0 (residuo de centavos de cartera, 0.4 pz) dice «<1» (pesos «<$1»), como
+  // `porcentaje()`; antes «0» / «$0», como si no hubiera nada («cartera vencida $0» en el panel). Negativos chicos y 0 siguen «0».
+  if (n > 0 && Math.round(a) === 0) return '<1';
   return `${s}${Math.round(a)}`;
 }
-export const pesosCorto = (v) => { const c = cifraCorta(v); return c[0] === '-' ? `-$${c.slice(1)}` : `$${c}`; };
+export const pesosCorto = (v) => { const c = cifraCorta(v); return c[0] === '-' ? `-$${c.slice(1)}` : c[0] === '<' ? `<$${c.slice(1)}` : `$${c}`; };
 
 // Barra superior tipo recursos (3.90.42): toma la salida de `calcular()` de Inicio (mismos números) y arma los 4 recursos,
 // cada uno con el edificio al que lleva al tocarlo. Lo que no venga se omite. Cobertura sin ritmo (NaN/∞) → sin «d» (3.90.86).

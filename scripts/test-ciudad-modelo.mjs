@@ -2894,3 +2894,8 @@ test('nombreCiudad: palabras con guion y «Gustavo A. Madero» (4.12.162)', () =
 test('nombreCiudad: «CDMX» tras la alcaldía queda en mayúsculas (4.12.163)', () => {
   for (const [s, r] of [['COYOACAN, CDMX', 'Coyoacán, CDMX'], ['TLALPAN CDMX', 'Tlalpan CDMX'], ['Benito Juárez, cdmx.', 'Benito Juárez, CDMX.'], ['CDMX', 'CDMX'], ['MEXICO, CDMX', 'CDMX']]) assert.equal(nombreCiudad(s), r, s);
 });
+test('cifraCorta / pesosCorto: positivo chico que redondea a 0 dice «<1» (4.12.164)', () => {
+  assert.equal(cifraCorta(0.4), '<1'); assert.equal(pesosCorto(0.35), '<$1'); assert.equal(pesosCorto('$0.30'), '<$1');
+  assert.equal(cifraCorta(0.5), '1'); assert.equal(cifraCorta(0), '0'); assert.equal(pesosCorto(0), '$0');
+  assert.equal(cifraCorta(-0.2), '0'); assert.equal(pesosCorto(-0.4), '$0'); assert.equal(pesosCorto(null), '$0'); assert.equal(cifraCorta(1e-9), '<1');
+});
