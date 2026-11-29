@@ -1047,8 +1047,10 @@ export function nombrePersona(p) {
     }).join(' ');
   }
   if (n) return n;
+  // 4.12.155: una inicial suelta lleva punto («j.perez@» → «J. Pérez», antes «J Pérez»); los números se quedan («ana2» distingue
+  // a dos Anas).
   const e = unirTexto(p?.email).split('@')[0].split(/[._\-+\s]+/).filter((w) => /\p{L}/u.test(w))
-    .map((w) => w.charAt(0).toLocaleUpperCase('es-MX') + w.slice(1).toLocaleLowerCase('es-MX'))
+    .map((w) => w.charAt(0).toLocaleUpperCase('es-MX') + w.slice(1).toLocaleLowerCase('es-MX') + (/^\p{L}$/u.test(w) ? '.' : ''))
     // 4.12.153: el nombre sacado del correo también recupera acentos comunes («jose.perez@» → «José Pérez»; antes «Jose Perez»).
     .map((w) => (/[áéíóúñ]/i.test(w) ? w : ACENTOS_NOMBRE[norm(w)] || w)).join(' ');
   return e || 'Persona';

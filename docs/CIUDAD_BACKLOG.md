@@ -452,6 +452,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (4.12.148) 2026-11-28 15:16 · `cifraCorta()` / `pesosCorto()` llevan un decimal debajo de 10 K («$1.2 K», «$2.5 K», «9.9 K»; antes «$1 K» / «$3 K» perdían casi la mitad) sin «.0» (1,000 → «1 K»); desde 9,950 sigue entero; +aserciones.
   - [x] (4.12.152) 2026-11-28 22:36 · `nombrePersona()` recupera los acentos de nombres y apellidos comunes cuando el nombre llega todo en mayúsculas o minúsculas («JOSE PEREZ HERNANDEZ» → «José Pérez Hernández», «MARIA NUÑEZ» → «María Núñez», «jose-ramon» → «José-Ramón»; antes «Jose Perez» en el escritorio, la tarjeta y el globo). La palabra que ya trae acento y el nombre mixto se respetan; +1 prueba (241).
 
+  - [x] (4.12.155) 2026-11-28 23:35 · `nombrePersona()`: en el nombre sacado del correo una inicial suelta lleva punto («j.perez@» → «J. Pérez», «m.a.lopez@» → «M. A. López»; antes «J Pérez»).
 ## Necesita a Fernando (el agente no lo hace)
 
 - Nombres del personal de almacén/ventas que no está en el dashboard.
@@ -465,6 +466,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-11-28 23:35 · v4.12.155 · `nombrePersona()`: inicial suelta del correo con punto («j.perez@» → «J. Pérez»); +3 aserciones.
 - 2026-11-28 23:16 · v4.12.154 · `nombrePersona()`: «APELLIDOS, NOMBRE» sale en orden natural («PEREZ HERNANDEZ, JOSE» → «José Pérez Hernández»); un área tras la coma no se voltea.
 - 2026-11-28 22:56 · v4.12.153 · `nombrePersona()`: el nombre que sale del correo recupera acentos («jose.perez@» → «José Pérez»); +3 aserciones.
 - 2026-11-28 15:16 · v4.12.148 · cifraCorta/pesosCorto con un decimal debajo de 10 K («$1.2 K» en vez de «$1 K»).

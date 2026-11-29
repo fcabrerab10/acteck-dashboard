@@ -2690,6 +2690,9 @@ test('nombrePersona(): signos al inicio y siglas entre paréntesis (4.12.107)', 
   assert.equal(nombrePersona({ nombre: 'MARÍA (VENTAS)' }), 'María (Ventas)');
   assert.equal(nombrePersona({ nombre: 'JOSÉ DE LA CRUZ' }), 'José de la Cruz');
   assert.equal(nombrePersona({ nombre: "ANA-MARÍA O'NEIL" }), "Ana-María O'Neil");
+  assert.equal(nombrePersona({ email: 'm.a.lopez@x.com' }), 'M. A. López');
+  assert.equal(nombrePersona({ email: 'j.perez@x.com' }), 'J. Pérez');
+  assert.equal(nombrePersona({ email: '123@x.com' }), 'Persona');
 });
 
 test('4.12.109: más unidades de conteo al final', async () => {
