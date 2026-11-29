@@ -2964,3 +2964,11 @@ test('fechaCorta() con palabras relativas y fecha sin año (4.12.176)', () => {
   for (const x of ['31/02', '29 xyz', '13/13', 'pendiente', '']) assert.equal(fechaCorta(x, h), '', x);
   assert.equal(fechaIso('29 nov'), null); assert.equal(fechaIso('hoy'), null); // fechaIso no cambia
 });
+
+test('4.12.178 leeDias(): etiqueta al inicio (ETA, Días:, Plazo =, Tránsito:) y rango «entre A y B»', () => {
+  assert.equal(llegaBarco('ETA: 5 días'), 'llega en 5 d'); assert.equal(llegaBarco('ETA 5'), 'llega en 5 d'); assert.equal(faltanDias('eta=3'), 'en 3 d');
+  assert.equal(faltanDias('Días: 5'), 'en 5 d'); assert.equal(llegaBarco('Plazo = 2 semanas'), 'llega en 14 d'); assert.equal(faltanDias('Tránsito: 20 d'), 'en 20 d');
+  assert.equal(faltanDias('Tiempo de entrega: 10 días'), 'en 10 d'); assert.equal(llegaBarco('ETA: en 4 días'), 'llega en 4 d'); assert.equal(llegaBarco('ETA: mañana'), 'llega mañana');
+  assert.equal(llegaBarco('entre 5 y 7 días'), 'llega en 7 d'); assert.equal(faltanDias('en entre 2 y 3 semanas'), 'en 21 d');
+  assert.equal(llegaBarco('eta'), 'sin ETA'); assert.equal(faltanDias('Días'), ''); assert.equal(faltanDias('Etapa 3'), ''); assert.equal(llegaBarco('5 días'), 'llega en 5 d');
+});

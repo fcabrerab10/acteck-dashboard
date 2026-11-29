@@ -1403,7 +1403,10 @@ const leeDias = (v) => {
   // leen como la cantidad (antes «sin ETA» / sin texto).
   // 4.12.115: plazo con «en», «dentro de», «faltan», «llega en», «sale en» al inicio («en 5 días», «dentro de 2 semanas»,
   // «faltan 3 días») se lee como la cantidad (antes «sin ETA» / sin texto).
-  v = v.replace(/^\s*(?:(?:llega|sale)\s+en|dentro\s+de|faltan?|en)\s+(?=\S)/i, '');
+  // 4.12.178: etiqueta al inicio («ETA: 5 días», «ETA 5», «Días: 5», «Plazo = 2 semanas», «Tránsito: 20 d») se aparta y
+  // «entre 5 y 7 días» es rango como «5-7 días» (antes «sin ETA» / sin texto).
+  v = v.replace(/^\s*(?:eta\b\s*[:=]?|(?:d[ií]as|plazo|tr[aá]nsito|tiempo(?:\s+de\s+(?:entrega|tr[aá]nsito))?)\s*[:=])\s*(?=\S)/i, '');
+  v = v.replace(/^\s*(?:(?:llega|sale)\s+en|dentro\s+de|faltan?|en)\s+(?=\S)/i, '').replace(/^\s*entre\s+(\d+(?:[.,]\d+)?)\s+y\s+(?=\d)/i, '$1-');
   // 4.12.120: días relativos de plazo: «hoy» = 0, «mañana» = 1, «pasado mañana» = 2 (antes «sin ETA»). «Ayer»/«antier» sólo
   // valen como antigüedad (`haceDias()`): en una ETA no son plazo.
   const rel = /^\s*(hoy|ma[ñn]ana|pasado\s+ma[ñn]ana)\.?\s*$/i.exec(v); if (rel) return /^hoy/i.test(rel[1]) ? 0 : /^pasado/i.test(rel[1]) ? 2 : 1;
