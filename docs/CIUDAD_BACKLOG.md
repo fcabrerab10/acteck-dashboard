@@ -448,6 +448,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (4.12.143) 2026-11-28 04:56 · `nombreCiudad()` pone espacio en la coma pegada y lee la sigla del estado tras coma («MONTERREY,NL» / «MONTERREY, NL» → «Monterrey, N.L.», «LEON,GTO.» → «León, Gto.»; antes «Monterrey,nl» / «Leon,gto.») y «EDO MEX» / «EDO. MEX.» → «Estado de México» (antes «Edo, Mex.»); +1 prueba (234).
   - [x] (4.12.144) 2026-11-28 05:16 · `nombreCiudad()` lee «MEXICO D.F.», «MÉXICO, DF», «CIUDAD DE MEXICO, CDMX» y «CD. DE MEXICO D.F.» como «CDMX» (antes «México D.F.» / «México, D.F.»); «Edo. de México», «Nuevo México» y «Mexicali» no cambian; +1 prueba (235).
   - [x] (4.12.148) 2026-11-28 15:16 · `cifraCorta()` / `pesosCorto()` llevan un decimal debajo de 10 K («$1.2 K», «$2.5 K», «9.9 K»; antes «$1 K» / «$3 K» perdían casi la mitad) sin «.0» (1,000 → «1 K»); desde 9,950 sigue entero; +aserciones.
+  - [x] (4.12.152) 2026-11-28 22:36 · `nombrePersona()` recupera los acentos de nombres y apellidos comunes cuando el nombre llega todo en mayúsculas o minúsculas («JOSE PEREZ HERNANDEZ» → «José Pérez Hernández», «MARIA NUÑEZ» → «María Núñez», «jose-ramon» → «José-Ramón»; antes «Jose Perez» en el escritorio, la tarjeta y el globo). La palabra que ya trae acento y el nombre mixto se respetan; +1 prueba (241).
 
 ## Necesita a Fernando (el agente no lo hace)
 
@@ -829,3 +830,4 @@ Principios que no se rompen en ninguna etapa:
 - 2026-11-28 15:36 · v4.12.149 · Plazos «la próxima semana», «la semana que entra», «el próximo mes», «el mes que viene» (7 / 30 d) y «5 días (aprox.)» ya se leen en el puerto, los barcos y la bitácora (antes «sin ETA»); en la antigüedad cuentan como «hoy»; +1 prueba.
 - 2026-11-28 15:56 · v4.12.150 · `numero()` lee la unidad tras el múltiplo («1.2 mil pz», «2.5k piezas», «3 millones de unidades») y conteos «3 pendientes», «12 tareas», «2 hechas»; antes 0 («0 pz», «0 pendientes hoy») en globos y tarjetas; +1 prueba.
 - 2026-11-28 22:15 · v4.12.151 · `haceDias()` trata un plazo escrito a futuro («en 3 días», «dentro de 2 semanas», «faltan 5 días», «llega en 4 d») como «hoy», igual que un número futuro; antes salía «hace 3 d», leído como antigüedad, en la bitácora y la tarjeta del camión; +1 prueba.
+- 2026-11-28 22:36 · v4.12.152 · `nombrePersona()` pone los acentos a nombres y apellidos comunes que llegan en mayúsculas sin acento («JOSE PEREZ» → «José Pérez», «MARIA NUÑEZ» → «María Núñez»); +1 prueba.

@@ -1011,6 +1011,16 @@ export function tituloCamion(c, promo) {
 // en el escritorio y el globo); números y separadores solos no cuentan («123», «.» → «Persona»).
 // 4.12.34: el nombre que llega TODO en mayúsculas o TODO en minúsculas («ANA LÓPEZ DE LA CRUZ», «juan pérez») sale legible
 // («Ana López de la Cruz», «Juan Pérez»); uno ya escrito con mayúsculas y minúsculas («Ana McGregor») se respeta tal cual.
+// 4.12.152: el nombre en mayúsculas/minúsculas sin acentos recupera los de los nombres y apellidos comunes («JOSE PEREZ
+// HERNANDEZ» → «José Pérez Hernández», «MARIA NUÑEZ» → «María Núñez», «JOSE-RAMON» → «José-Ramón»; antes «Jose Perez»
+// en el escritorio, la tarjeta y el globo). Una palabra que ya trae acento se respeta; uno escrito con mayúsculas y minúsculas, también.
+const ACENTOS_NOMBRE = Object.fromEntries(('José Jesús María Ramón Raúl Rubén Simón Héctor Óscar Iván Víctor César Ángel Ángeles '
+  + 'Andrés Tomás Nicolás Joaquín Germán Adrián Julián Sebastián Martín Agustín Fermín Efraín Benjamín Inés Mónica Verónica '
+  + 'Sofía Lucía Rocío Belén Bárbara Débora Noé Moisés Matías Elías Isaías Jonás Lázaro Néstor Íñigo Álvaro Hernán '
+  + 'Pérez López García Martínez Hernández González Rodríguez Sánchez Ramírez Gómez Díaz Jiménez Gutiérrez Álvarez Fernández '
+  + 'Vázquez Domínguez Suárez Muñoz Núñez Méndez Chávez Ríos Velázquez Márquez Benítez Ibáñez Juárez Ordóñez Peláez '
+  + 'Páez Báez Sáenz Rentería Echeverría Guzmán Durán Galván Beltrán Cortés Valdés Montaño Calderón León Bermúdez Velásquez')
+  .split(' ').map((w) => [norm(w), w]));
 export function nombrePersona(p) {
   const n = unirTexto(p?.nombre).replace(/\s+/g, ' ');
   if (n && /\p{L}/u.test(n) && (!/\p{Ll}/u.test(n) || !/\p{Lu}/u.test(n))) {
@@ -1021,7 +1031,8 @@ export function nombrePersona(p) {
       const [, a, c, p] = /^([("«'“¿¡[]*)(.*?)([.,;:)"»'”\]]*)$/u.exec(w);
       if (a.includes('(') && /^\p{Lu}{2,4}$/u.test(c) && !/[AEIOUÁÉÍÓÚ]/u.test(c)) return w;
       return a + (i > 0 && !a && CONECTORES.has(norm(c)) ? c.toLocaleLowerCase('es-MX')
-        : c.toLocaleLowerCase('es-MX').replace(/(^|[-'’./])(\p{L})/gu, (_, s, l) => s + l.toLocaleUpperCase('es-MX'))) + p;
+        : c.toLocaleLowerCase('es-MX').replace(/(^|[-'’./])(\p{L})/gu, (_, s, l) => s + l.toLocaleUpperCase('es-MX'))
+          .replace(/\p{L}+/gu, (s) => (/[áéíóú]/i.test(s) ? s : ACENTOS_NOMBRE[norm(s)] || s))) + p;
     }).join(' ');
   }
   if (n) return n;

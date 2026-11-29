@@ -1743,6 +1743,17 @@ test('nombrePersona(): sin nombre usa el correo y sin nada dice «Persona» (ant
   assert.equal(per.rol, 'direccion');
 });
 
+test('nombrePersona(): el nombre en mayúsculas sin acentos recupera los de nombres y apellidos comunes (4.12.152)', () => {
+  assert.equal(nombrePersona({ nombre: 'JOSE PEREZ HERNANDEZ' }), 'José Pérez Hernández');
+  assert.equal(nombrePersona({ nombre: 'MARIA NUÑEZ DE LA CRUZ' }), 'María Núñez de la Cruz');
+  assert.equal(nombrePersona({ nombre: 'jose-ramon gonzalez' }), 'José-Ramón González');
+  assert.equal(nombrePersona({ nombre: 'OSCAR IVAN LOPEZ (JP)' }), 'Óscar Iván López (JP)');
+  assert.equal(nombrePersona({ nombre: 'JOSÉ PEREZ' }), 'José Pérez');
+  assert.equal(nombrePersona({ nombre: 'Jose Perez' }), 'Jose Perez'); // mixto: se respeta
+  assert.equal(nombrePersona({ nombre: 'LUIS RUIZ ORTIZ' }), 'Luis Ruiz Ortiz');
+  assert.equal(nombrePersona({ nombre: 'DE LEON' }), 'De León');
+  assert.equal(nombrePersona({ email: 'jose.perez@x.com' }), 'Jose Perez'); // el correo sigue tal cual
+});
 test('nombreTienda(): sin sucursal o sin nombre de cuenta ya no dice «null» y la tarjeta la encuentra', () => {
   assert.equal(nombreTienda({ nombreCuenta: 'Pcel', cuenta: '10', sucursal: ' Centro ' }), 'Pcel · Centro');
   assert.equal(nombreTienda({ nombreCuenta: null, cuenta: '10', sucursal: 'Centro' }), '10 · Centro');
