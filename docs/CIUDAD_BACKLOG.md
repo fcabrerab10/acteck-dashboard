@@ -385,6 +385,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (4.7.76) `juntarCapas()` / `capaVisible()` sólo aceptan nombres de capa en texto y sin espacios: un objeto ya no da la capa «[object Object]» y ' mapa ' empata con 'mapa' (antes se repetía y el objeto de la capa mapa se veía de cerca).
   - [x] (4.12.87) 2026-11-26 15:36 · `enMinutos()` lee con `leeNum()` y la unidad de minutos al final («15 min», «90 minutos», «5 mins.»; antes salía vacío en la misión y la burbuja de la reunión); +1 prueba.
   - [x] (4.12.177) 2026-11-29 06:16 · `dsoTexto()` aparta las etiquetas «Días», «Plazo», «Días de cobro», «Días cartera» («Días: 45» → «DSO 45 días»; antes vacío).
+  - [x] (4.12.180) 2026-11-29 15:56 · `hexCss()` acepta colores CSS en texto («#0A84FF», « #abc » → «#aabbcc»); antes salían gris. Texto mal formado («#abcd», «#ff000080») sigue gris.
 
   - [x] (4.7.77) `llegaBarco()`, `enMinutos()` y `haceDias()` sólo leen número o texto: una ETA/minutos/antigüedad que llega como lista u objeto ya no sale «llega hoy» / «empieza ya» / «hoy» (`[]` valía 0) y `haceDias(' ')` en blanco ya no dice «hoy».
   - [x] (4.7.78) `hexCss()` sólo acepta enteros 0..0xFFFFFF: un color decimal (255.7, -0.4) ya no se redondea a otro color (#000100 / negro), sale gris como dato roto.

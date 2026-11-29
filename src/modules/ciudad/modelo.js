@@ -1680,7 +1680,7 @@ export const COLOR_CUENTA = { ct: 0x0A84FF, cva: 0xFF9F0A, dicotech: 0x30D158, d
 export function colorCuenta(cuenta, omision = 0x8E8E93) { const k = unirTexto(cuenta).toLowerCase(); return (k && Object.hasOwn(COLOR_CUENTA, k) && COLOR_CUENTA[k]) || omision; }
 // Color inválido (undefined, texto, negativo, > 0xFFFFFF) → gris de omisión; antes salía «#000NaN» (CSS inválido).
 // Sólo enteros 0..0xFFFFFF: un decimal (255.7, -0.4) es dato roto y va gris, no un color redondeado.
-export const hexCss = (n) => { const v = typeof n === 'number' || (typeof n === 'string' && n.trim() !== '') ? Number(n) : NaN; return `#${(Number.isInteger(v) && v >= 0 && v <= 0xFFFFFF ? v : 0x8E8E93).toString(16).padStart(6, '0')}`; };
+export const hexCss = (n) => { const h = typeof n === 'string' ? /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(n.trim()) : null; if (h) return `#${(h[1].length === 3 ? h[1].replace(/./g, '$&$&') : h[1]).toLowerCase()}`; const v = typeof n === 'number' || (typeof n === 'string' && n.trim() !== '') ? Number(n) : NaN; return `#${(Number.isInteger(v) && v >= 0 && v <= 0xFFFFFF ? v : 0x8E8E93).toString(16).padStart(6, '0')}`; };
 
 /** Sede de cada cuenta de sell out (de dónde es el cliente). Las que reportan estado en el sell out lo usan primero. */
 export const SEDE_POR_CUENTA = {

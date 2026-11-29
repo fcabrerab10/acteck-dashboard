@@ -1332,6 +1332,8 @@ test('posDe y hexCss aguantan entradas inválidas (4.3.21)', () => {
   assert.equal(hexCss(CAPA_TONOS.noExiste), '#8e8e93', 'tono desconocido de la cadena');
   for (const n of [-0.4, 255.7, ' 12.5 ', 0.5]) assert.equal(hexCss(n), '#8e8e93', `hexCss(${n}) decimal gris (4.7.78)`);
   assert.equal(hexCss(' 255 '), '#0000ff'); assert.equal(hexCss(-0), '#000000');
+  assert.equal(hexCss('#0A84FF'), '#0a84ff'); assert.equal(hexCss(' #abc '), '#aabbcc'); assert.equal(hexCss('#FFF'), '#ffffff');
+  for (const n of ['#abcd', '#12345', '#ggg', 'abc', '#ff000080', '#']) assert.equal(hexCss(n), '#8e8e93', `hexCss(${n}) gris (4.12.180)`);
 });
 
 test('datosEnFecha y camionesTemporada aguantan listas que no son lista (4.3.22)', () => {
