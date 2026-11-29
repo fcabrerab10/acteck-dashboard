@@ -470,6 +470,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (4.12.170) 2026-11-29 03:56 · `piezasTexto()` / `piezasSiHay()` apartan la etiqueta al inicio («Pz: 12», «Piezas 1,200», «Cant. 12», «Qty: 12», «x12», como capturan hojas y packing lists; antes «0 pz» en globos del contenedor, tarima y bitácora); +aserciones.
   - [x] (4.12.171) 2026-11-29 04:16 · `temperaturaTexto()` aparta la etiqueta al inicio («Temp: 24°C», «Temperatura 24», «Máx 24°», «T=24») y con doble unidad toma la primera («24°C / 75°F», «24 °C (75 °F)»); antes salía vacío en el clima de la barra; +aserciones.
   - [x] (4.12.172) 2026-11-29 04:36 · `conteoTareas()` pura y probada: el globo y la tarjeta de la persona leen pendientes/hechas con etiqueta («Pendientes: 3», «Pend. 3», «Hechas=1»), abreviatura al final («3 pend.», «5 hechas.») y en palabras («tres», «una»); antes «0 pendientes hoy»; +aserciones.
+  - [x] (4.12.173) 2026-11-29 04:57 · `enMinutos()` lee segundos («20 seg» → «empieza ya», «45 s» / «90 segundos» / «2 min 30 s» / «1:30 min» → «en 1/2/3/2 min»); antes sin texto en la cuenta regresiva de la reunión; +aserciones.
 ## Necesita a Fernando (el agente no lo hace)
 
 - Nombres del personal de almacén/ventas que no está en el dashboard.
@@ -483,6 +484,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-11-29 04:57 · v4.12.173 · `enMinutos()` lee segundos («45 s», «90 segundos», «2 min 30 s», «1:30 min»); antes sin texto en la cuenta regresiva; +aserciones.
 - 2026-11-29 04:16 · v4.12.171 · `temperaturaTexto()` aparta la etiqueta al inicio («Temp: 24°C», «Máx 24°», «T=24») y con doble unidad toma la primera («24°C / 75°F»); antes vacío en el clima de la barra; +aserciones.
 - 2026-11-29 03:36 · v4.12.169 · `dsoTexto()` lee DSO con prefijo («DSO 45» → «DSO 45 días»; antes sin texto); +1 prueba.
 - 2026-11-29 03:18 · v4.12.168 · `estatusBarco()`: acentos de aduana y transporte en estatus desconocidos (trámite, importación, vía marítima, semáforo…); +1 prueba.

@@ -1490,6 +1490,8 @@ test('cadenaSuministro() en singular: «1 pz», «1 recién llegado», «1 barco
 test('enMinutos(): «empieza ya» en 0, minutos y horas; ilegible o negativa vacía; misión y burbuja de reunión', () => {
   assert.equal(enMinutos(0), 'empieza ya'); assert.equal(enMinutos(5), 'en 5 min'); assert.equal(enMinutos('12'), 'en 12 min');
   assert.equal(enMinutos(60), 'en 1 h'); assert.equal(enMinutos(65), 'en 1 h 5 min'); assert.equal(enMinutos(0.4), 'empieza ya');
+  assert.equal(enMinutos('20 seg'), 'empieza ya'); assert.equal(enMinutos('45 s'), 'en 1 min'); assert.equal(enMinutos('90 segundos'), 'en 2 min'); assert.equal(enMinutos('en 120 seg.'), 'en 2 min');
+  assert.equal(enMinutos('2 min 30 s'), 'en 3 min'); assert.equal(enMinutos('1:30 min'), 'en 2 min'); assert.equal(enMinutos('1:30'), 'en 1 h 30 min'); assert.equal(enMinutos('3 segadoras'), '');
   assert.equal(enMinutos('2 días'), 'en 2 d'); assert.equal(enMinutos('1 d'), 'en 1 d'); assert.equal(enMinutos('1.5 dias'), 'en 2 d'); assert.equal(enMinutos('2 semanas'), 'en 14 d'); assert.equal(enMinutos('1 sem.'), 'en 7 d'); assert.equal(enMinutos('3 dientes'), '');
   assert.equal(enMinutos(-3), ''); assert.equal(enMinutos('x'), ''); assert.equal(enMinutos(null), ''); assert.equal(enMinutos(Infinity), '');
   const hoy = new Date(2026, 9, 8, 10, 0);

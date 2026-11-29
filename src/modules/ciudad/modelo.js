@@ -951,6 +951,10 @@ function minutosTexto(t) {
   // 4.12.116: días y semanas en texto («2 días», «1 d», «1.5 dias», «2 semanas», «1 sem.»); antes «2 días» se leía como 2 min.
   if ((r = x.match(/^(\d+(?:\.\d+)?)\s*(?:d|d[ií]as?)\.?$/i))) return Number(r[1]) * 1440;
   if ((r = x.match(/^(\d+(?:\.\d+)?)\s*(?:sem|semanas?)\.?$/i))) return Number(r[1]) * 10080;
+  // 4.12.173: segundos («30 seg», «45 s», «90 segundos», «2 min 30 s», «1:30 min»); antes sin texto en la cuenta regresiva.
+  if ((r = x.match(/^(\d+(?:[.,]\d+)?)\s*(?:s|segs?|segundos?)\.?$/i))) return Number(r[1].replace(',', '.')) / 60;
+  if ((r = x.match(/^(\d+)\s*(?:m|min(?:uto)?s?)\.?\s*(?:y\s*)?([0-5]?\d)\s*(?:s|segs?|segundos?)\.?$/i))) return Number(r[1]) + Number(r[2]) / 60;
+  if ((r = x.match(/^(\d+):([0-5]\d)\s*(?:m|min(?:uto)?s?)\.?$/i))) return Number(r[1]) + Number(r[2]) / 60;
   return leeNum(x.replace(/(\d)\s*(?:m|min(?:uto)?s?)\.?\s*$/i, '$1')) ?? NaN;
 }
 export function enMinutos(min) {
