@@ -472,6 +472,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (4.12.172) 2026-11-29 04:36 · `conteoTareas()` pura y probada: el globo y la tarjeta de la persona leen pendientes/hechas con etiqueta («Pendientes: 3», «Pend. 3», «Hechas=1»), abreviatura al final («3 pend.», «5 hechas.») y en palabras («tres», «una»); antes «0 pendientes hoy»; +aserciones.
   - [x] (4.12.173) 2026-11-29 04:57 · `enMinutos()` lee segundos («20 seg» → «empieza ya», «45 s» / «90 segundos» / «2 min 30 s» / «1:30 min» → «en 1/2/3/2 min»); antes sin texto en la cuenta regresiva de la reunión; +aserciones.
   - [x] (4.12.175) 2026-11-29 05:36 · `cifraCorta()` / `pesosCorto()` desde 100 M (y 100 B) salen enteros como los K desde 10 K («950 M», «100 M», «1,200 B»; antes «950.0 M» / «1,200.0 B», más largos en etiquetas y tarjetas); debajo de 100 sigue un decimal («15.4 M»); +aserciones.
+  - [x] (4.12.176) 2026-11-29 05:57 · `fechaCorta()` también lee «hoy / ayer / antier / mañana / pasado mañana» y fechas sin año («29 nov», «29 de noviembre», «Nov 29», «29/11») contra hoy (antes sin fecha en tarjetas de barco y camión); `fechaIso()` no cambia.
 ## Necesita a Fernando (el agente no lo hace)
 
 - Nombres del personal de almacén/ventas que no está en el dashboard.
@@ -872,3 +873,4 @@ Principios que no se rompen en ninguna etapa:
 - 2026-11-29 02:16 · v4.12.164 · `cifraCorta()` / `pesosCorto()`: positivo chico que redondea a 0 sale «<1» / «<$1» (antes «$0»); +1 prueba.
 - 2026-11-29 05:16 · v4.12.174 · `enMinutos()` lee días con horas («1 d 3 h», «1 día 4 horas», «2 días y 18 h») y «1 día y medio» / «2 días y medio»; antes sin texto en la cuenta regresiva; +1 prueba.
 - 2026-11-29 05:36 · v4.12.175 · `cifraCorta()` / `pesosCorto()` desde 100 M (y 100 B) salen enteros como los K desde 10 K («950 M», «100 M», «1,200 B»; antes «950.0 M» / «1,200.0 B», más largos en etiquetas y tarjetas); debajo de 100 sigue un decimal («15.4 M»); +aserciones.
+- 2026-11-29 05:57 · v4.12.176 · `fechaCorta()` también lee «hoy / ayer / antier / mañana / pasado mañana» y fechas sin año («29 nov», «29 de noviembre», «Nov 29», «29/11») contra hoy (antes sin fecha en tarjetas de barco y camión); `fechaIso()` no cambia.

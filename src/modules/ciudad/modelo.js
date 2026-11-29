@@ -975,8 +975,23 @@ export function enMinutos(min) {
  *  el globo del contenedor/camión ya no dice «null · 1,200 pz» ni «salió undefined» (4.7.21). */
 // Fecha corta es-MX (4.7.42): «23 nov» para tarjetas; ilegible (null, «pendiente», '2026-99-99') → '' (nunca «Invalid Date»).
 // 4.12.3: fuera del año de «hoy» lleva el año («23 nov 2025»; antes una ETA o salida de otro año se confundía con este).
+// 4.12.176: sólo para mostrar, también palabras relativas («hoy», «ayer», «antier», «mañana», «pasado mañana») y fecha sin año
+// («29 nov», «29 de noviembre», «nov 29», «29/11»), que se leen contra `hoy` (antes ''). `fechaIso()` no cambia (filtra datos).
+function fechaSinAnio(x, hoy) {
+  if (typeof x !== 'string') return null;
+  const t = norm(x).trim().replace(/\.$/, '').toLowerCase(), h = fechaHoy(hoy);
+  const rel = { hoy: 0, ayer: -1, antier: -2, anteayer: -2, 'antes de ayer': -2, manana: 1, 'pasado manana': 2 }[t.replace(/\s+/g, ' ')];
+  if (rel != null) return isoLocal(new Date(h.getFullYear(), h.getMonth(), h.getDate() + rel, 12));
+  let d, mes, r;
+  if ((r = t.match(/^(\d{1,2})(?:\s+de\s+|[\s/.-]+)([a-z]{3,10})$/))) { d = +r[1]; mes = mesLetra(r[2]); }
+  else if ((r = t.match(/^([a-z]{3,10})\.?\s+(\d{1,2})$/))) { d = +r[2]; mes = mesLetra(r[1]); }
+  else if ((r = t.match(/^(\d{1,2})\/(\d{1,2})$/))) { d = +r[1]; mes = +r[2]; }
+  if (!d || !mes || mes > 12) return null;
+  const s = `${h.getFullYear()}-${String(mes).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  const f = new Date(`${s}T12:00:00`); return !Number.isNaN(f.getTime()) && isoLocal(f) === s ? s : null;
+}
 export function fechaCorta(x, hoy) {
-  const f = fechaIso(x); if (!f) return '';
+  const f = fechaIso(x) || fechaSinAnio(x, hoy); if (!f) return '';
   const c = new Date(`${f}T12:00:00`).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' }).replace(/\.$/, '');
   return Number(f.slice(0, 4)) === fechaHoy(hoy).getFullYear() ? c : `${c} ${f.slice(0, 4)}`;
 }

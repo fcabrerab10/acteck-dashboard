@@ -2951,3 +2951,13 @@ test('enMinutos(): días con horas y «día y medio» (4.12.174)', () => {
   assert.equal(enMinutos('1 día y medio'), 'en 2 d'); assert.equal(enMinutos('2 días y medio'), 'en 3 d'); assert.equal(enMinutos('en 3 días y 2 hrs'), 'en 3 d');
   assert.equal(enMinutos('1 d y'), ''); assert.equal(enMinutos('2 días'), 'en 2 d');
 });
+
+test('fechaCorta() con palabras relativas y fecha sin año (4.12.176)', () => {
+  const h = '2026-11-29';
+  assert.equal(fechaCorta('hoy', h), '29 nov'); assert.equal(fechaCorta('Ayer', h), '28 nov'); assert.equal(fechaCorta('antier', h), '27 nov');
+  assert.equal(fechaCorta('Mañana', h), '30 nov'); assert.equal(fechaCorta('pasado mañana', h), '1 dic');
+  assert.equal(fechaCorta('mañana', '2026-12-31'), '1 ene 2027');
+  for (const x of ['29 nov', '29 de noviembre', 'Nov 29', '29/11']) assert.equal(fechaCorta(x, h), '29 nov', x);
+  for (const x of ['31/02', '29 xyz', '13/13', 'pendiente', '']) assert.equal(fechaCorta(x, h), '', x);
+  assert.equal(fechaIso('29 nov'), null); assert.equal(fechaIso('hoy'), null); // fechaIso no cambia
+});
