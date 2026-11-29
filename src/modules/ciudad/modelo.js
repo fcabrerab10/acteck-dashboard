@@ -1022,8 +1022,18 @@ const ACENTOS_NOMBRE = Object.fromEntries(('José Jesús María Ramón Raúl Rub
   + 'Vázquez Domínguez Suárez Muñoz Núñez Méndez Chávez Ríos Velázquez Márquez Benítez Ibáñez Juárez Ordóñez Peláez '
   + 'Páez Báez Sáenz Rentería Echeverría Guzmán Durán Galván Beltrán Cortés Valdés Montaño Calderón León Bermúdez Velásquez')
   .split(' ').map((w) => [norm(w), w]));
+// 4.12.154: «APELLIDOS, NOMBRE» (como exportan el ERP, la nómina y los directorios: «PEREZ HERNANDEZ, JOSE») sale en orden
+// natural («José Pérez Hernández»; antes «Pérez Hernández, José» en el escritorio, la tarjeta y el globo). Sólo con una coma,
+// letras de los dos lados, 1–3 palabras antes y 1–2 después; un área tras la coma («Ana López, Ventas») no se voltea.
+const AREAS_NOMBRE = new Set(['ventas', 'compras', 'cedis', 'almacen', 'logistica', 'sistemas', 'admin', 'administracion', 'gerencia',
+  'direccion', 'director', 'directora', 'gerente', 'contabilidad', 'cobranza', 'credito', 'marketing', 'mercadotecnia', 'finanzas',
+  'rh', 'recursos humanos', 'ti', 'soporte', 'operaciones', 'producto', 'jr', 'sr', 'ing', 'lic', 'mtro', 'mtra', 'dr', 'dra']);
+function ordenNatural(n) {
+  const m = /^([\p{L}'’-]+(?: [\p{L}'’-]+){0,2}) ?, ?([\p{L}'’-]+(?: [\p{L}'’-]+)?)$/u.exec(n);
+  return m && !AREAS_NOMBRE.has(norm(m[2]).toLowerCase().replace(/\.$/, '')) ? `${m[2]} ${m[1]}` : n;
+}
 export function nombrePersona(p) {
-  const n = unirTexto(p?.nombre).replace(/\s+/g, ' ');
+  const n = ordenNatural(unirTexto(p?.nombre).replace(/\s+/g, ' '));
   if (n && /\p{L}/u.test(n) && (!/\p{Ll}/u.test(n) || !/\p{Lu}/u.test(n))) {
     // 4.12.89: también tras guion o apóstrofo («ANA-MARÍA O'NEIL» → «Ana-María O'Neil»; antes «Ana-maría O'neil»).
     // 4.12.107: signos al inicio («(», comillas, ««») se apartan como en `nombreCiudad()`: «(JP)» → «(JP)» (sigla sin vocal),

@@ -1756,6 +1756,13 @@ test('nombrePersona(): el nombre en mayúsculas sin acentos recupera los de nomb
   assert.equal(nombrePersona({ email: 'MARIA_NUNEZ@x.com' }), 'María Núñez');
   assert.equal(nombrePersona({ email: 'maria.núñez@x.com' }), 'María Núñez');
   assert.equal(nombrePersona({ email: 'jperez@x.com' }), 'Jperez');
+  // 4.12.154: «APELLIDOS, NOMBRE» del ERP/nómina sale en orden natural; un área tras la coma no se voltea.
+  assert.equal(nombrePersona({ nombre: 'PEREZ HERNANDEZ, JOSE' }), 'José Pérez Hernández');
+  assert.equal(nombrePersona({ nombre: 'López,Ana María' }), 'Ana María López');
+  assert.equal(nombrePersona({ nombre: 'de la cruz, maria' }), 'María de la Cruz');
+  assert.equal(nombrePersona({ nombre: 'Ana López, Ventas' }), 'Ana López, Ventas');
+  assert.equal(nombrePersona({ nombre: 'PEREZ, JOSE, JR' }), 'Pérez, José, Jr');
+  assert.equal(nombrePersona({ nombre: 'Pérez, Lic.' }), 'Pérez, Lic.');
 });
 test('nombreTienda(): sin sucursal o sin nombre de cuenta ya no dice «null» y la tarjeta la encuentra', () => {
   assert.equal(nombreTienda({ nombreCuenta: 'Pcel', cuenta: '10', sucursal: ' Centro ' }), 'Pcel · Centro');
