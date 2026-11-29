@@ -464,8 +464,8 @@ Principios que no se rompen en ninguna etapa:
 - Inventario en tienda (Tienda visitable): no hay vista de inventario por sucursal (sólo `v_sellout_inventario_cuenta_sku` por cuenta); si existe una, el agente la agrega a la tarjeta de la tienda.
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
-- 2026-11-28 23:16 · v4.12.154 · `nombrePersona()`: «APELLIDOS, NOMBRE» sale en orden natural («PEREZ HERNANDEZ, JOSE» → «José Pérez Hernández»); un área tras la coma no se voltea.
 ## Hecho
+- 2026-11-28 23:16 · v4.12.154 · `nombrePersona()`: «APELLIDOS, NOMBRE» sale en orden natural («PEREZ HERNANDEZ, JOSE» → «José Pérez Hernández»); un área tras la coma no se voltea.
 - 2026-11-28 22:56 · v4.12.153 · `nombrePersona()`: el nombre que sale del correo recupera acentos («jose.perez@» → «José Pérez»); +3 aserciones.
 - 2026-11-28 15:16 · v4.12.148 · cifraCorta/pesosCorto con un decimal debajo de 10 K («$1.2 K» en vez de «$1 K»).
 - 2026-11-28 05:56 · v4.12.146 · `nombreCiudad()`: estado completo al final sin coma («ZAPOPAN JALISCO» → «Zapopan, Jalisco») y «TUXTLA GTZ» → «Tuxtla Gutiérrez»; +1 prueba.
