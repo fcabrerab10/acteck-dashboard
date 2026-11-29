@@ -2899,3 +2899,8 @@ test('cifraCorta / pesosCorto: positivo chico que redondea a 0 dice «<1» (4.12
   assert.equal(cifraCorta(0.5), '1'); assert.equal(cifraCorta(0), '0'); assert.equal(pesosCorto(0), '$0');
   assert.equal(cifraCorta(-0.2), '0'); assert.equal(pesosCorto(-0.4), '$0'); assert.equal(pesosCorto(null), '$0'); assert.equal(cifraCorta(1e-9), '<1');
 });
+test('estatusBarco(): estatus de naviera en inglés con los nombres cortos (4.12.165)', () => {
+  for (const [v, r] of [['in transit', 'En el mar'], ['IN_TRANSIT', 'En el mar'], ['In-Transit', 'En el mar'], ['At sea', 'En el mar'], ['SAILED', 'En el mar'],
+    ['ready to sail', 'Por zarpar'], ['Arrived', 'En puerto'], ['AT PORT', 'En puerto'], ['in customs', 'En aduana'], ['Pending', 'Pendiente'], ['In production', 'En producción']]) assert.equal(estatusBarco(v), r, v);
+  assert.equal(estatusBarco('TRANSITO MARITIMO'), 'En el mar'); assert.equal(estatusBarco('EN TRANSITO'), 'En tránsito'); assert.equal(estatusBarco('gate out'), 'Gate out'); assert.equal(estatusBarco(null), '');
+});

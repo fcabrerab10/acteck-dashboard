@@ -1009,7 +1009,12 @@ export function unirTexto(...partes) {
 // Estatus del contenedor (4.7.84) con los mismos nombres cortos que el Plan de compras (`ESTATUS_CORTO` de
 // `comercial/forecast/sopCalculo.js`): «TRANSITO MARITIMO» → «En el mar», «PROXIMO A ZARPAR» → «Por zarpar»… Acepta
 // espacios, minúsculas y acentos («Tránsito marítimo»); uno desconocido sale en minúsculas como allá; vacío → ''.
-const ESTATUS_BARCO = { 'TRANSITO MARITIMO': 'en el mar', 'PROXIMO A ZARPAR': 'por zarpar', 'EN PRODUCCION': 'en producción', 'EN ESPERA DE CONSOLIDAR': 'por consolidar', 'EN RESGUARDO': 'en resguardo', 'PENDIENTE MODULAR': 'pendiente', 'EN PUERTO': 'en puerto' };
+const ESTATUS_BARCO = { 'TRANSITO MARITIMO': 'en el mar', 'PROXIMO A ZARPAR': 'por zarpar', 'EN PRODUCCION': 'en producción', 'EN ESPERA DE CONSOLIDAR': 'por consolidar', 'EN RESGUARDO': 'en resguardo', 'PENDIENTE MODULAR': 'pendiente', 'EN PUERTO': 'en puerto',
+  // 4.12.165: estatus de naviera en inglés (como los copian del portal del forwarder) con los mismos nombres cortos; antes
+  // salían crudos en la tarjeta del barco («In transit», «Arrived»).
+  'IN TRANSIT': 'en el mar', 'AT SEA': 'en el mar', 'ON BOARD': 'en el mar', 'SAILED': 'en el mar', 'DEPARTED': 'en el mar',
+  'READY TO SAIL': 'por zarpar', 'IN PRODUCTION': 'en producción', 'ARRIVED': 'en puerto', 'AT PORT': 'en puerto', 'IN PORT': 'en puerto',
+  'CUSTOMS': 'en aduana', 'IN CUSTOMS': 'en aduana', 'CUSTOMS CLEARANCE': 'en aduana', 'PENDING': 'pendiente' };
 // 4.12.98: el estatus que no está en la tabla recupera sus acentos («EN TRANSITO» → «En tránsito», antes «En transito»)
 // y «EN_TRANSITO» / «en-puerto» se leen con espacios, como vienen de algunos ERP y Sheets.
 const ACENTOS_ESTATUS = { transito: 'tránsito', maritimo: 'marítimo', produccion: 'producción', liberacion: 'liberación', revision: 'revisión', inspeccion: 'inspección', recepcion: 'recepción', almacen: 'almacén', camion: 'camión', deposito: 'depósito', llego: 'llegó', despacho: 'despacho', documentacion: 'documentación', consolidacion: 'consolidación', fabricacion: 'fabricación' };

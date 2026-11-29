@@ -198,6 +198,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (4.3.10) `rumboBarcos()` toma la ETA en texto («3», « 4 ») y trata la vacía o basura como sin ETA (antes «» se leía como 0 y el barco salía atracado) y acepta algo que no es lista; `acomodoEscritorios()` redondea n (3.7 → 3) y `cols` 0 ya no da NaN.
   - [x] (4.3.11) `acomodoRacks()` aguanta `cols` 0/decimal (antes x NaN/Infinity en los racks del CEDIS), `maxNiveles` inválido, marcas vacías y algo que no es lista; `circuitoVendedor()` acepta `tieneRuta` que no es función y `max` 0/decimal.
   - [x] (4.12.157) 2026-11-29 00:16 · `nombreCiudad()` / `nombrePersona()` con más palabras acentuadas (Colón, Villagrán, Pabellón, Constitución, Ixtlahuacán, Juanacatlán, Cihuatlán, Etzatlán, Periférico, Matías, Álamo…; antes «Colon, Qro.», «Pabellon de Arteaga»).
+  - [x] (4.12.165) 2026-11-29 02:37 · `estatusBarco()` traduce estatus de naviera en inglés («In transit»/«At sea»/«Sailed» → «En el mar», «Arrived»/«At port» → «En puerto», «In customs» → «En aduana», «Ready to sail», «Pending», «In production»); antes salían crudos en la tarjeta del barco.
   - [x] (4.12.162) 2026-11-29 01:56 · `nombreCiudad()` / `nombreSucursal()`: palabra con guion lleva mayúscula y acento en cada parte («XALAPA-ENRIQUEZ» → «Xalapa-Enríquez», antes «Xalapa-enriquez») y «GUSTAVO A MADERO» → «Gustavo A. Madero».
   - [x] (4.12.163) 2026-11-29 01:57 · `nombreCiudad()`: «CDMX» tras la alcaldía queda en mayúsculas («COYOACAN, CDMX» → «Coyoacán, CDMX», antes «Coyoacán, Cdmx»).
   - [x] (4.12.164) 2026-11-29 02:16 · `cifraCorta()` / `pesosCorto()`: un positivo chico que redondea a 0 dice «<1» / «<$1» (residuo de centavos: antes «cartera vencida $0» en el panel, como si no hubiera nada), igual que `porcentaje()`; negativos chicos y 0 siguen «0».
@@ -475,6 +476,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-11-29 02:37 · v4.12.165 · `estatusBarco()`: estatus de naviera en inglés con los nombres cortos del Plan de compras (En el mar, En puerto, En aduana, Por zarpar…); +1 prueba.
 - 2026-11-29 01:17 · v4.12.160 · Barcos con arribo al CEDIS programado se dibujan por su ETA del puerto (atracado / en fila / llegando) en vez de mar abierto; +1 prueba.
 - 2026-11-29 00:57 · v4.12.159 · `nombreCiudad()`: 31 palabras nuevas con acento (municipios del norte, sureste y Edomex: Méndez, Cunduacán, Hunucmá, Terán, Treviño, Castaños, Carbón, Pirámides, Serdán, Cosalá, Elías…).
 - 2026-11-29 00:37 · v4.12.158 · `nombreCiudad()`: 26 palabras nuevas con acento (municipios de Jalisco y el Bajío).
