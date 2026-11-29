@@ -701,6 +701,14 @@ test('tarjeta del camión: factura o envío', () => {
   assert.deepEqual(tarjetaDe({ tipo: 'camion', folio: 'nada', titulo: 'X' }, m).numeros, []);
 });
 
+test('barcos con arribo al CEDIS programado usan la ETA del puerto (4.12.160)', () => {
+  const r = rumboBarcos([{ alPuerto: -9, arribo: '2026-12-05', llegaEnDias: 6, progreso: .5 }, { alPuerto: 3, arribo: '2026-12-20', llegaEnDias: 21, progreso: .4 }, { alPuerto: null, arribo: '2026-12-20', llegaEnDias: 21, progreso: .3 }, { alPuerto: 30, arribo: '2027-01-20', llegaEnDias: 52, progreso: .9 }]);
+  assert.deepEqual(r.map((x) => x.modo), ['atracado', 'llegando', 'navegando', 'navegando']);
+  assert.equal(r[1].avance, .625); assert.equal(r[3].avance, .6);
+  const m = construirModelo({ contenedores: [{ contenedor: 'B', estatus: 'EN PUERTO', eta_puerto: '2026-11-20', arribo_cedis: '2026-12-05', piezas: 5 }, { contenedor: 'C', estatus: 'TRANSITO MARITIMO', eta_puerto: '2026-12-02', piezas: 2 }, { contenedor: 'D', estatus: 'TRANSITO MARITIMO', arribo_cedis: '2026-12-10', piezas: 1 }] }, new Date(2026, 10, 29, 12));
+  const por = Object.fromEntries(m.puerto.barcos.map((b, i) => [b.id, [b.alPuerto, rumboBarcos(m.puerto.barcos)[i].modo]]));
+  assert.deepEqual(por, { B: [-9, 'atracado'], C: [3, 'llegando'], D: [null, 'navegando'] });
+});
 test('barcos por ETA real: atracado, en fila, llegando, mar abierto', () => {
   const r = rumboBarcos([{ llegaEnDias: 0 }, { llegaEnDias: -3 }, { llegaEnDias: 4 }, { llegaEnDias: 20, progreso: .9 }, { llegaEnDias: null, progreso: .3 }, { llegaEnDias: -5, arribo: '2026-10-01', progreso: .2 }, { llegaEnDias: 8, progreso: -1 }]);
   assert.deepEqual(r.map((x) => [x.modo, x.muelle]), [['esperando', 1], ['atracado', 0], ['llegando', null], ['navegando', null], ['navegando', null], ['navegando', null], ['navegando', null]]);

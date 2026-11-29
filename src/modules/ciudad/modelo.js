@@ -501,14 +501,18 @@ export function repartoPorEstado(cuenta, filas = [], op) {
 // (4.3.10) ETA en texto («3») cuenta igual; vacía o basura («», «abc», NaN) = sin ETA (antes «» se tomaba como 0 y atracaba).
 // 4.12.97: con `leeNum()` como `llegaBarco()` y la cadena: «3 días», «5 d», «(2)» cuentan (antes mar abierto aunque la tarjeta dijera «llega en 3 d»).
 const etaDias = (v) => leeDias(v);
+// 4.12.160: con `alPuerto` (días a la ETA del puerto, lo pone `construirModelo()`) cuenta aunque ya tenga arribo al CEDIS
+// programado: un contenedor con la ETA del puerto vencida y el arribo al CEDIS en unos días (aduana, maniobras) atraca o
+// espera en fila, y uno que llega al puerto en ≤ 7 días se acerca. Antes cualquier barco con arribo futuro salía en mar abierto.
+const diasAlPuerto = (b) => (b && b.alPuerto !== undefined ? etaDias(b.alPuerto) : b?.arribo ? null : etaDias(b?.llegaEnDias));
 export function rumboBarcos(barcos = []) {
   barcos = Array.isArray(barcos) ? barcos : [];
-  const enPuerto = barcos.map((b, i) => ({ b, i, d: etaDias(b?.llegaEnDias) })).filter(({ b, d }) => !b?.arribo && d != null && d <= 0).sort((a, c) => a.d - c.d || a.i - c.i);
+  const enPuerto = barcos.map((b, i) => ({ b, i, d: diasAlPuerto(b) })).filter(({ d }) => d != null && d <= 0).sort((a, c) => a.d - c.d || a.i - c.i);
   const fila = new Map(enPuerto.map(({ i }, k) => [i, k]));
   return barcos.map((b, i) => {
     if (fila.has(i)) { const k = fila.get(i); return { modo: k === 0 ? 'atracado' : 'esperando', muelle: k, avance: 1 }; }
-    const d = etaDias(b?.llegaEnDias);
-    if (!b?.arribo && d != null && d > 0 && d <= 7) return { modo: 'llegando', muelle: null, avance: Math.round((1 - d / 8) * 1000) / 1000 };
+    const d = diasAlPuerto(b);
+    if (d != null && d > 0 && d <= 7) return { modo: 'llegando', muelle: null, avance: Math.round((1 - d / 8) * 1000) / 1000 };
     return { modo: 'navegando', muelle: null, avance: Math.min(.6, Math.max(0, Number(b?.progreso) || 0)) };
   });
 }
@@ -1973,7 +1977,8 @@ export function construirModelo(d, hoy = new Date()) {
     let p = 0.5;
     if (inicio && fin) { const tot = Math.max(1, dias(inicio, fin)); p = Math.max(0.02, Math.min(0.98, dias(inicio, hoyIso) / tot)); }
     const llegaEnDias = fin ? dias(hoyIso, fin) : null;
-    const reg = { id: unirTexto(c.contenedor) || null /* 4.12.8: « MSKU1 » = «MSKU1»; NaN/objeto ya no da «Contenedor NaN» */, supplier: c.supplier, naviera: c.naviera || '', piezas: N(c.piezas), pos: N(c.pos), fob: N(c.fob_usd), eta: eta, arribo, llegaEnDias, progreso: p, estatus: c.estatus || '' };
+    const alPuerto = eta ? dias(hoyIso, eta) : arribo ? null : llegaEnDias; // 4.12.160: días a la ETA del puerto (rumboBarcos)
+    const reg = { alPuerto, id: unirTexto(c.contenedor) || null /* 4.12.8: « MSKU1 » = «MSKU1»; NaN/objeto ya no da «Contenedor NaN» */, supplier: c.supplier, naviera: c.naviera || '', piezas: N(c.piezas), pos: N(c.pos), fob: N(c.fob_usd), eta: eta, arribo, llegaEnDias, progreso: p, estatus: c.estatus || '' };
     if (arribo && dias(hoyIso, arribo) <= 0) tarimas.push(reg); else barcos.push(reg);
   }
   barcos.sort((a, b) => b.progreso - a.progreso);
