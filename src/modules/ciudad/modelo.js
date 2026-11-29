@@ -1241,7 +1241,9 @@ export function tonoActivas(activas, total) {
   const r = Math.max(0, a) / t;
   return r < 0.4 ? 'rojo' : r < 0.7 ? 'ambar' : 'verde';
 }
+// 4.12.169: un DSO que ya trae el prefijo («DSO 45», «DSO: 45 d», «dso=45») se lee como la cantidad (antes sin texto).
 export function dsoTexto(v) {
+  if (typeof v === 'string') v = v.replace(/^\s*dso\s*[:=]?\s*(?=\S)/i, '');
   const k = Math.round(numero(v)); return Number.isFinite(k) && k > 0 ? `DSO ${plural(k, 'día', 'días')}` : '';
 }
 // Pendientes de la persona (4.7.46): «1 pendiente hoy · 1,200 hechas» con `plural()`; nulo/ilegible cuenta 0

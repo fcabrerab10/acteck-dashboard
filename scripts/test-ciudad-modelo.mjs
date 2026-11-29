@@ -1624,6 +1624,8 @@ test('dsoTexto(): días redondeados en singular/plural y nada con 0 o ilegible',
   assert.equal(dsoTexto(45.678), 'DSO 46 días'); assert.equal(dsoTexto(1), 'DSO 1 día'); assert.equal(dsoTexto('1,200'), 'DSO 1,200 días');
   assert.equal(dsoTexto(' 30 '), 'DSO 30 días'); assert.equal(dsoTexto(0.6), 'DSO 1 día');
   for (const x of [0, 0.4, -5, null, undefined, '', NaN, 'abc', Infinity, true, {}]) assert.equal(dsoTexto(x), '');
+  assert.equal(dsoTexto('DSO 45'), 'DSO 45 días'); assert.equal(dsoTexto('dso: 45 d'), 'DSO 45 días'); assert.equal(dsoTexto('DSO=1'), 'DSO 1 día');
+  for (const x of ['DSO', 'DSO 0', 'DSO: ', 'DSO abc']) assert.equal(dsoTexto(x), '', 'prefijo sin días válidos');
 });
 test('pendientesTexto(): singular/plural con miles es-MX; nulo o ilegible cuenta 0', () => {
   assert.equal(pendientesTexto(1, 1), '1 pendiente hoy · 1 hecha'); assert.equal(pendientesTexto(3, 0), '3 pendientes hoy · 0 hechas');
