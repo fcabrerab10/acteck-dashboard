@@ -468,6 +468,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (4.12.168) 2026-11-29 03:18 · `estatusBarco()`: estatus desconocidos recuperan acentos de aduana y transporte («EN TRAMITE DE IMPORTACION» → «En trámite de importación», «VIA MARITIMA» → «Vía marítima», «Semáforo», «Modulación», «Aérea»…); +1 prueba (250).
   - [x] (4.12.169) 2026-11-29 03:36 · `dsoTexto()` lee un DSO que ya trae el prefijo («DSO 45», «dso: 45 d», «DSO=1» → «DSO 45 días»; antes sin texto en el banco y el aviso de cartera); +1 prueba (250).
   - [x] (4.12.170) 2026-11-29 03:56 · `piezasTexto()` / `piezasSiHay()` apartan la etiqueta al inicio («Pz: 12», «Piezas 1,200», «Cant. 12», «Qty: 12», «x12», como capturan hojas y packing lists; antes «0 pz» en globos del contenedor, tarima y bitácora); +aserciones.
+  - [x] (4.12.171) 2026-11-29 04:16 · `temperaturaTexto()` aparta la etiqueta al inicio («Temp: 24°C», «Temperatura 24», «Máx 24°», «T=24») y con doble unidad toma la primera («24°C / 75°F», «24 °C (75 °F)»); antes salía vacío en el clima de la barra; +aserciones.
 ## Necesita a Fernando (el agente no lo hace)
 
 - Nombres del personal de almacén/ventas que no está en el dashboard.
@@ -481,6 +482,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-11-29 04:16 · v4.12.171 · `temperaturaTexto()` aparta la etiqueta al inicio («Temp: 24°C», «Máx 24°», «T=24») y con doble unidad toma la primera («24°C / 75°F»); antes vacío en el clima de la barra; +aserciones.
 - 2026-11-29 03:36 · v4.12.169 · `dsoTexto()` lee DSO con prefijo («DSO 45» → «DSO 45 días»; antes sin texto); +1 prueba.
 - 2026-11-29 03:18 · v4.12.168 · `estatusBarco()`: acentos de aduana y transporte en estatus desconocidos (trámite, importación, vía marítima, semáforo…); +1 prueba.
 - 2026-11-29 03:16 · v4.12.167 · `estatusBarco()`: sin puntuación alrededor y más estatus de naviera en inglés (Discharged, Berthed, En route, Booked…); +1 prueba.

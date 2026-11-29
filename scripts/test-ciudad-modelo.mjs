@@ -1642,6 +1642,10 @@ test('temperaturaTexto(): grados redondeados, 0 y negativos valen; sin dato → 
   for (const x of ['75°F', '75 F', '75 ºF', '75 grados F', '75 fahrenheit']) assert.equal(temperaturaTexto(x), '24°', x);
   assert.equal(temperaturaTexto('32 °f'), '0°'); assert.equal(temperaturaTexto('14 °F'), '-10°');
   for (const x of ['F', '°C', 'grados', 'C 24x']) assert.equal(temperaturaTexto(x), '', x);
+  // 4.12.171: etiqueta al inicio y doble unidad.
+  for (const x of ['Temp: 24°C', 'Temperatura 24', 'Máx 24°', 'max: 24 C', 'T=24', 'Actual: 24 °C', '24°C / 75°F', '24 °C (75 °F)', '24°C | 75°F', 'Temp: 75°F / 24°C']) assert.equal(temperaturaTexto(x), '24°', x);
+  assert.equal(temperaturaTexto('Mín -3°'), '-3°');
+  for (const x of ['Temp:', 'Máx', 'Temp / 24', 'Tijuana 24']) assert.equal(temperaturaTexto(x), '', x);
 });
 test('piezasTexto(): piezas enteras con miles es-MX y texto con comas; ilegible → 0 pz', () => {
   assert.equal(piezasTexto(1200.5), '1,201 pz'); assert.equal(piezasTexto('1,200'), '1,200 pz'); assert.equal(piezasTexto(' 95 '), '95 pz');

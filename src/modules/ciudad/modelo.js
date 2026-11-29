@@ -1258,9 +1258,13 @@ export function pendientesTexto(pendientes, hechas) {
 // («24 C», «24ºC», «24 grados», «24 °C»); «°F» / «F» / «Fahrenheit» se pasa a Celsius («75 °F» → «24°»; antes salían vacíos).
 // 4.12.125: «K» / «Kelvin» (APIs de clima sin `units=metric`) se pasa a Celsius («297.15 K» → «24°»; antes la K se leía
 // como miles: «297000°»); Kelvin negativo no existe → ''.
+// 4.12.171: aparta la etiqueta al inicio («Temp: 24°C», «Temperatura 24», «Máx 24°», «T=24», «Actual: 24 °C») y con doble
+// unidad toma la primera («24°C / 75°F», «24 °C (75 °F)», «24°C | 75°F»); antes salía vacío en el clima de la barra.
+const ETIQUETA_TEMP = /^\s*(?:temp(?:eratura)?|t|m[aá]x(?:ima)?|m[ií]n(?:ima)?|actual|ahora|hoy|sensaci[oó]n(?:\s+t[eé]rmica)?)\b\.?\s*[:=]?\s*(?=[-+−]?\s*\d)/i;
 export function temperaturaTexto(v) {
   let x = v, f = false, kel = false;
   if (typeof v === 'string') {
+    v = v.replace(ETIQUETA_TEMP, ''); const dos = v.split(/\s*[/|(]\s*/); if (dos.length > 1 && /\d/.test(dos[0])) v = dos[0];
     const m = v.trim().match(/^(.*?\d)\s*(?:[°º˚]\s*)?(c|celsius|centígrados|centigrados|f|fahrenheit|k|kelvin|kelvins|grados(?:\s+(c|celsius|centígrados|centigrados|f|fahrenheit|kelvin))?)\.?$/i);
     if (m) { const e = (m[3] || m[2]).toLowerCase(); f = e[0] === 'f'; kel = e[0] === 'k'; x = m[1]; }
     else x = v.replace(/º|˚/g, '°');
