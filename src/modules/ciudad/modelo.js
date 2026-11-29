@@ -1028,9 +1028,14 @@ const ACENTOS_NOMBRE = Object.fromEntries(('José Jesús María Ramón Raúl Rub
 const AREAS_NOMBRE = new Set(['ventas', 'compras', 'cedis', 'almacen', 'logistica', 'sistemas', 'admin', 'administracion', 'gerencia',
   'direccion', 'director', 'directora', 'gerente', 'contabilidad', 'cobranza', 'credito', 'marketing', 'mercadotecnia', 'finanzas',
   'rh', 'recursos humanos', 'ti', 'soporte', 'operaciones', 'producto', 'jr', 'sr', 'ing', 'lic', 'mtro', 'mtra', 'dr', 'dra']);
+// 4.12.156: los conectores («de», «la», «del», «los»…) no cuentan en ese límite: «GARCIA DE LA ROSA, MARIA DEL CARMEN» →
+// «María del Carmen García de la Rosa» (antes se quedaba volteado por tener 4 palabras antes de la coma).
+const palabrasNombre = (t) => t.split(' ').filter((w) => !CONECTORES.has(norm(w))).length;
 function ordenNatural(n) {
-  const m = /^([\p{L}'’-]+(?: [\p{L}'’-]+){0,2}) ?, ?([\p{L}'’-]+(?: [\p{L}'’-]+)?)$/u.exec(n);
-  return m && !AREAS_NOMBRE.has(norm(m[2]).toLowerCase().replace(/\.$/, '')) ? `${m[2]} ${m[1]}` : n;
+  const m = /^([\p{L}'’-]+(?: [\p{L}'’-]+){0,6}) ?, ?([\p{L}'’-]+(?: [\p{L}'’-]+){0,4})$/u.exec(n);
+  if (!m) return n;
+  const a = palabrasNombre(m[1]), b = palabrasNombre(m[2]);
+  return a >= 1 && a <= 3 && b >= 1 && b <= 2 && !AREAS_NOMBRE.has(norm(m[2]).toLowerCase().replace(/\.$/, '')) ? `${m[2]} ${m[1]}` : n;
 }
 export function nombrePersona(p) {
   const n = ordenNatural(unirTexto(p?.nombre).replace(/\s+/g, ' '));

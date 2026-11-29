@@ -1763,6 +1763,11 @@ test('nombrePersona(): el nombre en mayúsculas sin acentos recupera los de nomb
   assert.equal(nombrePersona({ nombre: 'Ana López, Ventas' }), 'Ana López, Ventas');
   assert.equal(nombrePersona({ nombre: 'PEREZ, JOSE, JR' }), 'Pérez, José, Jr');
   assert.equal(nombrePersona({ nombre: 'Pérez, Lic.' }), 'Pérez, Lic.');
+  // 4.12.156: los conectores no cuentan en el límite de palabras.
+  assert.equal(nombrePersona({ nombre: 'GARCIA DE LA ROSA, MARIA DEL CARMEN' }), 'María del Carmen García de la Rosa');
+  assert.equal(nombrePersona({ nombre: 'DE LOS SANTOS LOPEZ, MARIA DE LOS ANGELES' }), 'María de los Ángeles de los Santos López');
+  assert.equal(nombrePersona({ nombre: 'PEREZ LOPEZ GARCIA RUIZ, ANA' }), 'Pérez López García Ruiz, Ana');
+  assert.equal(nombrePersona({ nombre: 'DE LA, ANA' }), 'De la, Ana');
 });
 test('nombreTienda(): sin sucursal o sin nombre de cuenta ya no dice «null» y la tarjeta la encuentra', () => {
   assert.equal(nombreTienda({ nombreCuenta: 'Pcel', cuenta: '10', sucursal: ' Centro ' }), 'Pcel · Centro');
