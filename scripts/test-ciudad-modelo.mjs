@@ -2745,6 +2745,12 @@ test('4.12.149 próxima semana / mes que entra y «(aprox.)» al final', () => {
   assert.equal(llegaBarco('próxima'), 'sin ETA'); assert.equal(llegaBarco('(aprox)'), 'sin ETA'); assert.equal(llegaBarco('la semana pasada'), 'sin ETA');
 });
 
+test('4.12.151 haceDias con plazo a futuro = hoy', () => {
+  assert.equal(haceDias('en 3 días'), 'hoy'); assert.equal(haceDias('dentro de 2 semanas'), 'hoy'); assert.equal(haceDias('Faltan 5 días'), 'hoy');
+  assert.equal(haceDias('hace 3 días'), 'hace 3 d'); assert.equal(haceDias('3 días'), 'hace 3 d'); assert.equal(haceDias('entrega 3'), '');
+  assert.equal(faltanDias('en 3 días'), 'en 3 d'); assert.equal(faltanDias('mañana'), 'mañana'); assert.equal(faltanDias(5), 'en 5 d');
+});
+
 test('4.12.124 apóstrofo y guion bajo como separador de miles', () => {
   assert.equal(numero("1'200,000"), 1200000); assert.equal(numero('1’200.50'), 1200.5); assert.equal(numero('1_200_000'), 1200000);
   assert.equal(numero("1'234'567"), 1234567); assert.equal(numero("$1'500"), 1500); assert.equal(cifraCorta("1'200,000"), '1.2 M');

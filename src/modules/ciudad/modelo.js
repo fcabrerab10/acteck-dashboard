@@ -1107,6 +1107,9 @@ export function haceDias(v) {
     const t = v.trim().replace(/\.$/, '').toLowerCase();
     if (t === 'ayer') return 'ayer'; if (/^(?:antier|anteayer|antes\s+de\s+ayer)$/.test(t)) return 'hace 2 d';
     if (/^(?:pasado\s+)?ma[ñn]ana$/.test(t) || FUTURO_REL.test(t)) return 'hoy'; // 4.12.149: «la próxima semana» aún no pasa
+    // 4.12.151: un plazo escrito a futuro («en 3 días», «dentro de 2 semanas», «faltan 5 días», «llega en 4 d») aún no pasa: «hoy»
+    // como un número futuro (antes «hace 3 d», leído como antigüedad).
+    if (/^(?:(?:llega|sale)\s+en|dentro\s+de|faltan?|en)\s+\S/.test(t)) return 'hoy';
   }
   if (typeof v === 'string') v = v.replace(/^\s*(?:desde\s+)?hace\s+(?=\S)/i, '').replace(/\s+(?:atr[aá]s|de\s+antig[uü]edad)\.?\s*$/i, '');
   const n = leeDias(v); if (n == null) return ''; const k = Math.round(n);
