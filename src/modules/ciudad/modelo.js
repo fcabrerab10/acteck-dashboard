@@ -1249,8 +1249,19 @@ export function dsoTexto(v) {
 // Pendientes de la persona (4.7.46): «1 pendiente hoy · 1,200 hechas» con `plural()`; nulo/ilegible cuenta 0
 // (antes «undefined pendientes hoy · NaN hechas» y sin miles es-MX). Globo de la persona en la oficina y de viaje.
 // 4.7.87: un conteo negativo cuenta 0 (antes «-2 hechas»); son tareas, no pueden ser menos de cero.
+// 4.12.172: `conteoTareas()` aparta la etiqueta al inicio («Pendientes: 3», «Pend. 3», «Hechas 5», «Tareas = 2», «Total: 4»),
+// la abreviatura al final («3 pend.», «5 hechas.», «2 tareas») y lee el número en palabras («tres», «una»); antes «0 pendientes».
+const ETIQUETA_TAREAS = /^\s*(?:pendientes?|pend|hech[ao]s?|terminad[ao]s?|completad[ao]s?|tareas?|total|abiertas?|cerradas?)\b\.?\s*[:=]?\s*(?=\S)/i;
+export function conteoTareas(v) {
+  if (typeof v === 'string') {
+    let t = v.replace(ETIQUETA_TAREAS, '').replace(/\s*(?:pendientes?|pend|hech[ao]s?|terminad[ao]s?|completad[ao]s?|tareas?)\.?\s*$/i, '').trim();
+    const w = PALABRAS_NUM[t.toLowerCase()]; if (w != null && w >= 1) t = String(w);
+    v = t;
+  }
+  const k = numero(v); return Number.isFinite(k) ? Math.max(0, k) : 0;
+}
 export function pendientesTexto(pendientes, hechas) {
-  const c = (v) => Math.max(0, numero(v));
+  const c = conteoTareas;
   return `${plural(c(pendientes), 'pendiente')} hoy · ${plural(c(hechas), 'hecha')}`;
 }
 // Temperatura (4.7.45): «24°» redondeada (0 y bajo cero valen: «-3°»); sin dato o ilegible → '' (antes «NaN° en Guadalajara»).
@@ -1590,7 +1601,7 @@ export function tarjetaDe(tag, modelo) {
     }
   } else if (tag.tipo === 'persona' && tag.persona && !tag.persona.generico) {
     // 4.12.55: conteos negativos cuentan 0, como su globo (`pendientesTexto()`); antes «Hechas -2» y el semáforo se invertía.
-    const p = tag.persona, pend = Math.max(0, numero(p.pendientes)), hech = Math.max(0, numero(p.hechas));
+    const p = tag.persona, pend = conteoTareas(p.pendientes), hech = conteoTareas(p.hechas); // 4.12.172: «Pendientes: 3»
     t.numeros = [['Pendientes hoy', num(pend)], ['Hechas', num(hech)]];
     const pr = p.presencia; if (pr) t.numeros.unshift(['Ahora', pr.estado === 'viaje' ? unirTexto('De viaje', pr.titulo) : pr.estado === 'reunion' ? unirTexto('En reunión', pr.titulo) : 'Disponible']);
     t.estado = p.actividad ? 'verde' : pend > hech ? 'ambar' : 'verde';
