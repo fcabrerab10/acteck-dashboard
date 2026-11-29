@@ -2888,6 +2888,9 @@ test('nombreSucursal() / nombreCiudad(): plazas, colonias y giros acentuados (4.
 });
 test('nombreCiudad: palabras con guion y «Gustavo A. Madero» (4.12.162)', () => {
   for (const [s, r] of [['XALAPA-ENRIQUEZ', 'Xalapa-Enríquez'], ['XALAPA-ENRIQUEZ, VER.', 'Xalapa-Enríquez, Ver.'], ['HUAJUAPAN-LEON', 'Huajuapan-León'],
-    ['GUSTAVO A MADERO', 'Gustavo A. Madero'], ['GUSTAVO A. MADERO, CDMX', 'Gustavo A. Madero, Cdmx'], ['CIUDAD MADERO', 'Ciudad Madero'],
+    ['GUSTAVO A MADERO', 'Gustavo A. Madero'], ['GUSTAVO A. MADERO, CDMX', 'Gustavo A. Madero, CDMX'], ['CIUDAD MADERO', 'Ciudad Madero'],
     ['San Pedro Garza-García', 'San Pedro Garza-García'], ['LOCAL 3-A', 'Local 3-a'], ['NAUCALPAN DE JUAREZ', 'Naucalpan de Juárez']]) assert.equal(nombreCiudad(s), r, s);
+});
+test('nombreCiudad: «CDMX» tras la alcaldía queda en mayúsculas (4.12.163)', () => {
+  for (const [s, r] of [['COYOACAN, CDMX', 'Coyoacán, CDMX'], ['TLALPAN CDMX', 'Tlalpan CDMX'], ['Benito Juárez, cdmx.', 'Benito Juárez, CDMX.'], ['CDMX', 'CDMX'], ['MEXICO, CDMX', 'CDMX']]) assert.equal(nombreCiudad(s), r, s);
 });

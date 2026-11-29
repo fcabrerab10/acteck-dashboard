@@ -327,6 +327,7 @@ export function nombreCiudad(ciudad) {
     // 4.12.102: signos al inicio («(», comillas, «¿») se apartan como los del final («(PERISUR)» → «(Perisur)», antes «(perisur)»).
     const [, a, c, p] = /^([("«'“¿¡[]*)(.*?)([.,;:)"»'”\]]*)$/u.exec(w), n = norm(c);
     const cap = (x) => ACENTOS[norm(x)] || x.charAt(0) + x.slice(1).toLocaleLowerCase('es-MX');
+    if (n === 'CDMX') return `${a}CDMX${p}`; // 4.12.163: «COYOACAN, CDMX» → «Coyoacán, CDMX» (antes «Coyoacán, Cdmx»)
     // 4.12.162: palabra con guion entre letras lleva mayúscula y acento en cada parte («XALAPA-ENRIQUEZ» → «Xalapa-Enríquez»,
     // antes «Xalapa-enriquez»).
     if (!ACENTOS[n] && /\p{L}-\p{L}/u.test(c)) return a + c.split('-').map(cap).join('-') + p;
