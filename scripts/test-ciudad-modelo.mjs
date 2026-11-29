@@ -1647,6 +1647,10 @@ test('piezasTexto(): piezas enteras con miles es-MX y texto con comas; ilegible 
   assert.equal(piezasTexto(1200.5), '1,201 pz'); assert.equal(piezasTexto('1,200'), '1,200 pz'); assert.equal(piezasTexto(' 95 '), '95 pz');
   assert.equal(piezasTexto(1), '1 pz'); assert.equal(piezasTexto(3400000), '3,400,000 pz');
   for (const x of [null, undefined, '', NaN, 'abc', Infinity, {}]) assert.equal(piezasTexto(x), '0 pz');
+  // 4.12.170: etiqueta al inicio (hojas y packing lists).
+  for (const x of ['Pz: 12', 'PZS 12', 'Piezas 12', 'pieza: 12', 'Cant. 12', 'Cantidad=12', 'Qty: 12', 'QTY 12 pcs', 'x12', '× 12', 'X 12 pz', 'Uds.: 12']) assert.equal(piezasTexto(x), '12 pz', x);
+  assert.equal(piezasTexto('Piezas: 1,200'), '1,200 pz'); assert.equal(piezasSiHay('Cant: 0'), ''); assert.equal(piezasSiHay('Pz: 5'), '5 pz');
+  for (const x of ['Pz:', 'piezas', 'xyz 12', 'pzx 12', 'Cant.']) assert.equal(piezasTexto(x), '0 pz', x);
 });
 test('haceDias(): hoy/ayer/hace N d con miles es-MX y redondeo; ilegible → vacío', () => {
   assert.equal(haceDias(0), 'hoy'); assert.equal(haceDias(-3), 'hoy'); assert.equal(haceDias(1), 'ayer'); assert.equal(haceDias(0.6), 'ayer');

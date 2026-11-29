@@ -1269,9 +1269,13 @@ export function temperaturaTexto(v) {
 }
 // Piezas (4.7.27): enteras con miles es-MX («1,200 pz»; antes «1,200.5 pz» con decimales y texto «$1,200» sí cuenta);
 // ilegible → «0 pz». Globos del contenedor/tarima/tráiler, misión de descarga, bitácora de arribos y globo del puerto.
-export function piezasTexto(v) { return `${(Math.round(numero(v)) + 0).toLocaleString('es-MX')} pz`; } // 4.7.56: -0.4 → «0 pz» (antes «-0 pz»)
+// 4.12.170: la etiqueta al inicio se aparta («Pz: 12», «Piezas 1,200», «Cant. 12», «Cantidad=12», «Qty: 12», «x12», «× 12»,
+// como capturan en hojas y packing lists); antes «0 pz». Sólo si después viene un número.
+const ETIQUETA_PIEZAS = /^\s*(?:(?:pz[as]?|pzas|piezas?|pieza|cant|cantidad|qty|quantity|pcs|uds|unidades)\b\.?\s*[:=#]?|[x×])\s*(?=[-+$(]?\s*\d)/i;
+const piezasNum = (v) => numero(typeof v === 'string' ? v.replace(ETIQUETA_PIEZAS, '') : v);
+export function piezasTexto(v) { return `${(Math.round(piezasNum(v)) + 0).toLocaleString('es-MX')} pz`; } // 4.7.56: -0.4 → «0 pz» (antes «-0 pz»)
 // 4.12.67: piezas sólo si hay (> 0 al redondear); 0, negativas o ilegibles → '' para que `unirTexto()` no agregue «· 0 pz».
-export const piezasSiHay = (v) => (Math.round(numero(v)) > 0 ? piezasTexto(v) : '');
+export const piezasSiHay = (v) => (Math.round(piezasNum(v)) > 0 ? piezasTexto(v) : '');
 // 4.12.121: plural en español de la última palabra cuando no se da `varios` (antes siempre + «s»: «2 mess», «2 camións»,
 // «2 lápizs»): vocal o sigla → + s («SKUs»); z → ces («lápices»); aguda en -n con tilde la pierde + es («camiones»,
 // «andenes», «autobuses»); abreviatura sin vocal igual («pz», «km»); otra consonante + es («meses», «relojes», «vendedores»); s/x tras más de una sílaba se queda («lunes», «tórax»).

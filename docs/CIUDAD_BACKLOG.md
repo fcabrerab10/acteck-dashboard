@@ -467,6 +467,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (4.12.167) 2026-11-29 03:16 · `estatusBarco()` quita la puntuación alrededor («In transit.», «[ARRIVED]», «EN PUERTO:» → empatan la tabla) y lee más estatus de naviera en inglés (Discharged, Berthed, En route, Booked, Loaded on vessel, Customs hold…); +1 prueba (249).
   - [x] (4.12.168) 2026-11-29 03:18 · `estatusBarco()`: estatus desconocidos recuperan acentos de aduana y transporte («EN TRAMITE DE IMPORTACION» → «En trámite de importación», «VIA MARITIMA» → «Vía marítima», «Semáforo», «Modulación», «Aérea»…); +1 prueba (250).
   - [x] (4.12.169) 2026-11-29 03:36 · `dsoTexto()` lee un DSO que ya trae el prefijo («DSO 45», «dso: 45 d», «DSO=1» → «DSO 45 días»; antes sin texto en el banco y el aviso de cartera); +1 prueba (250).
+  - [x] (4.12.170) 2026-11-29 03:56 · `piezasTexto()` / `piezasSiHay()` apartan la etiqueta al inicio («Pz: 12», «Piezas 1,200», «Cant. 12», «Qty: 12», «x12», como capturan hojas y packing lists; antes «0 pz» en globos del contenedor, tarima y bitácora); +aserciones.
 ## Necesita a Fernando (el agente no lo hace)
 
 - Nombres del personal de almacén/ventas que no está en el dashboard.
