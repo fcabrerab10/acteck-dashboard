@@ -2349,7 +2349,7 @@ test('textoSync: más palabras de fallo, avisos y en curso (4.12.84)', () => {
   for (const w of ['warn', 'WARNINGS', 'Avisos', 'partial']) assert.equal(textoSync(w).texto, 'Se actualizaron los datos · con avisos');
   for (const r of ['running', 'EN_CURSO', 'en-proceso', ' in  progress ', 'pending']) assert.deepEqual(textoSync(r), { icono: '🔄', texto: 'Actualizando los datos' });
   assert.equal(textoSync('running', 'Inventario ERP').texto, 'Actualizando los datos · Inventario ERP');
-  assert.equal(textoSync(500).texto, 'Se actualizaron los datos · 500');
+  assert.equal(textoSync(500).texto, 'Falló una actualización de datos'); // 4.12.195: código HTTP
   const h = new Date('2026-10-07T11:00:00');
   const b = bitacoraEventos({ hoyIso: '2026-10-07', ultimaSync: { status: 'error', created_at: '2026-10-07T10:40:00' } }, h);
   assert.deepEqual(b.map((x) => [x.icono, x.cuando, x.texto]), [['⚠️', '10:40', 'Falló una actualización de datos']]);
@@ -3079,4 +3079,17 @@ test('nombrePersona() / nombreSucursal(): números romanos en mayúsculas (4.12.
   assert.equal(nombreSucursal('SUC. LOMAS XII'), 'Suc. Lomas XII');
   assert.equal(nombreSucursal('GDL II'), 'GDL II');
   assert.equal(nombreSucursal('LIVERPOOL (PERISUR)'), 'Liverpool (Perisur)');
+});
+
+test('textoSync: etiqueta, detalle tras la palabra y códigos HTTP (4.12.195)', () => {
+  const FALLO = { icono: '⚠️', texto: 'Falló una actualización de datos' }, EXITO = { icono: '🔄', texto: 'Se actualizaron los datos' };
+  for (const e of ['failed: connection refused', 'Estado: error', 'ERROR 500', 'failed to connect', 'Fallo de red', 'HTTP 500', 503, '404', 'timeout (30 s)', 'status=failed']) assert.deepEqual(textoSync(e), FALLO, String(e));
+  for (const e of ['status=success', 'Estatus: OK', 'success (120 filas)', 'ok - 120 filas', 200, 'HTTP 204', 'Resultado: completado']) assert.deepEqual(textoSync(e), EXITO, String(e));
+  for (const w of ['completed with errors (3)', 'success, with warnings', 'terminado (con errores)', 'Estado: parcial']) assert.equal(textoSync(w).texto, 'Se actualizaron los datos · con avisos', w);
+  for (const r of ['Estado: en curso', 'running since 10:40', 'status: queued']) assert.deepEqual(textoSync(r), { icono: '🔄', texto: 'Actualizando los datos' }, r);
+  assert.equal(textoSync('cancelled by user').icono, '⏸️');
+  assert.equal(textoSync('failed: timeout', 'Inventario ERP').texto, 'Falló una actualización de datos · Inventario ERP');
+  assert.equal(textoSync('otra cosa').texto, 'Se actualizaron los datos · otra cosa');
+  assert.equal(textoSync('status').texto, 'Se actualizaron los datos · status');
+  assert.equal(textoSync(302).texto, 'Se actualizaron los datos · 302');
 });

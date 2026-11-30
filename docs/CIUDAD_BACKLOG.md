@@ -490,6 +490,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (4.12.190) 2026-11-30 01:16 · `porcentaje()` aparta comparadores al inicio («>80%», «≥ 80 %», «más de 80 %», «arriba de 90%», «Avance: >80%») y marcas de nota al final («45%*», «45 %†»); «<1%» / «menos de 1 %» dicen «<1 %»; antes «—» en tarjetas y capas; +1 prueba (264).
   - [x] (4.12.191) 2026-11-30 01:37 · `dsoTexto()` aparta la nota entre paréntesis al final y «promedio» («DSO 45 (meta 40)», «45 días (prom.)», «Promedio: 45») y lee meses, semanas, quincenas y rangos a más tardar («1.5 meses» → 46, «6 semanas» → 42, «entre 40 y 50 días» → 50); antes sin DSO en el banco y el aviso de cartera; +aserciones.
   - [x] (4.12.192) 2026-11-30 01:56 · `temperaturaTexto()` lee rangos a la máxima («18-24 °C», «18 a 24°», «entre 18 y 24 °C», «-5 a -1 °C», «64-75 °F»), la descripción separada por coma o punto y coma («Soleado, 24°C», «24°C, soleado») y la nota al pie («24°*»); antes vacío en el clima de la barra; +1 prueba (265).
+  - [x] (4.12.195) 2026-11-30 02:56 · `textoSync()` lee el estatus con etiqueta («Estado: error», «status=success»), con detalle tras la palabra («failed: connection refused», «error 500», «success (120 filas)», «terminado (con errores)») y códigos HTTP (500/503 → fallo, 200 → éxito); antes un fallo con detalle salía «Se actualizaron los datos · failed: …» en la bitácora; +1 prueba (267).
 
 ## Necesita a Fernando (el agente no lo hace)
 
@@ -504,6 +505,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-11-30 02:56 · v4.12.195 · `textoSync()` lee etiqueta, detalle tras la palabra y códigos HTTP: un fallo con detalle ya no se anuncia como actualización; +1 prueba.
 - 2026-11-30 02:16 · v4.12.193 · Plazos con «quedan / restan / aún faltan» en ETAs, `faltanDias()`, `haceDias()` y `enMinutos()` (antes sin texto); +1 bloque de aserciones.
 - 2026-11-29 23:56 · v4.12.186 · `fechaCorta()` lee el día con ordinal («1° dic», «1ro de diciembre»); antes sin fecha; +1 prueba.
 - 2026-11-29 22:56 · v4.12.183 · `porcentaje()` lee razones («80 de 100», «8/10», «3 de 4 tiendas»); antes «—»; +1 prueba.
