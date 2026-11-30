@@ -674,6 +674,12 @@ test('pensamientos de tiendas', () => {
   assert.equal(tonoCarteraCuenta({ vencido: 100 }), 'rojo'); assert.equal(tonoCarteraCuenta(null), 'verde'); assert.equal(tonoCarteraCuenta({ vencido: 0, saldo: 5 }), 'verde');
   assert.equal(tonoBanco({ carteraVencida: 100, pctVencido: 10 }), 'ambar'); assert.equal(tonoBanco({ carteraVencida: 100, pctVencido: 10, pagosVencidos: '1' }), 'rojo');
   assert.equal(tonoBanco({ carteraVencida: 100, pctVencido: 20 }), 'rojo'); assert.equal(tonoBanco(null), 'verde'); assert.equal(tonoBanco({}), 'verde');
+  // 4.12.196: pagos vencidos con unidad/etiqueta o true → rojo; «ninguno»/«0» no.
+  assert.equal(tonoBanco({ pagosVencidos: '2 pagos' }), 'rojo'); assert.equal(tonoBanco({ pagosVencidos: 'Pagos: 1' }), 'rojo');
+  assert.equal(tonoBanco({ pagosVencidos: true }), 'rojo'); assert.equal(tonoBanco({ pagosVencidos: 'ninguno' }), 'verde'); assert.equal(tonoBanco({ pagosVencidos: '0 pagos' }), 'verde');
+  // 4.12.196: días del CEDIS en semanas/meses y con «de inventario».
+  assert.equal(diasCedis('6 semanas'), 42); assert.equal(diasCedis('1.5 meses'), 46); assert.equal(diasCedis('45 dias de inventario'), 45);
+  assert.equal(diasCedis('45 días de cobertura'), 45); assert.equal(diasCedis('n/d'), null); assert.equal(diasCedis('-3 semanas'), null); assert.equal(diasTexto('2 semanas'), '14 días');
 });
 
 test('vendedores: circuito por las sedes de sus clientes y tarjeta con ventas del mes', () => {

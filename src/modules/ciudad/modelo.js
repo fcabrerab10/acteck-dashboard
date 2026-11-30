@@ -1326,10 +1326,18 @@ export function tonoCarteraCuenta(c) {
   const v = numero(c?.vencido), s = numero(c?.saldo);
   return tonoCartera(v, v > 0 && s > 0 ? (v / s) * 100 : null);
 }
+// 4.12.196: pagos vencidos en texto con unidad o etiqueta («2 pagos», «3 vencidos», «Pagos: 1») y `true` cuentan (antes 0:
+// el banco salía verde con pagos vencidos); «ninguno», «0» o vacío no.
+const pagosVencidosNum = (v) => {
+  if (v === true) return 1;
+  const n = numero(v); if (n > 0) return n;
+  const m = typeof v === 'string' && /^\s*(?:[\p{L} ]+[:=]\s*)?(\d+)(?!\s*[%.,]\d)/u.exec(v);
+  return m ? Number(m[1]) : 0;
+};
 // Tono del banco (4.12.25): un pago vencido manda rojo; si no, la cartera con el semáforo de Inicio.
 export function tonoBanco(b) {
   if (!b || typeof b !== 'object') return 'verde';
-  return numero(b.pagosVencidos) > 0 ? 'rojo' : tonoCartera(b.carteraVencida, b.pctVencido);
+  return pagosVencidosNum(b.pagosVencidos) > 0 ? 'rojo' : tonoCartera(b.carteraVencida, b.pctVencido);
 }
 // Semáforo de «Ventas del mes» como la barra de cuota de Inicio (`toneCuota` / `BarraCuotaM`, 4.12.18): ≥ 100 % verde, 85–99 %
 // sin tono (la barra usa el acento, como el azul de Inicio), 60–84 % ámbar y < 60 % rojo. Antes 80–99 % ámbar y < 80 % rojo:
@@ -1532,7 +1540,10 @@ const posTexto = (p) => { const n = leeNum(p); return n != null && Math.round(n)
 // 4.7.58: cobertura -0.4 ya no dice «-0 d» (redondea a «0 d») y una negativa (inventario negativo) no da días: sin texto.
 // 4.7.83: días de inventario del CEDIS como «Inventario» del dashboard (`dias_inv` null = sin medida: «sin medida de días»).
 // Antes `N(null)` daba 0 y el CEDIS decía «0 días» en verde en el globo, la tarjeta, el panel y la cadena. Ilegible o negativo → null.
-export function diasCedis(v) { const k = leeNum(v); return k == null || k < 0 ? null : Math.round(k) + 0; }
+// 4.12.196: también en semanas o meses («6 semanas» = 42, «1.5 meses» = 46, con `leeDias()`) y con cola «de inventario» /
+// «de cobertura» («45 dias de inventario»); antes «sin medida de días» en el globo, la tarjeta, el panel y la cadena.
+const COLA_INV = /\s+de\s+(?:inventario|inv\.?|cobertura|stock|existencias?)\.?\s*$/i;
+export function diasCedis(v) { const k = leeDias(typeof v === 'string' ? v.replace(COLA_INV, '') : v); return k == null || !Number.isFinite(k) || k < 0 ? null : Math.round(k) + 0; }
 export function diasTexto(v) { const d = diasCedis(v); return d == null ? 'sin medida de días' : plural(d, 'día'); }
 // 4.12.13: el color sigue el semáforo «Días de Inv» de Inicio (`estadoCobertura` con `PERFILES.direccion`: < 30 bajo en rojo,
 // > 120 alto en naranja, lo demás verde). Antes la Ciudad pintaba verde 10 días (Inicio: rojo «Bajo») y ámbar 100 (Inicio: sano).
