@@ -3016,3 +3016,10 @@ test('4.12.185 numero() suma montos compuestos («12 mil 500», «1 millón 200 
     ['-12 mil 500', -12500], ['12 mil 500 pz', 12500], ['Total: 3 mil 200', 3200], ['12 mil', 12000], ['1.2 M', 1200000]]) assert.equal(numero(t), r, t);
   for (const t of ['12 mil 500 mil', 'mil 500', '1234 mil 5']) assert.equal(numero(t), 0, t);
 });
+
+test('4.12.186 fechaCorta(): día con ordinal («1° dic», «1ro de diciembre»)', () => {
+  const h = new Date('2026-11-29T12:00:00');
+  for (const x of ['1° dic', '1º de diciembre', '1ro de diciembre', '1ro. de diciembre', '1er de diciembre', '1o dic', '1° de diciembre de 2026']) assert.equal(fechaCorta(x, h), '1 dic', x);
+  assert.equal(fechaCorta('2° de enero de 2025', h), '2 ene 2025'); assert.equal(fechaCorta('29 nov', h), '29 nov');
+  assert.equal(fechaCorta('1°', h), ''); assert.equal(fechaCorta('°dic', h), '');
+});

@@ -482,6 +482,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (4.12.173) 2026-11-29 04:57 · `enMinutos()` lee segundos («20 seg» → «empieza ya», «45 s» / «90 segundos» / «2 min 30 s» / «1:30 min» → «en 1/2/3/2 min»); antes sin texto en la cuenta regresiva de la reunión; +aserciones.
   - [x] (4.12.175) 2026-11-29 05:36 · `cifraCorta()` / `pesosCorto()` desde 100 M (y 100 B) salen enteros como los K desde 10 K («950 M», «100 M», «1,200 B»; antes «950.0 M» / «1,200.0 B», más largos en etiquetas y tarjetas); debajo de 100 sigue un decimal («15.4 M»); +aserciones.
   - [x] (4.12.176) 2026-11-29 05:57 · `fechaCorta()` también lee «hoy / ayer / antier / mañana / pasado mañana» y fechas sin año («29 nov», «29 de noviembre», «Nov 29», «29/11») contra hoy (antes sin fecha en tarjetas de barco y camión); `fechaIso()` no cambia.
+  - [x] (4.12.186) 2026-11-29 23:56 · `fechaCorta()` lee el día con ordinal («1° dic», «1º de diciembre de 2026», «1ro. de diciembre», «1er de diciembre», «2o dic»; antes sin fecha en tarjetas de barco y camión); `fechaIso()` no cambia; +1 prueba (260).
 ## Necesita a Fernando (el agente no lo hace)
 
 - Nombres del personal de almacén/ventas que no está en el dashboard.
@@ -495,6 +496,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-11-29 23:56 · v4.12.186 · `fechaCorta()` lee el día con ordinal («1° dic», «1ro de diciembre»); antes sin fecha; +1 prueba.
 - 2026-11-29 22:56 · v4.12.183 · `porcentaje()` lee razones («80 de 100», «8/10», «3 de 4 tiendas»); antes «—»; +1 prueba.
 - 2026-11-29 22:36 · v4.12.182 · `numero()` lee «Total: $1,200», «Venta = -1,200», «$1,200.-», «1,200 pesos mexicanos» y «$1,200 (aprox)» (antes 0); +1 prueba.
 - 2026-11-29 22:16 · v4.12.181 · Valores aproximados («~12 %», «≈ $1,200», «aprox. 24 °C», «alrededor de 3 mil») se leen en números, porcentajes, cifras, DSO, piezas y clima; antes 0 / «—».

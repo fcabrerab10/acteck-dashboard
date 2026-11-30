@@ -1004,6 +1004,9 @@ function fechaSinAnio(x, hoy) {
   const f = new Date(`${s}T12:00:00`); return !Number.isNaN(f.getTime()) && isoLocal(f) === s ? s : null;
 }
 export function fechaCorta(x, hoy) {
+  // 4.12.186: el día con ordinal («1° dic», «1º de diciembre de 2026», «1ro. de enero», «2o dic») se lee
+  // sin él (antes sin fecha en tarjetas de barco y camión). Sólo para mostrar: `fechaIso()` no cambia.
+  if (typeof x === 'string') x = x.replace(/^(\s*\d{1,2})\s*(?:[°º]|(?:ro|er|o)\.?)(?=\s|$)/i, '$1');
   const f = fechaIso(x) || fechaSinAnio(x, hoy); if (!f) return '';
   const c = new Date(`${f}T12:00:00`).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' }).replace(/\.$/, '');
   return Number(f.slice(0, 4)) === fechaHoy(hoy).getFullYear() ? c : `${c} ${f.slice(0, 4)}`;
