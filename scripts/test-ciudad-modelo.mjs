@@ -3099,3 +3099,10 @@ test('textoSync: etiqueta, detalle tras la palabra y códigos HTTP (4.12.195)', 
   assert.equal(textoSync('status').texto, 'Se actualizaron los datos · status');
   assert.equal(textoSync(302).texto, 'Se actualizaron los datos · 302');
 });
+
+test('4.12.197: tolerancia «±» tras el valor', () => {
+  assert.equal(numero('1,200 ± 50'), 1200); assert.equal(numero('$1,200 +/- 50'), 1200); assert.equal(numero('1,200 pesos ± 50'), 1200); assert.equal(numero('5+-2'), 5);
+  assert.equal(porcentaje('12 % ±2'), '12 %'); assert.equal(porcentaje('12 ± 2 %'), '12 %'); assert.equal(porcentaje('Avance: 80 % ± 5'), '80 %');
+  assert.equal(temperaturaTexto('24 °C +/- 1'), '24°'); assert.equal(temperaturaTexto('24°C ±1'), '24°'); assert.equal(llegaBarco('45 días ± 5'), 'llega en 45 d');
+  assert.equal(numero('±5'), 0); assert.equal(porcentaje('±5'), '—'); assert.equal(numero('1,200-'), -1200); assert.equal(numero('3-4'), 0);
+});

@@ -61,8 +61,11 @@ const compuesto = (t) => { const m = COMPUESTO.exec(t); if (!m) return t; const 
 // 4.12.188: «un millón» / «medio millón» con letra, como se escribe en notas y correos («un millón de pesos», «$medio millón»,
 // «Total: un millón 200 mil»): «un» = 1 y «medio» = 0.5 (antes 0). Sólo ante «millón»: «un mil» / «medio» solos siguen basura.
 const UN_MILLON = /^([-+]?\$?\s*)(un|medio)\s+(?=mill[oó]n(?![\p{L}]))/iu;
+// 4.12.197: tolerancia tras el valor, como se anota en mediciones y estimados («1,200 ± 50», «12 % ±2», «24 °C +/- 1», «45 días
+// ± 5»): se aparta y queda el valor central (antes 0 / «—»). «±5» solo (sin valor central) sigue basura.
+const TOLERANCIA = /(\d\s*(?:%|[°º˚]\s*[cfk]?|\p{L}[\p{L}.]{0,11})?)\s*(?:±|\+\s*\/\s*-|\+\s*-(?=\s*\d))\s*\d[\d.,]*(?=\s*(?:%|[\p{L}°$].*)?$)/iu;
 function textoNum(s, quita) {
-  let t = sinPuntoMiles(s.trim().replace(ETIQUETA_NUM, '').replace(APROX, '').replace(UN_MILLON, (_, a, u) => `${a}${/^un$/i.test(u) ? 1 : 0.5} `).replace(PESOS_EXACTOS, '$1').replace(MILES_RAROS, '$1')).replace(MENOS, '-').replace(MENOS_FINAL, '-$1').replace(MN_FINAL, '$1').replace(UNIDAD_FINAL, '$1').replace(/^(?:mxn|mx(?=\s*\$)|m\.?\s?n\.?(?=\s*[$\d(-]))\s*/i, ''); t = compuesto(t); let e = 0; const m = MULTIPLO.exec(t);
+  let t = sinPuntoMiles(s.trim().replace(TOLERANCIA, '$1').replace(ETIQUETA_NUM, '').replace(APROX, '').replace(UN_MILLON, (_, a, u) => `${a}${/^un$/i.test(u) ? 1 : 0.5} `).replace(PESOS_EXACTOS, '$1').replace(MILES_RAROS, '$1')).replace(MENOS, '-').replace(MENOS_FINAL, '-$1').replace(MN_FINAL, '$1').replace(UNIDAD_FINAL, '$1').replace(/^(?:mxn|mx(?=\s*\$)|m\.?\s?n\.?(?=\s*[$\d(-]))\s*/i, ''); t = compuesto(t); let e = 0; const m = MULTIPLO.exec(t);
   if (m && m[2] !== 'm') { e = /^mil\s/i.test(m[2]) ? 9 : /^(k|mil)$/i.test(m[2]) ? 3 : 6; t = t.slice(0, m.index) + m[1] + m[3]; }
   t = t.replace(/^\$\s*(?=\()/, '').replace(COMA_DECIMAL, '$1.$2'); const p = /^\((.*)\)$/.exec(t); const c = (p ? p[1] : t).replace(quita, '');
   if (!c) return NaN; const n = Number(e && !/e/i.test(c) ? `${c}e${e}` : c) * (e && /e/i.test(c) ? 10 ** e : 1); return p ? (n < 0 ? NaN : -n) : n;
@@ -1253,7 +1256,7 @@ export function porcentaje(v, op) { // 4.7.62: opciones null o que no son objeto
   // complemento tras el «%» («80 % de la cuota», «45 % del total», «12 % vs meta»); antes «—» en tarjetas y capas.
   // 4.12.184: «％» de ancho completo y «٪» arábigo (hojas copiadas de proveedores de Asia) valen «%»; y «5 pp», «5 p.p.»,
   // «5 puntos porcentuales» (diferencias de cuota/margen) se leen como el porcentaje (antes «—»).
-  if (typeof v === 'string') v = v.replace(/[\uFF05\u066A]/g, '%');
+  if (typeof v === 'string') v = v.replace(/[\uFF05\u066A]/g, '%').replace(TOLERANCIA, '$1'); // 4.12.197: «12 % ± 2» → 12 %
   if (typeof v === 'string') v = v.replace(ETIQUETA_PCT, '').replace(/(\d\s*%)\s*(?:de|del|vs\.?|sobre|contra)\s+[^\d%]*$/i, '$1');
   // 4.12.190: comparadores al inicio («>80%», «≥ 80 %», «más de 80 %», «arriba de 90%», «menos de 5 %») y marcas de nota al
   // final («45%*», «45 %†») se apartan y queda el número (antes «—»); «<1%» / «menos de 1 %» dicen «<1 %», no «1 %».
@@ -1401,7 +1404,7 @@ const RANGO_TEMP = /^\s*(?:entre\s+|de\s+)?([-+−]?\d+(?:[.,]\d+)?)\s*[°º˚]?
 export function temperaturaTexto(v) {
   let x = v, f = false, kel = false;
   if (typeof v === 'string') {
-    v = v.replace(ETIQUETA_TEMP, '').replace(/\s*[*†‡]+\s*$/, ''); // 4.12.192: nota al pie al final («24°*»)
+    v = v.replace(TOLERANCIA, '$1').replace(ETIQUETA_TEMP, '').replace(/\s*[*†‡]+\s*$/, ''); // 4.12.197: «24 °C ± 1» // 4.12.192: nota al pie al final («24°*»)
     const pz = v.split(/\s*;\s*|,\s+/); if (pz.length > 1) v = pz.find((z) => /\d/.test(z)) ?? v; // «Soleado, 24°C»
     const rg = v.match(RANGO_TEMP); if (rg) { const a = leeNum(rg[1]), b = leeNum(rg[2]); if (a != null && b != null) v = `${Math.max(a, b)}${rg[3]}`; }
     const dos = v.split(/\s*[/|(]\s*/); if (dos.length > 1 && /\d/.test(dos[0])) v = dos[0];
@@ -1505,6 +1508,7 @@ const QUINCENAS = /^\s*([-+]?\d+(?:[.,]\d+)?)\s*quincenas?\.?\s*$/i;
 const FUTURO_REL = /^\s*(?:(?:la|el)\s+)?(?:pr[óo]xim[ao]\s+(?:semana|mes)|(?:semana|mes)\s+que\s+(?:entra|viene))\.?\s*$/i;
 const leeDias = (v) => {
   if (typeof v !== 'string') return leeNum(v);
+  v = v.replace(TOLERANCIA, '$1'); // 4.12.197: «45 días ± 5» → 45 días
   // 4.12.114: aproximaciones («~5 días», «≈ 3 semanas», «aprox. 10 días», «unos 5 días», «cerca de 4 días», «5 días aprox.») se
   // leen como la cantidad (antes «sin ETA» / sin texto).
   // 4.12.115: plazo con «en», «dentro de», «faltan», «llega en», «sale en» al inicio («en 5 días», «dentro de 2 semanas»,

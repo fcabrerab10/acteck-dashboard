@@ -197,6 +197,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (4.3.9) `tarjetaDe()` usa `pesosCorto()` (999 600 ya no sale «$1000 K» sino «$1.0 M»; negativos «-$5 K») y salta personas, reuniones, racks, barcos, tarimas, distritos, tiendas, camiones, vendedores y destinos nulos (antes lanzaba error al tocar el edificio).
   - [x] (4.3.10) `rumboBarcos()` toma la ETA en texto («3», « 4 ») y trata la vacía o basura como sin ETA (antes «» se leía como 0 y el barco salía atracado) y acepta algo que no es lista; `acomodoEscritorios()` redondea n (3.7 → 3) y `cols` 0 ya no da NaN.
   - [x] (4.3.11) `acomodoRacks()` aguanta `cols` 0/decimal (antes x NaN/Infinity en los racks del CEDIS), `maxNiveles` inválido, marcas vacías y algo que no es lista; `circuitoVendedor()` acepta `tieneRuta` que no es función y `max` 0/decimal.
+  - [x] (4.12.197) 2026-11-30 03:36 · Tolerancia «±» tras el valor («1,200 ± 50», «12 % ±2», «24 °C +/- 1», «45 días ± 5»): `numero()` / `leeNum()` / `porcentaje()` / `temperaturaTexto()` / `leeDias()` la apartan y leen el valor central (antes 0 / «—» / sin texto); «±5» solo sigue basura; +1 prueba (268).
   - [x] (4.12.196) 2026-11-30 03:16 · `diasCedis()` lee días del CEDIS en semanas o meses («6 semanas» = 42, «1.5 meses» = 46) y con cola «de inventario» / «de cobertura»; `tonoBanco()` cuenta pagos vencidos en texto («2 pagos», «Pagos: 1») o `true` (antes el banco salía verde y el CEDIS «sin medida de días»).
   - [x] (4.12.178) 2026-11-29 15:16 · `leeDias()` aparta la etiqueta al inicio («ETA: 5 días», «ETA 5», «Días: 5», «Plazo = 2 semanas», «Tránsito: 20 d», «Tiempo de entrega: 10 días») y lee «entre 5 y 7 días» como rango (a más tardar); antes «sin ETA» en barcos, puerto y cadena.
   - [x] (4.12.193) 2026-11-30 02:16 · Plazos con «quedan», «restan», «le quedan», «aún/todavía faltan» («quedan 3 días», «restan 10 minutos») en ETAs, `faltanDias()`, `haceDias()` (= «hoy») y `enMinutos()`; antes sin texto.
@@ -506,6 +507,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-11-30 03:36 · v4.12.197 · Tolerancia «±» («1,200 ± 50», «12 % ±2», «24 °C +/- 1», «45 días ± 5») se aparta y se lee el valor central en números, porcentajes, clima y plazos; +1 prueba.
 - 2026-11-30 02:56 · v4.12.195 · `textoSync()` lee etiqueta, detalle tras la palabra y códigos HTTP: un fallo con detalle ya no se anuncia como actualización; +1 prueba.
 - 2026-11-30 02:16 · v4.12.193 · Plazos con «quedan / restan / aún faltan» en ETAs, `faltanDias()`, `haceDias()` y `enMinutos()` (antes sin texto); +1 bloque de aserciones.
 - 2026-11-29 23:56 · v4.12.186 · `fechaCorta()` lee el día con ordinal («1° dic», «1ro de diciembre»); antes sin fecha; +1 prueba.
