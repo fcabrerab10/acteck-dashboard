@@ -1321,8 +1321,15 @@ export function tonoActivas(activas, total) {
 // 4.12.169: un DSO que ya trae el prefijo («DSO 45», «DSO: 45 d», «dso=45») se lee como la cantidad (antes sin texto).
 export function dsoTexto(v) {
   // 4.12.177: también aparta «Días: 45», «Plazo 45», «Días de cobro = 45», «Días cartera: 45» (antes sin DSO).
-  if (typeof v === 'string') v = v.replace(/^\s*(?:dso|d[ií]as?(?:\s+(?:de\s+)?(?:cobr[oa]|cartera|cr[eé]dito))?|plazo(?:\s+(?:de\s+)?(?:cobr[oa]|pago))?)\b\.?\s*[:=]?\s*(?=\S)/i, '');
-  const k = Math.round(numero(v)); return Number.isFinite(k) && k > 0 ? `DSO ${plural(k, 'día', 'días')}` : '';
+  // 4.12.191: nota entre paréntesis al final («45 (meta 40)», «45 días (prom.)») y «promedio» / «prom.» se apartan, y si no es
+  // número de días se lee como `leeDias()`: meses, semanas, quincenas y rangos a más tardar («1.5 meses» → 46, «6 semanas» → 42,
+  // «45-50 días» / «entre 40 y 50 días» → 50); antes sin DSO en el banco y el aviso de cartera.
+  if (typeof v === 'string') {
+    v = v.replace(/^\s*(?:dso|d[ií]as?(?:\s+(?:de\s+)?(?:cobr[oa]|cartera|cr[eé]dito))?|plazo(?:\s+(?:de\s+)?(?:cobr[oa]|pago))?)\b\.?\s*[:=]?\s*(?=\S)/i, '');
+    v = v.replace(/^\s*(?:prom(?:edio)?)\b\.?\s*[:=]?\s*(?=\S)/i, '').replace(/\s*\([^()]*\)\s*$/, '').replace(/\s+(?:prom(?:edio)?)\.?\s*$/i, '');
+  }
+  let n = numero(v); if (!(n > 0) && typeof v === 'string' && (/\d/.test(v) || NUM_PALABRA.test(v))) n = leeDias(v) ?? NaN; // `numero()` da 0 si no lo lee
+  const k = Math.round(n); return Number.isFinite(k) && k > 0 ? `DSO ${plural(k, 'día', 'días')}` : '';
 }
 // Pendientes de la persona (4.7.46): «1 pendiente hoy · 1,200 hechas» con `plural()`; nulo/ilegible cuenta 0
 // (antes «undefined pendientes hoy · NaN hechas» y sin miles es-MX). Globo de la persona en la oficina y de viaje.

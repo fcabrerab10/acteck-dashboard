@@ -1645,6 +1645,11 @@ test('dsoTexto(): días redondeados en singular/plural y nada con 0 o ilegible',
   // 4.12.177: etiquetas «Días», «Plazo», «Días de cobro», «Días cartera».
   for (const x of ['Días: 45', 'dias 45', 'Días de cobro = 45', 'Días cartera: 45 d', 'Plazo 45', 'Plazo de pago: 45 días', 'Día: 45']) assert.equal(dsoTexto(x), 'DSO 45 días', x);
   for (const x of ['Días', 'Plazo: ', 'Días abc']) assert.equal(dsoTexto(x), '', x);
+  // 4.12.191: nota al final, «promedio», meses/semanas/quincenas y rangos (a más tardar).
+  for (const x of ['DSO 45 (meta 40)', '45 días (prom.)', '45 días promedio', 'Promedio: 45', 'DSO prom. 45 d']) assert.equal(dsoTexto(x), 'DSO 45 días', x);
+  assert.equal(dsoTexto('1 mes'), 'DSO 30 días'); assert.equal(dsoTexto('1.5 meses'), 'DSO 46 días'); assert.equal(dsoTexto('6 semanas'), 'DSO 42 días');
+  assert.equal(dsoTexto('una quincena'), 'DSO 15 días'); assert.equal(dsoTexto('45-50 días'), 'DSO 50 días'); assert.equal(dsoTexto('entre 40 y 50 días'), 'DSO 50 días');
+  for (const x of ['(meta 40)', 'mañana', 'hoy', 'la próxima semana', '-1 mes', '0 semanas', 'promedio']) assert.equal(dsoTexto(x), '', x);
 });
 test('pendientesTexto(): singular/plural con miles es-MX; nulo o ilegible cuenta 0', () => {
   assert.equal(pendientesTexto(1, 1), '1 pendiente hoy · 1 hecha'); assert.equal(pendientesTexto(3, 0), '3 pendientes hoy · 0 hechas');
