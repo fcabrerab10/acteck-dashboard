@@ -488,6 +488,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (4.12.189) 2026-11-30 00:56 · `enMinutos()` lee duraciones ISO («PT15M», «PT1H30M»), el apóstrofo de minutos («15'», «1h 30'»), «hora y media» sin «una» y rangos («15 a 20 min», «entre 10 y 15 min», «10-15 min» → el más pronto); antes sin texto en la cuenta regresiva de la reunión; +1 prueba (263).
   - [x] (4.12.190) 2026-11-30 01:16 · `porcentaje()` aparta comparadores al inicio («>80%», «≥ 80 %», «más de 80 %», «arriba de 90%», «Avance: >80%») y marcas de nota al final («45%*», «45 %†»); «<1%» / «menos de 1 %» dicen «<1 %»; antes «—» en tarjetas y capas; +1 prueba (264).
   - [x] (4.12.191) 2026-11-30 01:37 · `dsoTexto()` aparta la nota entre paréntesis al final y «promedio» («DSO 45 (meta 40)», «45 días (prom.)», «Promedio: 45») y lee meses, semanas, quincenas y rangos a más tardar («1.5 meses» → 46, «6 semanas» → 42, «entre 40 y 50 días» → 50); antes sin DSO en el banco y el aviso de cartera; +aserciones.
+  - [x] (4.12.192) 2026-11-30 01:56 · `temperaturaTexto()` lee rangos a la máxima («18-24 °C», «18 a 24°», «entre 18 y 24 °C», «-5 a -1 °C», «64-75 °F»), la descripción separada por coma o punto y coma («Soleado, 24°C», «24°C, soleado») y la nota al pie («24°*»); antes vacío en el clima de la barra; +1 prueba (265).
 
 ## Necesita a Fernando (el agente no lo hace)
 
@@ -901,3 +902,4 @@ Principios que no se rompen en ninguna etapa:
 - 2026-11-30 00:36 · v4.12.188 · `numero()` lee «un millón» / «medio millón» con letra (antes 0); +1 prueba.
 - 2026-11-30 00:16 · v4.12.187 · `fechaCorta()` lee fechas sin año con el día de la semana al inicio («lun 30 nov», «Lunes, 30 de noviembre», «Mon, Nov 30»; antes sin fecha en tarjetas de barco y camión); +1 prueba.
 - 2026-11-30 01:37 · v4.12.191 · `dsoTexto()` aparta «(meta 40)» / «promedio» y lee meses, semanas, quincenas y rangos («1.5 meses» → 46 d, «entre 40 y 50 días» → 50 d); antes sin DSO en el banco; +aserciones.
+- 2026-11-30 01:56 · v4.12.192 · `temperaturaTexto()` lee rangos («18-24 °C» → 24°), «Soleado, 24°C» y «24°*» (antes vacío); +1 prueba.

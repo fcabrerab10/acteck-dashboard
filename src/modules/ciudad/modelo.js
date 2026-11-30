@@ -1357,10 +1357,16 @@ export function pendientesTexto(pendientes, hechas) {
 // 4.12.171: aparta la etiqueta al inicio («Temp: 24°C», «Temperatura 24», «Máx 24°», «T=24», «Actual: 24 °C») y con doble
 // unidad toma la primera («24°C / 75°F», «24 °C (75 °F)», «24°C | 75°F»); antes salía vacío en el clima de la barra.
 const ETIQUETA_TEMP = /^\s*(?:temp(?:eratura)?|t|m[aá]x(?:ima)?|m[ií]n(?:ima)?|actual|ahora|hoy|sensaci[oó]n(?:\s+t[eé]rmica)?)\b\.?\s*[:=]?\s*(?=[-+−]?\s*\d)/i;
+// 4.12.192: rangos «18-24 °C», «18 a 24°», «entre 18 y 24 °C», «-5 a -1 °C» → la máxima (como el pronóstico del día);
+// descripción separada por coma o punto y coma («24°C, soleado», «Soleado, 24°C») y nota al pie («24°*»); antes salían vacíos.
+const RANGO_TEMP = /^\s*(?:entre\s+|de\s+)?([-+−]?\d+(?:[.,]\d+)?)\s*[°º˚]?\s*(?:[-–—]|a|al|y|hasta)\s*([-+−]?\d+(?:[.,]\d+)?)(\s*[^\d]*)$/i;
 export function temperaturaTexto(v) {
   let x = v, f = false, kel = false;
   if (typeof v === 'string') {
-    v = v.replace(ETIQUETA_TEMP, ''); const dos = v.split(/\s*[/|(]\s*/); if (dos.length > 1 && /\d/.test(dos[0])) v = dos[0];
+    v = v.replace(ETIQUETA_TEMP, '').replace(/\s*[*†‡]+\s*$/, ''); // 4.12.192: nota al pie al final («24°*»)
+    const pz = v.split(/\s*;\s*|,\s+/); if (pz.length > 1) v = pz.find((z) => /\d/.test(z)) ?? v; // «Soleado, 24°C»
+    const rg = v.match(RANGO_TEMP); if (rg) { const a = leeNum(rg[1]), b = leeNum(rg[2]); if (a != null && b != null) v = `${Math.max(a, b)}${rg[3]}`; }
+    const dos = v.split(/\s*[/|(]\s*/); if (dos.length > 1 && /\d/.test(dos[0])) v = dos[0];
     const m = v.trim().match(/^(.*?\d)\s*(?:[°º˚]\s*)?(c|celsius|centígrados|centigrados|f|fahrenheit|k|kelvin|kelvins|grados(?:\s+(c|celsius|centígrados|centigrados|f|fahrenheit|kelvin))?)\.?$/i);
     if (m) { const e = (m[3] || m[2]).toLowerCase(); f = e[0] === 'f'; kel = e[0] === 'k'; x = m[1]; }
     else x = v.replace(/º|˚/g, '°');

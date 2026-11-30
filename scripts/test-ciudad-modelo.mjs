@@ -3058,3 +3058,9 @@ test('4.12.188 numero() lee «un millón» y «medio millón» con letra', () =>
   for (const t of ['un millonario', 'un mil', 'medio', 'un', 'medio millón 200 mil']) assert.equal(numero(t), 0, t);
   assert.equal(cifraCorta('un millón'), '1.0 M');
 });
+test('4.12.192 temperaturaTexto() lee rangos, descripción con coma y nota al pie', () => {
+  for (const [t, r] of [['18-24 °C', '24°'], ['18 a 24°C', '24°'], ['entre 18 y 24 °C', '24°'], ['de 18 hasta 24°', '24°'], ['18–24°', '24°'],
+    ['-5 a -1 °C', '-1°'], ['64-75 °F', '24°'], ['24°C, soleado', '24°'], ['Soleado, 24°C', '24°'], ['Nublado; 18 °C', '18°'], ['24°*', '24°'],
+    ['Temp: 18-24 °C', '24°'], ['24,5', '25°'], ['-3°', '-3°'], ['297.15 K', '24°']]) assert.equal(temperaturaTexto(t), r, t);
+  for (const t of ['Soleado, nublado', '18 a', 'a 24 b 30', 'Tijuana 24']) assert.equal(temperaturaTexto(t), '', t);
+});
