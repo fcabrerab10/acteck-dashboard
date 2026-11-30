@@ -1044,6 +1044,18 @@ function fechaSinAnio(x, hoy) {
     const ult = new Date(h.getFullYear(), h.getMonth() + meses + 1, 0).getDate();
     return isoLocal(new Date(h.getFullYear(), h.getMonth() + meses, Math.min(h.getDate(), ult), 12));
   }
+  // 4.12.204: parte del mes («finales de diciembre», «a mediados de mes», «principios de enero de 2027», «fin de mes», «end of
+  // month», «late December», «mid-Jan 2027»); antes sin fecha en tarjetas de barco y camión. Principios = día 1, mediados = 15,
+  // finales = último día; sin año, el de «hoy» (como «29 nov»). «este mes» / «mes» = el de hoy.
+  if ((q = tt.replace(/^(?:a|para|hacia|por|around|by|in|at|the) /, '').replace(/^(?:la|el|los|las) /, '')
+    .match(/^(principios|inicios|comienzos|inicio|mediados|finales|fines|fin|early|mid|late|end of|beginning of|start of|the end of|the beginning of)(?: del? | |-)(?:este |the )?([a-z]{3,10})(?:,? (?:de |del )?(\d{4}))?$/))) {
+    const p = q[1].replace(/^the /, ''), m = q[2] === 'mes' || q[2] === 'month' ? h.getMonth() + 1 : mesLetra(q[2]);
+    const a = q[3] ? +q[3] : h.getFullYear();
+    if (m >= 1 && m <= 12 && !(q[3] && (q[2] === 'mes' || q[2] === 'month')) && a >= 1900 && a <= 2200) {
+      const dia = /^(?:principios|inicios|comienzos|inicio|early|beginning of|start of)$/.test(p) ? 1 : /^(?:mediados|mid)$/.test(p) ? 15 : new Date(a, m, 0).getDate();
+      return isoLocal(new Date(a, m - 1, dia, 12));
+    }
+  }
   let d, mes, r;
   if ((r = t.match(/^(\d{1,2})(?:\s+de\s+|[\s/.-]+)([a-z]{3,10})$/))) { d = +r[1]; mes = mesLetra(r[2]); }
   else if ((r = t.match(/^([a-z]{3,10})\.?\s+(\d{1,2})$/))) { d = +r[2]; mes = mesLetra(r[1]); }

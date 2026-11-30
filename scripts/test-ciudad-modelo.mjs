@@ -3151,3 +3151,14 @@ test('4.12.203 fechaCorta() con plazo en meses («en 2 meses», «hace un mes»,
   for (const x of ['en 40 meses', 'en x meses', 'en meses', 'mes', 'el mes']) assert.equal(fechaCorta(x, h), '', x);
   assert.equal(fechaIso('en 2 meses'), null); // fechaIso no cambia
 });
+
+test('4.12.204 fechaCorta() con parte del mes («finales de diciembre», «a mediados de mes», «end of month», «late Dec»)', () => {
+  const h = '2026-11-30';
+  const casos = { 'finales de diciembre': '31 dic', 'a mediados de mes': '15 nov', 'Principios de enero de 2027': '1 ene 2027', 'fin de mes': '30 nov',
+    'a fin de mes': '30 nov', 'fin de este mes': '30 nov', 'fines de febrero': '28 feb', 'inicios de dic.': '1 dic', 'mediados de marzo, 2027': '15 mar 2027',
+    'end of month': '30 nov', 'end of the month': '30 nov', 'late December': '31 dic', 'mid-Jan 2027': '15 ene 2027', 'early feb': '1 feb', 'by the end of december': '31 dic',
+    'finales de febrero 2028': '29 feb 2028' };
+  for (const [x, e] of Object.entries(casos)) assert.equal(fechaCorta(x, h), e, x);
+  for (const x of ['fin de semana', 'finales de', 'mediados de xyz', 'fin de mes 2027', 'finales', 'late']) assert.equal(fechaCorta(x, h), '', x);
+  assert.equal(fechaIso('finales de diciembre'), null); // fechaIso no cambia
+});

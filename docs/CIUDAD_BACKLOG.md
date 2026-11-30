@@ -500,6 +500,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (4.12.200) 2026-11-30 04:36 · `plazoEsp()` pura y probada: `leeDias()`, `haceDias()` y `faltanDias()` leen plazos en inglés («in 3 days», «within 2 weeks», «5 business days», «a week», «tomorrow», «today», «next week», «yesterday», «3 days ago») y «hoy mismo» / «un par de días»; antes sin texto o «sin ETA» en barcos, puerto, camiones y bitácora; +1 prueba (271).
 
   - [x] (4.12.203) 2026-11-30 05:35 · `fechaCorta()` lee plazos en meses de calendario («en 2 meses», «hace un mes», «el próximo mes», «el mes pasado», «in 2 months», «a month ago»; día que no existe → último del mes; hasta 36 meses); antes sin fecha; +1 prueba (274).
+  - [x] (4.12.204) 2026-11-30 05:56 · `fechaCorta()` lee la parte del mes («finales de diciembre», «a mediados de mes», «principios de enero de 2027», «fin de mes», «end of month», «late December», «mid-Jan 2027»: principios = 1, mediados = 15, finales = último día); antes sin fecha en tarjetas de barco y camión; +1 prueba (275).
 ## Necesita a Fernando (el agente no lo hace)
 
 - Nombres del personal de almacén/ventas que no está en el dashboard.
@@ -923,3 +924,4 @@ Principios que no se rompen en ninguna etapa:
 - 2026-11-30 02:36 · v4.12.194 · `nombrePersona()` / `nombreSucursal()` dejan los números romanos en mayúsculas («Juan Pablo II», «Plaza Lomas XII»; antes «Ii» / «Xii»); +1 prueba.
 - 2026-11-30 04:55 · v4.12.201 · `fechaCorta()` lee plazos relativos («en 3 días», «dentro de 2 semanas», «hace 5 días», «la próxima semana», «in 3 days»); antes sin fecha en tarjetas de barco y camión; +1 prueba.
 - 2026-11-30 05:15 · v4.12.202 · `fechaCorta()` lee «el viernes», «el próximo lunes», «el viernes pasado», «next friday» (antes sin fecha en tarjetas de barco y camión); +1 prueba.
+- 2026-11-30 05:56 · v4.12.204 · `fechaCorta()` lee «finales de diciembre», «a mediados de mes», «fin de mes», «end of month», «late December» (antes sin fecha en tarjetas de barco y camión); +1 prueba.
