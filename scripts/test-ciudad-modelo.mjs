@@ -2842,7 +2842,7 @@ test('4.12.120 días relativos, quincenas y números en palabras hasta sesenta',
   assert.equal(haceDias('antes de ayer'), 'hace 2 d'); assert.equal(haceDias('hoy'), 'hoy'); assert.equal(haceDias('mañana'), 'hoy');
   assert.equal(faltanDias('hoy'), 'hoy'); assert.equal(faltanDias('Mañana'), 'mañana'); assert.equal(faltanDias('pasado mañana'), 'en 2 d');
   assert.equal(llegaBarco('mañana'), 'llega mañana'); assert.equal(llegaBarco('HOY'), 'llega hoy'); assert.equal(llegaBarco('manana'), 'llega mañana');
-  assert.equal(faltanDias('ayer'), ''); assert.equal(llegaBarco('antier'), 'sin ETA');
+  assert.equal(faltanDias('ayer'), 'hoy'); // 4.12.199: lo pasado = «hoy» assert.equal(llegaBarco('antier'), 'sin ETA');
   assert.equal(faltanDias('una quincena'), 'en 15 d'); assert.equal(haceDias('2 quincenas'), 'hace 30 d'); assert.equal(llegaBarco('quincena'), 'sin ETA');
   assert.equal(faltanDias('quince días'), 'en 15 d'); assert.equal(haceDias('hace treinta días'), 'hace 30 d'); assert.equal(llegaBarco('en veinte días'), 'llega en 20 d');
   assert.equal(faltanDias('sesenta días'), 'en 2 meses');
@@ -3110,4 +3110,9 @@ test('4.12.198: porcentaje aparta la nota entre paréntesis o corchetes tras el 
   assert.equal(porcentaje('45 % (est.)'), '45 %'); assert.equal(porcentaje('80% (meta 90 %)'), '80 %'); assert.equal(porcentaje('12 % [aprox.]'), '12 %');
   assert.equal(porcentaje('Avance: 45 % (estimado)'), '45 %'); assert.equal(porcentaje('45 (prom.)'), '45 %'); assert.equal(porcentaje('45 % (est.)', { signo: true }), '+45 %');
   assert.equal(porcentaje('(12 %)'), '-12 %'); assert.equal(porcentaje('(3)'), '-3 %'); assert.equal(porcentaje('(est.)'), '—'); assert.equal(porcentaje('3 de 4 (norte)'), '75 %');
+});
+test('4.12.199: faltanDias lee lo ya pasado como «hoy»', () => {
+  for (const v of ['ayer', 'Antier', 'anteayer', 'antes de ayer', 'Ayer.', 'hace 3 días', '3 días atrás', 'hace una semana', 'desde hace 2 semanas', '2 meses de antigüedad']) assert.equal(faltanDias(v), 'hoy', v);
+  assert.equal(faltanDias('hace'), ''); assert.equal(faltanDias('hace mucho'), ''); assert.equal(faltanDias('pasado mañana'), 'en 2 d'); assert.equal(faltanDias('3 días'), 'en 3 d');
+  assert.equal(haceDias('hace 3 días'), 'hace 3 d'); assert.equal(haceDias('ayer'), 'ayer');
 });

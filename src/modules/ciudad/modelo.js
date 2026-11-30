@@ -1313,6 +1313,13 @@ export function haceDias(v) {
 // Lo que falta para una fecha futura (4.12.61), gemelo de `haceDias()`: «hoy» (0 o pasado), «mañana», «en N d», desde 60 días
 // «en N meses» y desde 365 «en N año(s)». Antes la tarjeta del camión fechado adelante decía «en 1,200 d». Ilegible → ''.
 export function faltanDias(v) {
+  // 4.12.199: lo que ya pasó («ayer», «antier», «hace 3 días», «3 días atrás», «desde hace 2 semanas») = «hoy», como un número
+  // pasado; gemelo de `haceDias()`, que ya trata lo futuro como «hoy». Antes sin texto.
+  if (typeof v === 'string') {
+    const t = v.trim().replace(/\.$/, '').toLowerCase();
+    if (/^(?:ayer|antier|anteayer|antes\s+de\s+ayer)$/.test(t)) return 'hoy';
+    if (/^(?:desde\s+)?hace\s+\S/.test(t) || /\S\s+(?:atr[aá]s|de\s+antig[uü]edad)$/.test(t)) return haceDias(v) ? 'hoy' : '';
+  }
   const n = leeDias(v); if (n == null) return ''; const k = Math.round(n);
   if (k <= 0) return 'hoy'; if (k === 1) return 'mañana';
   if (k < 60) return `en ${k} d`;
