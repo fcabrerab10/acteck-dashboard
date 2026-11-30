@@ -952,7 +952,7 @@ function minutosTexto(t) {
   if (iso && iso.slice(1).some((v) => v != null)) return (+(iso[1] || 0)) * 1440 + (+(iso[2] || 0)) * 60 + (+(iso[3] || 0)) + (+(iso[4] || 0)) / 60;
   // 4.12.117: plazo y cantidad en palabras como `leeDias()` («en 15 minutos», «dentro de una hora», «faltan dos horas y media»,
   // «aprox. 20 min», «un cuarto de hora», «tres cuartos de hora»); antes sin texto en la cuenta regresiva.
-  let y = t.trim().replace(/^(?:(?:empieza|inicia|sale|llega)\s+en|dentro\s+de|faltan?|en)\s+(?=\S)/i, '')
+  let y = t.trim().replace(/^(?:(?:a[uú]n|todav[ií]a)\s+)?(?:(?:empieza|inicia|sale|llega)\s+en|dentro\s+de|faltan?|(?:(?:le|les|nos|me)\s+)?(?:quedan?|restan?)|en)\s+(?=\S)/i, '')
     .replace(/^(?:~|≈|aprox(?:imadamente|\.)?|unos|unas|cerca\s+de|alrededor\s+de|como)\s*(?=[\d\p{L}])/iu, '').replace(/\s+aprox(?:imadamente|\.)?\s*$/i, '');
   if (/^(?:un\s+)?cuarto\s+de\s+hora$/i.test(y)) return 15;
   if (/^tres\s+cuartos\s+de\s+hora$/i.test(y)) return 45;
@@ -1264,7 +1264,7 @@ export function haceDias(v) {
     if (/^(?:pasado\s+)?ma[ñn]ana$/.test(t) || FUTURO_REL.test(t)) return 'hoy'; // 4.12.149: «la próxima semana» aún no pasa
     // 4.12.151: un plazo escrito a futuro («en 3 días», «dentro de 2 semanas», «faltan 5 días», «llega en 4 d») aún no pasa: «hoy»
     // como un número futuro (antes «hace 3 d», leído como antigüedad).
-    if (/^(?:(?:llega|sale)\s+en|dentro\s+de|faltan?|en)\s+\S/.test(t)) return 'hoy';
+    if (/^(?:(?:a[uú]n|todav[ií]a)\s+)?(?:(?:llega|sale)\s+en|dentro\s+de|faltan?|(?:(?:le|les|nos|me)\s+)?(?:quedan?|restan?)|en)\s+\S/.test(t)) return 'hoy';
   }
   if (typeof v === 'string') v = v.replace(/^\s*(?:desde\s+)?hace\s+(?=\S)/i, '').replace(/\s+(?:atr[aá]s|de\s+antig[uü]edad)\.?\s*$/i, '');
   const n = leeDias(v); if (n == null) return ''; const k = Math.round(n);
@@ -1474,7 +1474,8 @@ const leeDias = (v) => {
   // 4.12.178: etiqueta al inicio («ETA: 5 días», «ETA 5», «Días: 5», «Plazo = 2 semanas», «Tránsito: 20 d») se aparta y
   // «entre 5 y 7 días» es rango como «5-7 días» (antes «sin ETA» / sin texto).
   v = v.replace(/^\s*(?:eta\b\s*[:=]?|(?:d[ií]as|plazo|tr[aá]nsito|tiempo(?:\s+de\s+(?:entrega|tr[aá]nsito))?)\s*[:=])\s*(?=\S)/i, '');
-  v = v.replace(/^\s*(?:(?:llega|sale)\s+en|dentro\s+de|faltan?|en)\s+(?=\S)/i, '').replace(/^\s*entre\s+(\d+(?:[.,]\d+)?)\s+y\s+(?=\d)/i, '$1-');
+  // 4.12.193: «quedan 3 días», «restan 2 semanas», «le quedan 5 d», «aún faltan 4 días» también son plazo (antes sin texto).
+  v = v.replace(/^\s*(?:(?:a[uú]n|todav[ií]a)\s+)?(?:(?:llega|sale)\s+en|dentro\s+de|faltan?|(?:(?:le|les|nos|me)\s+)?(?:quedan?|restan?)|en)\s+(?=\S)/i, '').replace(/^\s*entre\s+(\d+(?:[.,]\d+)?)\s+y\s+(?=\d)/i, '$1-');
   // 4.12.120: días relativos de plazo: «hoy» = 0, «mañana» = 1, «pasado mañana» = 2 (antes «sin ETA»). «Ayer»/«antier» sólo
   // valen como antigüedad (`haceDias()`): en una ETA no son plazo.
   const rel = /^\s*(hoy|ma[ñn]ana|pasado\s+ma[ñn]ana)\.?\s*$/i.exec(v); if (rel) return /^hoy/i.test(rel[1]) ? 0 : /^pasado/i.test(rel[1]) ? 2 : 1;

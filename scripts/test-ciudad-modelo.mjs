@@ -1531,6 +1531,10 @@ test('llegaBarco(): hoy, mañana, en N d, tarde y sin ETA', () => {
   assert.equal(haceDias('2 meses'), 'hace 2 meses'); assert.equal(faltanDias('1 año'), 'en 1 año'); assert.equal(haceDias('1 mes'), 'hace 30 d');
   assert.equal(faltanDias('1,5 años'), 'en 1 año'); assert.equal(haceDias('3 AÑOS'), 'hace 3 años'); assert.equal(llegaBarco('2 meses'), 'llega en 2 meses');
   assert.equal(haceDias('meses'), ''); assert.equal(faltanDias('-1 mes'), 'hoy');
+  // 4.12.193: «quedan/restan» (y «aún/todavía faltan») como plazo.
+  assert.equal(faltanDias('quedan 3 días'), 'en 3 d'); assert.equal(faltanDias('le restan 2 semanas'), 'en 14 d'); assert.equal(faltanDias('aún faltan 4 días'), 'en 4 d');
+  assert.equal(haceDias('quedan 3 días'), 'hoy'); assert.equal(llegaBarco('restan 5 días'), llegaBarco('5 días')); assert.equal(enMinutos('quedan 10 minutos'), 'en 10 min');
+  assert.equal(faltanDias('quedan'), ''); assert.equal(faltanDias('todavía quedan 2 d'), 'en 2 d');
   assert.deepEqual(rumboBarcos([{ llegaEnDias: '1 semana' }, { llegaEnDias: '0 sem' }]).map((x) => x.modo), ['llegando', 'atracado']);
   assert.equal(llegaBarco(1200), 'llega en 3 años'); assert.equal(llegaBarco('1,200'), 'llega en 3 años'); assert.equal(llegaBarco(-1500), '4 años tarde'); assert.equal(llegaBarco(true), 'sin ETA');
   assert.equal(enMinutos(60 * 1200), 'en 50 d'); assert.equal(enMinutos('1,500'), 'en 1 d'); assert.equal(enMinutos(true), '');
