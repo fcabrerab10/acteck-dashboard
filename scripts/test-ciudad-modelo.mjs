@@ -3019,6 +3019,13 @@ test('4.12.184 porcentaje() lee «％», «٪», «pp» y «puntos porcentuales�
   for (const t of ['45 ppm', 'pp', '％']) assert.equal(porcentaje(t), '—', t);
   assert.equal(porcentaje('+2 pp', { signo: true }), '+2 %');
 });
+test('4.12.190 porcentaje() lee comparadores («>80%», «más de 80 %») y notas al pie («45%*»)', () => {
+  for (const [t, r] of [['>80%', '80 %'], ['≥ 80 %', '80 %'], ['>= 80%', '80 %'], ['más de 80 %', '80 %'], ['Mas de 80%', '80 %'], ['arriba de 90%', '90 %'],
+    ['menos de 5 %', '5 %'], ['<5%', '5 %'], ['<1%', '<1 %'], ['< 0.5 %', '<1 %'], ['menos de 1 %', '<1 %'], ['≤1%', '<1 %'], ['45%*', '45 %'],
+    ['45 %†', '45 %'], ['45**', '45 %'], ['Avance: >80%', '80 %'], ['80%', '80 %']]) assert.equal(porcentaje(t), r, t);
+  for (const t of ['> %', '>', '45 %*a', 'más de']) assert.equal(porcentaje(t), '—', t);
+  assert.equal(porcentaje('>5%', { signo: true }), '+5 %'); assert.equal(porcentaje('<1%', { signo: true }), '+<1 %');
+});
 
 test('4.12.185 numero() suma montos compuestos («12 mil 500», «1 millón 200 mil»)', () => {
   for (const [t, r] of [['12 mil 500', 12500], ['$1 millón 200 mil', 1200000], ['2 millones 350 mil 100', 2350100], ['1 millón 500 pesos', 1000500],

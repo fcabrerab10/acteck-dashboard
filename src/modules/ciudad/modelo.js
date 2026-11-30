@@ -1210,7 +1210,7 @@ export function vaA(parada) {
 }
 // Porcentaje legible (4.7.24): entero redondeado con miles es-MX («1,250 %»), `signo` antepone «+» a los positivos
 // (sell out vs mes anterior) y lo ilegible (null, NaN, texto basura) dice «—» en vez de «NaN %» o «null %».
-const ETIQUETA_PCT = /^\s*(?:%|(?:pct|porc(?:entaje)?|avance|cumplimiento|logro|alcance|progreso|ocupaci[oó]n|cobertura|margen|cuota|meta|vencid[ao]|total)\b\.?)\s*[:=]?\s*(?=[-+(]?\s*\d)/i;
+const ETIQUETA_PCT = /^\s*(?:%|(?:pct|porc(?:entaje)?|avance|cumplimiento|logro|alcance|progreso|ocupaci[oó]n|cobertura|margen|cuota|meta|vencid[ao]|total)\b\.?)\s*[:=]?\s*(?=[-+(]?\s*\d|[<>≤≥]\s*=?\s*\d)/i;
 export function porcentaje(v, op) { // 4.7.62: opciones null o que no son objeto → sin signo (antes lanzaba error)
   const signo = !!(op && typeof op === 'object' && op.signo);
   // 4.7.55: texto con comas, espacios o «%» («1,250», « 45 %») se lee (antes «—»).
@@ -1225,6 +1225,17 @@ export function porcentaje(v, op) { // 4.7.62: opciones null o que no son objeto
   // «5 puntos porcentuales» (diferencias de cuota/margen) se leen como el porcentaje (antes «—»).
   if (typeof v === 'string') v = v.replace(/[\uFF05\u066A]/g, '%');
   if (typeof v === 'string') v = v.replace(ETIQUETA_PCT, '').replace(/(\d\s*%)\s*(?:de|del|vs\.?|sobre|contra)\s+[^\d%]*$/i, '$1');
+  // 4.12.190: comparadores al inicio («>80%», «≥ 80 %», «más de 80 %», «arriba de 90%», «menos de 5 %») y marcas de nota al
+  // final («45%*», «45 %†») se apartan y queda el número (antes «—»); «<1%» / «menos de 1 %» dicen «<1 %», no «1 %».
+  if (typeof v === 'string') {
+    v = v.replace(/(\d\s*%?)\s*[*†‡]+\s*$/, '$1');
+    const c = /^\s*(?:(>=?|≥|m[aá]s\s+de|mayor\s+(?:a|que)|arriba\s+de|over)|(<=?|≤|menos\s+de|menor\s+(?:a|que)|debajo\s+de|under))\s*(?=[+(]?\s*\d)/i.exec(v);
+    if (c) {
+      v = v.slice(c[0].length);
+      const n = textoNum(v, /[\s,%]/g);
+      if (c[2] && n > 0 && n <= 1) return `${signo ? '+' : ''}<1 %`;
+    }
+  }
   // 4.12.183: una razón («80 de 100», «8/10», «3 de 4 tiendas», «45 of 60», «12 sobre 15») se lee como su porcentaje (antes «—»);
   // denominador 0, negativo o ilegible → «—».
   if (typeof v === 'string') {

@@ -486,6 +486,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (4.12.186) 2026-11-29 23:56 · `fechaCorta()` lee el día con ordinal («1° dic», «1º de diciembre de 2026», «1ro. de diciembre», «1er de diciembre», «2o dic»; antes sin fecha en tarjetas de barco y camión); `fechaIso()` no cambia; +1 prueba (260).
   - [x] (4.12.187) 2026-11-30 00:16 · `fechaCorta()` lee fechas sin año con el día de la semana al inicio («lun 30 nov», «Lunes, 30 de noviembre», «Mon, Nov 30», «mié. 2 dic»; antes sin fecha en tarjetas de barco y camión); sólo lo quita si sin él no se leía («Mar 15» sigue siendo marzo); +1 prueba (261).
   - [x] (4.12.189) 2026-11-30 00:56 · `enMinutos()` lee duraciones ISO («PT15M», «PT1H30M»), el apóstrofo de minutos («15'», «1h 30'»), «hora y media» sin «una» y rangos («15 a 20 min», «entre 10 y 15 min», «10-15 min» → el más pronto); antes sin texto en la cuenta regresiva de la reunión; +1 prueba (263).
+  - [x] (4.12.190) 2026-11-30 01:16 · `porcentaje()` aparta comparadores al inicio («>80%», «≥ 80 %», «más de 80 %», «arriba de 90%», «Avance: >80%») y marcas de nota al final («45%*», «45 %†»); «<1%» / «menos de 1 %» dicen «<1 %»; antes «—» en tarjetas y capas; +1 prueba (264).
 
 ## Necesita a Fernando (el agente no lo hace)
 
