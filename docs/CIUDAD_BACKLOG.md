@@ -483,6 +483,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (4.12.175) 2026-11-29 05:36 · `cifraCorta()` / `pesosCorto()` desde 100 M (y 100 B) salen enteros como los K desde 10 K («950 M», «100 M», «1,200 B»; antes «950.0 M» / «1,200.0 B», más largos en etiquetas y tarjetas); debajo de 100 sigue un decimal («15.4 M»); +aserciones.
   - [x] (4.12.176) 2026-11-29 05:57 · `fechaCorta()` también lee «hoy / ayer / antier / mañana / pasado mañana» y fechas sin año («29 nov», «29 de noviembre», «Nov 29», «29/11») contra hoy (antes sin fecha en tarjetas de barco y camión); `fechaIso()` no cambia.
   - [x] (4.12.186) 2026-11-29 23:56 · `fechaCorta()` lee el día con ordinal («1° dic», «1º de diciembre de 2026», «1ro. de diciembre», «1er de diciembre», «2o dic»; antes sin fecha en tarjetas de barco y camión); `fechaIso()` no cambia; +1 prueba (260).
+  - [x] (4.12.187) 2026-11-30 00:16 · `fechaCorta()` lee fechas sin año con el día de la semana al inicio («lun 30 nov», «Lunes, 30 de noviembre», «Mon, Nov 30», «mié. 2 dic»; antes sin fecha en tarjetas de barco y camión); sólo lo quita si sin él no se leía («Mar 15» sigue siendo marzo); +1 prueba (261).
 ## Necesita a Fernando (el agente no lo hace)
 
 - Nombres del personal de almacén/ventas que no está en el dashboard.
@@ -892,3 +893,4 @@ Principios que no se rompen en ninguna etapa:
 - 2026-11-29 05:57 · v4.12.176 · `fechaCorta()` también lee «hoy / ayer / antier / mañana / pasado mañana» y fechas sin año («29 nov», «29 de noviembre», «Nov 29», «29/11») contra hoy (antes sin fecha en tarjetas de barco y camión); `fechaIso()` no cambia.
 - 2026-11-29 06:16 · v4.12.177 · `dsoTexto()` lee «Días: 45», «Plazo 45», «Días de cobro = 45», «Días cartera: 45 d» (antes sin DSO en la tarjeta del banco); +2 aserciones.
 - 2026-11-29 23:16 · v4.12.184 · `porcentaje()` lee «％», «٪», «pp», «p.p.» y «puntos porcentuales» (antes «—»); +1 prueba.
+- 2026-11-30 00:16 · v4.12.187 · `fechaCorta()` lee fechas sin año con el día de la semana al inicio («lun 30 nov», «Lunes, 30 de noviembre», «Mon, Nov 30»; antes sin fecha en tarjetas de barco y camión); +1 prueba.

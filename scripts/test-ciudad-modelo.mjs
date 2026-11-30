@@ -3023,3 +3023,10 @@ test('4.12.186 fechaCorta(): día con ordinal («1° dic», «1ro de diciembre»
   assert.equal(fechaCorta('2° de enero de 2025', h), '2 ene 2025'); assert.equal(fechaCorta('29 nov', h), '29 nov');
   assert.equal(fechaCorta('1°', h), ''); assert.equal(fechaCorta('°dic', h), '');
 });
+test('4.12.187 fechaCorta(): día de la semana al inicio sin año («lun 30 nov», «Mon, Nov 30»)', () => {
+  const h = new Date('2026-11-30T12:00:00');
+  for (const x of ['lun 30 nov', 'Lunes, 30 de noviembre', 'Mon, Nov 30', 'Monday 30 November', 'LUN. 30/11']) assert.equal(fechaCorta(x, h), '30 nov', x);
+  for (const x of ['mié. 2 dic', 'Miércoles 2 de diciembre', 'Wed, Dec 2', 'Dom - 2 dic']) assert.equal(fechaCorta(x, h), '2 dic', x);
+  assert.equal(fechaCorta('Mar 15', h), '15 mar'); assert.equal(fechaCorta('mar 1 dic', h), '1 dic');
+  assert.equal(fechaCorta('domingo', h), ''); assert.equal(fechaCorta('lunes 30 de noviembre de 2026', h), '30 nov');
+});
