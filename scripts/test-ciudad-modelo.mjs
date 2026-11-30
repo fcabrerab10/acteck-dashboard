@@ -3004,3 +3004,9 @@ test('4.12.183 porcentaje() lee razones («80 de 100», «8/10»)', () => {
   for (const t of ['3 de 0', '3/', '/4', 'de 4', '3 de abc', '3 de -4', '29/11/2026']) assert.equal(porcentaje(t), '—', t);
   assert.equal(porcentaje('3 de 4', { signo: true }), '+75 %'); assert.equal(porcentaje('80 % de la cuota'), '80 %'); assert.equal(porcentaje('45 % del total'), '45 %');
 });
+test('4.12.184 porcentaje() lee «％», «٪», «pp» y «puntos porcentuales»', () => {
+  for (const [t, r] of [['45％', '45 %'], ['45 ٪', '45 %'], ['Avance: 80％', '80 %'], ['(12％)', '-12 %'], ['5 pp', '5 %'], ['5 p.p.', '5 %'], ['-3 pp', '-3 %'],
+    ['5 puntos porcentuales', '5 %'], ['1 punto porcentual', '1 %'], ['80％ de la cuota', '80 %']]) assert.equal(porcentaje(t), r, t);
+  for (const t of ['45 ppm', 'pp', '％']) assert.equal(porcentaje(t), '—', t);
+  assert.equal(porcentaje('+2 pp', { signo: true }), '+2 %');
+});
