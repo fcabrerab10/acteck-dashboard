@@ -905,3 +905,4 @@ Principios que no se rompen en ninguna etapa:
 - 2026-11-30 00:16 · v4.12.187 · `fechaCorta()` lee fechas sin año con el día de la semana al inicio («lun 30 nov», «Lunes, 30 de noviembre», «Mon, Nov 30»; antes sin fecha en tarjetas de barco y camión); +1 prueba.
 - 2026-11-30 01:37 · v4.12.191 · `dsoTexto()` aparta «(meta 40)» / «promedio» y lee meses, semanas, quincenas y rangos («1.5 meses» → 46 d, «entre 40 y 50 días» → 50 d); antes sin DSO en el banco; +aserciones.
 - 2026-11-30 01:56 · v4.12.192 · `temperaturaTexto()` lee rangos («18-24 °C» → 24°), «Soleado, 24°C» y «24°*» (antes vacío); +1 prueba.
+- 2026-11-30 02:36 · v4.12.194 · `nombrePersona()` / `nombreSucursal()` dejan los números romanos en mayúsculas («Juan Pablo II», «Plaza Lomas XII»; antes «Ii» / «Xii»); +1 prueba.

@@ -3068,3 +3068,15 @@ test('4.12.192 temperaturaTexto() lee rangos, descripción con coma y nota al pi
     ['Temp: 18-24 °C', '24°'], ['24,5', '25°'], ['-3°', '-3°'], ['297.15 K', '24°']]) assert.equal(temperaturaTexto(t), r, t);
   for (const t of ['Soleado, nublado', '18 a', 'a 24 b 30', 'Tijuana 24']) assert.equal(temperaturaTexto(t), '', t);
 });
+
+test('nombrePersona() / nombreSucursal(): números romanos en mayúsculas (4.12.194)', () => {
+  assert.equal(nombrePersona({ nombre: 'JUAN PABLO II' }), 'Juan Pablo II');
+  assert.equal(nombrePersona({ nombre: 'CARLOS SLIM III' }), 'Carlos Slim III');
+  assert.equal(nombrePersona({ nombre: 'LUIS IV PEREZ' }), 'Luis IV Pérez');
+  assert.equal(nombrePersona({ nombre: 'ANA Y JUAN' }), 'Ana y Juan');
+  assert.equal(nombrePersona({ nombre: 'VIVIANA DIAZ' }), 'Viviana Díaz');
+  assert.equal(nombreSucursal('PLAZA JUAN PABLO II'), 'Plaza Juan Pablo II');
+  assert.equal(nombreSucursal('SUC. LOMAS XII'), 'Suc. Lomas XII');
+  assert.equal(nombreSucursal('GDL II'), 'GDL II');
+  assert.equal(nombreSucursal('LIVERPOOL (PERISUR)'), 'Liverpool (Perisur)');
+});

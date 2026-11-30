@@ -1146,6 +1146,7 @@ export function nombrePersona(p) {
     return n.split(' ').map((w, i) => {
       const [, a, c, p] = /^([("«'“¿¡[]*)(.*?)([.,;:)"»'”\]]*)$/u.exec(w);
       if (a.includes('(') && /^\p{Lu}{2,4}$/u.test(c) && !/[AEIOUÁÉÍÓÚ]/u.test(c)) return w;
+      if (i > 0 && esRomano(c)) return a + c.toUpperCase() + p; // 4.12.194: «JUAN PABLO II» → «Juan Pablo II» (antes «Ii»)
       return a + (i > 0 && !a && CONECTORES.has(norm(c)) ? c.toLocaleLowerCase('es-MX')
         : c.toLocaleLowerCase('es-MX').replace(/(^|[-'’./])(\p{L})/gu, (_, s, l) => s + l.toLocaleUpperCase('es-MX'))
           .replace(/\p{L}+/gu, (s) => (/[áéíóú]/i.test(s) ? s : ACENTOS_NOMBRE[norm(s)] || s))) + p;
@@ -1171,6 +1172,9 @@ export function nombreTienda(t) {
 // Sucursal legible (4.12.33): sólo toca la que viene TODA en mayúsculas (una ya escrita «Galerías GDL» se respeta). Cada palabra
 // como `nombreCiudad()` (acentos conocidos, conectores en minúscula) salvo siglas: palabras cortas sin vocal («CT», «GDL», «MTY»),
 // con número («GDL1») o con punto («S.A.») quedan tal cual. CDMX entera se abrevia. Lo que no es texto/número → ''.
+// 4.12.194: número romano de 2+ letras (II–XXXIX) tras la primera palabra se queda en mayúsculas en personas y sucursales
+// («JUAN PABLO II», «PLAZA LOMAS III»); una letra suelta («I», «V», «X») no, porque también es inicial o conector.
+function esRomano(c) { return typeof c === 'string' && c.length >= 2 && /^X{0,3}(?:IX|IV|VI{0,3}|I{1,3})$/i.test(c); }
 const ABREV_SUC = new Set(['SUC', 'AV', 'AVE', 'BLVD', 'COL', 'FRACC', 'PROL', 'ESQ', 'LOC', 'PZA', 'PLZ', 'CTO', 'NO', 'NUM', 'KM']);
 export function nombreSucursal(s) {
   const t = unirTexto(s).replace(/\s+/g, ' '); if (!t || !/\p{L}/u.test(t) || /\p{Ll}/u.test(t)) return t;
@@ -1186,7 +1190,7 @@ export function nombreSucursal(s) {
     // 4.12.102: paréntesis, comillas y coma alrededor de la palabra se apartan («LIVERPOOL (PERISUR)» → «Liverpool (Perisur)»,
     // antes «(perisur)»; «(GDL)» sigue sigla; «MERIDA,» → «Mérida,»). «_» y «/» separan palabras («CYBERPUERTA_GDL»).
     const [, a, c, z] = /^([("«'“¿¡[]*)(.*?)([),;:"»'”\]]*)$/u.exec(w);
-    if (!/\p{L}/u.test(c) || /[\d.]/.test(c) || (c.length <= 4 && !/[AEIOUÁÉÍÓÚ]/.test(c))) return w;
+    if (!/\p{L}/u.test(c) || /[\d.]/.test(c) || (c.length <= 4 && !/[AEIOUÁÉÍÓÚ]/.test(c)) || (i > 0 && esRomano(c))) return w;
     const k = norm(c); return a + (ACENTOS[k] || (i > 0 && CONECTORES.has(k) ? c.toLowerCase() : c.charAt(0) + c.slice(1).toLowerCase())) + z;
   }).join('');
 }
