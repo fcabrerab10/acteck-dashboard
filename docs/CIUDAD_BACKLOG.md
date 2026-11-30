@@ -495,6 +495,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (4.12.191) 2026-11-30 01:37 · `dsoTexto()` aparta la nota entre paréntesis al final y «promedio» («DSO 45 (meta 40)», «45 días (prom.)», «Promedio: 45») y lee meses, semanas, quincenas y rangos a más tardar («1.5 meses» → 46, «6 semanas» → 42, «entre 40 y 50 días» → 50); antes sin DSO en el banco y el aviso de cartera; +aserciones.
   - [x] (4.12.192) 2026-11-30 01:56 · `temperaturaTexto()` lee rangos a la máxima («18-24 °C», «18 a 24°», «entre 18 y 24 °C», «-5 a -1 °C», «64-75 °F»), la descripción separada por coma o punto y coma («Soleado, 24°C», «24°C, soleado») y la nota al pie («24°*»); antes vacío en el clima de la barra; +1 prueba (265).
   - [x] (4.12.195) 2026-11-30 02:56 · `textoSync()` lee el estatus con etiqueta («Estado: error», «status=success»), con detalle tras la palabra («failed: connection refused», «error 500», «success (120 filas)», «terminado (con errores)») y códigos HTTP (500/503 → fallo, 200 → éxito); antes un fallo con detalle salía «Se actualizaron los datos · failed: …» en la bitácora; +1 prueba (267).
+  - [x] (4.12.200) 2026-11-30 04:36 · `plazoEsp()` pura y probada: `leeDias()`, `haceDias()` y `faltanDias()` leen plazos en inglés («in 3 days», «within 2 weeks», «5 business days», «a week», «tomorrow», «today», «next week», «yesterday», «3 days ago») y «hoy mismo» / «un par de días»; antes sin texto o «sin ETA» en barcos, puerto, camiones y bitácora; +1 prueba (271).
 
 ## Necesita a Fernando (el agente no lo hace)
 
@@ -509,6 +510,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-11-30 04:36 · v4.12.200 · Plazos en inglés y «hoy mismo» / «un par de días» en ETAs, `haceDias()` y `faltanDias()` (antes sin texto); +1 prueba.
 - 2026-11-30 04:16 · v4.12.199 · `faltanDias()` lee lo ya pasado («ayer», «hace 3 días», «3 días atrás») como «hoy» (antes sin texto); +1 prueba.
 - 2026-11-30 03:55 · v4.12.198 · `porcentaje()` aparta la nota entre paréntesis o corchetes tras el número («45 % (est.)», «80% (meta 90 %)», «12 % [aprox.]»); antes «—»; +1 prueba (269).
 - 2026-11-30 03:36 · v4.12.197 · Tolerancia «±» («1,200 ± 50», «12 % ±2», «24 °C +/- 1», «45 días ± 5») se aparta y se lee el valor central en números, porcentajes, clima y plazos; +1 prueba.

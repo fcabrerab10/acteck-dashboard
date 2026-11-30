@@ -1294,6 +1294,7 @@ export function haceDias(v) {
   // «hace una semana») se lee como la cantidad (antes sin texto). Sólo aquí: en `faltanDias()` / ETAs «hace» no es un plazo.
   // 4.12.120: «ayer» = 1, «antier»/«anteayer»/«antes de ayer» = 2 y lo que aún no pasa («mañana», «pasado mañana») = «hoy», como
   // un número futuro (antes sin texto; «mañana» se habría leído como 1 día atrás = «ayer»).
+  if (typeof v === 'string') v = plazoEsp(v); // 4.12.200: «yesterday», «3 days ago», «in 2 weeks», «hoy mismo»
   if (typeof v === 'string') {
     const t = v.trim().replace(/\.$/, '').toLowerCase();
     if (t === 'ayer') return 'ayer'; if (/^(?:antier|anteayer|antes\s+de\s+ayer)$/.test(t)) return 'hace 2 d';
@@ -1315,6 +1316,7 @@ export function haceDias(v) {
 export function faltanDias(v) {
   // 4.12.199: lo que ya pasó («ayer», «antier», «hace 3 días», «3 días atrás», «desde hace 2 semanas») = «hoy», como un número
   // pasado; gemelo de `haceDias()`, que ya trata lo futuro como «hoy». Antes sin texto.
+  if (typeof v === 'string') v = plazoEsp(v); // 4.12.200: «tomorrow», «in 3 days», «3 days ago», «un par de días»
   if (typeof v === 'string') {
     const t = v.trim().replace(/\.$/, '').toLowerCase();
     if (/^(?:ayer|antier|anteayer|antes\s+de\s+ayer)$/.test(t)) return 'hoy';
@@ -1516,9 +1518,22 @@ const NUM_PALABRA = /^\s*(un|una|uno|medio|media|dos|tres|cuatro|cinco|seis|siet
 // 4.12.120: quincenas (× 15): «una quincena», «2 quincenas» (antes «sin ETA» / sin texto).
 const QUINCENAS = /^\s*([-+]?\d+(?:[.,]\d+)?)\s*quincenas?\.?\s*$/i;
 const FUTURO_REL = /^\s*(?:(?:la|el)\s+)?(?:pr[óo]xim[ao]\s+(?:semana|mes)|(?:semana|mes)\s+que\s+(?:entra|viene))\.?\s*$/i;
+// 4.12.200: plazos en inglés (navieras, forwarders, hojas de proveedores) y dos frases en español se pasan a como los lee
+// `leeDias()`: «in 3 days», «within 2 weeks», «5 business days», «a week», «tomorrow», «today», «next week», «3 days ago»,
+// «hoy mismo», «un par de días» (antes sin texto / «sin ETA»). El español ya legible no cambia.
+const PLAZO_INGLES = [
+  [/\bhoy\s+mismo\b/gi, 'hoy'], [/\b(?:un|a)\s+(?:par|couple)\s+(?:de|of)\s+(?=\S)/gi, '2 '],
+  [/\b(?:the\s+)?day\s+after\s+tomorrow\b/gi, 'pasado mañana'], [/\btomorrow\b/gi, 'mañana'], [/\btoday\b/gi, 'hoy'],
+  [/\b(?:the\s+)?day\s+before\s+yesterday\b/gi, 'antier'], [/\byesterday\b/gi, 'ayer'],
+  [/\bnext\s+week\b/gi, 'la próxima semana'], [/\bnext\s+month\b/gi, 'el próximo mes'],
+  [/^\s*(?:in|within)\s+(?=\S)/i, 'en '], [/\s+ago\.?\s*$/i, ' atrás'],
+  [/\ban?\s+(?=(?:day|week|month|year)\b)/gi, '1 '], [/\b(?:business|working|calendar)\s+(?=days?\b)/gi, ''],
+  [/\bdays?\b/gi, 'días'], [/\b(?:weeks?|wks?)\b/gi, 'semanas'], [/\bmonths?\b/gi, 'meses'], [/\b(?:years?|yrs?)\b/gi, 'años'], [/\bhours?\b/gi, 'horas'],
+];
+export const plazoEsp = (v) => typeof v === 'string' ? PLAZO_INGLES.reduce((t, [re, s]) => t.replace(re, s), v) : v;
 const leeDias = (v) => {
   if (typeof v !== 'string') return leeNum(v);
-  v = v.replace(TOLERANCIA, '$1'); // 4.12.197: «45 días ± 5» → 45 días
+  v = plazoEsp(v).replace(TOLERANCIA, '$1'); // 4.12.197: «45 días ± 5» → 45 días
   // 4.12.114: aproximaciones («~5 días», «≈ 3 semanas», «aprox. 10 días», «unos 5 días», «cerca de 4 días», «5 días aprox.») se
   // leen como la cantidad (antes «sin ETA» / sin texto).
   // 4.12.115: plazo con «en», «dentro de», «faltan», «llega en», «sale en» al inicio («en 5 días», «dentro de 2 semanas»,
