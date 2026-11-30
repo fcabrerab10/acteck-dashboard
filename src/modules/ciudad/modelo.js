@@ -45,8 +45,11 @@ const PUNTO_MILES = /(\d{1,3}(?:\.\d{3})+),(\d+)(?!\d)|(\d{1,3}(?:\.\d{3}){2,})(
 // se lee como negativo (antes 0 / «—»). Sólo con el «-» pegado: «3 - » sigue siendo rango incompleto y «-5-» / «1-2» basura.
 const MENOS_FINAL = /^(\$?\s*\d(?:[\d.,'’_ \u00a0\u202f]*\d)?(?:\s*%|\s*mxn)?)-$/i;
 const sinPuntoMiles = (t) => t.replace(PUNTO_MILES, (_, a, b, c, d, e) => a ? `${a.replace(/\./g, '')}.${b}` : c ? c.replace(/\./g, '') : `${d.replace(/[ \u00a0\u202f]/g, '')}.${e}`);
+// 4.12.181: valores aproximados, como se capturan a mano en hojas y notas («~12 %», «≈ $1,200», «aprox. 24 °C», «ca. 45 días»,
+// «alrededor de 3 mil», «12.5 % aprox.»): se quita la marca y se lee el número (antes 0 / «—» / sin texto). «±» no: es tolerancia.
+const APROX = /^(?:[~∼≈]|(?:aprox(?:\.|imadamente)?|approx\.?|ca\.|cerca\s+de|alrededor\s+de)(?=\s|\$|\d|\())\s*|\s*(?:aprox(?:\.|imadamente)?|approx\.?)$/gi;
 function textoNum(s, quita) {
-  let t = sinPuntoMiles(s.trim().replace(MILES_RAROS, '$1')).replace(MENOS, '-').replace(MENOS_FINAL, '-$1').replace(MN_FINAL, '$1').replace(UNIDAD_FINAL, '$1').replace(/^(?:mxn|mx(?=\s*\$)|m\.?\s?n\.?(?=\s*[$\d(-]))\s*/i, ''); let e = 0; const m = MULTIPLO.exec(t);
+  let t = sinPuntoMiles(s.trim().replace(APROX, '').replace(MILES_RAROS, '$1')).replace(MENOS, '-').replace(MENOS_FINAL, '-$1').replace(MN_FINAL, '$1').replace(UNIDAD_FINAL, '$1').replace(/^(?:mxn|mx(?=\s*\$)|m\.?\s?n\.?(?=\s*[$\d(-]))\s*/i, ''); let e = 0; const m = MULTIPLO.exec(t);
   if (m && m[2] !== 'm') { e = /^mil\s/i.test(m[2]) ? 9 : /^(k|mil)$/i.test(m[2]) ? 3 : 6; t = t.slice(0, m.index) + m[1] + m[3]; }
   t = t.replace(/^\$\s*(?=\()/, '').replace(COMA_DECIMAL, '$1.$2'); const p = /^\((.*)\)$/.exec(t); const c = (p ? p[1] : t).replace(quita, '');
   if (!c) return NaN; const n = Number(e && !/e/i.test(c) ? `${c}e${e}` : c) * (e && /e/i.test(c) ? 10 ** e : 1); return p ? (n < 0 ? NaN : -n) : n;

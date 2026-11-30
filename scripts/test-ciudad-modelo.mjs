@@ -2981,3 +2981,11 @@ test('4.12.179 porcentaje() aparta etiqueta y complemento', () => {
   assert.equal(porcentaje('Avance: 45 %', { signo: true }), '+45 %'); assert.equal(porcentaje('Avance'), '—'); assert.equal(porcentaje('80 de 100'), '—');
   assert.equal(porcentaje('12 por ciento'), '12 %'); assert.equal(porcentaje(' 45 % '), '45 %');
 });
+
+test('4.12.181 valores aproximados («~», «≈», «aprox.»)', () => {
+  for (const [t, r] of [['~12', 12], ['≈ 1,200', 1200], ['aprox. 24', 24], ['aprox.12', 12], ['aproximadamente 1,200', 1200], ['approx 1.2M', 1200000],
+    ['ca. 45', 45], ['cerca de 12', 12], ['alrededor de 3 mil', 3000], ['~ -5', -5], ['12.5 % aprox.', 12.5], ['∼7', 7]]) assert.equal(numero(t), r, t);
+  for (const t of ['~', 'aprox', 'ca.', 'aproximado', 'cancun 12', '±12']) assert.equal(numero(t), 0, t);
+  assert.equal(porcentaje('~12%'), '12 %'); assert.equal(pesosCorto('≈ $1,200'), '$1.2 K'); assert.equal(dsoTexto('≈45 días'), 'DSO 45 días');
+  assert.equal(piezasTexto('~12'), '12 pz'); assert.equal(temperaturaTexto('aprox 24 °C'), '24°');
+});
