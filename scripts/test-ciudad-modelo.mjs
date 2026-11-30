@@ -3030,3 +3030,10 @@ test('4.12.187 fechaCorta(): día de la semana al inicio sin año («lun 30 nov�
   assert.equal(fechaCorta('Mar 15', h), '15 mar'); assert.equal(fechaCorta('mar 1 dic', h), '1 dic');
   assert.equal(fechaCorta('domingo', h), ''); assert.equal(fechaCorta('lunes 30 de noviembre de 2026', h), '30 nov');
 });
+
+test('4.12.188 numero() lee «un millón» y «medio millón» con letra', () => {
+  for (const [t, r] of [['un millón', 1e6], ['Un Millon', 1e6], ['medio millón', 5e5], ['$medio millón', 5e5], ['un millón de pesos', 1e6],
+    ['-un millón', -1e6], ['Total: un millón 200 mil', 1200000], ['alrededor de un millón', 1e6]]) assert.equal(numero(t), r, t);
+  for (const t of ['un millonario', 'un mil', 'medio', 'un', 'medio millón 200 mil']) assert.equal(numero(t), 0, t);
+  assert.equal(cifraCorta('un millón'), '1.0 M');
+});
