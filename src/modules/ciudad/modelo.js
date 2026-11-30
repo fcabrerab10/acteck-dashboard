@@ -53,8 +53,13 @@ const APROX = /^(?:[~∼≈]|(?:aprox(?:\.|imadamente)?|approx\.?|ca\.|cerca\s+d
 // cheques) se lee 1,200 y «pesos mexicanos» cuenta como pesos; antes 0. «1,200-» sigue siendo el negativo de SAP.
 const ETIQUETA_NUM = /^\p{L}[\p{L}\s.]{0,30}?\s*[:=]\s*(?=[-+−–(~≈$\d]|mxn|m\.?\s?n\.?\s*[$\d(])/iu;
 const PESOS_EXACTOS = /(\d)\s*\.-$/;
+// 4.12.185: montos compuestos dichos como se escriben a mano («12 mil 500», «$1 millón 200 mil», «2 millones 350 mil 100»,
+// «1 millón 500 pesos»): se suman las partes (antes 0). Sólo enteros de hasta tres cifras por parte; «12 mil 500 mil» sigue basura.
+const COMPUESTO = /^([-+]?\$?\s*)(\d{1,3})\s+(mill[oó]n(?:es)?|mil)\s+(\d{1,3})(\s+mil(?:\s+(\d{1,3}))?)?$/i;
+const compuesto = (t) => { const m = COMPUESTO.exec(t); if (!m) return t; const mill = !/^mil$/i.test(m[3]);
+  if (!mill && m[5]) return t; const v = mill ? m[2] * 1e6 + m[4] * (m[5] ? 1e3 : 1) + (Number(m[6]) || 0) : m[2] * 1e3 + Number(m[4]); return m[1] + v; };
 function textoNum(s, quita) {
-  let t = sinPuntoMiles(s.trim().replace(ETIQUETA_NUM, '').replace(APROX, '').replace(PESOS_EXACTOS, '$1').replace(MILES_RAROS, '$1')).replace(MENOS, '-').replace(MENOS_FINAL, '-$1').replace(MN_FINAL, '$1').replace(UNIDAD_FINAL, '$1').replace(/^(?:mxn|mx(?=\s*\$)|m\.?\s?n\.?(?=\s*[$\d(-]))\s*/i, ''); let e = 0; const m = MULTIPLO.exec(t);
+  let t = sinPuntoMiles(s.trim().replace(ETIQUETA_NUM, '').replace(APROX, '').replace(PESOS_EXACTOS, '$1').replace(MILES_RAROS, '$1')).replace(MENOS, '-').replace(MENOS_FINAL, '-$1').replace(MN_FINAL, '$1').replace(UNIDAD_FINAL, '$1').replace(/^(?:mxn|mx(?=\s*\$)|m\.?\s?n\.?(?=\s*[$\d(-]))\s*/i, ''); t = compuesto(t); let e = 0; const m = MULTIPLO.exec(t);
   if (m && m[2] !== 'm') { e = /^mil\s/i.test(m[2]) ? 9 : /^(k|mil)$/i.test(m[2]) ? 3 : 6; t = t.slice(0, m.index) + m[1] + m[3]; }
   t = t.replace(/^\$\s*(?=\()/, '').replace(COMA_DECIMAL, '$1.$2'); const p = /^\((.*)\)$/.exec(t); const c = (p ? p[1] : t).replace(quita, '');
   if (!c) return NaN; const n = Number(e && !/e/i.test(c) ? `${c}e${e}` : c) * (e && /e/i.test(c) ? 10 ** e : 1); return p ? (n < 0 ? NaN : -n) : n;
