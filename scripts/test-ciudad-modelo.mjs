@@ -1492,6 +1492,15 @@ test('cadenaSuministro() en singular: «1 pz», «1 recién llegado», «1 barco
   assert.equal(v.tramos.find((x) => x.clave === 'puerto').volumen, 'Sin movimiento'); assert.match(v.tramos.find((x) => x.clave === 'cedis').volumen, /^1,500 pz ·/);
 });
 
+test('enMinutos() 4.12.189: duración ISO, apóstrofo de minutos, «hora y media» y rangos (el más pronto)', () => {
+  assert.equal(enMinutos('PT15M'), 'en 15 min'); assert.equal(enMinutos('PT1H30M'), 'en 1 h 30 min'); assert.equal(enMinutos('P1DT2H'), 'en 1 d');
+  assert.equal(enMinutos('P'), ''); assert.equal(enMinutos('PT'), '');
+  assert.equal(enMinutos("15'"), 'en 15 min'); assert.equal(enMinutos("1h 30'"), 'en 1 h 30 min'); assert.equal(enMinutos('en 15’'), 'en 15 min');
+  assert.equal(enMinutos('hora y media'), 'en 1 h 30 min'); assert.equal(enMinutos('hora y cuarto'), 'en 1 h 15 min'); assert.equal(enMinutos('horario'), '');
+  assert.equal(enMinutos('15 a 20 min'), 'en 15 min'); assert.equal(enMinutos('entre 10 y 15 min'), 'en 10 min'); assert.equal(enMinutos('10-15 min'), 'en 10 min');
+  assert.equal(enMinutos('1 a 2 h'), 'en 1 h'); assert.equal(enMinutos('20 a 10 min'), '');
+  assert.equal(enMinutos('1 hora y media'), 'en 1 h 30 min'); assert.equal(enMinutos('2 horas 15 minutos'), 'en 2 h 15 min');
+});
 test('enMinutos(): «empieza ya» en 0, minutos y horas; ilegible o negativa vacía; misión y burbuja de reunión', () => {
   assert.equal(enMinutos(0), 'empieza ya'); assert.equal(enMinutos(5), 'en 5 min'); assert.equal(enMinutos('12'), 'en 12 min');
   assert.equal(enMinutos(60), 'en 1 h'); assert.equal(enMinutos(65), 'en 1 h 5 min'); assert.equal(enMinutos(0.4), 'empieza ya');

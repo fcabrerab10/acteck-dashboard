@@ -485,6 +485,8 @@ Principios que no se rompen en ninguna etapa:
   - [x] (4.12.176) 2026-11-29 05:57 · `fechaCorta()` también lee «hoy / ayer / antier / mañana / pasado mañana» y fechas sin año («29 nov», «29 de noviembre», «Nov 29», «29/11») contra hoy (antes sin fecha en tarjetas de barco y camión); `fechaIso()` no cambia.
   - [x] (4.12.186) 2026-11-29 23:56 · `fechaCorta()` lee el día con ordinal («1° dic», «1º de diciembre de 2026», «1ro. de diciembre», «1er de diciembre», «2o dic»; antes sin fecha en tarjetas de barco y camión); `fechaIso()` no cambia; +1 prueba (260).
   - [x] (4.12.187) 2026-11-30 00:16 · `fechaCorta()` lee fechas sin año con el día de la semana al inicio («lun 30 nov», «Lunes, 30 de noviembre», «Mon, Nov 30», «mié. 2 dic»; antes sin fecha en tarjetas de barco y camión); sólo lo quita si sin él no se leía («Mar 15» sigue siendo marzo); +1 prueba (261).
+  - [x] (4.12.189) 2026-11-30 00:56 · `enMinutos()` lee duraciones ISO («PT15M», «PT1H30M»), el apóstrofo de minutos («15'», «1h 30'»), «hora y media» sin «una» y rangos («15 a 20 min», «entre 10 y 15 min», «10-15 min» → el más pronto); antes sin texto en la cuenta regresiva de la reunión; +1 prueba (263).
+
 ## Necesita a Fernando (el agente no lo hace)
 
 - Nombres del personal de almacén/ventas que no está en el dashboard.

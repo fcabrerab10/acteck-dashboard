@@ -947,6 +947,9 @@ export function llegaBarco(dias) {
 // 4.12.91: minutos de un texto: número suelto o con «min», horas («h», «hr(s)», «hora(s)», decimal con punto),
 // «1 h 30 min» y «h:mm»; ilegible → NaN.
 function minutosTexto(t) {
+  // 4.12.189: duración ISO 8601 («PT15M», «PT1H30M», «P1DT2H», como la mandan calendarios y APIs); antes ''.
+  const iso = t.trim().match(/^P(?:(\d+(?:\.\d+)?)D)?(?:T(?:(\d+(?:\.\d+)?)H)?(?:(\d+(?:\.\d+)?)M)?(?:(\d+(?:\.\d+)?)S)?)?$/i);
+  if (iso && iso.slice(1).some((v) => v != null)) return (+(iso[1] || 0)) * 1440 + (+(iso[2] || 0)) * 60 + (+(iso[3] || 0)) + (+(iso[4] || 0)) / 60;
   // 4.12.117: plazo y cantidad en palabras como `leeDias()` («en 15 minutos», «dentro de una hora», «faltan dos horas y media»,
   // «aprox. 20 min», «un cuarto de hora», «tres cuartos de hora»); antes sin texto en la cuenta regresiva.
   let y = t.trim().replace(/^(?:(?:empieza|inicia|sale|llega)\s+en|dentro\s+de|faltan?|en)\s+(?=\S)/i, '')
@@ -954,7 +957,12 @@ function minutosTexto(t) {
   if (/^(?:un\s+)?cuarto\s+de\s+hora$/i.test(y)) return 15;
   if (/^tres\s+cuartos\s+de\s+hora$/i.test(y)) return 45;
   const w = /^media\s+hora$/i.test(y) ? null : NUM_PALABRA.exec(y); if (w) y = `${PALABRAS_NUM[w[1].toLowerCase()]} ${y.slice(w[0].length)}`;
+  // 4.12.189: «hora y media» / «hora y cuarto» sin «una», y el apóstrofo de minutos («15'», «1h 30'», «15′»).
+  y = y.replace(/^hora\b/i, '1 hora').replace(/(\d)\s*['’′]\s*$/, '$1 min');
   const x = y.replace(/^(\d+),(\d+)(?=\s*(?:h|hrs?|horas?)\.?$)/i, '$1.$2'); let r; // 4.12.93: «1,5 h» con coma decimal
+  // 4.12.189: rango número a número («15 a 20 min», «entre 10 y 15 min», «10-15 min», «1 a 2 h»): toma el más pronto
+  // (es una cuenta regresiva: mejor avisar de más); antes ''.
+  if ((r = x.match(/^(?:entre\s+)?(\d+(?:\.\d+)?)\s*(?:a|y|-|–)\s*(\d+(?:\.\d+)?)\s*([\p{L}.]*)$/iu)) && +r[1] <= +r[2]) return minutosTexto(`${r[1]} ${r[3]}`.trim());
   // 4.12.93: en palabras («media hora», «1 hora y media», «2 h y cuarto», «1 hora y tres cuartos») y «h:mm:ss» («01:30:00»).
   const frac = { media: 30, cuarto: 15, 'tres cuartos': 45 };
   if (/^media\s+hora$/i.test(x)) return 30;
