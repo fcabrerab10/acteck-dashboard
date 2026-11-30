@@ -3123,3 +3123,12 @@ test('4.12.200: plazos en inglés, «hoy mismo» y «un par de días»', () => {
   assert.equal(haceDias('in 3 days'), 'hoy'); assert.equal(haceDias('tomorrow'), 'hoy'); assert.equal(haceDias('un par de días'), 'hace 2 d');
   assert.equal(plazoEsp('en 3 días'), 'en 3 días'); assert.equal(plazoEsp(5), 5); assert.equal(faltanDias('Monday'), '');
 });
+
+test('4.12.201 fechaCorta() con plazo relativo («en 3 días», «dentro de 2 semanas», «hace 5 días», «la próxima semana»)', () => {
+  const h = '2026-11-30';
+  const casos = { 'en 3 días': '3 dic', 'dentro de 2 semanas': '14 dic', 'hace 5 días': '25 nov', 'en una semana': '7 dic', 'la próxima semana': '7 dic',
+    'La semana pasada': '23 nov', 'in 3 days': '3 dic', '3 days ago': '27 nov', 'En 40 días': '9 ene 2027', 'en 0 días': '30 nov' };
+  for (const [x, e] of Object.entries(casos)) assert.equal(fechaCorta(x, h), e, x);
+  for (const x of ['en 3 meses', 'en 1000 días', 'en x días', 'en días', 'hace']) assert.equal(fechaCorta(x, h), '', x);
+  assert.equal(fechaIso('en 3 días'), null); // fechaIso no cambia
+});

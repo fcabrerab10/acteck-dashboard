@@ -1009,6 +1009,17 @@ function fechaSinAnio(x, hoy) {
   const t = norm(x).trim().replace(/\.$/, '').toLowerCase(), h = fechaHoy(hoy);
   const rel = { hoy: 0, ayer: -1, antier: -2, anteayer: -2, 'antes de ayer': -2, manana: 1, 'pasado manana': 2 }[t.replace(/\s+/g, ' ')];
   if (rel != null) return isoLocal(new Date(h.getFullYear(), h.getMonth(), h.getDate() + rel, 12));
+  // 4.12.201: plazo relativo («en 3 días», «dentro de 2 semanas», «hace 5 días», «en una semana», «la próxima semana», «in 3
+  // days», «3 days ago»); antes sin fecha en tarjetas de barco y camión. Hasta 999 días; «en 0 días» = hoy.
+  const nRel = (w) => ({ un: 1, una: 1, uno: 1, a: 1, one: 1, dos: 2, two: 2, tres: 3, three: 3, cuatro: 4, four: 4, cinco: 5, five: 5 })[w] ?? (/^\d{1,3}$/.test(w) ? +w : null);
+  const uRel = (u) => (/^(?:d|dias?|days?)$/.test(u) ? 1 : /^(?:sem|semanas?|weeks?|wks?)$/.test(u) ? 7 : null);
+  const tt = t.replace(/\s+/g, ' ');
+  let off = /^(?:la )?(?:proxima|siguiente) semana$|^la semana (?:que entra|proxima|siguiente)$|^next week$/.test(tt) ? 7
+    : /^(?:la )?semana pasada$|^last week$/.test(tt) ? -7 : null;
+  let q;
+  if (off == null && (q = tt.match(/^(en|dentro de|in|hace) (\w+) (\w+)\.?$/))) { const n = nRel(q[2]), u = uRel(q[3]); if (n != null && u) off = (q[1] === 'hace' ? -1 : 1) * n * u; }
+  else if (off == null && (q = tt.match(/^(\w+) (\w+) ago$/))) { const n = nRel(q[1]), u = uRel(q[2]); if (n != null && u) off = -n * u; }
+  if (off != null && Math.abs(off) <= 999) return isoLocal(new Date(h.getFullYear(), h.getMonth(), h.getDate() + off, 12));
   let d, mes, r;
   if ((r = t.match(/^(\d{1,2})(?:\s+de\s+|[\s/.-]+)([a-z]{3,10})$/))) { d = +r[1]; mes = mesLetra(r[2]); }
   else if ((r = t.match(/^([a-z]{3,10})\.?\s+(\d{1,2})$/))) { d = +r[2]; mes = mesLetra(r[1]); }
