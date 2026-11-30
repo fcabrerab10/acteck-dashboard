@@ -1,7 +1,7 @@
 // Acteck Ciudad · modelo puro. node --test scripts/test-ciudad-modelo.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { estatusBarco, comoLista, diasCedis, diasTexto, tonoDias, cuantos, construirModelo, ciudadDeSucursal, CIUDADES, posDe, capasVisibles, DETALLE, esChico, etiquetasSinEncimar, encuadre, campus, encimaDelCampus, juntarCapas, capaVisible, vistaMapa, EXTREMOS_MEXICO, ZOOM_MAX, ZOOM_MIN, zoomEnRango, pinCiudad, enLaBase, vistaCiudad, nivelVista, ciudadesTop, planoMini, leerVista, claveVista, tarjetaDe, resumenBanco, resumenTorre, racksPorMarca, acomodoRacks, demanda3Meses, ponerPosEnPuerto, listaCorta, reunionesDelDia, acomodoEscritorios, presenciaPersonas, topSkus, pesosCorto, recursosBarra, burbujasAtencion, misionesDelDia, capaCiudades, CAPA_TONOS, cuotasPorCuenta, bitacoraEventos, pensamientos, circuitoVendedor, tramoActual, rumboBarcos, repartoPorEstado, CIUDAD_POR_ESTADO, cadenaSuministro, cintasCadena, cuotaRitmo, celebraciones, momentosTiempo, datosEnFecha, eventosCalendario, camionesTemporada, ventanasOficina, formaArbol, rebote, saltito, RECORRIDO, recorridoVisto, capasSonido, gestoDosDedos, paseantesDistrito, nombreCiudad, cifraCorta, norm, PX, K, aPx, PX_ORIGEN, pxAEscena, ORIGEN, COLOR_CUENTA, hexCss, SEDE_POR_CUENTA, RECORRIDO_CLAVE, fechaHoy, sinNulos, listasDatos, LISTAS_DATOS, fechaIso, plural, enMinutos, llegaBarco, numero, unirTexto, tituloCamion, vaA, nombrePersona, nombreTienda, leyendaCuentas, porcentaje, dsoTexto, temperaturaTexto, pendientesTexto, piezasTexto, haceDias, diaLocal, piezasMes, fechaCorta, carteraPorCuenta } from '../src/modules/ciudad/modelo.js';
+import { conteoTareas, colorCuenta, sedeDeCuenta, nombreSucursal, estatusBarco, comoLista, diasCedis, diasTexto, tonoDias, estadoDias, motivoDias, cuantos, construirModelo, ciudadDeSucursal, CIUDADES, posDe, capasVisibles, DETALLE, esChico, etiquetasSinEncimar, encuadre, campus, encimaDelCampus, juntarCapas, capaVisible, vistaMapa, EXTREMOS_MEXICO, ZOOM_MAX, ZOOM_MIN, zoomEnRango, pinCiudad, enLaBase, vistaCiudad, nivelVista, ciudadesTop, planoMini, leerVista, claveVista, tarjetaDe, resumenBanco, resumenTorre, racksPorMarca, acomodoRacks, demanda3Meses, ponerPosEnPuerto, listaCorta, reunionesDelDia, acomodoEscritorios, presenciaPersonas, topSkus, pesosCorto, recursosBarra, burbujasAtencion, misionesDelDia, capaCiudades, CAPA_TONOS, cuotasPorCuenta, bitacoraEventos, pensamientos, circuitoVendedor, tramoActual, rumboBarcos, repartoPorEstado, CIUDAD_POR_ESTADO, cadenaSuministro, cintasCadena, cuotaRitmo, celebraciones, momentosTiempo, datosEnFecha, eventosCalendario, camionesTemporada, ventanasOficina, formaArbol, rebote, saltito, RECORRIDO, recorridoVisto, capasSonido, gestoDosDedos, paseantesDistrito, nombreCiudad, cifraCorta, norm, PX, K, aPx, PX_ORIGEN, pxAEscena, ORIGEN, COLOR_CUENTA, hexCss, SEDE_POR_CUENTA, RECORRIDO_CLAVE, fechaHoy, sinNulos, listasDatos, LISTAS_DATOS, fechaIso, plural, pluralEs, enMinutos, llegaBarco, numero, unirTexto, tituloCamion, vaA, nombrePersona, nombreTienda, leyendaCuentas, porcentaje, dsoTexto, temperaturaTexto, pendientesTexto, piezasTexto, haceDias, faltanDias, plazoEsp, diaLocal, piezasMes, fechaCorta, carteraPorCuenta, tonoCartera, tonoCarteraCuenta, tonoBanco, tonoCuota, tonoActivas, textoSync, fuenteSync, claveSku, claveTexto , esClase, piezasSiHay, contenedorCerrado } from '../src/modules/ciudad/modelo.js';
 
 const hoy = new Date(2026, 9, 5, 11, 0);
 const d = {
@@ -33,6 +33,12 @@ test('sucursales → ciudad', () => {
   assert.equal(ciudadDeSucursal('Facturacion Aeropuerto').ciudad, 'CIUDAD DE MEXICO');
   assert.equal(ciudadDeSucursal('AMAZON').virtual, true);
   assert.equal(ciudadDeSucursal('BAJA CALIFORNIA NORTE').ciudad, 'TIJUANA');
+  // 4.12.5: conurbados y abreviaturas
+  for (const [n, c] of [['San Pedro Garza García', 'MONTERREY'], ['Sta. Catarina', 'MONTERREY'], ['Tonalá', 'GUADALAJARA'], ['Metepec', 'TOLUCA'], ['Ecatepec', 'CIUDAD DE MEXICO'], ['Plaza Cuautitlán Izcalli', 'CIUDAD DE MEXICO'], ['Gómez Palacio', 'TORREON'], ['San Andrés Cholula', 'PUEBLA'], ['QRO', 'QUERETARO'], ['Ags 2', 'AGUASCALIENTES'], ['San Pedro Tlaquepaque', 'GUADALAJARA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('San Pedro').ciudad, null); // ambiguo: no se adivina
+  // 4.12.6: más conurbados; calles homónimas no adivinan
+  for (const [n, c] of [['Coyoacán', 'CIUDAD DE MEXICO'], ['Gustavo A. Madero', 'CIUDAD DE MEXICO'], ['Ixtapaluca', 'CIUDAD DE MEXICO'], ['Plaza Boca del Río', 'VERACRUZ'], ['Cd. Madero', 'TAMPICO'], ['Altamira', 'TAMPICO'], ['El Marqués', 'QUERETARO'], ['Ramos Arizpe', 'SALTILLO'], ['Rosarito', 'TIJUANA'], ['Soledad de Graciano Sánchez', 'SAN LUIS POTOSI'], ['Mineral de la Reforma', 'PACHUCA'], ['Jiutepec', 'CUERNAVACA'], ['Villa de Álvarez', 'COLIMA'], ['Zinacantepec', 'TOLUCA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const x of ['Av. Madero', 'Corregidora']) assert.equal(ciudadDeSucursal(x).ciudad, null, `«${x}» no se adivina`);
   assert.equal(ciudadDeSucursal('XALAPA').ciudad, 'XALAPA');
   for (const x of ['A', 'LA', 'MEX']) assert.equal(ciudadDeSucursal(x).ciudad, null, `«${x}» es muy corto para adivinar la ciudad`);
   assert.equal(ciudadDeSucursal('JUAREZ').ciudad, 'CIUDAD JUAREZ', 'un nombre parcial largo sí empata');
@@ -45,9 +51,18 @@ test('sucursales → ciudad', () => {
   assert.equal(ciudadDeSucursal('MTY-SUR').ciudad, 'MONTERREY');
   assert.equal(ciudadDeSucursal('CD. JUAREZ').ciudad, 'CIUDAD JUAREZ');
   assert.equal(ciudadDeSucursal('Torreón Centro').ciudad, 'TORREON');
+  // 4.12.10: ciudades nuevas del catálogo, sin cambiar la representativa del estado
+  for (const [n, c] of [['Playa del Carmen', 'PLAYA DEL CARMEN'], ['Plaza Chetumal', 'CHETUMAL'], ['Cabo San Lucas', 'LOS CABOS'], ['San José del Cabo', 'LOS CABOS'], ['Nvo. Laredo', 'NUEVO LAREDO'], ['Matamoros', 'MATAMOROS'], ['Monclova Centro', 'MONCLOVA'], ['Cd. Obregón', 'CIUDAD OBREGON'], ['Cd. del Carmen', 'CIUDAD DEL CARMEN']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('Plaza Álvaro Obregón').ciudad, 'CIUDAD DE MEXICO', 'alcaldía, no Cd. Obregón');
+  assert.equal(ciudadDeSucursal('Cancún').ciudad, 'CANCUN');
+  for (const [e, c] of [['QUINTANA ROO', 'CANCUN'], ['BAJA CALIFORNIA SUR', 'LA PAZ'], ['TAMAULIPAS', 'TAMPICO'], ['COAHUILA', 'SALTILLO'], ['SONORA', 'HERMOSILLO'], ['CAMPECHE', 'CAMPECHE']]) assert.equal(CIUDAD_POR_ESTADO[e], c, e);
+  assert.equal(nombreCiudad('CIUDAD OBREGON'), 'Ciudad Obregón'); assert.equal(nombreCiudad('PLAYA DEL CARMEN'), 'Playa del Carmen');
   assert.equal(ciudadDeSucursal('AGUASCAL').ciudad, 'AGUASCALIENTES', 'palabra cortada de ≥ 6 letras');
   assert.equal(ciudadDeSucursal('Plaza La Paz').ciudad, 'LA PAZ');
   assert.equal(ciudadDeSucursal('San Nicolás de los Garza').ciudad, 'MONTERREY');
+  // 4.12.69: más conurbados; «Satélite» solo no adivina y «Los Reyes La Paz» no es La Paz
+  for (const [n, c] of [['Texcoco', 'CIUDAD DE MEXICO'], ['Plaza Valle de Chalco', 'CIUDAD DE MEXICO'], ['Plaza Satélite', 'CIUDAD DE MEXICO'], ['Interlomas', 'CIUDAD DE MEXICO'], ['Cd. Neza', 'CIUDAD DE MEXICO'], ['Los Reyes La Paz', 'CIUDAD DE MEXICO'], ['Temixco', 'CUERNAVACA'], ['Kanasín', 'MERIDA'], ['Tarímbaro', 'MORELIA'], ['Cuautlancingo', 'PUEBLA'], ['San Mateo Atenco', 'TOLUCA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('Satélite').ciudad, null); assert.equal(ciudadDeSucursal('Plaza La Paz').ciudad, 'LA PAZ');
   // 4.7.54: virtual por palabra completa
   assert.deepEqual(ciudadDeSucursal('General Escobedo'), { ciudad: 'MONTERREY', virtual: false });
   assert.deepEqual(ciudadDeSucursal('WEBER PUEBLA'), { ciudad: 'PUEBLA', virtual: false });
@@ -78,7 +93,7 @@ test('nivel de detalle por zoom: lejos sólo volúmenes', () => {
   assert.deepEqual(capasVisibles(70), { gente: false, fino: false, mapa: true, cerca: true }, 'vista inicial (70): sin gente ni ventanas');
   assert.deepEqual(capasVisibles((DETALLE.gente + DETALLE.fino) / 2), { gente: false, fino: true, mapa: true, cerca: true }, 'intermedio: ventanas sí, gente no');
   assert.deepEqual(capasVisibles(DETALLE.gente), { gente: true, fino: true, mapa: true, cerca: true }, 'el umbral cuenta como cerca');
-  assert.equal(esChico(.8), true, 'árbol .8 es chico (capa fina)'); assert.equal(esChico(1), false, 'escala 1 no es chico'); assert.equal(esChico(1.2), false); assert.equal(esChico(undefined), false, 'sin escala no es chico');
+  assert.equal(esChico(.8), true, 'árbol .8 es chico (capa fina)'); assert.equal(esChico(1), false, 'escala 1 no es chico'); assert.equal(esChico(1.2), false); assert.equal(esChico(undefined), false, 'sin escala no es chico'); assert.equal(esChico('0.8'), true, 'escala en texto se lee'); assert.equal(esChico(' 1.5 '), false); for (const v of [null, '', 'abc', false, true, NaN, -Infinity, []]) assert.equal(esChico(v), false, `escala ilegible ${JSON.stringify(v)} no es chico`);
   assert.deepEqual(capasVisibles(NaN), { gente: true, fino: true, mapa: true, cerca: true }, 'zoom inválido no esconde nada');
 });
 
@@ -147,6 +162,11 @@ test('distritos reales encima del campus: capa mapa, sólo de lejos (3.90.12)', 
   assert.deepEqual([CIUDADES.LEON, CIUDADES.QUERETARO].map((x) => posDe(x)), [posDe(CIUDADES.LEON), posDe(CIUDADES.QUERETARO)], 'su posición en el mapa no cambia');
   for (const mg of [NaN, -3, 'x', null, '']) assert.equal(encimaDelCampus(c, posDe(CIUDADES.LEON), 7, 4.5, cajaGDL, mg), true, `margen ${String(mg)} usa el de omisión`);
   assert.equal(encimaDelCampus(c, posDe(CIUDADES.MONTERREY), 7, 4.5, cajaGDL, '2'), false, 'margen en texto');
+  { const base = encimaDelCampus(c, posDe(CIUDADES.LEON), 0, 0, cajaGDL);
+    for (const v of [-7, Infinity, NaN, 'x', {}, [], '']) assert.equal(encimaDelCampus(c, posDe(CIUDADES.LEON), v, v, cajaGDL), base, `medida ${String(v)} cuenta como 0`);
+    assert.equal(encimaDelCampus(c, posDe(CIUDADES.MONTERREY), '7', ' 4.5 ', cajaGDL), false, 'medidas en texto se leen');
+    const g0 = c.distritoGDL(0, 0); for (const v of [-10, Infinity, 'x', {}, null]) assert.deepEqual(c.distritoGDL(v, v), g0, `distritoGDL ${String(v)} = sin medida`);
+    assert.deepEqual(c.distritoGDL('15', '10'), c.distritoGDL(15, 10), 'distritoGDL lee texto'); }
   assert.equal(encimaDelCampus(null, { x: 0, z: 0 }), false); assert.equal(encimaDelCampus(c, { x: NaN, z: 0 }), false, 'datos inválidos no esconden nada');
   assert.equal(juntarCapas('fino', 'mapa'), 'fino+mapa'); assert.equal(juntarCapas('mapa+fino', 'mapa'), 'fino+mapa', 'sin repetir');
   assert.equal(juntarCapas(undefined, false, ''), undefined); assert.equal(juntarCapas(false, 'mapa'), 'mapa');
@@ -178,7 +198,7 @@ test('Vista Mapa: México completo cabe en pantalla con cualquier giro y lienzo'
   }
   assert.ok(vistaMapa().zoom > encuadre([{ ...posDe(CIUDADES.GUADALAJARA), r: 9 }]).zoom, 'el mapa se ve más lejos que la base');
   assert.ok(vistaMapa({ aspecto: 1.6 }).zoom < ZOOM_MAX, 'en pantalla normal no topa con el máximo');
-  assert.equal(zoomEnRango(500), ZOOM_MAX); assert.equal(zoomEnRango(2), ZOOM_MIN); assert.equal(zoomEnRango(50), 50); assert.equal(zoomEnRango(NaN), ZOOM_MAX);
+  assert.equal(zoomEnRango(500), ZOOM_MAX); assert.equal(zoomEnRango(2), ZOOM_MIN); assert.equal(zoomEnRango(50), 50); assert.equal(zoomEnRango(NaN), ZOOM_MAX); assert.equal(zoomEnRango('50'), 50, 'zoom en texto se lee'); assert.equal(zoomEnRango(' 500 '), ZOOM_MAX); assert.equal(zoomEnRango(-Infinity), ZOOM_MIN, '-Infinity al mínimo'); assert.equal(zoomEnRango(Infinity), ZOOM_MAX); for (const v of [null, undefined, '', 'abc', true, {}, []]) assert.equal(zoomEnRango(v), ZOOM_MAX, `zoom ilegible ${JSON.stringify(v)} → máximo`);
   assert.ok(vistaMapa({ aspecto: 0 }), 'aspecto inválido no rompe');
 });
 
@@ -248,6 +268,12 @@ test('minimapa: plano chico con contorno, ciudades y marcador de la cámara', ()
   const mk = p.marco({ cx: g.x, cz: g.z, zoom: 1 }); assert.ok(Math.abs(mk.u - gdl.u) < .2 && mk.r === 3, 'marcador mínimo 3 px');
   assert.ok(p.marco({ cx: 9e9, cz: 0, zoom: 9e9 }).u <= 150 && p.marco({ cx: 0, cz: 0, zoom: 9e9 }).r <= 48, 'marcador acotado');
   assert.equal(p.marco(null), null); assert.deepEqual(planoMini(null).puntos, [], 'datos vacíos no rompen');
+  { // 4.12.9: aEscena acotada a las puntas de México y null con toque ilegible
+    const pts = EXTREMOS_MEXICO.map(posDe), xs = pts.map((q) => q.x), zs = pts.map((q) => q.z);
+    for (const [u, v] of [[0, 0], [150, 96], [-50, 500], [75, 0]]) { const e2 = p.aEscena(u, v); assert.ok(e2.x >= Math.min(...xs) - 1e-9 && e2.x <= Math.max(...xs) + 1e-9 && e2.z >= Math.min(...zs) - 1e-9 && e2.z <= Math.max(...zs) + 1e-9, `aEscena(${u},${v}) dentro de México`); }
+    assert.equal(p.aEscena(NaN, 5), null); assert.equal(p.aEscena(5, 'x'), null); assert.equal(p.aEscena(), null);
+    const e3 = p.aEscena(String(gdl.u), String(gdl.v)); assert.ok(Math.hypot(e3.x - g.x, e3.z - g.z) < 1, 'u/v en texto se leen');
+  }
 });
 test('última vista: lectura tolerante desde localStorage', () => {
   const g = posDe(CIUDADES.GUADALAJARA);
@@ -264,11 +290,35 @@ test('tarjeta del edificio: una plantilla con estado y hasta 4 números', () => 
     distritos: [{ ciudad: 'LEON', cuentas: ['ct'], vendedores: [], tiendas: [{ cuenta: 'ct', nombreCuenta: 'CT', sucursal: 'León', importe: 250000, previo: 1e5, vendio: true, vendioMes: true }, { cuenta: 'ct', nombreCuenta: 'CT', sucursal: 'Centro', importe: 0, previo: 0, vendio: false, cartera: { vencido: 5000 } }] }] };
   const of = tarjetaDe({ tipo: 'oficina', titulo: 'Oficina', pagina: 'agenda' }, mod);
   assert.deepEqual(of.numeros[0], ['Personas', '3']); assert.equal(of.estado, 'verde'); assert.equal(of.pagina, 'agenda');
-  const ce = tarjetaDe({ tipo: 'cedis' }, mod); assert.equal(ce.numeros[0][1], '$12.5 M'); assert.equal(ce.estado, 'ambar', '95 días → ámbar');
+  { // 4.12.1: pendientes/hechas/genéricos en texto o negativos no se concatenan ni restan
+    const of2 = tarjetaDe({ tipo: 'oficina' }, { oficina: { personas: [{ pendientes: '2', hechas: '1' }, { pendientes: 3, hechas: -4 }, null], genericos: '3', agenda: [], reuniones: 0 } });
+    const v = Object.fromEntries(of2.numeros); assert.equal(v.Pendientes, '5'); assert.equal(v.Hechas, '1'); assert.equal(v.Personas, '5');
+  }
+  { // 4.12.48: conteos con decimales o «1,200» en texto salen enteros en la tarjeta
+    const v = Object.fromEntries(tarjetaDe({ tipo: 'oficina' }, { oficina: { personas: [{ pendientes: '2.6', hechas: 1.4 }, { pendientes: '1,200', hechas: -0.4 }], genericos: 0.5, agenda: [], reuniones: '3' } }).numeros);
+    assert.equal(v.Personas, '3'); assert.equal(v.Pendientes, '1,203'); assert.equal(v.Hechas, '1'); assert.equal(v['Reuniones hoy'], '3');
+  }
+  const ce = tarjetaDe({ tipo: 'cedis' }, mod); assert.equal(ce.numeros[0][1], '$12.5 M'); assert.equal(ce.estado, 'verde', '95 días → sano como Inicio (4.12.13)');
   assert.equal(tarjetaDe({ tipo: 'puerto' }, mod).estado, 'ambar', 'un barco sin ETA');
+  { // 4.12.20: la tarjeta del puerto coincide con su globo «con ETA vencida»
+    const pu = { puerto: { totalPiezas: 900, tarimas: [], barcos: [{ id: 'T', llegaEnDias: -2 }, { id: 'P', llegaEnDias: 3 }, { id: 'R', llegaEnDias: -1, arribo: '2026-11-20' }, null] } };
+    const tp = tarjetaDe({ tipo: 'puerto' }, pu), vp = Object.fromEntries(tp.numeros);
+    assert.equal(tp.estado, 'rojo'); assert.equal(vp['ETA vencida'], '1'); assert.equal(vp['Llegan en 7 días'], '1', 'el atrasado ya no cuenta como «llega en 7 días»');
+    assert.equal(burbujasAtencion({ puerto: pu.puerto }).find((x) => x.lugar === 'puerto')?.nivel, 'rojo');
+    const ok = tarjetaDe({ tipo: 'puerto' }, { puerto: { totalPiezas: 900, barcos: [{ llegaEnDias: 5 }] } });
+    assert.equal(ok.estado, 'verde'); assert.equal(Object.fromEntries(ok.numeros)['Piezas en el mar'], '900');
+    assert.equal(tarjetaDe({ tipo: 'barco', barco: { llegaEnDias: -3 } }, {}).estado, 'rojo', 'barco atrasado tocado sin id');
+    assert.equal(tarjetaDe({ tipo: 'barco', barco: { llegaEnDias: -3, arribo: '2026-11-20' } }, {}).estado, 'verde');
+  }
   const ci = tarjetaDe({ tipo: 'ciudad', ciudad: 'LEON' }, mod); assert.deepEqual(ci.numeros[0], ['Tiendas activas', '1 de 2']); assert.equal(ci.estado, 'ambar');
   const ti = tarjetaDe({ tipo: 'tienda', ciudad: 'LEON', cuenta: 'ct', titulo: 'CT · Centro' }, mod); assert.equal(ti.estado, 'rojo'); assert.ok(ti.numeros.some(([l]) => l === 'Cartera vencida'));
   assert.equal(tarjetaDe({ tipo: 'tienda', ciudad: 'LEON', cuenta: 'ct', titulo: 'CT · León' }, mod).estado, 'verde');
+  { // 4.12.23: tarjeta de la tienda con el semáforo de cartera de Inicio (≤ 15 % del saldo ámbar) y el % del saldo
+    const tm = (cartera, vendioMes = true) => tarjetaDe({ tipo: 'tienda', ciudad: 'X', cuenta: 'k', titulo: nombreTienda({ cuenta: 'k', sucursal: 'S' }) }, { distritos: [{ ciudad: 'X', tiendas: [{ cuenta: 'k', sucursal: 'S', importe: 10, vendioMes, vendio: true, cartera }] }] });
+    let r = tm({ vencido: 100, saldo: 1000 }); assert.equal(r.estado, 'ambar', '10 % del saldo'); assert.ok(r.numeros.some(([l, v]) => l === 'Cartera vencida' && /10 % del saldo/.test(v)), JSON.stringify(r.numeros));
+    assert.equal(tm({ vencido: 300, saldo: 1000 }).estado, 'rojo', '30 % del saldo'); assert.equal(tm({ vencido: 100 }).estado, 'rojo', 'sin saldo legible');
+    assert.equal(tm({ vencido: 0, saldo: 1000 }).estado, 'verde'); assert.equal(tm({ vencido: 100, saldo: 1000 }, false).estado, 'ambar', 'vendió el mes pasado');
+  }
   const cam = tarjetaDe({ tipo: 'camion', titulo: 'Factura 1', sub: 'x' }, mod); assert.equal(cam.estado, null); assert.deepEqual(cam.numeros, []); assert.equal(cam.sub, 'x');
   assert.equal(tarjetaDe(null, mod), null); assert.ok(tarjetaDe({ tipo: 'cedis' }, null).numeros.length === 0, 'sin modelo no rompe');
   const m = construirModelo(d, hoy); for (const tipo of ['oficina', 'cedis', 'puerto']) assert.ok(tarjetaDe({ tipo }, m).numeros.length <= 4);
@@ -279,8 +329,8 @@ test('banco: cartera vencida y pagos de la semana con las reglas de Pagos V3', a
   const pagos = [{ estado: 'autorizado', monto: 100, fecha_programada: '2026-10-09' }, { estado: 'solicitado', monto: 50, fecha_programada: '2026-10-01' }, { estado: 'pagado', monto: 999, fecha_programada: '2026-10-08' }, { estado: 'rechazado', monto: 7, fecha_programada: '2026-10-08' }, { estado: 'calculado', monto: 3, fecha_programada: '2026-11-30' }, { estado: 'calculado', monto: 1 }];
   const b = resumenBanco([{ cuenta: 'ct', vencido: 2e6 }, { cuenta: 'cva', vencido: 0 }], pagos, hoyIso, reglas);
   assert.equal(resumenBanco([], pagos, hoyIso).pagosSemana, 0, 'sin reglas no cuenta pagos');
-  assert.deepEqual(b, { saldo: 0, pctVencido: null, dso: null, carteraVencida: 2e6, cuentasVencidas: 1, pagosSemana: 1, montoSemana: 100, pagosVencidos: 1, montoVencido: 50 });
-  assert.deepEqual(resumenBanco(null, null, hoyIso), { saldo: 0, pctVencido: null, dso: null, carteraVencida: 0, cuentasVencidas: 0, pagosSemana: 0, montoSemana: 0, pagosVencidos: 0, montoVencido: 0 }, 'sin datos no rompe');
+  assert.deepEqual(b, { saldo: 0, pctVencido: null, dso: null, mas90: 0, carteraVencida: 2e6, cuentasVencidas: 1, pagosSemana: 1, montoSemana: 100, pagosVencidos: 1, montoVencido: 50 });
+  assert.deepEqual(resumenBanco(null, null, hoyIso), { saldo: 0, pctVencido: null, dso: null, mas90: 0, carteraVencida: 0, cuentasVencidas: 0, pagosSemana: 0, montoSemana: 0, pagosVencidos: 0, montoVencido: 0 }, 'sin datos no rompe');
   assert.equal(tarjetaDe({ tipo: 'banco' }, { banco: b }).estado, 'rojo');
   assert.equal(tarjetaDe({ tipo: 'banco' }, { banco: { ...resumenBanco([], [pagos[0]], hoyIso, reglas) } }).estado, 'ambar');
   const c = campus({ x: 0, z: 0 }); const bk = c.banco; const est = c.estacionamiento;
@@ -334,6 +384,7 @@ test('interior del CEDIS: acomodo de racks y tarjeta del rack', () => {
   assert.deepEqual(acomodoRacks(racks, { ancho: 12, largo: 8, cols: 3.9 }).map((r) => [r.x, r.z]), [[-4, -2], [0, -2], [4, -2], [-4, 2]], 'cols decimal → 3');
   assert.ok(acomodoRacks(racks, { maxNiveles: NaN }).every((r) => r.niveles === 1), 'maxNiveles inválido → 1');
   assert.equal(acomodoRacks([{ marca: 'A', valor: 10 }, { marca: 'B', valor: -5 }])[1].niveles, 1, 'valor negativo = 1 nivel');
+  assert.deepEqual(acomodoRacks([{ marca: {}, valor: 5 }, { marca: true }, { marca: NaN }, { marca: [] }, 7, { marca: ' ACTECK ', valor: 2 }]).map((r) => r.marca), ['ACTECK'], 'marca no texto se salta y sale limpia');
   const m = { cedis: { racksMarca: racks } };
   const t = tarjetaDe({ tipo: 'rack', marca: 'ACTECK', titulo: 'ACTECK', pagina: 'inventarioGlobal' }, m);
   assert.deepEqual(t.numeros, [['Inventario', '$1 K · 67 %'], ['Días de inventario', 'sin demanda'], ['Piezas', '10'], ['SKUs con stock', '3']]); assert.equal(t.estado, null);
@@ -353,7 +404,11 @@ test('días de inventario por marca y salidas de hoy del CEDIS', () => {
   const r = racksPorMarca(filas, marcas, 8, dem);
   assert.deepEqual(r.map((g) => [g.marca, g.dias]), [['ACTECK', 45], ['BALAM', 900], ['GAME', null]], 'piezas / demanda 3 m × 90; sin demanda → null');
   assert.deepEqual(racksPorMarca(filas, marcas, 1, dem).map((g) => [g.marca, g.dias, g.demanda3]), [['ACTECK', 45, 90], ['OTRAS', 1013, 4]], '«otras» junta la demanda');
-  assert.equal(tarjetaDe({ tipo: 'rack', marca: 'BALAM' }, { cedis: { racksMarca: r } }).estado, 'rojo');
+  // 4.12.15: el rack usa el semáforo del CEDIS / Inicio (< 30 rojo, > 120 ámbar), no los umbrales viejos (> 120 rojo).
+  assert.equal(tarjetaDe({ tipo: 'rack', marca: 'BALAM' }, { cedis: { racksMarca: r } }).estado, 'ambar', '900 días = alto (ámbar), como el CEDIS');
+  const tonoRack = (dias) => tarjetaDe({ tipo: 'rack', marca: 'X' }, { cedis: { racksMarca: [{ marca: 'X', valor: 1, piezas: 1, skus: 1, dias }] } }).estado;
+  assert.deepEqual([10, 29, 30, 100, 120, 121, null].map(tonoRack), ['rojo', 'rojo', 'verde', 'verde', 'verde', 'ambar', null], 'mismo corte que tonoDias()');
+  assert.equal(tonoRack(10), tonoDias(10)); assert.equal(tonoRack(500), tonoDias(500));
   assert.equal(tarjetaDe({ tipo: 'rack', marca: 'ACTECK' }, { cedis: { racksMarca: r } }).estado, 'verde');
   assert.equal(racksPorMarca(filas, marcas)[0].dias, null, 'sin capa de demanda no rompe');
   const m = construirModelo({ ...d, facturas: [{ cliente_key: 'x', folio: 1, fecha: '2026-10-07' }, { cliente_key: 'x', folio: 2, fecha: '2026-10-06' }], inventarioSku: filas, marcasSku: marcas, demandaSku: piv }, h);
@@ -442,7 +497,7 @@ test('barra superior de recursos con los números de Inicio', () => {
   const r = { cur: { fact_neta: 8.5e6 }, cuotaPeriodo: 10e6, inv: { valor: 40e6, cobertura: 95 }, cartera: { vencido: 1.2e6 }, enCamino: { valor: 3e6, pos: 7 } };
   const b = recursosBarra(r);
   assert.deepEqual(b.map((x) => [x.clave, x.ir.tipo]), [['ventas', 'oficina'], ['inventario', 'cedis'], ['cartera', 'banco'], ['embarques', 'puerto']]);
-  assert.equal(b[0].pct, 85); assert.equal(b[0].tono, 'ambar'); assert.equal(b[1].extra, '95 d'); assert.equal(b[2].tono, 'rojo'); assert.equal(b[3].extra, '7 POs');
+  assert.equal(b[0].pct, 85); assert.equal(b[0].tono, null); assert.equal(b[1].extra, '95 d'); assert.equal(b[2].tono, 'rojo'); assert.equal(b[3].extra, '7 POs');
   assert.equal(recursosBarra({ cur: { fact_neta: 1 }, cuotaPeriodo: 0 })[0].pct, null, 'sin cuota');
   assert.equal(recursosBarra({ cartera: { vencido: 0 } })[0].tono, 'verde');
   assert.deepEqual(recursosBarra(null), []);
@@ -530,6 +585,11 @@ test('capas de información por ciudad (ventas y cartera)', () => {
   assert.equal(capaCiudades(m, 'inventario'), null); assert.equal(capaCiudades(null, 'ventas'), null);
   assert.equal(capaCiudades({}, 'ventas').porCiudad.size, 0);
   assert.ok(capaCiudades(construirModelo(d, hoy), 'cartera').porCiudad instanceof Map);
+  // 4.12.39: cuenta con espacios/mayúsculas empata y dos renglones suman; cartera que no es lista no lanza error.
+  const mc = { distritos: [{ ciudad: 'GDL', tiendas: [{ cuenta: ' PCEL ' }] }], kpis: { cartera: [{ cuenta: 'pcel', vencido: 10, saldo: 100 }, { cuenta: 'PCEL', vencido: 5, saldo: 100 }, null] } };
+  const cc = capaCiudades(mc, 'cartera').porCiudad.get('GDL');
+  assert.equal(cc.valor, 15); assert.equal(cc.tono, 'ambar'); assert.equal(cc.texto, '1 cuenta con vencido · $15 · 8 % del saldo');
+  assert.equal(capaCiudades({ distritos: mc.distritos, kpis: { cartera: 'x' } }, 'cartera').porCiudad.get('GDL').tono, 'verde');
 });
 
 test('capa de cuota por ciudad', () => {
@@ -579,14 +639,14 @@ test('bitácora: pagos registrados y última sincronización', () => {
     pagosHechos: [{ id: 7, cliente: 'pcel', concepto: 'Rebate', monto: 600000, pagado_at: '2026-10-07T10:15:00' }, { id: 8, cliente: 'x', monto: 10, pagado_at: '2026-10-05T09:00:00' }, { id: 9, monto: 1, pagado_at: 'mal' }],
     ultimaSync: { status: 'ok', created_at: '2026-10-07T10:40:00' } };
   const b = bitacoraEventos(m, h);
-  assert.deepEqual(b.map((x) => [x.cuando, x.texto]), [['10:40', 'Se actualizaron los datos · ok'], ['10:15', 'Pago registrado · pcel · Rebate · $600 K'], ['hoy', 'Factura F1 · Digitalife · $1 K'], ['hace 2 d', 'Pago registrado · x · $10']]);
+  assert.deepEqual(b.map((x) => [x.cuando, x.texto]), [['10:40', 'Se actualizaron los datos'], ['10:15', 'Pago registrado · pcel · Rebate · $600 K'], ['hoy', 'Factura F1 · Digitalife · $1 K'], ['hace 2 d', 'Pago registrado · x · $10']]);
   assert.equal(b[0].ir, null); assert.deepEqual(b[1].ir, { tipo: 'banco' }); assert.equal(b[1].grande, true);
   assert.deepEqual(bitacoraEventos({ hoyIso: '2026-10-07', ultimaSync: { created_at: null } }, h), []);
 });
 
 test('pensamientos de tiendas', () => {
   const T = (cuenta, sucursal, importe, previo) => ({ cuenta, nombreCuenta: cuenta.toUpperCase(), sucursal, importe, previo });
-  const m = { hoyIso: '2026-10-15', kpis: { cartera: [{ cuenta: 'mala', vencido: 10 }] }, cuotas: new Map([['q', { venta: 60, cuota: 100 }]]),
+  const m = { hoyIso: '2026-10-31', kpis: { cartera: [{ cuenta: 'mala', vencido: 10 }] }, cuotas: new Map([['q', { venta: 100, cuota: 100 }]]),
     distritos: [
       { ciudad: 'GDL', tiendas: [T('a', 'Centro', 200, 100), T('mala', 'Sur', 50, 50)] },
       { ciudad: 'MTY', tiendas: [T('b', 'Valle', 0, 80)] },
@@ -596,11 +656,30 @@ test('pensamientos de tiendas', () => {
       { ciudad: 'LEO', tiendas: [T('f', 'Plaza', 150, 100)] },
     ] };
   const p = pensamientos(m, 10);
-  assert.deepEqual(p.map((x) => [x.ciudad, x.tono, x.texto]), [['GDL', 'rojo', 'Tengo pagos vencidos'], ['MTY', 'rojo', 'Este mes no he vendido nada'], ['CDMX', 'ambar', 'Vendo 50 % menos que el mes pasado'], ['LEO', 'verde', '¡Voy 50 % arriba del mes pasado!'], ['PUE', 'verde', 'Voy arriba de mi cuota']]);
+  assert.deepEqual(p.map((x) => [x.ciudad, x.tono, x.texto]), [['GDL', 'rojo', 'Tengo pagos vencidos'], ['MTY', 'rojo', 'Este mes no he vendido nada'], ['CDMX', 'ambar', 'Voy 50 % abajo del ritmo del mes pasado'], ['LEO', 'verde', '¡Voy 50 % arriba del ritmo del mes pasado!'], ['PUE', 'verde', '¡Ya llegué a mi cuota!']]);
   assert.equal(p[0].nombre, 'MALA · Sur'); assert.equal(p[0].sucursal, 'Sur'); assert.ok(!p.some((x) => 'peso' in x));
   assert.equal(pensamientos(m).length, 5); assert.equal(pensamientos(m, 2).length, 2);
   assert.deepEqual(pensamientos(null), []); assert.deepEqual(pensamientos({}), []);
+  { // 4.12.24: cartera con el semáforo de Inicio — ≤ 15 % del saldo ámbar (tras «no he vendido»), > 15 % o sin saldo rojo
+    const pc = (cartera, t = T('k', 'S', 100, 100)) => pensamientos({ hoyIso: '2026-10-31', kpis: { cartera }, distritos: [{ ciudad: 'X', tiendas: [t] }] })[0];
+    assert.deepEqual([pc([{ cuenta: 'k', vencido: 100, saldo: 1000 }])?.tono, pc([{ cuenta: 'k', vencido: 100, saldo: 1000 }])?.texto], ['ambar', 'Tengo algo de cartera vencida']);
+    assert.equal(pc([{ cuenta: 'k', vencido: 300, saldo: 1000 }]).tono, 'rojo'); assert.equal(pc([{ cuenta: 'k', vencido: 100 }]).tono, 'rojo', 'sin saldo');
+    assert.equal(pc([{ cuenta: ' k ', vencido: 100, saldo: 1000 }, { cuenta: 'k', vencido: 500, saldo: 1000 }]).tono, 'rojo', 'gana el peor');
+    assert.equal(pc([{ cuenta: 'k', vencido: 0, saldo: 1000 }]), undefined, 'al corriente sin pensamiento');
+    assert.equal(pc([{ cuenta: 'k', vencido: 100, saldo: 1000 }], T('k', 'S', 0, 100)).texto, 'Este mes no he vendido nada', 'no vender pesa más que ámbar');
+  }
   assert.ok(Array.isArray(pensamientos(construirModelo(d, hoy))));
+  // 4.12.25: tonos de las banderas de tienda y banco
+  assert.equal(tonoCarteraCuenta({ vencido: 100, saldo: 1000 }), 'ambar'); assert.equal(tonoCarteraCuenta({ vencido: '$300', saldo: 1000 }), 'rojo');
+  assert.equal(tonoCarteraCuenta({ vencido: 100 }), 'rojo'); assert.equal(tonoCarteraCuenta(null), 'verde'); assert.equal(tonoCarteraCuenta({ vencido: 0, saldo: 5 }), 'verde');
+  assert.equal(tonoBanco({ carteraVencida: 100, pctVencido: 10 }), 'ambar'); assert.equal(tonoBanco({ carteraVencida: 100, pctVencido: 10, pagosVencidos: '1' }), 'rojo');
+  assert.equal(tonoBanco({ carteraVencida: 100, pctVencido: 20 }), 'rojo'); assert.equal(tonoBanco(null), 'verde'); assert.equal(tonoBanco({}), 'verde');
+  // 4.12.196: pagos vencidos con unidad/etiqueta o true → rojo; «ninguno»/«0» no.
+  assert.equal(tonoBanco({ pagosVencidos: '2 pagos' }), 'rojo'); assert.equal(tonoBanco({ pagosVencidos: 'Pagos: 1' }), 'rojo');
+  assert.equal(tonoBanco({ pagosVencidos: true }), 'rojo'); assert.equal(tonoBanco({ pagosVencidos: 'ninguno' }), 'verde'); assert.equal(tonoBanco({ pagosVencidos: '0 pagos' }), 'verde');
+  // 4.12.196: días del CEDIS en semanas/meses y con «de inventario».
+  assert.equal(diasCedis('6 semanas'), 42); assert.equal(diasCedis('1.5 meses'), 46); assert.equal(diasCedis('45 dias de inventario'), 45);
+  assert.equal(diasCedis('45 días de cobertura'), 45); assert.equal(diasCedis('n/d'), null); assert.equal(diasCedis('-3 semanas'), null); assert.equal(diasTexto('2 semanas'), '14 días');
 });
 
 test('vendedores: circuito por las sedes de sus clientes y tarjeta con ventas del mes', () => {
@@ -628,6 +707,14 @@ test('tarjeta del camión: factura o envío', () => {
   assert.deepEqual(tarjetaDe({ tipo: 'camion', folio: 'nada', titulo: 'X' }, m).numeros, []);
 });
 
+test('barcos con arribo al CEDIS programado usan la ETA del puerto (4.12.160)', () => {
+  const r = rumboBarcos([{ alPuerto: -9, arribo: '2026-12-05', llegaEnDias: 6, progreso: .5 }, { alPuerto: 3, arribo: '2026-12-20', llegaEnDias: 21, progreso: .4 }, { alPuerto: null, arribo: '2026-12-20', llegaEnDias: 21, progreso: .3 }, { alPuerto: 30, arribo: '2027-01-20', llegaEnDias: 52, progreso: .9 }]);
+  assert.deepEqual(r.map((x) => x.modo), ['atracado', 'llegando', 'navegando', 'navegando']);
+  assert.equal(r[1].avance, .625); assert.equal(r[3].avance, .6);
+  const m = construirModelo({ contenedores: [{ contenedor: 'B', estatus: 'EN PUERTO', eta_puerto: '2026-11-20', arribo_cedis: '2026-12-05', piezas: 5 }, { contenedor: 'C', estatus: 'TRANSITO MARITIMO', eta_puerto: '2026-12-02', piezas: 2 }, { contenedor: 'D', estatus: 'TRANSITO MARITIMO', arribo_cedis: '2026-12-10', piezas: 1 }] }, new Date(2026, 10, 29, 12));
+  const por = Object.fromEntries(m.puerto.barcos.map((b, i) => [b.id, [b.alPuerto, rumboBarcos(m.puerto.barcos)[i].modo]]));
+  assert.deepEqual(por, { B: [-9, 'atracado'], C: [3, 'llegando'], D: [null, 'navegando'] });
+});
 test('barcos por ETA real: atracado, en fila, llegando, mar abierto', () => {
   const r = rumboBarcos([{ llegaEnDias: 0 }, { llegaEnDias: -3 }, { llegaEnDias: 4 }, { llegaEnDias: 20, progreso: .9 }, { llegaEnDias: null, progreso: .3 }, { llegaEnDias: -5, arribo: '2026-10-01', progreso: .2 }, { llegaEnDias: 8, progreso: -1 }]);
   assert.deepEqual(r.map((x) => [x.modo, x.muelle]), [['esperando', 1], ['atracado', 0], ['llegando', null], ['navegando', null], ['navegando', null], ['navegando', null], ['navegando', null]]);
@@ -637,6 +724,8 @@ test('barcos por ETA real: atracado, en fila, llegando, mar abierto', () => {
   const t = rumboBarcos([{ llegaEnDias: '' }, { llegaEnDias: 'abc', progreso: .2 }, { llegaEnDias: '-1' }, { llegaEnDias: ' 4 ' }, { llegaEnDias: NaN }, null]);
   assert.deepEqual(t.map((x) => x.modo), ['navegando', 'navegando', 'atracado', 'llegando', 'navegando', 'navegando']);
   assert.equal(t[1].avance, .2); assert.equal(t[3].avance, .5); assert.deepEqual(rumboBarcos({ a: 1 }), []);
+  // 4.12.97: ETA con unidad, como llegaBarco()
+  assert.deepEqual(rumboBarcos([{ llegaEnDias: '4 días' }, { llegaEnDias: '0 d' }, { llegaEnDias: '20 días' }, { llegaEnDias: true }]).map((x) => x.modo), ['llegando', 'atracado', 'navegando', 'navegando']);
 });
 
 test('cuentas sin sucursal repartidas por estado', () => {
@@ -658,12 +747,17 @@ test('cadena de punta a punta: volumen por tramo y dónde se atora', () => {
     cedis: { piezas: 50000, dias: 95 }, camiones: [{ piezas: 300, fecha: '2026-10-07' }, { envio: true, fecha: '2026-10-01', piezas: 0 }],
     distritos: [{ tiendas: [{ vendio: true }, { vendio: false }, { vendio: true, reparto: true }], clientesFinales: { n: 120, importe: 2.5e6 } }, { tiendas: [{ vendio: true }] }] };
   const r = cadenaSuministro(m);
-  assert.deepEqual(r.tramos.map((t) => [t.clave, t.estado]), [['mar', 'verde'], ['puerto', 'rojo'], ['cedis', 'ambar'], ['camion', 'ambar'], ['tienda', 'ambar'], ['cliente', 'verde']]);
-  assert.equal(r.tramos[0].volumen, '2 barcos · 1,500 pzs'); assert.equal(r.tramos[1].motivo, '1 barco con más de 3 días de atraso');
+  assert.deepEqual(r.tramos.map((t) => [t.clave, t.estado]), [['mar', 'verde'], ['puerto', 'rojo'], ['cedis', 'verde'], ['camion', 'ambar'], ['tienda', 'ambar'], ['cliente', 'verde']]);
+  assert.equal(r.tramos[0].volumen, '2 barcos · 1,500 pz'); assert.equal(r.tramos[1].volumen, '1 con ETA vencida · 1 llega hoy · 1 recién llegado'); assert.equal(r.tramos[1].motivo, '1 barco con más de 3 días de atraso');
   assert.equal(r.tramos[4].volumen, '2 de 3 vendieron'); assert.equal(r.tramos[5].volumen, '120 clientes · $2.5 M'); assert.equal(r.atasco.clave, 'puerto');
   const v = cadenaSuministro({ hoyIso: '2026-10-08', puerto: { barcos: [] }, cedis: { dias: 30 }, camiones: [], distritos: [] });
   assert.deepEqual(v.tramos.map((t) => t.estado), ['gris', 'verde', 'verde', 'gris', 'gris', 'gris']); assert.equal(v.atasco, null);
   assert.deepEqual(cadenaSuministro(null), { tramos: [], atasco: null });
+  // 4.12.31: barcos que llegan hoy (ETA 0) no son «ETA vencida» ni pintan ámbar; uno vencido sí.
+  const hoyB = (b) => cadenaSuministro({ hoyIso: '2026-10-08', puerto: { barcos: b }, cedis: { dias: 30 }, camiones: [], distritos: [] }).tramos[1];
+  assert.deepEqual([hoyB([{ llegaEnDias: 0 }, { llegaEnDias: '0' }]).volumen, hoyB([{ llegaEnDias: 0 }]).estado], ['2 llegan hoy', 'verde']);
+  assert.deepEqual([hoyB([{ llegaEnDias: -1 }]).estado, hoyB([{ llegaEnDias: -1 }]).motivo, hoyB([{ llegaEnDias: -4 }]).estado], ['ambar', '1 barco esperando muelle', 'rojo']);
+  assert.equal(hoyB([{ llegaEnDias: -1 }, { llegaEnDias: -2 }, { llegaEnDias: 0 }]).motivo, '2 barcos esperando muelle');
 });
 
 test('cintas de la cadena: mar, puerto y ciudades con grosor y tono', () => {
@@ -681,6 +775,9 @@ test('cuota vs ritmo en tarjetas de ciudad y tienda', () => {
   assert.deepEqual(cuotaRitmo(m, ['a', 'a', 'c']), { tono: 'verde', pct: 50, ritmo: 48, n: 1, venta: 100, cuota: 200 });
   assert.equal(cuotaRitmo(m, ['a', 'b']).pct, 37); assert.equal(cuotaRitmo(m, ['a', 'b']).tono, 'rojo'); assert.equal(cuotaRitmo({ ...m, hoyIso: '2026-10-13' }, ['a', 'b']).tono, 'ambar'); assert.equal(cuotaRitmo(m, ['b']).tono, 'rojo');
   assert.equal(cuotaRitmo(m, ['c']), null); assert.equal(cuotaRitmo({}, ['a']), null);
+  { const fin = (venta) => cuotaRitmo({ hoyIso: '2026-10-31', cuotas: new Map([['a', { venta, cuota: 1000 }]]) }, ['a']); // ritmo 100 %
+    assert.equal(fin(996).pct, 100); assert.equal(fin(996).tono, 'ambar', '99.6 % no es verde aunque redondee a 100');
+    assert.equal(fin(796).pct, 80); assert.equal(fin(796).tono, 'rojo', '79.6 % es rojo aunque redondee a 80'); assert.equal(fin(1000).tono, 'verde'); assert.equal(fin(800).tono, 'ambar'); }
   { const r = cuotaRitmo({ cuotas: new Map([['x', { cuota: 100 }]]), hoyIso: 'basura' }, ['x']); assert.equal(r.pct, 0); assert.equal(r.venta, 0); assert.ok(Number.isFinite(r.ritmo)); }
   let tj = tarjetaDe({ tipo: 'ciudad', ciudad: 'GDL', titulo: 'GDL' }, m);
   assert.deepEqual(tj.numeros[2], ['Cuota del mes', '37 % · ritmo 48 %']); assert.equal(tj.cuota, 'rojo');
@@ -739,6 +836,15 @@ test('eventosCalendario: cierre de mes, Buen Fin, regreso a clases y Navidad', (
   assert.deepEqual(ids(new Date(2025, 10, 14)), ['buenfin:0']); // 2025: 14–17 nov
   assert.deepEqual(ids(new Date(2026, 7, 10)), ['clases:0']); assert.deepEqual(ids(new Date(2026, 6, 14)), []);
   assert.deepEqual(ids(new Date(2026, 11, 26)), ['cierre:5']); assert.deepEqual(ids(new Date(2026, 11, 20)), ['navidad:5']);
+});
+
+test('eventosCalendario/camionesTemporada: la última semana de diciembre es «cierre de año»', () => {
+  const ev = (d) => eventosCalendario(d).find((e) => e.id === 'cierre')?.texto;
+  assert.equal(ev(new Date(2026, 11, 31)), 'Hoy cierra el año'); assert.equal(ev(new Date(2026, 11, 30)), 'Mañana cierra el año');
+  assert.equal(ev(new Date(2026, 11, 27)), 'Cierre de año en 4 días'); assert.equal(ev(new Date(2026, 11, 20)), undefined);
+  assert.equal(ev(new Date(2026, 10, 30)), 'Hoy cierra el mes');
+  const cam = [{ folio: 7, fecha: '2026-12-28' }, { folio: 8, fecha: '2026-12-20' }];
+  assert.deepEqual([...camionesTemporada({ camiones: cam }, new Date(2026, 11, 29))].map(([f, e]) => [f, e.texto]), [[7, 'Cierre de año']]);
 });
 
 test('camionesTemporada: facturas de Buen Fin y de la semana del cierre', () => {
@@ -802,7 +908,9 @@ test('gesto de dos dedos', () => {
   assert.equal(gestoDosDedos(p(0, 0, 100, 0), p(0, 0, 200, 0)).escala, .5); // separar = acercar
   assert.ok(Math.abs(gestoDosDedos(p(0, 0, 100, 0), p(0, 0, 0, 100)).giro - Math.PI / 2) < 1e-9);
   assert.ok(Math.abs(gestoDosDedos(p(0, 0, -100, 1), p(0, 0, -100, -1)).giro) < .1); // cruza ±π sin brincar
-  assert.equal(gestoDosDedos(p(5, 5, 5, 5), p(0, 0, 10, 0)).escala, .1); // dedos encimados: sin dividir entre 0
+  assert.deepEqual(gestoDosDedos(p(5, 5, 5, 5), p(0, 0, 10, 0)), { escala: 1, giro: 0 }); // 4.12.58: empezar encimados no brinca el zoom
+  assert.deepEqual(gestoDosDedos(p(0, 0, 100, 0), p(3, 3, 3.5, 3)), { escala: 1, giro: 0 }); // juntarlos (< 1 px) tampoco
+  assert.equal(gestoDosDedos(p(0, 0, 1, 0), p(0, 0, 2, 0)).escala, .5); // 1 px ya cuenta
 });
 
 test('paseantes por manzana (versión ligera)', () => {
@@ -843,6 +951,36 @@ test('pulido: proyección y catálogos coherentes', () => {
   assert.equal(RECORRIDO_CLAVE, 'acteck-ciudad-recorrido');
 });
 
+test('nombreCiudad: abreviaturas del ERP completas (4.12.83)', () => {
+  assert.equal(nombreCiudad('CD. JUAREZ'), 'Ciudad Juárez'); assert.equal(nombreCiudad('CD JUAREZ'), 'Ciudad Juárez');
+  assert.equal(nombreCiudad('Cd.Obregón'), 'Ciudad Obregón'); assert.equal(nombreCiudad('GRAL. ESCOBEDO'), 'General Escobedo');
+  assert.equal(nombreCiudad('STA. CATARINA'), 'Santa Catarina'); assert.equal(nombreCiudad('SN PEDRO GARZA GARCIA'), 'San Pedro Garza García');
+  assert.equal(nombreCiudad('CD. DE MEXICO'), 'CDMX'); assert.equal(nombreCiudad('CDMX'), 'CDMX');
+  assert.equal(nombreCiudad('VILLA DE STO. DOMINGO'), 'Villa de Santo Domingo'); assert.equal(nombreCiudad('STAR CITY'), 'Star City');
+});
+
+test('nombreCiudad / nombreSucursal: municipios con acento o eñe (4.12.71)', () => {
+  assert.equal(nombreCiudad('TLAJOMULCO DE ZUÑIGA'), 'Tlajomulco de Zúñiga'); assert.equal(nombreCiudad('TLAJOMULCO DE ZUNIGA'), 'Tlajomulco de Zúñiga');
+  assert.equal(nombreCiudad('CIUDAD GUZMAN'), 'Ciudad Guzmán'); assert.equal(nombreCiudad('CIUDAD LOPEZ MATEOS'), 'Ciudad López Mateos');
+  assert.equal(nombreCiudad('CHIMALHUACAN'), 'Chimalhuacán'); assert.equal(nombreCiudad('JESUS MARIA'), 'Jesús María');
+  assert.equal(nombreCiudad('BAHIA DE BANDERAS'), 'Bahía de Banderas'); assert.equal(nombreCiudad('CIENEGA DE FLORES'), 'Ciénega de Flores');
+  assert.equal(nombreCiudad('Teotihuacán'), 'Teotihuacán'); assert.equal(nombreSucursal('PLAZA SANTA MARIA'), 'Plaza Santa María');
+});
+test('nombreCiudad / nombreSucursal: más acentos y eñes (4.12.51)', () => {
+  assert.equal(nombreCiudad('SAN NICOLAS DE LOS GARZA'), 'San Nicolás de los Garza');
+  assert.equal(nombreCiudad('SAN PEDRO GARZA GARCIA'), 'San Pedro Garza García');
+  assert.equal(nombreCiudad('CIUDAD ACUÑA'), 'Ciudad Acuña'); assert.equal(nombreCiudad('CIUDAD ACUNA'), 'Ciudad Acuña');
+  assert.equal(nombreCiudad('SAN JOSE DEL CABO'), 'San José del Cabo'); assert.equal(nombreCiudad('SAN JUAN DEL RIO'), 'San Juan del Río');
+  assert.equal(nombreCiudad('GOMEZ PALACIO'), 'Gómez Palacio'); assert.equal(nombreCiudad('MICHOACAN'), 'Michoacán');
+  assert.equal(nombreCiudad('Tepatitlán'), 'Tepatitlán'); assert.equal(nombreCiudad('LAGOS DE MORENO'), 'Lagos de Moreno');
+  assert.equal(nombreSucursal('PLAZA RIO'), 'Plaza Río'); assert.equal(nombreSucursal('Galerías GDL'), 'Galerías GDL');
+});
+test('nombreCiudad: CDMX en sus formas y sin letras no es ciudad (4.12.2)', () => {
+  for (const c of ['CDMX', 'cdmx', ' Cd. de México ', 'CD DE MEXICO', 'D.F.', 'DF']) assert.equal(nombreCiudad(c), 'CDMX', c);
+  for (const c of ['123', '-', 5, ' . ', {}]) assert.equal(nombreCiudad(c), '', String(c));
+  assert.equal(vaA({ cliente: 'Pcel', ciudad: 5 }), 'va a Pcel');
+  assert.equal(nombreCiudad('Cd. Juárez'), 'Ciudad Juárez'); // 4.12.83: no es CDMX y la abreviatura se completa
+});
 test('nombreCiudad: acentos, conectores y CDMX', () => {
   assert.equal(nombreCiudad('SAN LUIS POTOSI'), 'San Luis Potosí');
   assert.equal(nombreCiudad('CIUDAD DE MEXICO'), 'CDMX'); assert.equal(nombreCiudad('Ciudad de México'), 'CDMX');
@@ -853,8 +991,11 @@ test('nombreCiudad: acentos, conectores y CDMX', () => {
 });
 
 test('cifraCorta / pesosCorto: miles de millones en «B» y texto con $ / comas', () => {
-  assert.equal(cifraCorta(1e12), '1000.0 B'); assert.equal(cifraCorta(1.24e9), '1.2 B'); assert.equal(cifraCorta(999.96e6), '1.0 B'); assert.equal(cifraCorta(999.9e6), '999.9 M');
-  assert.equal(cifraCorta('$1,200'), '1 K'); assert.equal(cifraCorta(' 2,500 '), '3 K'); assert.equal(cifraCorta('-15,400'), '-15 K'); assert.equal(cifraCorta('1500'), '2 K');
+  assert.equal(cifraCorta(1e12), '1,000 B'); assert.equal(cifraCorta(1e15), '1,000,000 B'); assert.equal(pesosCorto(-2.5e12), '-$2,500 B'); assert.equal(cifraCorta(999.94e9), '1,000 B'); assert.equal(cifraCorta(1.24e9), '1.2 B'); assert.equal(cifraCorta(999.96e6), '1.0 B'); assert.equal(cifraCorta(999.9e6), '1.0 B');
+  // 4.12.175: desde 100 M / 100 B sin decimal; debajo sigue con uno.
+  assert.equal(cifraCorta(950e6), '950 M'); assert.equal(cifraCorta(99.96e6), '100 M'); assert.equal(cifraCorta(99.94e6), '99.9 M'); assert.equal(cifraCorta(999.4e6), '999 M'); assert.equal(pesosCorto(-250.4e6), '-$250 M');
+  assert.equal(cifraCorta(99.94e9), '99.9 B'); assert.equal(cifraCorta(99.96e9), '100 B'); assert.equal(cifraCorta(15.4e6), '15.4 M'); assert.equal(cifraCorta('$950,000,000'), '950 M');
+  assert.equal(cifraCorta('$1,200'), '1.2 K'); assert.equal(cifraCorta(' 2,500 '), '2.5 K'); assert.equal(cifraCorta('-15,400'), '-15 K'); assert.equal(cifraCorta('1500'), '1.5 K'); assert.equal(cifraCorta(1000), '1 K'); assert.equal(cifraCorta(9940), '9.9 K'); assert.equal(cifraCorta(9950), '10 K'); assert.equal(cifraCorta(-1499), '-1.5 K'); assert.equal(cifraCorta(1040), '1 K');
   assert.equal(cifraCorta(true), '0'); assert.equal(cifraCorta([]), '0'); assert.equal(cifraCorta({}), '0'); assert.equal(cifraCorta('  '), '0'); assert.equal(cifraCorta('abc'), '0');
   assert.equal(pesosCorto(-2.5e9), '-$2.5 B'); assert.equal(pesosCorto('$3,400,000'), '$3.4 M');
 });
@@ -862,7 +1003,7 @@ test('cifraCorta / pesosCorto: redondeo en el borde K→M y negativos', () => {
   assert.equal(cifraCorta(999600), '1.0 M'); assert.equal(cifraCorta(999400), '999 K'); assert.equal(cifraCorta(999.6), '1 K');
   assert.equal(cifraCorta(1.25e6), '1.3 M'); assert.equal(cifraCorta(15400), '15 K'); assert.equal(cifraCorta(42.4), '42');
   assert.equal(cifraCorta(-15400), '-15 K'); assert.equal(cifraCorta(-0.2), '0'); assert.equal(cifraCorta(NaN), '0'); assert.equal(cifraCorta(undefined), '0');
-  assert.equal(pesosCorto(999600), '$1.0 M'); assert.equal(pesosCorto(-2500), '-$3 K'); assert.equal(pesosCorto(15000), '$15 K');
+  assert.equal(pesosCorto(999600), '$1.0 M'); assert.equal(pesosCorto(-2500), '-$2.5 K'); assert.equal(pesosCorto(15000), '$15 K');
 });
 
 test('racksPorMarca / demanda3Meses: SKU con espacios o minúsculas cuenta una vez y encuentra su demanda', () => {
@@ -884,6 +1025,18 @@ test('presenciaPersonas / reunionesDelDia aguantan persona nula y fecha inválid
   assert.equal(ag.length, 1); assert.equal(ag[0].estado, 'en curso');
 });
 
+test('fechaHoy: fecha imposible cae en ahora y lee los formatos de fechaIso (4.12.86)', () => {
+  const dia = (x) => { const t = fechaHoy(x); return [t.getFullYear(), t.getMonth() + 1, t.getDate(), t.getHours()]; };
+  for (const x of ['26/11/2026', '26 nov 2026', '20261126', ' 2026-11-26 ', '26-Nov-2026']) assert.deepEqual(dia(x), [2026, 11, 26, 12], x);
+  const ahora = new Date();
+  for (const x of ['2026-02-30', '2026-13-01', '2026-00-10', '   ']) {
+    const t = fechaHoy(x);
+    assert.ok(Math.abs(t - ahora) < 5000, `«${x}» → ahora`);
+  }
+  const conHora = fechaHoy('2026-11-26T10:30:00');
+  assert.deepEqual([conHora.getDate(), conHora.getHours(), conHora.getMinutes()], [26, 10, 30], 'con hora se queda la hora');
+  assert.equal(diaLocal('2026-02-30').iso, diaLocal().iso);
+});
 test('fechaHoy: cualquier «hoy» malo cae en ahora y las capas con fecha ya no truenan', () => {
   const d = new Date(2026, 10, 18, 9);
   assert.equal(fechaHoy(d), d, 'Date válido tal cual');
@@ -936,6 +1089,12 @@ test('construirModelo, etiquetas y ventanas aguantan renglones nulos', () => {
   for (const k of listas) assert.doesNotThrow(() => construirModelo({ [k]: [null, {}] }, new Date('2026-11-18T10:00:00')), k);
   assert.doesNotThrow(() => construirModelo(null));
   assert.deepEqual(sinNulos({ a: [null, 1, undefined, 0], b: 'x', c: null }), { a: [1, 0], b: 'x', c: null });
+  // 4.12.57: entradas raras de sinNulos: no-objeto → {}, sólo quita null/undefined (0, '', false y NaN se quedan),
+  // no toca listas anidadas ni muta el original (los datos crudos siguen para la barra de tiempo).
+  for (const v of [null, undefined, 'x', 5, true]) assert.deepEqual(sinNulos(v), {}, String(v));
+  { const crudo = { a: [null, 0, '', false, NaN, [null]] }, o = sinNulos(crudo);
+    assert.equal(o.a.length, 5); assert.ok(Number.isNaN(o.a[3])); assert.deepEqual(o.a[4], [null]);
+    assert.equal(crudo.a.length, 6); assert.notEqual(o.a, crudo.a); assert.notEqual(o, crudo); }
   // 4.7.79: una lista que llega como objeto/texto/número se toma vacía; reglasPagos (objeto) y marcasSku (Map) se respetan.
   for (const k of LISTAS_DATOS) for (const v of [{}, 'x', 5, { a: 1 }]) assert.doesNotThrow(() => construirModelo({ [k]: v }, new Date('2026-11-18T10:00:00')), `${k}=${JSON.stringify(v)}`);
   for (const k of LISTAS_DATOS) assert.doesNotThrow(() => construirModelo({ [k]: [{}, 'texto', 7] }, new Date('2026-11-18T10:00:00')), `${k} filas raras`);
@@ -972,7 +1131,7 @@ test('tarjeta del edificio: pesos cortos y renglones nulos (4.3.9)', () => {
   assert.deepEqual(tarjetaDe({ tipo: 'puerto' }, mod).numeros[3], ['Descargando', '0'], 'tarima nula no cuenta');
   const ci = tarjetaDe({ tipo: 'ciudad', ciudad: 'LEON' }, mod); assert.deepEqual(ci.numeros[0], ['Tiendas activas', '1 de 1']); assert.equal(ci.numeros[1][1], '-$5 K');
   assert.equal(tarjetaDe({ tipo: 'tienda', ciudad: 'LEON', cuenta: 'ct', titulo: 'CT · Centro' }, mod).numeros[0][1], '-$5 K');
-  assert.equal(tarjetaDe({ tipo: 'camion', folio: 'F1' }, mod).numeros[1][1], '$2 K');
+  assert.equal(tarjetaDe({ tipo: 'camion', folio: 'F1' }, mod).numeros[1][1], '$1.5 K');
   assert.equal(tarjetaDe({ tipo: 'vendedorErp', titulo: 'Ana' }, mod).numeros[3][1], 'Y');
 });
 test('encuadre, minimapa y top SKUs aguantan parámetros inválidos', () => {
@@ -1000,6 +1159,67 @@ test('fechaIso y fechas malas en puerto y camiones (sin NaN)', () => {
   assert.equal(fechaIso('2026-10-05'), '2026-10-05'); assert.equal(fechaIso(' 2026-10-05T08:00:00Z'), '2026-10-05', 'con hora y espacios');
   assert.equal(fechaIso(new Date(2026, 1, 3, 9)), '2026-02-03', 'Date');
   for (const x of [null, undefined, '', 'pendiente', '2026-13-40', '2026-02-30', 20261005, new Date('x'), {}]) assert.equal(fechaIso(x), null, String(x));
+  // 4.12.70: día/mes/año como en México y Sheets
+  assert.equal(fechaIso('26/11/2026'), '2026-11-26'); assert.equal(fechaIso(' 5/1/2027 10:30 '), '2027-01-05', 'sin ceros y con hora');
+  for (const x of ['31/02/2026', '26/13/2026', '26/11/2026x']) assert.equal(fechaIso(x), null, x);
+  // 4.12.73: día/mes/año con guiones o puntos
+  assert.equal(fechaIso('26-11-2026'), '2026-11-26'); assert.equal(fechaIso(' 5.1.2027 08:00 '), '2027-01-05', 'puntos y hora');
+  for (const x of ['26-11/2026', '31-02-2026', '26.13.2026', '26-11-2026x']) assert.equal(fechaIso(x), null, x);
+  // 4.12.123: pesos con «M.N.» / «MN» / «MX$»; USD y la unidad sola siguen fuera
+  for (const x of ['$1,200.00 M.N.', '1,200 MN', '$1,200 m.n.', 'MX$1,200', '1,200 pesos M.N.', 'M.N. 1,200', '1,200 MXN M.N.', ' $ 1,200 mn ']) assert.equal(numero(x), 1200, x);
+  assert.equal(numero('$(1,200) M.N.'), -1200, 'negativo contable');
+  for (const x of ['M.N.', 'MN', 'USD 1,200', 'mx 1200', '1,200 mnx']) assert.equal(numero(x), 0, x);
+  // 4.12.130: año de dos dígitos (Excel/Sheets en México) = 20AA; fecha imposible, 3 dígitos o 1 dígito siguen null
+  for (const x of ['26/11/26', '26-11-26', '26.11.26', '26-nov-26', '26 nov 26', '26 de noviembre de 26', ' 26/11/26 10:30 ']) assert.equal(fechaIso(x), '2026-11-26', x);
+  assert.equal(fechaIso('5/1/27'), '2027-01-05', 'sin ceros');
+  for (const x of ['31/02/26', '26/13/26', '26/11/262', '26/11/6', '26-11/26', '26 nov 10:30', '26 xyz 26']) assert.equal(fechaIso(x), null, x);
+  // 4.12.131: mes/día de EE. UU. con diagonal sólo si el día pasa de 12; lo ambiguo sigue día/mes
+  for (const x of ['11/26/2026', '11/26/26', ' 11/26/2026 10:30 ', '11/26/2026T10:30']) assert.equal(fechaIso(x), '2026-11-26', x);
+  assert.equal(fechaIso('1/31/27'), '2027-01-31', 'sin ceros'); assert.equal(fechaIso('5/1/2026'), '2026-01-05', 'ambigua = día/mes');
+  assert.equal(fechaIso('12/13/2026'), '2026-12-13', 'mes 12');
+  for (const x of ['2/30/2026', '13/26/2026', '11-26-2026', '11.26.2026', '0/26/2026', '11/32/2026']) assert.equal(fechaIso(x), null, x);
+  // 4.12.122: «del» antes del año, coma tras el mes y mes primero en español
+  for (const x of ['26 de noviembre del 2026', '26 de Noviembre, 2026', 'noviembre 26 de 2026', 'Nov 26 del 2026', ' 26 DE NOVIEMBRE DEL 2026 10:30 ']) assert.equal(fechaIso(x), '2026-11-26', x);
+  for (const x of ['31 de febrero del 2026', '26 de nada del 2026', 'noviembre 26 dela 2026', '26 del noviembre 2026']) assert.equal(fechaIso(x), null, x);
+  assert.equal(fechaCorta('26/11/2026', new Date(2026, 10, 26)), '26 nov', 'tarjetas');
+  // 4.12.72: año primero sin ceros o con diagonales
+  // 4.12.74: mes en letra (español o inglés, abreviado o completo, con «de»).
+  assert.equal(fechaIso('26 nov 2026'), '2026-11-26'); assert.equal(fechaIso('26-Nov-2026'), '2026-11-26'); assert.equal(fechaIso(' 5 de enero de 2027 '), '2027-01-05');
+  assert.equal(fechaIso('3/Ago/2026 10:30'), '2026-08-03'); assert.equal(fechaIso('1 Sept. 2026'), '2026-09-01'); assert.equal(fechaIso('15 march 2026'), '2026-03-15');
+  assert.equal(fechaIso('9 DIC 2026'), '2026-12-09'); assert.equal(fechaIso('2 may 2026'), '2026-05-02'); assert.equal(fechaIso('30 Septiembre 2026'), '2026-09-30');
+  for (const x of ['31 feb 2026', '26 xyz 2026', '26 no 2026', '26 nov 2026x', 'nov 2026']) assert.equal(fechaIso(x), null, x);
+  assert.equal(fechaIso('2026-1-5'), '2026-01-05'); assert.equal(fechaIso(' 2026/01/05 10:30 '), '2026-01-05', 'diagonales y hora');
+  assert.equal(fechaIso('2026/11/26'), '2026-11-26'); assert.equal(fechaIso('2026-01-05T08:00:00'), '2026-01-05', 'ISO normal igual');
+  for (const x of ['2026/02/30', '2026-13-1', '2026/1-5', '2026/01/05x', '2026-1-5-']) assert.equal(fechaIso(x), null, x);
+  assert.equal(fechaCorta('2026/11/26', new Date(2026, 10, 26)), '26 nov', 'tarjetas con diagonales');
+  // 4.12.136: año primero con puntos.
+  assert.equal(fechaIso('2026.11.26'), '2026-11-26'); assert.equal(fechaIso(' 2026.1.5 10:30 '), '2026-01-05', 'puntos y hora');
+  for (const x of ['2026.02.30', '2026.13.1', '2026.1-5', '2026/1.5', '2026.11.26x']) assert.equal(fechaIso(x), null, x);
+  // 4.12.138: año primero con el mes en letra.
+  for (const x of ['2026-Nov-26', '2026/nov/26', '2026 noviembre 26', ' 2026-NOV-26 10:30 ', '2026.nov.26', '2026-Nov.-26']) assert.equal(fechaIso(x), '2026-11-26', x);
+  // 4.12.140: hora pegada al año con dos puntos (logs Apache/Nginx/CDN)
+  for (const x of ['26/Nov/2026:10:30:00 -0600', '26/nov/2026:04:05', '26-Nov-2026:10:30:00 +0000']) assert.equal(fechaIso(x), '2026-11-26', x);
+  for (const x of ['26/Nov/2026:', '26/Nov/2026:xx', '26/Nov/2026:10', '31/Feb/2026:10:30:00']) assert.equal(fechaIso(x), null, x);
+  assert.equal(fechaIso('2027-ene-5'), '2027-01-05');
+  for (const x of ['2026-feb-31', '2026-xyz-26', '2026-no-26', '2026-nov-26x', '2026-nov', '2026-nov-123']) assert.equal(fechaIso(x), null, x);
+  // 4.12.77: mes primero, al estilo inglés.
+  assert.equal(fechaIso('Nov 26, 2026'), '2026-11-26'); assert.equal(fechaIso(' November 5 2027 '), '2027-11-05'); assert.equal(fechaIso('nov. 26, 2026 10:30'), '2026-11-26', 'con hora');
+  assert.equal(fechaIso('Sept 1, 2026'), '2026-09-01'); assert.equal(fechaIso('DIC 9 2026'), '2026-12-09'); assert.equal(fechaIso('may 2, 2026'), '2026-05-02');
+  for (const x of ['feb 31, 2026', 'xyz 26, 2026', 'no 26, 2026', 'nov 26, 26', 'nov 26, 2026x', 'nov, 2026', 'nov 2026']) assert.equal(fechaIso(x), null, x);
+  assert.equal(fechaCorta('Nov 26, 2026', new Date(2026, 10, 26)), '26 nov', 'tarjetas con mes primero');
+  // 4.12.78: con el día de la semana adelante.
+  assert.equal(fechaIso('Thu Nov 26 2026 03:54:17 GMT-0600 (hora estándar central)'), '2026-11-26', 'Date.toString()');
+  assert.equal(fechaIso('Thu, 26 Nov 2026 10:30:00 GMT'), '2026-11-26', 'correo'); assert.equal(fechaIso('jue 26 nov 2026'), '2026-11-26');
+  assert.equal(fechaIso('Miércoles, 5 de enero de 2027'), '2027-01-05'); assert.equal(fechaIso('vie. 27/11/2026'), '2026-11-27'); assert.equal(fechaIso('Sat 2026-11-28'), '2026-11-28');
+  assert.equal(fechaIso('mar 26, 2026'), '2026-03-26', 'mar = marzo, no martes'); assert.equal(fechaIso('mar 24 nov 2026'), '2026-11-24', 'mar = martes');
+  for (const x of ['jue', 'jue 31 feb 2026', 'Thu, 2026', 'jue hoy', 'xyz 26 nov 2026', 'ju 26 nov 2026']) assert.equal(fechaIso(x), null, x);
+  // 4.12.76: compacta AAAAMMDD (SAP y otros ERP), sólo en texto.
+  assert.equal(fechaIso('20261126'), '2026-11-26'); assert.equal(fechaIso(' 20270105 10:30 '), '2027-01-05', 'con hora'); assert.equal(fechaIso('20261126T083000'), '2026-11-26', 'con T');
+  for (const x of ['Nov 26th, 2026', '26th Nov 2026', 'Thu, Nov 26th 2026', '26TH-NOV-2026', 'noviembre 26vo de 2026'.replace('vo', 'º')]) assert.equal(fechaIso(x), '2026-11-26', x);
+  for (const x of ['1º de enero de 2027', '1ro de enero de 2027', '1er de enero de 2027', '1° de enero de 2027', '1st/Jan/2027', 'Jan 1st 2027']) assert.equal(fechaIso(x), '2027-01-01', x);
+  for (const x of ['31st feb 2026', '26th', '2026th', 'nov 26th', '26xx nov 2026']) assert.equal(fechaIso(x), null, x);
+  for (const x of ['20260230', '20261326', '2026112', '202611260', '18001126', '20261126x', '20261126 x', 20261126]) assert.equal(fechaIso(x), null, String(x));
+  assert.equal(fechaCorta('20261126', new Date(2026, 10, 26)), '26 nov', 'tarjetas con fecha compacta');
   const m = construirModelo({ ...d,
     contenedores: [...d.contenedores, { contenedor: 'MALO', supplier: 'X', estatus: 'NAVEGANDO', piezas: 5, etd: 'pendiente', eta_puerto: 'sin fecha', arribo_cedis: '2026-99-99' }, { contenedor: 'MEDIO', estatus: 'NAVEGANDO', etd: 'x', fecha_emision: '2026-09-05', eta_puerto: '2026-10-05' }],
     envios: [...d.envios, { fecha_surtida: 'ayer', fecha_entregada: null, guia_rastreo: 'G-MALA', oc_clientes: { cliente_key: 'pcel' } }, { fecha_surtida: '2026-10-08', fecha_entregada: null, guia_rastreo: 'G-FUT', oc_clientes: { cliente_key: 'pcel' } }],
@@ -1118,6 +1338,8 @@ test('posDe y hexCss aguantan entradas inválidas (4.3.21)', () => {
   assert.equal(hexCss(CAPA_TONOS.noExiste), '#8e8e93', 'tono desconocido de la cadena');
   for (const n of [-0.4, 255.7, ' 12.5 ', 0.5]) assert.equal(hexCss(n), '#8e8e93', `hexCss(${n}) decimal gris (4.7.78)`);
   assert.equal(hexCss(' 255 '), '#0000ff'); assert.equal(hexCss(-0), '#000000');
+  assert.equal(hexCss('#0A84FF'), '#0a84ff'); assert.equal(hexCss(' #abc '), '#aabbcc'); assert.equal(hexCss('#FFF'), '#ffffff');
+  for (const n of ['#abcd', '#12345', '#ggg', 'abc', '#ff000080', '#']) assert.equal(hexCss(n), '#8e8e93', `hexCss(${n}) gris (4.12.180)`);
 });
 
 test('datosEnFecha y camionesTemporada aguantan listas que no son lista (4.3.22)', () => {
@@ -1177,7 +1399,7 @@ test('banco (4.3.28): fechas y estados sucios en pagos, hoy inválido y reglas q
   const sinHoy = resumenBanco([], [{ estado: 'autorizado', monto: 1, fecha_programada: '2000-01-01' }], 'nunca', reglas);
   assert.equal(sinHoy.pagosVencidos, 1, 'hoy inválido usa hoy (antes NaN: no contaba)');
   const rotas = { venceEn: () => { throw new Error('x'); }, estaVencido: () => true };
-  assert.deepEqual(resumenBanco([], [{ estado: 'autorizado', monto: 3 }], hoyIso, rotas), { saldo: 0, pctVencido: null, dso: null, carteraVencida: 0, cuentasVencidas: 0, pagosSemana: 0, montoSemana: 0, pagosVencidos: 1, montoVencido: 3 }, 'una regla que lanza no tira el banco');
+  assert.deepEqual(resumenBanco([], [{ estado: 'autorizado', monto: 3 }], hoyIso, rotas), { saldo: 0, pctVencido: null, dso: null, mas90: 0, carteraVencida: 0, cuentasVencidas: 0, pagosSemana: 0, montoSemana: 0, pagosVencidos: 1, montoVencido: 3 }, 'una regla que lanza no tira el banco');
   assert.equal(resumenBanco([], pagos, hoyIso, { venceEn: 1, estaVencido: 'x' }).pagosSemana, 0, 'reglas que no son función no cuentan');
 });
 
@@ -1252,6 +1474,12 @@ test('plural(): singular con 1, plural con 0/varios y n ilegible; la cadena dice
   assert.equal(plural(1, 'cliente'), '1 cliente'); assert.equal(plural(1, 'cajón', 'cajones'), '1 cajón'); assert.equal(plural(12, 'cajón', 'cajones'), '12 cajones'); assert.equal(plural(1, 'vendedor', 'vendedores'), '1 vendedor');
   assert.equal(plural('1,200', 'pedido'), '1,200 pedidos'); assert.equal(plural(' 1 ', 'barco'), '1 barco'); assert.equal(plural(true, 'barco'), '0 barcos'); assert.equal(plural('  ', 'día'), '0 días'); assert.equal(plural(Infinity, 'día'), '0 días'); assert.equal(plural(null, 'PO'), '0 POs');
   assert.equal(plural(1500, 'pieza'), '1,500 piezas'); assert.equal(plural(3, 'mes', 'meses'), '3 meses');
+  // 4.12.121: plural en español sin `varios` (antes «2 mess», «2 camións», «2 lápizs», «2 pzs»)
+  for (const [u, v] of [['mes', 'meses'], ['camión', 'camiones'], ['andén', 'andenes'], ['lápiz', 'lápices'], ['reloj', 'relojes'], ['vendedor', 'vendedores'], ['autobús', 'autobuses'], ['país', 'países'], ['lunes', 'lunes'], ['SKU', 'SKUs'], ['pz', 'pz'], ['día', 'días'], ['propuesta abierta', 'propuestas abiertas'], ['pedido de cliente detenido', 'pedidos de cliente detenidos'], ['recién llegado', 'recién llegados']]) assert.equal(pluralEs(u), v, u);
+  for (const [u, v] of [['rack', 'racks'], ['ticket', 'tickets'], ['chat', 'chats'], ['robot', 'robots'], ['clic', 'clics'], ['bloc', 'blocs'], ['tráiler', 'tráileres'], ['red', 'redes'], ['rey', 'reyes'], ['sándwich', 'sándwiches'], ['rack de piso', 'racks de piso']]) assert.equal(pluralEs(u), v, `4.12.134 ${u}`);
+  assert.equal(pluralEs(null), ''); assert.equal(pluralEs('  '), ''); assert.equal(plural(2, 'mes'), '2 meses'); assert.equal(plural(1, 'camión'), '1 camión'); assert.equal(plural(3, 'reunión', 'juntas'), '3 juntas', 'varios manda');
+  // 4.12.65: panel «En la ciudad»: «1 de 1 tienda activa» (antes «1 tienda activas»).
+  assert.equal(plural(1, 'tienda activa', 'tiendas activas'), '1 tienda activa'); assert.equal(plural(1200, 'tienda activa', 'tiendas activas'), '1,200 tiendas activas');
   const r = cadenaSuministro({ hoyIso: '2026-10-08', puerto: { barcos: [{ etaPuerto: '2026-10-20', piezas: 10 }] }, cedis: { dias: 1 }, camiones: [], distritos: [{ tiendas: [{ vendio: true }, { vendio: false }] }] });
   const vol = (k) => r.tramos.find((x) => x.clave === k);
   assert.match(vol('mar').volumen, /^1 barco ·/); assert.match(vol('cedis').volumen, /· 1 día$/); assert.equal(vol('tienda').motivo, '1 tienda sin venta este mes');
@@ -1267,12 +1495,24 @@ test('cadenaSuministro() en singular: «1 pz», «1 recién llegado», «1 barco
   assert.equal(t('puerto').volumen, '1 con ETA vencida · 1 recién llegado'); assert.equal(t('puerto').motivo, '1 barco con más de 3 días de atraso');
   assert.equal(t('cedis').volumen, '1 pz · 10 días'); assert.equal(t('camion').volumen, '1 en ruta · 1 pz');
   const v = cadenaSuministro({ hoyIso: '2026-10-08', puerto: { barcos: [], tarimas: 'x' }, cedis: { piezas: 1500 }, camiones: [], distritos: [] });
-  assert.equal(v.tramos.find((x) => x.clave === 'puerto').volumen, '0 con ETA vencida · 0 recién llegados'); assert.match(v.tramos.find((x) => x.clave === 'cedis').volumen, /^1,500 pzs/);
+  assert.equal(v.tramos.find((x) => x.clave === 'puerto').volumen, 'Sin movimiento'); assert.match(v.tramos.find((x) => x.clave === 'cedis').volumen, /^1,500 pz ·/);
 });
 
+test('enMinutos() 4.12.189: duración ISO, apóstrofo de minutos, «hora y media» y rangos (el más pronto)', () => {
+  assert.equal(enMinutos('PT15M'), 'en 15 min'); assert.equal(enMinutos('PT1H30M'), 'en 1 h 30 min'); assert.equal(enMinutos('P1DT2H'), 'en 1 d');
+  assert.equal(enMinutos('P'), ''); assert.equal(enMinutos('PT'), '');
+  assert.equal(enMinutos("15'"), 'en 15 min'); assert.equal(enMinutos("1h 30'"), 'en 1 h 30 min'); assert.equal(enMinutos('en 15’'), 'en 15 min');
+  assert.equal(enMinutos('hora y media'), 'en 1 h 30 min'); assert.equal(enMinutos('hora y cuarto'), 'en 1 h 15 min'); assert.equal(enMinutos('horario'), '');
+  assert.equal(enMinutos('15 a 20 min'), 'en 15 min'); assert.equal(enMinutos('entre 10 y 15 min'), 'en 10 min'); assert.equal(enMinutos('10-15 min'), 'en 10 min');
+  assert.equal(enMinutos('1 a 2 h'), 'en 1 h'); assert.equal(enMinutos('20 a 10 min'), '');
+  assert.equal(enMinutos('1 hora y media'), 'en 1 h 30 min'); assert.equal(enMinutos('2 horas 15 minutos'), 'en 2 h 15 min');
+});
 test('enMinutos(): «empieza ya» en 0, minutos y horas; ilegible o negativa vacía; misión y burbuja de reunión', () => {
   assert.equal(enMinutos(0), 'empieza ya'); assert.equal(enMinutos(5), 'en 5 min'); assert.equal(enMinutos('12'), 'en 12 min');
   assert.equal(enMinutos(60), 'en 1 h'); assert.equal(enMinutos(65), 'en 1 h 5 min'); assert.equal(enMinutos(0.4), 'empieza ya');
+  assert.equal(enMinutos('20 seg'), 'empieza ya'); assert.equal(enMinutos('45 s'), 'en 1 min'); assert.equal(enMinutos('90 segundos'), 'en 2 min'); assert.equal(enMinutos('en 120 seg.'), 'en 2 min');
+  assert.equal(enMinutos('2 min 30 s'), 'en 3 min'); assert.equal(enMinutos('1:30 min'), 'en 2 min'); assert.equal(enMinutos('1:30'), 'en 1 h 30 min'); assert.equal(enMinutos('3 segadoras'), '');
+  assert.equal(enMinutos('2 días'), 'en 2 d'); assert.equal(enMinutos('1 d'), 'en 1 d'); assert.equal(enMinutos('1.5 dias'), 'en 2 d'); assert.equal(enMinutos('2 semanas'), 'en 14 d'); assert.equal(enMinutos('1 sem.'), 'en 7 d'); assert.equal(enMinutos('3 dientes'), '');
   assert.equal(enMinutos(-3), ''); assert.equal(enMinutos('x'), ''); assert.equal(enMinutos(null), ''); assert.equal(enMinutos(Infinity), '');
   const hoy = new Date(2026, 9, 8, 10, 0);
   const m = { oficina: { agenda: [{ hora: '10:00', titulo: 'Junta', ini: 600, estado: 'próxima' }] } };
@@ -1290,8 +1530,20 @@ test('tarjetaDe(barco): ETA en palabras (mañana, hoy, tarde)', () => {
 test('llegaBarco(): hoy, mañana, en N d, tarde y sin ETA', () => {
   assert.equal(llegaBarco(0), 'llega hoy'); assert.equal(llegaBarco(1), 'llega mañana'); assert.equal(llegaBarco(5), 'llega en 5 d'); assert.equal(llegaBarco(' 3 '), 'llega en 3 d');
   assert.equal(llegaBarco(-2), '2 d tarde'); assert.equal(llegaBarco(0.3), 'llega hoy');
-  assert.equal(llegaBarco(1200), 'llega en 1,200 d'); assert.equal(llegaBarco('1,200'), 'llega en 1,200 d'); assert.equal(llegaBarco(-1500), '1,500 d tarde'); assert.equal(llegaBarco(true), 'sin ETA');
-  assert.equal(enMinutos(60 * 1200), 'en 1,200 h'); assert.equal(enMinutos('1,500'), 'en 25 h'); assert.equal(enMinutos(true), '');
+  // 4.12.104: semanas = ×7
+  assert.equal(llegaBarco('2 semanas'), 'llega en 14 d'); assert.equal(llegaBarco('1 sem'), 'llega en 7 d'); assert.equal(llegaBarco('-1 semana'), '7 d tarde'); assert.equal(llegaBarco('12 semanas'), 'llega en 3 meses');
+  assert.equal(haceDias('1,5 semanas'), 'hace 11 d'); assert.equal(faltanDias('3 semanas'), 'en 21 d'); assert.equal(llegaBarco('semanas'), 'sin ETA');
+  // 4.12.110: meses (× 30.4) y años (× 365)
+  assert.equal(haceDias('2 meses'), 'hace 2 meses'); assert.equal(faltanDias('1 año'), 'en 1 año'); assert.equal(haceDias('1 mes'), 'hace 30 d');
+  assert.equal(faltanDias('1,5 años'), 'en 1 año'); assert.equal(haceDias('3 AÑOS'), 'hace 3 años'); assert.equal(llegaBarco('2 meses'), 'llega en 2 meses');
+  assert.equal(haceDias('meses'), ''); assert.equal(faltanDias('-1 mes'), 'hoy');
+  // 4.12.193: «quedan/restan» (y «aún/todavía faltan») como plazo.
+  assert.equal(faltanDias('quedan 3 días'), 'en 3 d'); assert.equal(faltanDias('le restan 2 semanas'), 'en 14 d'); assert.equal(faltanDias('aún faltan 4 días'), 'en 4 d');
+  assert.equal(haceDias('quedan 3 días'), 'hoy'); assert.equal(llegaBarco('restan 5 días'), llegaBarco('5 días')); assert.equal(enMinutos('quedan 10 minutos'), 'en 10 min');
+  assert.equal(faltanDias('quedan'), ''); assert.equal(faltanDias('todavía quedan 2 d'), 'en 2 d');
+  assert.deepEqual(rumboBarcos([{ llegaEnDias: '1 semana' }, { llegaEnDias: '0 sem' }]).map((x) => x.modo), ['llegando', 'atracado']);
+  assert.equal(llegaBarco(1200), 'llega en 3 años'); assert.equal(llegaBarco('1,200'), 'llega en 3 años'); assert.equal(llegaBarco(-1500), '4 años tarde'); assert.equal(llegaBarco(true), 'sin ETA');
+  assert.equal(enMinutos(60 * 1200), 'en 50 d'); assert.equal(enMinutos('1,500'), 'en 1 d'); assert.equal(enMinutos(true), '');
   assert.equal(llegaBarco(null), 'sin ETA'); assert.equal(llegaBarco(''), 'sin ETA'); assert.equal(llegaBarco('x'), 'sin ETA'); assert.equal(llegaBarco(Infinity), 'sin ETA');
 });
 test('burbujasAtencion() / capaCiudades(): montos con pesosCorto (sin «$1000 K»)', () => {
@@ -1325,7 +1577,7 @@ test('4.7.17 capa de ventas/cartera y pensamientos leen montos en texto', () => 
 test('4.7.18 tarjetas, top SKUs y piezas leen montos en texto', () => {
   const m = { cedis: { valor: '$85,000', dias: ' 95 ', piezas: '1,200', skus: '30', racksMarca: [{ marca: 'A', valor: '$750', piezas: '10' }, { marca: 'B', valor: '$250' }] },
     puerto: { barcos: [{ id: 'C1', piezas: '1,200', llegaEnDias: 3 }], tarimas: [] }, distritos: [{ ciudad: 'GDL', tiendas: [{ cuenta: 'a', vendio: true, importe: '$1,200' }, { cuenta: 'a', importe: '800' }] }] };
-  const ce = tarjetaDe({ tipo: 'cedis' }, m); assert.deepEqual(ce.numeros[1], ['Días de inventario', '95']); assert.deepEqual(ce.numeros[2], ['Piezas', '1,200']); assert.equal(ce.estado, 'ambar');
+  const ce = tarjetaDe({ tipo: 'cedis' }, m); assert.deepEqual(ce.numeros[1], ['Días de inventario', '95']); assert.deepEqual(ce.numeros[2], ['Piezas', '1,200']); assert.equal(ce.estado, 'verde');
   assert.equal(tarjetaDe({ tipo: 'rack', marca: 'A' }, m).numeros[0][1].endsWith('· 75 %'), true);
   assert.deepEqual(tarjetaDe({ tipo: 'barco', id: 'C1' }, m).numeros[2], ['Piezas', '1,200']);
   assert.equal(tarjetaDe({ tipo: 'ciudad', ciudad: 'GDL' }, m).numeros[1][1], pesosCorto(2000));
@@ -1386,7 +1638,7 @@ test('tarjetaDe(): torre, tienda, camión y vendedor leen texto/Date y dicen sin
 
 test('porcentaje(): miles es-MX, signo opcional y «—» con lo ilegible; capa de ventas y pensamientos lo usan', () => {
   assert.equal(porcentaje(45), '45 %'); assert.equal(porcentaje(1250), '1,250 %'); assert.equal(porcentaje(12.6), '13 %');
-  assert.equal(porcentaje(-0.4), '0 %'); assert.equal(porcentaje(-25), '-25 %'); assert.equal(porcentaje('80'), '80 %');
+  assert.equal(porcentaje(-0.4), '0 %'); assert.equal(porcentaje(0.3), '<1 %'); assert.equal(porcentaje('0.4 %'), '<1 %'); assert.equal(porcentaje(0.2, { signo: true }), '+<1 %'); assert.equal(porcentaje(0.5), '1 %'); assert.equal(porcentaje(0), '0 %'); assert.equal(porcentaje(-25), '-25 %'); assert.equal(porcentaje('80'), '80 %');
   assert.equal(porcentaje(30, { signo: true }), '+30 %'); assert.equal(porcentaje(0, { signo: true }), '0 %'); assert.equal(porcentaje(-5, { signo: true }), '-5 %');
   for (const x of [null, undefined, '', NaN, 'abc', Infinity, true, {}]) assert.equal(porcentaje(x), '—');
   assert.equal(porcentaje('1,250'), '1,250 %'); assert.equal(porcentaje(' 45 % '), '45 %'); assert.equal(porcentaje('+30', { signo: true }), '+30 %'); assert.equal(porcentaje('  '), '—');
@@ -1398,26 +1650,58 @@ test('dsoTexto(): días redondeados en singular/plural y nada con 0 o ilegible',
   assert.equal(dsoTexto(45.678), 'DSO 46 días'); assert.equal(dsoTexto(1), 'DSO 1 día'); assert.equal(dsoTexto('1,200'), 'DSO 1,200 días');
   assert.equal(dsoTexto(' 30 '), 'DSO 30 días'); assert.equal(dsoTexto(0.6), 'DSO 1 día');
   for (const x of [0, 0.4, -5, null, undefined, '', NaN, 'abc', Infinity, true, {}]) assert.equal(dsoTexto(x), '');
+  assert.equal(dsoTexto('DSO 45'), 'DSO 45 días'); assert.equal(dsoTexto('dso: 45 d'), 'DSO 45 días'); assert.equal(dsoTexto('DSO=1'), 'DSO 1 día');
+  for (const x of ['DSO', 'DSO 0', 'DSO: ', 'DSO abc']) assert.equal(dsoTexto(x), '', 'prefijo sin días válidos');
+  // 4.12.177: etiquetas «Días», «Plazo», «Días de cobro», «Días cartera».
+  for (const x of ['Días: 45', 'dias 45', 'Días de cobro = 45', 'Días cartera: 45 d', 'Plazo 45', 'Plazo de pago: 45 días', 'Día: 45']) assert.equal(dsoTexto(x), 'DSO 45 días', x);
+  for (const x of ['Días', 'Plazo: ', 'Días abc']) assert.equal(dsoTexto(x), '', x);
+  // 4.12.191: nota al final, «promedio», meses/semanas/quincenas y rangos (a más tardar).
+  for (const x of ['DSO 45 (meta 40)', '45 días (prom.)', '45 días promedio', 'Promedio: 45', 'DSO prom. 45 d']) assert.equal(dsoTexto(x), 'DSO 45 días', x);
+  assert.equal(dsoTexto('1 mes'), 'DSO 30 días'); assert.equal(dsoTexto('1.5 meses'), 'DSO 46 días'); assert.equal(dsoTexto('6 semanas'), 'DSO 42 días');
+  assert.equal(dsoTexto('una quincena'), 'DSO 15 días'); assert.equal(dsoTexto('45-50 días'), 'DSO 50 días'); assert.equal(dsoTexto('entre 40 y 50 días'), 'DSO 50 días');
+  for (const x of ['(meta 40)', 'mañana', 'hoy', 'la próxima semana', '-1 mes', '0 semanas', 'promedio']) assert.equal(dsoTexto(x), '', x);
 });
 test('pendientesTexto(): singular/plural con miles es-MX; nulo o ilegible cuenta 0', () => {
   assert.equal(pendientesTexto(1, 1), '1 pendiente hoy · 1 hecha'); assert.equal(pendientesTexto(3, 0), '3 pendientes hoy · 0 hechas');
   assert.equal(pendientesTexto('1,200', 2), '1,200 pendientes hoy · 2 hechas');
   assert.equal(pendientesTexto(-3, -2), '0 pendientes hoy · 0 hechas'); assert.equal(pendientesTexto(Infinity, '-1'), '0 pendientes hoy · 0 hechas');
   assert.equal(pendientesTexto(undefined, null), '0 pendientes hoy · 0 hechas'); assert.equal(pendientesTexto('abc', NaN), '0 pendientes hoy · 0 hechas');
+  // 4.12.172: etiqueta al inicio, abreviatura al final y número en palabras.
+  assert.equal(pendientesTexto('Pendientes: 3', 'Hechas: 5'), '3 pendientes hoy · 5 hechas');
+  assert.equal(pendientesTexto('Pend. 3', 'hechas=1'), '3 pendientes hoy · 1 hecha');
+  assert.equal(pendientesTexto('3 pend.', '5 hechas.'), '3 pendientes hoy · 5 hechas');
+  assert.equal(pendientesTexto('tres', 'una'), '3 pendientes hoy · 1 hecha'); assert.equal(pendientesTexto('Tareas: dos', 'Total 1,200'), '2 pendientes hoy · 1,200 hechas');
+  for (const x of ['Pendientes', 'Pendientes: ', 'pend.', 'Hechas: -2', 'abc', 'media', null, Infinity, {}]) assert.equal(conteoTareas(x), 0, String(x));
+  assert.equal(conteoTareas(' 7 '), 7); assert.equal(conteoTareas('Pendiente: 1'), 1);
+  const m = { personas: [] }; const t = tarjetaDe({ tipo: 'persona', persona: { nombre: 'Ana', pendientes: 'Pendientes: 3', hechas: '1 hecha' } }, m);
+  assert.deepEqual(t.numeros.slice(-2).map((x) => x[1]), ['3', '1']);
 });
 test('temperaturaTexto(): grados redondeados, 0 y negativos valen; sin dato → vacío', () => {
   assert.equal(temperaturaTexto(23.6), '24°'); assert.equal(temperaturaTexto(' 18 '), '18°'); assert.equal(temperaturaTexto(-2.6), '-3°');
   assert.equal(temperaturaTexto(0), '0°'); assert.equal(temperaturaTexto(-0.2), '0°');
   for (const x of [null, undefined, '', '  ', NaN, 'abc', Infinity, true, {}]) assert.equal(temperaturaTexto(x), '');
+  // 4.12.108: escala en texto con «º» ordinal, sin signo o en palabra; Fahrenheit se pasa a Celsius.
+  for (const x of ['24 C', '24ºC', '24 °c', '24 grados', '24 grados C', '24 celsius', '24˚']) assert.equal(temperaturaTexto(x), '24°', x);
+  for (const x of ['75°F', '75 F', '75 ºF', '75 grados F', '75 fahrenheit']) assert.equal(temperaturaTexto(x), '24°', x);
+  assert.equal(temperaturaTexto('32 °f'), '0°'); assert.equal(temperaturaTexto('14 °F'), '-10°');
+  for (const x of ['F', '°C', 'grados', 'C 24x']) assert.equal(temperaturaTexto(x), '', x);
+  // 4.12.171: etiqueta al inicio y doble unidad.
+  for (const x of ['Temp: 24°C', 'Temperatura 24', 'Máx 24°', 'max: 24 C', 'T=24', 'Actual: 24 °C', '24°C / 75°F', '24 °C (75 °F)', '24°C | 75°F', 'Temp: 75°F / 24°C']) assert.equal(temperaturaTexto(x), '24°', x);
+  assert.equal(temperaturaTexto('Mín -3°'), '-3°');
+  for (const x of ['Temp:', 'Máx', 'Temp / 24', 'Tijuana 24']) assert.equal(temperaturaTexto(x), '', x);
 });
 test('piezasTexto(): piezas enteras con miles es-MX y texto con comas; ilegible → 0 pz', () => {
   assert.equal(piezasTexto(1200.5), '1,201 pz'); assert.equal(piezasTexto('1,200'), '1,200 pz'); assert.equal(piezasTexto(' 95 '), '95 pz');
   assert.equal(piezasTexto(1), '1 pz'); assert.equal(piezasTexto(3400000), '3,400,000 pz');
   for (const x of [null, undefined, '', NaN, 'abc', Infinity, {}]) assert.equal(piezasTexto(x), '0 pz');
+  // 4.12.170: etiqueta al inicio (hojas y packing lists).
+  for (const x of ['Pz: 12', 'PZS 12', 'Piezas 12', 'pieza: 12', 'Cant. 12', 'Cantidad=12', 'Qty: 12', 'QTY 12 pcs', 'x12', '× 12', 'X 12 pz', 'Uds.: 12']) assert.equal(piezasTexto(x), '12 pz', x);
+  assert.equal(piezasTexto('Piezas: 1,200'), '1,200 pz'); assert.equal(piezasSiHay('Cant: 0'), ''); assert.equal(piezasSiHay('Pz: 5'), '5 pz');
+  for (const x of ['Pz:', 'piezas', 'xyz 12', 'pzx 12', 'Cant.']) assert.equal(piezasTexto(x), '0 pz', x);
 });
 test('haceDias(): hoy/ayer/hace N d con miles es-MX y redondeo; ilegible → vacío', () => {
   assert.equal(haceDias(0), 'hoy'); assert.equal(haceDias(-3), 'hoy'); assert.equal(haceDias(1), 'ayer'); assert.equal(haceDias(0.6), 'ayer');
-  assert.equal(haceDias(2.6), 'hace 3 d'); assert.equal(haceDias(1200), 'hace 1,200 d'); assert.equal(haceDias(' 5 '), 'hace 5 d');
+  assert.equal(haceDias(2.6), 'hace 3 d'); assert.equal(haceDias(1200), 'hace 3 años'); assert.equal(haceDias(' 5 '), 'hace 5 d');
   for (const x of [null, undefined, '', NaN, 'abc', Infinity, true, {}]) assert.equal(haceDias(x), '');
 });
 test('cadena con miles es-MX: puerto, camiones y tiendas («1,200 en ruta», «1,200 de 1,500 vendieron»)', () => {
@@ -1497,13 +1781,22 @@ test('títulos de reunión vacíos o nulos (4.7.36)', () => {
 
 test('nombrePersona(): sin nombre usa el correo y sin nada dice «Persona» (antes null)', () => {
   assert.equal(nombrePersona({ nombre: ' Ana López ' }), 'Ana López');
-  assert.equal(nombrePersona({ nombre: null, email: 'ana.lopez@x.com' }), 'Ana Lopez');
-  assert.equal(nombrePersona({ nombre: '', email: ' JUAN_perez-ruiz@x.com ' }), 'Juan Perez Ruiz');
+  assert.equal(nombrePersona({ nombre: null, email: 'ana.lopez@x.com' }), 'Ana López');
+  assert.equal(nombrePersona({ nombre: '', email: ' JUAN_perez-ruiz@x.com ' }), 'Juan Pérez Ruiz');
   assert.equal(nombrePersona({ email: 'maría+ventas@x.com' }), 'María Ventas');
   assert.equal(nombrePersona({ email: '123.@x.com' }), 'Persona');
   assert.equal(nombrePersona({ email: 'ana2@x.com' }), 'Ana2');
   assert.equal(nombrePersona({ nombre: '  ', email: ' ' }), 'Persona');
   assert.equal(nombrePersona(null), 'Persona');
+  assert.equal(nombrePersona({ nombre: "ANA-MARÍA O'NEIL DE LA CRUZ" }), "Ana-María O'Neil de la Cruz");
+  assert.equal(nombrePersona({ nombre: 'josé-luis pérez' }), 'José-Luis Pérez');
+  assert.equal(nombrePersona({ nombre: 'Ana-maría McGregor' }), 'Ana-maría McGregor');
+  // 4.12.34: todo en mayúsculas o minúsculas sale legible; mezcla se respeta.
+  assert.equal(nombrePersona({ nombre: 'ANA LÓPEZ DE LA CRUZ' }), 'Ana López de la Cruz');
+  assert.equal(nombrePersona({ nombre: ' juan   pérez ' }), 'Juan Pérez');
+  assert.equal(nombrePersona({ nombre: 'DE LA ROSA' }), 'De la Rosa');
+  assert.equal(nombrePersona({ nombre: 'Ana McGregor' }), 'Ana McGregor');
+  assert.equal(nombrePersona({ nombre: '123' }), '123');
   const m = construirModelo({ perfiles: [{ user_id: 'u1', activo: true, nombre: null, email: null, puesto: null, rol: ' finanzas ' }] }, new Date(2026, 10, 20, 10));
   const per = m.oficina.personas[0];
   assert.equal(per.nombre, 'Persona');
@@ -1511,6 +1804,32 @@ test('nombrePersona(): sin nombre usa el correo y sin nada dice «Persona» (ant
   assert.equal(per.rol, 'direccion');
 });
 
+test('nombrePersona(): el nombre en mayúsculas sin acentos recupera los de nombres y apellidos comunes (4.12.152)', () => {
+  assert.equal(nombrePersona({ nombre: 'JOSE PEREZ HERNANDEZ' }), 'José Pérez Hernández');
+  assert.equal(nombrePersona({ nombre: 'MARIA NUÑEZ DE LA CRUZ' }), 'María Núñez de la Cruz');
+  assert.equal(nombrePersona({ nombre: 'jose-ramon gonzalez' }), 'José-Ramón González');
+  assert.equal(nombrePersona({ nombre: 'OSCAR IVAN LOPEZ (JP)' }), 'Óscar Iván López (JP)');
+  assert.equal(nombrePersona({ nombre: 'JOSÉ PEREZ' }), 'José Pérez');
+  assert.equal(nombrePersona({ nombre: 'Jose Perez' }), 'Jose Perez'); // mixto: se respeta
+  assert.equal(nombrePersona({ nombre: 'LUIS RUIZ ORTIZ' }), 'Luis Ruiz Ortiz');
+  assert.equal(nombrePersona({ nombre: 'DE LEON' }), 'De León');
+  assert.equal(nombrePersona({ email: 'jose.perez@x.com' }), 'José Pérez'); // 4.12.153: el correo también recupera acentos
+  assert.equal(nombrePersona({ email: 'MARIA_NUNEZ@x.com' }), 'María Núñez');
+  assert.equal(nombrePersona({ email: 'maria.núñez@x.com' }), 'María Núñez');
+  assert.equal(nombrePersona({ email: 'jperez@x.com' }), 'Jperez');
+  // 4.12.154: «APELLIDOS, NOMBRE» del ERP/nómina sale en orden natural; un área tras la coma no se voltea.
+  assert.equal(nombrePersona({ nombre: 'PEREZ HERNANDEZ, JOSE' }), 'José Pérez Hernández');
+  assert.equal(nombrePersona({ nombre: 'López,Ana María' }), 'Ana María López');
+  assert.equal(nombrePersona({ nombre: 'de la cruz, maria' }), 'María de la Cruz');
+  assert.equal(nombrePersona({ nombre: 'Ana López, Ventas' }), 'Ana López, Ventas');
+  assert.equal(nombrePersona({ nombre: 'PEREZ, JOSE, JR' }), 'Pérez, José, Jr');
+  assert.equal(nombrePersona({ nombre: 'Pérez, Lic.' }), 'Pérez, Lic.');
+  // 4.12.156: los conectores no cuentan en el límite de palabras.
+  assert.equal(nombrePersona({ nombre: 'GARCIA DE LA ROSA, MARIA DEL CARMEN' }), 'María del Carmen García de la Rosa');
+  assert.equal(nombrePersona({ nombre: 'DE LOS SANTOS LOPEZ, MARIA DE LOS ANGELES' }), 'María de los Ángeles de los Santos López');
+  assert.equal(nombrePersona({ nombre: 'PEREZ LOPEZ GARCIA RUIZ, ANA' }), 'Pérez López García Ruiz, Ana');
+  assert.equal(nombrePersona({ nombre: 'DE LA, ANA' }), 'De la, Ana');
+});
 test('nombreTienda(): sin sucursal o sin nombre de cuenta ya no dice «null» y la tarjeta la encuentra', () => {
   assert.equal(nombreTienda({ nombreCuenta: 'Pcel', cuenta: '10', sucursal: ' Centro ' }), 'Pcel · Centro');
   assert.equal(nombreTienda({ nombreCuenta: null, cuenta: '10', sucursal: 'Centro' }), '10 · Centro');
@@ -1528,6 +1847,11 @@ test('leyendaCuentas(): una entrada por cuenta, sin «null» ni nombres partidos
   assert.deepEqual(leyendaCuentas(ds), [{ cuenta: '10', nombre: 'Pcel' }, { cuenta: '20', nombre: 'A|B' }, { cuenta: '30', nombre: '30' }]);
   assert.deepEqual(leyendaCuentas(null), []);
 });
+test('4.12.52 leyendaCuentas(): una sola entrada aunque la cuenta cambie de mayúsculas y toma el nombre que sí venga', () => {
+  const ds = [{ tiendas: [{ cuenta: 'PCEL', nombreCuenta: null }, { cuenta: ' pcel ', nombreCuenta: 'Pcel' }, { cuenta: 'Pcel', nombreCuenta: 'Otro' }] },
+    { tiendas: [{ cuenta: 'CT', nombreCuenta: 'CT Internacional' }, { cuenta: 'ct', nombreCuenta: null }] }];
+  assert.deepEqual(leyendaCuentas(ds), [{ cuenta: 'PCEL', nombre: 'Pcel' }, { cuenta: 'CT', nombre: 'CT Internacional' }]);
+});
 
 test('tarjeta del camión: destino con acentos y sin «null» (4.7.41)', () => {
   const m = { hoyIso: '2026-10-08', camiones: [{ folio: 'E1', envio: true, cliente: ' null ', paqueteria: '  ', ciudad: 'SAN LUIS POTOSI', fecha: '2026-10-07' }, { folio: 'F1', cliente: ' CT ', monto: 1000, piezas: 3, fecha: '2026-10-07', ciudad: null }] };
@@ -1536,7 +1860,7 @@ test('tarjeta del camión: destino con acentos y sin «null» (4.7.41)', () => {
   assert.equal(tarjetaDe({ tipo: 'camion', folio: 'F1' }, m).numeros[0][1], 'CT');
   assert.equal(tarjetaDe({ tipo: 'camion', folio: 'E1' }, { ...m, camiones: [{ ...m.camiones[0], ciudad: '' }] }).numeros[3][1], '—');
   const b = tarjetaDe({ tipo: 'barco', barco: { piezas: 1, estatus: '  ' } }, m); assert.equal(b.numeros.length, 3);
-  assert.deepEqual(tarjetaDe({ tipo: 'barco', barco: { piezas: 1, estatus: ' EN TRANSITO ' } }, m).numeros[3], ['Estatus', 'En transito']);
+  assert.deepEqual(tarjetaDe({ tipo: 'barco', barco: { piezas: 1, estatus: ' EN TRANSITO ' } }, m).numeros[3], ['Estatus', 'En tránsito']);
 });
 
 test('fechaCorta() y tarjetas del contenedor con fecha corta (4.7.42)', () => {
@@ -1554,6 +1878,12 @@ test('Tarjeta del camión: «Salió» con fecha corta (4.7.43)', () => {
   const a = tarjetaDe({ tipo: 'camion', folio: 'F1' }, m).numeros.find((x) => x[0] === 'Salió')[1];
   assert.match(a, /^6 oct · ayer$/); assert.ok(!a.includes('2026'));
   assert.equal(tarjetaDe({ tipo: 'camion', folio: 'F2' }, m).numeros.find((x) => x[0] === 'Salió')[1], '—');
+  { // 4.12.12: fecha futura → «Sale · mañana / en N d» (antes «Salió · hoy»)
+    const mf = { hoyIso: '2026-10-07', camiones: [{ folio: 'F3', fecha: '2026-10-08', cliente: 'A' }, { folio: 'E1', envio: true, fecha: '2026-10-10', cliente: 'B' }, { folio: 'F4', fecha: '2026-10-07', cliente: 'A' }] };
+    const r = (f) => tarjetaDe({ tipo: 'camion', folio: f }, mf).numeros.find((x) => x[0] === 'Sale' || x[0] === 'Salió');
+    assert.deepEqual(r('F3'), ['Sale', '8 oct · mañana']); assert.deepEqual(r('E1'), ['Sale', '10 oct · en 3 d']); assert.deepEqual(r('F4'), ['Salió', '7 oct · hoy']);
+    assert.equal(tarjetaDe({ tipo: 'camion', folio: 'E1' }, mf).estado, 'verde');
+  }
 });
 
 test('Vendedores del ERP: se juntan por nombre normalizado (4.7.44)', () => {
@@ -1622,7 +1952,7 @@ test('(4.7.51) clave ERP con espacios: facturas, envíos y destinos de vendedore
 
 test('(4.7.52) carteraPorCuenta(): con la misma cuenta dos veces gana el corte más reciente', () => {
   const m = carteraPorCuenta([{ cliente: 'digitalife', fecha_corte: '2026-11-20', saldo_vencido: '$5,000', saldo_actual: 9000, dso: 40 }, { cliente: ' digitalife ', fecha_corte: '2026-10-01', saldo_vencido: 1, saldo_actual: 1, dso: 1 }, null, { cliente: '  ' }]);
-  assert.equal(m.size, 1); assert.deepEqual(m.get('digitalife'), { vencido: 5000, saldo: 9000, dso: 40, corte: '2026-11-20' });
+  assert.equal(m.size, 1); assert.deepEqual(m.get('digitalife'), { vencido: 5000, saldo: 9000, mas90: 0, dso: 40, corte: '2026-11-20' });
   const n = carteraPorCuenta([{ cliente: 'pcel', fecha_corte: '2026-10-01', saldo_vencido: 1 }, { cliente: 'pcel ', fecha_corte: ' 2026-11-01', saldo_vencido: 2 }]);
   assert.equal(n.get('pcel').vencido, 2, 'el más nuevo llega después');
   assert.equal(carteraPorCuenta([{ cliente: 'x', fecha_corte: '2026-11-01', saldo_vencido: 3 }, { cliente: 'x', fecha_corte: 'pendiente', saldo_vencido: 4 }]).get('x').vencido, 3, 'ilegible pierde');
@@ -1653,6 +1983,33 @@ test('fechaIso con hora y zona cuenta el día local (4.7.57)', () => {
   assert.equal(fechaIso('2026-11-23T03:00:00'), '2026-11-23', 'sin zona = hora local, se queda el día');
   assert.equal(fechaIso('2026-11-23 basura'), '2026-11-23', 'cola ilegible: se queda la fecha');
   assert.equal(fechaIso('2026-02-30T03:00:00Z'), null, 'día imposible sigue siendo null');
+  // 4.12.79: «UTC» / «GMT» en letra cuentan como zona.
+  for (const s of ['2026-11-23 03:00:00 UTC', '2026-11-23T03:00:00 GMT', '2026-11-23 03:00 utc', '2026-11-23 03:00:00 UTC+00:00', '2026-11-23T03:00:00GMT+0000'])
+    assert.equal(fechaIso(s), loc(u), s);
+  assert.equal(fechaIso('2026-11-22 21:00:00 GMT-0600'), loc(u), 'GMT-0600');
+  assert.equal(fechaIso('2026-11-23 03:00:00 UTCX'), '2026-11-23', 'zona ilegible: se queda la fecha');
+  // 4.12.80: formato de `date` / asctime (hora entre el día y el año).
+  assert.equal(fechaIso('Thu Nov 26 04:34:17 CST 2026'), '2026-11-26', 'date de Unix');
+  assert.equal(fechaIso('Thu Nov  5 04:34:17 2026'), '2026-11-05', 'asctime');
+  assert.equal(fechaIso('jue nov 26 04:34 2026'), '2026-11-26', 'en español sin segundos');
+  for (const x of ['Feb 31 04:34:17 CST 2026', 'Xyz 26 04:34:17 2026', 'Nov 26 04:34:17 CST', 'Nov 26 04:34:17 CST 2026 basura']) assert.equal(fechaIso(x), null, x);
+  // 4.12.133: milisegundos como número (día local); folios, importes, segundos, decimales y NaN siguen null.
+  const ms = new Date(2026, 10, 26, 23, 30).getTime();
+  assert.equal(fechaIso(ms), '2026-11-26', 'Date.now() de noche se queda en el día local');
+  assert.equal(fechaIso(new Date(2000, 0, 2).getTime()), '2000-01-02', 'año 2000');
+  for (const x of [0, 12345, 1200000, 1764140400, ms + 0.5, NaN, Infinity, -ms, 4102444800000]) assert.equal(fechaIso(x), null, String(x));
+  // 4.12.137: fecha JSON de .NET («/Date(ms)/», con zona o con diagonales escapadas); fuera de rango o basura siguen null.
+  assert.equal(fechaIso(`/Date(${ms})/`), '2026-11-26', '/Date(ms)/');
+  assert.equal(fechaIso(` /Date(${ms}-0600)/ `), '2026-11-26', 'con zona');
+  assert.equal(fechaIso(`\\/Date(${ms})\\/`), '2026-11-26', 'diagonales escapadas');
+  for (const x of ['/Date(12345)/', '/Date(4102444800000)/', '/Date()/', `/Date(${ms})/ x`, `Date(${ms})`, '/Date(-1)/']) assert.equal(fechaIso(x), null, x);
+  // 4.12.141: número de serie de Excel / Sheets (días desde 1899-12-30), como número o texto, con o sin hora; fuera de 2000–2099 null.
+  assert.equal(fechaIso(46352), '2026-11-26', 'serial Excel');
+  assert.equal(fechaIso(46352.9999), '2026-11-26', 'serial con hora de noche');
+  assert.equal(fechaIso(' 46352.4375 '), '2026-11-26', 'serial en texto');
+  assert.equal(fechaIso(36526), '2000-01-01', 'serial 2000');
+  assert.equal(fechaIso(46082), '2026-03-01', 'serial tras febrero');
+  for (const x of [36525, 73051, '12345', '463520', '46352x', '4635.2', -46352]) assert.equal(fechaIso(x), null, String(x));
 });
 
 test('4.7.61 · bitácora: renglones sin folio/id no se pierden ni dicen «null»', () => {
@@ -1743,6 +2100,13 @@ test('cintasCadena() aguanta listas que no son lista y empata la ciudad del cami
   assert.ok(c.every((x) => x.a), 'sin cinta hacia una ciudad vacía');
 });
 
+test('4.12.64 pensamiento de cuota: al ritmo no es «arriba de mi cuota»', () => {
+  const pc = (venta, cuota, hoyIso = '2026-10-15') => pensamientos({ hoyIso, cuotas: new Map([['ct', { cuota, venta }]]), distritos: [{ ciudad: 'LEON', tiendas: [{ cuenta: 'ct', importe: 10, previo: 21 }] }] })[0]?.texto ?? null;
+  assert.equal(pc(600, 1000), 'Voy a buen ritmo con mi cuota (60 %)');
+  assert.equal(pc(999, 1000), 'Voy a buen ritmo con mi cuota (99 %)', '99.9 % no se redondea a 100 %');
+  assert.equal(pc(1000, 1000), '¡Ya llegué a mi cuota!'); assert.equal(pc(1500, 1000), '¡Ya llegué a mi cuota!');
+  assert.equal(pc(400, 1000), null, 'abajo del ritmo no presume');
+});
 test('4.7.71 pensamientos y misiones con listas raras', () => {
   for (const x of ['texto', 5, { a: 1 }, null]) {
     assert.deepEqual(pensamientos({ distritos: x, kpis: { cartera: x } }), []);
@@ -1751,13 +2115,13 @@ test('4.7.71 pensamientos y misiones con listas raras', () => {
   }
   const p = pensamientos({ hoyIso: '2026-10-15', kpis: { cartera: [{ cuenta: ' pcel ', vencido: '$5,000' }] }, distritos: [{ ciudad: 'LEON', tiendas: [{ cuenta: 'pcel', sucursal: 'Centro', importe: 10, previo: 10 }] }] });
   assert.equal(p[0]?.texto, 'Tengo pagos vencidos', 'cuenta con espacios empata la cartera vencida');
-  const q = pensamientos({ hoyIso: '2026-10-15', cuotas: new Map([['ct', { cuota: '1,000', venta: '$900' }]]), distritos: [{ ciudad: 'LEON', tiendas: [{ cuenta: 'ct', importe: 10, previo: 10 }] }] });
-  assert.equal(q[0]?.texto, 'Voy arriba de mi cuota', 'cuota y venta en texto cuentan');
+  const q = pensamientos({ hoyIso: '2026-10-15', cuotas: new Map([['ct', { cuota: '1,000', venta: '$900' }]]), distritos: [{ ciudad: 'LEON', tiendas: [{ cuenta: 'ct', importe: 10, previo: 21 }] }] });
+  assert.equal(q[0]?.texto, 'Voy a buen ritmo con mi cuota (90 %)', 'cuota y venta en texto cuentan');
 });
 
 test('4.7.77 llegaBarco/enMinutos/haceDias sólo leen número o texto', () => {
   for (const x of [[], [5], {}, () => 1]) { assert.equal(llegaBarco(x), 'sin ETA'); assert.equal(enMinutos(x), ''); assert.equal(haceDias(x), ''); }
-  assert.equal(haceDias(' '), ''); assert.equal(haceDias('$5'), 'hace 5 d'); assert.equal(haceDias('1,200'), 'hace 1,200 d'); assert.equal(haceDias(-0.4), 'hoy');
+  assert.equal(haceDias(' '), ''); assert.equal(haceDias('$5'), 'hace 5 d'); assert.equal(haceDias('1,200'), 'hace 3 años'); assert.equal(haceDias(-0.4), 'hoy');
   assert.equal(llegaBarco(' 2 '), 'llega en 2 d'); assert.equal(enMinutos(' 5 '), 'en 5 min');
 });
 
@@ -1802,15 +2166,40 @@ test('diasCedis() / diasTexto(): CEDIS sin medida de días como Inventario (4.7.
   assert.equal(diasCedis(null), null); assert.equal(diasCedis(' '), null); assert.equal(diasCedis('abc'), null); assert.equal(diasCedis({}), null); assert.equal(diasCedis(-3), null); assert.equal(diasCedis(Infinity), null);
   assert.equal(diasCedis(95.6), 96); assert.equal(diasCedis('1,200'), 1200); assert.equal(diasCedis(0), 0); assert.equal(diasCedis(-0.2), null);
   assert.equal(diasTexto(null), 'sin medida de días'); assert.equal(diasTexto(1), '1 día'); assert.equal(diasTexto('1,200.4'), '1,200 días');
-  assert.equal(tonoDias(null), null); assert.equal(tonoDias(130), 'rojo'); assert.equal(tonoDias(100), 'ambar'); assert.equal(tonoDias(40), 'verde');
+  assert.equal(tonoDias(null), null); assert.equal(tonoDias(130), 'ambar'); assert.equal(tonoDias(100), 'verde'); assert.equal(tonoDias(40), 'verde');
+  // 4.12.13: mismo semáforo que «Días de Inv» de Inicio (PERFILES.direccion: < 30 rojo, > 120 naranja).
+  assert.equal(tonoDias(10), 'rojo'); assert.equal(tonoDias(0), 'rojo'); assert.equal(tonoDias(29.6), 'verde'); assert.equal(tonoDias(30), 'verde'); assert.equal(tonoDias(120), 'verde'); assert.equal(tonoDias('121'), 'ambar');
+  assert.equal(estadoDias(10), 'critico'); assert.equal(estadoDias(200), 'sobre'); assert.equal(estadoDias(60), 'sano'); assert.equal(estadoDias(null), null);
+  assert.equal(motivoDias(1), 'Sólo 1 día de inventario'); assert.equal(motivoDias(1200), '1,200 días de inventario (alto)'); assert.equal(motivoDias(100), null); assert.equal(motivoDias(null), null);
+  const cad = (dias) => cadenaSuministro(construirModelo({ inventario: [{ inv_actual: 1000, inv_actual_piezas: 10, dias_inv: dias, skus_con_stock: 2 }] })).tramos.find((x) => x.clave === 'cedis');
+  assert.equal(cad(12).estado, 'rojo'); assert.equal(cad(12).motivo, 'Sólo 12 días de inventario'); assert.equal(cad(100).estado, 'verde'); assert.equal(cad(100).motivo, null); assert.equal(cad(150).estado, 'ambar'); assert.equal(cad(null).estado, 'gris');
   const m = construirModelo({ inventario: [{ inv_actual: 1000, inv_actual_piezas: 10, dias_inv: null, skus_con_stock: 2 }] });
   assert.equal(m.cedis.dias, null, 'dias_inv null ya no es 0');
   const t = tarjetaDe({ tipo: 'cedis' }, m); assert.deepEqual(t.numeros[1], ['Días de inventario', 'sin medida']); assert.equal(t.estado, null, 'sin medida no sale en verde');
   const c = cadenaSuministro(m).tramos.find((x) => x.clave === 'cedis'); assert.match(c.volumen, /sin medida de días$/); assert.equal(c.estado, 'gris'); assert.equal(c.motivo, null);
   const m2 = construirModelo({ inventario: [{ inv_actual: 1000, dias_inv: '130' }] });
-  assert.equal(m2.cedis.dias, 130); assert.equal(tarjetaDe({ tipo: 'cedis' }, m2).estado, 'rojo');
+  assert.equal(m2.cedis.dias, 130); assert.equal(tarjetaDe({ tipo: 'cedis' }, m2).estado, 'ambar');
 });
 
+test('nombreCiudad(): México D.F. y Ciudad de México con sigla son CDMX (4.12.144)', () => {
+  for (const s of ['MEXICO D.F.', 'MÉXICO, D.F.', 'MEXICO DF', 'mexico, d. f.', 'CIUDAD DE MEXICO, CDMX', 'CD. DE MEXICO D.F.', 'Ciudad de México, DF', 'D. F.', 'MEXICO CDMX']) assert.equal(nombreCiudad(s), 'CDMX', s);
+  assert.equal(nombreCiudad('EDO. DE MEXICO'), 'Estado de México'); assert.equal(nombreCiudad('NUEVO MEXICO'), 'Nuevo México'); assert.equal(nombreCiudad('MEXICALI'), 'Mexicali');
+});
+test('nombreCiudad(): Puerto/Estado, siglas con punto y acento antes de la coma (4.12.99)', () => {
+  assert.equal(nombreCiudad('PTO. VALLARTA'), 'Puerto Vallarta'); assert.equal(nombreCiudad('PTO VALLARTA'), 'Puerto Vallarta'); assert.equal(nombreCiudad('PTO.VALLARTA'), 'Puerto Vallarta');
+  assert.equal(nombreCiudad('EDO. DE MEXICO'), 'Estado de México');
+  assert.equal(nombreCiudad('SAN LUIS POTOSI, S.L.P.'), 'San Luis Potosí, S.L.P.'); assert.equal(nombreCiudad('STA. CATARINA N.L.'), 'Santa Catarina, N.L.'); // 4.12.145: con coma, como «MONTERREY NL»
+  assert.equal(nombreCiudad('MERIDA, YUC.'), 'Mérida, Yuc.'); assert.equal(nombreCiudad('ZAPOPAN, JAL.'), 'Zapopan, Jal.'); assert.equal(nombreCiudad('LAGOS DE MORENO'), 'Lagos de Moreno');
+  assert.equal(nombreCiudad('MEXICO D.F.'), 'CDMX'); assert.equal(nombreCiudad('D.F.'), 'CDMX');
+  assert.equal(nombreSucursal('PCEL PTO. VALLARTA'), 'Pcel Puerto Vallarta'); assert.equal(nombreSucursal('PLAZA PTO.VALLARTA'), 'Plaza Puerto Vallarta');
+});
+test('estatusBarco(): acentos y guiones en estatus desconocidos (4.12.98)', () => {
+  assert.equal(estatusBarco('EN TRANSITO'), 'En tránsito'); assert.equal(estatusBarco('en_transito'), 'En tránsito');
+  assert.equal(estatusBarco('EN REVISION DE ADUANA'), 'En revisión de aduana'); assert.equal(estatusBarco('LLEGO A ALMACEN'), 'Llegó a almacén');
+  assert.equal(estatusBarco('TRANSITO_MARITIMO'), 'En el mar', 'con guion bajo también empata la tabla'); assert.equal(estatusBarco('en-puerto'), 'En puerto');
+  assert.equal(estatusBarco('En tránsito'), 'En tránsito', 'el que ya trae acento no cambia'); assert.equal(estatusBarco('TRANSITORIO'), 'Transitorio', 'sólo palabras completas');
+  assert.equal(estatusBarco('ETA 2026-11-30'), 'Eta 2026-11-30', 'guion entre números se queda');
+});
 test('estatusBarco(): nombres cortos del Plan de compras (4.7.84)', () => {
   assert.equal(estatusBarco('TRANSITO MARITIMO'), 'En el mar'); assert.equal(estatusBarco(' Tránsito  marítimo '), 'En el mar');
   assert.equal(estatusBarco('PROXIMO A ZARPAR'), 'Por zarpar'); assert.equal(estatusBarco('Pendiente modular'), 'Pendiente'); assert.equal(estatusBarco('EN PRODUCCION'), 'En producción');
@@ -1822,4 +2211,962 @@ test('estatusBarco(): nombres cortos del Plan de compras (4.7.84)', () => {
   assert.deepEqual(t1.numeros[1], ['ETA puerto', 'sin ETA · por zarpar']); assert.equal(t1.sub, 'MSK · 5 pz · Por zarpar');
   assert.equal(tarjetaDe({ tipo: 'barco', id: 'C2', sub: 'MSK' }, m).sub, 'MSK · En el mar');
   const t3 = tarjetaDe({ tipo: 'barco', id: 'C3', sub: 'x' }, m); assert.deepEqual(t3.numeros[1], ['ETA puerto', 'sin ETA']); assert.equal(t3.sub, 'x');
+});
+
+test('fechaCorta() lleva el año fuera del año de hoy (4.12.3)', () => {
+  const nov = fechaCorta('2025-11-23', '2026-01-05'); assert.match(nov, /^23 nov 2025$/);
+  assert.equal(fechaCorta('2026-11-23', '2026-01-05'), fechaCorta('2026-11-23', new Date(2026, 0, 5)));
+  assert.ok(!/2026/.test(fechaCorta('2026-11-23', '2026-01-05')));
+  assert.match(fechaCorta('2027-01-02', '2026-12-30'), / 2027$/);
+  assert.equal(fechaCorta('2026-11-23', 'basura'), fechaCorta('2026-11-23')); // hoy ilegible = ahora
+  assert.equal(fechaCorta(null, '2026-01-05'), '');
+  const b = tarjetaDe({ tipo: 'barco', barco: { piezas: 1, eta: '2025-12-30', arribo: '2026-01-04' } }, { hoyIso: '2026-01-02' });
+  assert.match(b.numeros[1][1], /^30 dic 2025$/); assert.ok(!/2026/.test(b.numeros[2][1]));
+});
+
+test('4.12.4: claves de cuenta/cliente NaN, objeto o lista no salen «NaN» ni «[object Object]»', () => {
+  const hoy = new Date('2026-11-23T12:00:00');
+  const d = {
+    cuentas: [{ cuenta: NaN, nombre: 'Rota' }, { cuenta: {}, nombre: 'Rota 2' }, { cuenta: ' ct ', nombre: 'CT Internacional', erp_cliente: ' 01234 ' }],
+    facturas: [{ cliente_key: NaN, folio: 'F1', fecha: '2026-11-22', monto: 100 }, { cliente_key: {}, folio: 'F2', fecha: '2026-11-22', monto: 90 }, { cliente_key: '01234', folio: 'F3', fecha: '2026-11-22', monto: 80 }],
+    envios: [{ fecha_envio_erp: '2026-11-22', guia_rastreo: {}, oc_clientes: { cliente_key: [], numero_oc: NaN } }, { fecha_envio_erp: '2026-11-22', guia_rastreo: ' G9 ', oc_clientes: null }],
+    clientesFinales: [{ cuenta: NaN, estado: 'JALISCO', importe: 5 }, { cuenta: ' ct ', estado: 'JALISCO', importe: 5 }],
+  };
+  const m = construirModelo(d, hoy);
+  const s = JSON.stringify({ camiones: m.camiones, distritos: m.distritos });
+  assert.ok(!/NaN|\[object/.test(s), s.slice(0, 300));
+  const cam = Object.fromEntries(m.camiones.map((c) => [c.folio, c]));
+  assert.equal(cam.F1.cliente, null); assert.equal(cam.F2.cliente, null);
+  assert.equal(cam.F3.cliente, 'CT Internacional'); // la clave ERP con espacios sigue empatando
+  assert.ok(cam['envío OC'], 'envío sin guía ni OC legibles dice «envío OC»');
+  assert.equal(cam['guía G9']?.envio, true);
+  const gdl = m.distritos.find((x) => x.ciudad === 'GUADALAJARA');
+  if (gdl?.clientesFinales) assert.deepEqual(gdl.clientesFinales.cuentas, ['ct']);
+});
+
+test('4.12.8 · contenedor con id sucio: se limpia y la tarjeta lo encuentra (sin «Contenedor NaN»)', () => {
+  const hoy = new Date(2026, 10, 23, 12);
+  const m = construirModelo({ contenedores: [{ contenedor: ' MSKU1 ', eta_puerto: '2026-11-30', piezas: 10 }, { contenedor: NaN, eta_puerto: '2026-12-01' }, { contenedor: { x: 1 }, eta_puerto: '2026-12-02' }, { contenedor: 77, eta_puerto: '2026-12-03' }] }, hoy);
+  const ids = m.puerto.barcos.map((b) => b.id).sort((a, b) => String(a).localeCompare(String(b)));
+  assert.deepEqual(ids, ['77', 'MSKU1', null, null]);
+  const t = tarjetaDe({ tipo: 'barco', id: 'MSKU1', titulo: 'Contenedor MSKU1' }, m);
+  assert.equal(t.numeros.find((n) => n[0] === 'Piezas')?.[1], '10');
+  assert.ok(!JSON.stringify(m.puerto).includes('NaN'));
+});
+test('4.12.11: nombre de cuenta y título de pendiente en objeto no llegan como texto raro', () => {
+  const d2 = structuredClone(d); d2.cuentas = d2.cuentas.map((c) => ({ ...c, nombre: {} })); d2.agendaHoy = (d2.agendaHoy || []).map((x) => ({ ...x, titulo: { a: 1 } }));
+  const m = construirModelo(d2, hoy);
+  for (const x of m.distritos) for (const t of x.tiendas) { assert.equal(typeof t.nombreCuenta, 'string'); assert.ok(!t.nombreCuenta.includes('[object'), t.nombreCuenta); }
+  for (const x of m.distritos) for (const v of x.vendedores || []) assert.ok(!String(v.nombreCuenta).includes('[object'));
+  for (const p of m.oficina.personas) assert.ok(p.actividad === null || typeof p.actividad === 'string', 'actividad es texto o null');
+  const d3 = structuredClone(d); d3.cuentas = d3.cuentas.map((c) => ({ ...c, nombre: '  Grupo X  ' }));
+  assert.ok(construirModelo(d3, hoy).distritos.some((x) => x.tiendas.some((t) => t.nombreCuenta === 'Grupo X')), 'nombre limpio sin espacios');
+});
+
+test('4.12.14 pensamientos comparan contra el ritmo del mes pasado', () => {
+  const T = (importe, previo) => ({ distritos: [{ ciudad: 'GDL', tiendas: [{ cuenta: 'a', sucursal: 'Centro', importe, previo }] }] });
+  const txt = (hoyIso, i, p) => pensamientos({ ...T(i, p), hoyIso })[0]?.texto ?? null;
+  assert.equal(txt('2026-11-15', 50, 100), null, 'a medio mes 50 de 100 va al ritmo');
+  assert.equal(txt('2026-11-03', 10, 100), null, 'día 3: 10 de 100 va al ritmo (antes «Vendo 90 % menos»)');
+  assert.equal(txt('2026-11-15', 20, 100), 'Voy 60 % abajo del ritmo del mes pasado');
+  assert.equal(txt('2026-11-15', 100, 100), '¡Voy 100 % arriba del ritmo del mes pasado!');
+  assert.equal(txt('2026-11-30', 100, 100), null, 'fin de mes = mes completo');
+  assert.equal(txt('2026-11-01', 0, 100), null, 'día 1 sin venta no es alarma');
+  assert.equal(txt('2026-11-10', 0, 100), null);
+  assert.equal(txt('2026-11-11', 0, 100), 'Este mes no he vendido nada');
+  assert.equal(txt('2026-11-15', 50, 0), null, 'sin mes anterior no compara');
+});
+
+test('4.12.16 días de inventario de la barra con el semáforo de Inicio', () => {
+  const t = (cobertura) => recursosBarra({ inv: { valor: 1000, cobertura } })[0].tono;
+  assert.equal(t(10), 'rojo', '< 30 días');
+  assert.equal(t(60), 'verde');
+  assert.equal(t('150'), 'ambar', '> 120 días (texto)');
+  assert.equal(t(null), null, 'sin medida');
+  assert.equal(t(NaN), null);
+  assert.equal(t(-5), null, 'negativo');
+  assert.equal(recursosBarra({ inv: { valor: 1, cobertura: 10 } })[0].extra, '10 d');
+});
+
+test('4.12.17: cartera vencida con el semáforo de Inicio (rojo > 15 % del saldo, si no ámbar)', () => {
+  assert.equal(tonoCartera(0, 50), 'verde'); assert.equal(tonoCartera(null, null), 'verde'); assert.equal(tonoCartera('x', 3), 'verde');
+  assert.equal(tonoCartera(100, 10), 'ambar'); assert.equal(tonoCartera('$5,000', '15'), 'ambar'); assert.equal(tonoCartera(100, 15.1), 'rojo');
+  for (const p of [null, undefined, NaN, '', 'x', [5], {}]) assert.equal(tonoCartera(100, p), 'rojo', `pct ${String(p)}`);
+  assert.equal(recursosBarra({ cartera: { vencido: 1e6, pctVencido: 8 } })[0].tono, 'ambar');
+  assert.equal(recursosBarra({ cartera: { vencido: 1e6, pctVencido: 30 } })[0].tono, 'rojo');
+  const h = new Date(2026, 10, 24, 12);
+  assert.deepEqual(burbujasAtencion({ banco: { carteraVencida: 1e6, pctVencido: 8 } }, h).map((x) => [x.lugar, x.nivel]), [['banco', 'ambar']]);
+  assert.deepEqual(burbujasAtencion({ banco: { carteraVencida: 1e6, pctVencido: 8, pagosVencidos: 1 } }, h).map((x) => [x.nivel, x.texto]), [['rojo', '1 pago vencido']]);
+  assert.equal(burbujasAtencion({ banco: { carteraVencida: 1e6, pctVencido: 40 } }, h)[0].nivel, 'rojo');
+  const t = (b) => tarjetaDe({ tipo: 'banco' }, { banco: { pagosSemana: 0, pagosVencidos: 0, ...b } }).estado;
+  assert.equal(t({ carteraVencida: 1e6, saldo: 1e7, pctVencido: 10 }), 'ambar'); assert.equal(t({ carteraVencida: 1e6, saldo: 2e6, pctVencido: 50 }), 'rojo');
+  assert.equal(t({ carteraVencida: 0 }), 'verde'); assert.equal(t({ carteraVencida: 1e6, pctVencido: 10, pagosVencidos: 2 }), 'rojo');
+});
+
+test('semáforo de ventas del mes como la barra de cuota de Inicio (4.12.18)', () => {
+  { const v = recursosBarra({ cur: { fact_neta: 996 }, cuotaPeriodo: 1000 })[0]; assert.equal(v.pct, 100); assert.equal(v.tono, null, '4.12.35: 99.6 % no es verde'); // 4.12.35
+    assert.equal(recursosBarra({ cur: { fact_neta: 846 }, cuotaPeriodo: 1000 })[0].tono, 'ambar', '84.6 % ámbar'); assert.equal(recursosBarra({ cur: { fact_neta: 1000 }, cuotaPeriodo: 1000 })[0].tono, 'verde'); }
+  assert.equal(tonoCuota(100), 'verde'); assert.equal(tonoCuota(130), 'verde'); assert.equal(tonoCuota(99), null); assert.equal(tonoCuota(85), null);
+  assert.equal(tonoCuota(84), 'ambar'); assert.equal(tonoCuota(60), 'ambar'); assert.equal(tonoCuota(59), 'rojo'); assert.equal(tonoCuota(0), 'rojo'); assert.equal(tonoCuota('70'), 'ambar');
+  for (const p of [null, undefined, NaN, Infinity, '', 'x', [5], {}]) assert.equal(tonoCuota(p), null, `pct ${String(p)}`);
+  assert.equal(recursosBarra({ cur: { fact_neta: 7e6 }, cuotaPeriodo: 10e6 })[0].tono, 'ambar', '70 % ya no es rojo');
+  assert.equal(recursosBarra({ cur: { fact_neta: 5e6 }, cuotaPeriodo: 10e6 })[0].tono, 'rojo');
+});
+
+test('un solo semáforo de tiendas activas: cadena, cintas y tarjeta de la ciudad (4.12.19)', () => {
+  assert.equal(tonoActivas(3, 10), 'rojo'); assert.equal(tonoActivas(4, 10), 'ambar'); assert.equal(tonoActivas(6, 10), 'ambar'); assert.equal(tonoActivas(7, 10), 'verde');
+  assert.equal(tonoActivas('5', ' 10 '), 'ambar'); assert.equal(tonoActivas(-2, 10), 'rojo');
+  for (const [a, t] of [[0, 0], [1, null], [1, 'x'], [null, 5], [1, -3]]) assert.equal(tonoActivas(a, t), null, `${a}/${t}`);
+  const ts = [{ vendio: true, cuenta: 'a' }, { vendio: false, cuenta: 'a' }];
+  const card = tarjetaDe({ tipo: 'ciudad', ciudad: 'X' }, { distritos: [{ ciudad: 'X', tiendas: ts }] });
+  assert.equal(card.estado, 'ambar', '50 % ya no sale verde en la tarjeta');
+  const cad = cadenaSuministro({ distritos: [{ ciudad: 'X', tiendas: ts }] });
+  assert.equal(cad.tramos.find((x) => x.clave === 'tienda').estado, card.estado, 'misma señal en la cadena');
+  assert.equal(tarjetaDe({ tipo: 'ciudad', ciudad: 'X' }, { distritos: [{ ciudad: 'X', tiendas: [] }] }).estado, null);
+});
+
+test('4.12.21 capa de cartera con el semáforo de Inicio (ámbar ≤ 15 % del saldo)', () => {
+  const m = { distritos: [
+    { ciudad: 'GDL', tiendas: [{ cuenta: 'a' }, { cuenta: 'b' }] },
+    { ciudad: 'MTY', tiendas: [{ cuenta: 'c' }] },
+    { ciudad: 'PUE', tiendas: [{ cuenta: 'd' }] },
+    { ciudad: 'QRO', tiendas: [{ cuenta: 'e' }] },
+  ], kpis: { cartera: [{ cuenta: 'a', vencido: 10, saldo: 100 }, { cuenta: 'b', vencido: 0, saldo: '$900' }, { cuenta: 'c', vencido: 50, saldo: 100 }, { cuenta: 'd', vencido: 5 }, { cuenta: 'e', vencido: 0, saldo: 100 }] } };
+  const c = capaCiudades(m, 'cartera');
+  assert.deepEqual(['GDL', 'MTY', 'PUE', 'QRO'].map((x) => c.porCiudad.get(x).tono), ['ambar', 'rojo', 'rojo', 'verde']); // GDL 10/1000 = 1 %; PUE sin saldo → rojo
+  assert.equal(c.porCiudad.get('GDL').texto, '1 cuenta con vencido · $10 · 1 % del saldo');
+  assert.equal(c.porCiudad.get('PUE').texto, '1 cuenta con vencido · $5');
+  assert.equal(tonoCartera(10, 1), c.porCiudad.get('GDL').tono, 'mismo semáforo que el banco');
+  for (const l of c.leyenda) assert.ok(CAPA_TONOS[l.tono] != null);
+});
+
+test('textoSync: estado del puente con las palabras del importador (4.12.26)', () => {
+  assert.deepEqual(textoSync('success'), { icono: '🔄', texto: 'Se actualizaron los datos' });
+  assert.deepEqual(textoSync(' OK '), { icono: '🔄', texto: 'Se actualizaron los datos' });
+  assert.deepEqual(textoSync(null), { icono: '🔄', texto: 'Se actualizaron los datos' });
+  assert.deepEqual(textoSync('warning'), { icono: '🔄', texto: 'Se actualizaron los datos · con avisos' });
+  assert.deepEqual(textoSync('Error'), { icono: '⚠️', texto: 'Falló una actualización de datos' });
+  assert.equal(textoSync('parcial').texto, 'Se actualizaron los datos · con avisos');
+  assert.equal(textoSync('otra cosa').texto, 'Se actualizaron los datos · otra cosa');
+});
+
+test('textoSync: más palabras de fallo, avisos y en curso (4.12.84)', () => {
+  for (const e of ['FAILURE', ' errored ', 'Fallido']) assert.deepEqual(textoSync(e), { icono: '⚠️', texto: 'Falló una actualización de datos' });
+  for (const w of ['warn', 'WARNINGS', 'Avisos', 'partial']) assert.equal(textoSync(w).texto, 'Se actualizaron los datos · con avisos');
+  for (const r of ['running', 'EN_CURSO', 'en-proceso', ' in  progress ', 'pending']) assert.deepEqual(textoSync(r), { icono: '🔄', texto: 'Actualizando los datos' });
+  assert.equal(textoSync('running', 'Inventario ERP').texto, 'Actualizando los datos · Inventario ERP');
+  assert.equal(textoSync(500).texto, 'Falló una actualización de datos'); // 4.12.195: código HTTP
+  const h = new Date('2026-10-07T11:00:00');
+  const b = bitacoraEventos({ hoyIso: '2026-10-07', ultimaSync: { status: 'error', created_at: '2026-10-07T10:40:00' } }, h);
+  assert.deepEqual(b.map((x) => [x.icono, x.cuando, x.texto]), [['⚠️', '10:40', 'Falló una actualización de datos']]);
+});
+
+test('textoSync: puntuación alrededor, terminó con detalles y más palabras en curso (4.12.166)', () => {
+  for (const e of ['Success.', 'OK!', ' [done] ', '"completed"', 'Listo…']) assert.deepEqual(textoSync(e), { icono: '🔄', texto: 'Se actualizaron los datos' });
+  for (const e of ['error:', 'FAILED!', '(timeout)']) assert.equal(textoSync(e).icono, '⚠️');
+  for (const w of ['Completed with errors', 'success_with_warnings', 'Partial success.', 'con errores', 'Advertencias', 'terminado con avisos']) assert.equal(textoSync(w).texto, 'Se actualizaron los datos · con avisos');
+  for (const r of ['processing', 'Syncing...', 'sincronizando', 'en ejecución', 'in-queue']) assert.deepEqual(textoSync(r), { icono: '🔄', texto: 'Actualizando los datos' });
+  assert.equal(textoSync('¿raro?').texto, 'Se actualizaron los datos · raro');
+  assert.equal(textoSync('...').texto, 'Se actualizaron los datos');
+});
+
+test('textoSync: sinónimos de éxito y de fallo (4.12.101)', () => {
+  for (const e of ['COMPLETED', ' done ', 'Terminado', 'finished', 'succeeded', 'Listo', 'completada']) assert.deepEqual(textoSync(e), { icono: '🔄', texto: 'Se actualizaron los datos' });
+  for (const f of ['timeout', 'TIMED_OUT', 'timed-out', 'Aborted']) assert.deepEqual(textoSync(f), { icono: '⚠️', texto: 'Falló una actualización de datos' });
+  assert.equal(textoSync('done', 'Precios ERP').texto, 'Se actualizaron los datos · Precios ERP');
+  assert.equal(textoSync('otra cosa').texto, 'Se actualizaron los datos · otra cosa');
+});
+
+test('Banco: cartera a más de 90 días como la frase de cartera de Inicio (4.12.27)', () => {
+  const cp = carteraPorCuenta([{ cliente: 'a', saldo_actual: 1000, saldo_vencido: 400, aging_mas90: '$250' }, { cliente: 'b', saldo_actual: 500, saldo_vencido: 100, aging_mas90: null }]);
+  assert.equal(cp.get('a').mas90, 250); assert.equal(cp.get('b').mas90, 0);
+  const filas = [...cp.entries()].map(([k, c]) => ({ cuenta: k, ...c }));
+  const b = resumenBanco([...filas, { cuenta: 'c', saldo: 100, vencido: 0, mas90: -50 }, null, 'x'], [], '2026-11-24');
+  assert.equal(b.mas90, 250, 'suma +90; negativos, nulos y basura no restan');
+  const t = tarjetaDe({ tipo: 'banco' }, { banco: b }).numeros;
+  assert.equal(t.length, 4);
+  assert.deepEqual(t[0], ['Cartera vencida', `${pesosCorto(500)} · 31 % del saldo · ${pesosCorto(250)} a +90 días`]);
+  const sin = tarjetaDe({ tipo: 'banco' }, { banco: resumenBanco(filas.slice(1), [], '2026-11-24') }).numeros;
+  assert.ok(!sin[0][1].includes('+90'), 'sin +90 no se agrega');
+});
+
+test('claveSku: SKU limpio y sin «[OBJECT OBJECT]» (4.12.29)', () => {
+  assert.equal(claveSku(' ac-1 '), 'AC-1'); assert.equal(claveSku(1234), '1234'); assert.equal(claveSku(0), '0');
+  for (const v of [null, undefined, {}, [], ['A'], true, NaN, Infinity, '  ']) assert.equal(claveSku(v), '', String(v));
+  assert.deepEqual(topSkus([{ sku: {}, importe: 9 }, { sku: [], importe: 8 }, { sku: true, importe: 7 }, { sku: 55, importe: 1 }]).map((r) => r.sku), ['55']);
+  const dem = demanda3Meses([{ sku: {}, anio: 2026, piezas: [5, 5, 5] }, { sku: NaN, anio: 2026, piezas: [1, 1, 1] }, { sku: 77, anio: 2026, piezas: [1, 2, 3] }], new Date(2026, 3, 10));
+  assert.deepEqual([...dem.entries()], [['77', 6]]);
+  const r = racksPorMarca([{ articulo: {}, inventario: 5, costoinventario: 100 }, { articulo: ' ab ', inventario: 2, costoinventario: 10 }], { AB: 'acteck' });
+  assert.deepEqual(r.map((g) => [g.marca, g.skus, g.valor]), [['ACTECK', 1, 10]]);
+});
+
+test('4.12.30 ponerPosEnPuerto salta contenedor/PO/id que no son texto ni número', () => {
+  const pto = { barcos: [{ id: ' C1 ' }, { id: {} }, { id: NaN }], tarimas: [{ id: 'T1' }] };
+  ponerPosEnPuerto(pto, [{ contenedor: 'C1', po: {} }, { contenedor: 'C1', po: NaN }, { contenedor: 'C1', po: true }, { contenedor: 'C1', po: ['PO-3'] }, { contenedor: 'C1', po: ' PO-1 ' }, { contenedor: {}, po: 'PO-X' }, { contenedor: NaN, po: 'PO-Y' }, { contenedor: 'T1', po: 12 }]);
+  assert.deepEqual(pto.barcos[0].listaPos, ['PO-1']);
+  assert.equal(pto.barcos[1].listaPos, undefined); assert.equal(pto.barcos[2].listaPos, undefined);
+  assert.deepEqual(pto.tarimas[0].listaPos, ['12']);
+});
+
+test('reunionesDelDia ignora id/cliente_key que no son texto ni número (4.12.32)', () => {
+  const h = new Date('2026-10-05T08:00:00');
+  const ag = reunionesDelDia([{ id: {}, titulo: 'A', fecha: '2026-10-05T09:00:00', cliente_key: {} }, { id: {}, titulo: 'B', fecha: '2026-10-05T10:00:00' }, { id: NaN, titulo: 'C', fecha: '2026-10-05T11:00:00', cliente_key: ' acteck ' }, { id: true, titulo: 'D', fecha: '2026-10-05T12:00:00' }, { id: 7, titulo: 'E', fecha: '2026-10-05T13:00:00' }, { id: ' 7 ', titulo: 'E2', fecha: '2026-10-05T14:00:00' }], h);
+  assert.deepEqual(ag.map((r) => r.titulo), ['A', 'B', 'C', 'D', 'E']);
+  assert.equal(ag[0].cliente_key, null); assert.equal(ag[2].cliente_key, 'acteck');
+});
+test('nombreSucursal(): la sucursal en mayúsculas sale legible y las siglas se respetan (4.12.33)', () => {
+  for (const [s, r] of [['CIUDAD JUAREZ', 'Ciudad Juárez'], ['PLAZA DEL SOL', 'Plaza del Sol'], ['CT GDL SUR', 'CT GDL Sur'], ['GDL1', 'GDL1'], ['MTY-SUR', 'MTY-Sur'], ['Galerías GDL', 'Galerías GDL'], ['CIUDAD DE MEXICO', 'CDMX'], ['LEON  NORTE', 'León Norte'], ['S.A. DE C.V.', 'S.A. de C.V.'], [' ', ''], [null, ''], [{}, ''], [123, '123']]) assert.equal(nombreSucursal(s), r, String(s));
+  assert.equal(nombreTienda({ nombreCuenta: 'CT Internacional', sucursal: 'HERMOSILLO' }), 'CT Internacional · Hermosillo');
+  const m = construirModelo(d, hoy); const p = pensamientos(m).find((x) => x.sucursal === 'HERMOSILLO');
+  if (p) assert.equal(p.nombre, 'CT Internacional · Hermosillo');
+  const t = m.distritos.flatMap((x) => x.tiendas.map((y) => ({ x, y }))).find(({ y }) => y.sucursal === 'HERMOSILLO');
+  assert.ok(tarjetaDe({ tipo: 'tienda', ciudad: t.x.ciudad, cuenta: t.y.cuenta, titulo: nombreTienda(t.y) }, m).numeros.length > 0, 'la tarjeta encuentra la tienda con el nombre legible');
+});
+
+test('claveTexto: cuentas y clientes que no son texto ni número se saltan (4.12.37)', () => {
+  assert.deepEqual([' ct ', 10, 1.5, '', '  ', null, undefined, {}, [], true, NaN, Infinity].map(claveTexto), ['ct', '10', '1.5', '', '', '', '', '', '', '', '', '']);
+  const q = cuotasPorCuenta([{ cliente_erp: 1, cuenta_sellout: 'a', cuota_venta: 100 }, { cliente_erp: 2, cuenta_sellout: {}, cuota_venta: 50 }, { cliente_erp: 3, cuenta_sellout: true, cuota_venta: 50 }, { cliente_erp: {}, cuenta_sellout: 'b', cuota_venta: 70 }, { cliente_erp: [], cuenta_sellout: 'b', cuota_venta: 30 }],
+    [{ cliente: 1, fact_neta: 40 }, { cliente: {}, fact_neta: 999 }, { cliente: 2, fact_neta: 5 }]);
+  assert.deepEqual([...q.keys()], ['a']); assert.deepEqual(q.get('a'), { venta: 40, cuota: 100 });
+  const opt = { anio: 2026, mes: 10, anioPrev: 2026, mesPrev: 9 };
+  assert.deepEqual(repartoPorEstado({}, [{ cuenta: {}, estado: 'NUEVO LEON', anio: 2026, mes: 10, importe: 10 }], opt), []);
+  assert.deepEqual(repartoPorEstado(true, [{ cuenta: true, estado: 'NUEVO LEON', anio: 2026, mes: 10, importe: 10 }], opt), []);
+  assert.equal(repartoPorEstado(7, [{ cuenta: ' 7 ', estado: 'NUEVO LEON', anio: 2026, mes: 10, importe: 10 }, { cuenta: {}, estado: 'NUEVO LEON', anio: 2026, mes: 10, importe: 99 }], opt)[0]?.importe, 10);
+});
+
+test('capa ventas: semáforo con el % sin redondear (4.12.38)', () => {
+  const m = { distritos: [
+    { ciudad: 'A', tiendas: [{ importe: 996, previo: 1000 }] },
+    { ciudad: 'B', tiendas: [{ importe: 796, previo: 1000 }] },
+    { ciudad: 'C', tiendas: [{ importe: 1000, previo: 1000 }] },
+    { ciudad: 'D', tiendas: [{ importe: 800, previo: 1000 }] },
+  ] };
+  const v = capaCiudades(m, 'ventas').porCiudad;
+  assert.equal(v.get('A').tono, 'ambar'); assert.equal(v.get('A').valor, 0); assert.ok(!Object.is(v.get('A').valor, -0));
+  assert.equal(v.get('B').tono, 'rojo'); assert.equal(v.get('B').valor, -20);
+  assert.equal(v.get('C').tono, 'verde'); assert.equal(v.get('D').tono, 'ambar');
+});
+
+test('(4.12.40) destino del vendedor con el nombre de la cuenta del dashboard (como el camión); sin cuenta, el del ERP', () => {
+  const erp = [{ anio: 2026, vendedor: 'ANA', cliente_key: '01234', cliente_nombre: 'CT INTERNACIONAL DEL NOROESTE SA DE CV', fact_neta: 500 },
+    { anio: 2026, vendedor: 'ANA', cliente_key: '777', cliente_nombre: ' DISTRIBUIDORA X ', fact_neta: 300 },
+    { anio: 2026, vendedor: 'ANA', cliente_key: '888', cliente_nombre: null, fact_neta: 100 }];
+  const ds = construirModelo({ ...d, vendedoresErp: erp }, hoy).vendedoresRuta[0].destinos;
+  assert.equal(ds[0].cliente, 'CT Internacional'); assert.equal(vaA(ds[0]), 'va a CT Internacional (Hermosillo)');
+  assert.equal(ds[1].cliente, 'DISTRIBUIDORA X', 'sin cuenta: nombre del ERP sin espacios');
+  assert.equal(ds[2].cliente, '888', 'sin nombre: la clave');
+});
+
+test('(4.12.41) sedeDeCuenta() sin espacios ni mayúsculas; la cartera encuentra su tienda aunque la cuenta venga en MAYÚSCULAS', () => {
+  assert.equal(sedeDeCuenta(' PCEL '), 'MONTERREY'); assert.equal(sedeDeCuenta('Kabik'), 'MERIDA');
+  assert.equal(sedeDeCuenta(''), 'GUADALAJARA'); assert.equal(sedeDeCuenta({}), 'GUADALAJARA'); assert.equal(sedeDeCuenta(NaN, 'X'), 'X');
+  assert.equal(sedeDeCuenta('toString'), 'GUADALAJARA', 'sin heredar del prototipo'); assert.equal(sedeDeCuenta('nadie', 'CIUDAD DE MEXICO'), 'CIUDAD DE MEXICO');
+  const m = construirModelo({ ...d, sucursales: [], clientesFinales: [], cuentas: [{ cuenta: ' PCEL ', nombre: 'PCEL', tiene_sellout: true }],
+    cuentaMes: [{ cuenta: 'PCEL', anio: 2026, mes: 10, importe: 100 }], cartera: [{ cliente: 'pcel', saldo_vencido: 50, saldo_actual: 1000, fecha_corte: '2026-10-01' }] }, hoy);
+  const mty = m.distritos.find((x) => x.ciudad === 'MONTERREY'); assert.ok(mty, 'PCEL va a Monterrey');
+  const t = mty.tiendas.find((x) => x.cuenta === 'PCEL'); assert.ok(t); assert.equal(t.cartera?.vencido, 50);
+});
+
+test('(4.12.42) colorCuenta() sin espacios ni mayúsculas; desconocida o basura → gris', () => {
+  assert.equal(colorCuenta(' PCEL '), COLOR_CUENTA.pcel); assert.equal(colorCuenta('Kabik'), COLOR_CUENTA.kabik); assert.equal(colorCuenta('ct'), COLOR_CUENTA.ct);
+  assert.equal(colorCuenta(''), 0x8E8E93); assert.equal(colorCuenta({}), 0x8E8E93); assert.equal(colorCuenta(NaN, 1), 1); assert.equal(colorCuenta('toString'), 0x8E8E93); assert.equal(colorCuenta('otra', 7), 7);
+});
+
+test('(4.12.43) nombre de la cuenta y Matriz sin duplicar aunque sell out y catálogo difieran en mayúsculas', () => {
+  const m = construirModelo({ ...d, clientesFinales: [], vendedoresMayoristas: [], cuentas: [{ cuenta: 'pcel', nombre: 'PC Electrónica', tiene_sellout: true }, { cuenta: 'Kabik', nombre: 'Kabik SA', tiene_sellout: true }],
+    sucursales: [{ cuenta: 'PCEL', sucursal: 'MONTERREY CENTRO', anio: 2026, mes: 10, importe: 500 }],
+    cuentaMes: [{ cuenta: 'KABIK', anio: 2026, mes: 10, importe: 300 }] }, hoy);
+  const ts = m.distritos.flatMap((x) => x.tiendas);
+  const pc = ts.filter((x) => x.cuenta.toLowerCase() === 'pcel'); assert.equal(pc.length, 1, 'sin Matriz duplicada'); assert.equal(pc[0].nombreCuenta, 'PC Electrónica');
+  const kb = ts.find((x) => x.cuenta === 'Kabik' && x.sucursal === 'Matriz'); assert.ok(kb); assert.equal(kb.importe, 300, 'cuentaMes en MAYÚSCULAS suma');
+});
+
+test('(4.12.44) reuniones y presencia leen fechas de Postgres con zona corta, espacio y microsegundos', () => {
+  const h = new Date('2026-11-25T11:00:00');
+  const u = (s) => { const t = new Date(s); return `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`; };
+  const ag = reunionesDelDia([{ id: 1, titulo: 'A', fecha: '2026-11-25T16:00:00+00' }, { id: 2, titulo: 'B', fecha: '2026-11-25 10:30:00' }, { id: 3, titulo: 'C', fecha: '2026-11-25 09:00:00.123456+0000' }, { id: 4, titulo: 'D', fecha: '2026-11-25T08:00Z' }], h);
+  assert.equal(ag.length, 4, 'ninguna se pierde');
+  const por = Object.fromEntries(ag.map((r) => [r.titulo, r.hora]));
+  assert.equal(por.A, u('2026-11-25T16:00:00Z')); assert.equal(por.B, '10:30'); assert.equal(por.C, u('2026-11-25T09:00:00.123Z')); assert.equal(por.D, u('2026-11-25T08:00:00Z'));
+  assert.equal(ag.find((r) => r.titulo === 'B').estado, 'en curso');
+  const ps = presenciaPersonas([{ id: 'u1' }], [{ id: 9, titulo: 'Junta', fecha: '2026-11-25 10:30:00', duracion_min: 60, creado_por: 'u1' }], [], h);
+  assert.equal(ps[0].presencia.estado, 'reunion');
+  assert.deepEqual(reunionesDelDia([{ fecha: '2026-11-25 25:99' }, { fecha: '2026-11-25T10:00:00+99' }], h), []);
+});
+
+test('(4.12.46) tonoCartera y tonoCuota leen el porcentaje en texto con «%»', () => {
+  assert.equal(tonoCartera(100, '12 %'), 'ambar'); assert.equal(tonoCartera(100, '12%'), 'ambar'); assert.equal(tonoCartera(100, '40 %'), 'rojo');
+  assert.equal(tonoCartera(100, '%'), 'rojo'); assert.equal(tonoCartera(0, '40 %'), 'verde');
+  assert.equal(tonoCuota('70%'), 'ambar'); assert.equal(tonoCuota('120 %'), 'verde'); assert.equal(tonoCuota('90%'), null); assert.equal(tonoCuota('%'), null);
+});
+
+test('(4.12.47) la bitácora dice qué fuente se actualizó', () => {
+  const cat = [{ key: 'erp_inventario', titulo: 'Inventario ERP' }, { key: 'erp_sell_in', titulo: 'Ventas ERP (facturación)' }, null];
+  assert.equal(fuenteSync({ status_key: 'erp_inventario' }, cat), 'Inventario ERP');
+  assert.equal(fuenteSync({ status_key: ' ERP_SELL_IN ' }, cat), 'Ventas ERP (facturación)');
+  assert.equal(fuenteSync({ status_key: 'otra' }, cat), ''); assert.equal(fuenteSync({ status_key: {} }, cat), '');
+  assert.equal(fuenteSync(null, cat), ''); assert.equal(fuenteSync({ status_key: 'erp_inventario' }, 'x'), '');
+  assert.equal(fuenteSync({ status_key: 'roadmap' }, [{ statusKey: 'roadmap', titulo: 'Roadmap' }]), 'Roadmap');
+  assert.deepEqual(textoSync('success', 'Inventario ERP'), { icono: '🔄', texto: 'Se actualizaron los datos · Inventario ERP' });
+  assert.deepEqual(textoSync('warning', 'Inventario ERP'), { icono: '🔄', texto: 'Se actualizaron los datos · Inventario ERP · con avisos' });
+  assert.deepEqual(textoSync('error', ' Precios ERP '), { icono: '⚠️', texto: 'Falló una actualización de datos · Precios ERP' });
+  assert.equal(textoSync('success', {}).texto, 'Se actualizaron los datos');
+  // 4.12.106: cancelada / omitida no es actualización; en cola cuenta como en curso.
+  assert.deepEqual(textoSync('cancelled', 'Inventario ERP'), { icono: '⏸️', texto: 'Se canceló una actualización de datos · Inventario ERP' });
+  for (const s of ['CANCELED', ' Cancelado ', 'skipped', 'omitida', 'stopped']) assert.equal(textoSync(s).texto, 'Se canceló una actualización de datos', s);
+  for (const s of ['queued', 'En cola', 'esperando', 'PENDIENTE']) assert.equal(textoSync(s).texto, 'Actualizando los datos', s);
+  const ev = bitacoraEventos({ ultimaSync: { status: 'error', fuente: 'Precios ERP', created_at: '2026-10-08T10:00:00' } }, new Date('2026-10-08T12:00:00'));
+  assert.ok(comoLista(ev).some((e) => e.id === 'sync' && e.texto === 'Falló una actualización de datos · Precios ERP'));
+});
+
+test('cadenaSuministro(): el puerto sólo dice lo que hay (sin «0 con ETA vencida»)', () => {
+  const v = (barcos, tarimas) => cadenaSuministro({ puerto: { barcos, tarimas } }, '2026-11-25').tramos.find((x) => x.clave === 'puerto').volumen;
+  assert.equal(v([], [{}]), '1 recién llegado');
+  assert.equal(v([{ llegaEnDias: -1 }], []), '1 con ETA vencida');
+  assert.equal(v([{ llegaEnDias: 0 }], [{}, {}]), '1 llega hoy · 2 recién llegados');
+  assert.equal(v([], []), 'Sin movimiento');
+});
+
+test('numero / cifraCorta / pesosCorto: negativos contables entre paréntesis (4.12.53)', () => {
+  assert.equal(numero('(1,500)'), -1500); assert.equal(numero(' $(2,000.5) '), -2000.5); assert.equal(numero('( 300 )'), -300);
+  assert.equal(numero('()'), 0); assert.equal(numero('(-5)'), 0); assert.equal(numero('(abc)'), 0); assert.equal(numero('1,200'), 1200);
+  assert.equal(cifraCorta('(15,400)'), '-15 K'); assert.equal(pesosCorto('$(1,250,000)'), '-$1.3 M'); assert.equal(cifraCorta('()'), '0');
+});
+
+test('esClase / oficina: tipo y estado sin importar mayúsculas, acentos ni espacios (4.12.54)', () => {
+  assert.equal(esClase(' Viaje ', 'viaje'), true); assert.equal(esClase('HECHA', 'abierta', 'hecha'), true); assert.equal(esClase('', ''), false);
+  assert.equal(esClase(null, 'viaje'), false); assert.equal(esClase('reunión', 'reunion'), true); assert.equal(esClase('viajes', 'viaje'), false);
+  const base = construirModelo(d, hoy).oficina;
+  const d2 = { ...d, perfiles: d.perfiles.map((p) => ({ ...p, tipo: p.tipo === 'externo' ? ' EXTERNO ' : p.tipo })),
+    agendaHoy: d.agendaHoy.map((it) => ({ ...it, estado: ` ${it.estado.toUpperCase()} ` })), reunionesHoy: [...d.reunionesHoy, { id: 'v', titulo: 'Viaje MTY', fecha: '2026-10-05T08:00:00', tipo: 'Viaje' }] };
+  const o = construirModelo(d2, hoy).oficina;
+  assert.equal(o.personas.length, base.personas.length, '« EXTERNO » sigue fuera');
+  assert.deepEqual(o.personas.map((p) => [p.pendientes, p.hechas]), base.personas.map((p) => [p.pendientes, p.hechas]));
+  assert.equal(o.reuniones, base.reuniones, 'el viaje en «Viaje» no cuenta como reunión');
+});
+
+test('tarjetaDe: persona con conteos negativos cuenta 0, como su globo (4.12.55)', () => {
+  const t = tarjetaDe({ tipo: 'persona', persona: { nombre: 'A', pendientes: '-3', hechas: -2 } }, {});
+  assert.deepEqual(t.numeros, [['Pendientes hoy', '0'], ['Hechas', '0']]);
+  assert.equal(t.estado, 'verde');
+  const t2 = tarjetaDe({ tipo: 'persona', persona: { nombre: 'A', pendientes: 2, hechas: -5 } }, {});
+  assert.deepEqual(t2.numeros, [['Pendientes hoy', '2'], ['Hechas', '0']]);
+  assert.equal(t2.estado, 'ambar');
+});
+
+test('claveTexto(): texto sin espacios, números finitos como texto y lo demás vacío (4.12.56)', () => {
+  assert.equal(claveTexto(' ct '), 'ct'); assert.equal(claveTexto('CT'), 'CT', 'no cambia mayúsculas (eso es claveSku)');
+  assert.equal(claveTexto(10), '10'); assert.equal(claveTexto(0), '0'); assert.equal(claveTexto(-0), '0'); assert.equal(claveTexto(1.5), '1.5');
+  for (const x of [null, undefined, '', '   ', NaN, Infinity, -Infinity, true, false, {}, [], ['ct']]) assert.equal(claveTexto(x), '', JSON.stringify(x));
+});
+
+test('Días de inventario: bordes del semáforo «Días de Inv» de Inicio (< 30 rojo, > 120 ámbar) con días redondeados (4.12.56)', () => {
+  const caso = (v, estado, tono, motivo) => { assert.equal(estadoDias(v), estado, `estado ${v}`); assert.equal(tonoDias(v), tono, `tono ${v}`); assert.equal(motivoDias(v), motivo, `motivo ${v}`); };
+  caso(0, 'critico', 'rojo', 'Sólo 0 días de inventario');
+  caso(29, 'critico', 'rojo', 'Sólo 29 días de inventario');
+  caso(29.6, 'sano', 'verde', null); // se redondea a 30 antes del semáforo, igual que el texto «30 días»
+  caso(30, 'sano', 'verde', null); caso(120, 'sano', 'verde', null); caso(120.4, 'sano', 'verde', null);
+  caso(121, 'sobre', 'ambar', '121 días de inventario (alto)');
+  caso(' 200 ', 'sobre', 'ambar', '200 días de inventario (alto)'); caso('1,200', 'sobre', 'ambar', '1,200 días de inventario (alto)');
+  assert.equal(diasTexto(29.6), '30 días'); assert.equal(diasTexto(1), '1 día');
+  for (const x of [-5, null, undefined, '', '  ', NaN, 'abc', true, {}, []]) { caso(x, null, null, null); assert.equal(diasTexto(x), 'sin medida de días', JSON.stringify(x)); }
+});
+
+test('4.12.59 haceDias(): desde 60 d en meses y desde 365 en años', () => {
+  assert.equal(haceDias(59), 'hace 59 d'); assert.equal(haceDias(60), 'hace 2 meses');
+  assert.equal(haceDias(91), 'hace 3 meses'); assert.equal(haceDias(350), 'hace 11 meses'); assert.equal(haceDias(364), 'hace 11 meses');
+  assert.equal(haceDias(365), 'hace 1 año'); assert.equal(haceDias(800), 'hace 2 años'); assert.equal(haceDias(365000), 'hace 1,000 años');
+});
+
+test('4.12.60 unirTexto(): «NULL», «Null», «nan», «#N/A» del ERP/hojas no salen en el globo', () => {
+  assert.equal(unirTexto('NULL', '820 pz', 'Null', 'nan', 'Infinity', '#N/A', 'None', 'llega hoy'), '820 pz · llega hoy');
+  assert.equal(unirTexto('Nullo', 'NaNa'), 'Nullo · NaNa');
+});
+
+test('4.12.61 faltanDias(): mañana / en N d / en N meses / en N años; pasado = hoy; ilegible → vacío', () => {
+  assert.equal(faltanDias(0), 'hoy'); assert.equal(faltanDias(-4), 'hoy'); assert.equal(faltanDias(1), 'mañana'); assert.equal(faltanDias(3), 'en 3 d');
+  assert.equal(faltanDias(59), 'en 59 d'); assert.equal(faltanDias(60), 'en 2 meses'); assert.equal(faltanDias(364), 'en 11 meses');
+  assert.equal(faltanDias(400), 'en 1 año'); assert.equal(faltanDias('1,200'), 'en 3 años');
+  for (const x of [null, undefined, '', ' ', NaN, 'abc', Infinity, true, {}, []]) assert.equal(faltanDias(x), '');
+});
+
+test('4.12.62 llegaBarco(): meses y años desde 60 días, adelante y tarde', () => {
+  assert.equal(llegaBarco(59), 'llega en 59 d'); assert.equal(llegaBarco(60), 'llega en 2 meses'); assert.equal(llegaBarco(200), 'llega en 7 meses');
+  assert.equal(llegaBarco(365), 'llega en 1 año'); assert.equal(llegaBarco(-59), '59 d tarde'); assert.equal(llegaBarco(-90), '3 meses tarde');
+  assert.equal(llegaBarco(-400), '1 año tarde'); assert.equal(llegaBarco(-800), '2 años tarde'); assert.equal(llegaBarco(-1), '1 d tarde');
+});
+
+test('4.12.63 enMinutos(): desde 24 h en días y desde 60 días en meses/años', () => {
+  assert.equal(enMinutos(1439), 'en 23 h 59 min'); assert.equal(enMinutos(1440), 'en 1 d'); assert.equal(enMinutos(60 * 48), 'en 2 d');
+  assert.equal(enMinutos(1440 * 59), 'en 59 d'); assert.equal(enMinutos(1440 * 90), 'en 3 meses'); assert.equal(enMinutos(1440 * 400), 'en 1 año');
+});
+
+test('4.12.66 cadenaSuministro(): tramos vacíos dicen «Sin …» en vez de ceros', () => {
+  const t = Object.fromEntries(cadenaSuministro({ puerto: { barcos: [] }, cedis: { dias: 10 }, camiones: [], distritos: [] }, '2026-11-25').tramos.map((x) => [x.clave, x.volumen]));
+  assert.equal(t.mar, 'Sin barcos en el mar'); assert.equal(t.camion, 'Sin camiones en ruta'); assert.equal(t.tienda, 'Sin tiendas'); assert.equal(t.cliente, 'Sin clientes finales');
+  const u = Object.fromEntries(cadenaSuministro({ distritos: [{ tiendas: [{ vendio: false }] }] }, '2026-11-25').tramos.map((x) => [x.clave, x.volumen]));
+  assert.equal(u.tienda, '0 de 1 vendieron');
+});
+
+test('4.12.67: misión «Descargar» y arribo de la bitácora sin «· 0 pz»; reunión sin hora no entra a la bitácora', () => {
+  assert.equal(piezasSiHay(1200), '1,200 pz'); assert.equal(piezasSiHay(' 5 '), '5 pz');
+  for (const x of [0, 0.4, -3, null, '', 'abc', NaN]) assert.equal(piezasSiHay(x), '');
+  const h = new Date('2026-11-26T11:00:00');
+  const mis = misionesDelDia({ puerto: { tarimas: [{ id: 'C1' }, { id: 'C2', piezas: 40 }] } }, h).map((x) => x.texto);
+  assert.deepEqual(mis, ['Descargar C1', 'Descargar C2 · 40 pz']);
+  const b = bitacoraEventos({ hoyIso: '2026-11-26', puerto: { barcos: [{ id: 'B1', arribo: '2026-11-25' }] },
+    oficina: { agenda: [{ titulo: 'Sin hora', hora: '', ini: null, estado: 'próxima' }, { titulo: 'Junta', hora: '09:00', ini: 540, estado: 'hecha' }] } }, h).map((x) => x.texto);
+  assert.deepEqual(b, ['Fue Junta', 'Llegó B1 al CEDIS']);
+});
+
+test('4.12.81 duración de reunión en texto con unidad y viaje con fechas al revés', () => {
+  const fin = (d) => reunionesDelDia([{ titulo: 'J', fecha: '2026-11-26T09:00:00', duracion_min: d }], new Date(2026, 10, 26, 8, 0))[0].fin - 540;
+  assert.equal(fin(45), 45); assert.equal(fin(' 45 '), 45); assert.equal(fin('90 min'), 90); assert.equal(fin('90min'), 90); assert.equal(fin('1 h'), 60);
+  assert.equal(fin('1.5 h'), 90); assert.equal(fin('1,5 horas'), 90); assert.equal(fin('1:30'), 90); assert.equal(fin('2 hrs'), 120);
+  for (const x of [null, '', 'abc', -30, 0, '0 min', '-5', {}, [], NaN]) assert.equal(fin(x), 60);
+  const h = new Date(2026, 10, 26, 10, 0);
+  const est = (v) => presenciaPersonas([{ id: 'a' }], [], [{ tipo: 'viaje', creado_por: 'a', ...v }], h)[0].presencia.estado;
+  assert.equal(est({ fecha: '2026-11-28', fecha_fin: '2026-11-24' }), 'viaje');
+  assert.equal(est({ fecha: '2026-11-24', fecha_fin: '2026-11-28' }), 'viaje');
+  assert.equal(est({ fecha: '2026-11-28', fecha_fin: '2026-11-27' }), 'disponible');
+  assert.equal(est({ fecha: '2026-11-26', fecha_fin: 'basura' }), 'viaje');
+  assert.equal(est({ fecha: null, fecha_fin: '2026-11-26' }), 'disponible');
+  assert.equal(presenciaPersonas([{ id: 'a' }], [{ fecha: '2026-11-26T09:00:00', duracion_min: '90 min', creado_por: 'a' }], [], new Date(2026, 10, 26, 10, 15))[0].presencia.estado, 'reunion');
+});
+
+test('4.12.82: cifras con unidad al final en texto', async () => {
+  const M = await import('../src/modules/ciudad/modelo.js');
+  assert.equal(M.numero('3 días'), 3); assert.equal(M.numero('45 d'), 45); assert.equal(M.numero('1 200 pz'), 1200); assert.equal(M.numero('$5,000 MXN'), 5000);
+  assert.equal(M.numero('(1,500) pesos'), -1500); assert.equal(M.numero('12 Piezas.'), 12); assert.equal(M.numero('1 día'), 1);
+  for (const mal of ['días', 'pz', 'd', '°C', 'abc d', '3 dólares']) assert.equal(M.numero(mal), 0, mal);
+  assert.equal(M.dsoTexto('45 días'), 'DSO 45 días'); assert.equal(M.temperaturaTexto('24 °C'), '24°'); assert.equal(M.temperaturaTexto('-3°'), '-3°');
+  assert.equal(M.piezasTexto('1,200 pz'), '1,200 pz'); assert.equal(M.cifraCorta('1,500,000 pz'), '1.5 M');
+  assert.equal(M.llegaBarco('3 días'), 'llega en 3 d'); assert.equal(M.llegaBarco(' 1 d '), 'llega mañana'); assert.equal(M.llegaBarco('1,200'), 'llega en 3 años');
+  assert.equal(M.llegaBarco('días'), 'sin ETA'); assert.equal(M.llegaBarco('-2 d'), '2 d tarde');
+});
+
+test('nombreSucursal: abreviaturas del ERP (4.12.85)', () => {
+  assert.equal(nombreSucursal('PLAZA CD. JUAREZ'), 'Plaza Ciudad Juárez');
+  assert.equal(nombreSucursal('PLAZA GRAL.ESCOBEDO'), 'Plaza General Escobedo');
+  assert.equal(nombreSucursal('SN PEDRO'), 'San Pedro');
+  assert.equal(nombreSucursal('STA. CATARINA CENTRO'), 'Santa Catarina Centro');
+  assert.equal(nombreSucursal('CEDIS CD'), 'Cedis CD');
+  assert.equal(nombreSucursal('GDL CD'), 'GDL CD');
+  assert.equal(nombreSucursal('Cd. Juárez'), 'Cd. Juárez');
+});
+
+test('4.12.87 enMinutos() lee la unidad de minutos y texto con miles', () => {
+  assert.equal(enMinutos('15 min'), 'en 15 min'); assert.equal(enMinutos('90 minutos'), 'en 1 h 30 min'); assert.equal(enMinutos(' 5 mins. '), 'en 5 min');
+  assert.equal(enMinutos('1 minuto'), 'en 1 min'); assert.equal(enMinutos('0 min'), 'empieza ya'); assert.equal(enMinutos('1,500'), 'en 1 d');
+  for (const x of ['min', '-3 min', 'x min', '  ', true, false]) assert.equal(enMinutos(x), '');
+  assert.equal(enMinutos('15 h'), 'en 15 h'); // 4.12.91: las horas ya se leen
+});
+
+test('4.12.88 nombreSucursal(): abreviaturas de domicilio en minúscula', () => {
+  assert.equal(nombreSucursal('PCEL SUC. GUADALAJARA CENTRO'), 'Pcel Suc. Guadalajara Centro'); assert.equal(nombreSucursal('PCEL SUC ZAPOPAN'), 'Pcel Suc Zapopan');
+  assert.equal(nombreSucursal('OFFICE DEPOT AV. VALLARTA NO. 123'), 'Office Depot Av. Vallarta No. 123'); assert.equal(nombreSucursal('BLVD AGUA CALIENTE KM 5'), 'Blvd Agua Caliente km 5');
+  assert.equal(nombreSucursal('SUC.CENTRO'), 'Suc. Centro'); assert.equal(nombreSucursal('COL. CENTRO CDMX'), 'Col. Centro CDMX');
+  assert.equal(nombreSucursal('NO HAY'), 'No Hay'); assert.equal(nombreSucursal('PLAZA CD. JUAREZ'), 'Plaza Ciudad Juárez'); assert.equal(nombreSucursal('S.A. DE C.V.'), 'S.A. de C.V.');
+  assert.equal(nombreSucursal('Pcel SUC. Centro'), 'Pcel SUC. Centro'); // con minúsculas se respeta tal cual
+});
+
+test('porcentaje(): negativo contable entre paréntesis (4.12.90)', () => {
+  assert.equal(porcentaje('(12 %)'), '-12 %'); assert.equal(porcentaje('(3.6)'), '-4 %'); assert.equal(porcentaje(' (1,250%) '), '-1,250 %');
+  assert.equal(porcentaje('(12 %)', { signo: true }), '-12 %'); assert.equal(porcentaje('()'), '—'); assert.equal(porcentaje('(-5)'), '—'); assert.equal(porcentaje('(abc)'), '—');
+  assert.equal(porcentaje('12 %'), '12 %'); assert.equal(porcentaje('-0.4'), '0 %'); assert.equal(porcentaje('  '), '—');
+});
+
+test('enMinutos(): horas en texto (4.12.91)', () => {
+  assert.equal(enMinutos('2 h'), 'en 2 h'); assert.equal(enMinutos('1.5 horas'), 'en 1 h 30 min'); assert.equal(enMinutos('2 hrs.'), 'en 2 h');
+  assert.equal(enMinutos('1 hora'), 'en 1 h'); assert.equal(enMinutos('1 h 30 min'), 'en 1 h 30 min'); assert.equal(enMinutos('1 hora y 5 minutos'), 'en 1 h 5 min');
+  assert.equal(enMinutos('1:30'), 'en 1 h 30 min'); assert.equal(enMinutos('0:00'), 'empieza ya'); assert.equal(enMinutos('1:75'), ''); assert.equal(enMinutos('h'), '');
+  assert.equal(enMinutos('15 min'), 'en 15 min'); assert.equal(enMinutos('1,500'), 'en 1 d'); assert.equal(enMinutos('48 h'), 'en 2 d');
+});
+
+test('4.12.92 enMinutos(): formas compactas «1h30», «1:30 h» y «90 m»', () => {
+  assert.equal(enMinutos('1h30'), 'en 1 h 30 min'); assert.equal(enMinutos('1h30m'), 'en 1 h 30 min'); assert.equal(enMinutos('2 h 5 m'), 'en 2 h 5 min');
+  assert.equal(enMinutos('1:30 h'), 'en 1 h 30 min'); assert.equal(enMinutos('1:30 hrs'), 'en 1 h 30 min'); assert.equal(enMinutos('90 m'), 'en 1 h 30 min');
+  assert.equal(enMinutos('45m'), 'en 45 min'); assert.equal(enMinutos('1h75'), ''); assert.equal(enMinutos('m'), ''); assert.equal(enMinutos('1 h 30 min'), 'en 1 h 30 min');
+  assert.equal(enMinutos('1,5 h'), 'en 1 h 30 min'); assert.equal(enMinutos('1,5 horas'), 'en 1 h 30 min'); assert.equal(enMinutos('media hora'), 'en 30 min');
+  assert.equal(enMinutos('1 hora y media'), 'en 1 h 30 min'); assert.equal(enMinutos('2 horas y cuarto'), 'en 2 h 15 min'); assert.equal(enMinutos('1 h y tres cuartos'), 'en 1 h 45 min');
+  assert.equal(enMinutos('01:30:00'), 'en 1 h 30 min'); assert.equal(enMinutos('00:45:40'), 'en 46 min'); assert.equal(enMinutos('1:75:00'), ''); assert.equal(enMinutos('y media'), '');
+  assert.equal(enMinutos('en 15 minutos'), 'en 15 min'); assert.equal(enMinutos('dentro de una hora'), 'en 1 h'); assert.equal(enMinutos('faltan dos horas y media'), 'en 2 h 30 min');
+  assert.equal(enMinutos('aprox. 20 min'), 'en 20 min'); assert.equal(enMinutos('un cuarto de hora'), 'en 15 min'); assert.equal(enMinutos('tres cuartos de hora'), 'en 45 min');
+  assert.equal(enMinutos('empieza en 5 min'), 'en 5 min'); assert.equal(enMinutos('media hora'), 'en 30 min'); assert.equal(enMinutos('una'), ''); assert.equal(enMinutos('en'), '');
+});
+test('4.12.94: coma decimal en texto', async () => {
+  const M = await import('../src/modules/ciudad/modelo.js');
+  assert.equal(M.numero('24,5'), 24.5); assert.equal(M.numero('-3,2'), -3.2); assert.equal(M.numero('$1,50'), 1.5); assert.equal(M.numero('(1,5)'), -1.5);
+  assert.equal(M.numero('12,5%'), 12.5); assert.equal(M.numero('45,5 días'), 45.5); assert.equal(M.numero('0,45'), 0.45);
+  assert.equal(M.numero('1,200'), 1200, 'miles siguen'); assert.equal(M.numero('1,234,567'), 1234567); assert.equal(M.numero('$5,000 MXN'), 5000);
+  assert.equal(M.temperaturaTexto('24,5'), '25°'); assert.equal(M.temperaturaTexto('-3,2'), '-3°'); assert.equal(M.dsoTexto('45,5'), 'DSO 46 días');
+});
+
+test('numero / cifraCorta: montos abreviados «1.2M», «2.5K», «3 mil», «1.5 millones», «MXN 5,000» (4.12.95)', () => {
+  assert.equal(numero('1.2M'), 1200000); assert.equal(numero('$1.5 M'), 1500000); assert.equal(numero('2.5K'), 2500); assert.equal(numero('-2.5k'), -2500);
+  assert.equal(numero('3 mil'), 3000); assert.equal(numero('1.5 millones'), 1500000); assert.equal(numero('1 millón'), 1000000); assert.equal(numero('4 MDP'), 4000000);
+  assert.equal(numero('4.35MM'), 4350000, 'sin error de punto flotante'); assert.equal(numero('(1,5 M)'), -1500000); assert.equal(numero('MXN 5,000'), 5000);
+  assert.equal(numero('90 m'), 0, 'm minúscula sola no es millón'); assert.equal(numero('M'), 0); assert.equal(numero('k'), 0); assert.equal(numero('1e6'), 1000000);
+  assert.equal(cifraCorta('1.2M'), '1.2 M'); assert.equal(pesosCorto('$2.5K'), '$2.5 K'); assert.equal(numero('1,200'), 1200, 'miles siguen');
+});
+
+test('4.12.96: plural() lee el número en texto con unidad, «$» y «K»', () => {
+  assert.equal(plural('3 días', 'día'), '3 días'); assert.equal(plural('12 pz', 'pieza'), '12 piezas'); assert.equal(plural('1.2 K', 'pedido'), '1,200 pedidos');
+  assert.equal(plural('$1,200', 'peso'), '1,200 pesos'); assert.equal(plural('1 día', 'día'), '1 día'); assert.equal(plural('abc', 'tienda'), '0 tiendas');
+  assert.equal(plural('  ', 'día'), '0 días'); assert.equal(plural('1,200', 'pedido'), '1,200 pedidos'); assert.equal(plural('-0.2', 'día'), '0 días');
+});
+test('4.12.100: contenedorCerrado() reconoce concluido/cancelado/cerrado en femenino, acentos y guiones', () => {
+  for (const s of ['CONCLUIDO', 'Concluida', 'cancelado', 'CANCELADA', 'Cerrado', 'cerrada', ' CANCELADO ', 'PO_CANCELADA', 'Concluídos']) assert.equal(contenedorCerrado(s), true, s);
+  for (const s of ['TRANSITO MARITIMO', 'EN PUERTO', '', null, undefined, 42, 'PROXIMO A ZARPAR', 'CERRADURA', 'INCONCLUIDO']) assert.equal(contenedorCerrado(s), false, String(s));
+  const m = construirModelo({ contenedores: [
+    { contenedor: 'A1', estatus: 'Cancelada', eta_puerto: '2026-12-05' },
+    { contenedor: 'B2', estatus: 'Concluida', eta_puerto: '2026-12-05' },
+    { contenedor: 'C3', estatus: 'TRANSITO MARITIMO', eta_puerto: '2026-12-05' },
+  ] }, new Date('2026-11-27T12:00:00'));
+  assert.deepEqual(m.puerto.barcos.map((b) => b.id), ['C3']);
+});
+
+test('4.12.102: nombreSucursal()/nombreCiudad() capitalizan tras paréntesis, comillas, «_» y «/»', () => {
+  assert.equal(nombreSucursal('LIVERPOOL (PERISUR)'), 'Liverpool (Perisur)'); assert.equal(nombreCiudad('LIVERPOOL (PERISUR)'), 'Liverpool (Perisur)');
+  assert.equal(nombreSucursal('(GDL) PLAZA'), '(GDL) Plaza'); assert.equal(nombreSucursal('"LA GRAN PLAZA"'), '"La Gran Plaza"');
+  assert.equal(nombreSucursal('CYBERPUERTA_GDL'), 'Cyberpuerta_GDL'); assert.equal(nombreSucursal('PLAZA DEL SOL / GDL'), 'Plaza del Sol / GDL');
+  assert.equal(nombreSucursal('MERIDA, YUC.'), 'Mérida, YUC.'); assert.equal(nombreSucursal('OFFICE DEPOT (S.A. DE C.V.)'), 'Office Depot (S.A. de C.V.)');
+  assert.equal(nombreCiudad('OFFICE DEPOT (S.A. DE C.V.)'), 'Office Depot (S.A. de C.V.)'); assert.equal(nombreCiudad('MERIDA, YUC.'), 'Mérida, Yuc.');
+  assert.equal(nombreCiudad('SAN LUIS POTOSI, S.L.P.'), 'San Luis Potosí, S.L.P.'); assert.equal(nombreSucursal('SAMS CLUB - LEON GTO'), 'Sams Club - León Gto');
+});
+
+test('nombreCiudad: conserva la eñe y los acentos del original (4.12.103)', () => {
+  assert.equal(nombreCiudad('CAÑADA'), 'Cañada'); assert.equal(nombreCiudad('LA MONTAÑA'), 'La Montaña');
+  assert.equal(nombreCiudad('PEÑA DE BERNAL'), 'Peña de Bernal'); assert.equal(nombreCiudad('peñón de los baños'), 'Peñón de los Baños');
+  assert.equal(nombreCiudad('CANADA'), 'Canada'); // sin ñ en el original no se adivina
+  assert.equal(nombreCiudad('MÉRIDA'), 'Mérida'); assert.equal(nombreCiudad('CD. JUÁREZ'), 'Ciudad Juárez');
+  assert.equal(nombreCiudad('Ciudad de México'), 'CDMX'); assert.equal(nombreCiudad('CD.OBREGÓN'), 'Ciudad Obregón');
+  assert.equal(nombreCiudad('San Luis Potosí, S.L.P.'), 'San Luis Potosí, S.L.P.');
+  assert.equal(nombreCiudad('CAN\u0303ADA'), 'Cañada'); // ñ descompuesta (NFD)
+  // 4.12.157: más municipios con acento
+  assert.equal(nombreCiudad('COLON QRO'), 'Colón, Qro.'); assert.equal(nombreCiudad('PABELLON DE ARTEAGA'), 'Pabellón de Arteaga');
+  assert.equal(nombreCiudad('CD. CONSTITUCION'), 'Ciudad Constitución'); assert.equal(nombreCiudad('IXTLAHUACAN DE LOS MEMBRILLOS'), 'Ixtlahuacán de los Membrillos');
+  assert.equal(nombreCiudad('ALAMO TEMAPACHE'), 'Álamo Temapache'); assert.equal(nombreCiudad('COLONIA CENTRO'), 'Colonia Centro');
+  // 4.12.158: municipios de Jalisco y el Bajío
+  assert.equal(nombreCiudad('PONCITLAN'), 'Poncitlán'); assert.equal(nombreCiudad('UNION DE TULA'), 'Unión de Tula');
+  assert.equal(nombreCiudad('SAN SEBASTIAN DEL OESTE'), 'San Sebastián del Oeste'); assert.equal(nombreCiudad('CORTAZAR GTO'), 'Cortázar, Gto.');
+  assert.equal(nombreCiudad('LA HUERTA'), 'La Huerta');
+  // 4.12.159: norte, sureste y Edomex
+  assert.equal(nombreCiudad('JALPA DE MENDEZ'), 'Jalpa de Méndez'); assert.equal(nombreCiudad('GRAL. TERAN'), 'General Terán');
+  assert.equal(nombreCiudad('VILLA DEL CARBON'), 'Villa del Carbón'); assert.equal(nombreCiudad('SAN MARTIN DE LAS PIRAMIDES'), 'San Martín de las Pirámides');
+  assert.equal(nombreCiudad('CD. SERDAN'), 'Ciudad Serdán'); assert.equal(nombreCiudad('HUNUCMA YUC'), 'Hunucmá, Yuc.');
+  assert.equal(nombreCiudad('GENERAL TREVINO'), 'General Treviño'); assert.equal(nombreCiudad('PLUTARCO ELIAS CALLES'), 'Plutarco Elías Calles');
+  assert.equal(nombreCiudad(123), ''); assert.equal(nombreCiudad(null), '');
+});
+test('nombreCiudad / nombreSucursal: plazas comunes con acento (4.12.103)', () => {
+  assert.equal(nombreCiudad('GALERIAS GUADALAJARA'), 'Galerías Guadalajara'); assert.equal(nombreCiudad('PLAZA SATELITE'), 'Plaza Satélite');
+  assert.equal(nombreSucursal('MULTIPLAZA ARAGON'), 'Multiplaza Aragón'); assert.equal(nombreSucursal('CANCUN MALECON'), 'Cancún Malecón');
+  assert.equal(nombreSucursal('ALMACEN GENERAL'), 'Almacén General'); assert.equal(nombreSucursal('PLAZA JARDIN'), 'Plaza Jardín');
+  assert.equal(nombreSucursal('Galerias GDL'), 'Galerias GDL'); // mixta se respeta
+});
+test('nombreCiudad / nombreSucursal: más municipios con acento (4.12.105)', () => {
+  for (const [s, r] of [['EL MARQUES', 'El Marqués'], ['PARAISO', 'Paraíso'], ['MOROLEON', 'Moroleón'], ['TIZIMIN', 'Tizimín'],
+    ['CUATRO CIENEGAS', 'Cuatro Ciénegas'], ['CIENEGA DE FLORES', 'Ciénega de Flores'], ['VILLA DE ALVAREZ', 'Villa de Álvarez'],
+    ['EBANO', 'Ébano'], ['IZUCAR DE MATAMOROS', 'Izúcar de Matamoros'], ['ESCARCEGA', 'Escárcega'], ['EL MARQUÉS', 'El Marqués']]) assert.equal(nombreCiudad(s), r);
+  assert.equal(nombreSucursal('PLAZA PASEO CHAMPOTON'), 'Plaza Paseo Champotón');
+});
+
+test('nombrePersona(): signos al inicio y siglas entre paréntesis (4.12.107)', () => {
+  assert.equal(nombrePersona({ nombre: 'JUAN PÉREZ (JP)' }), 'Juan Pérez (JP)');
+  assert.equal(nombrePersona({ nombre: 'ANA "LA JEFA" LÓPEZ' }), 'Ana "La Jefa" López');
+  assert.equal(nombrePersona({ nombre: 'luis.garcía' }), 'Luis.García');
+  assert.equal(nombrePersona({ nombre: 'MARÍA (VENTAS)' }), 'María (Ventas)');
+  assert.equal(nombrePersona({ nombre: 'JOSÉ DE LA CRUZ' }), 'José de la Cruz');
+  assert.equal(nombrePersona({ nombre: "ANA-MARÍA O'NEIL" }), "Ana-María O'Neil");
+  assert.equal(nombrePersona({ email: 'm.a.lopez@x.com' }), 'M. A. López');
+  assert.equal(nombrePersona({ email: 'j.perez@x.com' }), 'J. Pérez');
+  assert.equal(nombrePersona({ email: '123@x.com' }), 'Persona');
+});
+
+test('4.12.109: más unidades de conteo al final', async () => {
+  const M = await import('../src/modules/ciudad/modelo.js');
+  assert.equal(M.numero('1,500 pzs'), 1500); assert.equal(M.numero('1500 pcs'), 1500); assert.equal(M.numero('1500 pzs.'), 1500);
+  assert.equal(M.numero('12 tiendas'), 12); assert.equal(M.numero('3 sucursales'), 3); assert.equal(M.numero('1 sucursal'), 1);
+  assert.equal(M.numero('4 clientes'), 4); assert.equal(M.numero('5 cajas'), 5); assert.equal(M.numero('6 tarimas'), 6);
+  assert.equal(M.numero('8 contenedores'), 8); assert.equal(M.numero('2 personas'), 2); assert.equal(M.numero('7 SKUs'), 7);
+  assert.equal(M.numero('10 u'), 10); assert.equal(M.numero('5 días hábiles'), 5); assert.equal(M.numero('30 dias naturales'), 30);
+  assert.equal(M.piezasTexto('1,500 pzs'), '1,500 pz'); assert.equal(M.plural('3 tiendas', 'tienda'), '3 tiendas');
+  assert.equal(M.numero('tiendas'), 0); assert.equal(M.numero('pzs'), 0); assert.equal(M.numero('1.5 M'), 1500000); assert.equal(M.numero('3 mil'), 3000);
+});
+
+test('4.12.111: leeDias() con cantidades en palabras', () => {
+  assert.equal(llegaBarco('una semana'), 'llega en 7 d'); assert.equal(llegaBarco('UNA SEMANA'), 'llega en 7 d'); assert.equal(haceDias('Un mes'), 'hace 30 d');
+  assert.equal(faltanDias('medio año'), 'en 6 meses'); assert.equal(llegaBarco('dos semanas'), 'llega en 14 d'); assert.equal(haceDias('tres días'), 'hace 3 d');
+  assert.equal(llegaBarco('un día'), 'llega mañana'); assert.equal(faltanDias('doce meses'), 'en 1 año'); assert.equal(llegaBarco('media semana'), 'llega en 4 d');
+  assert.equal(llegaBarco('una'), 'sin ETA'); assert.equal(haceDias('uno'), ''); assert.equal(llegaBarco('unas semanas'), 'sin ETA');
+});
+
+test('4.12.112: leeDias() con «y medio/a»', () => {
+  assert.equal(llegaBarco('2 semanas y media'), 'llega en 18 d'); assert.equal(haceDias('una semana y media'), 'hace 11 d');
+  assert.equal(faltanDias('3 días y medio'), 'en 4 d'); assert.equal(llegaBarco('un año y medio'), 'llega en 1 año'); assert.equal(haceDias('dos meses y medio'), 'hace 3 meses');
+  assert.equal(llegaBarco('y medio'), 'sin ETA'); assert.equal(llegaBarco('1 y medio'), 'sin ETA');
+});
+
+test('4.12.113: leeDias() con rangos y horas', () => {
+  assert.equal(llegaBarco('3-5 días'), 'llega en 5 d'); assert.equal(llegaBarco('15–20 dias'), 'llega en 20 d'); assert.equal(llegaBarco('3 a 5 semanas'), 'llega en 35 d');
+  assert.equal(haceDias('5-3 días'), 'hace 5 d'); assert.equal(llegaBarco('48 horas'), 'llega en 2 d'); assert.equal(llegaBarco('24 h'), 'llega mañana');
+  assert.equal(haceDias('72 hrs'), 'hace 3 d'); assert.equal(llegaBarco('1-2'), 'llega en 2 d'); assert.equal(llegaBarco('-3'), '3 d tarde');
+  assert.equal(llegaBarco('horas'), 'sin ETA'); assert.equal(llegaBarco('3 - '), 'sin ETA');
+});
+
+test('4.12.114: leeDias() con aproximaciones', () => {
+  assert.equal(llegaBarco('~5 días'), 'llega en 5 d'); assert.equal(llegaBarco('aprox. 10 días'), 'llega en 10 d'); assert.equal(haceDias('aprox 10 dias'), 'hace 10 d');
+  assert.equal(llegaBarco('≈ 3 semanas'), 'llega en 21 d'); assert.equal(llegaBarco('unos 5 días'), 'llega en 5 d'); assert.equal(haceDias('cerca de 4 días'), 'hace 4 d');
+  assert.equal(llegaBarco('5 días aprox.'), 'llega en 5 d'); assert.equal(llegaBarco('aproximadamente una semana'), 'llega en 7 d'); assert.equal(llegaBarco('unas semanas'), 'sin ETA');
+  assert.equal(llegaBarco('aprox.'), 'sin ETA'); assert.equal(llegaBarco('~'), 'sin ETA');
+});
+
+test('4.12.115: leeDias() con «en», «dentro de», «faltan»', () => {
+  assert.equal(llegaBarco('en 5 días'), 'llega en 5 d'); assert.equal(llegaBarco('dentro de 2 semanas'), 'llega en 14 d'); assert.equal(llegaBarco('faltan 3 días'), 'llega en 3 d');
+  assert.equal(llegaBarco('llega en una semana'), 'llega en 7 d'); assert.equal(llegaBarco('en aprox. 10 días'), 'llega en 10 d'); assert.equal(llegaBarco('Falta 1 día'), 'llega mañana');
+  assert.equal(llegaBarco('en'), 'sin ETA'); assert.equal(llegaBarco('en camino'), 'sin ETA'); assert.equal(llegaBarco('dentro de'), 'sin ETA');
+});
+test('4.12.118: signo menos tipográfico (−, –, —, －) en números de texto', () => {
+  assert.equal(numero('−12'), -12); assert.equal(numero('–5'), -5); assert.equal(numero('— 3,5'), -3.5); assert.equal(numero('－7'), -7);
+  assert.equal(porcentaje('−12 %'), '-12 %'); assert.equal(porcentaje('−8', { signo: true }), '-8 %'); assert.equal(cifraCorta('−1.5 M'), '-1.5 M');
+  assert.equal(temperaturaTexto('−3 °C'), '-3°'); assert.equal(numero('5–10'), 0); assert.equal(numero('1,200'), 1200);
+});
+test('4.12.119: haceDias() con «hace», «atrás», «de antigüedad»', () => {
+  assert.equal(haceDias('hace 3 días'), 'hace 3 d'); assert.equal(haceDias('3 días atrás'), 'hace 3 d'); assert.equal(haceDias('Desde hace 2 semanas'), 'hace 14 d');
+  assert.equal(haceDias('hace una semana'), 'hace 7 d'); assert.equal(haceDias('2 meses de antiguedad'), 'hace 2 meses'); assert.equal(haceDias('hace 1 día'), 'ayer');
+  assert.equal(haceDias('hace'), ''); assert.equal(haceDias('atrás'), ''); assert.equal(haceDias('hace mucho'), ''); assert.equal(faltanDias('en 2 semanas'), 'en 14 d');
+});
+
+test('4.12.120 días relativos, quincenas y números en palabras hasta sesenta', () => {
+  assert.equal(haceDias('ayer'), 'ayer'); assert.equal(haceDias('Antier'), 'hace 2 d'); assert.equal(haceDias('anteayer.'), 'hace 2 d');
+  assert.equal(haceDias('antes de ayer'), 'hace 2 d'); assert.equal(haceDias('hoy'), 'hoy'); assert.equal(haceDias('mañana'), 'hoy');
+  assert.equal(faltanDias('hoy'), 'hoy'); assert.equal(faltanDias('Mañana'), 'mañana'); assert.equal(faltanDias('pasado mañana'), 'en 2 d');
+  assert.equal(llegaBarco('mañana'), 'llega mañana'); assert.equal(llegaBarco('HOY'), 'llega hoy'); assert.equal(llegaBarco('manana'), 'llega mañana');
+  assert.equal(faltanDias('ayer'), 'hoy'); // 4.12.199: lo pasado = «hoy» assert.equal(llegaBarco('antier'), 'sin ETA');
+  assert.equal(faltanDias('una quincena'), 'en 15 d'); assert.equal(haceDias('2 quincenas'), 'hace 30 d'); assert.equal(llegaBarco('quincena'), 'sin ETA');
+  assert.equal(faltanDias('quince días'), 'en 15 d'); assert.equal(haceDias('hace treinta días'), 'hace 30 d'); assert.equal(llegaBarco('en veinte días'), 'llega en 20 d');
+  assert.equal(faltanDias('sesenta días'), 'en 2 meses');
+  assert.equal(enMinutos('quince minutos'), enMinutos('15 min')); assert.equal(enMinutos('veinte min'), enMinutos(20));
+});
+
+test('4.12.149 próxima semana / mes que entra y «(aprox.)» al final', () => {
+  assert.equal(llegaBarco('la próxima semana'), 'llega en 7 d'); assert.equal(faltanDias('Semana que entra'), 'en 7 d'); assert.equal(llegaBarco('la proxima semana.'), 'llega en 7 d');
+  assert.equal(faltanDias('el próximo mes'), 'en 30 d'); assert.equal(llegaBarco('el mes que viene'), 'llega en 30 d');
+  assert.equal(haceDias('la próxima semana'), 'hoy'); assert.equal(haceDias('el mes que entra'), 'hoy');
+  assert.equal(llegaBarco('5 días (aprox)'), 'llega en 5 d'); assert.equal(haceDias('10 días (aprox.)'), 'hace 10 d'); assert.equal(llegaBarco('2 semanas ( ~ )'), 'llega en 14 d');
+  assert.equal(llegaBarco('próxima'), 'sin ETA'); assert.equal(llegaBarco('(aprox)'), 'sin ETA'); assert.equal(llegaBarco('la semana pasada'), 'sin ETA');
+});
+
+test('4.12.151 haceDias con plazo a futuro = hoy', () => {
+  assert.equal(haceDias('en 3 días'), 'hoy'); assert.equal(haceDias('dentro de 2 semanas'), 'hoy'); assert.equal(haceDias('Faltan 5 días'), 'hoy');
+  assert.equal(haceDias('hace 3 días'), 'hace 3 d'); assert.equal(haceDias('3 días'), 'hace 3 d'); assert.equal(haceDias('entrega 3'), '');
+  assert.equal(faltanDias('en 3 días'), 'en 3 d'); assert.equal(faltanDias('mañana'), 'mañana'); assert.equal(faltanDias(5), 'en 5 d');
+});
+
+test('4.12.124 apóstrofo y guion bajo como separador de miles', () => {
+  assert.equal(numero("1'200,000"), 1200000); assert.equal(numero('1’200.50'), 1200.5); assert.equal(numero('1_200_000'), 1200000);
+  assert.equal(numero("1'234'567"), 1234567); assert.equal(numero("$1'500"), 1500); assert.equal(cifraCorta("1'200,000"), '1.2 M');
+  assert.equal(numero("12'3456"), 0); assert.equal(numero("5'"), 0);
+});
+
+test('4.12.125 temperaturaTexto() pasa Kelvin a Celsius', () => {
+  assert.equal(temperaturaTexto('297.15 K'), '24°'); assert.equal(temperaturaTexto('297K'), '24°'); assert.equal(temperaturaTexto('273.15 kelvin'), '0°');
+  assert.equal(temperaturaTexto('-5 K'), ''); assert.equal(temperaturaTexto('24 °C'), '24°'); assert.equal(temperaturaTexto('75 °F'), '24°');
+});
+
+test('4.12.126 porcentaje() con «por ciento» y «pct»', () => {
+  assert.equal(porcentaje('12 por ciento'), '12 %'); assert.equal(porcentaje('12 porciento'), '12 %'); assert.equal(porcentaje('12.5 pct'), '13 %');
+  assert.equal(porcentaje('(3 por ciento)'), '-3 %'); assert.equal(porcentaje('por ciento'), '—'); assert.equal(porcentaje('8 pct', { signo: true }), '+8 %');
+});
+
+test('4.12.128 numero() con «mil millones» y moneda tras el múltiplo', () => {
+  assert.equal(numero('3 mil millones'), 3e9); assert.equal(numero('1.2 mil millones'), 1.2e9); assert.equal(numero('2 millones de pesos'), 2e6);
+  assert.equal(numero('5 mil pesos'), 5000); assert.equal(numero('1.5 M de MXN'), 1.5e6); assert.equal(numero('(2 mil millones)'), -2e9);
+  assert.equal(numero('5 mdd'), 0); assert.equal(numero('2 mil'), 2000); assert.equal(numero('1.5 millones'), 1.5e6); assert.equal(cifraCorta('2 millones de pesos'), '2.0 M');
+});
+test('4.12.127 numero() con miles en punto y coma decimal (formato europeo)', () => {
+  assert.equal(numero('1.200,50'), 1200.5); assert.equal(numero('$1.234.567,89'), 1234567.89); assert.equal(numero('1.200.000'), 1200000);
+  assert.equal(numero('(1.200,50)'), -1200.5); assert.equal(numero('1 200,5'), 1200.5); assert.equal(numero('1.234.567,89 MXN'), 1234567.89);
+  assert.equal(numero('1.200'), 1.2); assert.equal(numero('1,200.50'), 1200.5); assert.equal(numero('1.2.3'), 0); assert.equal(cifraCorta('1.200.000'), '1.2 M');
+});
+
+test('4.12.129 porcentaje() con «percent», «per cent», «por cien» y «porc.»', () => {
+  assert.equal(porcentaje('12 percent'), '12 %'); assert.equal(porcentaje('12.5 Per Cent'), '13 %'); assert.equal(porcentaje('12 por cien'), '12 %');
+  assert.equal(porcentaje('12 porc.'), '12 %'); assert.equal(porcentaje('(3 percent)'), '-3 %'); assert.equal(porcentaje('percent'), '—');
+  assert.equal(porcentaje('4 percent', { signo: true }), '+4 %'); assert.equal(porcentaje('12 por ciento'), '12 %');
+});
+
+test('4.12.135 numero() / porcentaje() / cifraCorta() con el negativo al final (SAP/ERP)', () => {
+  assert.equal(numero('1,200-'), -1200); assert.equal(numero('$1,200.50-'), -1200.5); assert.equal(numero('1.200,50-'), -1200.5);
+  assert.equal(numero('1,200 MXN-'), -1200); assert.equal(numero(' 350- '), -350); assert.equal(numero('350 -'), 0); assert.equal(numero('1,200−'), -1200);
+  assert.equal(numero('-5-'), 0); assert.equal(numero('1-2'), 0); assert.equal(numero('-'), 0); assert.equal(numero('1,200'), 1200);
+  assert.equal(porcentaje('12 %-'), '-12 %'); assert.equal(porcentaje('3-'), '-3 %'); assert.equal(cifraCorta('1,500,000-'), '-1.5 M');
+});
+test('nombreCiudad: estado abreviado al final sin coma (4.12.139)', () => {
+  for (const [s, r] of [['LEON GTO', 'León, Gto.'], ['MONTERREY NL', 'Monterrey, N.L.'], ['CANCUN QROO', 'Cancún, Q. Roo'], ['QUERETARO QRO.', 'Querétaro, Qro.'],
+    ['SAN LUIS POTOSI SLP', 'San Luis Potosí, S.L.P.'], ['TIJUANA BC', 'Tijuana, B.C.'], ['CD. JUAREZ CHIH', 'Ciudad Juárez, Chih.'], ['LEON, GTO.', 'León, Gto.'],
+    ['EDO DE MEX', 'Estado de México'], ['GTO', 'Gto.'], ['GUADALAJARA', 'Guadalajara'], ['EDO. DE MEXICO', 'Estado de México']]) assert.equal(nombreCiudad(s), r);
+});
+
+test('nombreCiudad: siglas de ciudad y estado sueltas, «DE MEX» (4.12.142)', () => {
+  for (const [s, r] of [['GDL', 'Guadalajara'], ['Gdl', 'Guadalajara'], ['MTY.', 'Monterrey'], ['EDOMEX', 'Estado de México'], ['SLP', 'S.L.P.'], ['NL', 'N.L.'],
+    ['QRO', 'Qro.'], ['QROO', 'Q. Roo'], ['BCS', 'B.C.S.'], ['EDO. DE MEX', 'Estado de México'], ['ESTADO DE MEX.', 'Estado de México'],
+    ['NAUCALPAN, EDO. DE MEX.', 'Naucalpan, Estado de México'], ['TOLUCA, EDO DE MEX', 'Toluca, Estado de México'], ['MEXICALI', 'Mexicali'],
+    ['GDL CENTRO', 'Gdl Centro'], ['CDMX', 'CDMX'], ['SAN LUIS POTOSI, S.L.P.', 'San Luis Potosí, S.L.P.']]) assert.equal(nombreCiudad(s), r, s);
+});
+
+test('nombreCiudad: coma pegada, sigla tras coma y «EDO MEX» (4.12.143)', () => {
+  for (const [s, r] of [['MONTERREY,NL', 'Monterrey, N.L.'], ['LEON,GTO.', 'León, Gto.'], ['MONTERREY, NL', 'Monterrey, N.L.'], ['TIJUANA , BC', 'Tijuana, B.C.'],
+    ['EDO MEX', 'Estado de México'], ['EDO. MEX.', 'Estado de México'], ['NAUCALPAN, EDO MEX', 'Naucalpan, Estado de México'], ['NAUCALPAN,EDO. MEX.', 'Naucalpan, Estado de México'],
+    ['GUADALAJARA, JALISCO', 'Guadalajara, Jalisco'], ['GUADALAJARA, JAL., MEXICO', 'Guadalajara, Jal., México'], ['MEXICO, D.F.', 'CDMX'],
+    ['SAN LUIS POTOSI, S.L.P.', 'San Luis Potosí, S.L.P.'], ['1,200', '']]) assert.equal(nombreCiudad(s), r, s);
+});
+test('nombreCiudad: sigla con puntos sin coma, Morelos y Sinaloa (4.12.145)', () => {
+  for (const [s, r] of [['ENSENADA B.C.', 'Ensenada, B.C.'], ['APODACA, N. L.', 'Apodaca, N.L.'], ['CHETUMAL Q.ROO', 'Chetumal, Q. Roo'],
+    ['CUERNAVACA MOR', 'Cuernavaca, Mor.'], ['CULIACAN, SIN.', 'Culiacán, Sin.'], ['STA. ROSALIA', 'Santa Rosalía'], ['LA PAZ, B. C. S.', 'La Paz, B.C.S.'],
+    ['SAN LUIS POTOSI S.L.P.', 'San Luis Potosí, S.L.P.'], ['MERIDA, YUC.', 'Mérida, Yuc.'], ['EDO DE MEX', 'Estado de México'], ['MOR', 'Mor.'],
+    ['CD. JUAREZ', 'Ciudad Juárez'], ['PTO. VALLARTA', 'Puerto Vallarta'], ['LAGOS DE MORENO', 'Lagos de Moreno']]) assert.equal(nombreCiudad(s), r, s);
+});
+test('nombreCiudad: estado completo al final sin coma y «GTZ» (4.12.146)', () => {
+  for (const [s, r] of [['ZAPOPAN JALISCO', 'Zapopan, Jalisco'], ['LEON GUANAJUATO', 'León, Guanajuato'], ['SAN NICOLAS NUEVO LEON', 'San Nicolás, Nuevo León'],
+    ['LA PAZ BAJA CALIFORNIA SUR', 'La Paz, Baja California Sur'], ['TIJUANA BAJA CALIFORNIA', 'Tijuana, Baja California'], ['CANCUN QUINTANA ROO', 'Cancún, Quintana Roo'],
+    ['CD VALLES SAN LUIS POTOSI', 'Ciudad Valles, San Luis Potosí'], ['TUXTLA GTZ', 'Tuxtla Gutiérrez'], ['MORELIA MICHOACAN', 'Morelia, Michoacán'],
+    // sin cambio: conector, prefijo de lugar, municipios con nombre de estado, el estado solo y la coma ya puesta
+    ['VICTORIA DE DURANGO', 'Victoria de Durango'], ['CIUDAD HIDALGO', 'Ciudad Hidalgo'], ['PUERTO MORELOS', 'Puerto Morelos'], ['DOLORES HIDALGO', 'Dolores Hidalgo'],
+    ['VICENTE GUERRERO', 'Vicente Guerrero'], ['SAN LUIS POTOSI', 'San Luis Potosí'], ['NUEVO LEON', 'Nuevo León'], ['JALISCO', 'Jalisco'], ['ZAPOPAN, JALISCO', 'Zapopan, Jalisco'],
+    ['SANTIAGO DE QUERETARO', 'Santiago de Querétaro'], ['CD. JUAREZ', 'Ciudad Juárez'], ['LEON GTO', 'León, Gto.']]) assert.equal(nombreCiudad(s), r, s);
+});
+test('numero(): unidad tras el múltiplo y conteos de tareas (4.12.150)', () => {
+  for (const [s, r] of [['1.2 mil pz', 1200], ['2.5k piezas', 2500], ['3 millones de unidades', 3e6], ['12 tareas', 12], ['3 pendientes', 3], ['2 hechas', 2],
+    ['1,200 pz', 1200], ['5 mil pesos', 5000], ['3 mil', 3000], ['5 m pz', 0], ['mil', 0], ['pz', 0]]) assert.equal(numero(s), r, s);
+  assert.equal(piezasTexto('1.2 mil pz'), '1,200 pz'); assert.equal(pendientesTexto('3 pendientes', '2 hechas'), '3 pendientes hoy · 2 hechas');
+});
+
+test('nombreSucursal() / nombreCiudad(): plazas, colonias y giros acentuados (4.12.161)', () => {
+  for (const [s, r] of [['PLAZA AMERICAS CANCUN', 'Plaza Américas Cancún'], ['CENTRO HISTORICO', 'Centro Histórico'], ['SAN ANGEL', 'San Ángel'],
+    ['AV. REVOLUCION', 'Av. Revolución'], ['PAPELERIA SAN JERONIMO', 'Papelería San Jerónimo'], ['PLAZA PACIFICO', 'Plaza Pacífico'],
+    ['HEROES TECAMAC', 'Héroes Tecámac'], ['OPTICA LINEA ELECTRONICA', 'Óptica Línea Electrónica'], ['Plaza Americas', 'Plaza Americas']]) assert.equal(nombreSucursal(s), r, s);
+  assert.equal(nombreCiudad('SAN ANGEL'), 'San Ángel');
+});
+test('nombreCiudad: palabras con guion y «Gustavo A. Madero» (4.12.162)', () => {
+  for (const [s, r] of [['XALAPA-ENRIQUEZ', 'Xalapa-Enríquez'], ['XALAPA-ENRIQUEZ, VER.', 'Xalapa-Enríquez, Ver.'], ['HUAJUAPAN-LEON', 'Huajuapan-León'],
+    ['GUSTAVO A MADERO', 'Gustavo A. Madero'], ['GUSTAVO A. MADERO, CDMX', 'Gustavo A. Madero, CDMX'], ['CIUDAD MADERO', 'Ciudad Madero'],
+    ['San Pedro Garza-García', 'San Pedro Garza-García'], ['LOCAL 3-A', 'Local 3-a'], ['NAUCALPAN DE JUAREZ', 'Naucalpan de Juárez']]) assert.equal(nombreCiudad(s), r, s);
+});
+test('nombreCiudad: «CDMX» tras la alcaldía queda en mayúsculas (4.12.163)', () => {
+  for (const [s, r] of [['COYOACAN, CDMX', 'Coyoacán, CDMX'], ['TLALPAN CDMX', 'Tlalpan CDMX'], ['Benito Juárez, cdmx.', 'Benito Juárez, CDMX.'], ['CDMX', 'CDMX'], ['MEXICO, CDMX', 'CDMX']]) assert.equal(nombreCiudad(s), r, s);
+});
+test('cifraCorta / pesosCorto: positivo chico que redondea a 0 dice «<1» (4.12.164)', () => {
+  assert.equal(cifraCorta(0.4), '<1'); assert.equal(pesosCorto(0.35), '<$1'); assert.equal(pesosCorto('$0.30'), '<$1');
+  assert.equal(cifraCorta(0.5), '1'); assert.equal(cifraCorta(0), '0'); assert.equal(pesosCorto(0), '$0');
+  assert.equal(cifraCorta(-0.2), '0'); assert.equal(pesosCorto(-0.4), '$0'); assert.equal(pesosCorto(null), '$0'); assert.equal(cifraCorta(1e-9), '<1');
+});
+test('estatusBarco(): estatus de naviera en inglés con los nombres cortos (4.12.165)', () => {
+  for (const [v, r] of [['in transit', 'En el mar'], ['IN_TRANSIT', 'En el mar'], ['In-Transit', 'En el mar'], ['At sea', 'En el mar'], ['SAILED', 'En el mar'],
+    ['ready to sail', 'Por zarpar'], ['Arrived', 'En puerto'], ['AT PORT', 'En puerto'], ['in customs', 'En aduana'], ['Pending', 'Pendiente'], ['In production', 'En producción']]) assert.equal(estatusBarco(v), r, v);
+  assert.equal(estatusBarco('TRANSITO MARITIMO'), 'En el mar'); assert.equal(estatusBarco('EN TRANSITO'), 'En tránsito'); assert.equal(estatusBarco('gate out'), 'Gate out'); assert.equal(estatusBarco(null), '');
+});test('estatusBarco(): puntuación alrededor y más estatus de naviera (4.12.167)', () => {
+  for (const [v, r] of [['In transit.', 'En el mar'], ['[ARRIVED]', 'En puerto'], ['EN PUERTO:', 'En puerto'], ['*Por zarpar*', 'Por zarpar'], ['"Tránsito marítimo"', 'En el mar'],
+    ['Discharged', 'En puerto'], ['BERTHED', 'En puerto'], ['en route', 'En el mar'], ['Under-way', 'En el mar'], ['Booked', 'Por zarpar'], ['LOADED ON VESSEL', 'Por zarpar'], ['customs hold', 'En aduana']]) assert.equal(estatusBarco(v), r, v);
+  assert.equal(estatusBarco('ETA 2026-11-30'), 'Eta 2026-11-30', 'la de en medio se queda'); assert.equal(estatusBarco('(EN REVISION)'), 'En revisión');
+  assert.equal(estatusBarco('...'), ''); assert.equal(estatusBarco('[ ]'), ''); assert.equal(estatusBarco('gate out'), 'Gate out');
+});test('estatusBarco(): acentos de aduana y transporte (4.12.168)', () => {
+  assert.equal(estatusBarco('EN TRAMITE DE IMPORTACION'), 'En trámite de importación'); assert.equal(estatusBarco('VIA MARITIMA'), 'Vía marítima');
+  assert.equal(estatusBarco('semaforo rojo'), 'Semáforo rojo'); assert.equal(estatusBarco('EN MODULACION'), 'En modulación'); assert.equal(estatusBarco('CARGA AEREA'), 'Carga aérea');
+  assert.equal(estatusBarco('VIAJE'), 'Viaje', 'sólo palabras completas'); assert.equal(estatusBarco('TRANSITO MARITIMO'), 'En el mar');
+});
+test('enMinutos(): días con horas y «día y medio» (4.12.174)', () => {
+  assert.equal(enMinutos('1 d 3 h'), 'en 1 d'); assert.equal(enMinutos('1 día 4 horas'), 'en 1 d'); assert.equal(enMinutos('2 días y 18 h'), 'en 3 d');
+  assert.equal(enMinutos('1 día y medio'), 'en 2 d'); assert.equal(enMinutos('2 días y medio'), 'en 3 d'); assert.equal(enMinutos('en 3 días y 2 hrs'), 'en 3 d');
+  assert.equal(enMinutos('1 d y'), ''); assert.equal(enMinutos('2 días'), 'en 2 d');
+});
+
+test('fechaCorta() con palabras relativas y fecha sin año (4.12.176)', () => {
+  const h = '2026-11-29';
+  assert.equal(fechaCorta('hoy', h), '29 nov'); assert.equal(fechaCorta('Ayer', h), '28 nov'); assert.equal(fechaCorta('antier', h), '27 nov');
+  assert.equal(fechaCorta('Mañana', h), '30 nov'); assert.equal(fechaCorta('pasado mañana', h), '1 dic');
+  assert.equal(fechaCorta('mañana', '2026-12-31'), '1 ene 2027');
+  for (const x of ['29 nov', '29 de noviembre', 'Nov 29', '29/11']) assert.equal(fechaCorta(x, h), '29 nov', x);
+  for (const x of ['31/02', '29 xyz', '13/13', 'pendiente', '']) assert.equal(fechaCorta(x, h), '', x);
+  assert.equal(fechaIso('29 nov'), null); assert.equal(fechaIso('hoy'), null); // fechaIso no cambia
+});
+
+test('4.12.178 leeDias(): etiqueta al inicio (ETA, Días:, Plazo =, Tránsito:) y rango «entre A y B»', () => {
+  assert.equal(llegaBarco('ETA: 5 días'), 'llega en 5 d'); assert.equal(llegaBarco('ETA 5'), 'llega en 5 d'); assert.equal(faltanDias('eta=3'), 'en 3 d');
+  assert.equal(faltanDias('Días: 5'), 'en 5 d'); assert.equal(llegaBarco('Plazo = 2 semanas'), 'llega en 14 d'); assert.equal(faltanDias('Tránsito: 20 d'), 'en 20 d');
+  assert.equal(faltanDias('Tiempo de entrega: 10 días'), 'en 10 d'); assert.equal(llegaBarco('ETA: en 4 días'), 'llega en 4 d'); assert.equal(llegaBarco('ETA: mañana'), 'llega mañana');
+  assert.equal(llegaBarco('entre 5 y 7 días'), 'llega en 7 d'); assert.equal(faltanDias('en entre 2 y 3 semanas'), 'en 21 d');
+  assert.equal(llegaBarco('eta'), 'sin ETA'); assert.equal(faltanDias('Días'), ''); assert.equal(faltanDias('Etapa 3'), ''); assert.equal(llegaBarco('5 días'), 'llega en 5 d');
+});
+
+test('4.12.179 porcentaje() aparta etiqueta y complemento', () => {
+  for (const [t, r] of [['Avance: 45 %', '45 %'], ['Cumplimiento 80%', '80 %'], ['% = 12', '12 %'], ['Pct. 12', '12 %'], ['Ocupación 70 %', '70 %'],
+    ['80 % de la cuota', '80 %'], ['45 % del total', '45 %'], ['12 % vs meta', '12 %'], ['Avance: (12 %)', '-12 %'], ['Cuota 0.4 %', '<1 %']]) assert.equal(porcentaje(t), r, t);
+  assert.equal(porcentaje('Avance: 45 %', { signo: true }), '+45 %'); assert.equal(porcentaje('Avance'), '—'); assert.equal(porcentaje('80 de 100'), '80 %');
+  assert.equal(porcentaje('12 por ciento'), '12 %'); assert.equal(porcentaje(' 45 % '), '45 %');
+});
+
+test('4.12.181 valores aproximados («~», «≈», «aprox.»)', () => {
+  for (const [t, r] of [['~12', 12], ['≈ 1,200', 1200], ['aprox. 24', 24], ['aprox.12', 12], ['aproximadamente 1,200', 1200], ['approx 1.2M', 1200000],
+    ['ca. 45', 45], ['cerca de 12', 12], ['alrededor de 3 mil', 3000], ['~ -5', -5], ['12.5 % aprox.', 12.5], ['∼7', 7]]) assert.equal(numero(t), r, t);
+  for (const t of ['~', 'aprox', 'ca.', 'aproximado', 'cancun 12', '±12']) assert.equal(numero(t), 0, t);
+  assert.equal(porcentaje('~12%'), '12 %'); assert.equal(pesosCorto('≈ $1,200'), '$1.2 K'); assert.equal(dsoTexto('≈45 días'), 'DSO 45 días');
+  assert.equal(piezasTexto('~12'), '12 pz'); assert.equal(temperaturaTexto('aprox 24 °C'), '24°');
+});
+
+test('4.12.182: numero() aparta etiqueta con «:»/«=», «$1,200.-», «pesos mexicanos» y «(aprox)»', () => {
+  assert.equal(numero('Total: $1,200'), 1200); assert.equal(numero('Venta = -1,200'), -1200); assert.equal(numero('Saldo vencido: (5,000)'), -5000);
+  assert.equal(numero('Total: MXN 5,000'), 5000); assert.equal(numero('$1,200.-'), 1200); assert.equal(numero('1,200 pesos mexicanos'), 1200);
+  assert.equal(numero('$1,200 (aprox)'), 1200); assert.equal(numero('1,200 (aprox.)'), 1200);
+  assert.equal(numero('Ventas 1,200'), 0); assert.equal(numero('Total:'), 0); assert.equal(numero('12:30'), 0);
+  assert.equal(numero('1,200-'), -1200); assert.equal(numero('1,200.50-'), -1200.5);
+});
+
+test('4.12.183 porcentaje() lee razones («80 de 100», «8/10»)', () => {
+  for (const [t, r] of [['80 de 100', '80 %'], ['8/10', '80 %'], ['8 / 10', '80 %'], ['3 de 4 tiendas', '75 %'], ['45 of 60', '75 %'], ['12 sobre 15', '80 %'],
+    ['Avance: 3 de 4', '75 %'], ['1,200 de 1,500', '80 %'], ['0 de 5', '0 %'], ['1 de 300', '<1 %'], ['5 de 4', '125 %']]) assert.equal(porcentaje(t), r, t);
+  for (const t of ['3 de 0', '3/', '/4', 'de 4', '3 de abc', '3 de -4', '29/11/2026']) assert.equal(porcentaje(t), '—', t);
+  assert.equal(porcentaje('3 de 4', { signo: true }), '+75 %'); assert.equal(porcentaje('80 % de la cuota'), '80 %'); assert.equal(porcentaje('45 % del total'), '45 %');
+});
+test('4.12.184 porcentaje() lee «％», «٪», «pp» y «puntos porcentuales»', () => {
+  for (const [t, r] of [['45％', '45 %'], ['45 ٪', '45 %'], ['Avance: 80％', '80 %'], ['(12％)', '-12 %'], ['5 pp', '5 %'], ['5 p.p.', '5 %'], ['-3 pp', '-3 %'],
+    ['5 puntos porcentuales', '5 %'], ['1 punto porcentual', '1 %'], ['80％ de la cuota', '80 %']]) assert.equal(porcentaje(t), r, t);
+  for (const t of ['45 ppm', 'pp', '％']) assert.equal(porcentaje(t), '—', t);
+  assert.equal(porcentaje('+2 pp', { signo: true }), '+2 %');
+});
+test('4.12.190 porcentaje() lee comparadores («>80%», «más de 80 %») y notas al pie («45%*»)', () => {
+  for (const [t, r] of [['>80%', '80 %'], ['≥ 80 %', '80 %'], ['>= 80%', '80 %'], ['más de 80 %', '80 %'], ['Mas de 80%', '80 %'], ['arriba de 90%', '90 %'],
+    ['menos de 5 %', '5 %'], ['<5%', '5 %'], ['<1%', '<1 %'], ['< 0.5 %', '<1 %'], ['menos de 1 %', '<1 %'], ['≤1%', '<1 %'], ['45%*', '45 %'],
+    ['45 %†', '45 %'], ['45**', '45 %'], ['Avance: >80%', '80 %'], ['80%', '80 %']]) assert.equal(porcentaje(t), r, t);
+  for (const t of ['> %', '>', '45 %*a', 'más de']) assert.equal(porcentaje(t), '—', t);
+  assert.equal(porcentaje('>5%', { signo: true }), '+5 %'); assert.equal(porcentaje('<1%', { signo: true }), '+<1 %');
+});
+
+test('4.12.185 numero() suma montos compuestos («12 mil 500», «1 millón 200 mil»)', () => {
+  for (const [t, r] of [['12 mil 500', 12500], ['$1 millón 200 mil', 1200000], ['2 millones 350 mil 100', 2350100], ['1 millón 500 pesos', 1000500],
+    ['-12 mil 500', -12500], ['12 mil 500 pz', 12500], ['Total: 3 mil 200', 3200], ['12 mil', 12000], ['1.2 M', 1200000]]) assert.equal(numero(t), r, t);
+  for (const t of ['12 mil 500 mil', 'mil 500', '1234 mil 5']) assert.equal(numero(t), 0, t);
+});
+
+test('4.12.186 fechaCorta(): día con ordinal («1° dic», «1ro de diciembre»)', () => {
+  const h = new Date('2026-11-29T12:00:00');
+  for (const x of ['1° dic', '1º de diciembre', '1ro de diciembre', '1ro. de diciembre', '1er de diciembre', '1o dic', '1° de diciembre de 2026']) assert.equal(fechaCorta(x, h), '1 dic', x);
+  assert.equal(fechaCorta('2° de enero de 2025', h), '2 ene 2025'); assert.equal(fechaCorta('29 nov', h), '29 nov');
+  assert.equal(fechaCorta('1°', h), ''); assert.equal(fechaCorta('°dic', h), '');
+});
+test('4.12.187 fechaCorta(): día de la semana al inicio sin año («lun 30 nov», «Mon, Nov 30»)', () => {
+  const h = new Date('2026-11-30T12:00:00');
+  for (const x of ['lun 30 nov', 'Lunes, 30 de noviembre', 'Mon, Nov 30', 'Monday 30 November', 'LUN. 30/11']) assert.equal(fechaCorta(x, h), '30 nov', x);
+  for (const x of ['mié. 2 dic', 'Miércoles 2 de diciembre', 'Wed, Dec 2', 'Dom - 2 dic']) assert.equal(fechaCorta(x, h), '2 dic', x);
+  assert.equal(fechaCorta('Mar 15', h), '15 mar'); assert.equal(fechaCorta('mar 1 dic', h), '1 dic');
+  assert.equal(fechaCorta('domingo', h), ''); assert.equal(fechaCorta('lunes 30 de noviembre de 2026', h), '30 nov');
+});
+
+test('4.12.188 numero() lee «un millón» y «medio millón» con letra', () => {
+  for (const [t, r] of [['un millón', 1e6], ['Un Millon', 1e6], ['medio millón', 5e5], ['$medio millón', 5e5], ['un millón de pesos', 1e6],
+    ['-un millón', -1e6], ['Total: un millón 200 mil', 1200000], ['alrededor de un millón', 1e6]]) assert.equal(numero(t), r, t);
+  for (const t of ['un millonario', 'un mil', 'medio', 'un', 'medio millón 200 mil']) assert.equal(numero(t), 0, t);
+  assert.equal(cifraCorta('un millón'), '1.0 M');
+});
+test('4.12.192 temperaturaTexto() lee rangos, descripción con coma y nota al pie', () => {
+  for (const [t, r] of [['18-24 °C', '24°'], ['18 a 24°C', '24°'], ['entre 18 y 24 °C', '24°'], ['de 18 hasta 24°', '24°'], ['18–24°', '24°'],
+    ['-5 a -1 °C', '-1°'], ['64-75 °F', '24°'], ['24°C, soleado', '24°'], ['Soleado, 24°C', '24°'], ['Nublado; 18 °C', '18°'], ['24°*', '24°'],
+    ['Temp: 18-24 °C', '24°'], ['24,5', '25°'], ['-3°', '-3°'], ['297.15 K', '24°']]) assert.equal(temperaturaTexto(t), r, t);
+  for (const t of ['Soleado, nublado', '18 a', 'a 24 b 30', 'Tijuana 24']) assert.equal(temperaturaTexto(t), '', t);
+});
+
+test('nombrePersona() / nombreSucursal(): números romanos en mayúsculas (4.12.194)', () => {
+  assert.equal(nombrePersona({ nombre: 'JUAN PABLO II' }), 'Juan Pablo II');
+  assert.equal(nombrePersona({ nombre: 'CARLOS SLIM III' }), 'Carlos Slim III');
+  assert.equal(nombrePersona({ nombre: 'LUIS IV PEREZ' }), 'Luis IV Pérez');
+  assert.equal(nombrePersona({ nombre: 'ANA Y JUAN' }), 'Ana y Juan');
+  assert.equal(nombrePersona({ nombre: 'VIVIANA DIAZ' }), 'Viviana Díaz');
+  assert.equal(nombreSucursal('PLAZA JUAN PABLO II'), 'Plaza Juan Pablo II');
+  assert.equal(nombreSucursal('SUC. LOMAS XII'), 'Suc. Lomas XII');
+  assert.equal(nombreSucursal('GDL II'), 'GDL II');
+  assert.equal(nombreSucursal('LIVERPOOL (PERISUR)'), 'Liverpool (Perisur)');
+});
+
+test('textoSync: etiqueta, detalle tras la palabra y códigos HTTP (4.12.195)', () => {
+  const FALLO = { icono: '⚠️', texto: 'Falló una actualización de datos' }, EXITO = { icono: '🔄', texto: 'Se actualizaron los datos' };
+  for (const e of ['failed: connection refused', 'Estado: error', 'ERROR 500', 'failed to connect', 'Fallo de red', 'HTTP 500', 503, '404', 'timeout (30 s)', 'status=failed']) assert.deepEqual(textoSync(e), FALLO, String(e));
+  for (const e of ['status=success', 'Estatus: OK', 'success (120 filas)', 'ok - 120 filas', 200, 'HTTP 204', 'Resultado: completado']) assert.deepEqual(textoSync(e), EXITO, String(e));
+  for (const w of ['completed with errors (3)', 'success, with warnings', 'terminado (con errores)', 'Estado: parcial']) assert.equal(textoSync(w).texto, 'Se actualizaron los datos · con avisos', w);
+  for (const r of ['Estado: en curso', 'running since 10:40', 'status: queued']) assert.deepEqual(textoSync(r), { icono: '🔄', texto: 'Actualizando los datos' }, r);
+  assert.equal(textoSync('cancelled by user').icono, '⏸️');
+  assert.equal(textoSync('failed: timeout', 'Inventario ERP').texto, 'Falló una actualización de datos · Inventario ERP');
+  assert.equal(textoSync('otra cosa').texto, 'Se actualizaron los datos · otra cosa');
+  assert.equal(textoSync('status').texto, 'Se actualizaron los datos · status');
+  assert.equal(textoSync(302).texto, 'Se actualizaron los datos · 302');
+});
+
+test('4.12.197: tolerancia «±» tras el valor', () => {
+  assert.equal(numero('1,200 ± 50'), 1200); assert.equal(numero('$1,200 +/- 50'), 1200); assert.equal(numero('1,200 pesos ± 50'), 1200); assert.equal(numero('5+-2'), 5);
+  assert.equal(porcentaje('12 % ±2'), '12 %'); assert.equal(porcentaje('12 ± 2 %'), '12 %'); assert.equal(porcentaje('Avance: 80 % ± 5'), '80 %');
+  assert.equal(temperaturaTexto('24 °C +/- 1'), '24°'); assert.equal(temperaturaTexto('24°C ±1'), '24°'); assert.equal(llegaBarco('45 días ± 5'), 'llega en 45 d');
+  assert.equal(numero('±5'), 0); assert.equal(porcentaje('±5'), '—'); assert.equal(numero('1,200-'), -1200); assert.equal(numero('3-4'), 0);
+});
+test('4.12.198: porcentaje aparta la nota entre paréntesis o corchetes tras el número (4.12.198)', () => {
+  assert.equal(porcentaje('45 % (est.)'), '45 %'); assert.equal(porcentaje('80% (meta 90 %)'), '80 %'); assert.equal(porcentaje('12 % [aprox.]'), '12 %');
+  assert.equal(porcentaje('Avance: 45 % (estimado)'), '45 %'); assert.equal(porcentaje('45 (prom.)'), '45 %'); assert.equal(porcentaje('45 % (est.)', { signo: true }), '+45 %');
+  assert.equal(porcentaje('(12 %)'), '-12 %'); assert.equal(porcentaje('(3)'), '-3 %'); assert.equal(porcentaje('(est.)'), '—'); assert.equal(porcentaje('3 de 4 (norte)'), '75 %');
+});
+test('4.12.199: faltanDias lee lo ya pasado como «hoy»', () => {
+  for (const v of ['ayer', 'Antier', 'anteayer', 'antes de ayer', 'Ayer.', 'hace 3 días', '3 días atrás', 'hace una semana', 'desde hace 2 semanas', '2 meses de antigüedad']) assert.equal(faltanDias(v), 'hoy', v);
+  assert.equal(faltanDias('hace'), ''); assert.equal(faltanDias('hace mucho'), ''); assert.equal(faltanDias('pasado mañana'), 'en 2 d'); assert.equal(faltanDias('3 días'), 'en 3 d');
+  assert.equal(haceDias('hace 3 días'), 'hace 3 d'); assert.equal(haceDias('ayer'), 'ayer');
+});
+test('4.12.200: plazos en inglés, «hoy mismo» y «un par de días»', () => {
+  const casos = { 'in 3 days': 'en 3 d', '3 days': 'en 3 d', '5 business days': 'en 5 d', 'within 2 weeks': 'en 14 d', 'a week': 'en 7 d', 'in a month': 'en 30 d', 'tomorrow': 'mañana', 'Today': 'hoy', 'day after tomorrow': 'en 2 d', 'next week': 'en 7 d', 'yesterday': 'hoy', '3 days ago': 'hoy', 'hoy mismo': 'hoy', 'un par de días': 'en 2 d', 'a couple of days': 'en 2 d', '48 hours': 'en 2 d' };
+  for (const [v, e] of Object.entries(casos)) assert.equal(faltanDias(v), e, v);
+  assert.equal(haceDias('yesterday'), 'ayer'); assert.equal(haceDias('3 days ago'), 'hace 3 d'); assert.equal(haceDias('2 weeks ago'), 'hace 14 d');
+  assert.equal(haceDias('in 3 days'), 'hoy'); assert.equal(haceDias('tomorrow'), 'hoy'); assert.equal(haceDias('un par de días'), 'hace 2 d');
+  assert.equal(plazoEsp('en 3 días'), 'en 3 días'); assert.equal(plazoEsp(5), 5); assert.equal(faltanDias('Monday'), '');
+});
+
+test('4.12.201 fechaCorta() con plazo relativo («en 3 días», «dentro de 2 semanas», «hace 5 días», «la próxima semana»)', () => {
+  const h = '2026-11-30';
+  const casos = { 'en 3 días': '3 dic', 'dentro de 2 semanas': '14 dic', 'hace 5 días': '25 nov', 'en una semana': '7 dic', 'la próxima semana': '7 dic',
+    'La semana pasada': '23 nov', 'in 3 days': '3 dic', '3 days ago': '27 nov', 'En 40 días': '9 ene 2027', 'en 0 días': '30 nov' };
+  for (const [x, e] of Object.entries(casos)) assert.equal(fechaCorta(x, h), e, x);
+  for (const x of ['en 1000 días', 'en x días', 'en días', 'hace']) assert.equal(fechaCorta(x, h), '', x);
+  assert.equal(fechaIso('en 3 días'), null); // fechaIso no cambia
+});
+
+test('4.12.202 fechaCorta() con día de la semana ubicado («el viernes», «el próximo lunes», «el viernes pasado», «next friday»)', () => {
+  const h = '2026-11-30'; // lunes
+  const casos = { 'el viernes': '4 dic', 'Este lunes': '30 nov', 'el próximo lunes': '7 dic', 'el martes que viene': '1 dic', 'el viernes pasado': '27 nov',
+    'el lunes pasado': '23 nov', 'next Friday': '4 dic', 'last monday': '23 nov', 'this sunday': '6 dic', 'próximo miércoles': '2 dic', 'el pasado sábado': '28 nov' };
+  for (const [x, e] of Object.entries(casos)) assert.equal(fechaCorta(x, h), e, x);
+  for (const x of ['domingo', 'este viernes pasado', 'next viernes', 'el mar', 'friday next', 'el próximo']) assert.equal(fechaCorta(x, h), '', x);
+  assert.equal(fechaIso('el viernes'), null); // fechaIso no cambia
+});
+
+test('4.12.203 fechaCorta() con plazo en meses («en 2 meses», «hace un mes», «el próximo mes», «a month ago»)', () => {
+  const h = '2026-11-30';
+  const casos = { 'en 3 meses': '28 feb 2027', 'en un mes': '30 dic', 'dentro de 2 meses': '30 ene 2027', 'hace un mes': '30 oct', 'Hace 9 meses': '28 feb',
+    'el próximo mes': '30 dic', 'el mes pasado': '30 oct', 'el mes que entra': '30 dic', 'in 2 months': '30 ene 2027', 'a month ago': '30 oct', 'next month': '30 dic', 'en 0 meses': '30 nov' };
+  for (const [x, e] of Object.entries(casos)) assert.equal(fechaCorta(x, h), e, x);
+  assert.equal(fechaCorta('en 1 mes', '2026-01-31'), '28 feb'); // último día del mes destino
+  for (const x of ['en 40 meses', 'en x meses', 'en meses', 'mes', 'el mes']) assert.equal(fechaCorta(x, h), '', x);
+  assert.equal(fechaIso('en 2 meses'), null); // fechaIso no cambia
+});
+
+test('4.12.204 fechaCorta() con parte del mes («finales de diciembre», «a mediados de mes», «end of month», «late Dec»)', () => {
+  const h = '2026-11-30';
+  const casos = { 'finales de diciembre': '31 dic', 'a mediados de mes': '15 nov', 'Principios de enero de 2027': '1 ene 2027', 'fin de mes': '30 nov',
+    'a fin de mes': '30 nov', 'fin de este mes': '30 nov', 'fines de febrero': '28 feb', 'inicios de dic.': '1 dic', 'mediados de marzo, 2027': '15 mar 2027',
+    'end of month': '30 nov', 'end of the month': '30 nov', 'late December': '31 dic', 'mid-Jan 2027': '15 ene 2027', 'early feb': '1 feb', 'by the end of december': '31 dic',
+    'finales de febrero 2028': '29 feb 2028' };
+  for (const [x, e] of Object.entries(casos)) assert.equal(fechaCorta(x, h), e, x);
+  for (const x of ['fin de semana', 'finales de', 'mediados de xyz', 'fin de mes 2027', 'finales', 'late']) assert.equal(fechaCorta(x, h), '', x);
+  assert.equal(fechaIso('finales de diciembre'), null); // fechaIso no cambia
+});
+
+test('4.12.205 plazo compuesto: «1 semana y 2 días», «1 mes, 5 días», «3 días + 12 h» suman sus partes', () => {
+  assert.equal(faltanDias('en 1 semana y 2 días'), 'en 9 d'); assert.equal(faltanDias('2 semanas 3 días'), 'en 17 d');
+  assert.equal(faltanDias('1 mes, 5 días'), 'en 35 d'); assert.equal(faltanDias('in 1 week and 2 days'), 'en 9 d');
+  assert.equal(haceDias('2 semanas y 3 días'), 'hace 17 d'); assert.equal(diasCedis('3 días + 12 h'), 4);
+  assert.equal(diasCedis('ETA: 1 sem y 1 d'), 8);
+  assert.equal(diasCedis('3 a 5 semanas'), 35); assert.equal(diasCedis('5 y 7'), null); assert.equal(faltanDias('1 semana y xyz'), '');
 });

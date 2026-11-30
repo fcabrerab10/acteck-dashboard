@@ -12,7 +12,7 @@ import SinAcceso from '../../components/SinAcceso';
 import { useCiudadData, useTopSkusTienda } from './datos';
 import Carga from './Carga';
 import { crearAmbiente } from './sonido';
-import { COLOR_CUENTA, nombreTienda, diasTexto, leyendaCuentas, piezasTexto, plural, nombreCiudad, hexCss, ciudadesTop, planoMini, leerVista, claveVista, tarjetaDe, pesosCorto, numero, recursosBarra, misionesDelDia, CAPA_TONOS, bitacoraEventos, cadenaSuministro, construirModelo, datosEnFecha, momentosTiempo, eventosCalendario, RECORRIDO, RECORRIDO_CLAVE, recorridoVisto, llegaBarco, dsoTexto, temperaturaTexto } from './modelo';
+import { colorCuenta, norm, nombreTienda, diasTexto, leyendaCuentas, piezasTexto, plural, nombreCiudad, hexCss, ciudadesTop, planoMini, leerVista, claveVista, tarjetaDe, pesosCorto, numero, recursosBarra, misionesDelDia, CAPA_TONOS, bitacoraEventos, cadenaSuministro, construirModelo, datosEnFecha, momentosTiempo, eventosCalendario, RECORRIDO, RECORRIDO_CLAVE, recorridoVisto, llegaBarco, dsoTexto, temperaturaTexto } from './modelo';
 import { useInicioData } from '../general/inicio/useInicioData';
 import { calcular } from '../general/inicio/calc';
 
@@ -127,9 +127,9 @@ export default function Ciudad({ onNavegar }) {
   };
   const resultados = useMemo(() => {
     if (!modelo || !busca.trim()) return [];
-    const q = busca.trim().toUpperCase();
+    const q = norm(busca); // 4.12.33: sin acentos («juárez» encuentra JUAREZ y «Ciudad Juárez»)
     const out = [];
-    for (const d of modelo.distritos) { if (d.ciudad.includes(q)) out.push({ tipo: 'ciudad', titulo: nombreCiudad(d.ciudad), sub: plural(d.tiendas.length, 'tienda'), ciudad: d.ciudad }); for (const t of d.tiendas) if (nombreTienda(t).toUpperCase().includes(q)) out.push({ tipo: 'tienda', titulo: nombreTienda(t), sub: capital(d.ciudad), ciudad: d.ciudad, cuenta: t.cuenta }); for (const v of d.vendedores) if (v.nombreCompleto.toUpperCase().includes(q)) out.push({ tipo: 'vendedor', titulo: v.nombre, sub: `${v.nombreCuenta} · ${capital(d.ciudad)}`, ciudad: d.ciudad }); }
+    for (const d of modelo.distritos) { if (d.ciudad.includes(q)) out.push({ tipo: 'ciudad', titulo: nombreCiudad(d.ciudad), sub: plural(d.tiendas.length, 'tienda'), ciudad: d.ciudad }); for (const t of d.tiendas) if (norm(nombreTienda(t)).includes(q)) out.push({ tipo: 'tienda', titulo: nombreTienda(t), sub: capital(d.ciudad), ciudad: d.ciudad, cuenta: t.cuenta }); for (const v of d.vendedores) if (norm(v.nombreCompleto).includes(q)) out.push({ tipo: 'vendedor', titulo: v.nombre, sub: `${v.nombreCuenta} · ${capital(d.ciudad)}`, ciudad: d.ciudad }); }
     if ('ACTECK OFICINA CEDIS'.includes(q)) out.push({ tipo: 'cedis', titulo: 'Acteck · CEDIS', sub: 'Guadalajara' });
     if ('MANZANILLO PUERTO'.includes(q)) out.push({ tipo: 'puerto', titulo: 'Puerto de Manzanillo', sub: 'contenedores' });
     return out.slice(0, 8);
@@ -189,7 +189,7 @@ export default function Ciudad({ onNavegar }) {
       <BarraRecursos card={card} theme={theme} irA={(t) => escenaRef.current?.irA(t)} ayuda="Arrastra para moverte · rueda = zoom hacia el cursor · clic derecho = girar · flechas" />
       {/* Leyenda: color por cliente */}
       <div style={{ position: 'absolute', right: 14, top: 68, zIndex: 3, ...card, padding: '8px 10px', display: 'flex', flexWrap: 'wrap', gap: '4px 10px', maxWidth: 420, fontSize: 11 }}>
-        {leyendaCuentas(modelo.distritos).map(({ cuenta: c, nombre: n }) => { return <span key={c} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><i style={{ width: 9, height: 9, borderRadius: 3, background: hexCss(COLOR_CUENTA[c] || 0x8E8E93), display: 'inline-block' }} />{n}</span>; })}
+        {leyendaCuentas(modelo.distritos).map(({ cuenta: c, nombre: n }) => { return <span key={c} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><i style={{ width: 9, height: 9, borderRadius: 3, background: hexCss(colorCuenta(c)), display: 'inline-block' }} />{n}</span>; })}
       </div>
       {/* «Hoy en Acteck» (3.90.46): misiones del día con «Ir» (misionesDelDia), la bitácora con «Ver» (bitacoraEventos, 3.90.50) y lo que está pasando en la ciudad */}
       <div style={{ position: 'absolute', right: 14, bottom: 14, width: 270, zIndex: 3, ...card, padding: '10px 12px', fontSize: 12, lineHeight: 1.45, maxHeight: '48%', overflowY: 'auto' }}>
@@ -222,7 +222,7 @@ export default function Ciudad({ onNavegar }) {
         {modelo.oficina.personas.filter((p) => p.actividad).map((p) => <div key={p.id}>👤 <b>{p.nombre.split(' ')[0]}</b>: {p.actividad}</div>)}
         {modelo.puerto.barcos.slice(0, 3).map((b) => <div key={b.id}>🚢 <b>{b.id}</b> {llegaBarco(b.llegaEnDias)}</div>)}
         {modelo.kpis.cartera.filter((c) => c.vencido > 0).map((c) => <div key={c.cuenta}>🚩 <b>{capital(c.cuenta)}</b>: cartera vencida {pesosCorto(c.vencido)}{dsoTexto(c.dso) ? ` · ${dsoTexto(c.dso)}` : ''}</div>)}
-        {modelo.distritos.slice(0, 3).map((d) => <div key={d.ciudad}>🏬 {nombreCiudad(d.ciudad)}: {miles(d.tiendas.filter((t) => t.vendio).length)} de {plural(d.tiendas.length, 'tienda')} activas</div>)}
+        {modelo.distritos.slice(0, 3).map((d) => <div key={d.ciudad}>🏬 {nombreCiudad(d.ciudad)}: {miles(d.tiendas.filter((t) => t.vendio).length)} de {plural(d.tiendas.length, 'tienda activa', 'tiendas activas')}</div>)}
         {!modelo.camiones.length && !modelo.puerto.barcos.length && <div style={{ color: theme.textMuted }}>Sin movimiento registrado hoy.</div>}
       </div>
       {/* Minimapa + KPIs (columna abajo a la izquierda para que no se encimen) */}
@@ -350,7 +350,7 @@ function BarraRecursos({ card, theme, irA, ayuda }) {
         <button key={r.clave} type="button" onClick={() => irA(r.ir)} title={`${r.etiqueta} · ir al edificio`} style={{ ...card, padding: '5px 10px', cursor: 'pointer', textAlign: 'left', color: theme.text, minWidth: 92 }}>
           <div style={{ fontSize: 9.5, letterSpacing: '.06em', textTransform: 'uppercase', color: theme.textMuted, fontWeight: 700, whiteSpace: 'nowrap' }}>{r.icono} {r.etiqueta}</div>
           <div style={{ fontSize: 13, fontWeight: 700, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', color: r.clave === 'cartera' && r.tono === 'rojo' ? TONO.rojo : theme.text }}>
-            {pesosCorto(r.valor)}{r.pct != null && <span style={{ fontSize: 11, fontWeight: 600, color: TONO[r.tono] || theme.textMuted }}> · {r.pctTexto}</span>}{r.extra && <span style={{ fontSize: 11, fontWeight: 500, color: theme.textMuted }}> · {r.extra}</span>}
+            {pesosCorto(r.valor)}{r.pct != null && <span style={{ fontSize: 11, fontWeight: 600, color: TONO[r.tono] || theme.textMuted }}> · {r.pctTexto}</span>}{r.extra && <span style={{ fontSize: 11, fontWeight: r.clave === 'inventario' && TONO[r.tono] ? 600 : 500, color: (r.clave === 'inventario' && TONO[r.tono]) || theme.textMuted }}> · {r.extra}</span>}
           </div>
           {r.pct != null && Number.isFinite(r.pct) && <div style={{ height: 3, borderRadius: 2, background: theme.border, marginTop: 3, overflow: 'hidden' }}><div style={{ width: `${Math.min(100, r.pct)}%`, height: '100%', background: TONO[r.tono] || theme.accent }} /></div>}
         </button>

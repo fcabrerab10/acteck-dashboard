@@ -5,12 +5,72 @@
 // Manzanillo es el puerto por donde llegan los contenedores, y por las carreteras van los camiones (facturas)
 // y los vendedores (equipo comercial del ERP) hacia los clientes que atienden.
 // Regla de Fernando: NADA escala por el tamaño del cliente; lo que se ve es actividad (luces, movimiento).
+import { estadoCobertura, PERFILES } from '../../lib/cobertura.js';
 
 
 // 4.7.15: `numero()` lee montos y conteos en texto con «$», comas o espacios («$5,000», « 1,200 ») como número (antes 0:
 // cartera, inventario, piezas y ventas de esas filas no sumaban); vacío, booleano, objeto, NaN o Infinity → 0.
 // 4.7.72: también «12%» / « 45 % » (como `porcentaje()`; antes 0).
-export const numero = (v) => { const k = typeof v === 'string' ? (v.trim() ? Number(v.replace(/[\s$,%]/g, '')) : NaN) : typeof v === 'number' ? v : NaN; return Number.isFinite(k) ? k : 0; };
+// 4.12.53: negativo contable entre paréntesis («(1,500)», «$(2,000)») se lee negativo (antes 0: una nota de crédito o un
+// ajuste de Sheets no restaba); «()» vacío sigue siendo basura.
+// 4.12.82: una unidad al final tras el número («3 días», «45 d», «1 200 pz», «24 °C», «$5,000 MXN») se ignora (antes 0 o
+// vacío: DSO, temperatura, piezas y ETA en texto no salían); la unidad sola («días», «pz») sigue siendo basura.
+// 4.12.109: más unidades de conteo del ERP/Sheets: «pzs», «pcs», «pc», «u», «tiendas», «sucursales», «clientes», «cajas»,
+// «tarimas», «contenedores», «personas», «SKUs» y «días hábiles/naturales» (antes 0: «1,500 pzs» salía «0 pz»).
+// 4.12.150: la unidad también va tras el múltiplo («1.2 mil pz», «2.5k piezas», «3 millones de unidades») y cuentan «pendientes»,
+// «hechas» y «tareas» («3 pendientes», «12 tareas»); antes 0 («0 pz», «0 pendientes hoy»).
+const UNIDAD_FINAL = /(\d|\)|(?<=\d\s*)(?:k|mil|mill[oó]n(?:es)?|mdp|mm))\s*(?:(?:de\s+)?(?:piezas?|pzas?|pzs|pz|pcs?|unidades?|uds?)(?=\.?$)|pendientes?|hechas?|tareas?|piezas?|pzas?|pzs|pz|pcs?|d[ií]as?(?:\s+(?:h[aá]biles|naturales))?|d|°\s*c?|grados?|mxn|pesos?(?:\s+mexicanos)?|unidades?|uds?|u|tiendas?|sucursal(?:es)?|clientes?|cajas?|tarimas?|contenedor(?:es)?|personas?|skus?)\.?$/i;
+// 4.12.94: coma decimal de Sheets/Excel en español («24,5», «-3,2», «45,5 días», «$1,50»): una sola coma con 1–2 dígitos
+// detrás y sin puntos es decimal (antes «24,5» se leía 245: «245°», «DSO 455 días»); «1,200» / «1,234,567» siguen siendo miles.
+const COMA_DECIMAL = /^([-+(]?\s*\$?\s*\(?\s*-?\d+),(\d{1,2}\s*%?\)?)$/;
+// 4.12.95: montos abreviados («1.2M», «$1.5 M», «2.5K», «3 mil», «1.5 millones», «4 MDP», «(1,5 M)») y «MXN» al inicio
+// («MXN 5,000») se leen (antes 0: «$0» en tarjetas y cifras); la «m» minúscula sola no es millón (metros/minutos: sigue basura).
+// 4.12.128: «mil millones» (1e9, como dicen los reportes: «3 mil millones», «1.2 mil millones») y la moneda tras el múltiplo
+// («2 millones de pesos», «5 mil pesos», «1.5 M de MXN») se leen; antes 0. «mdd»/«USD» siguen fuera: no son pesos.
+const MULTIPLO = /(\d)\s*(mil\s+mill[oó]n(?:es)?|k|mil|mm|mdp|m|mill[oó]n(?:es)?|mill?s?\.?)(?:\s+(?:de\s+)?(?:pesos|mxn))?\s*(\)?)$/i;
+// 4.12.118: el signo menos tipográfico («−12» U+2212, «–5» / «—5» guiones largos, «－», como los pegan Excel, Word o una
+// hoja con formato) se lee como «-» (antes «−12» valía 0 y el porcentaje salía «—»).
+const MENOS = /[\u2212\u2012\u2013\u2014\uFE63\uFF0D]/g;
+// 4.12.123: «M.N.» / «MN» (moneda nacional, como en facturas: «$1,200.00 M.N.», «1,200 pesos M.N.») al final y «MX$» / «M.N.» al
+// inicio se leen como pesos (antes 0: «$0» en tarjetas y cifras). «USD» sigue fuera a propósito: no se suma como pesos.
+const MN_FINAL = /(\d|\)|pesos?|mxn)\s*m\.?\s?n\.?$/i;
+// 4.12.124: apóstrofo, comilla tipográfica o guion bajo como separador de miles («1'200,000», «1’200.50», «1_200_000», como Excel
+// en configuración suiza o un CSV de sistema): sólo entre un dígito y grupos de tres. Antes salían 0.
+const MILES_RAROS = /(\d)['’_](?=\d{3}(?!\d))/g;
+// 4.12.127: miles con punto y decimales con coma, como Excel/Sheets en configuración europea o latina («1.200,50», «$1.234.567,89»,
+// «1.200.000») y miles con espacio + coma decimal («1 200,5»): antes «1.200,50» se leía 1.2005 y «1.200.000» valía 0. Un solo
+// punto sin coma («1.200») sigue siendo decimal (ambiguo).
+const PUNTO_MILES = /(\d{1,3}(?:\.\d{3})+),(\d+)(?!\d)|(\d{1,3}(?:\.\d{3}){2,})(?![\d.,])|(\d{1,3}(?:[ \u00a0\u202f]\d{3})+),(\d{1,2})(?![\d.,])/g;
+// 4.12.135: el negativo con el signo al final, como exportan SAP y otros ERP («1,200-», «$1,200.50-», «12.5 %-», «1,200 MXN-»):
+// se lee como negativo (antes 0 / «—»). Sólo con el «-» pegado: «3 - » sigue siendo rango incompleto y «-5-» / «1-2» basura.
+const MENOS_FINAL = /^(\$?\s*\d(?:[\d.,'’_ \u00a0\u202f]*\d)?(?:\s*%|\s*mxn)?)-$/i;
+const sinPuntoMiles = (t) => t.replace(PUNTO_MILES, (_, a, b, c, d, e) => a ? `${a.replace(/\./g, '')}.${b}` : c ? c.replace(/\./g, '') : `${d.replace(/[ \u00a0\u202f]/g, '')}.${e}`);
+// 4.12.181: valores aproximados, como se capturan a mano en hojas y notas («~12 %», «≈ $1,200», «aprox. 24 °C», «ca. 45 días»,
+// «alrededor de 3 mil», «12.5 % aprox.»): se quita la marca y se lee el número (antes 0 / «—» / sin texto). «±» no: es tolerancia.
+const APROX = /^(?:[~∼≈]|(?:aprox(?:\.|imadamente)?|approx\.?|ca\.|cerca\s+de|alrededor\s+de)(?=\s|\$|\d|\())\s*|\s*(?:aprox(?:\.|imadamente)?|approx\.?)$|\s*\(\s*(?:aprox(?:\.|imadamente)?|approx\.?)\s*\)$/gi;
+// 4.12.182: etiqueta con «:» o «=» al inicio, como se pega de un reporte o una nota («Total: $1,200», «Venta = 1,200», «Saldo
+// vencido: (5,000)»): se aparta (antes 0). Sin «:»/«=» no se quita nada (no adivina). «$1,200.-» (pesos exactos, como en facturas y
+// cheques) se lee 1,200 y «pesos mexicanos» cuenta como pesos; antes 0. «1,200-» sigue siendo el negativo de SAP.
+const ETIQUETA_NUM = /^\p{L}[\p{L}\s.]{0,30}?\s*[:=]\s*(?=[-+−–(~≈$\d]|mxn|m\.?\s?n\.?\s*[$\d(]|(?:un|medio)\s+mill)/iu;
+const PESOS_EXACTOS = /(\d)\s*\.-$/;
+// 4.12.185: montos compuestos dichos como se escriben a mano («12 mil 500», «$1 millón 200 mil», «2 millones 350 mil 100»,
+// «1 millón 500 pesos»): se suman las partes (antes 0). Sólo enteros de hasta tres cifras por parte; «12 mil 500 mil» sigue basura.
+const COMPUESTO = /^([-+]?\$?\s*)(\d{1,3})\s+(mill[oó]n(?:es)?|mil)\s+(\d{1,3})(\s+mil(?:\s+(\d{1,3}))?)?$/i;
+const compuesto = (t) => { const m = COMPUESTO.exec(t); if (!m) return t; const mill = !/^mil$/i.test(m[3]);
+  if (!mill && m[5]) return t; const v = mill ? m[2] * 1e6 + m[4] * (m[5] ? 1e3 : 1) + (Number(m[6]) || 0) : m[2] * 1e3 + Number(m[4]); return m[1] + v; };
+// 4.12.188: «un millón» / «medio millón» con letra, como se escribe en notas y correos («un millón de pesos», «$medio millón»,
+// «Total: un millón 200 mil»): «un» = 1 y «medio» = 0.5 (antes 0). Sólo ante «millón»: «un mil» / «medio» solos siguen basura.
+const UN_MILLON = /^([-+]?\$?\s*)(un|medio)\s+(?=mill[oó]n(?![\p{L}]))/iu;
+// 4.12.197: tolerancia tras el valor, como se anota en mediciones y estimados («1,200 ± 50», «12 % ±2», «24 °C +/- 1», «45 días
+// ± 5»): se aparta y queda el valor central (antes 0 / «—»). «±5» solo (sin valor central) sigue basura.
+const TOLERANCIA = /(\d\s*(?:%|[°º˚]\s*[cfk]?|\p{L}[\p{L}.]{0,11})?)\s*(?:±|\+\s*\/\s*-|\+\s*-(?=\s*\d))\s*\d[\d.,]*(?=\s*(?:%|[\p{L}°$].*)?$)/iu;
+function textoNum(s, quita) {
+  let t = sinPuntoMiles(s.trim().replace(TOLERANCIA, '$1').replace(ETIQUETA_NUM, '').replace(APROX, '').replace(UN_MILLON, (_, a, u) => `${a}${/^un$/i.test(u) ? 1 : 0.5} `).replace(PESOS_EXACTOS, '$1').replace(MILES_RAROS, '$1')).replace(MENOS, '-').replace(MENOS_FINAL, '-$1').replace(MN_FINAL, '$1').replace(UNIDAD_FINAL, '$1').replace(/^(?:mxn|mx(?=\s*\$)|m\.?\s?n\.?(?=\s*[$\d(-]))\s*/i, ''); t = compuesto(t); let e = 0; const m = MULTIPLO.exec(t);
+  if (m && m[2] !== 'm') { e = /^mil\s/i.test(m[2]) ? 9 : /^(k|mil)$/i.test(m[2]) ? 3 : 6; t = t.slice(0, m.index) + m[1] + m[3]; }
+  t = t.replace(/^\$\s*(?=\()/, '').replace(COMA_DECIMAL, '$1.$2'); const p = /^\((.*)\)$/.exec(t); const c = (p ? p[1] : t).replace(quita, '');
+  if (!c) return NaN; const n = Number(e && !/e/i.test(c) ? `${c}e${e}` : c) * (e && /e/i.test(c) ? 10 ** e : 1); return p ? (n < 0 ? NaN : -n) : n;
+}
+export const numero = (v) => { const k = typeof v === 'string' ? textoNum(v, /[\s$,%]/g) : typeof v === 'number' ? v : NaN; return Number.isFinite(k) ? k : 0; };
 const N = numero;
 // (4.3.19) Lo que no es lista (null, texto, número, objeto) → []: una consulta que regresa algo raro no tumba la capa.
 export const comoLista = (x) => (Array.isArray(x) ? x : []);
@@ -19,6 +79,8 @@ export const comoLista = (x) => (Array.isArray(x) ? x : []);
 export const cuantos = (x, omision) => { const n = x == null || x === '' ? NaN : Number(x); return Number.isFinite(n) && n >= 0 ? Math.floor(n) : omision; };
 // 4.7.73: un objeto, lista, booleano o Infinity ya no sale «[OBJECT OBJECT]» / «TRUE» / «INFINITY» (cuenta, ciudad, nombre): vacío.
 export const norm = (s) => String(s && (typeof s === 'string' || (typeof s === 'number' && Number.isFinite(s))) ? s : '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().trim();
+// 4.12.54: tipo/estado de agenda, reuniones y perfiles sin importar mayúsculas, acentos ni espacios («Viaje», « hecha », «EXTERNO»).
+export const esClase = (v, ...clases) => { const k = norm(v); return !!k && clases.some((c) => norm(c) === k); };
 
 /** Ciudades (lat, lon) · la escena usa x = (lon − lonGDL)·ESC, z = −(lat − latGDL)·ESC. */
 export const CIUDADES = {
@@ -64,6 +126,16 @@ export const CIUDADES = {
   TLAXCALA: { lat: 19.31, lon: -98.24, estado: 'TLAXCALA' },
   IRAPUATO: { lat: 20.67, lon: -101.35, estado: 'GUANAJUATO' },
   CELAYA: { lat: 20.52, lon: -100.81, estado: 'GUANAJUATO' },
+  // 4.12.10: ciudades con tiendas que no estaban en el catálogo (antes sus sucursales no salían en el mapa). Van al final para
+  // no cambiar la ciudad representativa de su estado (`CIUDAD_POR_ESTADO` toma la primera).
+  'PLAYA DEL CARMEN': { lat: 20.63, lon: -87.07, estado: 'QUINTANA ROO' },
+  CHETUMAL: { lat: 18.5, lon: -88.3, estado: 'QUINTANA ROO' },
+  'LOS CABOS': { lat: 23.06, lon: -109.7, estado: 'BAJA CALIFORNIA SUR' },
+  'NUEVO LAREDO': { lat: 27.48, lon: -99.52, estado: 'TAMAULIPAS' },
+  MATAMOROS: { lat: 25.87, lon: -97.5, estado: 'TAMAULIPAS' },
+  MONCLOVA: { lat: 26.9, lon: -101.42, estado: 'COAHUILA' },
+  'CIUDAD OBREGON': { lat: 27.49, lon: -109.94, estado: 'SONORA' },
+  'CIUDAD DEL CARMEN': { lat: 18.65, lon: -91.83, estado: 'CAMPECHE' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -80,7 +152,9 @@ const nombresCapa = (c) => (typeof c === 'string' ? c.split('+').map((k) => k.tr
 export const juntarCapas = (...cs) => [...new Set(cs.flatMap(nombresCapa))].sort().join('+') || undefined;
 export const capaVisible = (capas, detalle) => nombresCapa(detalle).every((k) => capas?.[k] !== false);
 // Árbol chico (escala menor a 1): adorno que va en la capa fina y se oculta de lejos (3.90.7).
-export const esChico = (s) => Number.isFinite(s) && s < 1;
+// (4.12.7) Número legible para escala/zoom: número finito o texto numérico (« 0.8 »); null, '', booleanos y basura → NaN.
+const numLegible = (v) => (typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v.trim()) : NaN);
+export const esChico = (s) => { const n = numLegible(s); return Number.isFinite(n) && n < 1; };
 
 // Etiquetas sin encimarse: cajas en pixeles de pantalla { x, y (centro), w, h, prioridad }; se quedan las de mayor prioridad
 // (empate: la primera) y se esconden las que chocan con una ya puesta. Regresa un arreglo de booleanos en el orden recibido.
@@ -104,7 +178,8 @@ export function etiquetasSinEncimar(cajas, margen = 4) {
 export const ELEV_CAM = Math.atan2(240, 300);
 // Límites del zoom (media altura visible). El máximo deja ver México completo aun en pantallas angostas (Vista Mapa, 3.90.x).
 export const ZOOM_MIN = 8, ZOOM_MAX = 180;
-export const zoomEnRango = (z) => Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Number.isFinite(z) ? z : ZOOM_MAX));
+// (4.12.7) Zoom en texto («50») se lee; -Infinity (rueda sin fin hacia adentro) va al mínimo; ilegible sigue al máximo.
+export const zoomEnRango = (z) => { const n = numLegible(z); return Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, n === -Infinity ? ZOOM_MIN : Number.isFinite(n) ? n : ZOOM_MAX)); };
 export function encuadre(puntos, op) {
   let { ang = Math.PI / 4, aspecto = 1.6, margen = 1.15, alto = 12, min = 8, max = 120 } = op && typeof op === 'object' ? op : {}; // (4.3.19) opciones null → omisión
   const ok = (Array.isArray(puntos) ? puntos : []).filter((p) => p && Number.isFinite(p.x) && Number.isFinite(p.z));
@@ -124,6 +199,9 @@ export function encuadre(puntos, op) {
   return { cx: hc * der.x + vc * fondo.x, cz: hc * der.z + vc * fondo.z, zoom };
 }
 
+// 4.12.75: medida de una caja (ancho/largo de un distrito) legible y ≥ 0; negativa, Infinity, texto, objeto o lista → 0.
+// Antes un ancho negativo volteaba la caja y el distrito se dibujaba encima de la base, e Infinity mandaba el distrito GDL al infinito.
+function medidaCaja(v) { if (typeof v !== 'number' && (typeof v !== 'string' || v.trim() === '')) return 0; const n = Number(v); return Number.isFinite(n) && n > 0 ? n : 0; }
 // Campus de la Vista Base (etapa 2): oficina y CEDIS separados por una calle interior, una avenida al frente que los une,
 // el patio de maniobras con andenes al oriente del CEDIS y el distrito «Guadalajara» debajo de la avenida, lejos del puerto
 // (antes se enciman). Todo relativo a `esc` (Guadalajara en la escena). Calles: { a, b, ancho } en línea recta.
@@ -147,7 +225,7 @@ export function campus(esc = { x: 0, z: 0 }) {
     jardin: { x: x - 18.3, z: z + 1.5, ancho: 3.2, largo: 14 }, // x −19.9…−16.7
     faroles: Array.from({ length: 9 }, (_, i) => ({ x: x - 16 + i * 6, z: avenidaZ + 1.5 })).filter((f) => Math.abs(f.x - (x - 1)) > 1.5),
     // distrito GDL: su borde de arriba sobre la avenida y su borde izquierdo (con casitas, ~2.8 más) a la derecha de x + 2
-    distritoGDL: (ancho = 0, largo = 0) => ({ x: x + 5 + (Number(ancho) || 0) / 2, z: avenidaZ + 2 + (Number(largo) || 0) / 2 }),
+    distritoGDL: (ancho = 0, largo = 0) => ({ x: x + 5 + medidaCaja(ancho) / 2, z: avenidaZ + 2 + medidaCaja(largo) / 2 }),
     // terreno del campus (oficina, estacionamiento, jardín, CEDIS, patio, bardas y la banqueta de los faroles) para saber qué
     // distritos reales le caen encima (3.90.12)
     caja: { x0: x - 20, x1: x + 33, z0: z - 23, z1: avenidaZ + 2 }, // z0 −23: incluye el banco
@@ -158,7 +236,7 @@ export function campus(esc = { x: 0, z: 0 }) {
 // (otra caja { x0, x1, z0, z1 })? Esos van en la capa `mapa`: de cerca no se dibujan encima de la base.
 export function encimaDelCampus(c, d, ancho = 0, largo = 0, gdl = null, margen = 1) {
   if (!c?.caja || !d || !Number.isFinite(d.x) || !Number.isFinite(d.z)) return false;
-  const w = Number(ancho) || 0, l = Number(largo) || 0;
+  const w = medidaCaja(ancho), l = medidaCaja(largo);
   margen = Number.isFinite(Number(margen)) && Number(margen) >= 0 && margen !== null && margen !== '' ? Number(margen) : 1;
   const r = { x0: d.x - w / 2 - 2.8 - margen, x1: d.x + w / 2 + margen, z0: d.z - l / 2 - margen, z1: d.z + l / 2 + margen };
   const choca = (b) => !!b && r.x0 < b.x1 && b.x0 < r.x1 && r.z0 < b.z1 && b.z0 < r.z1;
@@ -187,11 +265,93 @@ export const EXTREMOS_MEXICO = [[32.53, -117.12], [32.72, -114.72], [31.75, -106
 // Pin de cada ciudad en la Vista Mapa: tiendas activas (físicas; las virtuales no son un lugar) y camiones que van hacia ella.
 // Nombre legible de una ciudad (pulido de etiquetas): las claves vienen sin acentos y en mayúsculas («SAN LUIS POTOSI»);
 // se devuelven con acentos y conectores en minúscula («San Luis Potosí», «Lagos de Moreno»); CDMX abreviada.
-const ACENTOS = { MERIDA: 'Mérida', JUAREZ: 'Juárez', CULIACAN: 'Culiacán', MAZATLAN: 'Mazatlán', TORREON: 'Torreón', POTOSI: 'Potosí', LEON: 'León', QUERETARO: 'Querétaro', GUTIERREZ: 'Gutiérrez', CANCUN: 'Cancún', MEXICO: 'México', OBREGON: 'Obregón', TEHUACAN: 'Tehuacán', CORDOBA: 'Córdoba', SAHAGUN: 'Sahagún', ATIZAPAN: 'Atizapán', TONALA: 'Tonalá', MINATITLAN: 'Minatitlán', LAZARO: 'Lázaro', CARDENAS: 'Cárdenas' };
+const ACENTOS = { MERIDA: 'Mérida', ENRIQUEZ: 'Enríquez', JUAREZ: 'Juárez', CULIACAN: 'Culiacán', MAZATLAN: 'Mazatlán', TORREON: 'Torreón', POTOSI: 'Potosí', LEON: 'León', QUERETARO: 'Querétaro', GUTIERREZ: 'Gutiérrez', CANCUN: 'Cancún', MEXICO: 'México', OBREGON: 'Obregón', TEHUACAN: 'Tehuacán', CORDOBA: 'Córdoba', SAHAGUN: 'Sahagún', ATIZAPAN: 'Atizapán', TONALA: 'Tonalá', MINATITLAN: 'Minatitlán', LAZARO: 'Lázaro', CARDENAS: 'Cárdenas',
+  // 4.12.51: más palabras de ciudades/estados/sucursales del ERP (antes «San Nicolás» salía «San Nicolas», «Ciudad Acuña» «Ciudad Acuna»).
+  MICHOACAN: 'Michoacán', ROSALIA: 'Rosalía', YUCATAN: 'Yucatán', NICOLAS: 'Nicolás', GARCIA: 'García', JOSE: 'José', RIO: 'Río', GOMEZ: 'Gómez', MARTIN: 'Martín', ANDRES: 'Andrés', CRISTOBAL: 'Cristóbal', CUAUHTEMOC: 'Cuauhtémoc', COYOACAN: 'Coyoacán', ALVARO: 'Álvaro', NEZAHUALCOYOTL: 'Nezahualcóyotl', MARTINEZ: 'Martínez', TECAMAC: 'Tecámac', CUAUTITLAN: 'Cuautitlán', TULTITLAN: 'Tultitlán', TLAHUAC: 'Tláhuac', OCOTLAN: 'Ocotlán', TEPATITLAN: 'Tepatitlán', AUTLAN: 'Autlán', APATZINGAN: 'Apatzingán', ZITACUARO: 'Zitácuaro', PENJAMO: 'Pénjamo', ACAMBARO: 'Acámbaro', RINCON: 'Rincón', JUCHITAN: 'Juchitán', COMITAN: 'Comitán', PATZCUARO: 'Pátzcuaro', TECOMAN: 'Tecomán', QUINTIN: 'Quintín', ACUNA: 'Acuña', PENASCO: 'Peñasco',
+  // 4.12.71: más municipios con acento o eñe (antes «Tlajomulco de Zuniga», «Ciudad Guzman», «Ciudad Lopez Mateos», «Chimalhuacan»).
+  ZUNIGA: 'Zúñiga', LOPEZ: 'López', GUZMAN: 'Guzmán', CHIMALHUACAN: 'Chimalhuacán', TEZIUTLAN: 'Teziutlán', ZACATLAN: 'Zacatlán', TEOTIHUACAN: 'Teotihuacán', TEPOTZOTLAN: 'Tepotzotlán', ZAPOTLAN: 'Zapotlán', ACATLAN: 'Acatlán', IXTLAN: 'Ixtlán', TIZAPAN: 'Tizapán', MIAHUATLAN: 'Miahuatlán', JALOSTOTITLAN: 'Jalostotitlán', PANUCO: 'Pánuco', GUAMUCHIL: 'Guamúchil', ANAHUAC: 'Anáhuac', VALPARAISO: 'Valparaíso', ALAMOS: 'Álamos', JIMENEZ: 'Jiménez', ZINAPECUARO: 'Zinapécuaro', ENCARNACION: 'Encarnación', CONCEPCION: 'Concepción', ASUNCION: 'Asunción', JESUS: 'Jesús', MARIA: 'María', BAHIA: 'Bahía', CIENEGA: 'Ciénega', ESTACION: 'Estación', PURISIMA: 'Purísima', GONZALEZ: 'González', HERNANDEZ: 'Hernández', PEREZ: 'Pérez', RAMIREZ: 'Ramírez', SANCHEZ: 'Sánchez', DIAZ: 'Díaz', PENON: 'Peñón',
+  // 4.12.103: palabras comunes de plazas y sucursales del ERP (antes «Galerias», «Aragon», «Malecon», «Almacen», «Satelite»).
+  GALERIAS: 'Galerías', ARAGON: 'Aragón', MALECON: 'Malecón', ALMACEN: 'Almacén', SATELITE: 'Satélite', JARDIN: 'Jardín',
+  // 4.12.105: más municipios con acento (antes «El Marques», «Paraiso», «Moroleon», «Tizimin», «Cuatro Cienegas», «Villa de Alvarez»).
+  MARQUES: 'Marqués', PARAISO: 'Paraíso', MOROLEON: 'Moroleón', TIZIMIN: 'Tizimín', TACAMBARO: 'Tacámbaro', MULEGE: 'Mulegé', COMONDU: 'Comondú', MUZQUIZ: 'Múzquiz', CIENEGAS: 'Ciénegas', CIENEGA: 'Ciénega', BALANCAN: 'Balancán', CHAMPOTON: 'Champotón', ESCARCEGA: 'Escárcega', CALKINI: 'Calkiní', HECELCHAKAN: 'Hecelchakán', UMAN: 'Umán', KANASIN: 'Kanasín', TAMUIN: 'Tamuín', EBANO: 'Ébano', NOCHISTLAN: 'Nochistlán', CUENCAME: 'Cuencamé', CANATLAN: 'Canatlán', MAPIMI: 'Mapimí', ARMERIA: 'Armería', ALVAREZ: 'Álvarez', PURUANDIRO: 'Puruándiro', YURECUARO: 'Yurécuaro', TANGANCICUARO: 'Tangancícuaro', MARAVATIO: 'Maravatío', ZACUALTIPAN: 'Zacualtipán', IZUCAR: 'Izúcar', PESQUERIA: 'Pesquería', ANAHUAC: 'Anáhuac',
+  // 4.12.157: más municipios y plazas con acento (antes «Colon, Qro.», «Villagran», «Pabellon de Arteaga», «Ciudad Constitucion», «Cihuatlan»).
+  COLON: 'Colón', VILLAGRAN: 'Villagrán', HUANIMARO: 'Huanímaro', CUERAMARO: 'Cuerámaro', FORTIN: 'Fortín', PABELLON: 'Pabellón', TEPEZALA: 'Tepezalá', CONSTITUCION: 'Constitución', ZIMAPAN: 'Zimapán', PERIFERICO: 'Periférico', PANTITLAN: 'Pantitlán', TECALITLAN: 'Tecalitlán', COLOTLAN: 'Colotlán', CIHUATLAN: 'Cihuatlán', TOMATLAN: 'Tomatlán', IXTLAHUACAN: 'Ixtlahuacán', JUANACATLAN: 'Juanacatlán', CUQUIO: 'Cuquío', ETZATLAN: 'Etzatlán', CHERAN: 'Cherán', MATIAS: 'Matías', ALAMO: 'Álamo',
+  // 4.12.158: más municipios de Jalisco y el Bajío (antes «Poncitlan», «Tototlan», «Cortazar», «Union de Tula», «Purificacion»).
+  CORTAZAR: 'Cortázar', PONCITLAN: 'Poncitlán', JILOTLAN: 'Jilotlán', COQUIMATLAN: 'Coquimatlán', TECOLOTLAN: 'Tecolotlán', ZAPOTITLAN: 'Zapotitlán', TOTOTLAN: 'Tototlán', TEOCUITATLAN: 'Teocuitatlán', AMATITAN: 'Amatitán', TENAMAXTLAN: 'Tenamaxtlán', UNION: 'Unión', TLALTIZAPAN: 'Tlaltizapán', TEPOZTLAN: 'Tepoztlán', HUEJUCAR: 'Huejúcar', CHIMALTITAN: 'Chimaltitán', FARIAS: 'Farías', TOLIMAN: 'Tolimán', LIMON: 'Limón', ALEJANDRIA: 'Alejandría', JULIAN: 'Julián', MEXTICACAN: 'Mexticacán', AYOTLAN: 'Ayotlán', TEUCHITLAN: 'Teuchitlán', SEBASTIAN: 'Sebastián', BARRAGAN: 'Barragán', PURIFICACION: 'Purificación',
+  // 4.12.159: municipios del norte, sureste y Edomex (antes «Jalpa de Mendez», «General Teran», «Villa del Carbon», «Hunucma», «Cosala»).
+  MENDEZ: 'Méndez', CUNDUACAN: 'Cunduacán', HUNUCMA: 'Hunucmá', HALACHO: 'Halachó', MAXCANU: 'Maxcanú', ZIMATLAN: 'Zimatlán', TARIMBARO: 'Tarímbaro', PERIBAN: 'Peribán',
+  JERECUARO: 'Jerécuaro', XICHU: 'Xichú', PENAMILLER: 'Peñamiller', SERDAN: 'Serdán', XONACATLAN: 'Xonacatlán', ZUMPAHUACAN: 'Zumpahuacán', TOMAS: 'Tomás', SIMON: 'Simón',
+  POLOTITLAN: 'Polotitlán', CARBON: 'Carbón', PIRAMIDES: 'Pirámides', COCOTITLAN: 'Cocotitlán', MARIN: 'Marín', TERAN: 'Terán', TREVINO: 'Treviño', CASTANOS: 'Castaños',
+  COSALA: 'Cosalá', BACUM: 'Bácum', BENJAMIN: 'Benjamín', ELIAS: 'Elías', MAZATAN: 'Mazatán', YECORA: 'Yécora', HUEPAC: 'Huépac', BAVIACORA: 'Baviácora', BANAMICHI: 'Banámichi',
+  // 4.12.161: palabras comunes de plazas, colonias y giros de sucursal (antes «Plaza Americas», «Centro Historico», «Plaza Pacifico»,
+  // «San Angel», «Av. Revolucion», «Papeleria», «Optica»).
+  AMERICAS: 'Américas', HISTORICO: 'Histórico', PACIFICO: 'Pacífico', ATLANTICO: 'Atlántico', PENINSULA: 'Península', OCEANO: 'Océano',
+  PUBLICA: 'Pública', AVIACION: 'Aviación', REPUBLICA: 'República', REVOLUCION: 'Revolución', MARTIRES: 'Mártires', HEROES: 'Héroes',
+  MINERIA: 'Minería', TECNOLOGICO: 'Tecnológico', POLITECNICO: 'Politécnico', AUTONOMA: 'Autónoma', ANGEL: 'Ángel', JERONIMO: 'Jerónimo',
+  LINEA: 'Línea', ELECTRONICA: 'Electrónica', COMPUTACION: 'Computación', PAPELERIA: 'Papelería', TELEFONIA: 'Telefonía', OPTICA: 'Óptica',
+  MUSICA: 'Música', CAFETERIA: 'Cafetería' };
 const CONECTORES = new Set(['DE', 'DEL', 'LA', 'LAS', 'LOS', 'Y', 'EL']);
+const EDO_SIGLA = Object.fromEntries(['AGS', 'CAMP', 'CHIS', 'CHIH', 'COAH', 'COL', 'DGO', 'GTO', 'GRO', 'HGO', 'JAL', 'MEX', 'MICH', 'MOR', 'NAY', 'OAX', 'PUE', 'QRO', 'SIN', 'SON', 'TAB', 'TAMPS', 'TLAX', 'VER', 'YUC', 'ZAC']
+  .map((s) => [s, `${s}.`]).concat([['NL', 'N.L.'], ['SLP', 'S.L.P.'], ['BC', 'B.C.'], ['BCS', 'B.C.S.'], ['QROO', 'Q. ROO']]));
+const SIGLA_CIUDAD = { GDL: 'Guadalajara', MTY: 'Monterrey', EDOMEX: 'Estado de México', ZMG: 'Zona Metropolitana de Guadalajara' };
+const ABREV_CIUDAD = { CD: 'Ciudad', GRAL: 'General', STA: 'Santa', STO: 'Santo', SN: 'San', PTO: 'Puerto', EDO: 'Estado', GTZ: 'Gutiérrez' }; // 4.12.99: «PTO. VALLARTA», «EDO. DE MEXICO»; 4.12.146: «TUXTLA GTZ»
+const ESTADO_NOMBRE = new Set(['AGUASCALIENTES', 'BAJA CALIFORNIA', 'BAJA CALIFORNIA SUR', 'CAMPECHE', 'CHIAPAS', 'CHIHUAHUA', 'COAHUILA', 'COLIMA', 'DURANGO', 'GUANAJUATO', 'JALISCO', 'MICHOACAN', 'NAYARIT', 'NUEVO LEON', 'OAXACA', 'PUEBLA', 'QUERETARO', 'QUINTANA ROO', 'SAN LUIS POTOSI', 'SINALOA', 'SONORA', 'TABASCO', 'TAMAULIPAS', 'TLAXCALA', 'VERACRUZ', 'YUCATAN', 'ZACATECAS']);
+const PREFIJO_LUGAR = new Set(['CIUDAD', 'CD', 'VILLA', 'PUERTO', 'PTO', 'HEROICA', 'NUEVO', 'NUEVA', 'SAN', 'SANTA', 'SN', 'STA']);
 export function nombreCiudad(ciudad) {
-  const k = norm(ciudad); if (!k) return ''; if (k === 'CIUDAD DE MEXICO') return 'CDMX';
-  return k.split(/\s+/).map((w, i) => ACENTOS[w] || (i > 0 && CONECTORES.has(w) ? w.toLowerCase() : w.charAt(0) + w.slice(1).toLowerCase())).join(' ');
+  // 4.12.2: «CDMX» / «Cd. de México» ya no salen «Cdmx» / «Cd de México»; sin letras («123», «-», un número) no es ciudad → ''.
+  const k = norm(ciudad); if (!k || !/\p{L}/u.test(k)) return '';
+  // 4.12.144: «MEXICO D.F.», «MEXICO, DF», «CIUDAD DE MEXICO, CDMX», «CD. DE MEXICO D.F.» también son CDMX (antes «México D.F.»).
+  if (/^(?:(?:(?:CIUDAD|CD\.?) DE )?MEXICO\s*,?\s*)?(?:CDMX|D\.?\s?F\.?)$|^(?:CIUDAD|CD\.?) DE MEXICO(?:\s*,?\s*(?:CDMX|D\.?\s?F\.?))?$/.test(k)) return 'CDMX';
+  // 4.12.142: siglas de ciudad sueltas como las escriben en Sheets/ERP («GDL», «MTY», «EDOMEX») salen con su nombre
+  // (antes «Gdl» / «Mty» / «Edomex») y un estado suelto con su sigla («SLP» → «S.L.P.», «NL» → «N.L.», «QRO» → «Qro.»).
+  const sigla = SIGLA_CIUDAD[k.replace(/\.$/, '')]; if (sigla) return sigla;
+  // 4.12.83: abreviaturas del ERP completas («CD. JUAREZ» → «Ciudad Juárez», «GRAL. ESCOBEDO» → «General Escobedo»,
+  // «STA. CATARINA» → «Santa Catarina», «SN PEDRO» → «San Pedro»; antes «Cd. Juárez» / «Gral. Escobedo»). Sólo para mostrar.
+  // 4.12.99: siglas con punto quedan en mayúsculas («S.L.P.», «N.L.», antes «S.l.p.») y la palabra con coma o punto al final
+  // conserva su acento («MERIDA, YUC.» → «Mérida, Yuc.», antes «Merida, Yuc.»; «SAN LUIS POTOSI, S.L.P.»).
+  // 4.12.103: las palabras se arman sobre el texto original en mayúsculas (con sus acentos y eñes) y sólo se buscan con `norm()`:
+  // antes «CAÑADA» / «MONTAÑA» salían «Canada» / «Montana» porque `norm()` quita la tilde de la ñ.
+  let o = typeof ciudad === 'string' ? ciudad.normalize('NFC').toLocaleUpperCase('es-MX').trim() : k;
+  if (EDO_SIGLA[k.replace(/\.$/, '')]) o = EDO_SIGLA[k.replace(/\.$/, '')];
+  // 4.12.143: coma pegada entre letras lleva espacio («MONTERREY,NL» → «Monterrey, N.L.», «LEON,GTO.» → «León, Gto.»; antes
+  // «Monterrey,nl» / «Leon,gto.») y «EDO MEX» / «EDO. MEX.» al final es el Estado de México (antes «Edo, Mex.» / «Estado Mex.»).
+  o = o.replace(/(\p{L}\.?)\s*,\s*(?=\p{L})/gu, '$1, ').replace(/(^|[\s,])EDO\.?\s+MEX(ICO)?\.?$/u, '$1ESTADO DE MÉXICO');
+  // 4.12.139: estado abreviado al final sin coma («LEON GTO», «MONTERREY NL», «CANCUN QROO») sale como con coma
+  // («León, Gto.», «Monterrey, N.L.», «Cancún, Q. Roo»; antes «León Gto» / «Monterrey Nl»). No si lo precede un conector
+  // («EDO DE MEX» sigue «Estado de Mex») ni si la clave es sólo la sigla. 4.12.143: también con coma («MONTERREY, NL» → «Monterrey, N.L.»).
+  // 4.12.145: también la sigla con puntos o espacios sin coma («ENSENADA B.C.» → «Ensenada, B.C.», «APODACA, N. L.» →
+  // «Apodaca, N.L.», «CHETUMAL Q.ROO» → «Chetumal, Q. Roo»; antes sin coma, «N. L.» o «Q.roo») y Morelos/Sinaloa
+  // («CUERNAVACA MOR» → «Cuernavaca, Mor.», «CULIACAN SIN» → «Culiacán, Sin.»; antes «Cuernavaca Mor»).
+  const ed = /^(.*\p{L})(?:\s*,\s*|\s+)((?:\p{L}{1,4}\.\s?){1,3}\p{L}*\.?|\p{L}+\.?)$/u.exec(o);
+  const edK = ed ? norm(ed[2]).replace(/[.\s]/g, '') : '';
+  if (ed && EDO_SIGLA[edK] && !CONECTORES.has(norm(ed[1].split(/\s+/).pop()))) o = `${ed[1]}, ${EDO_SIGLA[edK]}`;
+  // 4.12.146: estado escrito completo al final sin coma («ZAPOPAN JALISCO» → «Zapopan, Jalisco», «SAN NICOLAS NUEVO LEON» →
+  // «San Nicolás, Nuevo León»; antes «Zapopan Jalisco»). No tras conector («VICTORIA DE DURANGO»), ni tras «Ciudad/Villa/Puerto»
+  // («CIUDAD OBREGON», «PUERTO MORELOS»), ni Hidalgo/Guerrero/Morelos/México, que también son nombres de municipios.
+  else {
+    const ws = o.split(/\s+/);
+    for (const n of [3, 2, 1]) {
+      if (ws.length <= n) continue;
+      const antes = ws[ws.length - n - 1], ak = norm(antes).replace(/\.$/, '');
+      if (ESTADO_NOMBRE.has(norm(ws.slice(-n).join(' '))) && /\p{L}\.?$/u.test(antes) && !CONECTORES.has(ak) && !PREFIJO_LUGAR.has(ak)) { o = `${ws.slice(0, -n).join(' ')}, ${ws.slice(-n).join(' ')}`; break; }
+    }
+  }
+  // 4.12.162: la alcaldía «GUSTAVO A MADERO» lleva el punto de la inicial («Gustavo A. Madero», antes «Gustavo A Madero»).
+  o = o.replace(/(^|\s)GUSTAVO\s+A\.?\s+MADERO(?=$|[\s,.;)])/u, '$1GUSTAVO A. MADERO');
+  return o.replace(/^(CD|GRAL|STA|STO|PTO|EDO)\.(?=\p{L})/u, '$1. ').split(/\s+/).map((w, i, ws) => {
+    // 4.12.142: «MEX» tras «DE» es México («EDO. DE MEX» → «Estado de México», «NAUCALPAN, EDO DE MEX.»; antes «Estado de Mex»).
+    if (i > 0 && norm(ws[i - 1]) === 'DE' && /^MEX\.?[,;)]?$/.test(norm(w))) return `México${w.replace(/^MEX\.?/i, '')}`;
+    const ab = ABREV_CIUDAD[norm(w.replace(/\.$/, ''))]; if (ab) return ab;
+    if (/^(\p{L}\.){2,}$/u.test(w.replace(/^[("«'“¿¡[]+|[,;:)"»'”\]]+$/gu, ''))) return w; // 4.12.102: «(S.A.» / «C.V.)» siguen siglas
+    // 4.12.102: signos al inicio («(», comillas, «¿») se apartan como los del final («(PERISUR)» → «(Perisur)», antes «(perisur)»).
+    const [, a, c, p] = /^([("«'“¿¡[]*)(.*?)([.,;:)"»'”\]]*)$/u.exec(w), n = norm(c);
+    const cap = (x) => ACENTOS[norm(x)] || x.charAt(0) + x.slice(1).toLocaleLowerCase('es-MX');
+    if (n === 'CDMX') return `${a}CDMX${p}`; // 4.12.163: «COYOACAN, CDMX» → «Coyoacán, CDMX» (antes «Coyoacán, Cdmx»)
+    // 4.12.162: palabra con guion entre letras lleva mayúscula y acento en cada parte («XALAPA-ENRIQUEZ» → «Xalapa-Enríquez»,
+    // antes «Xalapa-enriquez»).
+    if (!ACENTOS[n] && /\p{L}-\p{L}/u.test(c)) return a + c.split('-').map(cap).join('-') + p;
+    return a + (ACENTOS[n] || (i > 0 && CONECTORES.has(n) ? c.toLocaleLowerCase('es-MX') : cap(c))) + p;
+  }).join(' ');
 }
 export function pinCiudad(distrito, camiones = []) {
   const nombre = nombreCiudad(distrito?.ciudad);
@@ -244,7 +404,9 @@ export function planoMini(distritos = [], op) {
   const s = Math.min((ancho - 2 * margen) / (x1 - x0), (alto - 2 * margen) / (z1 - z0));
   const ox = (ancho - (x1 - x0) * s) / 2, oz = (alto - (z1 - z0) * s) / 2;
   const aSvg = (x, z) => ({ u: ox + (x - x0) * s, v: oz + (z - z0) * s });
-  const aEscena = (u, v) => ({ x: x0 + (u - ox) / s, z: z0 + (v - oz) / s });
+  // 4.12.9: el toque en el borde del plano (fuera del contorno) ya no lleva la cámara al mar: se acota a las puntas de México;
+  // u/v ilegibles (NaN, texto basura) → null (el minimapa no mueve la cámara) en vez de { x: NaN, z: NaN }.
+  const aEscena = (u, v) => { u = numO(u, NaN); v = numO(v, NaN); if (!Number.isFinite(u) || !Number.isFinite(v)) return null; return { x: Math.max(x0, Math.min(x1, x0 + (u - ox) / s)), z: Math.max(z0, Math.min(z1, z0 + (v - oz) / s)) }; };
   const r1 = (n) => Math.round(n * 10) / 10;
   const contorno = pts.map((p) => { const q = aSvg(p.x, p.z); return `${r1(q.u)},${r1(q.v)}`; }).join(' ');
   const puntos = (Array.isArray(distritos) ? distritos : []).filter((d) => d?.ciudad && Number.isFinite(d?.pos?.x) && Number.isFinite(d?.pos?.z)).map((d) => { const q = aSvg(d.pos.x, d.pos.z); return { ciudad: d.ciudad, u: r1(q.u), v: r1(q.v) }; });
@@ -272,10 +434,17 @@ export function leerVista(texto) {
 // fecha mala tumbe el modelo o una capa de la Ciudad.
 export function fechaHoy(h) {
   if (h instanceof Date) return Number.isNaN(h.getTime()) ? new Date() : h;
-  if (typeof h === 'string' || typeof h === 'number') {
-    const t = typeof h === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(h.trim()) ? new Date(`${h.trim()}T12:00:00`) : new Date(h);
-    if (!Number.isNaN(t.getTime())) return t;
+  // 4.12.86: 'AAAA-MM-DD' imposible ('2026-02-30', mes 13) cae en ahora (antes se recorría al 2 de marzo) y el texto que
+  // `fechaIso()` entiende sin hora («26/11/2026», «26 nov 2026», «20261126») va a mediodía local de ese día.
+  if (typeof h === 'string') {
+    const s = h.trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return fechaIso(s) ? new Date(`${s}T12:00:00`) : new Date();
+    const t = new Date(s), vale = s !== '' && !Number.isNaN(t.getTime());
+    if (vale && /\d:\d\d/.test(s)) return t; // con hora: se respeta
+    const iso = fechaIso(s); // sólo el día: a mediodía, como 'AAAA-MM-DD'
+    return iso ? new Date(`${iso}T12:00:00`) : vale ? t : new Date();
   }
+  if (typeof h === 'number') { const t = new Date(h); if (!Number.isNaN(t.getTime())) return t; }
   return new Date();
 }
 
@@ -295,8 +464,10 @@ export function resumenBanco(cartera = [], pagos = [], hoyIso = diaLocal().iso, 
   const filasC = comoLista(cartera).filter((c) => c && typeof c === 'object');
   const saldo = filasC.reduce((s, c) => s + N(c.saldo), 0), vencTotal = filasC.reduce((s, c) => s + N(c.vencido), 0);
   let num = 0, den = 0; for (const c of filasC) { if (c.dso == null || !(N(c.saldo) > 0)) continue; const k = leeNum(c.dso); if (k == null) continue; num += k * N(c.saldo); den += N(c.saldo); }
+  // 4.12.27: cartera a más de 90 días (`aging_mas90`), como la frase de cartera de Inicio («$X con más de 90 días»).
+  const mas90 = filasC.reduce((s, c) => s + Math.max(0, N(c.mas90)), 0);
   const dso = den > 0 ? Math.round(num / den) : null, pctVencido = saldo > 0 ? (vencTotal / saldo) * 100 : null;
-  return { saldo, pctVencido, dso, carteraVencida: conVencido.reduce((s, c) => s + N(c.vencido), 0), cuentasVencidas: conVencido.length, pagosSemana: semana.length, montoSemana: semana.reduce((s, p) => s + N(p.monto), 0), pagosVencidos: vencidos.length, montoVencido: vencidos.reduce((s, p) => s + N(p.monto), 0) };
+  return { saldo, pctVencido, dso, mas90, carteraVencida: conVencido.reduce((s, c) => s + N(c.vencido), 0), cuentasVencidas: conVencido.length, pagosSemana: semana.length, montoSemana: semana.reduce((s, p) => s + N(p.monto), 0), pagosVencidos: vencidos.length, montoVencido: vencidos.reduce((s, p) => s + N(p.monto), 0) };
 }
 
 /** Torre de pronóstico (3.90.29): propuestas de forecast no borrador (`forecast_propuestas` + líneas, como Proyectos y forecast)
@@ -335,7 +506,7 @@ export function misionesDelDia(m, hoy = new Date(), max = 8) {
     out.push({ id: `reunion-${r.hora}-${r.titulo}`, icono: '📅', nivel: r.estado === 'en curso' || (falta >= 0 && falta <= 15) ? 'ambar' : null, hecha,
       texto: `${unirTexto(r.hora, unirTexto(r.titulo) || 'Reunión') /* 4.7.36: título vacío/null ya no dice «null» */}${r.estado === 'en curso' ? ' · ahora' : !hecha && falta >= 0 && falta <= 15 ? ` · ${enMinutos(falta)}` : ''}`, ir: { tipo: 'oficina' }, tarjeta: { tipo: 'sala', titulo: 'Sala de juntas', sub: 'Reuniones de hoy' }, orden: ini ?? 24 * 60 });
   }
-  for (const t of comoLista(m.puerto?.tarimas)) if (t) { const id = unirTexto(t.id); out.push({ id: `tarima-${id || 'sin-id'}`, icono: '📦', nivel: null, texto: `Descargar ${id || 'un contenedor'} · ${piezasTexto(t.piezas)}`, ir: { tipo: 'cedis' }, tarjeta: { tipo: 'barco', id: t.id, titulo: id ? `Contenedor ${id}` : 'Contenedor' }, orden: 24 * 60 }); } // 4.7.35: sin id ya no dice «undefined»; tarimas que no son lista no truenan
+  for (const t of comoLista(m.puerto?.tarimas)) if (t) { const id = unirTexto(t.id); out.push({ id: `tarima-${id || 'sin-id'}`, icono: '📦', nivel: null, texto: unirTexto(`Descargar ${id || 'un contenedor'}`, piezasSiHay(t.piezas)) /* 4.12.67: sin «· 0 pz» */, ir: { tipo: 'cedis' }, tarjeta: { tipo: 'barco', id: t.id, titulo: id ? `Contenedor ${id}` : 'Contenedor' }, orden: 24 * 60 }); } // 4.7.35: sin id ya no dice «undefined»; tarimas que no son lista no truenan
   const peso = (x) => (x.hecha ? 3 : x.nivel === 'rojo' ? 0 : x.nivel === 'ambar' ? 1 : 2);
   return out.sort((a, c) => peso(a) - peso(c) || a.orden - c.orden).slice(0, max).map(({ orden, ...x }) => ({ hecha: false, ...x }));
 }
@@ -345,7 +516,7 @@ export function misionesDelDia(m, hoy = new Date(), max = 8) {
 // representativa del estado (`CIUDAD_POR_ESTADO`), sin la `sede` (ahí ya está su Matriz), top `max` por actividad.
 export function repartoPorEstado(cuenta, filas = [], op) {
   let { anio, mes, anioPrev, mesPrev, sede = null, max = 6 } = op && typeof op === 'object' ? op : {}; // (4.3.19) opciones null → omisión
-  const por = new Map(); const clave = (v) => String(v ?? '').trim(); const cta = clave(cuenta); if (!cta) return [];
+  const por = new Map(); const clave = claveTexto; const cta = clave(cuenta); if (!cta) return [];
   anio = Number(anio); mes = Number(mes); anioPrev = Number(anioPrev); mesPrev = Number(mesPrev); max = cuantos(max, 6);
   for (const r of comoLista(filas)) {
     if (clave(r?.cuenta) !== cta) continue; const est = norm(r.estado);
@@ -361,15 +532,20 @@ export function repartoPorEstado(cuenta, filas = [], op) {
 // el más atrasado atraca y descarga (`muelle` 0), los demás esperan en fila (`muelle` 1, 2…); llega en ≤ 7 días → se
 // acerca (`avance` = 1 − días/8); más lejos o sin ETA → mar abierto (`avance` ≤ .6, con el progreso de sus fechas).
 // (4.3.10) ETA en texto («3») cuenta igual; vacía o basura («», «abc», NaN) = sin ETA (antes «» se tomaba como 0 y atracaba).
-const etaDias = (v) => (v == null || (typeof v === 'string' && !v.trim()) ? null : (Number.isFinite(Number(v)) ? Number(v) : null));
+// 4.12.97: con `leeNum()` como `llegaBarco()` y la cadena: «3 días», «5 d», «(2)» cuentan (antes mar abierto aunque la tarjeta dijera «llega en 3 d»).
+const etaDias = (v) => leeDias(v);
+// 4.12.160: con `alPuerto` (días a la ETA del puerto, lo pone `construirModelo()`) cuenta aunque ya tenga arribo al CEDIS
+// programado: un contenedor con la ETA del puerto vencida y el arribo al CEDIS en unos días (aduana, maniobras) atraca o
+// espera en fila, y uno que llega al puerto en ≤ 7 días se acerca. Antes cualquier barco con arribo futuro salía en mar abierto.
+const diasAlPuerto = (b) => (b && b.alPuerto !== undefined ? etaDias(b.alPuerto) : b?.arribo ? null : etaDias(b?.llegaEnDias));
 export function rumboBarcos(barcos = []) {
   barcos = Array.isArray(barcos) ? barcos : [];
-  const enPuerto = barcos.map((b, i) => ({ b, i, d: etaDias(b?.llegaEnDias) })).filter(({ b, d }) => !b?.arribo && d != null && d <= 0).sort((a, c) => a.d - c.d || a.i - c.i);
+  const enPuerto = barcos.map((b, i) => ({ b, i, d: diasAlPuerto(b) })).filter(({ d }) => d != null && d <= 0).sort((a, c) => a.d - c.d || a.i - c.i);
   const fila = new Map(enPuerto.map(({ i }, k) => [i, k]));
   return barcos.map((b, i) => {
     if (fila.has(i)) { const k = fila.get(i); return { modo: k === 0 ? 'atracado' : 'esperando', muelle: k, avance: 1 }; }
-    const d = etaDias(b?.llegaEnDias);
-    if (!b?.arribo && d != null && d > 0 && d <= 7) return { modo: 'llegando', muelle: null, avance: Math.round((1 - d / 8) * 1000) / 1000 };
+    const d = diasAlPuerto(b);
+    if (d != null && d > 0 && d <= 7) return { modo: 'llegando', muelle: null, avance: Math.round((1 - d / 8) * 1000) / 1000 };
     return { modo: 'navegando', muelle: null, avance: Math.min(.6, Math.max(0, Number(b?.progreso) || 0)) };
   });
 }
@@ -379,12 +555,16 @@ export function rumboBarcos(barcos = []) {
 // Sólo usa lo que ya trae el modelo (mismos umbrales que las tarjetas: CEDIS 90/120 días, envío > 5 días en ámbar).
 export function cadenaSuministro(m, hoyIso = m?.hoyIso) {
   if (!m) return { tramos: [], atasco: null };
-  const n = numero; const pz = (v) => plural(n(v), 'pz');
+  const n = numero; const pz = piezasTexto; // 4.12.49: «1,500 pz» como globos, bitácora y puerto (antes «pzs»)
   // ETA en días legible (texto «-2» cuenta; vacía, null o basura = sin ETA, sigue en el mar).
-  const eta = (b) => leeNum(b.llegaEnDias);
+  const eta = (b) => leeDias(b.llegaEnDias);
   const barcos = comoLista(m.puerto?.barcos).filter(Boolean);
   const mar = barcos.filter((b) => !(eta(b) != null && eta(b) <= 0)), enPuerto = barcos.filter((b) => eta(b) != null && eta(b) <= 0);
   const tarde = enPuerto.filter((b) => eta(b) < -3).length;
+  // 4.12.31: el que llega hoy (ETA 0) ya no cuenta «con ETA vencida» ni pinta ámbar (como `llegaBarco()`: «llega hoy»).
+  const vencidos = enPuerto.filter((b) => eta(b) < 0).length, hoyPuerto = enPuerto.length - vencidos;
+  // 4.12.50: el puerto ya no dice «0 con ETA vencida» / «0 recién llegados»: sólo lo que hay; vacío, «Sin movimiento».
+  const recien = comoLista(m.puerto?.tarimas).filter(Boolean).length;
   const c = m.cedis || {}, d = diasCedis(c.dias);
   const cam = comoLista(m.camiones).filter(Boolean);
   const lentos = cam.filter((x) => x.envio && hoyIso && x.fecha && dias(x.fecha, hoyIso) > 5).length;
@@ -392,13 +572,14 @@ export function cadenaSuministro(m, hoyIso = m?.hoyIso) {
   const tiendas = distritos.flatMap((x) => comoLista(x.tiendas)).filter((t) => t && !t.reparto);
   const activas = tiendas.filter((t) => t.vendio).length, ratio = tiendas.length ? activas / tiendas.length : 1;
   const cf = distritos.reduce((s, x) => ({ n: s.n + n(x.clientesFinales?.n), imp: s.imp + n(x?.clientesFinales?.importe) }), { n: 0, imp: 0 });
+  // 4.12.66: mar, camiones, tiendas y clientes vacíos dicen «Sin …» (antes «0 barcos · 0 pz», «0 de 0 vendieron»), como el puerto.
   const tramos = [
-    { clave: 'mar', titulo: 'En el mar', icono: '🚢', volumen: `${plural(mar.length, 'barco')} · ${pz(mar.reduce((s, b) => s + n(b.piezas), 0))}`, estado: mar.length ? 'verde' : 'gris', motivo: null },
-    { clave: 'puerto', titulo: 'Puerto', icono: '⚓', volumen: `${enPuerto.length.toLocaleString('es-MX')} con ETA vencida · ${plural(comoLista(m.puerto?.tarimas).filter(Boolean).length, 'recién llegado')}`, estado: tarde ? 'rojo' : enPuerto.length ? 'ambar' : 'verde', motivo: tarde ? `${plural(tarde, 'barco')} con más de 3 días de atraso` : enPuerto.length ? 'Barcos esperando muelle' : null },
-    { clave: 'cedis', titulo: 'CEDIS', icono: '🏭', volumen: `${pz(c.piezas)} · ${diasTexto(d)}`, estado: tonoDias(d) || 'gris', motivo: d != null && d > 90 ? `${plural(d, 'día')} de inventario` : null },
-    { clave: 'camion', titulo: 'Camiones', icono: '🚚', volumen: `${cam.length.toLocaleString('es-MX')} en ruta · ${pz(cam.reduce((s, x) => s + n(x.piezas), 0))}`, estado: lentos ? 'ambar' : cam.length ? 'verde' : 'gris', motivo: lentos ? `${plural(lentos, 'envío')} con más de 5 días en camino` : null },
-    { clave: 'tienda', titulo: 'Tiendas', icono: '🏬', volumen: `${activas.toLocaleString('es-MX')} de ${tiendas.length.toLocaleString('es-MX')} vendieron`, estado: !tiendas.length ? 'gris' : ratio < 0.4 ? 'rojo' : ratio < 0.7 ? 'ambar' : 'verde', motivo: tiendas.length && ratio < 0.7 ? `${plural(tiendas.length - activas, 'tienda')} sin venta este mes` : null },
-    { clave: 'cliente', titulo: 'Clientes finales', icono: '🏠', volumen: `${plural(cf.n, 'cliente')} · ${pesosCorto(cf.imp)}`, estado: cf.n ? 'verde' : 'gris', motivo: null },
+    { clave: 'mar', titulo: 'En el mar', icono: '🚢', volumen: mar.length ? `${plural(mar.length, 'barco')} · ${pz(mar.reduce((s, b) => s + n(b.piezas), 0))}` : 'Sin barcos en el mar', estado: mar.length ? 'verde' : 'gris', motivo: null },
+    { clave: 'puerto', titulo: 'Puerto', icono: '⚓', volumen: [vencidos ? `${vencidos.toLocaleString('es-MX')} con ETA vencida` : '', hoyPuerto ? `${plural(hoyPuerto, 'llega', 'llegan')} hoy` : '', recien ? plural(recien, 'recién llegado') : ''].filter(Boolean).join(' · ') || 'Sin movimiento', estado: tarde ? 'rojo' : vencidos ? 'ambar' : 'verde', motivo: tarde ? `${plural(tarde, 'barco')} con más de 3 días de atraso` : vencidos ? `${plural(vencidos, 'barco')} esperando muelle` : null }, // 4.12.36: cuenta los barcos (antes «Barcos» con uno solo)
+    { clave: 'cedis', titulo: 'CEDIS', icono: '🏭', volumen: `${pz(c.piezas)} · ${diasTexto(d)}`, estado: tonoDias(d) || 'gris', motivo: motivoDias(d) },
+    { clave: 'camion', titulo: 'Camiones', icono: '🚚', volumen: cam.length ? `${cam.length.toLocaleString('es-MX')} en ruta · ${pz(cam.reduce((s, x) => s + n(x.piezas), 0))}` : 'Sin camiones en ruta', estado: lentos ? 'ambar' : cam.length ? 'verde' : 'gris', motivo: lentos ? `${plural(lentos, 'envío')} con más de 5 días en camino` : null },
+    { clave: 'tienda', titulo: 'Tiendas', icono: '🏬', volumen: tiendas.length ? `${activas.toLocaleString('es-MX')} de ${tiendas.length.toLocaleString('es-MX')} vendieron` : 'Sin tiendas', estado: tonoActivas(activas, tiendas.length) || 'gris', motivo: tiendas.length && ratio < 0.7 ? `${plural(tiendas.length - activas, 'tienda')} sin venta este mes` : null },
+    { clave: 'cliente', titulo: 'Clientes finales', icono: '🏠', volumen: cf.n ? `${plural(cf.n, 'cliente')} · ${pesosCorto(cf.imp)}` : 'Sin clientes finales', estado: cf.n ? 'verde' : 'gris', motivo: null },
   ];
   return { tramos, atasco: tramos.find((t) => t.estado === 'rojo') || tramos.find((t) => t.estado === 'ambar') || null };
 }
@@ -415,7 +596,7 @@ export function cintasCadena(m, max = 8) {
   const out = [{ de: 'mar', a: 'puerto', tono: est.puerto === 'rojo' ? 'rojo' : est.mar, peso: peso(barcos, 8) }, { de: 'puerto', a: 'cedis', tono: est.puerto, peso: peso(barcos + comoLista(m.puerto?.tarimas).filter(Boolean).length, 8) }];
   const cam = new Map(); for (const c of comoLista(m.camiones)) { const k = norm(c?.ciudad); if (!k) continue; const o = cam.get(k) || { n: 0, lento: false }; o.n += 1; if (c.envio && m.hoyIso && c.fecha && dias(c.fecha, m.hoyIso) > 5) o.lento = true; cam.set(k, o); }
   const ciudades = comoLista(m.distritos).filter((d) => d && norm(d.ciudad)).map((d) => { const ts = comoLista(d.tiendas).filter((t) => t && !t.reparto); const r = ts.length ? ts.filter((t) => t.vendio).length / ts.length : 1; const c = cam.get(norm(d.ciudad)) || { n: 0, lento: false };
-    return { ciudad: d.ciudad, n: c.n, tiendas: ts.length, tono: ts.length && r < 0.4 ? 'rojo' : c.lento || (ts.length && r < 0.7) ? 'ambar' : c.n || ts.length ? 'verde' : 'gris' }; })
+    return { ciudad: d.ciudad, n: c.n, tiendas: ts.length, tono: tonoActivas(r * ts.length, ts.length) === 'rojo' ? 'rojo' : c.lento || tonoActivas(r * ts.length, ts.length) === 'ambar' ? 'ambar' : c.n || ts.length ? 'verde' : 'gris' }; })
     .filter((x) => x.n || x.tiendas).sort((a, b) => b.n - a.n || b.tiendas - a.tiendas).slice(0, max);
   const tope = Math.max(1, ...ciudades.map((x) => x.n));
   for (const x of ciudades) out.push({ de: 'cedis', a: x.ciudad, tono: x.tono, peso: peso(x.n, tope) });
@@ -441,13 +622,19 @@ export function tramoActual(ciclo, paradas) {
 // reglas del modelo (no por tamaño: se mira la tendencia). Una por ciudad como máximo y `max` en total; primero lo que pide
 // atención (rojo), luego lo bueno. Reglas: cuenta con cartera vencida → «Tengo pagos vencidos»; la tienda vendió el mes
 // anterior y éste no → «Este mes no he vendido nada»; cae > 30 % → «Vendo N % menos que el mes pasado»; sube > 30 % →
-// «¡Voy N % arriba del mes pasado!»; cuenta al ritmo de su cuota (`m.cuotas`) → «Voy arriba de mi cuota».
+// «¡Voy N % arriba del ritmo del mes pasado!»; cuenta al ritmo de su cuota (`m.cuotas`) → «Voy a buen ritmo con mi cuota (N %)» o, ya cumplida, «¡Ya llegué a mi cuota!».
 export function pensamientos(m, max = 5) {
   max = cuantos(max, 5);
   if (!m) return [];
   // 4.3.3: salta cartera/distritos/tiendas nulos y un hoyIso inválido usa hoy (antes lanzaba error o ritmo NaN).
   // 4.7.71: cartera/distritos/tiendas que no son lista ya no lanzan error; la cuenta vencida empata con espacios (« pcel » = «pcel»)
-  const venc = new Set(comoLista(m.kpis?.cartera).filter((c) => numero(c?.vencido) > 0).map((c) => unirTexto(c.cuenta)).filter(Boolean));
+  // 4.12.24: el tono sale del semáforo de cartera de Inicio (`tonoCartera()`): vencido ≤ 15 % del saldo de la cuenta es ámbar
+  // (va tras «no he vendido nada»); más, o sin saldo legible, rojo. Antes cualquier peso vencido decía rojo, distinto de la tienda.
+  const venc = new Map();
+  for (const c of comoLista(m.kpis?.cartera)) {
+    const cta = unirTexto(c?.cuenta), v = numero(c?.vencido), sal = numero(c?.saldo); if (!cta || !(v > 0)) continue;
+    const tono = tonoCartera(v, sal > 0 ? (v / sal) * 100 : null); if (venc.get(cta) !== 'rojo') venc.set(cta, tono); // con dos renglones gana el peor
+  }
   const q = m.cuotas instanceof Map ? m.cuotas : new Map(); const h = fechaHoy(m.hoyIso);
   const ritmo = h.getDate() / new Date(h.getFullYear(), h.getMonth() + 1, 0).getDate();
   const out = [];
@@ -455,14 +642,19 @@ export function pensamientos(m, max = 5) {
     if (!d) continue; let mejor = null;
     for (const t of comoLista(d.tiendas)) {
       if (!t || t.reparto) continue; // «Clientes en …» (3.90.56) no es una tienda que piense
-      const act = numero(t.importe), prev = numero(t.previo), cambio = prev > 0 ? Math.round((act / prev - 1) * 100) : null, cta = unirTexto(t.cuenta), cu = q.get(t.cuenta) ?? q.get(cta);
+      // 4.12.14: el mes en curso va a medias, así que se compara contra el mes pasado al mismo ritmo (previo × día/días del
+      // mes); antes a principio de mes casi todas decían «Vendo 90 % menos» y el día 1 todas «no he vendido nada».
+      const act = numero(t.importe), prev = numero(t.previo), esperado = prev * ritmo, cambio = esperado > 0 ? Math.round((act / esperado - 1) * 100) : null, cta = unirTexto(t.cuenta), cu = q.get(t.cuenta) ?? q.get(cta);
       const quien = { ciudad: d.ciudad, cuenta: t.cuenta, sucursal: t.sucursal, nombre: nombreTienda(t) };
       let p = null;
-      if (cta && venc.has(cta)) p = { tono: 'rojo', peso: 0, texto: 'Tengo pagos vencidos' };
-      else if (prev > 0 && act <= 0) p = { tono: 'rojo', peso: 1, texto: 'Este mes no he vendido nada' };
-      else if (cambio != null && cambio < -30) p = { tono: 'ambar', peso: 2, texto: `Vendo ${porcentaje(-cambio)} menos que el mes pasado` };
-      else if (cambio != null && cambio > 30) p = { tono: 'verde', peso: 3, texto: `¡Voy ${porcentaje(cambio)} arriba del mes pasado!` };
-      else if (numero(cu?.cuota) > 0 && numero(cu.venta) / numero(cu.cuota) >= ritmo) p = { tono: 'verde', peso: 4, texto: 'Voy arriba de mi cuota' };
+      if (cta && venc.get(cta) === 'rojo') p = { tono: 'rojo', peso: 0, texto: 'Tengo pagos vencidos' };
+      else if (prev > 0 && act <= 0) p = h.getDate() > 10 ? { tono: 'rojo', peso: 1, texto: 'Este mes no he vendido nada' } : null; // como `vendio` de la tienda: los primeros 10 días aún no cuenta
+      else if (cta && venc.get(cta) === 'ambar') p = { tono: 'ambar', peso: 1.5, texto: 'Tengo algo de cartera vencida' };
+      else if (cambio != null && cambio < -30) p = { tono: 'ambar', peso: 2, texto: `Voy ${porcentaje(-cambio)} abajo del ritmo del mes pasado` };
+      else if (cambio != null && cambio > 30) p = { tono: 'verde', peso: 3, texto: `¡Voy ${porcentaje(cambio)} arriba del ritmo del mes pasado!` };
+      // 4.12.64: al ritmo de la cuota no es «arriba de mi cuota» (a medio mes con 60 % decía eso): ≥ 100 % «¡Ya llegué a mi
+      // cuota!», si no «Voy a buen ritmo con mi cuota (60 %)».
+      else if (numero(cu?.cuota) > 0 && numero(cu.venta) / numero(cu.cuota) >= ritmo) { const av = numero(cu.venta) / numero(cu.cuota); p = { tono: 'verde', peso: 4, texto: av >= 1 ? '¡Ya llegué a mi cuota!' : `Voy a buen ritmo con mi cuota (${porcentaje(Math.floor(av * 100))})` }; }
       if (p && (!mejor || p.peso < mejor.peso)) mejor = { ...quien, ...p };
     }
     if (mejor) out.push(mejor);
@@ -498,7 +690,7 @@ export function bitacoraEventos(m, hoy = new Date(), max = 12) {
   for (const b of [...comoLista(m.puerto?.tarimas), ...comoLista(m.puerto?.barcos)]) {
     const f = fechaIso(b?.arribo); if (!f || f > hoyIso) continue;
     const bid = unirTexto(b.id);
-    out.push({ id: idDe('arribo', b.id, f), icono: '📦', texto: unirTexto(`Llegó ${bid || 'un contenedor'} al CEDIS`, piezasTexto(b.piezas)), clave: `${f} 00:00`, cuando: cuando(f), ir: { tipo: 'cedis' }, tarjeta: { tipo: 'barco', id: b.id, titulo: bid ? `Contenedor ${bid}` : 'Contenedor' } });
+    out.push({ id: idDe('arribo', b.id, f), icono: '📦', texto: unirTexto(`Llegó ${bid || 'un contenedor'} al CEDIS`, piezasSiHay(b.piezas)), clave: `${f} 00:00`, cuando: cuando(f), ir: { tipo: 'cedis' }, tarjeta: { tipo: 'barco', id: b.id, titulo: bid ? `Contenedor ${bid}` : 'Contenedor' } });
   }
   // 4.7.31: textos con `unirTexto()`: cliente, folio, contenedor, concepto, estado o título vacíos/nulos ya no dicen «null».
   // Paso 2 (3.90.51): pagos registrados (Pagos V3, `pagado_at` de los últimos días) y la última sincronización del puente.
@@ -509,9 +701,9 @@ export function bitacoraEventos(m, hoy = new Date(), max = 12) {
     out.push({ id: `pago-${p.id ?? `${p.pagado_at}-${p.cliente}`}`, icono: '💸', texto: unirTexto('Pago registrado', p.cliente, p.concepto, pesos(p.monto)), clave: `${fh.f} ${fh.h}`, cuando: fh.f === hoyIso ? fh.h : cuando(fh.f), grande: numero(p.monto) >= 500000, ir: { tipo: 'banco' }, tarjeta: { tipo: 'banco' } });
   }
   const sy = m.ultimaSync?.created_at ? fechaHora(m.ultimaSync.created_at) : null;
-  if (sy && sy.f <= hoyIso) out.push({ id: 'sync', icono: '🔄', texto: unirTexto('Se actualizaron los datos', m.ultimaSync.status), clave: `${sy.f} ${sy.h}`, cuando: sy.f === hoyIso ? sy.h : cuando(sy.f), ir: null });
+  if (sy && sy.f <= hoyIso) out.push({ id: 'sync', ...textoSync(m.ultimaSync.status, m.ultimaSync.fuente), clave: `${sy.f} ${sy.h}`, cuando: sy.f === hoyIso ? sy.h : cuando(sy.f), ir: null });
   const ahora = hoy.getHours() * 60 + hoy.getMinutes();
-  for (const r of comoLista(m.oficina?.agenda)) if (r && r.ini <= ahora) out.push({ id: `reunion-${r.hora}-${r.titulo}`, icono: '📅', texto: `${r.estado === 'en curso' ? 'Empezó' : 'Fue'} ${unirTexto(r.titulo) || 'una reunión'}`, clave: `${hoyIso} ${r.hora}`, cuando: r.hora, ir: { tipo: 'oficina' }, tarjeta: { tipo: 'sala', titulo: 'Sala de juntas', sub: 'Reuniones de hoy' } });
+  for (const r of comoLista(m.oficina?.agenda)) if (r && Number.isFinite(r.ini) && r.ini <= ahora) out.push({ id: `reunion-${r.hora}-${r.titulo}`, icono: '📅', texto: `${r.estado === 'en curso' ? 'Empezó' : 'Fue'} ${unirTexto(r.titulo) || 'una reunión'}`, clave: `${hoyIso} ${r.hora}`, cuando: r.hora, ir: { tipo: 'oficina' }, tarjeta: { tipo: 'sala', titulo: 'Sala de juntas', sub: 'Reuniones de hoy' } });
   const vistos = new Set();
   return out.sort((a, c) => (a.clave < c.clave ? 1 : a.clave > c.clave ? -1 : 0)).filter((x) => !vistos.has(x.id) && vistos.add(x.id)).slice(0, max).map(({ clave, ...x }) => ({ grande: false, tarjeta: null, ir: null, ...x }));
 }
@@ -536,6 +728,7 @@ export function cuotaRitmo(m, cuentas = []) {
   // 3.90.85: fecha inválida → hoy y venta faltante → 0 (antes salía «NaN %» y el tono rojo).
   // 4.3.24: cuota en texto se suma como número (antes «1000» se concatenaba y el % salía disparatado); hoyIso con `fechaHoy()`.
   const q = m?.cuotas instanceof Map ? m.cuotas : new Map(); const h = fechaHoy(m?.hoyIso);
+  // 4.12.22: el tono se saca del avance sin redondear (antes 99.6 % del ritmo redondeaba a 100 % y salía verde; 79.6 % salía ámbar).
   const ritmo = h.getDate() / new Date(h.getFullYear(), h.getMonth() + 1, 0).getDate();
   // 4.7.16: cuota y venta en texto con «$», comas o espacios («$1,000») se leen con `numero()` (antes la cuota «$1,000» no contaba).
   const cuotaDe = (c) => { const v = numero(q.get(c)?.cuota); return v > 0 ? v : 0; };
@@ -543,7 +736,7 @@ export function cuotaRitmo(m, cuentas = []) {
   // van recortadas) y no se cuenta doble si llega en dos formas.
   const clave = (c) => (q.has(c) ? c : c == null ? '' : String(c).trim());
   const cs = [...new Set(comoLista(cuentas).map(clave))].filter((c) => cuotaDe(c) > 0); if (!cs.length) return null;
-  const venta = cs.reduce((s, c) => s + numero(q.get(c).venta), 0), cuo = cs.reduce((s, c) => s + cuotaDe(c), 0), pct = Math.round(venta / cuo * 100), r = pct / 100 / ritmo;
+  const venta = cs.reduce((s, c) => s + numero(q.get(c).venta), 0), cuo = cs.reduce((s, c) => s + cuotaDe(c), 0), pct = Math.round(venta / cuo * 100), r = venta / cuo / ritmo;
   return { tono: r >= 1 ? 'verde' : r >= 0.8 ? 'ambar' : 'rojo', pct, ritmo: Math.round(ritmo * 100), n: cs.length, venta, cuota: cuo };
 }
 
@@ -555,8 +748,8 @@ export function cuotasPorCuenta(cuotas = [], ventas = []) {
   // sólo los clientes con cuota > 0 suman su venta; antes la venta de un cliente con cuota 0 inflaba el % de su cuenta.
   const porCliente = new Map(); const out = new Map();
   for (const r of comoLista(cuotas)) {
-    const cu = String(r?.cuenta_sellout ?? '').trim(); if (!cu) continue; // 4.3.24: « ct » = «ct» (antes otra cuenta o sin color)
-    const k = String(r.cliente_erp ?? '').trim(); if (!k) continue;
+    const cu = claveTexto(r?.cuenta_sellout); if (!cu) continue; // 4.3.24: « ct » = «ct» (antes otra cuenta o sin color)
+    const k = claveTexto(r.cliente_erp); if (!k) continue;
     const o = porCliente.get(k) || { cuenta: cu, cuota: 0 }; o.cuenta = cu; o.cuota += numero(r.cuota_venta); porCliente.set(k, o); // 4.7.16: «$1,000» ya suma
   }
   const cuentaDe = new Map();
@@ -564,7 +757,7 @@ export function cuotasPorCuenta(cuotas = [], ventas = []) {
     const o = out.get(cuenta) || { venta: 0, cuota: 0 }; out.set(cuenta, o);
     if (cuota > 0) { o.cuota += cuota; cuentaDe.set(k, cuenta); }
   }
-  for (const v of comoLista(ventas)) { const c = cuentaDe.get(String(v?.cliente ?? '').trim()); if (c) out.get(c).venta += numero(v.fact_neta); }
+  for (const v of comoLista(ventas)) { const c = cuentaDe.get(claveTexto(v?.cliente)); if (c) out.get(c).venta += numero(v.fact_neta); }
   return out;
 }
 
@@ -582,8 +775,8 @@ export function capaCiudades(m, capa) {
   if (capa === 'ventas') {
     for (const d of distritos) {
       const act = d.tiendas.reduce((s, t) => s + numero(t.importe), 0), prev = d.tiendas.reduce((s, t) => s + numero(t.previo), 0); // 4.7.17: «$5,000» en texto cuenta
-      const pct = prev > 0 ? Math.round((act / prev - 1) * 100) : null;
-      const tono = pct == null ? (act > 0 ? 'verde' : 'gris') : pct >= 0 ? 'verde' : pct >= -20 ? 'ambar' : 'rojo';
+      const crudo = prev > 0 ? (act / prev - 1) * 100 : null, pct = crudo == null ? null : Math.round(crudo) + 0; // 4.12.38: tono con el % sin redondear (−0.4 % ya no verde, −20.4 % ya no ámbar)
+      const tono = crudo == null ? (act > 0 ? 'verde' : 'gris') : crudo >= 0 ? 'verde' : crudo >= -20 ? 'ambar' : 'rojo';
       porCiudad.set(d.ciudad, { tono, valor: pct, texto: `${pesos(act)}${pct == null ? '' : ` · ${porcentaje(pct, { signo: true })} vs mes anterior`}` });
     }
     return { capa, titulo: 'Sell out vs mes anterior', leyenda: [{ tono: 'verde', texto: 'Igual o arriba' }, { tono: 'ambar', texto: 'Hasta −20 %' }, { tono: 'rojo', texto: 'Más de −20 %' }, { tono: 'gris', texto: 'Sin venta' }], porCiudad };
@@ -596,13 +789,22 @@ export function capaCiudades(m, capa) {
     }
     return { capa, titulo: 'Avance de cuota vs ritmo del mes', leyenda: [{ tono: 'verde', texto: 'Al ritmo' }, { tono: 'ambar', texto: 'Hasta 20 % abajo' }, { tono: 'rojo', texto: 'Más abajo' }, { tono: 'gris', texto: 'Sin cuota' }], porCiudad };
   }
-  const venc = new Map((m.kpis?.cartera || []).filter((c) => c && numero(c.vencido) > 0).map((c) => [c.cuenta, numero(c.vencido)])); // 4.7.17: «$5,000» ya es vencido
-  for (const d of distritos) {
-    const cuentas = [...new Set(d.tiendas.map((t) => t.cuenta))], malas = cuentas.filter((c) => venc.has(c));
-    const monto = malas.reduce((s, c) => s + venc.get(c), 0);
-    porCiudad.set(d.ciudad, { tono: malas.length ? 'rojo' : 'verde', valor: monto, texto: malas.length ? `${plural(malas.length, 'cuenta')} con vencido · ${pesos(monto)}` : 'Sin cartera vencida' });
+  // 4.12.39: la cuenta se empata sin espacios ni mayúsculas (« PCEL » = «pcel», como `carteraPorCuenta()` y `pensamientos()`) y dos
+  // renglones de la misma cuenta suman (antes ganaba el último); cartera que no es lista ya no lanza error.
+  const ck = (c) => unirTexto(c).toLowerCase(), venc = new Map(), saldos = new Map();
+  for (const c of comoLista(m.kpis?.cartera)) {
+    const k = c && ck(c.cuenta); if (!k) continue; const v = numero(c.vencido), s = numero(c.saldo); // 4.7.17: «$5,000» ya es vencido
+    if (v > 0) venc.set(k, (venc.get(k) || 0) + v); if (s > 0) saldos.set(k, (saldos.get(k) || 0) + s);
   }
-  return { capa, titulo: 'Cartera vencida de sus cuentas', leyenda: [{ tono: 'verde', texto: 'Al corriente' }, { tono: 'rojo', texto: 'Con vencido' }], porCiudad };
+  for (const d of distritos) {
+    const cuentas = [...new Set(d.tiendas.map((t) => ck(t.cuenta)).filter(Boolean))], malas = cuentas.filter((c) => venc.has(c));
+    const monto = malas.reduce((s, c) => s + venc.get(c), 0);
+    // 4.12.21: semáforo de la tarjeta «Cartera» de Inicio (`tonoCartera()`): vencido ≤ 15 % del saldo de sus cuentas ámbar, más (o
+    // sin saldo legible) rojo. Antes cualquier peso vencido pintaba la ciudad de rojo, distinto del banco y de Inicio.
+    const saldo = cuentas.reduce((s, c) => s + (saldos.get(c) || 0), 0), pct = malas.length && saldo > 0 ? (monto / saldo) * 100 : null;
+    porCiudad.set(d.ciudad, { tono: malas.length ? tonoCartera(monto, pct) : 'verde', valor: monto, texto: malas.length ? `${plural(malas.length, 'cuenta')} con vencido · ${pesos(monto)}${pct == null ? '' : ` · ${porcentaje(pct)} del saldo`}` : 'Sin cartera vencida' });
+  }
+  return { capa, titulo: 'Cartera vencida de sus cuentas', leyenda: [{ tono: 'verde', texto: 'Al corriente' }, { tono: 'ambar', texto: 'Vencido hasta 15 % del saldo' }, { tono: 'rojo', texto: 'Más de 15 %' }], porCiudad };
 }
 
 /** Racks del CEDIS por marca (etapa 3 · interior del CEDIS): filas de `v_inventario_almacen_medida` con `en_inv_actual = true`
@@ -613,15 +815,17 @@ export function capaCiudades(m, capa) {
 // 4.7.80: barcos/tarimas que no son lista se saltan (antes un objeto lanzaba error y un texto se partía en letras); puerto que no es objeto se regresa igual.
 export function ponerPosEnPuerto(puerto, filas = []) {
   if (!puerto || typeof puerto !== 'object') return puerto;
+  // 4.12.30: contenedor/PO/id que llega como objeto, lista, booleano o NaN se salta (antes `String()` daba «[object Object]» / «NaN» en las POs del puerto).
+  const txt = (v) => (Array.isArray(v) ? '' : unirTexto(v));
   const por = new Map();
   for (const f of comoLista(filas)) {
-    const c = String(f?.contenedor || '').trim(), po = String(f?.po ?? '').trim();
+    const c = txt(f?.contenedor), po = txt(f?.po);
     if (!c || !po) continue;
     if (!por.has(c)) por.set(c, new Set());
     por.get(c).add(po);
   }
   for (const b of [...comoLista(puerto.barcos), ...comoLista(puerto.tarimas)]) {
-    if (!b) continue; const s = por.get(String(b.id || '').trim());
+    if (!b) continue; const s = por.get(txt(b.id));
     if (s) b.listaPos = [...s].sort((a, z) => a.localeCompare(z, 'es', { numeric: true }));
   }
   return puerto;
@@ -643,20 +847,35 @@ export function listaCorta(lista, n = 3) {
 function instante(x) {
   if (x instanceof Date) return Number.isNaN(x.getTime()) ? null : x;
   if (typeof x !== 'string' || !x.trim()) return null;
-  const s = x.trim(), t = /^\d{4}-\d{2}-\d{2}$/.test(s) ? new Date(`${s}T00:00:00`) : new Date(s);
+  const s = x.trim(); if (/^\d{4}-\d{2}-\d{2}$/.test(s)) { const t = new Date(`${s}T00:00:00`); return Number.isNaN(t.getTime()) ? null : t; }
+  // 4.12.44: fecha con hora de Postgres en forma ISO estricta antes de leerla: zona corta «+00»/«+0000» (antes Invalid Date
+  // con «T»: la reunión no salía), espacio en vez de «T» y microsegundos (Safari/iPad no los leía). Sin zona = hora local.
+  const z = s.match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})(:\d{2})?(\.\d+)?\s*(Z|[+-]\d{2}(?::?\d{2})?)?$/i);
+  const iso = !z ? s : `${z[1]}T${z[2]}${z[3] || ':00'}${z[4] ? z[4].slice(0, 4).padEnd(4, '0') : ''}${!z[5] ? '' : /^z$/i.test(z[5]) ? 'Z' : z[5].length === 3 ? `${z[5]}:00` : z[5].includes(':') ? z[5] : `${z[5].slice(0, 3)}:${z[5].slice(3)}`}`;
+  const t = new Date(iso);
   return Number.isNaN(t.getTime()) ? null : t;
 }
 // Duración en minutos (4.3.31): 0, negativa, texto o basura → 60 (antes -30 dejaba la reunión «hecha» antes de empezar).
-const duracionMin = (d) => { const n = Number(d); return Number.isFinite(n) && n > 0 ? n : 60; };
+// 4.12.81: también texto con unidad («90 min», « 45 », «1 h», «1.5 h», «1:30»); antes «90 min» caía a 60.
+const duracionMin = (d) => {
+  let n = typeof d === 'number' ? d : NaN;
+  if (typeof d === 'string') {
+    const s = d.trim().toLowerCase().replace(',', '.'); const hm = s.match(/^(\d{1,2}):(\d{2})\s*(h|hrs?|horas?)?$/);
+    const u = s.match(/^(\d+(?:\.\d+)?)\s*(m|min|mins|minutos?|h|hr|hrs|horas?)?\.?$/);
+    n = hm ? Number(hm[1]) * 60 + Number(hm[2]) : u ? Number(u[1]) * (u[2] && u[2][0] === 'h' ? 60 : 1) : NaN;
+  }
+  return Number.isFinite(n) && n > 0 ? n : 60;
+};
 export function reunionesDelDia(reuniones = [], hoy = new Date()) {
   hoy = fechaHoy(hoy);
   const ahora = hoy.getHours() * 60 + hoy.getMinutes();
   const vistas = new Set(); // 4.7.66: la misma reunión dos veces (mismo id, o mismo título y hora) sale una vez
   return comoLista(reuniones).map((r) => {
     const t = instante(r?.fecha); if (!t) return null;
-    const k = r.id != null && String(r.id).trim() ? `id:${String(r.id).trim()}` : `${norm(unirTexto(r.titulo))}|${t.getTime()}`; if (vistas.has(k)) return null; vistas.add(k);
+    // 4.12.32: id/cliente_key que llegan como objeto, lista, booleano o NaN se ignoran (antes «id:[object Object]» juntaba reuniones distintas en una).
+    const id = unirTexto(r.id), k = id ? `id:${id}` : `${norm(unirTexto(r.titulo))}|${t.getTime()}`; if (vistas.has(k)) return null; vistas.add(k);
     const ini = t.getHours() * 60 + t.getMinutes(), fin = ini + duracionMin(r.duracion_min);
-    return { titulo: unirTexto(r.titulo) || 'Reunión', cliente_key: r.cliente_key || null, hora: `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`, ini, fin, estado: ahora >= fin ? 'hecha' : ahora >= ini ? 'en curso' : 'próxima' };
+    return { titulo: unirTexto(r.titulo) || 'Reunión', cliente_key: unirTexto(r.cliente_key) || null, hora: `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`, ini, fin, estado: ahora >= fin ? 'hecha' : ahora >= ini ? 'en curso' : 'próxima' };
   }).filter(Boolean).sort((a, b) => a.ini - b.ini);
 }
 
@@ -679,8 +898,9 @@ export function presenciaPersonas(personas = [], reuniones = [], viajes = [], ho
   const de = (r, id) => r && id && (r.creado_por === id || (Array.isArray(r.asistentes) && r.asistentes.some((a) => a && (a.user_id === id || a === id))));
   const todas = [...comoLista(reuniones), ...comoLista(viajes)].filter(Boolean);
   const vistos = new Set(); const unicas = todas.filter((r) => { const k = r.id || `${r.titulo}|${r.fecha}`; if (vistos.has(k)) return false; vistos.add(k); return true; });
-  const viajeHoy = unicas.filter((r) => r.tipo === 'viaje' && dia(r.fecha) && dia(r.fecha) <= hoyD && (dia(r.fecha_fin || r.fecha) || dia(r.fecha)) >= hoyD);
-  const enCurso = unicas.filter((r) => { if (r.tipo === 'viaje') return false; const t = instante(r.fecha)?.getTime(); return Number.isFinite(t) && t <= ahora && ahora < t + duracionMin(r.duracion_min) * 60000; });
+  // 4.12.81: viaje con las fechas al revés (fin antes del inicio) se toma de la menor a la mayor (antes no contaba).
+  const viajeHoy = unicas.filter((r) => { if (!esClase(r.tipo, 'viaje')) return false; const a = dia(r.fecha); if (!a) return false; const b = dia(r.fecha_fin) || a; return (a < b ? a : b) <= hoyD && (a < b ? b : a) >= hoyD; });
+  const enCurso = unicas.filter((r) => { if (esClase(r.tipo, 'viaje')) return false; const t = instante(r.fecha)?.getTime(); return Number.isFinite(t) && t <= ahora && ahora < t + duracionMin(r.duracion_min) * 60000; });
   for (const p of comoLista(personas)) {
     if (!p || typeof p !== 'object') continue;
     const v = viajeHoy.find((r) => de(r, p.id)); const r = !v && enCurso.find((x) => de(x, p.id));
@@ -691,10 +911,21 @@ export function presenciaPersonas(personas = [], reuniones = [], viajes = [], ho
 
 // Tienda visitable (3.90.41): filas `{ sku, importe, cantidad }` de sell out de una sucursal → top N SKUs por importe
 // (SKU en mayúsculas, sumado). Mismo cálculo que Análisis en el celular (useSkusDimension).
+// Clave de SKU (4.12.29): texto limpio en mayúsculas («ac-1 » = «AC-1») o número entero/decimal finito; un SKU que llega como
+// objeto, lista, booleano, NaN o en blanco → '' (se salta). Antes `String()` lo volvía «[OBJECT OBJECT]» / «TRUE» / «NAN» en el
+// top de la tienda, los racks del CEDIS y la demanda de 3 meses (y todos esos renglones se juntaban en un solo SKU falso).
+export function claveSku(v) {
+  return typeof v === 'string' ? v.trim().toUpperCase() : typeof v === 'number' && Number.isFinite(v) ? String(v) : '';
+}
+// Clave de texto (4.12.37): como `claveSku()` pero sin mayúsculas, para cuentas y clientes ERP; un objeto, lista, booleano o
+// NaN → '' (se salta). Antes `String()` hacía cuentas falsas «[object Object]» / «true» en la capa de cuota y el reparto por estado.
+export function claveTexto(v) {
+  return typeof v === 'string' ? v.trim() : typeof v === 'number' && Number.isFinite(v) ? String(v) : '';
+}
 export function topSkus(filas = [], n = 5) {
   const m = new Map();
   n = Number.isFinite(Number(n)) && Number(n) >= 0 ? Math.floor(Number(n)) : 5;
-  for (const r of Array.isArray(filas) ? filas : []) { const k = String(r?.sku ?? '').trim().toUpperCase(); if (!k) continue; const o = m.get(k) || { sku: k, importe: 0, cantidad: 0 }; o.importe += numero(r.importe); o.cantidad += numero(r.cantidad); m.set(k, o); }
+  for (const r of Array.isArray(filas) ? filas : []) { const k = claveSku(r?.sku); if (!k) continue; const o = m.get(k) || { sku: k, importe: 0, cantidad: 0 }; o.importe += numero(r.importe); o.cantidad += numero(r.cantidad); m.set(k, o); }
   return [...m.values()].filter((o) => o.importe > 0 || o.cantidad > 0).sort((a, b) => b.importe - a.importe || b.cantidad - a.cantidad).slice(0, n);
 }
 // Cifra corta (3.90.83): 999 600 ya no sale «1000 K» sino «1.0 M», 999.6 → «1 K», negativos con signo y basura → 0.
@@ -705,37 +936,243 @@ export function llegaBarco(dias) {
   // 4.7.77: sólo número o texto; una lista/objeto ya no se lee como 0 («llega hoy» con `[]`).
   if (dias == null || (typeof dias !== 'number' && typeof dias !== 'string') || (typeof dias === 'string' && !dias.trim())) return 'sin ETA';
   // 4.7.29: «1,200» en texto se lee y los días salen con miles es-MX («llega en 1,200 d», «1,200 d tarde»).
-  const k = Math.round(Number(typeof dias === 'string' ? dias.replace(/[,\s]/g, '') : dias)); if (!Number.isFinite(k) || typeof dias === 'boolean') return 'sin ETA';
+  // 4.12.82: con `leeNum()` también «3 días» / «5 d» (antes «sin ETA»).
+  const k = Math.round(typeof dias === 'string' ? leeDias(dias) ?? NaN : dias); if (!Number.isFinite(k) || typeof dias === 'boolean') return 'sin ETA';
   const m = (n) => n.toLocaleString('es-MX');
+  // 4.12.62: desde 60 días en meses y desde 365 en años, como `haceDias()` / `faltanDias()` («llega en 3 meses», «1 año tarde»;
+  // antes «llega en 1,200 d» / «1,500 d tarde»).
+  if (k <= -60) return `${haceDias(-k).replace(/^hace /, '')} tarde`;
+  if (k >= 60) return `llega ${faltanDias(k)}`;
   if (k < 0) return `${m(-k)} d tarde`;
   return k === 0 ? 'llega hoy' : k === 1 ? 'llega mañana' : `llega en ${m(k)} d`;
 }
 
+// 4.12.91: minutos de un texto: número suelto o con «min», horas («h», «hr(s)», «hora(s)», decimal con punto),
+// «1 h 30 min» y «h:mm»; ilegible → NaN.
+function minutosTexto(t) {
+  // 4.12.189: duración ISO 8601 («PT15M», «PT1H30M», «P1DT2H», como la mandan calendarios y APIs); antes ''.
+  const iso = t.trim().match(/^P(?:(\d+(?:\.\d+)?)D)?(?:T(?:(\d+(?:\.\d+)?)H)?(?:(\d+(?:\.\d+)?)M)?(?:(\d+(?:\.\d+)?)S)?)?$/i);
+  if (iso && iso.slice(1).some((v) => v != null)) return (+(iso[1] || 0)) * 1440 + (+(iso[2] || 0)) * 60 + (+(iso[3] || 0)) + (+(iso[4] || 0)) / 60;
+  // 4.12.117: plazo y cantidad en palabras como `leeDias()` («en 15 minutos», «dentro de una hora», «faltan dos horas y media»,
+  // «aprox. 20 min», «un cuarto de hora», «tres cuartos de hora»); antes sin texto en la cuenta regresiva.
+  let y = t.trim().replace(/^(?:(?:a[uú]n|todav[ií]a)\s+)?(?:(?:empieza|inicia|sale|llega)\s+en|dentro\s+de|faltan?|(?:(?:le|les|nos|me)\s+)?(?:quedan?|restan?)|en)\s+(?=\S)/i, '')
+    .replace(/^(?:~|≈|aprox(?:imadamente|\.)?|unos|unas|cerca\s+de|alrededor\s+de|como)\s*(?=[\d\p{L}])/iu, '').replace(/\s+aprox(?:imadamente|\.)?\s*$/i, '');
+  if (/^(?:un\s+)?cuarto\s+de\s+hora$/i.test(y)) return 15;
+  if (/^tres\s+cuartos\s+de\s+hora$/i.test(y)) return 45;
+  const w = /^media\s+hora$/i.test(y) ? null : NUM_PALABRA.exec(y); if (w) y = `${PALABRAS_NUM[w[1].toLowerCase()]} ${y.slice(w[0].length)}`;
+  // 4.12.189: «hora y media» / «hora y cuarto» sin «una», y el apóstrofo de minutos («15'», «1h 30'», «15′»).
+  y = y.replace(/^hora\b/i, '1 hora').replace(/(\d)\s*['’′]\s*$/, '$1 min');
+  const x = y.replace(/^(\d+),(\d+)(?=\s*(?:h|hrs?|horas?)\.?$)/i, '$1.$2'); let r; // 4.12.93: «1,5 h» con coma decimal
+  // 4.12.189: rango número a número («15 a 20 min», «entre 10 y 15 min», «10-15 min», «1 a 2 h»): toma el más pronto
+  // (es una cuenta regresiva: mejor avisar de más); antes ''.
+  if ((r = x.match(/^(?:entre\s+)?(\d+(?:\.\d+)?)\s*(?:a|y|-|–)\s*(\d+(?:\.\d+)?)\s*([\p{L}.]*)$/iu)) && +r[1] <= +r[2]) return minutosTexto(`${r[1]} ${r[3]}`.trim());
+  // 4.12.93: en palabras («media hora», «1 hora y media», «2 h y cuarto», «1 hora y tres cuartos») y «h:mm:ss» («01:30:00»).
+  const frac = { media: 30, cuarto: 15, 'tres cuartos': 45 };
+  if (/^media\s+hora$/i.test(x)) return 30;
+  if ((r = x.match(/^(\d+)\s*(?:h|hrs?|horas?)\.?\s+y\s+(media|cuarto|tres\s+cuartos)$/i))) return Number(r[1]) * 60 + frac[r[2].toLowerCase().replace(/\s+/g, ' ')];
+  if ((r = x.match(/^(\d+):([0-5]\d):([0-5]\d)$/))) return Number(r[1]) * 60 + Number(r[2]) + Number(r[3]) / 60;
+  // 4.12.92: formas compactas «1h30», «1h30m», «1:30 h» / «1:30 hrs» y la «m» sola de minutos («90 m», «90m»).
+  if ((r = x.match(/^(\d+):([0-5]\d)(?:\s*(?:h|hrs?|horas?)\.?)?$/i))) return Number(r[1]) * 60 + Number(r[2]);
+  if ((r = x.match(/^(\d+)\s*(?:h|hrs?|horas?)\.?\s*(?:y\s*)?([0-5]?\d)\s*(?:m|min(?:uto)?s?)?\.?$/i))) return Number(r[1]) * 60 + Number(r[2]);
+  if ((r = x.match(/^(\d+(?:\.\d+)?)\s*(?:h|hrs?|horas?)\.?$/i))) return Number(r[1]) * 60;
+  // 4.12.116: días y semanas en texto («2 días», «1 d», «1.5 dias», «2 semanas», «1 sem.»); antes «2 días» se leía como 2 min.
+  if ((r = x.match(/^(\d+(?:\.\d+)?)\s*(?:d|d[ií]as?)\.?$/i))) return Number(r[1]) * 1440;
+  // 4.12.174: días con horas («1 d 3 h», «1 día 4 horas», «2 días y 6 h») y «y medio» («1 día y medio», «2 días y medio»); antes ''.
+  if ((r = x.match(/^(\d+)\s*(?:d|d[ií]as?)\.?\s+y\s+medio$/i))) return Number(r[1]) * 1440 + 720;
+  if ((r = x.match(/^(\d+)\s*(?:d|d[ií]as?)\.?\s*(?:y\s*)?(\d+(?:\.\d+)?)\s*(?:h|hrs?|horas?)\.?$/i))) return Number(r[1]) * 1440 + Number(r[2]) * 60;
+  if ((r = x.match(/^(\d+(?:\.\d+)?)\s*(?:sem|semanas?)\.?$/i))) return Number(r[1]) * 10080;
+  // 4.12.173: segundos («30 seg», «45 s», «90 segundos», «2 min 30 s», «1:30 min»); antes sin texto en la cuenta regresiva.
+  if ((r = x.match(/^(\d+(?:[.,]\d+)?)\s*(?:s|segs?|segundos?)\.?$/i))) return Number(r[1].replace(',', '.')) / 60;
+  if ((r = x.match(/^(\d+)\s*(?:m|min(?:uto)?s?)\.?\s*(?:y\s*)?([0-5]?\d)\s*(?:s|segs?|segundos?)\.?$/i))) return Number(r[1]) + Number(r[2]) / 60;
+  if ((r = x.match(/^(\d+):([0-5]\d)\s*(?:m|min(?:uto)?s?)\.?$/i))) return Number(r[1]) + Number(r[2]) / 60;
+  return leeNum(x.replace(/(\d)\s*(?:m|min(?:uto)?s?)\.?\s*$/i, '$1')) ?? NaN;
+}
 export function enMinutos(min) {
   if (min == null || (typeof min !== 'number' && typeof min !== 'string') || (typeof min === 'string' && !min.trim())) return ''; // 4.7.77: `[]` ya no «empieza ya»
-  const k = Math.round(Number(typeof min === 'string' ? min.replace(/[,\s]/g, '') : min)); if (!Number.isFinite(k) || k < 0 || typeof min === 'boolean') return '';
+  // 4.12.87: con `leeNum()` y la unidad de minutos al final («15 min», «90 minutos», «5 mins.»), como `llegaBarco()`; antes ''.
+  // 4.12.91: también horas en texto («2 h», «1.5 horas», «2 hrs», «1 h 30 min», «1:30» → 120/90/120/90/90 min); antes ''.
+  const k = Math.round(typeof min === 'string' ? minutosTexto(min) : min); if (!Number.isFinite(k) || k < 0) return '';
   if (k === 0) return 'empieza ya';
+  // 4.12.63: desde 24 h en días y desde 60 días en meses/años, como `faltanDias()` («en 2 d», «en 3 meses»; antes «en 1,200 h»).
+  if (k >= 1440) { const d = Math.round(k / 1440); return d < 60 ? `en ${d.toLocaleString('es-MX')} d` : faltanDias(d); }
   const h = Math.floor(k / 60), r = k % 60;
   return h ? `en ${h.toLocaleString('es-MX')} h${r ? ` ${r} min` : ''}` : `en ${k} min`;
 }
 /** Une partes de un texto con « · » saltando las vacías (null, undefined, '', espacios, NaN, false, 'null'/'undefined'):
  *  el globo del contenedor/camión ya no dice «null · 1,200 pz» ni «salió undefined» (4.7.21). */
 // Fecha corta es-MX (4.7.42): «23 nov» para tarjetas; ilegible (null, «pendiente», '2026-99-99') → '' (nunca «Invalid Date»).
-export function fechaCorta(x) {
-  const f = fechaIso(x); return f ? new Date(`${f}T12:00:00`).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' }).replace(/\.$/, '') : '';
+// 4.12.3: fuera del año de «hoy» lleva el año («23 nov 2025»; antes una ETA o salida de otro año se confundía con este).
+// 4.12.176: sólo para mostrar, también palabras relativas («hoy», «ayer», «antier», «mañana», «pasado mañana») y fecha sin año
+// («29 nov», «29 de noviembre», «nov 29», «29/11»), que se leen contra `hoy` (antes ''). `fechaIso()` no cambia (filtra datos).
+function fechaSinAnio(x, hoy) {
+  if (typeof x !== 'string') return null;
+  const t = norm(x).trim().replace(/\.$/, '').toLowerCase(), h = fechaHoy(hoy);
+  const rel = { hoy: 0, ayer: -1, antier: -2, anteayer: -2, 'antes de ayer': -2, manana: 1, 'pasado manana': 2 }[t.replace(/\s+/g, ' ')];
+  if (rel != null) return isoLocal(new Date(h.getFullYear(), h.getMonth(), h.getDate() + rel, 12));
+  // 4.12.201: plazo relativo («en 3 días», «dentro de 2 semanas», «hace 5 días», «en una semana», «la próxima semana», «in 3
+  // days», «3 days ago»); antes sin fecha en tarjetas de barco y camión. Hasta 999 días; «en 0 días» = hoy.
+  const nRel = (w) => ({ un: 1, una: 1, uno: 1, a: 1, one: 1, dos: 2, two: 2, tres: 3, three: 3, cuatro: 4, four: 4, cinco: 5, five: 5 })[w] ?? (/^\d{1,3}$/.test(w) ? +w : null);
+  const uRel = (u) => (/^(?:d|dias?|days?)$/.test(u) ? 1 : /^(?:sem|semanas?|weeks?|wks?)$/.test(u) ? 7 : null);
+  const tt = t.replace(/\s+/g, ' ');
+  let off = /^(?:la )?(?:proxima|siguiente) semana$|^la semana (?:que entra|proxima|siguiente)$|^next week$/.test(tt) ? 7
+    : /^(?:la )?semana pasada$|^last week$/.test(tt) ? -7 : null;
+  let q;
+  if (off == null && (q = tt.match(/^(en|dentro de|in|hace) (\w+) (\w+)\.?$/))) { const n = nRel(q[2]), u = uRel(q[3]); if (n != null && u) off = (q[1] === 'hace' ? -1 : 1) * n * u; }
+  else if (off == null && (q = tt.match(/^(\w+) (\w+) ago$/))) { const n = nRel(q[1]), u = uRel(q[2]); if (n != null && u) off = -n * u; }
+  // 4.12.202: día de la semana con palabra que lo ubica («el viernes», «este jueves», «el próximo lunes», «el martes que
+  // viene», «el viernes pasado», «next friday», «last monday»); antes sin fecha en tarjetas de barco y camión. «el/este» =
+  // hoy o el siguiente (0–6 días), «próximo/next» = 1–7 días, «pasado/last» = 1–7 días atrás. El día solo («domingo») sigue ''.
+  if (off == null && (q = tt.match(/^(?:(el|este|this|next|last|el proximo|el siguiente|proximo|siguiente|el pasado) )?([a-z]+)(?: (pasado|proximo|siguiente|que viene|que entra))?$/)) && (q[1] || q[3])) {
+    const k = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'].indexOf(q[2]), ke = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].indexOf(q[2]);
+    const dia = k >= 0 ? k : ke, ing = ke >= 0, pre = q[1] || '', suf = q[3] || '';
+    const ok = dia >= 0 && (ing ? !suf && /^(?:this|next|last)$/.test(pre) : !/^(?:this|next|last)$/.test(pre) && !(pre && suf && pre !== 'el'));
+    if (ok) {
+      const hoyDia = (h.getDay() + 6) % 7, adelante = (dia - hoyDia + 7) % 7;
+      off = /pasado|last/.test(pre + suf) ? -(((hoyDia - dia + 7) % 7) || 7) : /proximo|siguiente|next|viene|entra/.test(pre + suf) ? adelante || 7 : adelante;
+    }
+  }
+  if (off != null && Math.abs(off) <= 999) return isoLocal(new Date(h.getFullYear(), h.getMonth(), h.getDate() + off, 12));
+  // 4.12.203: plazo en meses de calendario («en 2 meses», «dentro de un mes», «hace 3 meses», «el próximo mes», «el mes
+  // pasado», «in 2 months», «a month ago»); antes sin fecha en tarjetas de barco y camión. Mismo día del mes destino o su
+  // último día si no existe (31 ene + 1 mes = 28 feb). Hasta 36 meses.
+  let meses = /^(?:el )?(?:proximo|siguiente) mes$|^el mes (?:que entra|que viene|proximo|siguiente)$|^next month$/.test(tt) ? 1
+    : /^(?:el )?mes pasado$|^last month$/.test(tt) ? -1 : null;
+  const uMes = (u) => /^(?:mes(?:es)?|months?|mos?)$/.test(u);
+  if (meses == null && (q = tt.match(/^(en|dentro de|in|hace) (\w+) (\w+)\.?$/)) && uMes(q[3]) && nRel(q[2]) != null) meses = (q[1] === 'hace' ? -1 : 1) * nRel(q[2]);
+  else if (meses == null && (q = tt.match(/^(\w+) (\w+) ago$/)) && uMes(q[2]) && nRel(q[1]) != null) meses = -nRel(q[1]);
+  if (meses != null && Math.abs(meses) <= 36) {
+    const ult = new Date(h.getFullYear(), h.getMonth() + meses + 1, 0).getDate();
+    return isoLocal(new Date(h.getFullYear(), h.getMonth() + meses, Math.min(h.getDate(), ult), 12));
+  }
+  // 4.12.204: parte del mes («finales de diciembre», «a mediados de mes», «principios de enero de 2027», «fin de mes», «end of
+  // month», «late December», «mid-Jan 2027»); antes sin fecha en tarjetas de barco y camión. Principios = día 1, mediados = 15,
+  // finales = último día; sin año, el de «hoy» (como «29 nov»). «este mes» / «mes» = el de hoy.
+  if ((q = tt.replace(/^(?:a|para|hacia|por|around|by|in|at|the) /, '').replace(/^(?:la|el|los|las) /, '')
+    .match(/^(principios|inicios|comienzos|inicio|mediados|finales|fines|fin|early|mid|late|end of|beginning of|start of|the end of|the beginning of)(?: del? | |-)(?:este |the )?([a-z]{3,10})(?:,? (?:de |del )?(\d{4}))?$/))) {
+    const p = q[1].replace(/^the /, ''), m = q[2] === 'mes' || q[2] === 'month' ? h.getMonth() + 1 : mesLetra(q[2]);
+    const a = q[3] ? +q[3] : h.getFullYear();
+    if (m >= 1 && m <= 12 && !(q[3] && (q[2] === 'mes' || q[2] === 'month')) && a >= 1900 && a <= 2200) {
+      const dia = /^(?:principios|inicios|comienzos|inicio|early|beginning of|start of)$/.test(p) ? 1 : /^(?:mediados|mid)$/.test(p) ? 15 : new Date(a, m, 0).getDate();
+      return isoLocal(new Date(a, m - 1, dia, 12));
+    }
+  }
+  let d, mes, r;
+  if ((r = t.match(/^(\d{1,2})(?:\s+de\s+|[\s/.-]+)([a-z]{3,10})$/))) { d = +r[1]; mes = mesLetra(r[2]); }
+  else if ((r = t.match(/^([a-z]{3,10})\.?\s+(\d{1,2})$/))) { d = +r[2]; mes = mesLetra(r[1]); }
+  else if ((r = t.match(/^(\d{1,2})\/(\d{1,2})$/))) { d = +r[1]; mes = +r[2]; }
+  if (!d || !mes || mes > 12) return null;
+  const s = `${h.getFullYear()}-${String(mes).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  const f = new Date(`${s}T12:00:00`); return !Number.isNaN(f.getTime()) && isoLocal(f) === s ? s : null;
+}
+const DIA_SEMANA_INICIO = /^\s*(?:lunes|lun|martes|mar|mi[eé]rcoles|mi[eé]|jueves|jue|viernes|vie|s[aá]bado|s[aá]b|domingo|dom|monday|mon|tuesday|tues?|wednesday|wed|thursday|thu(?:rs?)?|friday|fri|saturday|sat|sunday|sun)\.?\s*[,;:\-–]?\s+(?=\S)/i;
+export function fechaCorta(x, hoy) {
+  // 4.12.186: el día con ordinal («1° dic», «1º de diciembre de 2026», «1ro. de enero», «2o dic») se lee
+  // sin él (antes sin fecha en tarjetas de barco y camión). Sólo para mostrar: `fechaIso()` no cambia.
+  if (typeof x === 'string') x = x.replace(/^(\s*\d{1,2})\s*(?:[°º]|(?:ro|er|o)\.?)(?=\s|$)/i, '$1');
+  // 4.12.187: con el día de la semana al inicio y sin año («lun 30 nov», «Lunes, 30 de noviembre», «Mon, Nov 30», «mié. 2
+  // dic») se lee sin él; antes sin fecha en tarjetas de barco y camión. Sólo si sin quitarlo no se leía («Mar 15» = marzo).
+  const sinDia = typeof x === 'string' ? x.replace(DIA_SEMANA_INICIO, '') : x;
+  const f = fechaIso(x) || fechaSinAnio(x, hoy) || (sinDia !== x ? fechaIso(sinDia) || fechaSinAnio(sinDia, hoy) : ''); if (!f) return '';
+  const c = new Date(`${f}T12:00:00`).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' }).replace(/\.$/, '');
+  return Number(f.slice(0, 4)) === fechaHoy(hoy).getFullYear() ? c : `${c} ${f.slice(0, 4)}`;
+}
+// Última sincronización en la bitácora (4.12.26) con las palabras del importador (`frescura.js`): 'success'/'ok' → «Se
+// actualizaron los datos», 'warning' → «… · con avisos», 'error' → ⚠️ «Falló una actualización de datos». Antes salía el
+// estado crudo en inglés («Se actualizaron los datos · success») y un error se anunciaba como actualización.
+// 4.12.47: con `fuente` (nombre del importador, `fuenteSync()`) dice cuál: «Se actualizaron los datos · Inventario ERP»,
+// «Falló una actualización de datos · Ventas ERP (facturación)»; sin fuente queda como antes.
+// 4.12.84: más palabras del estado (mayúsculas, espacios, «_»/«-»): fallos en inglés/español («failure», «errored», «ERROR»),
+// avisos («warn», «warnings», «aviso(s)», «partial», «parcial») y en curso («running», «pending», «en_curso», «en proceso»
+// → 🔄 «Actualizando los datos»); antes salía la palabra cruda («Se actualizaron los datos · running»).
+// 4.12.195: listas de palabras aparte para leer también el estatus con etiqueta («Estado: error», «status=success»), con detalle
+// tras la palabra («failed: connection refused», «error 500», «success (120 filas)», «ok 120 filas») y códigos HTTP («HTTP 500»,
+// 503 → fallo; 200 → éxito). Antes «failed: connection refused» salía «Se actualizaron los datos · failed: …» (un fallo como éxito).
+const SYNC_FALLO = ['error', 'errors', 'errored', 'failed', 'fail', 'failure', 'fallo', 'falló', 'fallido', 'fallida', 'timeout', 'timed out', 'time out', 'aborted', 'abortado', 'abortada'];
+const SYNC_AVISO = ['warning', 'warnings', 'warn', 'aviso', 'avisos', 'partial', 'parcial', 'advertencia', 'advertencias', 'partially completed', 'partial success', 'partially successful', 'completed with errors', 'completed with warnings', 'success with warnings', 'succeeded with warnings', 'done with errors', 'done with warnings', 'con errores', 'con avisos', 'con advertencias', 'completado con errores', 'completado con avisos', 'terminado con errores', 'terminado con avisos', 'parcialmente completado'];
+const SYNC_CANCELA = ['cancelled', 'canceled', 'cancel', 'cancelado', 'cancelada', 'skipped', 'skip', 'omitido', 'omitida', 'stopped', 'detenido', 'detenida'];
+const SYNC_CURSO = ['running', 'pending', 'started', 'in progress', 'en curso', 'en proceso', 'procesando', 'queued', 'waiting', 'en cola', 'esperando', 'pendiente', 'processing', 'syncing', 'in queue', 'sincronizando', 'actualizando', 'iniciado', 'en ejecución', 'en ejecucion', 'ejecutando'];
+const SYNC_EXITO = ['', 'success', 'succeeded', 'successful', 'ok', 'exito', 'éxito', 'exitoso', 'exitosa', 'completed', 'complete', 'completado', 'completada', 'done', 'finished', 'terminado', 'terminada', 'listo', 'lista', 'correcto', 'correcta'];
+const SYNC_PUNTA = /^[\s.,;:!¡?¿…()[\]{}"'*]+|[\s.,;:!¡?¿…()[\]{}"'*]+$/g;
+function claseSync(st) {
+  if (SYNC_FALLO.includes(st)) return 'fallo';
+  if (SYNC_AVISO.includes(st)) return 'aviso';
+  if (SYNC_CANCELA.includes(st)) return 'cancela';
+  if (SYNC_CURSO.includes(st)) return 'curso';
+  if (SYNC_EXITO.includes(st)) return 'exito';
+  const http = /^(?:http(?: status)?(?: code)?\s*)?([1-5])\d\d$/.exec(st);
+  if (http) return +http[1] >= 4 ? 'fallo' : +http[1] === 2 ? 'exito' : null;
+  return null;
+}
+export function textoSync(status, fuente) {
+  // 4.12.166: sin puntuación alrededor («Success.», «OK!», «error:», «[running]» → como la palabra sola; antes «· success.»).
+  const st = unirTexto(typeof status === 'string' || typeof status === 'number' ? String(status).toLowerCase().replace(/[_-]+/g, ' ').replace(SYNC_PUNTA, '').replace(/\s+/g, ' ') : status), f = unirTexto(fuente);
+  let k = claseSync(st);
+  if (!k) {
+    // 4.12.195: sin la etiqueta al inicio y sin el detalle tras la primera palabra o frase conocida.
+    const s2 = st.replace(/^(?:status|estado|estatus|state|result|resultado|sync|sincronizaci[oó]n)\s*[:=]?\s+|^(?:status|estado|estatus|state|result|resultado)\s*[:=]\s*/, '').replace(SYNC_PUNTA, '');
+    k = claseSync(s2);
+    if (!k) {
+      const cab = s2.split(/\s*[:([{|,;=]\s*/)[0].replace(SYNC_PUNTA, '');
+      k = claseSync(cab);
+      // Un aviso dicho dentro de la frase («success, with warnings», «terminado (con errores)») gana al éxito de la cabeza.
+      if ((k === 'exito' || !k) && /\b(?:with (?:errors|warnings)|con (?:errores|avisos|advertencias)|partial(?:ly)?|parcial(?:mente)?)\b/.test(s2)) k = 'aviso';
+      if (!k) { const w = s2.split(' '); k = claseSync(w.slice(0, 2).join(' ')) || claseSync(w[0]); if (k === 'curso' || k === 'cancela') k = w.length <= 3 ? k : null; }
+    }
+  }
+  if (k === 'fallo') return { icono: '⚠️', texto: unirTexto('Falló una actualización de datos', f) };
+  if (k === 'aviso') return { icono: '🔄', texto: unirTexto('Se actualizaron los datos', f, 'con avisos') };
+  if (k === 'cancela') return { icono: '⏸️', texto: unirTexto('Se canceló una actualización de datos', f) };
+  if (k === 'curso') return { icono: '🔄', texto: unirTexto('Actualizando los datos', f) };
+  return { icono: '🔄', texto: unirTexto('Se actualizaron los datos', f, k === 'exito' ? '' : st) };
+}
+// Fuente de la última sincronización (4.12.47): el `status_key` de `sync_events` con el título del catálogo del importador
+// (`PUENTE` de `settings/importador/config.js`, que `datos.js` pasa para que este archivo no lo importe): 'erp_inventario' →
+// «Inventario ERP». Acepta espacios/mayúsculas; clave desconocida, vacía o catálogo que no es lista → ''.
+export function fuenteSync(ev, catalogo) {
+  const k = claveTexto(ev?.status_key).toLowerCase(); if (!k) return '';
+  const c = comoLista(catalogo).find((x) => x && typeof x === 'object' && claveTexto(x.key ?? x.statusKey).toLowerCase() === k);
+  return unirTexto(c?.titulo);
 }
 export function unirTexto(...partes) {
   return partes.flat().map((x) => (typeof x === 'string' ? x.trim() : typeof x === 'number' && Number.isFinite(x) ? String(x) : ''))
-    .filter((x) => x && x !== 'null' && x !== 'undefined' && x !== 'NaN').join(' · ');
+    // 4.12.60: «NULL» / «Null» / «nan» / «Infinity» (como los exporta el ERP o una hoja) también se saltan, no sólo en minúsculas exactas.
+    .filter((x) => x && !['null', 'undefined', 'nan', 'infinity', '-infinity', 'none', '#n/a'].includes(x.toLowerCase())).join(' · ');
 }
 // Estatus del contenedor (4.7.84) con los mismos nombres cortos que el Plan de compras (`ESTATUS_CORTO` de
 // `comercial/forecast/sopCalculo.js`): «TRANSITO MARITIMO» → «En el mar», «PROXIMO A ZARPAR» → «Por zarpar»… Acepta
 // espacios, minúsculas y acentos («Tránsito marítimo»); uno desconocido sale en minúsculas como allá; vacío → ''.
-const ESTATUS_BARCO = { 'TRANSITO MARITIMO': 'en el mar', 'PROXIMO A ZARPAR': 'por zarpar', 'EN PRODUCCION': 'en producción', 'EN ESPERA DE CONSOLIDAR': 'por consolidar', 'EN RESGUARDO': 'en resguardo', 'PENDIENTE MODULAR': 'pendiente', 'EN PUERTO': 'en puerto' };
+const ESTATUS_BARCO = { 'TRANSITO MARITIMO': 'en el mar', 'PROXIMO A ZARPAR': 'por zarpar', 'EN PRODUCCION': 'en producción', 'EN ESPERA DE CONSOLIDAR': 'por consolidar', 'EN RESGUARDO': 'en resguardo', 'PENDIENTE MODULAR': 'pendiente', 'EN PUERTO': 'en puerto',
+  // 4.12.165: estatus de naviera en inglés (como los copian del portal del forwarder) con los mismos nombres cortos; antes
+  // salían crudos en la tarjeta del barco («In transit», «Arrived»).
+  'IN TRANSIT': 'en el mar', 'AT SEA': 'en el mar', 'ON BOARD': 'en el mar', 'SAILED': 'en el mar', 'DEPARTED': 'en el mar',
+  'READY TO SAIL': 'por zarpar', 'IN PRODUCTION': 'en producción', 'ARRIVED': 'en puerto', 'AT PORT': 'en puerto', 'IN PORT': 'en puerto',
+  'CUSTOMS': 'en aduana', 'IN CUSTOMS': 'en aduana', 'CUSTOMS CLEARANCE': 'en aduana', 'PENDING': 'pendiente',
+  // 4.12.167: más estatus de naviera (rastreo de Maersk/MSC/Hapag y del forwarder); antes salían crudos («Discharged»).
+  'EN ROUTE': 'en el mar', 'UNDERWAY': 'en el mar', 'UNDER WAY': 'en el mar', 'ON THE WAY': 'en el mar', 'VESSEL DEPARTED': 'en el mar', 'SHIPPED': 'en el mar',
+  'BERTHED': 'en puerto', 'DOCKED': 'en puerto', 'DISCHARGED': 'en puerto', 'UNLOADED': 'en puerto', 'VESSEL ARRIVED': 'en puerto', 'ARRIVED AT PORT': 'en puerto',
+  'BOOKED': 'por zarpar', 'BOOKING CONFIRMED': 'por zarpar', 'AWAITING DEPARTURE': 'por zarpar', 'LOADED ON VESSEL': 'por zarpar',
+  'CUSTOMS HOLD': 'en aduana', 'UNDER CUSTOMS INSPECTION': 'en aduana', 'CUSTOMS INSPECTION': 'en aduana', 'IN PRODUCTION PROCESS': 'en producción' };
+// 4.12.98: el estatus que no está en la tabla recupera sus acentos («EN TRANSITO» → «En tránsito», antes «En transito»)
+// y «EN_TRANSITO» / «en-puerto» se leen con espacios, como vienen de algunos ERP y Sheets.
+const ACENTOS_ESTATUS = { transito: 'tránsito', maritimo: 'marítimo', produccion: 'producción', liberacion: 'liberación', revision: 'revisión', inspeccion: 'inspección', recepcion: 'recepción', almacen: 'almacén', camion: 'camión', deposito: 'depósito', llego: 'llegó', despacho: 'despacho', documentacion: 'documentación', consolidacion: 'consolidación', fabricacion: 'fabricación',
+  // 4.12.168: más palabras de aduana y transporte («EN TRAMITE DE IMPORTACION» → «En trámite de importación», «VIA MARITIMA»
+  // → «Vía marítima», «SEMAFORO ROJO» → «Semáforo rojo»; antes sin acentos en la tarjeta del barco).
+  tramite: 'trámite', importacion: 'importación', exportacion: 'exportación', modulacion: 'modulación', semaforo: 'semáforo', validacion: 'validación',
+  autorizacion: 'autorización', facturacion: 'facturación', transportacion: 'transportación', logistica: 'logística', via: 'vía', maritima: 'marítima',
+  aerea: 'aérea', aereo: 'aéreo', transitos: 'tránsitos' };
+// 4.12.100: contenedor que ya no viaja (no se dibuja barco ni tarima): concluido/a, cancelado/a o cerrado/a, en cualquier
+// caso, con acentos o guiones bajos, como `CONCLUIDOS` / `CANCELADOS` de `forecast/reuniones/cruce.js`. Antes sólo
+// «CONCLUIDO» / «CANCELADO» exactos: «Cancelada» o «Concluida» seguían saliendo como barco en el mar.
+export function contenedorCerrado(x) {
+  const s = unirTexto(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+  return /(^|[^A-Z])(CONCLUID[OA]S?|CANCELAD[OA]S?|CERRAD[OA]S?)([^A-Z]|$)/.test(s.replace(/_/g, ' '));
+}
 export function estatusBarco(x) {
-  const s = unirTexto(x).replace(/\s+/g, ' '); if (!s) return '';
+  // 4.12.167: sin puntuación alrededor («In transit.», «[ARRIVED]», «EN PUERTO:», «*Por zarpar*» → como la palabra sola;
+  // antes «In transit.» no empataba la tabla y salía crudo). La de en medio se queda («ETA 2026-11-30»).
+  const s = unirTexto(x).replace(/[_]+/g, ' ').replace(/(\p{L})-(\p{L})/gu, '$1 $2').replace(/^[\s.,;:!¡?¿…()[\]{}"'*]+|[\s.,;:!¡?¿…()[\]{}"'*]+$/g, '').replace(/\s+/g, ' ').trim(); if (!s) return '';
   const clave = s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
-  const t = ESTATUS_BARCO[clave] || s.toLowerCase();
+  const t = ESTATUS_BARCO[clave] || s.toLowerCase().replace(/\p{L}+/gu, (w) => ACENTOS_ESTATUS[w] || w);
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 // Título del camión (4.7.37): «Factura F1 · promo» / «Envío · F1»; sin folio (null, vacío, «undefined») dice sólo
@@ -748,25 +1185,101 @@ export function tituloCamion(c, promo) {
 // («ana.lopez»); sin nada, «Persona» (antes `null` en el escritorio, la tarjeta y el globo).
 // 4.7.86: el correo sale como nombre legible («ana.lopez» / «ana_lopez» / «ana-lopez» → «Ana Lopez»; antes «ana.lopez»
 // en el escritorio y el globo); números y separadores solos no cuentan («123», «.» → «Persona»).
+// 4.12.34: el nombre que llega TODO en mayúsculas o TODO en minúsculas («ANA LÓPEZ DE LA CRUZ», «juan pérez») sale legible
+// («Ana López de la Cruz», «Juan Pérez»); uno ya escrito con mayúsculas y minúsculas («Ana McGregor») se respeta tal cual.
+// 4.12.152: el nombre en mayúsculas/minúsculas sin acentos recupera los de los nombres y apellidos comunes («JOSE PEREZ
+// HERNANDEZ» → «José Pérez Hernández», «MARIA NUÑEZ» → «María Núñez», «JOSE-RAMON» → «José-Ramón»; antes «Jose Perez»
+// en el escritorio, la tarjeta y el globo). Una palabra que ya trae acento se respeta; uno escrito con mayúsculas y minúsculas, también.
+// 4.12.153: lo mismo para el nombre que sale del correo («jose.perez@x.com» → «José Pérez»).
+const ACENTOS_NOMBRE = Object.fromEntries(('José Jesús María Ramón Raúl Rubén Simón Héctor Óscar Iván Víctor César Ángel Ángeles '
+  + 'Andrés Tomás Nicolás Joaquín Germán Adrián Julián Sebastián Martín Agustín Fermín Efraín Benjamín Inés Mónica Verónica '
+  + 'Sofía Lucía Rocío Belén Bárbara Débora Noé Moisés Matías Elías Isaías Jonás Lázaro Néstor Íñigo Álvaro Hernán '
+  + 'Pérez López García Martínez Hernández González Rodríguez Sánchez Ramírez Gómez Díaz Jiménez Gutiérrez Álvarez Fernández '
+  + 'Vázquez Domínguez Suárez Muñoz Núñez Méndez Chávez Ríos Velázquez Márquez Benítez Ibáñez Juárez Ordóñez Peláez '
+  + 'Páez Báez Sáenz Rentería Echeverría Guzmán Durán Galván Beltrán Cortés Valdés Montaño Calderón León Bermúdez Velásquez')
+  .split(' ').map((w) => [norm(w), w]));
+// 4.12.154: «APELLIDOS, NOMBRE» (como exportan el ERP, la nómina y los directorios: «PEREZ HERNANDEZ, JOSE») sale en orden
+// natural («José Pérez Hernández»; antes «Pérez Hernández, José» en el escritorio, la tarjeta y el globo). Sólo con una coma,
+// letras de los dos lados, 1–3 palabras antes y 1–2 después; un área tras la coma («Ana López, Ventas») no se voltea.
+const AREAS_NOMBRE = new Set(['ventas', 'compras', 'cedis', 'almacen', 'logistica', 'sistemas', 'admin', 'administracion', 'gerencia',
+  'direccion', 'director', 'directora', 'gerente', 'contabilidad', 'cobranza', 'credito', 'marketing', 'mercadotecnia', 'finanzas',
+  'rh', 'recursos humanos', 'ti', 'soporte', 'operaciones', 'producto', 'jr', 'sr', 'ing', 'lic', 'mtro', 'mtra', 'dr', 'dra']);
+// 4.12.156: los conectores («de», «la», «del», «los»…) no cuentan en ese límite: «GARCIA DE LA ROSA, MARIA DEL CARMEN» →
+// «María del Carmen García de la Rosa» (antes se quedaba volteado por tener 4 palabras antes de la coma).
+const palabrasNombre = (t) => t.split(' ').filter((w) => !CONECTORES.has(norm(w))).length;
+function ordenNatural(n) {
+  const m = /^([\p{L}'’-]+(?: [\p{L}'’-]+){0,6}) ?, ?([\p{L}'’-]+(?: [\p{L}'’-]+){0,4})$/u.exec(n);
+  if (!m) return n;
+  const a = palabrasNombre(m[1]), b = palabrasNombre(m[2]);
+  return a >= 1 && a <= 3 && b >= 1 && b <= 2 && !AREAS_NOMBRE.has(norm(m[2]).toLowerCase().replace(/\.$/, '')) ? `${m[2]} ${m[1]}` : n;
+}
 export function nombrePersona(p) {
-  const n = unirTexto(p?.nombre); if (n) return n;
+  const n = ordenNatural(unirTexto(p?.nombre).replace(/\s+/g, ' '));
+  if (n && /\p{L}/u.test(n) && (!/\p{Ll}/u.test(n) || !/\p{Lu}/u.test(n))) {
+    // 4.12.89: también tras guion o apóstrofo («ANA-MARÍA O'NEIL» → «Ana-María O'Neil»; antes «Ana-maría O'neil»).
+    // 4.12.107: signos al inicio («(», comillas, ««») se apartan como en `nombreCiudad()`: «(JP)» → «(JP)» (sigla sin vocal),
+    // «"LA JEFA"» → «"La Jefa"» y «luis.garcía» → «Luis.García» (antes «(jp)», «"la Jefa"», «Luis.garcía»).
+    return n.split(' ').map((w, i) => {
+      const [, a, c, p] = /^([("«'“¿¡[]*)(.*?)([.,;:)"»'”\]]*)$/u.exec(w);
+      if (a.includes('(') && /^\p{Lu}{2,4}$/u.test(c) && !/[AEIOUÁÉÍÓÚ]/u.test(c)) return w;
+      if (i > 0 && esRomano(c)) return a + c.toUpperCase() + p; // 4.12.194: «JUAN PABLO II» → «Juan Pablo II» (antes «Ii»)
+      return a + (i > 0 && !a && CONECTORES.has(norm(c)) ? c.toLocaleLowerCase('es-MX')
+        : c.toLocaleLowerCase('es-MX').replace(/(^|[-'’./])(\p{L})/gu, (_, s, l) => s + l.toLocaleUpperCase('es-MX'))
+          .replace(/\p{L}+/gu, (s) => (/[áéíóú]/i.test(s) ? s : ACENTOS_NOMBRE[norm(s)] || s))) + p;
+    }).join(' ');
+  }
+  if (n) return n;
+  // 4.12.155: una inicial suelta lleva punto («j.perez@» → «J. Pérez», antes «J Pérez»); los números se quedan («ana2» distingue
+  // a dos Anas).
   const e = unirTexto(p?.email).split('@')[0].split(/[._\-+\s]+/).filter((w) => /\p{L}/u.test(w))
-    .map((w) => w.charAt(0).toLocaleUpperCase('es-MX') + w.slice(1).toLocaleLowerCase('es-MX')).join(' ');
+    .map((w) => w.charAt(0).toLocaleUpperCase('es-MX') + w.slice(1).toLocaleLowerCase('es-MX') + (/^\p{L}$/u.test(w) ? '.' : ''))
+    // 4.12.153: el nombre sacado del correo también recupera acentos comunes («jose.perez@» → «José Pérez»; antes «Jose Perez»).
+    .map((w) => (/[áéíóúñ]/i.test(w) ? w : ACENTOS_NOMBRE[norm(w)] || w)).join(' ');
   return e || 'Persona';
 }
 // Nombre de la tienda (4.7.39): «Pcel · Centro»; sin nombre de cuenta usa la clave, sin sucursal sólo la cuenta,
 // sin nada «Tienda». Es también la llave con que la tarjeta encuentra la tienda tocada (antes «Pcel · null» y la
 // tarjeta salía vacía porque el edificio se titulaba «Pcel»).
+// 4.12.33: la sucursal que llega toda en mayúsculas («CIUDAD JUAREZ», «PLAZA DEL SOL») sale legible con `nombreSucursal()`
+// («Ciudad Juárez», «Plaza del Sol»); antes la tarjeta, el globo y el pensamiento decían «CT Internacional · HERMOSILLO».
 export function nombreTienda(t) {
-  return unirTexto(unirTexto(t?.nombreCuenta) || t?.cuenta, t?.sucursal) || 'Tienda';
+  return unirTexto(unirTexto(t?.nombreCuenta) || t?.cuenta, nombreSucursal(t?.sucursal)) || 'Tienda';
+}
+// Sucursal legible (4.12.33): sólo toca la que viene TODA en mayúsculas (una ya escrita «Galerías GDL» se respeta). Cada palabra
+// como `nombreCiudad()` (acentos conocidos, conectores en minúscula) salvo siglas: palabras cortas sin vocal («CT», «GDL», «MTY»),
+// con número («GDL1») o con punto («S.A.») quedan tal cual. CDMX entera se abrevia. Lo que no es texto/número → ''.
+// 4.12.194: número romano de 2+ letras (II–XXXIX) tras la primera palabra se queda en mayúsculas en personas y sucursales
+// («JUAN PABLO II», «PLAZA LOMAS III»); una letra suelta («I», «V», «X») no, porque también es inicial o conector.
+function esRomano(c) { return typeof c === 'string' && c.length >= 2 && /^X{0,3}(?:IX|IV|VI{0,3}|I{1,3})$/i.test(c); }
+const ABREV_SUC = new Set(['SUC', 'AV', 'AVE', 'BLVD', 'COL', 'FRACC', 'PROL', 'ESQ', 'LOC', 'PZA', 'PLZ', 'CTO', 'NO', 'NUM', 'KM']);
+export function nombreSucursal(s) {
+  const t = unirTexto(s).replace(/\s+/g, ' '); if (!t || !/\p{L}/u.test(t) || /\p{Ll}/u.test(t)) return t;
+  if (/^(CIUDAD|CD\.?) DE MEXICO$|^CDMX$/.test(norm(t))) return 'CDMX';
+  // 4.12.85: abreviaturas del ERP como `nombreCiudad()` («PLAZA CD. JUAREZ» → «Plaza Ciudad Juárez», «PLAZA GRAL.ESCOBEDO» →
+  // «Plaza General Escobedo», «SN PEDRO» → «San Pedro»); sólo si les sigue otra palabra (un «CD» suelto al final sigue como sigla).
+  const ws = t.replace(/(^|\s)(CD|GRAL|STA|STO|PTO|EDO|SUC|AV|COL|BLVD)\.(?=\p{L})/gu, '$1$2. ').split(/(\s+|[-_/])/);
+  return ws.map((w, i) => {
+    const ab = ABREV_CIUDAD[w.replace(/\.$/, '')]; if (ab && /\p{L}/u.test(ws[i + 2] || '') && ws[i + 1] !== '-') return ab;
+    // 4.12.88: abreviaturas de domicilio del ERP en minúscula («PCEL SUC. ZAPOPAN» → «Pcel Suc. Zapopan», «AV.», «BLVD», «COL.»,
+    // «KM» → «km»); antes «SUC.» y «BLVD» se quedaban en mayúsculas. «NO»/«NUM» sólo con punto (sin él, «NO» es palabra).
+    const sa = /^(\p{Lu}+)(\.?)$/u.exec(w); if (sa && ABREV_SUC.has(sa[1]) && (sa[2] || !/^(NO|NUM)$/.test(sa[1]))) return sa[1] === 'KM' ? `km${sa[2]}` : sa[1].charAt(0) + sa[1].slice(1).toLowerCase() + sa[2];
+    // 4.12.102: paréntesis, comillas y coma alrededor de la palabra se apartan («LIVERPOOL (PERISUR)» → «Liverpool (Perisur)»,
+    // antes «(perisur)»; «(GDL)» sigue sigla; «MERIDA,» → «Mérida,»). «_» y «/» separan palabras («CYBERPUERTA_GDL»).
+    const [, a, c, z] = /^([("«'“¿¡[]*)(.*?)([),;:"»'”\]]*)$/u.exec(w);
+    if (!/\p{L}/u.test(c) || /[\d.]/.test(c) || (c.length <= 4 && !/[AEIOUÁÉÍÓÚ]/.test(c)) || (i > 0 && esRomano(c))) return w;
+    const k = norm(c); return a + (ACENTOS[k] || (i > 0 && CONECTORES.has(k) ? c.toLowerCase() : c.charAt(0) + c.slice(1).toLowerCase())) + z;
+  }).join('');
 }
 // Leyenda de cuentas (4.7.40): una entrada por cuenta (antes se repetía si el nombre venía con espacios distintos
 // y la clave chocaba en React; un nombre con «|» se partía y una cuenta nula decía «null»). Salta distritos/tiendas nulos.
+// 4.12.52: la misma cuenta con distintas mayúsculas («PCEL» / «Pcel») es una sola entrada, como su color (`colorCuenta()`);
+// si la primera tienda no traía nombre de cuenta, toma el de la siguiente que sí (antes la leyenda decía la clave «PCEL»).
 export function leyendaCuentas(distritos) {
   const out = new Map();
   for (const d of comoLista(distritos)) for (const t of comoLista(d?.tiendas)) {
-    const c = unirTexto(t?.cuenta); if (!c || out.has(c)) continue;
-    out.set(c, { cuenta: c, nombre: unirTexto(t.nombreCuenta) || c });
+    const c = unirTexto(t?.cuenta), k = c.toLowerCase(); if (!c) continue;
+    const n = unirTexto(t.nombreCuenta), ya = out.get(k);
+    if (!ya) out.set(k, { cuenta: c, nombre: n || c }); else if (n && ya.nombre === ya.cuenta) ya.nombre = n;
   }
   return [...out.values()];
 }
@@ -777,12 +1290,45 @@ export function vaA(parada) {
 }
 // Porcentaje legible (4.7.24): entero redondeado con miles es-MX («1,250 %»), `signo` antepone «+» a los positivos
 // (sell out vs mes anterior) y lo ilegible (null, NaN, texto basura) dice «—» en vez de «NaN %» o «null %».
+const ETIQUETA_PCT = /^\s*(?:%|(?:pct|porc(?:entaje)?|avance|cumplimiento|logro|alcance|progreso|ocupaci[oó]n|cobertura|margen|cuota|meta|vencid[ao]|total)\b\.?)\s*[:=]?\s*(?=[-+(]?\s*\d|[<>≤≥]\s*=?\s*\d)/i;
 export function porcentaje(v, op) { // 4.7.62: opciones null o que no son objeto → sin signo (antes lanzaba error)
   const signo = !!(op && typeof op === 'object' && op.signo);
   // 4.7.55: texto con comas, espacios o «%» («1,250», « 45 %») se lee (antes «—»).
   // 4.7.72: sólo número o texto; una lista u objeto → «—» (antes `[]` salía «0 %»).
   if (v == null || v === '' || (typeof v !== 'number' && typeof v !== 'string')) return '—';
-  const k = Math.round(Number(typeof v === 'string' ? (v.trim() ? v.replace(/[\s,%]/g, '') : NaN) : v)); if (!Number.isFinite(k)) return '—';
+  // 4.12.90: negativo contable entre paréntesis («(12 %)», «(3.5)», como `numero()`) se lee negativo (antes «—»).
+  // 4.12.129: también «12 por cien», «12 porc.» y en inglés «12 percent» / «12 per cent» (reportes y CSV en inglés; antes «—»).
+  // 4.12.126: «12 por ciento», «12 porciento», «12.5 pct» (como lo escriben en una hoja o un correo) se leen (antes «—»).
+  // 4.12.179: aparta la etiqueta al inicio («Avance: 45 %», «Cumplimiento 80%», «% = 12», «Pct. 12», «Ocupación 70 %») y el
+  // complemento tras el «%» («80 % de la cuota», «45 % del total», «12 % vs meta»); antes «—» en tarjetas y capas.
+  // 4.12.184: «％» de ancho completo y «٪» arábigo (hojas copiadas de proveedores de Asia) valen «%»; y «5 pp», «5 p.p.»,
+  // «5 puntos porcentuales» (diferencias de cuota/margen) se leen como el porcentaje (antes «—»).
+  if (typeof v === 'string') v = v.replace(/[\uFF05\u066A]/g, '%').replace(TOLERANCIA, '$1'); // 4.12.197: «12 % ± 2» → 12 %
+  if (typeof v === 'string') v = v.replace(ETIQUETA_PCT, '').replace(/(\d\s*%)\s*(?:de|del|vs\.?|sobre|contra)\s+[^\d%]*$/i, '$1');
+  // 4.12.190: comparadores al inicio («>80%», «≥ 80 %», «más de 80 %», «arriba de 90%», «menos de 5 %») y marcas de nota al
+  // final («45%*», «45 %†») se apartan y queda el número (antes «—»); «<1%» / «menos de 1 %» dicen «<1 %», no «1 %».
+  if (typeof v === 'string') {
+    v = v.replace(/(\d\s*%?)\s*[*†‡]+\s*$/, '$1');
+    // 4.12.198: nota entre paréntesis o corchetes tras el número («45 % (est.)», «80% (meta 90 %)», «12 % [aprox.]») se aparta
+    // (antes «—»); el negativo contable «(12 %)» no cambia porque no trae número antes del paréntesis.
+    v = v.replace(/(\d\s*%?)\s*(?:\([^()]*\)|\[[^\[\]]*\])\s*[*†‡]*\s*$/, '$1');
+    const c = /^\s*(?:(>=?|≥|m[aá]s\s+de|mayor\s+(?:a|que)|arriba\s+de|over)|(<=?|≤|menos\s+de|menor\s+(?:a|que)|debajo\s+de|under))\s*(?=[+(]?\s*\d)/i.exec(v);
+    if (c) {
+      v = v.slice(c[0].length);
+      const n = textoNum(v, /[\s,%]/g);
+      if (c[2] && n > 0 && n <= 1) return `${signo ? '+' : ''}<1 %`;
+    }
+  }
+  // 4.12.183: una razón («80 de 100», «8/10», «3 de 4 tiendas», «45 of 60», «12 sobre 15») se lee como su porcentaje (antes «—»);
+  // denominador 0, negativo o ilegible → «—».
+  if (typeof v === 'string') {
+    const r = /^\s*(\(?[-+−]?\s*[\d.,]+\)?)\s*(?:\/|\bde\b|\bof\b|\bsobre\b)\s*([\d.,]+)(?:\s+[a-záéíóúñü.\s]*)?\s*$/i.exec(v);
+    if (r) { const a = textoNum(r[1], /[\s,]/g), b = textoNum(r[2], /[\s,]/g); v = Number.isFinite(a) && b > 0 ? (a / b) * 100 : NaN; }
+  }
+  const crudo = typeof v === 'string' ? textoNum(v.replace(/(\d)\s*(?:por\s?ciento|por\s?cien|porc\.?|per\s?cent|pct\.?|p\.?\s?p\.?|puntos?\s+porcentual(?:es)?)\s*(\)?)\s*$/i, '$1$2'), /[\s,%]/g) : v;
+  const k = Math.round(crudo); if (!Number.isFinite(k)) return '—';
+  // 4.12.147: un positivo chico que redondea a 0 (0.3 % del inventario, 0.4 % de la cuota) dice «<1 %», no «0 %» como si no hubiera nada.
+  if (k === 0 && crudo > 0) return `${signo ? '+' : ''}<1 %`;
   const z = k === 0 ? 0 : k; return `${signo && z > 0 ? '+' : ''}${z.toLocaleString('es-MX')} %`;
 }
 // DSO de la cartera (4.7.26): días redondeados en singular/plural con miles es-MX («DSO 45 días», «DSO 1 día»);
@@ -791,67 +1337,312 @@ export function porcentaje(v, op) { // 4.7.62: opciones null o que no son objeto
 // «hace 2.6 d»); ilegible → ''. Bitácora (camiones/arribos) y tarjeta del camión.
 export function haceDias(v) {
   // 4.7.77: con `leeNum()`: texto en blanco (« ») y listas (`[]`) ya no dicen «hoy».
-  const n = leeNum(v); if (n == null) return ''; const k = Math.round(n);
-  return k <= 0 ? 'hoy' : k === 1 ? 'ayer' : `hace ${k.toLocaleString('es-MX')} d`;
+  // 4.12.119: antigüedad ya escrita como pasado («hace 3 días», «3 días atrás», «desde hace 2 semanas», «2 meses de antigüedad»,
+  // «hace una semana») se lee como la cantidad (antes sin texto). Sólo aquí: en `faltanDias()` / ETAs «hace» no es un plazo.
+  // 4.12.120: «ayer» = 1, «antier»/«anteayer»/«antes de ayer» = 2 y lo que aún no pasa («mañana», «pasado mañana») = «hoy», como
+  // un número futuro (antes sin texto; «mañana» se habría leído como 1 día atrás = «ayer»).
+  if (typeof v === 'string') v = plazoEsp(v); // 4.12.200: «yesterday», «3 days ago», «in 2 weeks», «hoy mismo»
+  if (typeof v === 'string') {
+    const t = v.trim().replace(/\.$/, '').toLowerCase();
+    if (t === 'ayer') return 'ayer'; if (/^(?:antier|anteayer|antes\s+de\s+ayer)$/.test(t)) return 'hace 2 d';
+    if (/^(?:pasado\s+)?ma[ñn]ana$/.test(t) || FUTURO_REL.test(t)) return 'hoy'; // 4.12.149: «la próxima semana» aún no pasa
+    // 4.12.151: un plazo escrito a futuro («en 3 días», «dentro de 2 semanas», «faltan 5 días», «llega en 4 d») aún no pasa: «hoy»
+    // como un número futuro (antes «hace 3 d», leído como antigüedad).
+    if (/^(?:(?:a[uú]n|todav[ií]a)\s+)?(?:(?:llega|sale)\s+en|dentro\s+de|faltan?|(?:(?:le|les|nos|me)\s+)?(?:quedan?|restan?)|en)\s+\S/.test(t)) return 'hoy';
+  }
+  if (typeof v === 'string') v = v.replace(/^\s*(?:desde\s+)?hace\s+(?=\S)/i, '').replace(/\s+(?:atr[aá]s|de\s+antig[uü]edad)\.?\s*$/i, '');
+  const n = leeDias(v); if (n == null) return ''; const k = Math.round(n);
+  // 4.12.59: desde 60 días en meses y desde 365 en años («hace 3 meses», «hace 1 año»; antes «hace 1,200 d»).
+  if (k <= 0) return 'hoy'; if (k === 1) return 'ayer';
+  if (k < 60) return `hace ${k} d`;
+  if (k < 365) return `hace ${Math.min(11, Math.round(k / 30.4))} meses`;
+  const a = Math.floor(k / 365); return `hace ${a.toLocaleString('es-MX')} año${a === 1 ? '' : 's'}`;
 }
+// Lo que falta para una fecha futura (4.12.61), gemelo de `haceDias()`: «hoy» (0 o pasado), «mañana», «en N d», desde 60 días
+// «en N meses» y desde 365 «en N año(s)». Antes la tarjeta del camión fechado adelante decía «en 1,200 d». Ilegible → ''.
+export function faltanDias(v) {
+  // 4.12.199: lo que ya pasó («ayer», «antier», «hace 3 días», «3 días atrás», «desde hace 2 semanas») = «hoy», como un número
+  // pasado; gemelo de `haceDias()`, que ya trata lo futuro como «hoy». Antes sin texto.
+  if (typeof v === 'string') v = plazoEsp(v); // 4.12.200: «tomorrow», «in 3 days», «3 days ago», «un par de días»
+  if (typeof v === 'string') {
+    const t = v.trim().replace(/\.$/, '').toLowerCase();
+    if (/^(?:ayer|antier|anteayer|antes\s+de\s+ayer)$/.test(t)) return 'hoy';
+    if (/^(?:desde\s+)?hace\s+\S/.test(t) || /\S\s+(?:atr[aá]s|de\s+antig[uü]edad)$/.test(t)) return haceDias(v) ? 'hoy' : '';
+  }
+  const n = leeDias(v); if (n == null) return ''; const k = Math.round(n);
+  if (k <= 0) return 'hoy'; if (k === 1) return 'mañana';
+  if (k < 60) return `en ${k} d`;
+  if (k < 365) return `en ${Math.min(11, Math.round(k / 30.4))} meses`;
+  const a = Math.floor(k / 365); return `en ${a.toLocaleString('es-MX')} año${a === 1 ? '' : 's'}`;
+}
+// Semáforo de la cartera vencida como la tarjeta «Cartera» de Inicio (4.12.17): sin vencido verde; con vencido rojo si pasa
+// 15 % del saldo y ámbar si no. Sin % legible (saldo 0, ilegible) queda rojo, como antes. Antes cualquier peso vencido era rojo.
+export function tonoCartera(vencido, pctVencido) {
+  if (!(numero(vencido) > 0)) return 'verde';
+  const p = typeof pctVencido === 'number' || typeof pctVencido === 'string' ? leePct(pctVencido) : null;
+  return p != null && Number.isFinite(p) && p <= 15 ? 'ambar' : 'rojo';
+}
+// Tono de la cartera de una cuenta ({ vencido, saldo }) con `tonoCartera()` (4.12.25): el % sale del saldo de esa cuenta.
+// Lo usan las banderas de la tienda y el banco en la escena para que pinten igual que su tarjeta.
+export function tonoCarteraCuenta(c) {
+  const v = numero(c?.vencido), s = numero(c?.saldo);
+  return tonoCartera(v, v > 0 && s > 0 ? (v / s) * 100 : null);
+}
+// 4.12.196: pagos vencidos en texto con unidad o etiqueta («2 pagos», «3 vencidos», «Pagos: 1») y `true` cuentan (antes 0:
+// el banco salía verde con pagos vencidos); «ninguno», «0» o vacío no.
+const pagosVencidosNum = (v) => {
+  if (v === true) return 1;
+  const n = numero(v); if (n > 0) return n;
+  const m = typeof v === 'string' && /^\s*(?:[\p{L} ]+[:=]\s*)?(\d+)(?!\s*[%.,]\d)/u.exec(v);
+  return m ? Number(m[1]) : 0;
+};
+// Tono del banco (4.12.25): un pago vencido manda rojo; si no, la cartera con el semáforo de Inicio.
+export function tonoBanco(b) {
+  if (!b || typeof b !== 'object') return 'verde';
+  return pagosVencidosNum(b.pagosVencidos) > 0 ? 'rojo' : tonoCartera(b.carteraVencida, b.pctVencido);
+}
+// Semáforo de «Ventas del mes» como la barra de cuota de Inicio (`toneCuota` / `BarraCuotaM`, 4.12.18): ≥ 100 % verde, 85–99 %
+// sin tono (la barra usa el acento, como el azul de Inicio), 60–84 % ámbar y < 60 % rojo. Antes 80–99 % ámbar y < 80 % rojo:
+// 70 % salía rojo (Inicio: naranja) y 90 % ámbar (Inicio: en camino). Sin % legible → sin tono.
+export function tonoCuota(pct) {
+  const p = typeof pct === 'number' || typeof pct === 'string' ? leePct(pct) : null;
+  if (p == null || !Number.isFinite(p)) return null;
+  return p >= 100 ? 'verde' : p >= 85 ? null : p >= 60 ? 'ambar' : 'rojo';
+}
+// Semáforo de «tiendas que vendieron este mes» (4.12.19), uno solo para la tira de la cadena, sus cintas por ciudad y la tarjeta
+// de la ciudad: < 40 % rojo, < 70 % ámbar, si no verde. Antes la tarjeta usaba 60 % / 30 %: una ciudad con 50 % de tiendas
+// activas salía verde en la tarjeta y ámbar en la cadena. Sin tiendas (o conteo ilegible) → null.
+export function tonoActivas(activas, total) {
+  const t = leeNum(total), a = leeNum(activas);
+  if (!Number.isFinite(t) || t <= 0 || !Number.isFinite(a)) return null;
+  const r = Math.max(0, a) / t;
+  return r < 0.4 ? 'rojo' : r < 0.7 ? 'ambar' : 'verde';
+}
+// 4.12.169: un DSO que ya trae el prefijo («DSO 45», «DSO: 45 d», «dso=45») se lee como la cantidad (antes sin texto).
 export function dsoTexto(v) {
-  const k = Math.round(numero(v)); return Number.isFinite(k) && k > 0 ? `DSO ${plural(k, 'día', 'días')}` : '';
+  // 4.12.177: también aparta «Días: 45», «Plazo 45», «Días de cobro = 45», «Días cartera: 45» (antes sin DSO).
+  // 4.12.191: nota entre paréntesis al final («45 (meta 40)», «45 días (prom.)») y «promedio» / «prom.» se apartan, y si no es
+  // número de días se lee como `leeDias()`: meses, semanas, quincenas y rangos a más tardar («1.5 meses» → 46, «6 semanas» → 42,
+  // «45-50 días» / «entre 40 y 50 días» → 50); antes sin DSO en el banco y el aviso de cartera.
+  if (typeof v === 'string') {
+    v = v.replace(/^\s*(?:dso|d[ií]as?(?:\s+(?:de\s+)?(?:cobr[oa]|cartera|cr[eé]dito))?|plazo(?:\s+(?:de\s+)?(?:cobr[oa]|pago))?)\b\.?\s*[:=]?\s*(?=\S)/i, '');
+    v = v.replace(/^\s*(?:prom(?:edio)?)\b\.?\s*[:=]?\s*(?=\S)/i, '').replace(/\s*\([^()]*\)\s*$/, '').replace(/\s+(?:prom(?:edio)?)\.?\s*$/i, '');
+  }
+  let n = numero(v); if (!(n > 0) && typeof v === 'string' && (/\d/.test(v) || NUM_PALABRA.test(v))) n = leeDias(v) ?? NaN; // `numero()` da 0 si no lo lee
+  const k = Math.round(n); return Number.isFinite(k) && k > 0 ? `DSO ${plural(k, 'día', 'días')}` : '';
 }
 // Pendientes de la persona (4.7.46): «1 pendiente hoy · 1,200 hechas» con `plural()`; nulo/ilegible cuenta 0
 // (antes «undefined pendientes hoy · NaN hechas» y sin miles es-MX). Globo de la persona en la oficina y de viaje.
 // 4.7.87: un conteo negativo cuenta 0 (antes «-2 hechas»); son tareas, no pueden ser menos de cero.
+// 4.12.172: `conteoTareas()` aparta la etiqueta al inicio («Pendientes: 3», «Pend. 3», «Hechas 5», «Tareas = 2», «Total: 4»),
+// la abreviatura al final («3 pend.», «5 hechas.», «2 tareas») y lee el número en palabras («tres», «una»); antes «0 pendientes».
+const ETIQUETA_TAREAS = /^\s*(?:pendientes?|pend|hech[ao]s?|terminad[ao]s?|completad[ao]s?|tareas?|total|abiertas?|cerradas?)\b\.?\s*[:=]?\s*(?=\S)/i;
+export function conteoTareas(v) {
+  if (typeof v === 'string') {
+    let t = v.replace(ETIQUETA_TAREAS, '').replace(/\s*(?:pendientes?|pend|hech[ao]s?|terminad[ao]s?|completad[ao]s?|tareas?)\.?\s*$/i, '').trim();
+    const w = PALABRAS_NUM[t.toLowerCase()]; if (w != null && w >= 1) t = String(w);
+    v = t;
+  }
+  const k = numero(v); return Number.isFinite(k) ? Math.max(0, k) : 0;
+}
 export function pendientesTexto(pendientes, hechas) {
-  const c = (v) => Math.max(0, numero(v));
+  const c = conteoTareas;
   return `${plural(c(pendientes), 'pendiente')} hoy · ${plural(c(hechas), 'hecha')}`;
 }
 // Temperatura (4.7.45): «24°» redondeada (0 y bajo cero valen: «-3°»); sin dato o ilegible → '' (antes «NaN° en Guadalajara»).
+// 4.12.108: en texto lee la escala al final con «°», «º» (ordinal, como teclean en español) o sin signo y «grados»
+// («24 C», «24ºC», «24 grados», «24 °C»); «°F» / «F» / «Fahrenheit» se pasa a Celsius («75 °F» → «24°»; antes salían vacíos).
+// 4.12.125: «K» / «Kelvin» (APIs de clima sin `units=metric`) se pasa a Celsius («297.15 K» → «24°»; antes la K se leía
+// como miles: «297000°»); Kelvin negativo no existe → ''.
+// 4.12.171: aparta la etiqueta al inicio («Temp: 24°C», «Temperatura 24», «Máx 24°», «T=24», «Actual: 24 °C») y con doble
+// unidad toma la primera («24°C / 75°F», «24 °C (75 °F)», «24°C | 75°F»); antes salía vacío en el clima de la barra.
+const ETIQUETA_TEMP = /^\s*(?:temp(?:eratura)?|t|m[aá]x(?:ima)?|m[ií]n(?:ima)?|actual|ahora|hoy|sensaci[oó]n(?:\s+t[eé]rmica)?)\b\.?\s*[:=]?\s*(?=[-+−]?\s*\d)/i;
+// 4.12.192: rangos «18-24 °C», «18 a 24°», «entre 18 y 24 °C», «-5 a -1 °C» → la máxima (como el pronóstico del día);
+// descripción separada por coma o punto y coma («24°C, soleado», «Soleado, 24°C») y nota al pie («24°*»); antes salían vacíos.
+const RANGO_TEMP = /^\s*(?:entre\s+|de\s+)?([-+−]?\d+(?:[.,]\d+)?)\s*[°º˚]?\s*(?:[-–—]|a|al|y|hasta)\s*([-+−]?\d+(?:[.,]\d+)?)(\s*[^\d]*)$/i;
 export function temperaturaTexto(v) {
-  const k = leeNum(v); if (k == null) return ''; const r = Math.round(k); return `${r === 0 ? 0 : r}°`;
+  let x = v, f = false, kel = false;
+  if (typeof v === 'string') {
+    v = v.replace(TOLERANCIA, '$1').replace(ETIQUETA_TEMP, '').replace(/\s*[*†‡]+\s*$/, ''); // 4.12.197: «24 °C ± 1» // 4.12.192: nota al pie al final («24°*»)
+    const pz = v.split(/\s*;\s*|,\s+/); if (pz.length > 1) v = pz.find((z) => /\d/.test(z)) ?? v; // «Soleado, 24°C»
+    const rg = v.match(RANGO_TEMP); if (rg) { const a = leeNum(rg[1]), b = leeNum(rg[2]); if (a != null && b != null) v = `${Math.max(a, b)}${rg[3]}`; }
+    const dos = v.split(/\s*[/|(]\s*/); if (dos.length > 1 && /\d/.test(dos[0])) v = dos[0];
+    const m = v.trim().match(/^(.*?\d)\s*(?:[°º˚]\s*)?(c|celsius|centígrados|centigrados|f|fahrenheit|k|kelvin|kelvins|grados(?:\s+(c|celsius|centígrados|centigrados|f|fahrenheit|kelvin))?)\.?$/i);
+    if (m) { const e = (m[3] || m[2]).toLowerCase(); f = e[0] === 'f'; kel = e[0] === 'k'; x = m[1]; }
+    else x = v.replace(/º|˚/g, '°');
+  }
+  let k = leeNum(x); if (k == null) return ''; if (f) k = (k - 32) * 5 / 9; if (kel) { if (k < 0) return ''; k -= 273.15; } const r = Math.round(k); return `${r === 0 ? 0 : r}°`;
 }
 // Piezas (4.7.27): enteras con miles es-MX («1,200 pz»; antes «1,200.5 pz» con decimales y texto «$1,200» sí cuenta);
 // ilegible → «0 pz». Globos del contenedor/tarima/tráiler, misión de descarga, bitácora de arribos y globo del puerto.
-export function piezasTexto(v) { return `${(Math.round(numero(v)) + 0).toLocaleString('es-MX')} pz`; } // 4.7.56: -0.4 → «0 pz» (antes «-0 pz»)
+// 4.12.170: la etiqueta al inicio se aparta («Pz: 12», «Piezas 1,200», «Cant. 12», «Cantidad=12», «Qty: 12», «x12», «× 12»,
+// como capturan en hojas y packing lists); antes «0 pz». Sólo si después viene un número.
+const ETIQUETA_PIEZAS = /^\s*(?:(?:pz[as]?|pzas|piezas?|pieza|cant|cantidad|qty|quantity|pcs|uds|unidades)\b\.?\s*[:=#]?|[x×])\s*(?=[-+$(]?\s*\d)/i;
+const piezasNum = (v) => numero(typeof v === 'string' ? v.replace(ETIQUETA_PIEZAS, '') : v);
+export function piezasTexto(v) { return `${(Math.round(piezasNum(v)) + 0).toLocaleString('es-MX')} pz`; } // 4.7.56: -0.4 → «0 pz» (antes «-0 pz»)
+// 4.12.67: piezas sólo si hay (> 0 al redondear); 0, negativas o ilegibles → '' para que `unirTexto()` no agregue «· 0 pz».
+export const piezasSiHay = (v) => (Math.round(piezasNum(v)) > 0 ? piezasTexto(v) : '');
+// 4.12.121: plural en español de la última palabra cuando no se da `varios` (antes siempre + «s»: «2 mess», «2 camións»,
+// «2 lápizs»): vocal o sigla → + s («SKUs»); z → ces («lápices»); aguda en -n con tilde la pierde + es («camiones»,
+// «andenes», «autobuses»); abreviatura sin vocal igual («pz», «km»); otra consonante + es («meses», «relojes», «vendedores»); s/x tras más de una sílaba se queda («lunes», «tórax»).
+const SIN_TILDE = { á: 'a', é: 'e', í: 'i', ó: 'o', ú: 'u', Á: 'A', É: 'E', Í: 'I', Ó: 'O', Ú: 'U' };
+// Varias palabras: cada una al plural salvo conectores, adverbios y lo que va tras «de/con/sin/por» («propuesta abierta» →
+// «propuestas abiertas», «pedido de cliente detenido» → «pedidos de cliente detenidos», «recién llegado» → «recién llegados»).
+const SIN_PLURAL = new Set(['de', 'del', 'con', 'sin', 'por', 'para', 'a', 'al', 'en', 'y', 'o', 'e', 'u', 'el', 'la', 'lo', 'recién', 'muy', 'más', 'menos', 'no']);
+const TRAS_DE = new Set(['de', 'del', 'con', 'sin', 'por', 'para', 'a', 'al', 'en']);
+export function pluralEs(uno) {
+  if (typeof uno !== 'string' || !uno.trim()) return '';
+  const ws = uno.split(/(\s+)/);
+  if (ws.filter((x) => x.trim()).length > 1) {
+    let prev = '';
+    return ws.map((x) => { if (!x.trim()) return x; const l = x.toLowerCase(), r = SIN_PLURAL.has(l) || TRAS_DE.has(prev) ? x : pluralPalabra(x); prev = l; return r; }).join('');
+  }
+  return uno.replace(/\S+/, pluralPalabra);
+}
+function pluralPalabra(w) {
+  const ult = w.slice(-1), May = w === w.toUpperCase() && /[A-ZÑ]/.test(w);
+  let p;
+  if (!/[aeiouáéíóúü]/i.test(w)) p = w; // abreviatura sin vocal («pz», «km», «kg») no cambia
+  else if (May || /[aeiouáéíóúAEIOUÁÉÍÓÚ]$/.test(w) || !/[a-záéíóúüñ]$/i.test(w)) p = `${w}s`;
+  else if (/[^aeiou][áéíóú][ns]$/i.test(w)) p = `${w.slice(0, -2)}${SIN_TILDE[w.slice(-2, -1)]}${w.slice(-1)}es`; // «autobuses»; «país» (hiato) cae abajo
+  else if (ult === 'z' || ult === 'Z') p = `${w.slice(0, -1)}${ult === 'z' ? 'ces' : 'CES'}`;
+  else if (/[sx]$/i.test(w)) p = /[áéíóú]s$/i.test(w) || (w.match(/[aeiouáéíóú]+/gi) || []).length < 2 ? `${w}es` : w;
+  else if (/[áéíóú]n$/i.test(w)) p = `${w.slice(0, -2)}${SIN_TILDE[w.slice(-2, -1)]}nes`;
+  // 4.12.134: consonante final rara en español (c, f, g, k, p, t, v, w; préstamos) → + s como pide la RAE («racks», «tickets»,
+  // «chats», «robots», «clics», «blocs»); antes «rackes» / «ticketes» / «clices». l, r, n, d, j, y, ch siguen + es.
+  else if (/[cfgkptvw]$/i.test(w)) p = `${w}s`;
+  else p = `${w}es`;
+  return p;
+}
 export function plural(n, uno, varios) {
-  // 4.7.62: palabra que no es texto o vacía → sólo el número (antes «0 undefineds» / «2 null»); `varios` ausente → uno + «s».
-  const u = typeof uno === 'string' && uno.trim() ? uno : '', vs = typeof varios === 'string' && varios.trim() ? varios : u ? `${u}s` : '';
+  // 4.7.62: palabra que no es texto o vacía → sólo el número (antes «0 undefineds» / «2 null»); `varios` ausente → `pluralEs(uno)`.
+  const u = typeof uno === 'string' && uno.trim() ? uno : '', vs = typeof varios === 'string' && varios.trim() ? varios : u ? pluralEs(u) : '';
   // 4.7.55: «1,200» / « 3 » en texto se leen (antes «0 pedidos»); booleanos y basura → 0 (antes true = «1 barco»).
-  const k = typeof n === 'string' ? Math.round(Number(n.trim() ? n.replace(/[\s,]/g, '') : NaN)) : typeof n === 'number' ? Math.round(n) : NaN; const v = Number.isFinite(k) ? k + 0 : 0; // 4.7.56: + 0 quita el «-0» (-0.4 → «0 días», antes «-0 días»)
+  // 4.12.96: el texto se lee con `leeNum()` (unidad al final, «$», «K»/«mil»): «3 días» / «12 pz» / «1.2 K» → 3 / 12 / 1,200
+  // (antes «0 días» / «0 piezas»).
+  const k = typeof n === 'string' ? Math.round(leeNum(n) ?? NaN) : typeof n === 'number' ? Math.round(n) : NaN; const v = Number.isFinite(k) ? k + 0 : 0; // 4.7.56: + 0 quita el «-0» (-0.4 → «0 días», antes «-0 días»)
   const w = Math.abs(v) === 1 ? u : vs; return w ? `${v.toLocaleString('es-MX')} ${w}` : v.toLocaleString('es-MX');
 }
 // Texto con «$», comas de miles o espacios («$1,200», « 2,500 ») se lee como número; ≥ mil millones sale «1.2 B» como el
 // `moneyCompact` del dashboard (antes «1000.0 M»). Booleanos y basura → '0'.
 export function cifraCorta(v) {
-  const n = typeof v === 'string' ? Number(v.replace(/[\s$,]/g, '')) : typeof v === 'number' ? v : NaN; if (!Number.isFinite(n) || (typeof v === 'string' && !v.trim())) return '0';
+  const n = typeof v === 'string' ? textoNum(v, /[\s$,]/g) : typeof v === 'number' ? v : NaN; if (!Number.isFinite(n)) return '0';
   const a = Math.abs(n); const s = n < 0 && Math.round(a) > 0 ? '-' : '';
-  if (a >= 999.95e6) return `${s}${(a / 1e9).toFixed(1)} B`;
+  // 4.12.68: los miles de millones con miles es-MX («1,000.0 B»; antes «1000000.0 B» con montos enormes).
+  // 4.12.175: desde 100 M (y 100 B) sale entero, como los K desde 10 K: «950 M», «100 M», «1,200 B» (antes «950.0 M» /
+  // «1,200.0 B»: el decimal no dice nada a esa escala y alarga la etiqueta). Debajo de 100 sigue con un decimal («15.4 M»).
+  if (a >= 99.95e9) return `${s}${Math.round(a / 1e9).toLocaleString('es-MX')} B`;
+  if (a >= 999.5e6) return `${s}${(a / 1e9).toFixed(1)} B`;
+  if (a >= 99.95e6) return `${s}${Math.round(a / 1e6)} M`;
   if (a >= 999500) return `${s}${(a / 1e6).toFixed(1)} M`;
-  if (a >= 999.5) return `${s}${Math.round(a / 1e3)} K`;
+  // 4.12.148: debajo de 10 K lleva un decimal (1,200 → «1.2 K», 2,500 → «2.5 K»; antes «1 K» / «3 K» perdían casi la mitad);
+  // sin «.0» (1,000 → «1 K») y desde 9,950 sigue entero («10 K»).
+  if (a >= 9950) return `${s}${Math.round(a / 1e3)} K`;
+  if (a >= 999.5) return `${s}${(a / 1e3).toFixed(1).replace(/\.0$/, '')} K`;
+  // 4.12.164: un positivo chico que redondea a 0 (residuo de centavos de cartera, 0.4 pz) dice «<1» (pesos «<$1»), como
+  // `porcentaje()`; antes «0» / «$0», como si no hubiera nada («cartera vencida $0» en el panel). Negativos chicos y 0 siguen «0».
+  if (n > 0 && Math.round(a) === 0) return '<1';
   return `${s}${Math.round(a)}`;
 }
-export const pesosCorto = (v) => { const c = cifraCorta(v); return c[0] === '-' ? `-$${c.slice(1)}` : `$${c}`; };
+export const pesosCorto = (v) => { const c = cifraCorta(v); return c[0] === '-' ? `-$${c.slice(1)}` : c[0] === '<' ? `<$${c.slice(1)}` : `$${c}`; };
 
 // Barra superior tipo recursos (3.90.42): toma la salida de `calcular()` de Inicio (mismos números) y arma los 4 recursos,
 // cada uno con el edificio al que lleva al tocarlo. Lo que no venga se omite. Cobertura sin ritmo (NaN/∞) → sin «d» (3.90.86).
 // POs en tránsito: número (o texto numérico) > 0, redondeado y en singular para 1; «0», NaN o basura → sin texto (antes «0 POs» / «NaN POs»).
 // 4.7.34: conteos en texto con comas/espacios («1,200») se leen (antes «1,200» → sin POs) y salen con miles es-MX y `plural()`
 // («1,200 POs»; antes «1200 POs»); cobertura «1,200» en texto también (antes sin días). Basura, booleanos, ≤ 0 → nada.
-const leeNum = (v) => { const k = typeof v === 'string' ? (v.trim() ? Number(v.replace(/[\s$,]/g, '')) : NaN) : typeof v === 'number' ? v : NaN; return Number.isFinite(k) ? k : null; };
+const leeNum = (v) => { const k = typeof v === 'string' ? textoNum(v, /[\s$,]/g) : typeof v === 'number' ? v : NaN; return Number.isFinite(k) ? k : null; };
+// 4.12.104: días escritos en semanas («2 semanas», «1 sem», «1,5 semanas») = ×7 (antes «sin ETA» / vacío en el puerto, los
+// barcos, la cadena y «hace N d»); lo demás como `leeNum()`.
+const SEMANAS = /^\s*([-+]?\d+(?:[.,]\d+)?)\s*(?:semanas?|sem|sems)\.?\s*$/i;
+// 4.12.110: también meses (× 30.4) y años (× 365): «2 meses» → «hace 2 meses», «1 año» → «en 1 año» (antes ilegibles: sin texto).
+const MESES_ANIOS = /^\s*([-+]?\d+(?:[.,]\d+)?)\s*(mes(?:es)?|años?|anios?)\.?\s*$/i;
+// 4.12.111: cantidad en palabras al inicio («una semana», «un mes», «medio año», «dos semanas», «tres días»; hasta doce) se
+// pasa a número antes de leer (antes «sin ETA» / sin texto en el puerto, los barcos, la cadena y la antigüedad).
+// 4.12.120: también trece, catorce, quince, veinte, treinta, cuarenta y sesenta («quince días», «treinta días», «veinte minutos»).
+const PALABRAS_NUM = { un: 1, una: 1, uno: 1, medio: 0.5, media: 0.5, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, veinte: 20, treinta: 30, cuarenta: 40, sesenta: 60 };
+const NUM_PALABRA = /^\s*(un|una|uno|medio|media|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|veinte|treinta|cuarenta|sesenta)\s+(?=\S)/i;
+// 4.12.120: quincenas (× 15): «una quincena», «2 quincenas» (antes «sin ETA» / sin texto).
+const QUINCENAS = /^\s*([-+]?\d+(?:[.,]\d+)?)\s*quincenas?\.?\s*$/i;
+const FUTURO_REL = /^\s*(?:(?:la|el)\s+)?(?:pr[óo]xim[ao]\s+(?:semana|mes)|(?:semana|mes)\s+que\s+(?:entra|viene))\.?\s*$/i;
+// 4.12.200: plazos en inglés (navieras, forwarders, hojas de proveedores) y dos frases en español se pasan a como los lee
+// `leeDias()`: «in 3 days», «within 2 weeks», «5 business days», «a week», «tomorrow», «today», «next week», «3 days ago»,
+// «hoy mismo», «un par de días» (antes sin texto / «sin ETA»). El español ya legible no cambia.
+const PLAZO_INGLES = [
+  [/\bhoy\s+mismo\b/gi, 'hoy'], [/\b(?:un|a)\s+(?:par|couple)\s+(?:de|of)\s+(?=\S)/gi, '2 '],
+  [/\b(?:the\s+)?day\s+after\s+tomorrow\b/gi, 'pasado mañana'], [/\btomorrow\b/gi, 'mañana'], [/\btoday\b/gi, 'hoy'],
+  [/\b(?:the\s+)?day\s+before\s+yesterday\b/gi, 'antier'], [/\byesterday\b/gi, 'ayer'],
+  [/\bnext\s+week\b/gi, 'la próxima semana'], [/\bnext\s+month\b/gi, 'el próximo mes'],
+  [/^\s*(?:in|within)\s+(?=\S)/i, 'en '], [/\s+ago\.?\s*$/i, ' atrás'],
+  [/\ban?\s+(?=(?:day|week|month|year)\b)/gi, '1 '], [/\b(?:business|working|calendar)\s+(?=days?\b)/gi, ''],
+  [/\bdays?\b/gi, 'días'], [/\b(?:weeks?|wks?)\b/gi, 'semanas'], [/\bmonths?\b/gi, 'meses'], [/\b(?:years?|yrs?)\b/gi, 'años'], [/\bhours?\b/gi, 'horas'],
+];
+export const plazoEsp = (v) => typeof v === 'string' ? PLAZO_INGLES.reduce((t, [re, s]) => t.replace(re, s), v) : v;
+const leeDias = (v) => {
+  if (typeof v !== 'string') return leeNum(v);
+  v = plazoEsp(v).replace(TOLERANCIA, '$1'); // 4.12.197: «45 días ± 5» → 45 días
+  // 4.12.114: aproximaciones («~5 días», «≈ 3 semanas», «aprox. 10 días», «unos 5 días», «cerca de 4 días», «5 días aprox.») se
+  // leen como la cantidad (antes «sin ETA» / sin texto).
+  // 4.12.115: plazo con «en», «dentro de», «faltan», «llega en», «sale en» al inicio («en 5 días», «dentro de 2 semanas»,
+  // «faltan 3 días») se lee como la cantidad (antes «sin ETA» / sin texto).
+  // 4.12.178: etiqueta al inicio («ETA: 5 días», «ETA 5», «Días: 5», «Plazo = 2 semanas», «Tránsito: 20 d») se aparta y
+  // «entre 5 y 7 días» es rango como «5-7 días» (antes «sin ETA» / sin texto).
+  v = v.replace(/^\s*(?:eta\b\s*[:=]?|(?:d[ií]as|plazo|tr[aá]nsito|tiempo(?:\s+de\s+(?:entrega|tr[aá]nsito))?)\s*[:=])\s*(?=\S)/i, '');
+  // 4.12.193: «quedan 3 días», «restan 2 semanas», «le quedan 5 d», «aún faltan 4 días» también son plazo (antes sin texto).
+  v = v.replace(/^\s*(?:(?:a[uú]n|todav[ií]a)\s+)?(?:(?:llega|sale)\s+en|dentro\s+de|faltan?|(?:(?:le|les|nos|me)\s+)?(?:quedan?|restan?)|en)\s+(?=\S)/i, '').replace(/^\s*entre\s+(\d+(?:[.,]\d+)?)\s+y\s+(?=\d)/i, '$1-');
+  // 4.12.120: días relativos de plazo: «hoy» = 0, «mañana» = 1, «pasado mañana» = 2 (antes «sin ETA»). «Ayer»/«antier» sólo
+  // valen como antigüedad (`haceDias()`): en una ETA no son plazo.
+  const rel = /^\s*(hoy|ma[ñn]ana|pasado\s+ma[ñn]ana)\.?\s*$/i.exec(v); if (rel) return /^hoy/i.test(rel[1]) ? 0 : /^pasado/i.test(rel[1]) ? 2 : 1;
+  // 4.12.149: «la próxima semana», «la semana que entra/viene» = 7 d y «el próximo mes», «el mes que entra/viene» = 30.4 d
+  // (antes «sin ETA» / sin texto); «(aprox.)» entre paréntesis al final también se quita.
+  const prox = FUTURO_REL.exec(v); if (prox) return /semana/i.test(prox[0]) ? 7 : 30.4;
+  v = v.replace(/^\s*(?:~|≈|aprox(?:imadamente|\.)?|unos|unas|cerca\s+de|alrededor\s+de|como)\s*(?=[\d\p{L}])/iu, '').replace(/\s*\(\s*(?:aprox(?:imadamente|\.)?|aprox|~)\s*\)\s*$/i, '').replace(/\s+(?:aprox(?:imadamente|\.)?|aprox)\s*$/i, '');
+  const w = NUM_PALABRA.exec(v); if (w) v = `${PALABRAS_NUM[w[1].toLowerCase()]} ${v.slice(w[0].length)}`;
+  // 4.12.112: «y medio/a» al final suma media unidad («1 año y medio» = 1.5 años, «2 semanas y media» = 17.5 d).
+  const y = /^\s*(\d+)\s+(\S+)\s+y\s+medi[oa]\.?\s*$/i.exec(v); if (y) v = `${Number(y[1]) + 0.5} ${y[2]}`;
+  // 4.12.113: rango «3-5 días», «15–20 dias», «3 a 5 semanas» toma el mayor (a más tardar) y horas «48 horas», «24 h», «12 hrs»
+  // valen ÷ 24 (antes «sin ETA» / sin texto en el puerto, los barcos, la cadena y la antigüedad).
+  const r = /^\s*(\d+(?:[.,]\d+)?)\s*(?:-|–|—|a|al)\s*(\d+(?:[.,]\d+)?)(?=\s*\D|\s*$)/i.exec(v);
+  if (r) v = `${Math.max(Number(r[1].replace(',', '.')), Number(r[2].replace(',', '.')))}${v.slice(r[0].length)}`;
+  // 4.12.205: plazo compuesto «1 semana y 2 días», «2 semanas 3 días», «1 mes, 5 días», «3 días + 12 h» suma las partes
+  // (antes «sin ETA» / sin texto); cada parte debe leerse sola con su unidad.
+  const cmp = /^\s*(\d+(?:[.,]\d+)?\s*(?:d[ií]as?|d|semanas?|sem\.?|meses|mes|a[ñn]os?|quincenas?|horas?|hrs?|h))\s*(?:,|\+|\b(?:y|and)\b)?\s*(\d+(?:[.,]\d+)?\s*\p{L}+\.?)\s*$/iu.exec(v);
+  if (cmp) { const a = leeDias(cmp[1]), b = leeDias(cmp[2]); if (a != null && b != null && Number.isFinite(a) && Number.isFinite(b)) return a + b; }
+  const h = /^\s*([-+]?\d+(?:[.,]\d+)?)\s*(?:horas?|hrs?|h)\.?\s*$/i.exec(v); if (h) return Number(h[1].replace(',', '.')) / 24;
+  const q = QUINCENAS.exec(v); if (q) return Number(q[1].replace(',', '.')) * 15;
+  const s = SEMANAS.exec(v); if (s) return Number(s[1].replace(',', '.')) * 7;
+  const m = MESES_ANIOS.exec(v); if (m) return Number(m[1].replace(',', '.')) * (m[2][0].toLowerCase() === 'm' ? 30.4 : 365);
+  return leeNum(v);
+};
+// 4.12.46: porcentaje en texto con «%» al final («12 %», «70%») se lee para los semáforos (antes ilegible: cartera roja y cuota sin tono).
+const leePct = (v) => leeNum(typeof v === 'string' ? v.replace(/\s*%\s*$/, '') : v);
 const posTexto = (p) => { const n = leeNum(p); return n != null && Math.round(n) > 0 ? plural(n, 'PO') : null; };
 // 4.7.58: cobertura -0.4 ya no dice «-0 d» (redondea a «0 d») y una negativa (inventario negativo) no da días: sin texto.
 // 4.7.83: días de inventario del CEDIS como «Inventario» del dashboard (`dias_inv` null = sin medida: «sin medida de días»).
 // Antes `N(null)` daba 0 y el CEDIS decía «0 días» en verde en el globo, la tarjeta, el panel y la cadena. Ilegible o negativo → null.
-export function diasCedis(v) { const k = leeNum(v); return k == null || k < 0 ? null : Math.round(k) + 0; }
+// 4.12.196: también en semanas o meses («6 semanas» = 42, «1.5 meses» = 46, con `leeDias()`) y con cola «de inventario» /
+// «de cobertura» («45 dias de inventario»); antes «sin medida de días» en el globo, la tarjeta, el panel y la cadena.
+const COLA_INV = /\s+de\s+(?:inventario|inv\.?|cobertura|stock|existencias?)\.?\s*$/i;
+export function diasCedis(v) { const k = leeDias(typeof v === 'string' ? v.replace(COLA_INV, '') : v); return k == null || !Number.isFinite(k) || k < 0 ? null : Math.round(k) + 0; }
 export function diasTexto(v) { const d = diasCedis(v); return d == null ? 'sin medida de días' : plural(d, 'día'); }
-export function tonoDias(v) { const d = diasCedis(v); return d == null ? null : d > 120 ? 'rojo' : d > 90 ? 'ambar' : 'verde'; }
+// 4.12.13: el color sigue el semáforo «Días de Inv» de Inicio (`estadoCobertura` con `PERFILES.direccion`: < 30 bajo en rojo,
+// > 120 alto en naranja, lo demás verde). Antes la Ciudad pintaba verde 10 días (Inicio: rojo «Bajo») y ámbar 100 (Inicio: sano).
+export function estadoDias(v) { const d = diasCedis(v); return d == null ? null : estadoCobertura(d, PERFILES.direccion); }
+export function tonoDias(v) { const e = estadoDias(v); return e == null ? null : e === 'critico' ? 'rojo' : e === 'sobre' ? 'ambar' : 'verde'; }
+export function motivoDias(v) { const d = diasCedis(v), e = estadoDias(v); return e === 'critico' ? `Sólo ${plural(d, 'día')} de inventario` : e === 'sobre' ? `${plural(d, 'día')} de inventario (alto)` : null; }
 const diasCobertura = (c) => { const k = leeNum(c); return k == null || Math.round(k) < 0 ? null : `${(Math.round(k) + 0).toLocaleString('es-MX')} d`; };
 export function recursosBarra(r) {
   if (!r) return [];
   // 4.7.14: montos en texto con «$», comas o espacios («$5,000») se leen como número (antes 0: cartera «verde» y % de ventas 0).
   const n = N, out = [];
   // 4.7.25: `pctTexto` con `porcentaje()` («1,250 %»; antes «1250%» pegado) y días de cobertura con miles es-MX («1,200 d»).
-  if (r.cur) { const v = n(r.cur.fact_neta), q = n(r.cuotaPeriodo), pct = q > 0 ? Math.round((v / q) * 100) : null; out.push({ clave: 'ventas', icono: '💰', etiqueta: 'Ventas del mes', valor: v, pct, pctTexto: pct == null ? null : porcentaje(pct), tono: pct == null ? null : pct >= 100 ? 'verde' : pct >= 80 ? 'ambar' : 'rojo', ir: { tipo: 'oficina' } }); }
-  if (r.inv) out.push({ clave: 'inventario', icono: '📦', etiqueta: 'Inventario', valor: n(r.inv.valor), extra: diasCobertura(r.inv.cobertura), ir: { tipo: 'cedis' } });
-  if (r.cartera) out.push({ clave: 'cartera', icono: '🏦', etiqueta: 'Cartera vencida', valor: n(r.cartera.vencido), tono: n(r.cartera.vencido) > 0 ? 'rojo' : 'verde', ir: { tipo: 'banco' } });
+  // 4.12.35: el tono sale del avance sin redondear, como la píldora de cuota de Inicio (`toneCuota(c.pct)`): 99.6 % ya no sale
+  // verde ni 84.6 % sin tono (antes se redondeaba a 100 % / 85 % antes de pintar).
+  if (r.cur) { const v = n(r.cur.fact_neta), q = n(r.cuotaPeriodo), crudo = q > 0 ? (v / q) * 100 : null, pct = crudo == null ? null : Math.round(crudo); out.push({ clave: 'ventas', icono: '💰', etiqueta: 'Ventas del mes', valor: v, pct, pctTexto: pct == null ? null : porcentaje(pct), tono: tonoCuota(crudo), ir: { tipo: 'oficina' } }); }
+  // 4.12.16: los días de cobertura llevan el semáforo «Días de Inv» de Inicio (`tonoDias`: < 30 rojo, > 120 ámbar), como el CEDIS;
+  // antes salían siempre en gris. Sin medida (null, ilegible, negativo) → sin tono.
+  if (r.inv) out.push({ clave: 'inventario', icono: '📦', etiqueta: 'Inventario', valor: n(r.inv.valor), extra: diasCobertura(r.inv.cobertura), tono: diasCobertura(r.inv.cobertura) ? tonoDias(r.inv.cobertura) : null, ir: { tipo: 'cedis' } });
+  if (r.cartera) out.push({ clave: 'cartera', icono: '🏦', etiqueta: 'Cartera vencida', valor: n(r.cartera.vencido), tono: tonoCartera(r.cartera.vencido, r.cartera.pctVencido), ir: { tipo: 'banco' } }); // 4.12.17: semáforo de Inicio
   if (r.enCamino) out.push({ clave: 'embarques', icono: '🚢', etiqueta: 'En tránsito', valor: n(r.enCamino.valor), extra: posTexto(r.enCamino.pos), ir: { tipo: 'puerto' } });
   return out;
 }
@@ -864,8 +1655,11 @@ export function burbujasAtencion(m, hoy = new Date()) {
   if (!m) return [];
   const pesos = pesosCorto; // 4.7.8: antes 999 600 salía «$1000 K» y los negativos «$-5000»
   const out = []; const b = m.banco;
-  if (b && numero(b.carteraVencida) > 0) out.push({ lugar: 'banco', icono: '🏦', nivel: 'rojo', texto: `Cartera vencida ${pesos(b.carteraVencida)}` });
+  // 4.12.17: la cartera vencida usa el semáforo de Inicio (rojo > 15 % del saldo, si no ámbar); un pago vencido (rojo) gana a la cartera ámbar.
+  const tonoC = b ? tonoCartera(b.carteraVencida, b.pctVencido) : 'verde';
+  if (b && tonoC === 'rojo') out.push({ lugar: 'banco', icono: '🏦', nivel: 'rojo', texto: `Cartera vencida ${pesos(b.carteraVencida)}` });
   else if (b && numero(b.pagosVencidos) > 0) out.push({ lugar: 'banco', icono: '🏦', nivel: 'rojo', texto: plural(b.pagosVencidos, 'pago vencido', 'pagos vencidos') }); // 4.7.9: «1» en texto ya no dice «1 pagos vencidos»
+  else if (tonoC === 'ambar') out.push({ lugar: 'banco', icono: '🏦', nivel: 'ambar', texto: `Cartera vencida ${pesos(b.carteraVencida)}` });
   const barcos = comoLista(m.puerto?.barcos).filter(Boolean); // 4.3.3: renglones nulos no truenan; 4.7.59: algo que no es lista → sin barcos (antes error)
   const tarde = barcos.filter((x) => !x.arribo && x.llegaEnDias != null && x.llegaEnDias < 0).length;
   const pronto = barcos.filter((x) => !x.arribo && x.llegaEnDias != null && x.llegaEnDias >= 0 && x.llegaEnDias <= 3).length;
@@ -886,7 +1680,7 @@ export function racksPorMarca(filas = [], marcas = null, n = 8, demanda = null) 
   const marcaDe = (raw, k) => norm(get(raw) ?? get(String(raw).trim()) ?? get(k)) || 'SIN MARCA';
   const por = new Map();
   for (const r of comoLista(filas)) {
-    const k = String(r?.articulo ?? '').trim().toUpperCase();
+    const k = claveSku(r?.articulo);
     if (!k || !(N(r.inventario) > 0)) continue;
     const m = marcaDe(r.articulo, k); const g = por.get(m) || { marca: m, valor: 0, piezas: 0, skus: new Set() };
     g.valor += N(r.costoinventario); g.piezas += N(r.inventario); g.skus.add(k); por.set(m, g);
@@ -918,7 +1712,7 @@ export function demanda3Meses(rows = [], hoy = new Date()) {
   const cerrados = [1, 2, 3].map((i) => { const f = new Date(hoy.getFullYear(), hoy.getMonth() - i, 1); return { anio: f.getFullYear(), mes: f.getMonth() + 1 }; });
   const m = new Map();
   for (const r of comoLista(rows)) {
-    const sku = String(r?.sku || '').trim().toUpperCase(); if (!sku) continue;
+    const sku = claveSku(r?.sku); if (!sku) continue;
     // Pulido (4.7.33): `piezas` que no es lista se lee con `piezasMes()` (texto JSON «[10,20]» o «{10,20}» de Postgres; antes se
     // indexaban sus caracteres y «[10,20,30]» sumaba dígitos sueltos); null, objeto o basura → sin demanda. Piezas negativas no restan.
     const pz = piezasMes(r.piezas); let s2 = 0; for (const c of cerrados) if (N(r.anio) === c.anio) s2 += Math.max(0, N(pz[c.mes - 1]));
@@ -933,7 +1727,8 @@ export function demanda3Meses(rows = [], hoy = new Date()) {
 export function acomodoRacks(racks = [], op) {
   const { ancho = 14, largo = 9, cols = 3, maxNiveles = 5 } = op && typeof op === 'object' ? op : {}; // (4.3.19) opciones null → omisión
   // (4.3.11) Acepta algo que no es lista, cols 0/decimal (antes NaN/Infinity en x) y maxNiveles inválido; valor negativo = 1 nivel.
-  const rs = (Array.isArray(racks) ? racks : []).filter((r) => r && String(r.marca ?? '').trim()); if (!rs.length) return [];
+  // 4.12.45: marca que es objeto, lista, booleano o NaN se salta (antes `String()` dibujaba un rack «[object Object]» / «true»); la marca sale limpia.
+  const rs = (Array.isArray(racks) ? racks : []).filter((r) => r && typeof r === 'object' && claveTexto(r.marca)).map((r) => ({ ...r, marca: claveTexto(r.marca) })); if (!rs.length) return [];
   const c = Math.max(1, Math.floor(Number(cols)) || 1), tope = Math.max(1, Math.floor(Number(maxNiveles)) || 1);
   const max = Math.max(...rs.map((r) => N(r.valor))); const filas = Math.ceil(rs.length / c);
   const dx = ancho / c, dz = largo / filas;
@@ -946,12 +1741,14 @@ export function tarjetaDe(tag, modelo) {
   if (!tag) return null;
   // 4.3.9: mismo formato que el resto (999 600 → «$1.0 M», no «$1000 K»; negativos «-$5 K») y listas sin nulos.
   const pesos = pesosCorto, sn = (l) => (Array.isArray(l) ? l : []).filter(Boolean);
-  const num = (v) => numero(v).toLocaleString('es-MX');
+  // 4.12.48: todos los `num()` de las tarjetas son conteos, piezas o días: se redondean (antes «2.5» personas, «1,202.6» pendientes; -0.4 → «0»).
+  const num = (v) => (Math.round(numero(v)) + 0).toLocaleString('es-MX');
   const t = { titulo: tag.titulo || '', sub: tag.sub || '', estado: null, numeros: [], pagina: tag.pagina || null };
   const m = modelo || {};
   if (tag.tipo === 'oficina' && m.oficina) {
-    const o = m.oficina, pend = sn(o.personas).reduce((s, p) => s + (p.pendientes || 0), 0), hechas = sn(o.personas).reduce((s, p) => s + (p.hechas || 0), 0);
-    t.numeros = [['Personas', num(sn(o.personas).length + (o.genericos || 0))], ['Reuniones hoy', (() => { const p = sn(o.agenda).find((r) => r.estado !== 'hecha'); return p ? `${num(o.reuniones)} · ${p.estado === 'en curso' ? 'en curso' : `próxima ${p.hora}`}` : num(o.reuniones); })()], ['Pendientes', num(pend)], ['Hechas', num(hechas)]];
+    // 4.12.1: conteos como número ≥ 0 (antes «2» en texto se concatenaba: «0 2 1» → «21» pendientes; negativos restaban).
+    const c0 = (v) => Math.max(0, numero(v)), o = m.oficina, pend = sn(o.personas).reduce((s, p) => s + c0(p.pendientes), 0), hechas = sn(o.personas).reduce((s, p) => s + c0(p.hechas), 0);
+    t.numeros = [['Personas', num(sn(o.personas).length + c0(o.genericos))], ['Reuniones hoy', (() => { const p = sn(o.agenda).find((r) => r.estado !== 'hecha'); return p ? `${num(o.reuniones)} · ${p.estado === 'en curso' ? 'en curso' : `próxima ${p.hora}`}` : num(o.reuniones); })()], ['Pendientes', num(pend)], ['Hechas', num(hechas)]];
     t.estado = o.reunionEnCurso ? 'ambar' : 'verde';
   } else if (tag.tipo === 'sala' && m.oficina) {
     // Sala de juntas (interior de la oficina, 3.90.38): las reuniones de hoy en orden; en curso = ámbar.
@@ -967,13 +1764,15 @@ export function tarjetaDe(tag, modelo) {
     if (r) {
       const tot = sn(m.cedis.racksMarca).reduce((s2, x) => s2 + numero(x.valor), 0);
       t.numeros = [['Inventario', `${pesos(r.valor)} · ${porcentaje(tot > 0 ? numero(r.valor) / tot * 100 : 0)}`], ['Días de inventario', r.dias == null ? 'sin demanda' : num(r.dias)], ['Piezas', num(r.piezas)], [r.marcas ? `SKUs · ${plural(r.marcas, 'marca')}` : 'SKUs con stock', num(r.skus)]];
-      t.estado = r.dias == null ? null : r.dias > 120 ? 'rojo' : r.dias > 90 ? 'ambar' : 'verde'; // mismos umbrales que el CEDIS
+      // 4.12.15: mismo semáforo que el CEDIS y «Días de Inv» de Inicio (`tonoDias()`: < 30 rojo, > 120 ámbar). Antes el rack seguía con
+      // los umbrales viejos (> 120 rojo, > 90 ámbar): 10 días salían en verde y 900 en rojo mientras el CEDIS decía lo contrario.
+      t.estado = tonoDias(r.dias);
     }
   } else if (tag.tipo === 'barco' && m.puerto) {
     // Contenedor en el mar (interior del puerto, 3.90.34): proveedor, ETA, piezas y POs (`v_embarques_contenedor`). ETA vencida sin arribo = rojo.
     const b = [...sn(m.puerto.barcos), ...sn(m.puerto.tarimas)].find((x) => x.id === tag.id);
     if (b) {
-      const fc = fechaCorta(b.arribo) || fechaCorta(b.eta) || 's/f'; // 4.3.30: sin «Invalid Date»
+      const fc = fechaCorta(b.arribo, m.hoyIso) || fechaCorta(b.eta, m.hoyIso) || 's/f'; // 4.3.30: sin «Invalid Date»
       const est = estatusBarco(b.estatus); // 4.7.84: estatus con los nombres del Plan de compras («Por zarpar», «En el mar»)
       const cuando = b.llegaEnDias == null ? (est ? `sin ETA · ${est.toLowerCase()}` : 'sin ETA') : `${fc} · ${llegaBarco(b.llegaEnDias).replace(/^llega /, '')}`; // 4.7.6: «mañana» (antes «en 1 d»)
       if (est && !t.sub.toLowerCase().includes(est.toLowerCase())) t.sub = unirTexto(t.sub, est);
@@ -981,15 +1780,20 @@ export function tarjetaDe(tag, modelo) {
       t.estado = b.llegaEnDias == null ? 'ambar' : b.llegaEnDias < 0 ? 'rojo' : 'verde';
     }
   } else if (tag.tipo === 'puerto' && m.puerto) {
-    const p = m.puerto, b = sn(p.barcos), pronto = b.filter((x) => x.llegaEnDias != null && x.llegaEnDias <= 7).length;
-    t.numeros = [['Navegando', num(b.length)], ['Piezas en el mar', num(p.totalPiezas)], ['Llegan en 7 días', num(pronto)], ['Descargando', num(sn(p.tarimas).length)]];
-    t.estado = b.some((x) => x.llegaEnDias == null) ? 'ambar' : 'verde';
+    const p = m.puerto, b = sn(p.barcos), d = (x) => (Number.isFinite(x.llegaEnDias) ? x.llegaEnDias : null);
+    const pronto = b.filter((x) => d(x) != null && d(x) >= 0 && d(x) <= 7).length, tarde = b.filter((x) => !x.arribo && d(x) != null && d(x) < 0).length; // 4.12.20: los atrasados ya no cuentan como «llegan en 7 días»
+    t.numeros = [['Navegando', num(b.length)], tarde ? ['ETA vencida', num(tarde)] : ['Piezas en el mar', num(p.totalPiezas)], ['Llegan en 7 días', num(pronto)], ['Descargando', num(sn(p.tarimas).length)]];
+    t.estado = tarde ? 'rojo' : b.some((x) => d(x) == null) ? 'ambar' : 'verde'; // 4.12.20: rojo como su globo «con ETA vencida» (antes verde)
   } else if (tag.tipo === 'banco' && m.banco) {
     const b = m.banco;
     // 4.7.81: como la cartera de Inicio, la vencida dice su % del saldo total y las cuentas el DSO ponderado (la tarjeta es de 4 renglones).
     const pct = b.pctVencido != null && numero(b.saldo) > 0 ? `${porcentaje(b.pctVencido)} del saldo` : '';
-    t.numeros = [['Cartera vencida', unirTexto(pesos(b.carteraVencida), pct)], ['Cuentas con vencido', unirTexto(num(b.cuentasVencidas), dsoTexto(b.dso))], ['Pagos 7 días', `${num(b.pagosSemana)} · ${pesos(b.montoSemana)}`], ['Pagos vencidos', `${num(b.pagosVencidos)} · ${pesos(b.montoVencido)}`]];
-    t.estado = b.pagosVencidos > 0 || b.carteraVencida > 0 ? 'rojo' : b.pagosSemana > 0 ? 'ambar' : 'verde';
+    // 4.12.27: y la parte a más de 90 días, como la frase de cartera de Inicio.
+    const m90 = numero(b.mas90) > 0 ? `${pesosCorto(b.mas90)} a +90 días` : '';
+    t.numeros = [['Cartera vencida', unirTexto(pesos(b.carteraVencida), pct, m90)], ['Cuentas con vencido', unirTexto(num(b.cuentasVencidas), dsoTexto(b.dso))], ['Pagos 7 días', `${num(b.pagosSemana)} · ${pesos(b.montoSemana)}`], ['Pagos vencidos', `${num(b.pagosVencidos)} · ${pesos(b.montoVencido)}`]];
+    // 4.12.17: pagos vencidos rojo; la cartera vencida con el semáforo de Inicio (> 15 % del saldo rojo, si no ámbar).
+    const tc = tonoCartera(b.carteraVencida, b.pctVencido);
+    t.estado = numero(b.pagosVencidos) > 0 || tc === 'rojo' ? 'rojo' : tc === 'ambar' || numero(b.pagosSemana) > 0 ? 'ambar' : 'verde';
   } else if (tag.tipo === 'torre' && m.torre) {
     const r = m.torre;
     t.numeros = [['Propuestas abiertas', num(r.abiertas)], ['SKUs confirmados', `${num(r.confirmadas)} de ${num(r.lineas)}`], ['Comprados', num(r.compradas)], ['Arribos 7 días', `${num(r.arribos7)}${numero(r.atrasados) > 0 ? ` · ${plural(numero(r.atrasados), 'atrasado')}` : ''}`]]; // 4.7.23: «1» en texto = singular
@@ -1000,7 +1804,7 @@ export function tarjetaDe(tag, modelo) {
       const ts = sn(d.tiendas), act = ts.filter((x) => x.vendio).length, venta = ts.reduce((s, x) => s + numero(x.importe), 0), r = ts.length ? act / ts.length : 0;
       t.numeros = [['Tiendas activas', `${num(act)} de ${num(ts.length)}`], ['Venta del mes', pesos(venta)], ['Clientes', num(sn(d.cuentas).length || new Set(ts.map((x) => x.cuenta)).size)], ['Vendedores', num(sn(d.vendedores).length)]];
       const cq = cuotaRitmo(m, ts.map((x) => x.cuenta)); if (cq) { t.numeros.splice(2, 0, ['Cuota del mes', `${porcentaje(cq.pct)} · ritmo ${porcentaje(cq.ritmo)}`]); t.cuota = cq.tono; } // 3.90.60
-      t.estado = !ts.length ? null : r >= 0.6 ? 'verde' : r >= 0.3 ? 'ambar' : 'rojo';
+      t.estado = tonoActivas(act, ts.length); // 4.12.19: mismo semáforo que la cadena y sus cintas (antes 60 % / 30 %)
     }
   } else if (tag.tipo === 'tienda') {
     const d = sn(m.distritos).find((x) => x.ciudad === tag.ciudad);
@@ -1008,14 +1812,19 @@ export function tarjetaDe(tag, modelo) {
     if (s) {
       t.numeros = [['Este mes', pesos(s.importe)], ['Mes anterior', pesos(s.previo)]];
       if (numero(s.vendedores) > 0) t.numeros.push(['Vendedores', num(s.vendedores)]);
-      const venc = numero(s.cartera?.vencido); if (venc > 0) t.numeros.push(['Cartera vencida', pesos(venc)]); // 4.7.23: «$5,000» en texto ya cuenta
+      // 4.12.23: con el % del saldo de la cuenta y el semáforo de Inicio (`tonoCartera()`): vencido ≤ 15 % del saldo es ámbar, no rojo.
+      const venc = numero(s.cartera?.vencido), sal = numero(s.cartera?.saldo), pv = venc > 0 && sal > 0 ? (venc / sal) * 100 : null;
+      if (venc > 0) t.numeros.push(['Cartera vencida', pv == null ? pesos(venc) : `${pesos(venc)} · ${porcentaje(pv)} del saldo`]); // 4.7.23: «$5,000» en texto ya cuenta
       const cq = cuotaRitmo(m, [s.cuenta]); if (cq) { t.numeros.splice(2, 0, ['Cuota de la cuenta', `${porcentaje(cq.pct)} · ritmo ${porcentaje(cq.ritmo)}`]); t.cuota = cq.tono; } // 3.90.60
-      t.estado = venc > 0 ? 'rojo' : s.vendioMes ? 'verde' : s.vendio ? 'ambar' : 'rojo';
+      const tv = s.vendioMes ? 'verde' : s.vendio ? 'ambar' : 'rojo', tc = tonoCartera(venc, pv); // gana el peor de venta y cartera
+      t.estado = tv === 'rojo' || tc === 'rojo' ? 'rojo' : tv === 'ambar' || tc === 'ambar' ? 'ambar' : 'verde';
     }
   } else if (tag.tipo === 'persona' && tag.persona && !tag.persona.generico) {
-    const p = tag.persona; t.numeros = [['Pendientes hoy', num(p.pendientes)], ['Hechas', num(p.hechas)]];
+    // 4.12.55: conteos negativos cuentan 0, como su globo (`pendientesTexto()`); antes «Hechas -2» y el semáforo se invertía.
+    const p = tag.persona, pend = conteoTareas(p.pendientes), hech = conteoTareas(p.hechas); // 4.12.172: «Pendientes: 3»
+    t.numeros = [['Pendientes hoy', num(pend)], ['Hechas', num(hech)]];
     const pr = p.presencia; if (pr) t.numeros.unshift(['Ahora', pr.estado === 'viaje' ? unirTexto('De viaje', pr.titulo) : pr.estado === 'reunion' ? unirTexto('En reunión', pr.titulo) : 'Disponible']);
-    t.estado = p.actividad ? 'verde' : numero(p.pendientes) > numero(p.hechas) ? 'ambar' : 'verde';
+    t.estado = p.actividad ? 'verde' : pend > hech ? 'ambar' : 'verde';
   } else if (tag.tipo === 'camion') {
     // Camión (etapa 5, 3.90.54): factura (cliente, monto, piezas) o envío del Tracking (paquetería), cuándo salió y destino.
     // Envío con más de 5 días en camino = ámbar.
@@ -1023,11 +1832,14 @@ export function tarjetaDe(tag, modelo) {
     if (c) {
       const nd = c.fecha ? dias(c.fecha, m.hoyIso || diaLocal().iso) : null, n = Number.isFinite(nd) ? nd : null; // fecha mala: sin «hace NaN d»
       const fs = fechaIso(c.fecha); // 4.7.23: un Date ya no sale «Wed Oct 07»; ilegible → «—»
-      const salio = fs ? unirTexto([fechaCorta(fs), haceDias(n)]) || fechaCorta(fs) : '—'; // 4.7.43: «6 oct · ayer» (antes «2026-10-06» crudo)
+      // 4.12.12: con fecha futura (factura/envío fechado adelante) el renglón dice «Sale · 26 nov · mañana» / «· en 3 d» (antes «Salió · 26 nov · hoy»).
+      const futuro = n != null && n < 0, cuando = futuro ? faltanDias(-n) : haceDias(n); // 4.12.61: «en 3 meses» (antes «en 400 d»)
+      const salio = fs ? unirTexto([fechaCorta(fs, m.hoyIso), cuando]) || fechaCorta(fs, m.hoyIso) : '—'; // 4.7.43: «6 oct · ayer» (antes «2026-10-06» crudo)
+      const rSalio = [futuro ? 'Sale' : 'Salió', salio];
       // 4.7.41: destino con `nombreCiudad()` («LEON» → «León», «SAN LUIS POTOSI» → «San Luis Potosí», CDMX; antes «Leon»)
       // y cliente/paquetería con `unirTexto()` (« » o «null» ya no salen como texto: «—»).
       const destino = nombreCiudad(c.ciudad) || '—', txt = (x) => unirTexto(x) || '—';
-      t.numeros = c.envio ? [['Cliente', txt(c.cliente)], ['Paquetería', txt(c.paqueteria)], ['Salió', salio], ['Destino', destino]] : [['Cliente', txt(c.cliente)], ['Factura', pesos(c.monto)], ['Piezas', num(c.piezas)], ['Salió', salio]];
+      t.numeros = c.envio ? [['Cliente', txt(c.cliente)], ['Paquetería', txt(c.paqueteria)], rSalio, ['Destino', destino]] : [['Cliente', txt(c.cliente)], ['Factura', pesos(c.monto)], ['Piezas', num(c.piezas)], rSalio];
       t.estado = c.envio && n != null && n > 5 ? 'ambar' : 'verde';
     }
   } else if (tag.tipo === 'vendedorErp') {
@@ -1035,9 +1847,9 @@ export function tarjetaDe(tag, modelo) {
     const v = sn(m.vendedoresRuta).find((x) => x.nombre === tag.titulo);
     if (v) { t.numeros = [['Ventas del mes', pesos(v.totalMes)], ['Ventas del año', pesos(v.total)], ['Clientes', num(v.clientes)], ['Ruta', sn(v.destinos).map((x) => unirTexto(x.cliente)).filter(Boolean).slice(0, 3).join(' → ') || '—']]; t.estado = numero(v.totalMes) > 0 ? 'verde' : 'ambar'; }
   } else if (tag.tipo === 'barco' && tag.barco) {
-    const b = tag.barco; t.numeros = [['Piezas', num(b.piezas)], ['ETA puerto', fechaCorta(b.eta) || '—'], ['Llega a CEDIS', fechaCorta(b.arribo) || '—']] /* 4.7.42: «23 nov» (antes «2026-11-23» crudo) */;
+    const b = tag.barco; t.numeros = [['Piezas', num(b.piezas)], ['ETA puerto', fechaCorta(b.eta, m.hoyIso) || '—'], ['Llega a CEDIS', fechaCorta(b.arribo, m.hoyIso) || '—']] /* 4.7.42: «23 nov» (antes «2026-11-23» crudo) */;
     const est = estatusBarco(b.estatus); if (est) t.numeros.push(['Estatus', est]); // 4.7.41: « » / «null» ya no salen; 4.7.84: «En el mar» como el Plan de compras
-    t.estado = b.llegaEnDias == null ? 'ambar' : 'verde';
+    t.estado = b.llegaEnDias == null ? 'ambar' : b.llegaEnDias < 0 && !b.arribo ? 'rojo' : 'verde'; // 4.12.20: atrasado en rojo como la tarjeta por id
   }
   t.numeros = t.numeros.slice(0, 4);
   return t;
@@ -1049,9 +1861,12 @@ export function vistaMapa(op) { // op null/no objeto → omisión (antes la dese
 
 /** Color de cada cuenta (toldo y letrero de sus tiendas, sus vendedores, la leyenda). */
 export const COLOR_CUENTA = { ct: 0x0A84FF, cva: 0xFF9F0A, dicotech: 0x30D158, digitalife: 0xBF5AF2, pcel: 0xFF453A, ingram: 0x5AC8FA, pch: 0xFFD60A, loma: 0x64D2FF, guc: 0xFF6482, kabik: 0xA2845E, dcmayorista: 0x7D8BFF, exel: 0x30B0C7, techsmart: 0xAC8E68, arroba: 0xD4A5FF, ingram_retail: 0x5AC8FA, directo: 0x8E8E93 };
+// 4.12.42: el color se busca con la cuenta sin espacios ni mayúsculas (« PCEL » → rojo de pcel; antes la tienda, su vendedor y
+// la leyenda salían grises). Cuenta vacía, objeto, NaN o desconocida → gris de omisión.
+export function colorCuenta(cuenta, omision = 0x8E8E93) { const k = unirTexto(cuenta).toLowerCase(); return (k && Object.hasOwn(COLOR_CUENTA, k) && COLOR_CUENTA[k]) || omision; }
 // Color inválido (undefined, texto, negativo, > 0xFFFFFF) → gris de omisión; antes salía «#000NaN» (CSS inválido).
 // Sólo enteros 0..0xFFFFFF: un decimal (255.7, -0.4) es dato roto y va gris, no un color redondeado.
-export const hexCss = (n) => { const v = typeof n === 'number' || (typeof n === 'string' && n.trim() !== '') ? Number(n) : NaN; return `#${(Number.isInteger(v) && v >= 0 && v <= 0xFFFFFF ? v : 0x8E8E93).toString(16).padStart(6, '0')}`; };
+export const hexCss = (n) => { const h = typeof n === 'string' ? /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(n.trim()) : null; if (h) return `#${(h[1].length === 3 ? h[1].replace(/./g, '$&$&') : h[1]).toLowerCase()}`; const v = typeof n === 'number' || (typeof n === 'string' && n.trim() !== '') ? Number(n) : NaN; return `#${(Number.isInteger(v) && v >= 0 && v <= 0xFFFFFF ? v : 0x8E8E93).toString(16).padStart(6, '0')}`; };
 
 /** Sede de cada cuenta de sell out (de dónde es el cliente). Las que reportan estado en el sell out lo usan primero. */
 export const SEDE_POR_CUENTA = {
@@ -1059,6 +1874,9 @@ export const SEDE_POR_CUENTA = {
   ingram: 'CIUDAD DE MEXICO', ingram_retail: 'CIUDAD DE MEXICO', pch: 'CIUDAD DE MEXICO', loma: 'MONTERREY', guc: 'MONTERREY',
   kabik: 'MERIDA', dcmayorista: 'PUEBLA', exel: 'MONTERREY', techsmart: 'GUADALAJARA', arroba: 'GUADALAJARA', directo: 'GUADALAJARA',
 };
+// 4.12.41: la sede se busca con la cuenta sin espacios ni mayúsculas (« PCEL » → Monterrey; antes caía en la de omisión y
+// la cartera de la cuenta no encontraba su tienda). Cuenta vacía, objeto o NaN → la de omisión.
+export function sedeDeCuenta(cuenta, omision = 'GUADALAJARA') { const k = unirTexto(cuenta).toLowerCase(); return (k && Object.hasOwn(SEDE_POR_CUENTA, k) && SEDE_POR_CUENTA[k]) || omision; }
 // Alias de nombres de sucursal → ciudad del catálogo (lo que no cae aquí se busca por coincidencia de palabras).
 const ALIAS = {
   CDMX: 'CIUDAD DE MEXICO', MEXICO: 'CIUDAD DE MEXICO', 'CD DE MEXICO': 'CIUDAD DE MEXICO', AZCAPOTZALCO: 'CIUDAD DE MEXICO', VALLEJO: 'CIUDAD DE MEXICO',
@@ -1067,6 +1885,30 @@ const ALIAS = {
   'BAJA CALIFORNIA NORTE': 'TIJUANA', 'BAJA CALIFORNIA': 'TIJUANA', 'BAJA CALIFORNIA SUR': 'LA PAZ', COAHUILA: 'SALTILLO', JALISCO: 'GUADALAJARA', SONORA: 'HERMOSILLO',
   SINALOA: 'CULIACAN', YUCATAN: 'MERIDA', 'QUINTANA ROO': 'CANCUN', 'JUAREZ': 'CIUDAD JUAREZ', 'CD JUAREZ': 'CIUDAD JUAREZ', 'SLP': 'SAN LUIS POTOSI', TUXTLA: 'TUXTLA GUTIERREZ',
   VERACRUZ: 'VERACRUZ', 'EDO MEX': 'TOLUCA', 'ESTADO DE MEXICO': 'TOLUCA', PUEBLA: 'PUEBLA', MERIDA: 'MERIDA', 'SAN LUIS': 'SAN LUIS POTOSI',
+  // 4.12.5: municipios conurbados y abreviaturas comunes (antes «San Pedro Garza García», «Tonalá», «Metepec», «QRO» o «AGS» no
+  // caían en ninguna ciudad y la tienda no salía en el mapa). Sólo nombres sin ambigüedad: «San Pedro» solo no (hay en Cholula).
+  'SAN PEDRO GARZA GARCIA': 'MONTERREY', 'GARZA GARCIA': 'MONTERREY', 'SANTA CATARINA': 'MONTERREY', 'STA CATARINA': 'MONTERREY',
+  TONALA: 'GUADALAJARA', TLAJOMULCO: 'GUADALAJARA', METEPEC: 'TOLUCA', ECATEPEC: 'CIUDAD DE MEXICO', NEZAHUALCOYOTL: 'CIUDAD DE MEXICO',
+  CUAUTITLAN: 'CIUDAD DE MEXICO', COACALCO: 'CIUDAD DE MEXICO', ATIZAPAN: 'CIUDAD DE MEXICO', HUIXQUILUCAN: 'CIUDAD DE MEXICO',
+  'GOMEZ PALACIO': 'TORREON', CHOLULA: 'PUEBLA', QRO: 'QUERETARO', AGS: 'AGUASCALIENTES', CHIH: 'CHIHUAHUA', HMO: 'HERMOSILLO',
+  // 4.12.6: más conurbados (antes «Boca del Río», «Cd. Madero», «Coyoacán», «El Marqués» o «Ramos Arizpe» no salían en el mapa).
+  // Sólo nombres de municipio/alcaldía sin calle homónima común (no «Miguel Hidalgo», «Benito Juárez», «Corregidora»).
+  COYOACAN: 'CIUDAD DE MEXICO', IZTAPALAPA: 'CIUDAD DE MEXICO', TLALPAN: 'CIUDAD DE MEXICO', XOCHIMILCO: 'CIUDAD DE MEXICO', CUAJIMALPA: 'CIUDAD DE MEXICO',
+  IZTACALCO: 'CIUDAD DE MEXICO', TLAHUAC: 'CIUDAD DE MEXICO', 'GUSTAVO A MADERO': 'CIUDAD DE MEXICO', CHIMALHUACAN: 'CIUDAD DE MEXICO', IXTAPALUCA: 'CIUDAD DE MEXICO',
+  TECAMAC: 'CIUDAD DE MEXICO', TULTITLAN: 'CIUDAD DE MEXICO', 'NICOLAS ROMERO': 'CIUDAD DE MEXICO', ZINACANTEPEC: 'TOLUCA',
+  'BOCA DEL RIO': 'VERACRUZ', 'CIUDAD MADERO': 'TAMPICO', 'CD MADERO': 'TAMPICO', ALTAMIRA: 'TAMPICO', 'EL MARQUES': 'QUERETARO',
+  'RAMOS ARIZPE': 'SALTILLO', ROSARITO: 'TIJUANA', 'SOLEDAD DE GRACIANO SANCHEZ': 'SAN LUIS POTOSI', 'MINERAL DE LA REFORMA': 'PACHUCA',
+  JIUTEPEC: 'CUERNAVACA', 'VILLA DE ALVAREZ': 'COLIMA',
+  // 4.12.10: nombres comunes de las ciudades nuevas del catálogo; «Álvaro Obregón» es alcaldía de CDMX, no Cd. Obregón.
+  'ALVARO OBREGON': 'CIUDAD DE MEXICO', 'CABO SAN LUCAS': 'LOS CABOS', 'SAN JOSE DEL CABO': 'LOS CABOS', 'CD OBREGON': 'CIUDAD OBREGON', 'CD DEL CARMEN': 'CIUDAD DEL CARMEN',
+  'PLAYA DEL CARMEN': 'PLAYA DEL CARMEN', 'NVO LAREDO': 'NUEVO LAREDO',
+  // 4.12.69: más municipios conurbados (antes «Texcoco», «Valle de Chalco», «Plaza Satélite», «Interlomas», «Neza», «Temixco»,
+  // «Kanasín»… no salían en el mapa). «Satélite» solo no (hay colonias así en otras ciudades); tampoco «Lerma» ni «Lerdo» (calles).
+  TEXCOCO: 'CIUDAD DE MEXICO', CHALCO: 'CIUDAD DE MEXICO', 'VALLE DE CHALCO': 'CIUDAD DE MEXICO', HUEHUETOCA: 'CIUDAD DE MEXICO',
+  ZUMPANGO: 'CIUDAD DE MEXICO', TULTEPEC: 'CIUDAD DE MEXICO', ACOLMAN: 'CIUDAD DE MEXICO', CHICOLOAPAN: 'CIUDAD DE MEXICO',
+  'LOS REYES LA PAZ': 'CIUDAD DE MEXICO', NEZA: 'CIUDAD DE MEXICO', 'CIUDAD SATELITE': 'CIUDAD DE MEXICO', 'CD SATELITE': 'CIUDAD DE MEXICO',
+  'PLAZA SATELITE': 'CIUDAD DE MEXICO', INTERLOMAS: 'CIUDAD DE MEXICO', 'SAN MATEO ATENCO': 'TOLUCA', CUAUTLANCINGO: 'PUEBLA',
+  TEMIXCO: 'CUERNAVACA', KANASIN: 'MERIDA', TARIMBARO: 'MORELIA',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
@@ -1094,16 +1936,98 @@ const CIUDADES_LARGAS = Object.keys(CIUDADES).sort((a, b) => b.length - a.length
 
 // Fecha 'AAAA-MM-DD' de un valor de la base (texto ISO, con hora o no, o Date) si es una fecha real; si no (null, «pendiente»,
 // '2026-13-40', Date inválido) → null. Así una fecha mala cuenta como «sin fecha» y no da NaN en el puerto ni en los camiones.
+const MESES_LETRA = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre', 'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+// Número de mes (1–12) de un nombre en español o inglés, completo o abreviado (≥ 3 letras); desconocido → 0.
+const mesLetra = (w) => { const v = String(w).toLowerCase(); return MESES_LETRA.findIndex((m) => v === m || (v.length >= 3 && m.startsWith(v))) % 12 + 1; };
+// Día de la semana en español o inglés, completo o abreviado (≥ 3 letras: «jue», «Thu», «Thurs», «miércoles» ya sin acento).
+const DIAS_SEMANA = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+const esDiaSemana = (w) => { const v = String(w).toLowerCase(); return v.length >= 3 && DIAS_SEMANA.some((d) => d.startsWith(v)); };
+const anio4 = (a) => (a.length === 2 ? `20${a}` : a);
 export function fechaIso(x) {
   if (x instanceof Date) return Number.isNaN(x.getTime()) ? null : isoLocal(x);
+  // 4.12.133: marca de tiempo en milisegundos como número (Date.now(), JSON de APIs y webhooks; antes null: «sin fecha»).
+  // Sólo enteros de 2000 a 2099 (13 dígitos): un folio, importe o segundos sueltos siguen null. Cuenta el día local.
+  // 4.12.141: número de serie de Excel / Sheets (días desde 1899-12-30: 46352 = 2026-11-26, «46352.4375» con hora; así
+  // llega una fecha leída sin formato de la hoja o pegada como número; antes null: «sin fecha»). Sólo de 2000 a 2099
+  // (36526–73050): un folio, importe o año sueltos siguen null.
+  if (typeof x === 'number' && x >= 36526 && x < 73051) return isoLocal(new Date(1899, 11, 30 + Math.floor(x), 12));
+  if (typeof x === 'number') return Number.isInteger(x) && x >= 946684800000 && x < 4102444800000 ? isoLocal(new Date(x)) : null;
   if (typeof x !== 'string') return null;
+  if (/^\s*\d{5}(?:\.\d+)?\s*$/.test(x)) return fechaIso(Number(x));
+  // 4.12.137: fecha JSON de .NET / WCF («/Date(1764221400000)/», «/Date(1764221400000-0600)/», como exportan servicios web
+  // ASP.NET de ERP viejos; antes null: «sin fecha»). Mismos límites que los milisegundos sueltos; cuenta el día local.
+  const nd = x.trim().match(/^\\?\/Date\((\d{12,13})(?:[+-]\d{4})?\)\\?\/$/);
+  if (nd) return fechaIso(Number(nd[1]));
+  // 4.12.78: con el día de la semana adelante («Thu Nov 26 2026 03:54:17 GMT-0600», como sale un Date pasado a texto;
+  // «Thu, 26 Nov 2026 10:30:00 GMT» de correos y encabezados; «jue 26 nov 2026», «jueves, 26 de noviembre de 2026»; antes
+  // null: «sin fecha»). Sólo si el resto es una fecha: «mar 26, 2026» sigue siendo marzo 26 (no «martes»).
+  const ds = norm(x).match(/^([a-z]{3,10})\.?,?\s+(.+)$/i);
+  if (ds && esDiaSemana(ds[1])) { const f = fechaIso(ds[2]); if (f) return f; }
+  // 4.12.132: día con ordinal («Nov 26th, 2026», «26th Nov 2026», «1º de enero de 2027», «1ro / 1er de enero», como
+  // exportan plataformas en inglés y oficios en español; antes null: «sin fecha»). Sólo si sin el ordinal queda una fecha.
+  const od = x.replace(/(^|[\s,/.-])(\d{1,2})\s?(?:st|nd|rd|th|ero|ro|er|o\.|\.?º|\.?°|ª)(?=[\s,/.-]|$)/i, '$1$2');
+  if (od !== x) return fechaIso(od);
+  // 4.12.70: «26/11/2026» o «5/1/2026 10:30» (día/mes/año como en México y en Sheets) también se lee (antes null: la fecha
+  // contaba como «sin fecha»); '31/02/2026' o mes 13 siguen siendo null.
+  // 4.12.73: también con guiones o puntos («26-11-2026», «5.1.2027», como algunos ERP y Excel en español); separadores mezclados siguen null.
+  // 4.12.130: año de dos dígitos («26/11/26», «26-nov-26», como Excel y Sheets en México; antes null: «sin fecha») = 20AA.
+  const dm = x.trim().match(/^(\d{1,2})([/.-])(\d{1,2})\2(\d{4}|\d{2})(?:[\sT].*)?$/);
+  // 4.12.131: mes/día al estilo EE. UU. con diagonal sólo cuando no hay duda («11/26/2026», «1/31/26 10:30», como exportan
+  // Shopify, Amazon US y Sheets en inglés; antes null: «sin fecha»): el segundo número pasa de 12 y el primero no. «5/1/2026» sigue siendo 5 de enero.
+  if (dm && dm[2] === '/' && +dm[1] >= 1 && +dm[1] <= 12 && +dm[3] > 12) { const s = `${anio4(dm[4])}-${dm[1].padStart(2, '0')}-${dm[3].padStart(2, '0')}`; const t = new Date(`${s}T12:00:00`); return !Number.isNaN(t.getTime()) && isoLocal(t) === s ? s : null; }
+  if (dm) { const s = `${anio4(dm[4])}-${dm[3].padStart(2, '0')}-${dm[1].padStart(2, '0')}`; const t = new Date(`${s}T12:00:00`); return !Number.isNaN(t.getTime()) && isoLocal(t) === s ? s : null; }
+  // 4.12.74: con el mes en letra («26 nov 2026», «26-nov-2026», «5 de enero de 2027», «26/Nov/2026 10:30», como exportan
+  // algunos ERP y reportes en español; antes null: contaba como «sin fecha»). Mes desconocido o '31 feb 2026' siguen null.
+  // 4.12.122: «del» antes del año y coma tras el mes («26 de noviembre del 2026», «5 de enero, 2027»; antes null: «sin fecha»).
+  // 4.12.140: la hora pegada al año con dos puntos, como el formato común de logs de Apache/Nginx y CDN («26/Nov/2026:10:30:00
+  // -0600»; antes null: «sin fecha»). Sólo si tras los dos puntos viene una hora (HH:MM); la zona se ignora (cuenta el día escrito).
+  const ml = norm(x).match(/^(\d{1,2})(?:\s+de\s+|[\s/.-]+)([a-z]{3,10})\.?,?(?:\s+del?\s+|[\s/.-]+)(\d{4}|\d{2})(?:(?:[\sT]|:(?=\d{1,2}:\d{2})).*)?$/i);
+  if (ml) {
+    const mes = mesLetra(ml[2]); if (!mes) return null;
+    const s = `${anio4(ml[3])}-${String(mes).padStart(2, '0')}-${ml[1].padStart(2, '0')}`; const t = new Date(`${s}T12:00:00`); return !Number.isNaN(t.getTime()) && isoLocal(t) === s ? s : null;
+  }
+  // 4.12.77: mes primero, al estilo inglés («Nov 26, 2026», «November 5 2027», «nov. 26, 2026 10:30», como exportan Shopify,
+  // Amazon y otras plataformas en inglés; antes null: «sin fecha»). Sin día o '31 feb' siguen null.
+  // 4.12.122: también «noviembre 26 de 2026» / «nov 26 del 2026» (mes primero en español; antes null).
+  const mp = norm(x).match(/^([a-z]{3,10})\.?\s+(\d{1,2}),?\s+(?:del?\s+)?(\d{4})(?:[\sT].*)?$/i);
+  if (mp) {
+    const mes = mesLetra(mp[1]); if (!mes) return null;
+    const s = `${mp[3]}-${String(mes).padStart(2, '0')}-${mp[2].padStart(2, '0')}`; const t = new Date(`${s}T12:00:00`); return !Number.isNaN(t.getTime()) && isoLocal(t) === s ? s : null;
+  }
+  // 4.12.80: con la hora entre el día y el año, como `date`, asctime y logs de Unix («Nov 26 04:34:17 CST 2026»,
+  // «Thu Nov 26 04:34:17 2026»; antes null: «sin fecha»). La zona en letra se ignora (cuenta el día escrito); '31 feb' sigue null.
+  const ux = norm(x).match(/^([a-z]{3,10})\.?\s+(\d{1,2})\s+\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?\s+(?:[a-z]{2,5}\s+)?(\d{4})$/i);
+  if (ux) {
+    const mes = mesLetra(ux[1]); if (!mes) return null;
+    const s = `${ux[3]}-${String(mes).padStart(2, '0')}-${ux[2].padStart(2, '0')}`; const t = new Date(`${s}T12:00:00`); return !Number.isNaN(t.getTime()) && isoLocal(t) === s ? s : null;
+  }
+  // 4.12.138: año primero con el mes en letra («2026-Nov-26», «2026/nov/26», «2026 noviembre 26», «2026-NOV-26 10:30», como
+  // exportan Oracle, algunos ERP y logs; antes null: «sin fecha»). Mes desconocido o '2026-feb-31' siguen null.
+  const yl = norm(x).match(/^(\d{4})[\s/.-]+([a-z]{3,10})\.?[\s/.-]+(\d{1,2})(?:[\sT].*)?$/i);
+  if (yl) {
+    const mes = mesLetra(yl[2]); if (!mes) return null;
+    const s = `${yl[1]}-${String(mes).padStart(2, '0')}-${yl[3].padStart(2, '0')}`; const t = new Date(`${s}T12:00:00`); return !Number.isNaN(t.getTime()) && isoLocal(t) === s ? s : null;
+  }
+  // 4.12.72: año primero sin ceros o con diagonales («2026-1-5», «2026/01/05 10:30», como exportan Sheets y algunos ERP)
+  // también se lee (antes null: contaba como «sin fecha»); '2026/02/30' o mes 13 siguen siendo null.
+  // 4.12.136: también con puntos («2026.11.26», «2026.1.5 10:30», como exportan algunos ERP y Excel en configuración
+  // asiática/alemana; antes null: «sin fecha»); separadores mezclados siguen null.
+  const ym = x.trim().match(/^(\d{4})([-/.])(\d{1,2})\2(\d{1,2})(?:[\sT].*)?$/);
+  if (ym && (ym[2] !== '-' || ym[3].length < 2 || ym[4].length < 2)) { const s = `${ym[1]}-${ym[3].padStart(2, '0')}-${ym[4].padStart(2, '0')}`; const t = new Date(`${s}T12:00:00`); return !Number.isNaN(t.getTime()) && isoLocal(t) === s ? s : null; }
+  // 4.12.76: compacta AAAAMMDD («20261126», «20261126 10:30», como exportan SAP y otros ERP; antes null: «sin fecha»).
+  // Sólo en texto (un número suelto puede ser folio o importe) y año 1900–2099; '20260230' o mes 13 siguen siendo null.
+  const cp = x.trim().match(/^((?:19|20)\d{2})(\d{2})(\d{2})(?:[\sT]\d.*)?$/);
+  if (cp) { const s = `${cp[1]}-${cp[2]}-${cp[3]}`; const t = new Date(`${s}T12:00:00`); return !Number.isNaN(t.getTime()) && isoLocal(t) === s ? s : null; }
   const x0 = x.trim(), s = x0.slice(0, 10); if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
   const t = new Date(`${s}T12:00:00`); if (Number.isNaN(t.getTime()) || isoLocal(t) !== s) return null;
   // 4.7.57: con hora y zona («…T03:00:00Z», «… 03:00:00+00» de Postgres) cuenta el día local, no el de UTC:
   // a las 21:00 de Guadalajara ya es mañana en UTC y el camión/arribo salía con un día de más («llega mañana» siendo hoy).
-  const z = x0.match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)\s*(Z|[+-]\d{2}(?::?\d{2})?)$/i);
+  // 4.12.79: también «… 03:00:00 UTC», «… GMT», «… GMT-0600» / «UTC+00:00» (logs, correos, BigQuery; antes se quedaba el día
+  // de UTC y de noche el camión/arribo salía con un día de más).
+  const z = x0.match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)\s*(Z|(?:UTC|GMT)?\s*[+-]\d{2}(?::?\d{2})?|UTC|GMT)$/i);
   if (z) {
-    const off = /^z$/i.test(z[3]) ? 'Z' : z[3].length === 3 ? `${z[3]}:00` : z[3].includes(':') ? z[3] : `${z[3].slice(0, 3)}:${z[3].slice(3)}`;
+    const zz = z[3].replace(/^(?:UTC|GMT)\s*/i, '') || 'Z';
+    const off = /^z$/i.test(zz) ? 'Z' : zz.length === 3 ? `${zz}:00` : zz.includes(':') ? zz : `${zz.slice(0, 3)}:${zz.slice(3)}`;
     const u = new Date(`${z[1]}T${z[2]}${off}`); if (!Number.isNaN(u.getTime())) return isoLocal(u);
   }
   return s;
@@ -1118,7 +2042,7 @@ export function carteraPorCuenta(filas) {
     // y un cliente que no es texto ni número (objeto, lista, booleano) se salta (antes la clave «[object Object]» / «true»).
     const cl = c?.cliente, k = typeof cl === 'string' || (typeof cl === 'number' && Number.isFinite(cl)) ? String(cl).trim().toLowerCase() : ''; if (!k) continue;
     // 4.7.81: DSO vacío/ilegible queda null (antes 0 y bajaba el DSO ponderado del banco), como Inicio (`e.dso != null`).
-    const v = { vencido: N(c.saldo_vencido), saldo: N(c.saldo_actual), dso: leeNum(c.dso), corte: c.fecha_corte };
+    const v = { vencido: N(c.saldo_vencido), saldo: N(c.saldo_actual), mas90: N(c.aging_mas90), dso: leeNum(c.dso), corte: c.fecha_corte };
     const ya = out.get(k), fa = fechaIso(ya?.corte), fb = fechaIso(v.corte);
     if (!ya || (fb && (!fa || fb >= fa)) || (!fa && !fb)) out.set(k, v);
   }
@@ -1169,7 +2093,8 @@ export function eventosCalendario(hoy = new Date()) {
   const d0 = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()), y = d0.getFullYear(), mo = d0.getMonth();
   const entre = (a, b) => Math.round((b - a) / 86400000), out = [];
   const ultimo = new Date(y, mo + 1, 0), faltan = entre(d0, ultimo);
-  if (faltan <= 6) out.push({ id: 'cierre', icono: '⏳', dias: faltan, desde: isoLocal(new Date(y, mo, ultimo.getDate() - 6)), hasta: isoLocal(ultimo), nivel: faltan <= 2 ? 'ambar' : null, texto: faltan === 0 ? 'Hoy cierra el mes' : faltan === 1 ? 'Mañana cierra el mes' : `Cierre de mes en ${faltan} días` });
+  const per = mo === 11 ? 'año' : 'mes'; // 4.12.28: la última semana de diciembre es el cierre del año (antes «Cierre de mes»)
+  if (faltan <= 6) out.push({ id: 'cierre', icono: '⏳', dias: faltan, desde: isoLocal(new Date(y, mo, ultimo.getDate() - 6)), hasta: isoLocal(ultimo), nivel: faltan <= 2 ? 'ambar' : null, texto: faltan === 0 ? `Hoy cierra el ${per}` : faltan === 1 ? `Mañana cierra el ${per}` : `Cierre de ${per} en ${faltan} días` });
   const nov1 = new Date(y, 10, 1), lunes3 = new Date(y, 10, 1 + ((8 - nov1.getDay()) % 7) + 14), bfIni = new Date(y, 10, lunes3.getDate() - 3);
   const aBf = entre(d0, bfIni), finBf = entre(d0, lunes3);
   if (aBf <= 14 && finBf >= 0) out.push({ id: 'buenfin', icono: '🏷️', dias: Math.max(0, aBf), desde: isoLocal(bfIni), hasta: isoLocal(lunes3), nivel: aBf <= 0 ? 'ambar' : null, texto: aBf <= 0 ? (finBf === 0 ? 'Buen Fin · hoy es el último día' : `Buen Fin · hasta el lunes ${lunes3.getDate()}`) : aBf === 1 ? `Buen Fin empieza mañana (${bfIni.getDate()}–${lunes3.getDate()} nov)` : `Buen Fin en ${aBf} días (${bfIni.getDate()}–${lunes3.getDate()} nov)` });
@@ -1185,7 +2110,7 @@ export function camionesTemporada(m, hoy = new Date()) {
   for (const c of comoLista(m?.camiones)) {
     // 4.7.65: sin folio legible se salta (antes la clave null pintaba de promoción a TODOS los camiones sin folio).
     if (c?.envio || !unirTexto(c?.folio)) continue; const f = fechaIso(c?.fecha); if (!f) continue;
-    const e = evs.find((x) => f >= x.desde && f <= x.hasta); if (e) out.set(c.folio, { id: e.id, texto: e.id === 'buenfin' ? 'Buen Fin' : 'Cierre de mes' });
+    const e = evs.find((x) => f >= x.desde && f <= x.hasta); if (e) out.set(c.folio, { id: e.id, texto: e.id === 'buenfin' ? 'Buen Fin' : f.slice(5, 7) === '12' ? 'Cierre de año' : 'Cierre de mes' });
   }
   return out;
 }
@@ -1212,7 +2137,10 @@ export function gestoDosDedos(a, b) {
   // pareja incompleta o con coordenadas que no son número (4.3.14): sin cambio, para que el zoom/giro no quede NaN (pantalla negra)
   const ok = (p) => Array.isArray(p) && p.length >= 2 && [p[0], p[1]].every((q) => q && Number.isFinite(q.x) && Number.isFinite(q.y));
   if (!ok(a) || !ok(b)) return { escala: 1, giro: 0 };
-  const dist = (p) => Math.hypot(p[1].x - p[0].x, p[1].y - p[0].y) || 1;
+  const dist = (p) => Math.hypot(p[1].x - p[0].x, p[1].y - p[0].y);
+  // 4.12.58: dedos encimados (< 1 px, al empezar o al juntarlos) no tienen distancia ni ángulo: sin cambio. Antes el `|| 1`
+  // daba escala 0.1 o 100 y la cámara brincaba al zoom mínimo/máximo, y el giro salía de un ángulo al azar.
+  if (!(dist(a) >= 1) || !(dist(b) >= 1)) return { escala: 1, giro: 0 };
   const ang = (p) => Math.atan2(p[1].y - p[0].y, p[1].x - p[0].x);
   let giro = ang(b) - ang(a); while (giro > Math.PI) giro -= 2 * Math.PI; while (giro < -Math.PI) giro += 2 * Math.PI;
   return { escala: dist(a) / dist(b), giro };
@@ -1289,19 +2217,22 @@ export function construirModelo(d, hoy = new Date()) {
   const hoyIso = isoLocal(hoy); // 4.7.32: día local (antes UTC: de 18:00 a 23:59 en Guadalajara «hoy» ya era mañana)
   const anio = hoy.getFullYear(), mes = hoy.getMonth() + 1;
   const mesPrev = mes === 1 ? 12 : mes - 1, anioPrev = mes === 1 ? anio - 1 : anio;
-  const cuentas = new Map((d.cuentas || []).map((c) => [String(c.cuenta ?? '').trim(), c])); // 4.7.50: « pcel » = «pcel»
+  const cuentas = new Map((d.cuentas || []).map((c) => [unirTexto(c.cuenta), c])); // 4.12.4: NaN, objeto o lista no son cuenta (antes «NaN» / «[object Object]») // 4.7.50: « pcel » = «pcel»
+  // 4.12.43: nombre de la cuenta sin espacios ni mayúsculas (sell out «PCEL» con catálogo «pcel» ya no sale con la clave cruda)
+  const cuentasMin = new Map(); for (const [k, c] of cuentas) { const km = k.toLowerCase(); if (km && !cuentasMin.has(km)) cuentasMin.set(km, c); }
+  const cuentaDe = (k) => { const t = unirTexto(k); return cuentas.get(t) || cuentasMin.get(t.toLowerCase()); };
 
   // ── Oficina: equipo del dashboard + genéricos ──
   const items = d.agendaHoy || [];
-  const personas = (d.perfiles || []).filter((p) => p.activo && p.tipo !== 'externo' && !/prueba/i.test(p.nombre || '')).map((p) => {
+  const personas = (d.perfiles || []).filter((p) => p.activo && !esClase(p.tipo, 'externo') && !/prueba/i.test(p.nombre || '')).map((p) => {
     const mios = items.filter((it) => it.propietario === p.user_id || (Array.isArray(it.responsables) && it.responsables.includes(p.user_id)));
-    const abiertas = mios.filter((it) => it.estado === 'abierta' || it.estado === 'arrastrada');
+    const abiertas = mios.filter((it) => esClase(it.estado, 'abierta', 'arrastrada'));
     const enCurso = abiertas.find((it) => it.inicio_real);
     const quien = unirTexto(p.nombre, p.puesto); // 4.7.38: sin «null» en la búsqueda del rol
     return { id: p.user_id, nombre: nombrePersona(p), puesto: unirTexto(p.puesto) || unirTexto(p.rol), rol: /millan|finanz/i.test(quien) ? 'finanzas' : /karolina|comercial/i.test(quien) ? 'comercial' : 'direccion',
-      pendientes: abiertas.length, hechas: mios.filter((it) => it.estado === 'hecha').length, actividad: enCurso ? enCurso.titulo : abiertas[0]?.titulo || null, avatar: p.avatar_url || null };
+      pendientes: abiertas.length, hechas: mios.filter((it) => esClase(it.estado, 'hecha')).length, actividad: (enCurso ? unirTexto(enCurso.titulo) : unirTexto(abiertas[0]?.titulo)) || null, avatar: p.avatar_url || null };
   });
-  const reuniones = (d.reunionesHoy || []).filter((r) => r.tipo !== 'viaje');
+  const reuniones = (d.reunionesHoy || []).filter((r) => !esClase(r.tipo, 'viaje'));
   // 4.7.66: el conteo y la reunión en curso salen de la agenda limpia (antes una reunión con fecha ilegible o repetida sumaba
   // en «Reuniones hoy» sin aparecer en la sala, y la reunión en curso llevaba el título crudo, «null» incluido).
   const agenda = reunionesDelDia(reuniones, hoy), reunionEnCurso = agenda.find((r) => r.estado === 'en curso') || null; // 4.3.32: fecha nula no está en curso
@@ -1316,7 +2247,7 @@ export function construirModelo(d, hoy = new Date()) {
   // ── Puerto: contenedores en camino o llegando ──
   const barcos = []; const tarimas = [];
   for (const c of d.contenedores || []) {
-    if (/CONCLUIDO|CANCELADO/i.test(c.estatus || '')) continue;
+    if (contenedorCerrado(c.estatus)) continue;
     const arribo = fechaIso(c.arribo_cedis); const eta = fechaIso(c.eta_puerto); // fecha mala = sin fecha (antes progreso/llegada NaN)
     if (arribo && dias(hoyIso, arribo) < -3) continue; // llegó hace días: ya no se dibuja
     const inicio = fechaIso(c.etd) || fechaIso(c.fin_produccion) || fechaIso(c.fecha_emision);
@@ -1324,7 +2255,8 @@ export function construirModelo(d, hoy = new Date()) {
     let p = 0.5;
     if (inicio && fin) { const tot = Math.max(1, dias(inicio, fin)); p = Math.max(0.02, Math.min(0.98, dias(inicio, hoyIso) / tot)); }
     const llegaEnDias = fin ? dias(hoyIso, fin) : null;
-    const reg = { id: c.contenedor, supplier: c.supplier, naviera: c.naviera || '', piezas: N(c.piezas), pos: N(c.pos), fob: N(c.fob_usd), eta: eta, arribo, llegaEnDias, progreso: p, estatus: c.estatus || '' };
+    const alPuerto = eta ? dias(hoyIso, eta) : arribo ? null : llegaEnDias; // 4.12.160: días a la ETA del puerto (rumboBarcos)
+    const reg = { alPuerto, id: unirTexto(c.contenedor) || null /* 4.12.8: « MSKU1 » = «MSKU1»; NaN/objeto ya no da «Contenedor NaN» */, supplier: c.supplier, naviera: c.naviera || '', piezas: N(c.piezas), pos: N(c.pos), fob: N(c.fob_usd), eta: eta, arribo, llegaEnDias, progreso: p, estatus: c.estatus || '' };
     if (arribo && dias(hoyIso, arribo) <= 0) tarimas.push(reg); else barcos.push(reg);
   }
   barcos.sort((a, b) => b.progreso - a.progreso);
@@ -1348,26 +2280,26 @@ export function construirModelo(d, hoy = new Date()) {
   for (const s of sucAgr.values()) {
     if (s.actual + s.previo <= 0) continue;
     const c = ciudadDeSucursal(s.sucursal);
-    const sede = SEDE_POR_CUENTA[s.cuenta] || 'GUADALAJARA';
-    const nombreCuenta = cuentas.get(s.cuenta)?.nombre || s.cuenta;
+    const sede = sedeDeCuenta(s.cuenta);
+    const nombreCuenta = unirTexto(cuentaDe(s.cuenta)?.nombre) || s.cuenta; // 4.12.11: nombre en objeto ya no sale «[object Object]»
     // Luz encendida = vendió este mes; los primeros 10 días del mes también cuenta el mes anterior (si no, la ciudad amanece apagada el día 1).
     const activa = s.actual > 0 || (hoy.getDate() <= 10 && s.previo > 0);
     const t = { cuenta: s.cuenta, nombreCuenta, sucursal: s.sucursal, importe: s.actual, previo: s.previo, vendio: activa, vendioMes: s.actual > 0, virtual: !!c?.virtual, vendedores: s.vendedores };
-    cuentasConSucursal.add(s.cuenta);
+    cuentasConSucursal.add(unirTexto(s.cuenta).toLowerCase()); // 4.12.43: «PCEL» con sucursales = «pcel» del catálogo (sin Matriz duplicada)
     if (c?.virtual) { virtuales.push(t); tienda(sede, { ...t, sucursal: unirTexto(s.sucursal) ? `${unirTexto(s.sucursal)} (en línea)` : 'En línea' }); continue; }
     tienda(c?.ciudad || sede, t);
   }
   // cuentas sin sucursal: una tienda en su sede
   // 4.7.50: la cuenta y sus ventas mensuales se empatan sin espacios (« pcel » = «pcel»; antes la Matriz salía apagada con venta 0, o doble si ya tenía sucursales) y la cuenta vacía se salta.
   for (const c0 of d.cuentas || []) {
-    const cc = String(c0.cuenta ?? '').trim(); if (!cc) continue; const c = { ...c0, cuenta: cc };
-    if (cuentasConSucursal.has(c.cuenta) || !c.tiene_sellout && !c.propio) continue;
-    const m = (d.cuentaMes || []).filter((r) => String(r.cuenta ?? '').trim() === c.cuenta);
+    const cc = unirTexto(c0.cuenta); if (!cc) continue; const c = { ...c0, cuenta: cc };
+    if (cuentasConSucursal.has(c.cuenta.toLowerCase()) || !c.tiene_sellout && !c.propio) continue;
+    const m = (d.cuentaMes || []).filter((r) => unirTexto(r.cuenta).toLowerCase() === c.cuenta.toLowerCase()); // 4.12.43
     const act = m.filter((r) => N(r.anio) === anio && N(r.mes) === mes).reduce((s, r) => s + N(r.importe), 0);
     const prev = m.filter((r) => N(r.anio) === anioPrev && N(r.mes) === mesPrev).reduce((s, r) => s + N(r.importe), 0);
-    tienda(SEDE_POR_CUENTA[c.cuenta] || 'GUADALAJARA', { cuenta: c.cuenta, nombreCuenta: String(c.nombre || '').trim() || c.cuenta, sucursal: 'Matriz', importe: act, previo: prev, vendio: act > 0 || (hoy.getDate() <= 10 && prev > 0), vendioMes: act > 0, virtual: false, vendedores: 0 });
-    const sede = SEDE_POR_CUENTA[c.cuenta] || 'GUADALAJARA'; // 3.90.56: y una tienda por estado donde vende a clientes finales
-    for (const r of repartoPorEstado(c.cuenta, d.clientesFinales, { anio, mes, anioPrev, mesPrev, sede })) tienda(r.ciudad, { cuenta: c.cuenta, nombreCuenta: String(c.nombre || '').trim() || c.cuenta, sucursal: `Clientes en ${r.ciudad.toLowerCase().replace(/(^|\s)\S/g, (x) => x.toUpperCase())}`, importe: r.importe, previo: r.previo, vendio: r.importe > 0 || (hoy.getDate() <= 10 && r.previo > 0), vendioMes: r.importe > 0, virtual: false, reparto: true, vendedores: 0 });
+    tienda(sedeDeCuenta(c.cuenta), { cuenta: c.cuenta, nombreCuenta: unirTexto(c.nombre) || c.cuenta, sucursal: 'Matriz', importe: act, previo: prev, vendio: act > 0 || (hoy.getDate() <= 10 && prev > 0), vendioMes: act > 0, virtual: false, vendedores: 0 });
+    const sede = sedeDeCuenta(c.cuenta); // 3.90.56: y una tienda por estado donde vende a clientes finales
+    for (const r of repartoPorEstado(c.cuenta, d.clientesFinales, { anio, mes, anioPrev, mesPrev, sede })) tienda(r.ciudad, { cuenta: c.cuenta, nombreCuenta: unirTexto(c.nombre) || c.cuenta, sucursal: `Clientes en ${r.ciudad.toLowerCase().replace(/(^|\s)\S/g, (x) => x.toUpperCase())}`, importe: r.importe, previo: r.previo, vendio: r.importe > 0 || (hoy.getDate() <= 10 && r.previo > 0), vendioMes: r.importe > 0, virtual: false, reparto: true, vendedores: 0 });
   }
   // vendedores de los mayoristas → en la ciudad de su sucursal (o la sede de la cuenta)
   const vm = new Map();
@@ -1376,20 +2308,20 @@ export function construirModelo(d, hoy = new Date()) {
   for (const v of vm.values()) {
     if (!v.nombre || /^(SIN|N\/?A|-)/i.test(v.nombre)) continue;
     const c = v.sucursal ? ciudadDeSucursal(v.sucursal) : null;
-    const ciudad = (c && c.ciudad) || SEDE_POR_CUENTA[v.cuenta] || 'GUADALAJARA';
-    if (!porCiudad.has(ciudad)) tienda(ciudad, { cuenta: v.cuenta, nombreCuenta: cuentas.get(v.cuenta)?.nombre || v.cuenta, sucursal: 'Matriz', importe: 0, previo: 0, vendio: false, virtual: false, vendedores: 0 });
-    porCiudad.get(ciudad).vendedores.push({ nombre: nombreCorto(v.nombre), nombreCompleto: v.nombre, cuenta: v.cuenta, nombreCuenta: cuentas.get(v.cuenta)?.nombre || v.cuenta, importe: v.importe, activo: v.ultimoMes >= mesPrev });
+    const ciudad = (c && c.ciudad) || sedeDeCuenta(v.cuenta);
+    if (!porCiudad.has(ciudad)) tienda(ciudad, { cuenta: v.cuenta, nombreCuenta: unirTexto(cuentaDe(v.cuenta)?.nombre) || v.cuenta, sucursal: 'Matriz', importe: 0, previo: 0, vendio: false, virtual: false, vendedores: 0 });
+    porCiudad.get(ciudad).vendedores.push({ nombre: nombreCorto(v.nombre), nombreCompleto: v.nombre, cuenta: v.cuenta, nombreCuenta: unirTexto(cuentaDe(v.cuenta)?.nombre) || v.cuenta, importe: v.importe, activo: v.ultimoMes >= mesPrev });
   }
   // Cartera (propios): saldo vencido → bandera roja en su Matriz / primera tienda de la sede.
   const carteraPor = carteraPorCuenta(d.cartera); // 4.7.49: « digitalife » = «digitalife»; 4.7.52: con dos cortes gana el más reciente
   for (const [cuenta, c] of carteraPor) {
-    const sede = SEDE_POR_CUENTA[cuenta] || 'GUADALAJARA';
+    const sede = sedeDeCuenta(cuenta);
     if (!porCiudad.has(sede)) continue;
-    const t = porCiudad.get(sede).tiendas.find((x) => x.cuenta === cuenta); if (t) t.cartera = c;
+    const t = porCiudad.get(sede).tiendas.find((x) => unirTexto(x.cuenta).toLowerCase() === cuenta); if (t) t.cartera = c;
   }
   // Clientes finales por estado → ciudad representativa (casitas junto a la manzana).
   const cfPor = new Map();
-  for (const r of d.clientesFinales || []) { const est = norm(r.estado); if (!est || est === 'SIN ESTADO') continue; const ciudad = CIUDAD_POR_ESTADO[est]; if (!ciudad) continue; const o = cfPor.get(ciudad) || { n: 0, importe: 0, cuentas: new Set() }; o.n += 1; o.importe += N(r.importe); const cu = String(r.cuenta ?? '').trim(); if (cu) o.cuentas.add(cu); cfPor.set(ciudad, o); }
+  for (const r of d.clientesFinales || []) { const est = norm(r.estado); if (!est || est === 'SIN ESTADO') continue; const ciudad = CIUDAD_POR_ESTADO[est]; if (!ciudad) continue; const o = cfPor.get(ciudad) || { n: 0, importe: 0, cuentas: new Set() }; o.n += 1; o.importe += N(r.importe); const cu = unirTexto(r.cuenta); if (cu) o.cuentas.add(cu); cfPor.set(ciudad, o); }
   for (const [ciudad, o] of cfPor) { if (!porCiudad.has(ciudad)) porCiudad.set(ciudad, { ciudad, pos: posDe(CIUDADES[ciudad]), estado: CIUDADES[ciudad].estado, tiendas: [], vendedores: [] }); porCiudad.get(ciudad).clientesFinales = { n: o.n, importe: o.importe, cuentas: [...o.cuentas] }; }
   const distritos = [...porCiudad.values()].map((dist) => {
     dist.tiendas.sort((a, b) => b.importe - a.importe);
@@ -1403,14 +2335,14 @@ export function construirModelo(d, hoy = new Date()) {
 
   // ── Camiones: facturas recientes del CEDIS a la sede del cliente ──
   // 4.7.51: la clave ERP se limpia (« 1234 » = «1234») en facturas, envíos y destinos de vendedores; la cuenta sale con la clave limpia del mapa.
-  const claveErp = (x) => String(x ?? '').trim();
+  const claveErp = (x) => unirTexto(x); // 4.12.4: NaN, objeto o lista → sin clave (antes cliente «NaN» / «[object Object]» en el camión y la bitácora)
   const cuentaPorErp = new Map([...cuentas.entries()].filter(([k, c]) => k && claveErp(c?.erp_cliente)).map(([k, c]) => [claveErp(c.erp_cliente), k]));
   const camiones = (d.facturas || []).filter((f) => dias(f.fecha, hoyIso) <= 10).map((f) => {
     const ck = claveErp(f.cliente_key), kc = cuentaPorErp.get(ck), cuenta = kc ? cuentas.get(kc) : null;
     const key = kc || ck;
-    const ciudad = SEDE_POR_CUENTA[key] || 'CIUDAD DE MEXICO';
+    const ciudad = sedeDeCuenta(key, 'CIUDAD DE MEXICO');
     const edad = dias(f.fecha, hoyIso);
-    return { folio: f.folio, cliente: cuenta?.nombre || ck || f.cliente_key, ciudad, monto: N(f.monto), piezas: N(f.piezas), fecha: f.fecha, progreso: Math.min(0.95, 0.1 + Math.max(0, edad) * 0.12) };
+    return { folio: f.folio, cliente: unirTexto(cuenta?.nombre) || ck || null, ciudad, monto: N(f.monto), piezas: N(f.piezas), fecha: f.fecha, progreso: Math.min(0.95, 0.1 + Math.max(0, edad) * 0.12) };
   }).sort((a, b) => b.monto - a.monto).slice(0, 14);
   for (const e of d.envios || []) {
     // 4.7.64: la salida es la primera fecha legible (envío ERP ilegible cae a la surtida) y una entrega en blanco (« ») no cuenta como entregado.
@@ -1418,7 +2350,7 @@ export function construirModelo(d, hoy = new Date()) {
     if (!salida || entrega) continue;
     const key = claveErp(e.oc_clientes?.cliente_key) || 'digitalife';
     const edad = dias(salida, hoyIso); if (!Number.isFinite(edad) || edad > 20) continue; // salida ilegible: sin camión (antes progreso NaN)
-    camiones.push({ folio: e.guia_rastreo ? `guía ${e.guia_rastreo}` : `envío OC ${e.oc_clientes?.numero_oc || ''}`.trim(), cliente: cuentas.get(key)?.nombre || key, ciudad: SEDE_POR_CUENTA[key] || 'CIUDAD DE MEXICO', monto: 0, piezas: 0, fecha: salida, progreso: Math.min(0.9, 0.15 + Math.max(0, edad) * 0.15), envio: true, paqueteria: e.paqueteria || null });
+    camiones.push({ folio: unirTexto(e.guia_rastreo) ? `guía ${unirTexto(e.guia_rastreo)}` : unirTexto(e.oc_clientes?.numero_oc) ? `envío OC ${unirTexto(e.oc_clientes.numero_oc)}` : 'envío OC', cliente: unirTexto(cuentas.get(key)?.nombre) || key, ciudad: SEDE_POR_CUENTA[key] || 'CIUDAD DE MEXICO', monto: 0, piezas: 0, fecha: salida, progreso: Math.min(0.9, 0.15 + Math.max(0, edad) * 0.15), envio: true, paqueteria: e.paqueteria || null });
   }
 
   // ── Vendedores del ERP (equipo comercial): de la oficina a sus clientes ──
@@ -1427,7 +2359,9 @@ export function construirModelo(d, hoy = new Date()) {
   for (const r of d.vendedoresErp || []) { if (N(r.anio) !== anio) continue; const kv = norm(r.vendedor).replace(/\s+/g, ' '); if (!kv) continue; const o = ve.get(kv) || { nombre: unirTexto(r.vendedor), clientes: new Map(), total: 0, totalMes: 0 }; ve.set(kv, o); o.total += N(r.fact_neta); if (N(r.mes) === mes) o.totalMes += N(r.fact_neta); const ck = claveErp(r.cliente_key); const c = o.clientes.get(ck) || { cliente_key: ck, nombre: r.cliente_nombre, fact: 0 }; c.fact += N(r.fact_neta); o.clientes.set(ck, c); }
   const vendedoresRuta = [...ve.values()].filter((v) => v.nombre && v.total > 0).sort((a, b) => b.total - a.total).slice(0, 10).map((v, i) => {
     const top = [...v.clientes.values()].sort((a, b) => b.fact - a.fact).slice(0, 3);
-    const destinos = top.map((c) => { const ke = cuentaPorErp.get(claveErp(c.cliente_key)) || [...cuentas.entries()].find(([, x]) => norm(x?.nombre) === norm(c.nombre))?.[0]; const key = ke || null; return { cliente: c.nombre || c.cliente_key, ciudad: (key && SEDE_POR_CUENTA[key]) || 'CIUDAD DE MEXICO', fact: c.fact }; });
+    // 4.12.40: el destino usa el nombre de la cuenta del dashboard cuando la cuenta se identificó («va a CT Internacional», como el
+    // camión); antes salía el nombre crudo del ERP («va a CT INTERNACIONAL DEL NOROESTE SA DE CV»). Sin cuenta, el del ERP limpio.
+    const destinos = top.map((c) => { const ke = cuentaPorErp.get(claveErp(c.cliente_key)) || [...cuentas.entries()].find(([, x]) => norm(x?.nombre) === norm(c.nombre))?.[0]; const key = ke || null; return { cliente: unirTexto(cuentas.get(key)?.nombre) || unirTexto(c.nombre) || unirTexto(c.cliente_key) || null, ciudad: (key && SEDE_POR_CUENTA[key]) || 'CIUDAD DE MEXICO', fact: c.fact }; });
     return { nombre: nombreCorto(v.nombre), nombreCompleto: v.nombre, total: v.total, totalMes: v.totalMes, clientes: v.clientes.size, destinos, fase: i / 10 };
   });
 
