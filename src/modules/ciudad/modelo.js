@@ -1032,6 +1032,18 @@ function fechaSinAnio(x, hoy) {
     }
   }
   if (off != null && Math.abs(off) <= 999) return isoLocal(new Date(h.getFullYear(), h.getMonth(), h.getDate() + off, 12));
+  // 4.12.203: plazo en meses de calendario («en 2 meses», «dentro de un mes», «hace 3 meses», «el próximo mes», «el mes
+  // pasado», «in 2 months», «a month ago»); antes sin fecha en tarjetas de barco y camión. Mismo día del mes destino o su
+  // último día si no existe (31 ene + 1 mes = 28 feb). Hasta 36 meses.
+  let meses = /^(?:el )?(?:proximo|siguiente) mes$|^el mes (?:que entra|que viene|proximo|siguiente)$|^next month$/.test(tt) ? 1
+    : /^(?:el )?mes pasado$|^last month$/.test(tt) ? -1 : null;
+  const uMes = (u) => /^(?:mes(?:es)?|months?|mos?)$/.test(u);
+  if (meses == null && (q = tt.match(/^(en|dentro de|in|hace) (\w+) (\w+)\.?$/)) && uMes(q[3]) && nRel(q[2]) != null) meses = (q[1] === 'hace' ? -1 : 1) * nRel(q[2]);
+  else if (meses == null && (q = tt.match(/^(\w+) (\w+) ago$/)) && uMes(q[2]) && nRel(q[1]) != null) meses = -nRel(q[1]);
+  if (meses != null && Math.abs(meses) <= 36) {
+    const ult = new Date(h.getFullYear(), h.getMonth() + meses + 1, 0).getDate();
+    return isoLocal(new Date(h.getFullYear(), h.getMonth() + meses, Math.min(h.getDate(), ult), 12));
+  }
   let d, mes, r;
   if ((r = t.match(/^(\d{1,2})(?:\s+de\s+|[\s/.-]+)([a-z]{3,10})$/))) { d = +r[1]; mes = mesLetra(r[2]); }
   else if ((r = t.match(/^([a-z]{3,10})\.?\s+(\d{1,2})$/))) { d = +r[2]; mes = mesLetra(r[1]); }

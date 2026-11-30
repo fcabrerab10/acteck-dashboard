@@ -3129,7 +3129,7 @@ test('4.12.201 fechaCorta() con plazo relativo («en 3 días», «dentro de 2 se
   const casos = { 'en 3 días': '3 dic', 'dentro de 2 semanas': '14 dic', 'hace 5 días': '25 nov', 'en una semana': '7 dic', 'la próxima semana': '7 dic',
     'La semana pasada': '23 nov', 'in 3 days': '3 dic', '3 days ago': '27 nov', 'En 40 días': '9 ene 2027', 'en 0 días': '30 nov' };
   for (const [x, e] of Object.entries(casos)) assert.equal(fechaCorta(x, h), e, x);
-  for (const x of ['en 3 meses', 'en 1000 días', 'en x días', 'en días', 'hace']) assert.equal(fechaCorta(x, h), '', x);
+  for (const x of ['en 1000 días', 'en x días', 'en días', 'hace']) assert.equal(fechaCorta(x, h), '', x);
   assert.equal(fechaIso('en 3 días'), null); // fechaIso no cambia
 });
 
@@ -3140,4 +3140,14 @@ test('4.12.202 fechaCorta() con día de la semana ubicado («el viernes», «el 
   for (const [x, e] of Object.entries(casos)) assert.equal(fechaCorta(x, h), e, x);
   for (const x of ['domingo', 'este viernes pasado', 'next viernes', 'el mar', 'friday next', 'el próximo']) assert.equal(fechaCorta(x, h), '', x);
   assert.equal(fechaIso('el viernes'), null); // fechaIso no cambia
+});
+
+test('4.12.203 fechaCorta() con plazo en meses («en 2 meses», «hace un mes», «el próximo mes», «a month ago»)', () => {
+  const h = '2026-11-30';
+  const casos = { 'en 3 meses': '28 feb 2027', 'en un mes': '30 dic', 'dentro de 2 meses': '30 ene 2027', 'hace un mes': '30 oct', 'Hace 9 meses': '28 feb',
+    'el próximo mes': '30 dic', 'el mes pasado': '30 oct', 'el mes que entra': '30 dic', 'in 2 months': '30 ene 2027', 'a month ago': '30 oct', 'next month': '30 dic', 'en 0 meses': '30 nov' };
+  for (const [x, e] of Object.entries(casos)) assert.equal(fechaCorta(x, h), e, x);
+  assert.equal(fechaCorta('en 1 mes', '2026-01-31'), '28 feb'); // último día del mes destino
+  for (const x of ['en 40 meses', 'en x meses', 'en meses', 'mes', 'el mes']) assert.equal(fechaCorta(x, h), '', x);
+  assert.equal(fechaIso('en 2 meses'), null); // fechaIso no cambia
 });
