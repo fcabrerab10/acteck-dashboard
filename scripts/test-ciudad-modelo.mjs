@@ -2978,7 +2978,7 @@ test('4.12.178 leeDias(): etiqueta al inicio (ETA, Días:, Plazo =, Tránsito:) 
 test('4.12.179 porcentaje() aparta etiqueta y complemento', () => {
   for (const [t, r] of [['Avance: 45 %', '45 %'], ['Cumplimiento 80%', '80 %'], ['% = 12', '12 %'], ['Pct. 12', '12 %'], ['Ocupación 70 %', '70 %'],
     ['80 % de la cuota', '80 %'], ['45 % del total', '45 %'], ['12 % vs meta', '12 %'], ['Avance: (12 %)', '-12 %'], ['Cuota 0.4 %', '<1 %']]) assert.equal(porcentaje(t), r, t);
-  assert.equal(porcentaje('Avance: 45 %', { signo: true }), '+45 %'); assert.equal(porcentaje('Avance'), '—'); assert.equal(porcentaje('80 de 100'), '—');
+  assert.equal(porcentaje('Avance: 45 %', { signo: true }), '+45 %'); assert.equal(porcentaje('Avance'), '—'); assert.equal(porcentaje('80 de 100'), '80 %');
   assert.equal(porcentaje('12 por ciento'), '12 %'); assert.equal(porcentaje(' 45 % '), '45 %');
 });
 
@@ -2996,4 +2996,11 @@ test('4.12.182: numero() aparta etiqueta con «:»/«=», «$1,200.-», «pesos 
   assert.equal(numero('$1,200 (aprox)'), 1200); assert.equal(numero('1,200 (aprox.)'), 1200);
   assert.equal(numero('Ventas 1,200'), 0); assert.equal(numero('Total:'), 0); assert.equal(numero('12:30'), 0);
   assert.equal(numero('1,200-'), -1200); assert.equal(numero('1,200.50-'), -1200.5);
+});
+
+test('4.12.183 porcentaje() lee razones («80 de 100», «8/10»)', () => {
+  for (const [t, r] of [['80 de 100', '80 %'], ['8/10', '80 %'], ['8 / 10', '80 %'], ['3 de 4 tiendas', '75 %'], ['45 of 60', '75 %'], ['12 sobre 15', '80 %'],
+    ['Avance: 3 de 4', '75 %'], ['1,200 de 1,500', '80 %'], ['0 de 5', '0 %'], ['1 de 300', '<1 %'], ['5 de 4', '125 %']]) assert.equal(porcentaje(t), r, t);
+  for (const t of ['3 de 0', '3/', '/4', 'de 4', '3 de abc', '3 de -4', '29/11/2026']) assert.equal(porcentaje(t), '—', t);
+  assert.equal(porcentaje('3 de 4', { signo: true }), '+75 %'); assert.equal(porcentaje('80 % de la cuota'), '80 %'); assert.equal(porcentaje('45 % del total'), '45 %');
 });

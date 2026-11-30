@@ -1199,6 +1199,12 @@ export function porcentaje(v, op) { // 4.7.62: opciones null o que no son objeto
   // 4.12.179: aparta la etiqueta al inicio («Avance: 45 %», «Cumplimiento 80%», «% = 12», «Pct. 12», «Ocupación 70 %») y el
   // complemento tras el «%» («80 % de la cuota», «45 % del total», «12 % vs meta»); antes «—» en tarjetas y capas.
   if (typeof v === 'string') v = v.replace(ETIQUETA_PCT, '').replace(/(\d\s*%)\s*(?:de|del|vs\.?|sobre|contra)\s+[^\d%]*$/i, '$1');
+  // 4.12.183: una razón («80 de 100», «8/10», «3 de 4 tiendas», «45 of 60», «12 sobre 15») se lee como su porcentaje (antes «—»);
+  // denominador 0, negativo o ilegible → «—».
+  if (typeof v === 'string') {
+    const r = /^\s*(\(?[-+−]?\s*[\d.,]+\)?)\s*(?:\/|\bde\b|\bof\b|\bsobre\b)\s*([\d.,]+)(?:\s+[a-záéíóúñü.\s]*)?\s*$/i.exec(v);
+    if (r) { const a = textoNum(r[1], /[\s,]/g), b = textoNum(r[2], /[\s,]/g); v = Number.isFinite(a) && b > 0 ? (a / b) * 100 : NaN; }
+  }
   const crudo = typeof v === 'string' ? textoNum(v.replace(/(\d)\s*(?:por\s?ciento|por\s?cien|porc\.?|per\s?cent|pct\.?)\s*(\)?)\s*$/i, '$1$2'), /[\s,%]/g) : v;
   const k = Math.round(crudo); if (!Number.isFinite(k)) return '—';
   // 4.12.147: un positivo chico que redondea a 0 (0.3 % del inventario, 0.4 % de la cuota) dice «<1 %», no «0 %» como si no hubiera nada.
