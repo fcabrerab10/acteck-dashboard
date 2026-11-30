@@ -199,6 +199,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (4.3.11) `acomodoRacks()` aguanta `cols` 0/decimal (antes x NaN/Infinity en los racks del CEDIS), `maxNiveles` inválido, marcas vacías y algo que no es lista; `circuitoVendedor()` acepta `tieneRuta` que no es función y `max` 0/decimal.
   - [x] (4.12.178) 2026-11-29 15:16 · `leeDias()` aparta la etiqueta al inicio («ETA: 5 días», «ETA 5», «Días: 5», «Plazo = 2 semanas», «Tránsito: 20 d», «Tiempo de entrega: 10 días») y lee «entre 5 y 7 días» como rango (a más tardar); antes «sin ETA» en barcos, puerto y cadena.
   - [x] (4.12.181) 2026-11-29 22:16 · Valores aproximados: `numero()` / `leeNum()` / `porcentaje()` / `cifraCorta()` quitan «~», «≈», «aprox.», «aproximadamente», «approx», «ca.», «cerca de», «alrededor de» al inicio y «aprox.» al final («~12 %», «≈ $1,200», «aprox. 24 °C», «≈45 días»; antes 0 / «—» / sin texto en capas, tarjetas, DSO, piezas y clima). «±» no se toca; +1 prueba (256).
+  - [x] (4.12.182) 2026-11-29 22:36 · `numero()` aparta la etiqueta con «:»/«=» al inicio («Total: $1,200», «Venta = -1,200», «Saldo vencido: (5,000)»), lee «$1,200.-» (pesos exactos), «pesos mexicanos» y «(aprox)» al final; antes 0. Sin «:»/«=» no quita nada («Ventas 1,200» sigue 0).
   - [x] (4.12.179) 2026-11-29 15:36 · `porcentaje()` aparta la etiqueta al inicio («Avance: 45 %», «Cumplimiento 80%», «% = 12», «Ocupación 70 %») y el complemento tras el «%» («80 % de la cuota», «12 % vs meta»); antes «—».
   - [x] (4.12.157) 2026-11-29 00:16 · `nombreCiudad()` / `nombrePersona()` con más palabras acentuadas (Colón, Villagrán, Pabellón, Constitución, Ixtlahuacán, Juanacatlán, Cihuatlán, Etzatlán, Periférico, Matías, Álamo…; antes «Colon, Qro.», «Pabellon de Arteaga»).
   - [x] (4.12.166) 2026-11-29 02:55 · `textoSync()` ignora la puntuación alrededor del estado («Success.», «OK!», «error:», «[running]»), lee «completed with errors» / «partial success» / «con errores» / «advertencias» como «con avisos» y «processing» / «syncing» / «sincronizando» / «en ejecución» como en curso; antes la bitácora mostraba la frase cruda; +1 prueba (248).
@@ -491,6 +492,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-11-29 22:36 · v4.12.182 · `numero()` lee «Total: $1,200», «Venta = -1,200», «$1,200.-», «1,200 pesos mexicanos» y «$1,200 (aprox)» (antes 0); +1 prueba.
 - 2026-11-29 22:16 · v4.12.181 · Valores aproximados («~12 %», «≈ $1,200», «aprox. 24 °C», «alrededor de 3 mil») se leen en números, porcentajes, cifras, DSO, piezas y clima; antes 0 / «—».
 - 2026-11-29 15:36 · v4.12.179 · `porcentaje()` lee etiqueta al inicio y complemento tras el «%» («Avance: 45 %», «80 % de la cuota»).
 - 2026-11-29 15:16 · v4.12.178 · `leeDias()` lee ETAs con etiqueta («ETA: 5 días», «Días: 5», «Plazo = 2 semanas») y «entre 5 y 7 días»; antes «sin ETA»; +1 prueba.

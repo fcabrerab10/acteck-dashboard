@@ -19,7 +19,7 @@ import { estadoCobertura, PERFILES } from '../../lib/cobertura.js';
 // «tarimas», «contenedores», «personas», «SKUs» y «días hábiles/naturales» (antes 0: «1,500 pzs» salía «0 pz»).
 // 4.12.150: la unidad también va tras el múltiplo («1.2 mil pz», «2.5k piezas», «3 millones de unidades») y cuentan «pendientes»,
 // «hechas» y «tareas» («3 pendientes», «12 tareas»); antes 0 («0 pz», «0 pendientes hoy»).
-const UNIDAD_FINAL = /(\d|\)|(?<=\d\s*)(?:k|mil|mill[oó]n(?:es)?|mdp|mm))\s*(?:(?:de\s+)?(?:piezas?|pzas?|pzs|pz|pcs?|unidades?|uds?)(?=\.?$)|pendientes?|hechas?|tareas?|piezas?|pzas?|pzs|pz|pcs?|d[ií]as?(?:\s+(?:h[aá]biles|naturales))?|d|°\s*c?|grados?|mxn|pesos?|unidades?|uds?|u|tiendas?|sucursal(?:es)?|clientes?|cajas?|tarimas?|contenedor(?:es)?|personas?|skus?)\.?$/i;
+const UNIDAD_FINAL = /(\d|\)|(?<=\d\s*)(?:k|mil|mill[oó]n(?:es)?|mdp|mm))\s*(?:(?:de\s+)?(?:piezas?|pzas?|pzs|pz|pcs?|unidades?|uds?)(?=\.?$)|pendientes?|hechas?|tareas?|piezas?|pzas?|pzs|pz|pcs?|d[ií]as?(?:\s+(?:h[aá]biles|naturales))?|d|°\s*c?|grados?|mxn|pesos?(?:\s+mexicanos)?|unidades?|uds?|u|tiendas?|sucursal(?:es)?|clientes?|cajas?|tarimas?|contenedor(?:es)?|personas?|skus?)\.?$/i;
 // 4.12.94: coma decimal de Sheets/Excel en español («24,5», «-3,2», «45,5 días», «$1,50»): una sola coma con 1–2 dígitos
 // detrás y sin puntos es decimal (antes «24,5» se leía 245: «245°», «DSO 455 días»); «1,200» / «1,234,567» siguen siendo miles.
 const COMA_DECIMAL = /^([-+(]?\s*\$?\s*\(?\s*-?\d+),(\d{1,2}\s*%?\)?)$/;
@@ -47,9 +47,14 @@ const MENOS_FINAL = /^(\$?\s*\d(?:[\d.,'’_ \u00a0\u202f]*\d)?(?:\s*%|\s*mxn)?)
 const sinPuntoMiles = (t) => t.replace(PUNTO_MILES, (_, a, b, c, d, e) => a ? `${a.replace(/\./g, '')}.${b}` : c ? c.replace(/\./g, '') : `${d.replace(/[ \u00a0\u202f]/g, '')}.${e}`);
 // 4.12.181: valores aproximados, como se capturan a mano en hojas y notas («~12 %», «≈ $1,200», «aprox. 24 °C», «ca. 45 días»,
 // «alrededor de 3 mil», «12.5 % aprox.»): se quita la marca y se lee el número (antes 0 / «—» / sin texto). «±» no: es tolerancia.
-const APROX = /^(?:[~∼≈]|(?:aprox(?:\.|imadamente)?|approx\.?|ca\.|cerca\s+de|alrededor\s+de)(?=\s|\$|\d|\())\s*|\s*(?:aprox(?:\.|imadamente)?|approx\.?)$/gi;
+const APROX = /^(?:[~∼≈]|(?:aprox(?:\.|imadamente)?|approx\.?|ca\.|cerca\s+de|alrededor\s+de)(?=\s|\$|\d|\())\s*|\s*(?:aprox(?:\.|imadamente)?|approx\.?)$|\s*\(\s*(?:aprox(?:\.|imadamente)?|approx\.?)\s*\)$/gi;
+// 4.12.182: etiqueta con «:» o «=» al inicio, como se pega de un reporte o una nota («Total: $1,200», «Venta = 1,200», «Saldo
+// vencido: (5,000)»): se aparta (antes 0). Sin «:»/«=» no se quita nada (no adivina). «$1,200.-» (pesos exactos, como en facturas y
+// cheques) se lee 1,200 y «pesos mexicanos» cuenta como pesos; antes 0. «1,200-» sigue siendo el negativo de SAP.
+const ETIQUETA_NUM = /^\p{L}[\p{L}\s.]{0,30}?\s*[:=]\s*(?=[-+−–(~≈$\d]|mxn|m\.?\s?n\.?\s*[$\d(])/iu;
+const PESOS_EXACTOS = /(\d)\s*\.-$/;
 function textoNum(s, quita) {
-  let t = sinPuntoMiles(s.trim().replace(APROX, '').replace(MILES_RAROS, '$1')).replace(MENOS, '-').replace(MENOS_FINAL, '-$1').replace(MN_FINAL, '$1').replace(UNIDAD_FINAL, '$1').replace(/^(?:mxn|mx(?=\s*\$)|m\.?\s?n\.?(?=\s*[$\d(-]))\s*/i, ''); let e = 0; const m = MULTIPLO.exec(t);
+  let t = sinPuntoMiles(s.trim().replace(ETIQUETA_NUM, '').replace(APROX, '').replace(PESOS_EXACTOS, '$1').replace(MILES_RAROS, '$1')).replace(MENOS, '-').replace(MENOS_FINAL, '-$1').replace(MN_FINAL, '$1').replace(UNIDAD_FINAL, '$1').replace(/^(?:mxn|mx(?=\s*\$)|m\.?\s?n\.?(?=\s*[$\d(-]))\s*/i, ''); let e = 0; const m = MULTIPLO.exec(t);
   if (m && m[2] !== 'm') { e = /^mil\s/i.test(m[2]) ? 9 : /^(k|mil)$/i.test(m[2]) ? 3 : 6; t = t.slice(0, m.index) + m[1] + m[3]; }
   t = t.replace(/^\$\s*(?=\()/, '').replace(COMA_DECIMAL, '$1.$2'); const p = /^\((.*)\)$/.exec(t); const c = (p ? p[1] : t).replace(quita, '');
   if (!c) return NaN; const n = Number(e && !/e/i.test(c) ? `${c}e${e}` : c) * (e && /e/i.test(c) ? 10 ** e : 1); return p ? (n < 0 ? NaN : -n) : n;

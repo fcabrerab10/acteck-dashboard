@@ -2989,3 +2989,11 @@ test('4.12.181 valores aproximados («~», «≈», «aprox.»)', () => {
   assert.equal(porcentaje('~12%'), '12 %'); assert.equal(pesosCorto('≈ $1,200'), '$1.2 K'); assert.equal(dsoTexto('≈45 días'), 'DSO 45 días');
   assert.equal(piezasTexto('~12'), '12 pz'); assert.equal(temperaturaTexto('aprox 24 °C'), '24°');
 });
+
+test('4.12.182: numero() aparta etiqueta con «:»/«=», «$1,200.-», «pesos mexicanos» y «(aprox)»', () => {
+  assert.equal(numero('Total: $1,200'), 1200); assert.equal(numero('Venta = -1,200'), -1200); assert.equal(numero('Saldo vencido: (5,000)'), -5000);
+  assert.equal(numero('Total: MXN 5,000'), 5000); assert.equal(numero('$1,200.-'), 1200); assert.equal(numero('1,200 pesos mexicanos'), 1200);
+  assert.equal(numero('$1,200 (aprox)'), 1200); assert.equal(numero('1,200 (aprox.)'), 1200);
+  assert.equal(numero('Ventas 1,200'), 0); assert.equal(numero('Total:'), 0); assert.equal(numero('12:30'), 0);
+  assert.equal(numero('1,200-'), -1200); assert.equal(numero('1,200.50-'), -1200.5);
+});
