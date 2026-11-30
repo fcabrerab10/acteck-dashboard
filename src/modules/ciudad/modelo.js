@@ -1604,6 +1604,10 @@ const leeDias = (v) => {
   // valen ÷ 24 (antes «sin ETA» / sin texto en el puerto, los barcos, la cadena y la antigüedad).
   const r = /^\s*(\d+(?:[.,]\d+)?)\s*(?:-|–|—|a|al)\s*(\d+(?:[.,]\d+)?)(?=\s*\D|\s*$)/i.exec(v);
   if (r) v = `${Math.max(Number(r[1].replace(',', '.')), Number(r[2].replace(',', '.')))}${v.slice(r[0].length)}`;
+  // 4.12.205: plazo compuesto «1 semana y 2 días», «2 semanas 3 días», «1 mes, 5 días», «3 días + 12 h» suma las partes
+  // (antes «sin ETA» / sin texto); cada parte debe leerse sola con su unidad.
+  const cmp = /^\s*(\d+(?:[.,]\d+)?\s*(?:d[ií]as?|d|semanas?|sem\.?|meses|mes|a[ñn]os?|quincenas?|horas?|hrs?|h))\s*(?:,|\+|\b(?:y|and)\b)?\s*(\d+(?:[.,]\d+)?\s*\p{L}+\.?)\s*$/iu.exec(v);
+  if (cmp) { const a = leeDias(cmp[1]), b = leeDias(cmp[2]); if (a != null && b != null && Number.isFinite(a) && Number.isFinite(b)) return a + b; }
   const h = /^\s*([-+]?\d+(?:[.,]\d+)?)\s*(?:horas?|hrs?|h)\.?\s*$/i.exec(v); if (h) return Number(h[1].replace(',', '.')) / 24;
   const q = QUINCENAS.exec(v); if (q) return Number(q[1].replace(',', '.')) * 15;
   const s = SEMANAS.exec(v); if (s) return Number(s[1].replace(',', '.')) * 7;

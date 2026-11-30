@@ -197,6 +197,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (4.3.9) `tarjetaDe()` usa `pesosCorto()` (999 600 ya no sale «$1000 K» sino «$1.0 M»; negativos «-$5 K») y salta personas, reuniones, racks, barcos, tarimas, distritos, tiendas, camiones, vendedores y destinos nulos (antes lanzaba error al tocar el edificio).
   - [x] (4.3.10) `rumboBarcos()` toma la ETA en texto («3», « 4 ») y trata la vacía o basura como sin ETA (antes «» se leía como 0 y el barco salía atracado) y acepta algo que no es lista; `acomodoEscritorios()` redondea n (3.7 → 3) y `cols` 0 ya no da NaN.
   - [x] (4.3.11) `acomodoRacks()` aguanta `cols` 0/decimal (antes x NaN/Infinity en los racks del CEDIS), `maxNiveles` inválido, marcas vacías y algo que no es lista; `circuitoVendedor()` acepta `tieneRuta` que no es función y `max` 0/decimal.
+  - [x] (4.12.205) 2026-11-30 06:15 · Plazo compuesto («1 semana y 2 días», «2 semanas 3 días», «1 mes, 5 días», «3 días + 12 h», «1 week and 2 days»): `leeDias()` suma las partes en ETAs, `faltanDias()`, `haceDias()` y días del CEDIS (antes sin texto); +1 prueba (276).
   - [x] (4.12.197) 2026-11-30 03:36 · Tolerancia «±» tras el valor («1,200 ± 50», «12 % ±2», «24 °C +/- 1», «45 días ± 5»): `numero()` / `leeNum()` / `porcentaje()` / `temperaturaTexto()` / `leeDias()` la apartan y leen el valor central (antes 0 / «—» / sin texto); «±5» solo sigue basura; +1 prueba (268).
   - [x] (4.12.201) 2026-11-30 04:55 · `fechaCorta()` lee plazos relativos («en 3 días», «dentro de 2 semanas», «hace 5 días», «la próxima semana», «in 3 days», «3 days ago»; antes sin fecha en tarjetas de barco y camión); `fechaIso()` no cambia; +1 prueba (272).
   - [x] (4.12.202) 2026-11-30 05:15 · `fechaCorta()` lee el día de la semana ubicado («el viernes», «este jueves», «el próximo lunes», «el martes que viene», «el viernes pasado», «next friday», «last monday»; antes sin fecha en tarjetas de barco y camión); el día solo sigue ''; `fechaIso()` no cambia; +1 prueba (273).
@@ -514,6 +515,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-11-30 06:15 · v4.12.205 · Plazos compuestos («1 semana y 2 días», «1 mes, 5 días», «3 días + 12 h») se suman en ETAs, antigüedad y días del CEDIS (antes sin texto); +1 prueba (276).
 - 2026-11-30 05:35 · v4.12.203 · `fechaCorta()` lee plazos en meses («en 2 meses», «hace un mes», «el próximo mes», «a month ago»); 31 ene + 1 mes = 28 feb; +1 prueba (274).
 - 2026-11-30 04:36 · v4.12.200 · Plazos en inglés y «hoy mismo» / «un par de días» en ETAs, `haceDias()` y `faltanDias()` (antes sin texto); +1 prueba.
 - 2026-11-30 04:16 · v4.12.199 · `faltanDias()` lee lo ya pasado («ayer», «hace 3 días», «3 días atrás») como «hoy» (antes sin texto); +1 prueba.

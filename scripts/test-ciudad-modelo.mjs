@@ -3162,3 +3162,11 @@ test('4.12.204 fechaCorta() con parte del mes («finales de diciembre», «a med
   for (const x of ['fin de semana', 'finales de', 'mediados de xyz', 'fin de mes 2027', 'finales', 'late']) assert.equal(fechaCorta(x, h), '', x);
   assert.equal(fechaIso('finales de diciembre'), null); // fechaIso no cambia
 });
+
+test('4.12.205 plazo compuesto: «1 semana y 2 días», «1 mes, 5 días», «3 días + 12 h» suman sus partes', () => {
+  assert.equal(faltanDias('en 1 semana y 2 días'), 'en 9 d'); assert.equal(faltanDias('2 semanas 3 días'), 'en 17 d');
+  assert.equal(faltanDias('1 mes, 5 días'), 'en 35 d'); assert.equal(faltanDias('in 1 week and 2 days'), 'en 9 d');
+  assert.equal(haceDias('2 semanas y 3 días'), 'hace 17 d'); assert.equal(diasCedis('3 días + 12 h'), 4);
+  assert.equal(diasCedis('ETA: 1 sem y 1 d'), 8);
+  assert.equal(diasCedis('3 a 5 semanas'), 35); assert.equal(diasCedis('5 y 7'), null); assert.equal(faltanDias('1 semana y xyz'), '');
+});
