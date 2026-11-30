@@ -1444,7 +1444,11 @@ export function conteoTareas(v) {
     // 4.13.2: aparta la nota entre paréntesis/corchetes al final («3 (urgentes)»), «más de» / «+» («más de 10», «10+») y la
     // palabra entre la cifra y el total («3 pendientes de 5»); antes 0.
     let t = v.replace(/\s*[(\[][^()\[\]]*[)\]]\s*$/, '').replace(ETIQUETA_TAREAS, '')
-      .replace(/^\s*(?:m[aá]s\s+de|arriba\s+de|over|more\s+than)\s+(?=\S)/i, '').replace(/(\d)\s*\+\s*$/, '$1')
+      .replace(/^\s*(?:m[aá]s\s+de|arriba\s+de|over|more\s+than)\s+(?=\S)/i, '')
+      // 4.13.3: aproximado al inicio («unas 3», «unos 12», «alrededor de 4», «casi 5», «cerca de 6», «about 3») y el día
+      // al final («3 hoy», «2 para hoy», «4 esta semana»); antes 0.
+      .replace(/^\s*(?:un[oa]s|alrededor\s+de|cerca\s+de|casi|aprox(?:imadamente)?\.?|about|around|almost)\s+(?=\S)/i, '')
+      .replace(/\s+(?:(?:para\s+)?hoy|(?:para\s+)?(?:esta|la)\s+semana|today|this\s+week)\.?\s*$/i, '').replace(/(\d)\s*\+\s*$/, '$1')
       .replace(/^(\S+)\s+(?:pendientes?|pend|hech[ao]s?|tareas?)\.?\s+(?=(?:\/|de|of)\s)/i, '$1 ')
       .replace(/\s*(?:pendientes?|pend|hech[ao]s?|terminad[ao]s?|completad[ao]s?|tareas?)\.?\s*$/i, '').trim();
     const f = t.match(FRACCION_TAREAS); if (f) t = f[1]; // 4.13.1: «3/5», «3 de 5», «3 of 5» → 3 (antes 0)
