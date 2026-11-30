@@ -1437,9 +1437,12 @@ export function dsoTexto(v) {
 // 4.12.172: `conteoTareas()` aparta la etiqueta al inicio («Pendientes: 3», «Pend. 3», «Hechas 5», «Tareas = 2», «Total: 4»),
 // la abreviatura al final («3 pend.», «5 hechas.», «2 tareas») y lee el número en palabras («tres», «una»); antes «0 pendientes».
 const ETIQUETA_TAREAS = /^\s*(?:pendientes?|pend|hech[ao]s?|terminad[ao]s?|completad[ao]s?|tareas?|total|abiertas?|cerradas?)\b\.?\s*[:=]?\s*(?=\S)/i;
+// 4.13.1: «N de M» / «N/M» / «N of M» (avance de tareas) toma la primera cifra; el total M no se suma.
+const FRACCION_TAREAS = /^([-+−]?\d[\d,]*(?:\.\d+)?|[a-záéíóúñ]+)\s*(?:\/|\bde\b|\bof\b)\s*\d[\d,]*(?:\.\d+)?\s*(?:pendientes?|pend|hech[ao]s?|tareas?)?\.?$/i;
 export function conteoTareas(v) {
   if (typeof v === 'string') {
     let t = v.replace(ETIQUETA_TAREAS, '').replace(/\s*(?:pendientes?|pend|hech[ao]s?|terminad[ao]s?|completad[ao]s?|tareas?)\.?\s*$/i, '').trim();
+    const f = t.match(FRACCION_TAREAS); if (f) t = f[1]; // 4.13.1: «3/5», «3 de 5», «3 of 5» → 3 (antes 0)
     const w = PALABRAS_NUM[t.toLowerCase()]; if (w != null && w >= 1) t = String(w);
     v = t;
   }

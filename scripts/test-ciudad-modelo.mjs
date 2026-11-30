@@ -1673,6 +1673,10 @@ test('pendientesTexto(): singular/plural con miles es-MX; nulo o ilegible cuenta
   assert.equal(pendientesTexto('tres', 'una'), '3 pendientes hoy · 1 hecha'); assert.equal(pendientesTexto('Tareas: dos', 'Total 1,200'), '2 pendientes hoy · 1,200 hechas');
   for (const x of ['Pendientes', 'Pendientes: ', 'pend.', 'Hechas: -2', 'abc', 'media', null, Infinity, {}]) assert.equal(conteoTareas(x), 0, String(x));
   assert.equal(conteoTareas(' 7 '), 7); assert.equal(conteoTareas('Pendiente: 1'), 1);
+  // 4.13.1: avance «N de M» → N.
+  assert.equal(conteoTareas('3/5'), 3); assert.equal(conteoTareas('3 de 5'), 3); assert.equal(conteoTareas('Hechas: 2 of 7'), 2);
+  assert.equal(conteoTareas('dos de cinco'), 0); assert.equal(conteoTareas('tres de 5'), 3); assert.equal(conteoTareas('1,200 / 1,500'), 1200);
+  assert.equal(conteoTareas('3 de 5 tareas'), 3); assert.equal(pendientesTexto('4/6', '2 de 6'), '4 pendientes hoy · 2 hechas');
   const m = { personas: [] }; const t = tarjetaDe({ tipo: 'persona', persona: { nombre: 'Ana', pendientes: 'Pendientes: 3', hechas: '1 hecha' } }, m);
   assert.deepEqual(t.numeros.slice(-2).map((x) => x[1]), ['3', '1']);
 });
