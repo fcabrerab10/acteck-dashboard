@@ -3132,3 +3132,12 @@ test('4.12.201 fechaCorta() con plazo relativo («en 3 días», «dentro de 2 se
   for (const x of ['en 3 meses', 'en 1000 días', 'en x días', 'en días', 'hace']) assert.equal(fechaCorta(x, h), '', x);
   assert.equal(fechaIso('en 3 días'), null); // fechaIso no cambia
 });
+
+test('4.12.202 fechaCorta() con día de la semana ubicado («el viernes», «el próximo lunes», «el viernes pasado», «next friday»)', () => {
+  const h = '2026-11-30'; // lunes
+  const casos = { 'el viernes': '4 dic', 'Este lunes': '30 nov', 'el próximo lunes': '7 dic', 'el martes que viene': '1 dic', 'el viernes pasado': '27 nov',
+    'el lunes pasado': '23 nov', 'next Friday': '4 dic', 'last monday': '23 nov', 'this sunday': '6 dic', 'próximo miércoles': '2 dic', 'el pasado sábado': '28 nov' };
+  for (const [x, e] of Object.entries(casos)) assert.equal(fechaCorta(x, h), e, x);
+  for (const x of ['domingo', 'este viernes pasado', 'next viernes', 'el mar', 'friday next', 'el próximo']) assert.equal(fechaCorta(x, h), '', x);
+  assert.equal(fechaIso('el viernes'), null); // fechaIso no cambia
+});

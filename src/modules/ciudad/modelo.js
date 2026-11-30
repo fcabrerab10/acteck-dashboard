@@ -1019,6 +1019,18 @@ function fechaSinAnio(x, hoy) {
   let q;
   if (off == null && (q = tt.match(/^(en|dentro de|in|hace) (\w+) (\w+)\.?$/))) { const n = nRel(q[2]), u = uRel(q[3]); if (n != null && u) off = (q[1] === 'hace' ? -1 : 1) * n * u; }
   else if (off == null && (q = tt.match(/^(\w+) (\w+) ago$/))) { const n = nRel(q[1]), u = uRel(q[2]); if (n != null && u) off = -n * u; }
+  // 4.12.202: día de la semana con palabra que lo ubica («el viernes», «este jueves», «el próximo lunes», «el martes que
+  // viene», «el viernes pasado», «next friday», «last monday»); antes sin fecha en tarjetas de barco y camión. «el/este» =
+  // hoy o el siguiente (0–6 días), «próximo/next» = 1–7 días, «pasado/last» = 1–7 días atrás. El día solo («domingo») sigue ''.
+  if (off == null && (q = tt.match(/^(?:(el|este|this|next|last|el proximo|el siguiente|proximo|siguiente|el pasado) )?([a-z]+)(?: (pasado|proximo|siguiente|que viene|que entra))?$/)) && (q[1] || q[3])) {
+    const k = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'].indexOf(q[2]), ke = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].indexOf(q[2]);
+    const dia = k >= 0 ? k : ke, ing = ke >= 0, pre = q[1] || '', suf = q[3] || '';
+    const ok = dia >= 0 && (ing ? !suf && /^(?:this|next|last)$/.test(pre) : !/^(?:this|next|last)$/.test(pre) && !(pre && suf && pre !== 'el'));
+    if (ok) {
+      const hoyDia = (h.getDay() + 6) % 7, adelante = (dia - hoyDia + 7) % 7;
+      off = /pasado|last/.test(pre + suf) ? -(((hoyDia - dia + 7) % 7) || 7) : /proximo|siguiente|next|viene|entra/.test(pre + suf) ? adelante || 7 : adelante;
+    }
+  }
   if (off != null && Math.abs(off) <= 999) return isoLocal(new Date(h.getFullYear(), h.getMonth(), h.getDate() + off, 12));
   let d, mes, r;
   if ((r = t.match(/^(\d{1,2})(?:\s+de\s+|[\s/.-]+)([a-z]{3,10})$/))) { d = +r[1]; mes = mesLetra(r[2]); }
