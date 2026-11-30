@@ -1262,6 +1262,9 @@ export function porcentaje(v, op) { // 4.7.62: opciones null o que no son objeto
   // final («45%*», «45 %†») se apartan y queda el número (antes «—»); «<1%» / «menos de 1 %» dicen «<1 %», no «1 %».
   if (typeof v === 'string') {
     v = v.replace(/(\d\s*%?)\s*[*†‡]+\s*$/, '$1');
+    // 4.12.198: nota entre paréntesis o corchetes tras el número («45 % (est.)», «80% (meta 90 %)», «12 % [aprox.]») se aparta
+    // (antes «—»); el negativo contable «(12 %)» no cambia porque no trae número antes del paréntesis.
+    v = v.replace(/(\d\s*%?)\s*(?:\([^()]*\)|\[[^\[\]]*\])\s*[*†‡]*\s*$/, '$1');
     const c = /^\s*(?:(>=?|≥|m[aá]s\s+de|mayor\s+(?:a|que)|arriba\s+de|over)|(<=?|≤|menos\s+de|menor\s+(?:a|que)|debajo\s+de|under))\s*(?=[+(]?\s*\d)/i.exec(v);
     if (c) {
       v = v.slice(c[0].length);

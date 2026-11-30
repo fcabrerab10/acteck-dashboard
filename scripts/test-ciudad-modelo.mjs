@@ -3106,3 +3106,8 @@ test('4.12.197: tolerancia «±» tras el valor', () => {
   assert.equal(temperaturaTexto('24 °C +/- 1'), '24°'); assert.equal(temperaturaTexto('24°C ±1'), '24°'); assert.equal(llegaBarco('45 días ± 5'), 'llega en 45 d');
   assert.equal(numero('±5'), 0); assert.equal(porcentaje('±5'), '—'); assert.equal(numero('1,200-'), -1200); assert.equal(numero('3-4'), 0);
 });
+test('4.12.198: porcentaje aparta la nota entre paréntesis o corchetes tras el número (4.12.198)', () => {
+  assert.equal(porcentaje('45 % (est.)'), '45 %'); assert.equal(porcentaje('80% (meta 90 %)'), '80 %'); assert.equal(porcentaje('12 % [aprox.]'), '12 %');
+  assert.equal(porcentaje('Avance: 45 % (estimado)'), '45 %'); assert.equal(porcentaje('45 (prom.)'), '45 %'); assert.equal(porcentaje('45 % (est.)', { signo: true }), '+45 %');
+  assert.equal(porcentaje('(12 %)'), '-12 %'); assert.equal(porcentaje('(3)'), '-3 %'); assert.equal(porcentaje('(est.)'), '—'); assert.equal(porcentaje('3 de 4 (norte)'), '75 %');
+});
