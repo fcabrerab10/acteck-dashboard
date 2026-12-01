@@ -1201,7 +1201,12 @@ const ACENTOS_ESTATUS = { transito: 'tránsito', maritimo: 'marítimo', producci
 // «CONCLUIDO» / «CANCELADO» exactos: «Cancelada» o «Concluida» seguían saliendo como barco en el mar.
 export function contenedorCerrado(x) {
   const s = unirTexto(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
-  return /(^|[^A-Z])(CONCLUID[OA]S?|CANCELAD[OA]S?|CERRAD[OA]S?)([^A-Z]|$)/.test(s.replace(/_/g, ' '));
+  // 4.15.15: «NO CERRADO» / «SIN CANCELAR» / «NOT CLOSED» ya no cuentan (antes el barco desaparecía) y se aceptan los de inglés
+  // («Cancelled», «CANCELED», «Closed»), como `estatusBarco()` acepta «In transit».
+  const t = s.replace(/[_-]/g, ' ');
+  const re = /(^|[^A-Z])(CONCLUID[OA]S?|CANCELAD[OA]S?|CERRAD[OA]S?|CANCELL?ED|CLOSED)(?=[^A-Z]|$)/g;
+  for (let m; (m = re.exec(t));) { if (!/(^|[^A-Z])(NO|SIN|NOT|UN)\s*$/.test(t.slice(0, m.index + m[1].length))) return true; }
+  return false;
 }
 export function estatusBarco(x) {
   // 4.12.167: sin puntuación alrededor («In transit.», «[ARRIVED]», «EN PUERTO:», «*Por zarpar*» → como la palabra sola;

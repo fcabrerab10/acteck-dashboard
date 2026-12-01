@@ -2745,6 +2745,9 @@ test('4.12.96: plural() lee el número en texto con unidad, «$» y «K»', () =
 test('4.12.100: contenedorCerrado() reconoce concluido/cancelado/cerrado en femenino, acentos y guiones', () => {
   for (const s of ['CONCLUIDO', 'Concluida', 'cancelado', 'CANCELADA', 'Cerrado', 'cerrada', ' CANCELADO ', 'PO_CANCELADA', 'Concluídos']) assert.equal(contenedorCerrado(s), true, s);
   for (const s of ['TRANSITO MARITIMO', 'EN PUERTO', '', null, undefined, 42, 'PROXIMO A ZARPAR', 'CERRADURA', 'INCONCLUIDO']) assert.equal(contenedorCerrado(s), false, String(s));
+  // 4.15.15: negación y estatus en inglés.
+  for (const s of ['Cancelled', 'CANCELED', 'closed', 'PO-CANCELADA', 'NO CERRADO; CANCELADO']) assert.equal(contenedorCerrado(s), true, s);
+  for (const s of ['NO CERRADO', 'Sin cancelar', 'NOT CLOSED', 'no-concluido', 'Uncancelled', 'CLOSEDOWN']) assert.equal(contenedorCerrado(s), false, s);
   const m = construirModelo({ contenedores: [
     { contenedor: 'A1', estatus: 'Cancelada', eta_puerto: '2026-12-05' },
     { contenedor: 'B2', estatus: 'Concluida', eta_puerto: '2026-12-05' },

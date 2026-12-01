@@ -198,6 +198,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (4.3.10) `rumboBarcos()` toma la ETA en texto («3», « 4 ») y trata la vacía o basura como sin ETA (antes «» se leía como 0 y el barco salía atracado) y acepta algo que no es lista; `acomodoEscritorios()` redondea n (3.7 → 3) y `cols` 0 ya no da NaN.
   - [x] (4.3.11) `acomodoRacks()` aguanta `cols` 0/decimal (antes x NaN/Infinity en los racks del CEDIS), `maxNiveles` inválido, marcas vacías y algo que no es lista; `circuitoVendedor()` acepta `tieneRuta` que no es función y `max` 0/decimal.
   - [x] (4.15.12) `textoEtiqueta()` ya no duplica «…» cuando el corte cae tras unos puntos suspensivos del texto («Andares……») y trata las comillas simples tipográficas ‘…’ y ‹…› como las demás al recortar.
+  - [x] (4.15.15) `contenedorCerrado()`: «NO CERRADO», «Sin cancelar», «NOT CLOSED» ya no cuentan como cerrados (antes el barco desaparecía del puerto) y acepta estatus en inglés («Cancelled», «CANCELED», «Closed»); +1 prueba con 11 casos (287).
   - [x] (4.15.14) `siNo()` pura y probada: `capasSonido()` lee día/lluvia tolerante («false», «0», «no», «noche» ya no cuentan como verdadero; antes `lluvia: 'false'` sonaba a lluvia y callaba a los pájaros) y acepta `is_day` 0/1 de Open-Meteo; ilegible → omisión.
   - [x] (4.15.13) `vistaCiudad()` lee centro, medidas, ángulo y aspecto en texto («12»): antes un centro en texto no viajaba y una medida en texto encuadraba como 8; medida negativa o basura → 8.
   - [x] (4.15.7) `textoEtiqueta()` quita caracteres de control e invisibles (BOM, ancho cero, guion suave); antes cuadritos en el letrero y contaban para el recorte.
@@ -533,6 +534,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-12-01 02:56 · v4.15.15 · Barcos: `contenedorCerrado()` respeta la negación («NO CERRADO», «Sin cancelar») y entiende «Cancelled»/«Closed»; +11 aserciones (287).
 - 2026-12-01 02:16 · v4.15.13 · Viajar a una ciudad: `vistaCiudad()` acepta centro/medidas/ángulo/aspecto en texto (antes no viajaba o encuadraba chico); +3 aserciones (287).
 - 2026-12-01 01:56 · v4.15.12 · Etiquetas flotantes: sin «……» doble al recortar tras puntos suspensivos y sin comillas simples tipográficas ‘ ‹ abiertas; +1 prueba (287).
 - 2026-12-01 01:16 · v4.15.10 · Etiquetas flotantes recortadas sin paréntesis, corchetes ni comillas abiertas sin cerrar, ni signo de apertura o diagonal colgando antes de «…»; +1 prueba (285).
