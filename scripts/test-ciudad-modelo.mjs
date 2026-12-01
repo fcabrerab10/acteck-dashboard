@@ -3320,3 +3320,12 @@ test('dsoTexto(): montos y días imposibles (centinelas) salen vacíos (4.15.25)
   for (const x of [9999, '99999', '9,999 días', '1.2 M', '$1,200.50', 'MXN 45', '45 pesos', 3651]) assert.equal(dsoTexto(x), '', String(x));
   assert.equal(dsoTexto(3650), 'DSO 3,650 días'); assert.equal(dsoTexto('45 días'), 'DSO 45 días'); assert.equal(dsoTexto('1.5 meses'), 'DSO 46 días');
 });
+
+test('nombrePersona(): relleno del ERP («N/A», «-», «Sin nombre», «TBD») usa el correo (4.18.2)', () => {
+  for (const n of ['N/A', 'n.a.', 's/n', '-', '—', '0', '???', '.', 'Sin nombre', 'sin asignar', 'No asignado', 'Por asignar', 'Desconocido', 'Ninguno', 'TBD', 'XXX'])
+    assert.equal(nombrePersona({ nombre: n, email: 'ana.lopez@x.com' }), 'Ana López', n);
+  assert.equal(nombrePersona({ nombre: 'N/A' }), 'Persona');
+  assert.equal(nombrePersona({ nombre: 'Na Li' }), 'Na Li');
+  assert.equal(nombrePersona({ nombre: 'Xóchitl' }), 'Xóchitl');
+  assert.equal(nombrePersona({ nombre: '(JP)' }), '(JP)');
+});

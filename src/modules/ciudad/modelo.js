@@ -1270,7 +1270,11 @@ function ordenNatural(n) {
   return a >= 1 && a <= 3 && b >= 1 && b <= 2 && !AREAS_NOMBRE.has(norm(m[2]).toLowerCase().replace(/\.$/, '')) ? `${m[2]} ${m[1]}` : n;
 }
 export function nombrePersona(p) {
-  const n = ordenNatural(unirTexto(p?.nombre).replace(/\s+/g, ' '));
+  // 4.18.2: relleno del ERP/Sheets («N/A», «-», «0», «???», «Sin nombre», «Por asignar», «Desconocido», «TBD», «XXX») no es
+  // nombre: se usa el correo (antes el globo y la tarjeta decían «N/A» o «Sin Asignar»).
+  let n = ordenNatural(unirTexto(p?.nombre).replace(/\s+/g, ' '));
+  const clave = /[1-9]/.test(n) && !/\p{L}/u.test(n) ? n : ''; // un número de empleado («123») queda si no hay correo
+  if (!/\p{L}/u.test(n) || /^\s*(?:n\s*\/\s*a|n\.\s*a\.?|s\s*\/\s*n|sin\s+(?:nombre|asignar|asignad[oa]|dato|datos|info)|no\s+asignad[oa]|por\s+asignar|desconocid[oa]|ningun[oa]?|tbd|x{2,})\s*\.?\s*$/i.test(n)) n = '';
   if (n && /\p{L}/u.test(n) && (!/\p{Ll}/u.test(n) || !/\p{Lu}/u.test(n))) {
     // 4.12.89: también tras guion o apóstrofo («ANA-MARÍA O'NEIL» → «Ana-María O'Neil»; antes «Ana-maría O'neil»).
     // 4.12.107: signos al inicio («(», comillas, ««») se apartan como en `nombreCiudad()`: «(JP)» → «(JP)» (sigla sin vocal),
@@ -1291,7 +1295,7 @@ export function nombrePersona(p) {
     .map((w) => w.charAt(0).toLocaleUpperCase('es-MX') + w.slice(1).toLocaleLowerCase('es-MX') + (/^\p{L}$/u.test(w) ? '.' : ''))
     // 4.12.153: el nombre sacado del correo también recupera acentos comunes («jose.perez@» → «José Pérez»; antes «Jose Perez»).
     .map((w) => (/[áéíóúñ]/i.test(w) ? w : ACENTOS_NOMBRE[norm(w)] || w)).join(' ');
-  return e || 'Persona';
+  return e || clave || 'Persona';
 }
 // Nombre de la tienda (4.7.39): «Pcel · Centro»; sin nombre de cuenta usa la clave, sin sucursal sólo la cuenta,
 // sin nada «Tienda». Es también la llave con que la tarjeta encuentra la tienda tocada (antes «Pcel · null» y la
