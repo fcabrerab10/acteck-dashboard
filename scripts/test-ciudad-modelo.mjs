@@ -3196,6 +3196,12 @@ test('4.15.2: ventanasOficina() con tope y estado «viaje» tolerante', () => {
   assert.equal(n(ventanasOficina([{ presencia: null }], 4)), 4);
 });
 
+test('4.15.7: textoEtiqueta() quita caracteres de control e invisibles', () => {
+  assert.equal(textoEtiqueta('\uFEFFGuadalajara'), 'Guadalajara'); assert.equal(textoEtiqueta('Mon\u200Bterrey\u00AD'), 'Monterrey');
+  assert.equal(textoEtiqueta('\u0000Mérida\u0007'), 'Mérida'); assert.equal(textoEtiqueta('\uFEFFnull'), ''); assert.equal(textoEtiqueta('\u200B\u200B'), '');
+  assert.equal(textoEtiqueta('Tij\u200Buana\tB.C.'), 'Tijuana B.C.'); assert.equal(textoEtiqueta('👨\u200D💻 Ventas'), '👨\u200D💻 Ventas');
+  assert.equal(textoEtiqueta('\u200B'.repeat(30) + 'León'), 'León');
+});
 test('4.15.5: textoEtiqueta() descarta objetos, listas, NaN y «null» escrito', () => {
   assert.equal(textoEtiqueta({}), ''); assert.equal(textoEtiqueta([]), ''); assert.equal(textoEtiqueta(['a']), '');
   assert.equal(textoEtiqueta(NaN), ''); assert.equal(textoEtiqueta(Infinity), ''); assert.equal(textoEtiqueta(true), '');

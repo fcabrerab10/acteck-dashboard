@@ -165,7 +165,9 @@ export const esChico = (s) => { const n = numLegible(s); return Number.isFinite(
 export function textoEtiqueta(texto, max = 24) {
   // 4.15.5: sólo texto o número finito; objeto, lista, NaN/Infinity o «null»/«undefined»/«NaN» escritos → '' (antes «[object Object]»).
   if (typeof texto === 'number' ? !Number.isFinite(texto) : typeof texto !== 'string') return '';
-  const t = String(texto).replace(/\s+/g, ' ').trim(); if (/^(?:null|undefined|nan|-?infinity)$/i.test(t)) return '';
+  // 4.15.7: caracteres de control e invisibles (BOM, espacio de ancho cero, guion suave, marcas de dirección) fuera; antes salían
+  // como cuadritos en el letrero, contaban para el recorte y «\uFEFFnull» no se reconocía como vacío. El ZWJ de los emojis se queda.
+  const t = String(texto).replace(/[\u0000-\u0008\u000E-\u001F\u007F-\u009F\u00AD\u200B\u200C\u200E\u200F\u2060\uFEFF]/g, '').replace(/\s+/g, ' ').trim(); if (/^(?:null|undefined|nan|-?infinity)$/i.test(t)) return '';
   max = Math.floor(Number(max)); if (!Number.isFinite(max) || max < 4) max = 24;
   const g = Array.from(t); if (g.length <= max) return t;
   let corte = g.slice(0, max - 1).join(''); const esp = corte.lastIndexOf(' ');
