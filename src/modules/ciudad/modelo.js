@@ -1553,8 +1553,13 @@ export function pluralEs(uno) {
   if (typeof uno !== 'string' || !uno.trim()) return '';
   const ws = uno.split(/(\s+)/);
   if (ws.filter((x) => x.trim()).length > 1) {
-    let prev = '';
-    return ws.map((x) => { if (!x.trim()) return x; const l = x.toLowerCase(), r = SIN_PLURAL.has(l) || TRAS_DE.has(prev) ? x : pluralPalabra(x); prev = l; return r; }).join('');
+    // 4.15.19: nombre propio tras la primera palabra (mayúscula inicial y no sigla) no cambia: «tienda Liverpool» → «tiendas
+    // Liverpool» (antes «tiendas Liverpooles»), salvo que todo venga en tipo título («Pedido Detenido» → «Pedidos Detenidos»).
+    let prev = '', i = 0; const pal = ws.filter((x) => x.trim()), titulo = pal.every((x) => SIN_PLURAL.has(x.toLowerCase()) || /^\p{Lu}/u.test(x));
+    return ws.map((x) => {
+      if (!x.trim()) return x; const l = x.toLowerCase(), propio = i++ > 0 && !titulo && /^\p{Lu}/u.test(x) && x !== x.toUpperCase();
+      const r = SIN_PLURAL.has(l) || TRAS_DE.has(prev) || propio ? x : pluralPalabra(x); prev = l; return r;
+    }).join('');
   }
   return uno.replace(/\S+/, pluralPalabra);
 }
@@ -1583,6 +1588,7 @@ function pluralPalabra(w) {
   if (irr) return w[0] === w[0].toLocaleUpperCase('es-MX') && w[0] !== w[0].toLocaleLowerCase('es-MX') ? irr[0].toLocaleUpperCase('es-MX') + irr.slice(1) : irr;
   let p;
   if (!/[aeiouáéíóúü]/i.test(w)) p = w; // abreviatura sin vocal («pz», «km», «kg») no cambia
+  else if (May && w.length > 1 && /[SX]$/.test(w)) p = w; // 4.15.19: sigla en S/X igual («CEDIS», «UPS»; antes «CEDISs»)
   else if (May || /[aeiouáéíóúAEIOUÁÉÍÓÚ]$/.test(w) || !/[a-záéíóúüñ]$/i.test(w)) p = `${w}s`;
   else if (/[^aeiou][áéíóú][ns]$/i.test(w)) p = `${w.slice(0, -2)}${SIN_TILDE[w.slice(-2, -1)]}${w.slice(-1)}es`; // «autobuses»; «país» (hiato) cae abajo
   else if (ult === 'z' || ult === 'Z') p = `${w.slice(0, -1)}${ult === 'z' ? 'ces' : 'CES'}`;
