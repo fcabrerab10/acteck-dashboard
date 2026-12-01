@@ -158,6 +158,19 @@ export const esChico = (s) => { const n = numLegible(s); return Number.isFinite(
 
 // Etiquetas sin encimarse: cajas en pixeles de pantalla { x, y (centro), w, h, prioridad }; se quedan las de mayor prioridad
 // (empate: la primera) y se esconden las que chocan con una ya puesta. Regresa un arreglo de booleanos en el orden recibido.
+// Texto de la etiqueta flotante (4.15.4): limpia espacios, null/undefined → '' y recorta a `max` caracteres visibles
+// (emojis cuentan como uno) con «…», cortando en el último espacio si queda cerca; antes una marca o ciudad larga
+// salía como un letrero enorme que tapaba la escena y chocaba con todo en `etiquetasSinEncimar()`.
+export function textoEtiqueta(texto, max = 24) {
+  if (texto == null) return '';
+  const t = String(texto).replace(/\s+/g, ' ').trim();
+  max = Math.floor(Number(max)); if (!Number.isFinite(max) || max < 4) max = 24;
+  const g = Array.from(t); if (g.length <= max) return t;
+  let corte = g.slice(0, max - 1).join(''); const esp = corte.lastIndexOf(' ');
+  if (esp >= Math.floor(max * 0.6)) corte = corte.slice(0, esp);
+  return corte.replace(/[\s.,;:·\-–—]+$/u, '') + '…';
+}
+
 export function etiquetasSinEncimar(cajas, margen = 4) {
   cajas = Array.isArray(cajas) ? cajas : [];
   margen = Number(margen); if (!Number.isFinite(margen) || margen < 0) margen = 4; // margen inválido ya no deja todas encimadas
