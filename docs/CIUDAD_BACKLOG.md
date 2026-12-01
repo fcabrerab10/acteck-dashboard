@@ -509,6 +509,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (4.12.204) 2026-11-30 05:56 · `fechaCorta()` lee la parte del mes («finales de diciembre», «a mediados de mes», «principios de enero de 2027», «fin de mes», «end of month», «late December», «mid-Jan 2027»: principios = 1, mediados = 15, finales = último día); antes sin fecha en tarjetas de barco y camión; +1 prueba (275).
   - [x] (4.15.3) 2026-11-30 22:56 · Rendimiento: el hover ya no lanza el raycast contra todas las instancias en cada cuadro; si el cursor y la cámara no cambian se repite cada 6 cuadros (gente/vehículos que pasan) y el toque/clic fuerza la elección (`escena/interaccion.js#elegir`). Probado en el harness headless sin errores.
   - [x] (4.15.4) 2026-11-30 23:16 · Legibilidad: `textoEtiqueta()` pura y probada limpia espacios y recorta a 24 caracteres con «…» (corta en palabra) las etiquetas flotantes (marcas, ciudades, pines, cierre); antes un nombre largo salía como letrero enorme que tapaba la escena; +1 prueba (279).
+  - [x] (4.15.5) 2026-11-30 23:36 · `textoEtiqueta()` acepta sólo texto o número finito: objetos, listas, NaN/Infinity y «null»/«NaN» escritos ya no salen como «[object Object]» o «NaN» en las etiquetas flotantes; +1 prueba (280).
 
 ## Necesita a Fernando (el agente no lo hace)
 
@@ -523,6 +524,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-11-30 23:36 · v4.15.5 · Etiquetas flotantes sin «[object Object]» ni «NaN» (`textoEtiqueta()` sólo texto/número finito); +1 prueba (280).
 - 2026-11-30 23:16 · v4.15.4 · Etiquetas flotantes largas se recortan a 24 caracteres con «…» (`textoEtiqueta()`); +1 prueba (279).
 - 2026-11-30 06:15 · v4.12.205 · Plazos compuestos («1 semana y 2 días», «1 mes, 5 días», «3 días + 12 h») se suman en ETAs, antigüedad y días del CEDIS (antes sin texto); +1 prueba (276).
 - 2026-11-30 05:35 · v4.12.203 · `fechaCorta()` lee plazos en meses («en 2 meses», «hace un mes», «el próximo mes», «a month ago»); 31 ene + 1 mes = 28 feb; +1 prueba (274).

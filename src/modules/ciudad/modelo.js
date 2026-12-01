@@ -162,8 +162,9 @@ export const esChico = (s) => { const n = numLegible(s); return Number.isFinite(
 // (emojis cuentan como uno) con «…», cortando en el último espacio si queda cerca; antes una marca o ciudad larga
 // salía como un letrero enorme que tapaba la escena y chocaba con todo en `etiquetasSinEncimar()`.
 export function textoEtiqueta(texto, max = 24) {
-  if (texto == null) return '';
-  const t = String(texto).replace(/\s+/g, ' ').trim();
+  // 4.15.5: sólo texto o número finito; objeto, lista, NaN/Infinity o «null»/«undefined»/«NaN» escritos → '' (antes «[object Object]»).
+  if (typeof texto === 'number' ? !Number.isFinite(texto) : typeof texto !== 'string') return '';
+  const t = String(texto).replace(/\s+/g, ' ').trim(); if (/^(?:null|undefined|nan|-?infinity)$/i.test(t)) return '';
   max = Math.floor(Number(max)); if (!Number.isFinite(max) || max < 4) max = 24;
   const g = Array.from(t); if (g.length <= max) return t;
   let corte = g.slice(0, max - 1).join(''); const esp = corte.lastIndexOf(' ');

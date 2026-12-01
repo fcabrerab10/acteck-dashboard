@@ -3196,6 +3196,12 @@ test('4.15.2: ventanasOficina() con tope y estado «viaje» tolerante', () => {
   assert.equal(n(ventanasOficina([{ presencia: null }], 4)), 4);
 });
 
+test('4.15.5: textoEtiqueta() descarta objetos, listas, NaN y «null» escrito', () => {
+  assert.equal(textoEtiqueta({}), ''); assert.equal(textoEtiqueta([]), ''); assert.equal(textoEtiqueta(['a']), '');
+  assert.equal(textoEtiqueta(NaN), ''); assert.equal(textoEtiqueta(Infinity), ''); assert.equal(textoEtiqueta(true), '');
+  assert.equal(textoEtiqueta(' null '), ''); assert.equal(textoEtiqueta('NaN'), ''); assert.equal(textoEtiqueta('undefined'), '');
+  assert.equal(textoEtiqueta(1250), '1250'); assert.equal(textoEtiqueta('Nanchital'), 'Nanchital');
+});
 test('4.15.4: textoEtiqueta() limpia y recorta etiquetas largas con «…»', () => {
   assert.equal(textoEtiqueta(null), ''); assert.equal(textoEtiqueta(undefined), ''); assert.equal(textoEtiqueta(0), '0');
   assert.equal(textoEtiqueta('  San   Luis  Potosí '), 'San Luis Potosí');
