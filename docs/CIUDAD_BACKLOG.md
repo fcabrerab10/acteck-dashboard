@@ -539,6 +539,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-12-01 04:36 · v4.15.20 · Porcentajes: 99.5 %–99.99 % dice «>99 %» y no «100 %» (cuota/meta casi cumplida no se ve cumplida).
 - 2026-12-01 04:16 · v4.15.19 · Plurales: siglas en S/X sin «s» extra («CEDIS») y nombres propios sin plural («tiendas Liverpool»); +1 bloque de aserciones (289).
 - 2026-12-01 03:36 · v4.15.17 · Antigüedad y ETAs: `leeDias()` entiende minutos, segundos y «un momento», «unos minutos», «un rato», «ahorita», «just now» (= hoy; antes sin texto en «hace N d» y en llegadas); +1 prueba (289).
 - 2026-12-01 03:15 · v4.15.16 · Nombres de ciudad: `nombreCiudad()` descarta «null», «N/A», «S/N», «Sin ciudad», «Desconocida» (antes «va a X (Null)»); +1 prueba (288).
