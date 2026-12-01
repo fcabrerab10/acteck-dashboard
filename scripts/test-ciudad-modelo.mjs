@@ -3276,3 +3276,10 @@ test('temperaturaTexto(): «℃» / «℉» de un carácter y etiqueta al final 
   assert.equal(temperaturaTexto('24 °C máx'), '24°'); assert.equal(temperaturaTexto('18° mín.'), '18°'); assert.equal(temperaturaTexto('24 actual'), '24°');
   assert.equal(temperaturaTexto('18-24 ℃ max'), '24°'); assert.equal(temperaturaTexto('máx'), ''); assert.equal(temperaturaTexto('℃'), '');
 });
+test('haceDias()/faltanDias(): minutos, segundos y «un momento» = hoy (4.15.17)', () => {
+  assert.equal(haceDias('hace 5 minutos'), 'hoy'); assert.equal(haceDias('hace 45 seg'), 'hoy'); assert.equal(haceDias('30 min atrás'), 'hoy');
+  assert.equal(haceDias('hace un momento'), 'hoy'); assert.equal(haceDias('hace unos minutos'), 'hoy'); assert.equal(haceDias('a few minutes ago'), 'hoy');
+  assert.equal(haceDias('ahorita'), 'hoy'); assert.equal(haceDias('hace 2000 minutos'), 'ayer'); assert.equal(faltanDias('en 10 minutos'), 'hoy');
+  assert.equal(faltanDias('in 10 minutes'), 'hoy'); assert.equal(faltanDias('en un rato'), 'hoy'); assert.equal(haceDias('5 m'), '');
+  assert.equal(haceDias('3 meses'), 'hace 3 meses'); assert.equal(dsoTexto('5 minutos'), '');
+});

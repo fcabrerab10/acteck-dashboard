@@ -1656,6 +1656,9 @@ const leeDias = (v) => {
   // (antes «sin ETA» / sin texto); «(aprox.)» entre paréntesis al final también se quita.
   const prox = FUTURO_REL.exec(v); if (prox) return /semana/i.test(prox[0]) ? 7 : 30.4;
   v = v.replace(/^\s*(?:~|≈|aprox(?:imadamente|\.)?|unos|unas|cerca\s+de|alrededor\s+de|como)\s*(?=[\d\p{L}])/iu, '').replace(/\s*\(\s*(?:aprox(?:imadamente|\.)?|aprox|~)\s*\)\s*$/i, '').replace(/\s+(?:aprox(?:imadamente|\.)?|aprox)\s*$/i, '');
+  // 4.15.17: lo que es de hace o en un rato («un momento», «unos minutos», «un rato», «ahorita», «recién», «just now», «a few
+  // minutes») vale 0 días: «hoy» (antes sin texto en la antigüedad y en las ETAs).
+  if (/^\s*(?:(?:un|una|a|a\s+few|few|unos\s+pocos|pocos)\s+)?(?:momentos?|rato|ratito|instante|minutos|segundos|moments?|minutes|seconds)\.?\s*$|^\s*(?:ahorita|ahora(?:\s+mismo)?|reci[eé]n|just\s+now|right\s+now|now)\.?\s*$/i.test(v)) return 0;
   const w = NUM_PALABRA.exec(v); if (w) v = `${PALABRAS_NUM[w[1].toLowerCase()]} ${v.slice(w[0].length)}`;
   // 4.12.112: «y medio/a» al final suma media unidad («1 año y medio» = 1.5 años, «2 semanas y media» = 17.5 d).
   const y = /^\s*(\d+)\s+(\S+)\s+y\s+medi[oa]\.?\s*$/i.exec(v); if (y) v = `${Number(y[1]) + 0.5} ${y[2]}`;
@@ -1668,6 +1671,9 @@ const leeDias = (v) => {
   const cmp = /^\s*(\d+(?:[.,]\d+)?\s*(?:d[ií]as?|d|semanas?|sem\.?|meses|mes|a[ñn]os?|quincenas?|horas?|hrs?|h))\s*(?:,|\+|\b(?:y|and)\b)?\s*(\d+(?:[.,]\d+)?\s*\p{L}+\.?)\s*$/iu.exec(v);
   if (cmp) { const a = leeDias(cmp[1]), b = leeDias(cmp[2]); if (a != null && b != null && Number.isFinite(a) && Number.isFinite(b)) return a + b; }
   const h = /^\s*([-+]?\d+(?:[.,]\d+)?)\s*(?:horas?|hrs?|h)\.?\s*$/i.exec(v); if (h) return Number(h[1].replace(',', '.')) / 24;
+  // 4.15.17: minutos y segundos («5 minutos», «30 min», «45 seg», «10 minutes»; la «m» sola no: puede ser mes) → fracción de día.
+  const mi = /^\s*([-+]?\d+(?:[.,]\d+)?)\s*(?:minutos?|mins?|minutes?)\.?\s*$/i.exec(v); if (mi) return Number(mi[1].replace(',', '.')) / 1440;
+  const sg = /^\s*([-+]?\d+(?:[.,]\d+)?)\s*(?:segundos?|segs?|seconds?|secs?)\.?\s*$/i.exec(v); if (sg) return Number(sg[1].replace(',', '.')) / 86400;
   const q = QUINCENAS.exec(v); if (q) return Number(q[1].replace(',', '.')) * 15;
   const s = SEMANAS.exec(v); if (s) return Number(s[1].replace(',', '.')) * 7;
   const m = MESES_ANIOS.exec(v); if (m) return Number(m[1].replace(',', '.')) * (m[2][0].toLowerCase() === 'm' ? 30.4 : 365);

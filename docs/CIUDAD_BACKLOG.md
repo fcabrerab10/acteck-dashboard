@@ -178,6 +178,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (3.90.81) Pruebas de coherencia: proyección (GDL en el origen, rumbos de Monterrey/Mérida/Tijuana), coordenadas del catálogo dentro de México, cada cuenta con color y sede existente, `CIUDAD_POR_ESTADO` válido, `hexCss` y `norm`.
   - [x] (3.90.82) Legibilidad de nombres: `nombreCiudad()` puro y probado (acentos «San Luis Potosí», «Ciudad Juárez», conectores en minúscula «Lagos de Moreno», CDMX) en etiquetas, pines, tarjetas de ciudad/camión/vendedor, buscador y minimapa.
   - [x] (4.12.1) Tarjeta de la oficina: pendientes/hechas/genéricos en texto o negativos ya no se concatenan ni restan.
+  - [x] (4.15.17) `haceDias()` / `faltanDias()`: «hace 5 minutos», «en 10 min», «hace un momento» = hoy.
   - [x] (3.90.83) Cifras cortas: `cifraCorta()` pura y probada (999 600 ya no sale «1000 K» sino «1.0 M», negativos con signo) en etiquetas, tarjetas y `pesosCorto`; la cartera vencida del panel usa `pesosCorto` (antes «$0.0 M» para montos chicos).
   - [x] (3.90.84) Listas cortas sin vacíos ni repetidos: `listaCorta()` limpia espacios, quita nulos/duplicados y el «+N» cuenta sólo lo que falta (POs del barco en la tarjeta del puerto).
   - [x] (3.90.85) `cuotaRitmo()` aguanta fecha inválida (usa hoy) y venta faltante (0): ya no sale «NaN %» en rojo en la capa/tarjeta de cuota.
@@ -535,6 +536,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-12-01 03:36 · v4.15.17 · Antigüedad y ETAs: `leeDias()` entiende minutos, segundos y «un momento», «unos minutos», «un rato», «ahorita», «just now» (= hoy; antes sin texto en «hace N d» y en llegadas); +1 prueba (289).
 - 2026-12-01 03:15 · v4.15.16 · Nombres de ciudad: `nombreCiudad()` descarta «null», «N/A», «S/N», «Sin ciudad», «Desconocida» (antes «va a X (Null)»); +1 prueba (288).
 - 2026-12-01 02:56 · v4.15.15 · Barcos: `contenedorCerrado()` respeta la negación («NO CERRADO», «Sin cancelar») y entiende «Cancelled»/«Closed»; +11 aserciones (287).
 - 2026-12-01 02:16 · v4.15.13 · Viajar a una ciudad: `vistaCiudad()` acepta centro/medidas/ángulo/aspecto en texto (antes no viajaba o encuadraba chico); +3 aserciones (287).
