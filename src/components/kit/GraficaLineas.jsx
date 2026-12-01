@@ -262,7 +262,7 @@ export default function GraficaLineas({
           </defs>
           {!mini && <CartesianGrid vertical={false} stroke={theme.border} strokeOpacity={0.6} />}
           <XAxis dataKey="x" hide={mini} tick={tickX} axisLine={false} tickLine={false} interval={compacto && datos.length > 12 ? 'preserveStartEnd' : 0} height={mini ? 0 : compacto ? 18 : 22} />
-          <YAxis yAxisId="izq" hide={compacto} tickFormatter={ejeYFmt} tick={tick} axisLine={false} tickLine={false} width={compacto ? 0 : 40}
+          <YAxis yAxisId="izq" hide={compacto} tickFormatter={ejeYFmt} tick={tick} axisLine={false} tickLine={false} width={compacto ? 0 : 52}
             tickCount={4} domain={desdeCero ? [0, 'auto'] : ['auto', 'auto']} />
           {conEjeDer && <YAxis yAxisId="der" orientation="right" hide domain={[0, 'auto']} />}
           {!mini && <Tooltip cursor={false} content={() => null} isAnimationActive={false} />}

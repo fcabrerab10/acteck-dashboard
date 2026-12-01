@@ -10,12 +10,14 @@
 //            historia que venga: sirve para saber si algo «es la primera vez».
 //   categoriaDe → opcional, { clave: categoria } para no listar una categoría que ya explica un solo SKU listado.
 
+import { compacto } from '../../../lib/format.js';
+
 const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 const N = (v) => (v == null || v === '' || Number.isNaN(Number(v)) ? 0 : Number(v));
 const idx = (a, m) => N(a) * 12 + (N(m) - 1);
 const money = (n) => {
   const v = Math.abs(N(n));
-  if (v >= 1e6) return `$${(v / 1e6).toFixed(v >= 1e7 ? 0 : 1)}M`;
+  if (v >= 1e6) return `$${compacto(v)}`;
   if (v >= 1e3) return `$${Math.round(v / 1e3)}K`;
   return `$${Math.round(v)}`;
 };

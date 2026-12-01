@@ -1,6 +1,7 @@
 // Drill de una cuenta de Sell Out · en línea, debajo de su fila, con pestañas (opción A).
 // Sólo aparecen las pestañas cuya fuente trae el dato para esa cuenta
 // (regla de disponibilidad: si no viene, no se muestra — ni un guion).
+import { compacto } from '../../../lib/format.js';
 import React, { lazy, Suspense, useMemo, useState } from 'react';
 import { Share2, ArrowUpRight } from 'lucide-react';
 import { useTheme } from '../../../lib/themeContext';
@@ -151,7 +152,7 @@ export default function DrillCuenta({ fila, anio, mes, corteDia, estadoSel, onEs
                 { key: 'skus', label: 'SKUs', width: 52, render: (r) => fmtInt(r.skus) },
                 { key: 'tend', label: '6 m', align: 'left', width: 150, render: (r) => (
                   <span style={{ display: 'inline-flex', gap: 2 }}>
-                    {r.tendencia.map((v, i) => <HeatCell key={i} v={v} max={Math.max(...r.tendencia)} fmt={(n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : `${Math.round(n / 1e3)}K`)} />)}
+                    {r.tendencia.map((v, i) => <HeatCell key={i} v={v} max={Math.max(...r.tendencia)} fmt={(n) => (n >= 1e6 ? `${compacto(n)}` : `${Math.round(n / 1e3)}K`)} />)}
                   </span>
                 ) },
               ]} />

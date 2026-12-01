@@ -7,6 +7,7 @@
 // ─ Panel plegable "Historial de cortes" (serie semanal con GraficaLineas del kit + tabla; click en una semana = corte seleccionado)
 // Preserva la data que ya cargaba (estados_cuenta + detalle + clientes_credito_config + v_fact_cliente_mes).
 
+import { compacto } from '../../lib/format.js';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { supabase, DB_CONFIGURED } from '../../lib/supabase';
 import { useTheme } from '../../lib/themeContext';
@@ -29,7 +30,7 @@ const DIA_MS = 1000 * 60 * 60 * 24;
 const fmt$ = (v) => {
   const n = Number(v || 0);
   const abs = Math.abs(n);
-  if (abs >= 1e6) return `$${(n / 1e6).toFixed(abs >= 1e7 ? 1 : 2)}M`;
+  if (abs >= 1e6) return `$${compacto(n)}`;
   if (abs >= 1e3) return `$${(n / 1e3).toFixed(0)}K`;
   return `$${Math.round(n).toLocaleString('es-MX')}`;
 };

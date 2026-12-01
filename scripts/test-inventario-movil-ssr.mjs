@@ -162,7 +162,7 @@ test('frase del hero con y sin permiso sensible', () => {
   assert.match(f, /^6,210 pz en piso, 399 días al ritmo de los 3 meses cerrados; 1 SKU agotado con demanda y 2,300 pz llegan en octubre\.$/);
   assert.ok(!/\$/.test(f));
   // Sin nada en camino ni agotados.
-  assert.equal(calc.fraseInventario({ res: { valor: 1e6, piezas: 10, diasInv: null, agotados: 0 }, llega: calc.llegadas({ pos: [], hoy: HOY }), sensible: true }), '$1.0M en piso.');
+  assert.equal(calc.fraseInventario({ res: { valor: 1e6, piezas: 10, diasInv: null, agotados: 0 }, llega: calc.llegadas({ pos: [], hoy: HOY }), sensible: true }), '$1,000K en piso.');
 });
 
 test('tabla de stock al cierre: una fila por SKU con la ventana de 12 meses, ordenada por el último mes con foto', () => {

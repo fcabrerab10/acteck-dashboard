@@ -4,6 +4,7 @@
 // (construirFilas · totalesDeFilas · porCanal · semanasInventario); aquí sólo se decide el período y se arma lo que
 // pinta la pantalla: hero, 4 KPIs, serie de 12 meses, mixes y la tabla por SKU. Pruebas en
 // scripts/test-sellout-sellin-movil-ssr.mjs.
+import { compacto } from '../../../lib/format.js';
 import {
   construirFilas, totalesDeFilas, ultimoDiaConVenta, sumaUltimosMeses, semanasInventario, idxMes, yoy as yoyDe, MESES, MESES_LARGO, canalLabel,
 } from '../../../modules/comercial/sellout/calculo.js';
@@ -14,7 +15,7 @@ const N = (v) => (v == null || v === '' || Number.isNaN(Number(v)) ? 0 : Number(
 const money = (n) => {
   if (n == null || !Number.isFinite(Number(n))) return '—';
   const v = Number(n), a = Math.abs(v), s = v < 0 ? '-' : '';
-  if (a >= 1e6) return `${s}$${(a / 1e6).toFixed(a >= 1e8 ? 0 : 1)} M`;
+  if (a >= 1e6) return `${s}$${compacto(a)}`;
   if (a >= 1e3) return `${s}$${(a / 1e3).toFixed(0)} K`;
   return `${s}$${Math.round(a)}`;
 };

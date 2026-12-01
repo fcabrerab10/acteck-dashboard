@@ -4,6 +4,7 @@
 // v_medidas_inventario (medidas del director) ya normalizadas con lib/medidas.js#inventarioDesdeVista; aquí sólo se
 // derivan las lecturas de la pantalla: frase del hero, cambio contra el cierre del mes pasado, qué llega este mes,
 // serie de 12 meses (inventario al cierre vs venta promedio de 3 meses) y mixes por categoría · marca · almacén.
+import { compacto } from '../../../lib/format.js';
 import { divide, diasInventario } from '../../../lib/medidas.js';
 import { marcaDeSku, normalizarMarca } from '../../../lib/marcas.js';
 import { ultimosMeses } from '../sellout/calculo.js';
@@ -18,7 +19,7 @@ export const fmtPz = (n) => (n == null || !Number.isFinite(Number(n)) ? '—' : 
 export const fmtDinero = (n) => {
   if (n == null || !Number.isFinite(Number(n))) return '—';
   const a = Math.abs(Number(n)); const s = Number(n) < 0 ? '-' : '';
-  if (a >= 1e6) return `${s}$${(a / 1e6).toFixed(1)}M`;
+  if (a >= 1e6) return `${s}$${compacto(a)}`;
   if (a >= 1e3) return `${s}$${Math.round(a / 1e3)}K`;
   return `${s}$${Math.round(a)}`;
 };

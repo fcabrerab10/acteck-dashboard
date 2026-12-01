@@ -1,4 +1,5 @@
 // Piezas de UI compartidas de Pagos V3 · sólo kit + tokens (nada de Tailwind de color).
+import { compacto } from '../../../lib/format.js';
 import React from 'react';
 import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
@@ -12,7 +13,7 @@ export const mxn = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('es-MX
 export const mxn2 = (n) => '$' + (Number(n) || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export const mxnCorto = (n) => {
   const v = Number(n) || 0;
-  if (Math.abs(v) >= 1e6) return `$${(v / 1e6).toFixed(2)} M`;
+  if (Math.abs(v) >= 1e6) return `$${compacto(v)}`;
   if (Math.abs(v) >= 1e3) return `$${Math.round(v / 1e3)} K`;
   return mxn(v);
 };

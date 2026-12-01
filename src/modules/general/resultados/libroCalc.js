@@ -2,6 +2,8 @@
 // Todo recibe el índice de `indexar(rows)` y devuelve números listos para pintar; nada de red ni de React.
 // Convenciones: los montos del libro vienen en pesos (cartera en miles); los gastos y el costo se devuelven
 // POSITIVOS y la pantalla los pinta entre paréntesis; `alcance` = real ÷ presupuesto (gastos al revés en el tono).
+import { compacto } from '../../../lib/format.js';
+
 export const MESES_LBL = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 export const MESES_FULL = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
@@ -214,7 +216,7 @@ export function gastosPorCuentaMes(idx, anio, meses) {
 export function fmtM(v) {
   if (v == null) return '—';
   const a = Math.abs(v);
-  if (a >= 1e6) return `${(v / 1e6).toFixed(a >= 1e8 ? 0 : 1)}M`;
+  if (a >= 1e6) return `${compacto(v)}`;
   if (a >= 1e3) return `${(v / 1e3).toFixed(0)}K`;
   return `${Math.round(v)}`;
 }

@@ -27,16 +27,25 @@ export function money(n) {
   return NUM_MXN.format(aNumero(n));
 }
 
-/** $1.2M · $820K · $950 — para KPIs y ejes. Nulo/NaN → '—'. 0 → '$0'. */
+/**
+ * Parte numérica abreviada SIN perder cifras (2026-12-01, Fernando: «no únicamente 3.52, quiero ver 3,524»):
+ *   ≥ 1,000 M → «1,234M» · ≥ 100 K → «3,352K» / «820K» · menos → «82,340». Conserva el signo. Es la única regla:
+ *   todo formato compacto de dinero del dashboard pasa por aquí (antes cada pantalla pintaba «3.35M» a su modo).
+ */
+export function compacto(n) {
+  const v = Number(n) || 0, a = Math.abs(v), s = v < 0 ? '-' : '';
+  if (a >= 1e9) return `${s}${NUM_INT.format(Math.round(a / 1e6))}M`;
+  if (a >= 1e5) return `${s}${NUM_INT.format(Math.round(a / 1e3))}K`;
+  return `${s}${NUM_INT.format(Math.round(a))}`;
+}
+
+/** $3,352K · $820K · $82,340 — para KPIs y ejes. Nulo/NaN → '—'. 0 → '$0'. */
 export function moneyCompact(n) {
   if (!esNumero(n)) return '—';
   const v = aNumero(n);
   const a = Math.abs(v);
   const s = v < 0 ? '-' : '';
-  if (a >= 1e9) return `${s}$${trimDec((a / 1e9).toFixed(1))}B`;
-  if (a >= 1e6) return `${s}$${trimDec((a / 1e6).toFixed(1))}M`;
-  if (a >= 1e3) return `${s}$${Math.round(a / 1e3)}K`;
-  return `${s}$${Math.round(a)}`;
+  return `${s}$${compacto(a)}`;
 }
 
 /**
@@ -50,13 +59,8 @@ export function moneyCompact(n) {
 export function moneyCompact1(n, { signo = 'interno' } = {}) {
   const x = n == null || n === '' || Number.isNaN(Number(n)) ? 0 : Number(n);
   const a = Math.abs(x);
-  if (signo === 'interno') {
-    if (a >= 1e6) return `$${(x / 1e6).toFixed(1)}M`;
-    if (a >= 1e3) return `$${Math.round(x / 1e3)}K`;
-    return `$${Math.round(x)}`;
-  }
-  const s = a >= 1e6 ? `$${(a / 1e6).toFixed(1)}M` : a >= 1e3 ? `$${Math.round(a / 1e3)}K` : `$${Math.round(a)}`;
-  return (x < 0 ? signo : '') + s;
+  if (signo === 'interno') return `$${compacto(x)}`;
+  return (x < 0 ? signo : '') + `$${compacto(a)}`;
 }
 
 /** 1,234,567 — entero con separador de miles es-MX. Nulo/NaN → '—'. */

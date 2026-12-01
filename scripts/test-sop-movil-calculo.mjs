@@ -88,7 +88,7 @@ test('calcularMisClientes: inventario del cliente primero, FIFO nuestro + tráns
   assert.equal(res.comprar.length, 1); assert.equal(res.comprar[0].piezas, 380); assert.equal(res.comprar[0].desde, '2026-12'); assert.equal(res.comprar[0].tienePo, true);
   assert.deepEqual(res.comprar[0].clientes.map((c) => c.key), ['digitalife', 'pcel']);
   assert.equal(res.totales.falta, 380); assert.equal(res.totales.usd, 380 * 82);
-  assert.match(fraseMisClientes(res), /Faltan 380 pz \(\$31K USD\) y el primer hueco es en diciembre/);
+  assert.match(fraseMisClientes(res), /Faltan 380 pz \(\$31,160 USD\) y el primer hueco es en diciembre/);
   assert.match(fraseMisClientes(res, { sensible: false }), /Faltan 380 pz y el primer hueco/);
   const vacio = calcularMisClientes({ clientes: [{ key: 'pcel', label: 'PCEL', forecast: [], stock: new Map() }], ventana, hoy: HOY });
   assert.match(fraseMisClientes(vacio), /Todavía no hay forecast/);

@@ -7,6 +7,7 @@
 // ocultarSensible: esconde Contribución/MC (permiso `sensible`).
 // 2026-11-18: el cálculo vive en comparador/calculo.js y las consultas en comparador/datos.js (los comparte el celular:
 // src/movil/pestanas/comparador/ComparadorM.jsx). Aquí sólo queda el layout de escritorio.
+import { compacto } from '../../lib/format.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import { formatMXN } from '../../lib/utils';
 import { useTheme } from '../../lib/themeContext';
@@ -19,7 +20,7 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGri
 const money = (n) => {
   if (n == null || isNaN(n)) return '—';
   const a = Math.abs(n); const s = n < 0 ? '−' : '';
-  if (a >= 1e6) return `${s}$${(a / 1e6).toFixed(a >= 1e8 ? 0 : 1)}M`;
+  if (a >= 1e6) return `${s}$${compacto(a)}`;
   if (a >= 1e3) return `${s}$${(a / 1e3).toFixed(0)}K`;
   return `${s}$${Math.round(a).toLocaleString('es-MX')}`;
 };

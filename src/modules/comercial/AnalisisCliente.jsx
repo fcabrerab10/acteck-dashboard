@@ -1,3 +1,4 @@
+import { compacto } from '../../lib/format.js';
 import React, { useState, useEffect } from "react";
 import { supabase, DB_CONFIGURED } from '../../lib/supabase';
 import { clientes } from '../../lib/constants';
@@ -79,7 +80,7 @@ export default function AnalisisCliente({ cliente, clienteKey }) {
   }, [cliente, clienteKey, anio]);
 
   // —— Helpers ——
-  var fmtM = function(v) { return "$" + (Number(v||0)/1000000).toFixed(2) + "M"; };
+  var fmtM = function(v) { return "$" + compacto(Number(v||0)); };
   var fmtK = function(v) { return "$" + (Number(v||0)/1000).toFixed(0) + "K"; };
   var fmtMoney = function(v) { return "$" + Number(v||0).toLocaleString("es-MX", {minimumFractionDigits:0}); };
   var fmtPct = function(v) { return (Number(v||0)).toFixed(1) + "%"; };

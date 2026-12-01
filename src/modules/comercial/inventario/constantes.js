@@ -1,3 +1,4 @@
+import { compacto } from '../../../lib/format.js';
 import { estadoCobertura, PERFILES, TONOS, ETIQUETAS } from '../../../lib/cobertura.js';
 // Inventario global · constantes y formateadores compartidos (V3).
 
@@ -101,7 +102,7 @@ export const fmtCompact = (n) => {
   if (n == null || isNaN(n)) return '—';
   const a = Math.abs(Number(n));
   const sign = Number(n) < 0 ? '-' : '';
-  if (a >= 1e6) return sign + '$' + (a / 1e6).toFixed(2) + 'M';
+  if (a >= 1e6) return sign + '$' + compacto(a);
   if (a >= 1e3) return sign + '$' + (a / 1e3).toFixed(0) + 'K';
   return sign + '$' + Math.round(a);
 };

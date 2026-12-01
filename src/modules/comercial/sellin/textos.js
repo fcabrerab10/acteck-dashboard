@@ -1,5 +1,7 @@
 // Sell In consolidado · helpers compartidos (búsqueda sin acentos, formatos, colores por año/roadmap/canal).
 
+import { compacto } from '../../../lib/format.js';
+
 export const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 export const MESES_LARGO = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 export const CLIENTES_CLAVE = ['digitalife', 'pcel', 'dicotech'];
@@ -24,7 +26,7 @@ export const fmtPct = (n, d = 0) => (n == null || !isFinite(n) ? '—' : `${n.to
 export const fmtMoneyShort = (n) => {
   if (n == null || !isFinite(n)) return '—';
   const a = Math.abs(n), s = n < 0 ? '-' : '';
-  if (a >= 1e6) return `${s}$${(a / 1e6).toFixed(a >= 1e8 ? 0 : a >= 1e7 ? 1 : 2)}M`;
+  if (a >= 1e6) return `${s}$${compacto(a)}`;
   if (a >= 1e3) return `${s}$${(a / 1e3).toFixed(0)}K`;
   return `${s}$${Math.round(a)}`;
 };

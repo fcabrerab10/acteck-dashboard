@@ -1,4 +1,5 @@
 // Cálculos puros del Home V3 · sin React, sin red. Entradas: data de useHomeData + config.
+import { compacto } from '../../../lib/format.js';
 import { MESES, META_INV_DIAS, Q_MESES } from './config';
 import { hoyISO } from '../../../lib/format.js';
 import { agingDe, tramosCon } from '../../../lib/cartera.js';
@@ -113,7 +114,7 @@ export function calcular(d, cfg, anio, mesActual) {
 
   // Recomendaciones / insights → pills en el Hero
   const recos = [];
-  const fm = (n) => `$${(n / 1e6).toFixed(n >= 1e7 ? 1 : 2)}M`;
+  const fm = (n) => `$${compacto(n)}`;
   if (diasInv != null && diasInv > META_INV_DIAS + 15) recos.push({ tone: 'orange', t: `Inventario alto · ${diasInv}d`, s: `Meta ${META_INV_DIAS}d · valor ${fm(inv.valor)}. Cabe una promo para rotar.` });
   if (cartera.vencido > 0) { const riesgo = sum(cartera.buckets.d61_90, (f) => f.saldo) + sum(cartera.buckets.mas90, (f) => f.saldo); recos.push({ tone: cartera.vencido > cartera.total * 0.15 ? 'red' : 'orange', t: `${fm(cartera.vencido)} vencido en cartera`, s: riesgo > 0 ? `${fm(riesgo)} > 60d en riesgo` : 'Revisa antes de que envejezca' }); }
   if (pctCuota != null && pctCuota >= 100) recos.push({ tone: 'green', t: `${(pctCuota - 100).toFixed(1)}% arriba de cuota`, s: 'Sube meta trimestral para mantener incentivo' });

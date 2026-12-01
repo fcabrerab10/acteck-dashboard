@@ -414,7 +414,7 @@ test('capitalizarEstado repone los acentos', () => {
 
 test('fraseHero se lee como una frase', () => {
   const f = fraseHero({ importe: 18_400_000, yoy: 12, soSi: 47 }, 2026, 9);
-  assert.equal(f, 'El equipo desplazó $18.4 M, 12 % arriba de sep 25 a mismo día; es el 47 % del sell in del mes.');
+  assert.equal(f, 'El equipo desplazó $18,400K, 12 % arriba de sep 25 a mismo día; es el 47 % del sell in del mes.');
   const sinPrev = fraseHero({ importe: 100, yoy: null, soSi: null }, 2026, 9);
   assert.match(sinPrev, /sin comparativo/);
 });

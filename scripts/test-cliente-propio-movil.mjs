@@ -72,7 +72,7 @@ test('cobranza, pagos, acuerdos, marketing', () => {
 
 test('frase del Resumen sin margen · categorías como líneas · sin movimiento · tabla con inventario', () => {
   const f = calc.fraseResumen({ nombre: 'Digitalife', mes: 10, pctCuota: 31, soSi: 1.4, invValor: 2100000, semanas: 6, vencido: 0, agotados: 1 });
-  assert.equal(f, 'Va al 31 % de la cuota ideal de octubre; desplazó 1.4 veces lo que le vendimos el mes pasado; tiene $2.1M en piso (6 sem). Cartera al corriente. 1 SKU que vende está agotado.');
+  assert.equal(f, 'Va al 31 % de la cuota ideal de octubre; desplazó 1.4 veces lo que le vendimos el mes pasado; tiene $2,100K en piso (6 sem). Cartera al corriente. 1 SKU que vende está agotado.');
   const cs = calc.categoriasSerie({ filas: skus, anio: 2026, mes: 9, roadmap: rd });
   assert.deepEqual(cs.cats, ['Monitores', 'Fuentes']); assert.equal(cs.datos.length, 12); assert.equal(cs.datos[11].c0, 448000); assert.equal(cs.datos[11].label, 'Sep');
   const sm = calc.sinMovimiento({ skus, inv, anio: 2026, mes: 10, roadmap: rd });
@@ -92,7 +92,7 @@ test('SSR · Resumen del cliente propio', () => {
     acuerdos: calc.acuerdosAbiertos([{ id: 'a', titulo: 'Cotizar bocinas Dynamic', estado: 'abierta', cuando: '2026-10-08' }], HOY),
     marketing: calc.marketingResumen([{ nombre: 'Exhibición Buen Fin', fecha: '2026-10-20', inversion: 60000, estado: 'activa' }], HOY), onProponer() {}, onAgenda() {}, onMarketing() {}, onCobranza() {}, onSellOut() {}, onCompartir() {} });
   sano(html, 'resumen');
-  assert.match(html, /Va al 31 % de la cuota ideal de octubre/); assert.match(html, /Cuota del mes/); assert.match(html, /Sell out · sep/); assert.match(html, /Inventario en Digitalife/); assert.match(html, /\$2\.1M/); assert.match(html, /Cobranza/);
+  assert.match(html, /Va al 31 % de la cuota ideal de octubre/); assert.match(html, /Cuota del mes/); assert.match(html, /Sell out · sep/); assert.match(html, /Inventario en Digitalife/); assert.match(html, /\$2,100K/); assert.match(html, /Cobranza/);
   assert.match(html, /Sell in vs sell out · 2026/); assert.match(html, /Qué le falta/); assert.match(html, /Armar propuesta/); assert.match(html, /AC-943154 Monitor Vivid 27/); assert.match(html, /agotado en Digitalife/);
   assert.doesNotMatch(html, /Pagos y rebates/); assert.match(html, /Categorías/); assert.match(html, /Monitores/); assert.match(html, /Acuerdos abiertos/); assert.match(html, /Cotizar bocinas Dynamic/); assert.match(html, /Exhibición Buen Fin/); assert.match(html, /Compartir ficha/);
 });
@@ -104,7 +104,7 @@ test('SSR · Sell Out del cliente propio (Digitalife, PCEL y Dicotech)', () => {
   const base = { nombre: 'Digitalife', fila, bloques: ['cambios', 'skus'], anio: 2026, mes: 9, dias, mensualCuenta: mensual, skus, inv, rd, hoy: HOY, onSku() {}, onProponer() {}, onCompartir() {} };
   const d = render(SellOutPropioVista, { ...base, ck: 'digitalife', ensambles: [{ ensamble: 'Gamer X', sku: 'AC-943154', descripcion: 'Monitor', piezas: 89, ensambles: 53, monto: 35000 }] });
   sano(d, 'sell out digitalife');
-  assert.match(d, /Desplazó \$4\.9M en septiembre, 12 % más que en septiembre 2025 y 1\.4 veces lo que le vendimos; tiene \$2\.1M en piso y 2 SKUs que vende están agotados\./);
+  assert.match(d, /Desplazó \$4,9\d\dK en septiembre, 12 % más que en septiembre 2025 y 1\.4 veces lo que le vendimos; tiene \$2,100K en piso y 2 SKUs que vende están agotados\./);
   assert.match(d, /Inventario en Digitalife/); assert.match(d, /Agotados que vende/); assert.match(d, /Ensambles · 2026/); assert.match(d, /53 PCs/); assert.match(d, /Sell out por día/); assert.match(d, /Sell out · 12 meses/); assert.match(d, /Categorías/); assert.match(d, /Monitores/); assert.match(d, /Productos × 12 m · con su inventario/); assert.match(d, /Inv \$/); assert.match(d, /Ensambles por modelo/); assert.match(d, /Armar propuesta con lo agotado · 2/); // con mes = sep los cerrados son jun-ago: BR-937658 tiene 1.4 sem y no entra
   const p = render(SellOutPropioVista, { ...base, ck: 'pcel', nombre: 'PCEL', fila: { ...fila, cuenta: 'pcel' } });
   sano(p, 'sell out pcel');
@@ -112,7 +112,7 @@ test('SSR · Sell Out del cliente propio (Digitalife, PCEL y Dicotech)', () => {
   const dc = render(SellOutPropioVista, { ...base, ck: 'dicotech', nombre: 'Dicotech', fila: { ...fila, cuenta: 'dicotech' }, bloques: ['cambios', 'skus', 'sucursales', 'vendedores', 'clientes'], suc: [{ anio: 2026, mes: 9, sucursal: 'ARBOLEDAS', importe: 192000, cantidad: 600 }, { anio: 2026, mes: 8, sucursal: 'ARBOLEDAS', importe: 230000, cantidad: 700 }], ven: [{ anio: 2026, mes: 9, vendedor: 'Luis Hernández', importe: 98000, cantidad: 300 }], cf: [{ anio: 2026, mes: 9, cliente_final: 'Cómputo del Bajío', importe: 9000, cantidad: 3, facturas: 2 }] });
   sano(dc, 'sell out dicotech');
   assert.match(dc, /Clientes activos · sep/); assert.match(dc, /Sucursales/); assert.match(dc, /Arboledas|ARBOLEDAS/); assert.match(dc, /Vendedores/); assert.match(dc, /Clientes finales/);
-  assert.match(textoSellOut({ nombre: 'Digitalife', mes: 9, anio: 2026, fila, invValor: 2100000, agotados: 1 }), /Sell out \$4\.9M · 12,400 pz · \+12% vs 2025/);
+  assert.match(textoSellOut({ nombre: 'Digitalife', mes: 9, anio: 2026, fila, invValor: 2100000, agotados: 1 }), /Sell out \$4,900K · 12,400 pz · \+12% vs 2025/);
 });
 
 test('rutas: Sell In y Sell Out de los propios abren la ficha nueva', () => {
@@ -143,7 +143,7 @@ test('Pagos del cliente propio: resumen, rebate por regla, apoyos y SSR (uso int
   assert.equal(dgl.modo, 'por_categoria'); assert.match(dgl.nivel, /monitores 2 %/);
   const ap = pc.resumenApoyos([{ sku: 'AC-1', stock: 420, apoyo_pz: 360, apoyo_inventario: 151200, costo_convenio: 3540, precio_factura: 3900 }, { sku: 'BR-2', stock: 0, apoyo_pz: 30, apoyo_inventario: 0 }], new Map([['AC-9', {}]]));
   assert.equal(ap.skus, 1); assert.equal(ap.porRegistrar, 1); assert.equal(ap.enPiso, 151200);
-  assert.match(pc.frasePagos({ nombre: 'PCEL', mes: 10, r, rebate: pcel, apoyos: ap }), /Le debemos \$543K en octubre: \$412K de rebate, \$86K de apoyos, \$45K de marketing; el rebate de Q4 va al 107 % y generaría \$48K; 1 apoyo por producto sin registrar\. 1 pago vencido \(\$86K\)\./);
+  assert.match(pc.frasePagos({ nombre: 'PCEL', mes: 10, r, rebate: pcel, apoyos: ap }), /Le debemos \$543K en octubre: \$412K de rebate, \$86,000 de apoyos, \$45,000 de marketing; el rebate de Q4 va al 107 % y generaría \$48,000; 1 apoyo por producto sin registrar\. 1 pago vencido \(\$86,000\)\./);
   assert.equal(pc.pctIn(0.015), '1.5'); assert.equal(pc.pctOut('1.5'), 0.015);
   const html = render(PagosPropioVista, { nombre: 'PCEL', anio: 2026, mes: 10, r, rebate: pcel, apoyos: ap, fondo: 120000, serie: pc.serieMensualPagos(pagos, 2026), puedeEditar: true, hoy: HOY, onPago() {}, onNuevoApoyo() {}, onRegistrarApoyo() {}, onReglas() {} });
   assert.ok(!/NaN|undefined|\[object Object\]/.test(html));
@@ -162,5 +162,5 @@ test('Cobranza general (celular): consolidado de los tres con el formato estánd
   assert.match(html, /Corte 11 oct · 2 clientes/); assert.match(html, /Saldo/); assert.match(html, /Vencido/); assert.match(html, /DSO/); assert.match(html, /Vence esta semana/);
   assert.match(html, /Aging del vencido/); assert.match(html, /\+90 d/); assert.match(html, /Saldo y vencido por corte/); assert.match(html, /Quién debe/); assert.match(html, /Digitalife/); assert.match(html, /sin estado de cuenta/);
   assert.match(html, /Facturas vencidas/); assert.match(html, /F-1/); assert.match(html, /Compartir resumen/);
-  assert.match(textoCobranza(t, cls), /Cartera \$10\.1M · vencido \$350K/);
+  assert.match(textoCobranza(t, cls), /Cartera \$10,100K · vencido \$350K/);
 });

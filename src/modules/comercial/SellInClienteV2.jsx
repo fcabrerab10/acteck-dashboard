@@ -5,6 +5,7 @@
 // ─ Composición familia (barras planas ordenadas)
 // ─ Tabla SKU con Sell In + Sell Out + Roadmap chip + Heat
 
+import { compacto } from '../../lib/format.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useUnidadDetalle, fmtUnidad, etiquetaUnidad, SelectorUnidad } from './sellin/unidad.jsx';
 import { useAnchoMes } from './sellin/ajuste.js';
@@ -45,7 +46,7 @@ const fmt = {
   money: (n) => {
     if (n == null || !isFinite(n)) return '—';
     const a = Math.abs(Number(n));
-    if (a >= 1e6) return `$${(n / 1e6).toFixed(a >= 1e7 ? 1 : 2)}M`;
+    if (a >= 1e6) return `$${compacto(n)}`;
     if (a >= 1e3) return `$${(n / 1e3).toFixed(0)}K`;
     return `$${Math.round(n)}`;
   },

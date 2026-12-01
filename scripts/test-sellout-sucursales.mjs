@@ -18,7 +18,7 @@ test('movimientoSucursales: suben, bajan, sin venta y frases', () => {
   const m = movimientoSucursales(filas, { anio: 2026, mes: 9 });
   assert.equal(m.mesLbl, 'sep'); assert.equal(m.mesPrevLbl, 'ago');
   assert.deepEqual(m.suben.map((x) => x.sucursal), ['GDL', 'QRO']);
-  assert.equal(m.suben[0].frase, '$2.1M en sep · $900K en ago');
+  assert.equal(m.suben[0].frase, '$2,100K en sep · $900K en ago');
   assert.equal(m.suben[1].frase, '$200K en sep · $0 en ago');
   assert.deepEqual(m.bajan.map((x) => x.sucursal), ['MTY']);
   assert.equal(m.bajan[0].delta, -0.5e6);
@@ -32,6 +32,6 @@ test('movimientoSucursales: umbral, top y enero contra diciembre', () => {
   assert.deepEqual(m.suben.map((x) => x.sucursal), ['GDL']);
   assert.deepEqual(m.bajan.map((x) => x.sucursal), ['MTY']);
   const ene = movimientoSucursales([f('A', 12, 500e3, 2025), f('A', 1, 1e6)], { anio: 2026, mes: 1 });
-  assert.equal(ene.mesPrevLbl, 'dic'); assert.equal(ene.suben[0].frase, '$1.0M en ene · $500K en dic');
+  assert.equal(ene.mesPrevLbl, 'dic'); assert.equal(ene.suben[0].frase, '$1,000K en ene · $500K en dic');
   assert.deepEqual(movimientoSucursales([], { anio: 2026, mes: 1 }), { suben: [], bajan: [], sinVenta: [], mesLbl: 'ene', mesPrevLbl: 'dic', total: 0 });
 });

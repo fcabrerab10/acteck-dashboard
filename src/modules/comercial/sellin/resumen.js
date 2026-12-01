@@ -3,6 +3,7 @@
 // Mismas reglas que Inicio (modules/general/inicio/calc.js): medidas del director agregadas con agg() (los % se
 // recalculan, nunca se suman), cuota = cuotas_canales TOTAL/12 o Σ cuotas_mensuales, el mes en curso se prorratea
 // al mismo día contra el año anterior. Pruebas en scripts/test-sellout-sellin-movil-ssr.mjs.
+import { compacto } from '../../../lib/format.js';
 import { agg } from '../../general/inicio/calc.js';
 import { canalLabel } from '../../general/inicio/config.js';
 import { filasSkuAnual, columnasVentana } from '../sellout/skuAnual.js';
@@ -16,7 +17,7 @@ const MESES_LARGO = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'jul
 const money = (n) => {
   if (n == null || !Number.isFinite(Number(n))) return '—';
   const v = Number(n), a = Math.abs(v), s = v < 0 ? '-' : '';
-  if (a >= 1e6) return `${s}$${(a / 1e6).toFixed(a >= 1e8 ? 0 : 1)} M`;
+  if (a >= 1e6) return `${s}$${compacto(a)}`;
   if (a >= 1e3) return `${s}$${(a / 1e3).toFixed(0)} K`;
   return `${s}$${Math.round(a)}`;
 };

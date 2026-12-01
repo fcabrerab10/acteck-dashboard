@@ -1,6 +1,7 @@
 // Marketing · configuración compartida (tipos, marcas, redes, helpers).
 // Los hex de TIPOS/MARCAS/REDES son la única excepción al "todo desde theme.*":
 // se usan para puntos, tiles de icono (`${color}22`) y nada más. Los pills usan `tone`.
+import { compacto } from '../../../lib/format.js';
 import { Mail, Video, Image as ImageIcon, Smartphone, Search, PartyPopper, Megaphone } from 'lucide-react';
 import { colorMarca } from '../../../lib/marcas';
 
@@ -89,7 +90,7 @@ export const fmtNum = (v) => Number(v || 0).toLocaleString('es-MX');
 export const money = (n) => {
   if (n == null || !isFinite(n)) return '—';
   const a = Math.abs(Number(n)), s = n < 0 ? '−' : '';
-  if (a >= 1e6) return `${s}$${(a / 1e6).toFixed(a >= 1e7 ? 1 : 2)}M`;
+  if (a >= 1e6) return `${s}$${compacto(a)}`;
   if (a >= 1e4) return `${s}$${(a / 1e3).toFixed(0)}K`;
   return `${s}$${Math.round(a).toLocaleString('es-MX')}`;
 };

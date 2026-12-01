@@ -3,6 +3,7 @@
 //   1. Sin datos de Sell Out por SKU (Dicotech no expone SO a nivel SKU)
 //   2. Cuota simple: cuando mín === ideal, se muestra una sola línea "Cuota"
 
+import { compacto } from '../../lib/format.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useUnidadDetalle, fmtUnidad, SelectorUnidad } from './sellin/unidad.jsx';
 import { supabase } from '../../lib/supabase';
@@ -37,7 +38,7 @@ const fmt = {
   money: (n) => {
     if (n == null || !isFinite(n)) return '—';
     const a = Math.abs(Number(n));
-    if (a >= 1e6) return `$${(n / 1e6).toFixed(a >= 1e7 ? 1 : 2)}M`;
+    if (a >= 1e6) return `$${compacto(n)}`;
     if (a >= 1e3) return `$${(n / 1e3).toFixed(0)}K`;
     return `$${Math.round(n)}`;
   },

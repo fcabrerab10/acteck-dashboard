@@ -1,3 +1,4 @@
+import { compacto } from '../../lib/format.js';
 import React, { useState, useEffect } from "react";
 import { hoyISO, isoLocal } from '../../lib/format';
 import { supabase, DB_CONFIGURED, fetchAllPagesREST } from '../../lib/supabase';
@@ -2962,7 +2963,7 @@ export default function EstrategiaProducto({ cliente, clienteKey, onUploadComple
 
     // ── Sell In: 4 KPIs financieros (solo cuando vista === 'sellIn') ──
     vista === 'sellIn' && kpis && (function(){
-      const fmtMXN = (n) => n >= 1e6 ? '$' + (n/1e6).toFixed(2) + 'M' : n >= 1e3 ? '$' + (n/1e3).toFixed(0) + 'K' : '$' + Math.round(n || 0);
+      const fmtMXN = (n) => n >= 1e6 ? '$' + compacto(n) : n >= 1e3 ? '$' + (n/1e3).toFixed(0) + 'K' : '$' + Math.round(n || 0);
       const MES_NOMBRE = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'][new Date().getMonth()];
 
       const siYTD       = Number(kpis.siYTD) || 0;
@@ -3067,7 +3068,7 @@ export default function EstrategiaProducto({ cliente, clienteKey, onUploadComple
         ? ultPropFecha.toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' })
         : '—';
 
-      const fmtMXN = (n) => n >= 1e6 ? '$' + (n/1e6).toFixed(2) + 'M' : n >= 1e3 ? '$' + (n/1e3).toFixed(0) + 'K' : '$' + Math.round(n);
+      const fmtMXN = (n) => n >= 1e6 ? '$' + compacto(n) : n >= 1e3 ? '$' + (n/1e3).toFixed(0) + 'K' : '$' + Math.round(n);
 
       // Top 10 SKUs por valor (para drill-down 'valor')
       const topPorValor = filas.slice().sort((a, b) => (Number(b.valorInv) || 0) - (Number(a.valorInv) || 0)).slice(0, 10);

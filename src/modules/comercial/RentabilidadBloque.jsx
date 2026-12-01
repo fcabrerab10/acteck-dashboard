@@ -3,6 +3,7 @@
 // margen (MC %, MUC %, Lost Profit, ticket) con YoY, y serie mensual.
 // Global (Visión General): v_erp_medidas_mes. Por cliente (Sell In): v_erp_medidas_cliente_mes.
 // Información sensible: sólo se renderiza con puedeVerSensible(perfil) (super admin o permisos.sensible).
+import { compacto } from '../../lib/format.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { cachedQuery } from '../../lib/queries';
@@ -20,7 +21,7 @@ const COLS = 'mes,fact_bruta,devoluciones,rmas,bonificaciones,fact_neta,venta_ne
 const money = (n) => {
   if (n == null || isNaN(n)) return '—';
   const a = Math.abs(n); const s = n < 0 ? '−' : '';
-  if (a >= 1e6) return `${s}$${(a / 1e6).toFixed(a >= 1e8 ? 0 : 1)}M`;
+  if (a >= 1e6) return `${s}$${compacto(a)}`;
   if (a >= 1e3) return `${s}$${(a / 1e3).toFixed(0)}K`;
   return `${s}$${Math.round(a).toLocaleString('es-MX')}`;
 };

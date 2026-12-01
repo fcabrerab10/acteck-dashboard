@@ -6,6 +6,7 @@
 //    · Nueva sección "Ranking sucursales" (barras horizontales top 6)
 // ─ Sin split por marca (Dicotech es single-brand Acteck)
 
+import { compacto } from '../../lib/format.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useUnidadDetalle, fmtUnidad, SelectorUnidad } from './sellin/unidad.jsx';
 import { useRoadmap, useInventarioCliente } from '../../lib/queries';
@@ -81,7 +82,7 @@ const fmt = {
   money: (n) => {
     if (n == null || !isFinite(n)) return '—';
     const a = Math.abs(Number(n));
-    if (a >= 1e6) return `$${(n / 1e6).toFixed(a >= 1e7 ? 1 : 2)}M`;
+    if (a >= 1e6) return `$${compacto(n)}`;
     if (a >= 1e3) return `$${(n / 1e3).toFixed(0)}K`;
     return `$${Math.round(n)}`;
   },

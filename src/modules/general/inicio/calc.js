@@ -1,5 +1,6 @@
 // Cálculos puros de Inicio · sin React, sin red. Entrada: data de useInicioData + alertas + modo ('mes' | 'anio').
 // Los % (MC, MUC, lost profit) se calculan SIEMPRE al agregar, nunca se suman ni se promedian.
+import { compacto } from '../../../lib/format.js';
 import { MESES, MESES_LARGO, CLIENTES, DIAS_AGENDA } from './config';
 import { isoLocal } from '../../../lib/format.js';
 import { dsoPonderado } from '../../../lib/cartera.js';
@@ -123,7 +124,7 @@ function agenda(d, inv, sensible) {
   return items.sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)));
 }
 
-const fmtM = (n) => `$${(Math.abs(n) / 1e6).toFixed(Math.abs(n) >= 1e7 ? 1 : 2)}M`;
+const fmtM = (n) => `$${compacto(Math.abs(n))}`;
 
 // ── Resumen principal
 // enCurso: el periodo elegido es el mes/año en curso (2026-10-01: el director elige cualquier mes de cualquier año;
