@@ -3212,3 +3212,10 @@ test('4.15.4: textoEtiqueta() limpia y recorta etiquetas largas con «…»', ()
   assert.equal(textoEtiqueta('Lagos de Moreno', 8), 'Lagos…'); assert.equal(textoEtiqueta('abcdefghij', 'x'), 'abcdefghij');
   assert.equal(textoEtiqueta('abcdefghij', 2).length <= 24, true);
 });
+
+test('4.15.6 día hábil en singular, laborables y de calendario', () => {
+  assert.equal(numero('1 día hábil'), 1); assert.equal(numero('2 días laborables'), 2); assert.equal(numero('1 dia natural'), 1);
+  assert.equal(numero('3 días de calendario'), 3); assert.equal(numero('1 día laborable'), 1);
+  assert.equal(faltanDias('1 día hábil'), 'mañana'); assert.equal(faltanDias('2 días laborables'), 'en 2 d');
+  assert.equal(haceDias('hace 2 días laborables'), 'hace 2 d'); assert.equal(numero('días laborables'), 0);
+});
