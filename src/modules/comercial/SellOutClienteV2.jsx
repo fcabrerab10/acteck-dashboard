@@ -113,6 +113,7 @@ export default function SellOutClienteV2({ clienteKey = 'digitalife' }) {
   const [mensual, setMensual] = useState([]);
   const [skuMesRaw, setSkuMesRaw] = useState([]);
   const [modelosEns, setModelosEns] = useState([]);   // v_sellout_ensambles_modelo
+  const [pcsModelo, setPcsModelo] = useState(() => new Map());   // v_sellout_ensambles_pcs_modelo (PCs por equipo)
   const [inventarioSucursal, setInventarioSucursal] = useState([]);
   const [marcaMes, setMarcaMes] = useState([]);
   const [rango, setRango, rangoPersistido] = usePersistTrimestres(`sellOut:${clienteKey}`, () => new Set(['Q3']));
@@ -125,7 +126,7 @@ export default function SellOutClienteV2({ clienteKey = 'digitalife' }) {
   useEffect(() => {
     setLoading(true);
     (async () => {
-      const [mes, skuMes, invSuc, mrcMes, modelosEns] = await Promise.all([
+      const [mes, skuMes, invSuc, mrcMes, modelosEns, pcsModelo] = await Promise.all([
         fetchAll('v_sellout_digitalife_mensual', 'anio,mes,piezas,monto,tx,skus_distintos,clientes_distintos,facturas,piezas_ensamble,monto_ensamble,ensambles'),
         // Ensambles (2026-09-28): piezas sumadas; monto estimado a precio promedio; las dos partes vienen separadas.
         fetchAll('v_sellout_digitalife_sku_mes', 'sku,anio,mes,piezas,monto,piezas_suelto,monto_suelto,piezas_ensamble,monto_ensamble',
@@ -135,7 +136,10 @@ export default function SellOutClienteV2({ clienteKey = 'digitalife' }) {
         fetchAll('v_sellout_digitalife_marca_mes', 'marca,anio,mes,piezas,monto,tx,skus_distintos',
           (q) => q.in('anio', [anioPrev, anio])),
         fetchAll('v_sellout_ensambles_modelo', 'ensamble,sku,descripcion,marca,piezas,ensambles,primera_fecha,ultima_fecha,monto', (q) => q.eq('cliente', clienteKey)),
+        // PCs por modelo contadas por equipo (2026-12-01): `ensambles` de la vista anterior cuenta folios por componente.
+        fetchAll('v_sellout_ensambles_pcs_modelo', 'ensamble,pcs,pedidos', (q) => q.eq('cliente', clienteKey)).catch(() => []),
       ]);
+      setPcsModelo(new Map((pcsModelo || []).map((r) => [r.ensamble, Number(r.pcs) || 0])));
       setModelosEns(modelosEns);
       setMensual(mes);
       setSkuMesRaw(skuMes);
@@ -233,8 +237,8 @@ export default function SellOutClienteV2({ clienteKey = 'digitalife' }) {
       if (!c.ultima || String(r.ultima_fecha) > c.ultima) c.ultima = String(r.ultima_fecha || '');
       m.set(k, c);
     }
-    return [...m.values()].map((c) => ({ ...c, componentes: c.componentes.sort((a, b) => b.piezas - a.piezas) })).sort((a, b) => b.piezas - a.piezas);
-  }, [modelosEns]);
+    return [...m.values()].map((c) => ({ ...c, ensambles: pcsModelo.has(c.ensamble) ? pcsModelo.get(c.ensamble) : c.ensambles, componentes: c.componentes.sort((a, b) => b.piezas - a.piezas) })).sort((a, b) => b.piezas - a.piezas);
+  }, [modelosEns, pcsModelo]);
 
   // Matriz SKU × mes
   const matrizSku = useMemo(() => {

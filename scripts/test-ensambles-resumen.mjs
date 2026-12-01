@@ -26,6 +26,7 @@ const familiaDe = (s) => ({ G1: 'Gabinete', M1: 'Monitor', X1: 'Mouse' }[s]);
 test('PCs del mes, componentes por PC y combinaciones', () => {
   const r = resumenEnsambles({ combos, skuMes, familiaDe, anio: 2026, mes: 11 });
   assert.equal(r.pcs, 232); assert.equal(r.piezas, 439); assert.equal(r.anterior, 200);
+  assert.equal(r.pedidos, 0);   // estas filas de ejemplo no traen `pedidos`
   assert.deepEqual(r.porComponentes.map((x) => x.pcs), [190, 39, 3]);
   assert.equal(r.conVarios, 42); assert.equal(Math.round(r.pctVarios), 18);
   assert.deepEqual(r.combinaciones.map((c) => c.combo), ['Gabinete + Monitor', 'Enfriamiento Liquido + Gabinete', 'Combo + Enfriamiento + Gabinete + Monitor']);

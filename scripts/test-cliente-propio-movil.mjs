@@ -102,7 +102,7 @@ test('SSR · Sell Out del cliente propio (Digitalife, PCEL y Dicotech)', () => {
   const dias = [{ cuenta: 'digitalife', anio: 2026, mes: 9, dia: 5, importe: 300000, cantidad: 800 }];
   const mensual = [7, 8, 9].map((m) => ({ cuenta: 'digitalife', anio: 2026, mes: m, importe: 4500000, cantidad: 11000 }));
   const base = { nombre: 'Digitalife', fila, bloques: ['cambios', 'skus'], anio: 2026, mes: 9, dias, mensualCuenta: mensual, skus, inv, rd, hoy: HOY, onSku() {}, onProponer() {}, onCompartir() {} };
-  const d = render(SellOutPropioVista, { ...base, ck: 'digitalife', ensambles: [{ ensamble: 'Gamer X', sku: 'AC-943154', descripcion: 'Monitor', piezas: 89, ensambles: 53, monto: 35000 }] });
+  const d = render(SellOutPropioVista, { ...base, ck: 'digitalife', ensambles: [{ ensamble: 'Gamer X', sku: 'AC-943154', descripcion: 'Monitor', piezas: 89, ensambles: 53, monto: 35000 }], ensPcs: { pcs: 53, pedidos: 40, piezas: 89, porModelo: { 'Gamer X': { pcs: 53, pedidos: 40 } } } });
   sano(d, 'sell out digitalife');
   assert.match(d, /Desplazó \$4\.9\d\dM en septiembre, 12 % más que en septiembre 2025 y 1\.4 veces lo que le vendimos; tiene \$2\.100M en piso y 2 SKUs que vende están agotados\./);
   assert.match(d, /Inventario en Digitalife/); assert.match(d, /Agotados que vende/); assert.match(d, /Ensambles · 2026/); assert.match(d, /53 PCs/); assert.match(d, /Sell out por día/); assert.match(d, /Sell out · 12 meses/); assert.match(d, /Categorías/); assert.match(d, /Monitores/); assert.match(d, /Productos × 12 m · con su inventario/); assert.match(d, /Inv \$/); assert.match(d, /Ensambles por modelo/); assert.match(d, /Armar propuesta con lo agotado · 2/); // con mes = sep los cerrados son jun-ago: BR-937658 tiene 1.4 sem y no entra

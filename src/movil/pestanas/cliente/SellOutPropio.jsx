@@ -23,7 +23,7 @@ import { ZoomDiarioM, MovimientoM, Evolucion12M, DimensionM } from '../analisis/
 import { ChipsEntendido } from '../sellout/DetalleSkuAnual';
 import { categoriasDe } from '../sellout/skuAnual';
 import Producto360 from '../producto/Producto360';
-import { useEnsamblesModelo } from './datos';
+import { useEnsamblesModelo, useEnsamblesPcs } from './datos';
 import { queLeFalta, sinMovimiento, filasSkuInv, colsSkuInv, compact } from './calculo';
 
 const SEG = [{ id: 'monto', label: '$' }, { id: 'piezas', label: 'Piezas' }];
@@ -63,7 +63,7 @@ export function textoSellOut({ nombre, mes, anio, fila, invValor, agotados }) {
 }
 
 /** Vista pura (SSR en pruebas). */
-export function SellOutPropioVista({ ck, nombre, fila, bloques = [], anio, mes, dias = [], mensualCuenta = [], skus = [], inv = [], suc = [], ven = [], cf = [], ensambles = [], rd = new Map(), cargando = {}, onSku, onDimension, onProponer, onCompartir, hoy = new Date() }) {
+export function SellOutPropioVista({ ck, nombre, fila, bloques = [], anio, mes, dias = [], mensualCuenta = [], skus = [], inv = [], suc = [], ven = [], cf = [], ensambles = [], ensPcs = null, rd = new Map(), cargando = {}, onSku, onDimension, onProponer, onCompartir, hoy = new Date() }) {
   const { theme } = useTheme();
   const [unidad, setUnidad] = useState('monto');
   const [q, setQ] = useState('');
@@ -92,13 +92,20 @@ export function SellOutPropioVista({ ck, nombre, fila, bloques = [], anio, mes, 
   const clientes = useMemo(() => (bloques.includes('clientes') ? clientesFinalesDelMes(cf, anio, mes) : null), [cf, anio, mes, bloques]);
   const sucursales = useMemo(() => (bloques.includes('sucursales') ? agregarDimension(suc, 'sucursal', anio, mes) : []), [suc, anio, mes, bloques]);
   const vendedores = useMemo(() => (bloques.includes('vendedores') ? agregarDimension(ven, 'vendedor', anio, mes) : []), [ven, anio, mes, bloques]);
-  const ens = useMemo(() => ({ pcs: ensambles.reduce((s, e) => s + N(e.ensambles), 0), pz: ensambles.reduce((s, e) => s + N(e.piezas), 0), monto: ensambles.reduce((s, e) => s + N(e.monto), 0), modelos: [...ensambles].sort((a, b) => N(b.ensambles) - N(a.ensambles)) }), [ensambles]);
+  // PCs contadas por equipo (2026-12-01): del año en la tarjeta; por modelo (histórico) en la lista. Antes se sumaban los
+  // folios de cada componente y una PC con gabinete y monitor contaba dos veces.
+  const ens = useMemo(() => {
+    const m = new Map();
+    for (const e of ensambles) { const k = e.ensamble || '(sin modelo)'; const c = m.get(k) || { ensamble: k, piezas: 0, monto: 0, skus: [] }; c.piezas += N(e.piezas); c.monto += N(e.monto); c.skus.push(e.sku); m.set(k, c); }
+    const modelos = [...m.values()].map((c) => ({ ...c, pcs: N(ensPcs?.porModelo?.[c.ensamble]?.pcs) })).sort((a, b) => b.pcs - a.pcs || b.piezas - a.piezas);
+    return { pcs: N(ensPcs?.pcs), pedidos: N(ensPcs?.pedidos), pz: N(ensPcs?.piezas), modelos, pcsHist: modelos.reduce((s, c) => s + c.pcs, 0) };
+  }, [ensambles, ensPcs]);
   const invValor = fila.invValor, invPz = fila.invPiezas, sem = fila.invSemanas;
   const skusMov = new Set(skus.filter((r) => N(r.anio) === anio && N(r.mes) === mes && N(r.cantidad) > 0).map((r) => r.sku)).size;
   const mesLargo = MESES_LARGO[mes - 1];
   const frase = `Desplazó ${moneyCompact(fila.importe)} en ${mesLargo}${fila.yoy != null ? `, ${Math.abs(Math.round(fila.yoy))} % ${fila.yoy >= 0 ? 'más' : 'menos'} que en ${mesLargo} ${anio - 1}` : ''}${fila.soSi != null ? ` y ${(fila.soSi / 100).toFixed(1)} veces lo que le vendimos` : ''}; ${invValor != null ? `tiene ${compact(invValor)} en piso` : 'no reporta inventario'}${falta.agotados ? ` y ${falta.agotados} SKU${falta.agotados === 1 ? ' que vende está agotado' : 's que vende están agotados'}` : ''}.`;
   const cuarta = ck === 'digitalife'
-    ? { eyebrow: `Ensambles · ${anio}`, big: ens.pcs ? `${int(ens.pcs)} PCs` : '—', sub: ens.pcs ? `${int(ens.pz)} pz nuestras · ${moneyCompact(ens.monto)} estimado` : 'sin ensambles cargados' }
+    ? { eyebrow: `Ensambles · ${anio}`, big: ens.pcs ? `${int(ens.pcs)} PCs` : '—', sub: ens.pcs ? `${int(ens.pz)} pz nuestras · ${int(ens.pedidos)} pedidos` : 'sin ensambles cargados' }
     : ck === 'pcel'
       ? { eyebrow: 'SKUs sin movimiento', big: sinMov ? int(sinMov.total) : '—', sub: sinMov?.total ? `con stock y sin venta 3 meses · ${moneyCompact(sinMov.valor)}` : 'todo lo que tiene en piso se mueve', color: sinMov?.total ? theme.orange : undefined }
       : { eyebrow: `Clientes activos · ${mesL.toLowerCase()}`, big: clientes ? int(clientes.activos) : '—', sub: clientes ? `${int(clientes.nuevos)} nuevos · ${int(clientes.perdidos)} perdidos` : 'sin cliente final' };
@@ -138,8 +145,8 @@ export function SellOutPropioVista({ ck, nombre, fila, bloques = [], anio, mes, 
       </div>
 
       {ck === 'digitalife' && ens.modelos.length > 0 && (
-        <ListaAgrupada titulo="Ensambles por modelo" meta={`${ens.modelos.length} · ${int(ens.pcs)} PCs`} style={{ marginTop: 18 }} pie="PCs que Digitalife arma con nuestros gabinetes, monitores y fuentes; las piezas ya están sumadas al sell out y el monto se estima al precio suelto del SKU.">
-          {ens.modelos.slice(0, 8).map((e) => <Fila key={`${e.ensamble}-${e.sku}`} titulo={e.ensamble || e.sku} sub={[e.sku, e.descripcion].filter(Boolean).join(' · ')} valor={`${int(e.ensambles)} PCs`} valorSub={`${int(e.piezas)} pz · ${moneyCompact(e.monto)}`} chevron={false} />)}
+        <ListaAgrupada titulo="Ensambles por modelo" meta={`${ens.modelos.length} modelos · ${int(ens.pcsHist)} PCs en total`} style={{ marginTop: 18 }} pie="PCs que Digitalife arma con nuestros gabinetes, monitores y fuentes; las piezas ya están sumadas al sell out y el monto se estima al precio suelto del SKU.">
+          {ens.modelos.slice(0, 8).map((e) => <Fila key={e.ensamble} titulo={e.ensamble} sub={e.skus.slice(0, 3).join(' · ')} valor={`${int(e.pcs)} PCs`} valorSub={`${int(e.piezas)} pz · ${moneyCompact(e.monto)}`} chevron={false} />)}
         </ListaAgrupada>
       )}
       {ck === 'pcel' && sinMov && sinMov.total > 0 && (
@@ -197,6 +204,7 @@ export default function SellOutPropio({ clienteKey: ck, nombre, anio }) {
   const venQ = useDrillVendedores(cuenta, anio, !!fila && bloques.includes('vendedores'));
   const cfQ = useDrillClientesFinales(cuenta, anio, mes, !!fila && bloques.includes('clientes'));
   const { data: ensambles = [] } = useEnsamblesModelo(ck, !!fila);
+  const { data: ensPcs = null } = useEnsamblesPcs(ck, anio, !!fila);
   const { data: roadmap } = useRoadmap();
   const rd = useMemo(() => { const m = new Map(); (roadmap || []).forEach((r) => m.set(r.sku, r)); return m; }, [roadmap]);
   const diasCuenta = useMemo(() => dias.filter((r) => r.cuenta === cuenta), [dias, cuenta]);
@@ -207,7 +215,7 @@ export default function SellOutPropio({ clienteKey: ck, nombre, anio }) {
   const abrirSku = (sku) => nav.push(<Producto360 sku={sku} cara="sellout" />, `producto-${sku}`);
   return (
     <SellOutPropioVista ck={ck} nombre={nombre} fila={{ ...fila, invValor }} bloques={bloques} anio={anio} mes={mes} dias={diasCuenta} mensualCuenta={mensualCuenta}
-      skus={skuQ.data || []} inv={invRows} suc={sucQ.data || []} ven={venQ.data || []} cf={cfQ.data || []} ensambles={ensambles} rd={rd}
+      skus={skuQ.data || []} inv={invRows} suc={sucQ.data || []} ven={venQ.data || []} cf={cfQ.data || []} ensambles={ensambles} ensPcs={ensPcs} rd={rd}
       cargando={{ skus: skuQ.isLoading, suc: sucQ.isLoading, ven: venQ.isLoading, cf: cfQ.isLoading }}
       onSku={abrirSku}
       onProponer={(skus) => nav.navegar({ pagina: 'propuestas', extra: { clienteKey: ck, skus } })}

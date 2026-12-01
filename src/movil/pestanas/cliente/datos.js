@@ -61,6 +61,27 @@ export function useNuestroStock(skus = [], enabled = true) {
   });
 }
 
+/**
+ * PCs armadas contadas por equipo (2026-12-01): del año (`v_sellout_ensambles_combo_mes`) y por modelo en todo el
+ * histórico (`v_sellout_ensambles_pcs_modelo`). `ensambles` de la vista por modelo cuenta folios por componente, no PCs.
+ */
+export function useEnsamblesPcs(ck, anio, enabled = true) {
+  return useQuery({
+    queryKey: ['movil', 'cliente', 'ensambles-pcs', ck, anio], staleTime: STALE, enabled: ck === 'digitalife' && enabled && DB_CONFIGURED,
+    queryFn: async () => {
+      try {
+        const [a, m] = await Promise.all([
+          cachedQuery(supabase.from('v_sellout_ensambles_combo_mes').select('pcs,pedidos,piezas').eq('cliente', ck).eq('anio', anio)),
+          cachedQuery(supabase.from('v_sellout_ensambles_pcs_modelo').select('ensamble,pcs,pedidos').eq('cliente', ck)),
+        ]);
+        const filas = lanzar(a);
+        return { pcs: filas.reduce((s, r) => s + (Number(r.pcs) || 0), 0), pedidos: filas.reduce((s, r) => s + (Number(r.pedidos) || 0), 0), piezas: filas.reduce((s, r) => s + (Number(r.piezas) || 0), 0),
+          porModelo: Object.fromEntries(lanzar(m).map((r) => [r.ensamble, { pcs: Number(r.pcs) || 0, pedidos: Number(r.pedidos) || 0 }])) };
+      } catch { return null; }
+    },
+  });
+}
+
 /** Ensambles por modelo (sólo Digitalife): PCs armadas con nuestros componentes. */
 export function useEnsamblesModelo(ck, enabled = true) {
   return useQuery({

@@ -3,7 +3,7 @@
 //   Tarjeta 1 · PCs armadas del mes: cuántas, componentes nuestros, piezas por PC, monto estimado, tira del año,
 //               reparto por nº de componentes nuestros (1 · 2 · 3 o más) y las combinaciones más comunes.
 //   Tarjeta 2 · Cuánto de cada familia sale dentro de una PC (piezas por ensamble ÷ piezas totales de la familia).
-// Una PC = (folio, ensamble) de `sellout_ensambles`; datos de `v_sellout_ensambles_combo_mes` (una consulta chica por
+// PCs = equipos (gabinetes del pedido o, sin gabinete, la familia con más piezas; `v_sellout_ensambles_pc`), no folios; datos de `v_sellout_ensambles_combo_mes` (una consulta chica por
 // año) y de las filas SKU × mes que la pantalla ya tiene. `resumenEnsambles` es puro (pruebas en test-ensambles-resumen).
 import React, { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -21,6 +21,7 @@ export function resumenEnsambles({ combos = [], skuMes = [], familiaDe = () => '
   const delMes = combos.filter((r) => N(r.anio) === anio && N(r.mes) === mes);
   const pcs = delMes.reduce((s, r) => s + N(r.pcs), 0);
   const piezas = delMes.reduce((s, r) => s + N(r.piezas), 0);
+  const pedidos = delMes.reduce((s, r) => s + N(r.pedidos), 0);
   const tramo = (r) => (N(r.componentes) >= 3 ? 3 : N(r.componentes));
   const porComponentes = [1, 2, 3].map((n) => { const v = delMes.filter((r) => tramo(r) === n).reduce((s, r) => s + N(r.pcs), 0); return { n, pcs: v, pct: pcs > 0 ? (v / pcs) * 100 : 0 }; });
   const conVarios = porComponentes[1].pcs + porComponentes[2].pcs;
@@ -37,7 +38,7 @@ export function resumenEnsambles({ combos = [], skuMes = [], familiaDe = () => '
     x.ens += N(r.piezas_ensamble); x.total += N(r.piezas); fam.set(f, x);
   }
   const familias = [...fam.values()].filter((x) => x.ens > 0 && x.total > 0).map((x) => ({ ...x, pct: (x.ens / x.total) * 100 })).sort((a, b) => b.ens - a.ens).slice(0, 7);
-  return { pcs, piezas, porPc: pcs > 0 ? piezas / pcs : null, porComponentes, conVarios, pctVarios: pcs > 0 ? (conVarios / pcs) * 100 : null, combinaciones, serie, anterior, familias };
+  return { pcs, pedidos, piezas, porPc: pcs > 0 ? piezas / pcs : null, porComponentes, conVarios, pctVarios: pcs > 0 ? (conVarios / pcs) * 100 : null, combinaciones, serie, anterior, familias };
 }
 
 export function EnsamblesResumenVista({ r, mes, anio, montoMes = null, cliente = 'Digitalife' }) {
@@ -54,7 +55,7 @@ export function EnsamblesResumenVista({ r, mes, anio, montoMes = null, cliente =
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap' }}>
           <div>
             <div style={{ ...num, fontSize: 28, fontWeight: 600, letterSpacing: '-0.03em', lineHeight: 1, color: theme.text }}>{int(r.pcs)} <span style={{ fontSize: 12, fontWeight: 400, color: theme.textMuted, letterSpacing: 0 }}>PCs{delta != null ? ` · ${delta >= 0 ? '+' : ''}${Math.round(delta)}% vs ${MES[mes - 2]}` : ''}</span></div>
-            <div style={{ ...num, fontSize: 11.5, color: theme.textMuted, marginTop: 6 }}>{int(r.piezas)} componentes nuestros · {r.porPc != null ? r.porPc.toFixed(1) : '—'} por PC{montoMes > 0 ? ` · ${moneyCompact(montoMes)} estimado` : ''}</div>
+            <div style={{ ...num, fontSize: 11.5, color: theme.textMuted, marginTop: 6 }}>{r.pedidos > 0 ? `en ${int(r.pedidos)} pedidos · ` : ''}{int(r.piezas)} componentes nuestros · {r.porPc != null ? r.porPc.toFixed(1) : '—'} por PC{montoMes > 0 ? ` · ${moneyCompact(montoMes)} estimado` : ''}</div>
           </div>
           <div title="PCs armadas por mes" style={{ display: 'flex', alignItems: 'flex-end', gap: 3, height: 40 }}>
             {r.serie.slice(0, mes).map((v, i) => <span key={i} title={`${MES[i]}: ${int(v)} PCs`} style={{ width: 9, height: `${Math.max(6, (v / tope) * 100)}%`, borderRadius: 3, background: i === mes - 1 ? accent : theme.border }} />)}
@@ -102,7 +103,7 @@ export function EnsamblesResumenVista({ r, mes, anio, montoMes = null, cliente =
 export default function EnsamblesResumen({ clienteKey = 'digitalife', anio, mes, skuMes, familiaDe, montoMes }) {
   const { data: combos = [] } = useQuery({
     queryKey: ['ensambles-combo', clienteKey, anio], staleTime: 5 * 60 * 1000,
-    queryFn: async () => { const { data, error } = await supabase.from('v_sellout_ensambles_combo_mes').select('anio,mes,componentes,combo,pcs,piezas').eq('cliente', clienteKey).eq('anio', anio); if (error) throw error; return data || []; },
+    queryFn: async () => { const { data, error } = await supabase.from('v_sellout_ensambles_combo_mes').select('anio,mes,componentes,combo,pcs,piezas,pedidos').eq('cliente', clienteKey).eq('anio', anio); if (error) throw error; return data || []; },
   });
   const r = useMemo(() => resumenEnsambles({ combos, skuMes, familiaDe, anio, mes }), [combos, skuMes, familiaDe, anio, mes]);
   if (!combos.length) return null;
