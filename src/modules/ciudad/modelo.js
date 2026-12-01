@@ -1558,8 +1558,29 @@ export function pluralEs(uno) {
   }
   return uno.replace(/\S+/, pluralPalabra);
 }
+// 4.15.18: palabras llanas en -n sin tilde se vuelven esdrújulas al hacer plural y la ganan en la vocal fuerte de la penúltima
+// sílaba («examen» → «exámenes», «volumen» → «volúmenes», «orden» → «órdenes», «imagen» → «imágenes»; antes «examenes»).
+// Monosílabos («tren», «bien») no cambian; «qu»/«gu» ante e/i no cuentan la «u». Irregulares que mueven el acento, aparte.
+const PLURAL_IRREG = { 'régimen': 'regímenes', 'espécimen': 'especímenes', 'carácter': 'caracteres' };
+const CON_TILDE = { a: 'á', e: 'é', i: 'í', o: 'ó', u: 'ú', A: 'Á', E: 'É', I: 'Í', O: 'Ó', U: 'Ú' };
+function esdrujulaEnN(w) {
+  const nucleos = []; let cur = null;
+  for (let i = 0; i < w.length; i++) {
+    const c = w[i], l = c.toLowerCase();
+    const voc = /[aeiouü]/.test(l) && !(l === 'u' && /[qg]/i.test(w[i - 1] || '') && /[ei]/i.test(w[i + 1] || ''));
+    if (!voc) { cur = null; continue; }
+    if (cur && !(/[aeo]/.test(l) && cur.some((j) => /[aeo]/i.test(w[j])))) cur.push(i);
+    else nucleos.push(cur = [i]);
+  }
+  if (nucleos.length < 2) return null;
+  const nu = nucleos[nucleos.length - 2], k = nu.find((j) => /[aeo]/i.test(w[j])) ?? nu[nu.length - 1];
+  if (!CON_TILDE[w[k]]) return null;
+  return `${w.slice(0, k)}${CON_TILDE[w[k]]}${w.slice(k + 1)}es`;
+}
 function pluralPalabra(w) {
   const ult = w.slice(-1), May = w === w.toUpperCase() && /[A-ZÑ]/.test(w);
+  const irr = PLURAL_IRREG[w.toLocaleLowerCase('es-MX')];
+  if (irr) return w[0] === w[0].toLocaleUpperCase('es-MX') && w[0] !== w[0].toLocaleLowerCase('es-MX') ? irr[0].toLocaleUpperCase('es-MX') + irr.slice(1) : irr;
   let p;
   if (!/[aeiouáéíóúü]/i.test(w)) p = w; // abreviatura sin vocal («pz», «km», «kg») no cambia
   else if (May || /[aeiouáéíóúAEIOUÁÉÍÓÚ]$/.test(w) || !/[a-záéíóúüñ]$/i.test(w)) p = `${w}s`;
@@ -1567,6 +1588,7 @@ function pluralPalabra(w) {
   else if (ult === 'z' || ult === 'Z') p = `${w.slice(0, -1)}${ult === 'z' ? 'ces' : 'CES'}`;
   else if (/[sx]$/i.test(w)) p = /[áéíóú]s$/i.test(w) || (w.match(/[aeiouáéíóú]+/gi) || []).length < 2 ? `${w}es` : w;
   else if (/[áéíóú]n$/i.test(w)) p = `${w.slice(0, -2)}${SIN_TILDE[w.slice(-2, -1)]}nes`;
+  else if (/[aeiou]n$/.test(w) && !/[áéíóú]/i.test(w) && !/\p{Lu}/u.test(w.slice(1)) && esdrujulaEnN(w)) p = esdrujulaEnN(w);
   // 4.12.134: consonante final rara en español (c, f, g, k, p, t, v, w; préstamos) → + s como pide la RAE («racks», «tickets»,
   // «chats», «robots», «clics», «blocs»); antes «rackes» / «ticketes» / «clices». l, r, n, d, j, y, ch siguen + es.
   else if (/[cfgkptvw]$/i.test(w)) p = `${w}s`;
