@@ -178,6 +178,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (3.90.81) Pruebas de coherencia: proyección (GDL en el origen, rumbos de Monterrey/Mérida/Tijuana), coordenadas del catálogo dentro de México, cada cuenta con color y sede existente, `CIUDAD_POR_ESTADO` válido, `hexCss` y `norm`.
   - [x] (3.90.82) Legibilidad de nombres: `nombreCiudad()` puro y probado (acentos «San Luis Potosí», «Ciudad Juárez», conectores en minúscula «Lagos de Moreno», CDMX) en etiquetas, pines, tarjetas de ciudad/camión/vendedor, buscador y minimapa.
   - [x] (4.12.1) Tarjeta de la oficina: pendientes/hechas/genéricos en texto o negativos ya no se concatenan ni restan.
+  - [x] (4.15.21) 2026-12-01 04:56 · `pendientesTexto()`: sin pendientes dice «sin pendientes hoy» (antes «0 pendientes hoy») y ya no agrega «· 0 hechas» en el globo de la persona; +1 bloque de aserciones.
   - [x] (4.15.20) 2026-12-01 04:36 · `porcentaje()`: lo casi completo (99.5 %–99.99 %) dice «>99 %» en vez de «100 %», para que una cuota o meta a punto no se vea cumplida; +1 bloque de aserciones.
   - [x] (4.15.19) 2026-12-01 04:16 · `pluralEs()`: siglas en S/X no cambian («CEDIS», «UPS»; antes «CEDISs») y el nombre propio tras la primera palabra se queda («tienda Liverpool» → «tiendas Liverpool»; antes «Liverpooles»), salvo frases en tipo título; +1 bloque de aserciones.
   - [x] (4.15.18) 2026-12-01 03:57 · `pluralEs()`: palabras llanas en -n ganan tilde en plural («examen» → «exámenes», «volumen» → «volúmenes», «orden de compra» → «órdenes de compra», «imagen» → «imágenes»; antes sin tilde) e irregulares («régimen» → «regímenes», «carácter» → «caracteres»); +1 bloque de aserciones.
@@ -539,6 +540,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-12-01 04:56 · v4.15.21 · Pulido: «sin pendientes hoy» y sin «· 0 hechas» en el globo de cada persona.
 - 2026-12-01 04:36 · v4.15.20 · Porcentajes: 99.5 %–99.99 % dice «>99 %» y no «100 %» (cuota/meta casi cumplida no se ve cumplida).
 - 2026-12-01 04:16 · v4.15.19 · Plurales: siglas en S/X sin «s» extra («CEDIS») y nombres propios sin plural («tiendas Liverpool»); +1 bloque de aserciones (289).
 - 2026-12-01 03:36 · v4.15.17 · Antigüedad y ETAs: `leeDias()` entiende minutos, segundos y «un momento», «unos minutos», «un rato», «ahorita», «just now» (= hoy; antes sin texto en «hace N d» y en llegadas); +1 prueba (289).

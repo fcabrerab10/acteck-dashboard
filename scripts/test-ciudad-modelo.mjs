@@ -1685,10 +1685,11 @@ test('dsoTexto(): días redondeados en singular/plural y nada con 0 o ilegible',
   for (const x of ['(meta 40)', 'mañana', 'hoy', 'la próxima semana', '-1 mes', '0 semanas', 'promedio']) assert.equal(dsoTexto(x), '', x);
 });
 test('pendientesTexto(): singular/plural con miles es-MX; nulo o ilegible cuenta 0', () => {
-  assert.equal(pendientesTexto(1, 1), '1 pendiente hoy · 1 hecha'); assert.equal(pendientesTexto(3, 0), '3 pendientes hoy · 0 hechas');
+  assert.equal(pendientesTexto(0, 5), 'sin pendientes hoy · 5 hechas'); assert.equal(pendientesTexto(0, 1), 'sin pendientes hoy · 1 hecha'); assert.equal(pendientesTexto(2, 0), '2 pendientes hoy'); assert.equal(pendientesTexto(1, '0'), '1 pendiente hoy');
+  assert.equal(pendientesTexto(1, 1), '1 pendiente hoy · 1 hecha'); assert.equal(pendientesTexto(3, 0), '3 pendientes hoy');
   assert.equal(pendientesTexto('1,200', 2), '1,200 pendientes hoy · 2 hechas');
-  assert.equal(pendientesTexto(-3, -2), '0 pendientes hoy · 0 hechas'); assert.equal(pendientesTexto(Infinity, '-1'), '0 pendientes hoy · 0 hechas');
-  assert.equal(pendientesTexto(undefined, null), '0 pendientes hoy · 0 hechas'); assert.equal(pendientesTexto('abc', NaN), '0 pendientes hoy · 0 hechas');
+  assert.equal(pendientesTexto(-3, -2), 'sin pendientes hoy'); assert.equal(pendientesTexto(Infinity, '-1'), 'sin pendientes hoy');
+  assert.equal(pendientesTexto(undefined, null), 'sin pendientes hoy'); assert.equal(pendientesTexto('abc', NaN), 'sin pendientes hoy');
   // 4.12.172: etiqueta al inicio, abreviatura al final y número en palabras.
   assert.equal(pendientesTexto('Pendientes: 3', 'Hechas: 5'), '3 pendientes hoy · 5 hechas');
   assert.equal(pendientesTexto('Pend. 3', 'hechas=1'), '3 pendientes hoy · 1 hecha');

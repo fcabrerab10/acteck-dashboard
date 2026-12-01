@@ -1503,9 +1503,12 @@ export function conteoTareas(v) {
   }
   const k = numero(v); return Number.isFinite(k) ? Math.max(0, Math.round(k)) : 0; // 4.13.2: tareas enteras («3.7» → 4)
 }
+// 4.15.21: sin pendientes dice «sin pendientes hoy» (antes «0 pendientes hoy») y «· 0 hechas» ya no se agrega (sólo alarga el
+// globo): «3 pendientes hoy», «sin pendientes hoy · 5 hechas».
 export function pendientesTexto(pendientes, hechas) {
-  const c = conteoTareas;
-  return `${plural(c(pendientes), 'pendiente')} hoy · ${plural(c(hechas), 'hecha')}`;
+  const p = conteoTareas(pendientes), h = conteoTareas(hechas);
+  const a = p > 0 ? `${plural(p, 'pendiente')} hoy` : 'sin pendientes hoy';
+  return h > 0 ? `${a} · ${plural(h, 'hecha')}` : a;
 }
 // Temperatura (4.7.45): «24°» redondeada (0 y bajo cero valen: «-3°»); sin dato o ilegible → '' (antes «NaN° en Guadalajara»).
 // 4.12.108: en texto lee la escala al final con «°», «º» (ordinal, como teclean en español) o sin signo y «grados»
