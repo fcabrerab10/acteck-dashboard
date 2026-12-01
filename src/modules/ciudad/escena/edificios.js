@@ -1,7 +1,7 @@
 // Acteck Ciudad · edificios: oficina, CEDIS y puerto de Acteck, y un distrito (manzana con tiendas) por ciudad.
 // Cada función recibe el contexto de la escena (ctx) y regresa la posición que usan cámara y carreteras.
 import * as THREE from 'three';
-import { tonoCarteraCuenta, tonoBanco, colorCuenta, pesosCorto, porcentaje, DETALLE, encimaDelCampus, juntarCapas, pinCiudad, acomodoRacks, acomodoEscritorios, burbujasAtencion, pensamientos, cuotaRitmo, CAPA_TONOS, celebraciones, eventosCalendario, ventanasOficina, paseantesDistrito, nombreCiudad, plural, nombreTienda, numero, unirTexto, piezasTexto, pendientesTexto, diasTexto } from '../modelo.js';
+import { tonoCarteraCuenta, tonoBanco, colorCuenta, pesosCorto, porcentaje, DETALLE, encimaDelCampus, juntarCapas, pinCiudad, acomodoRacks, acomodoEscritorios, burbujasAtencion, pensamientos, cuotaRitmo, CAPA_TONOS, celebraciones, eventosCalendario, ventanasOficina, paseantesDistrito, nombreCiudad, plural, nombreTienda, numero, unirTexto, piezasTexto, pendientesTexto, diasTexto, globoPersona, estadoPresencia } from '../modelo.js';
 import { ACC } from './luz-clima.js';
 import { arbol, carretera } from './terreno.js';
 import { persona, caminar } from './gente.js';
@@ -37,10 +37,10 @@ export function oficina(ctx) {
   // presencia (3.90.40, como Gather): de viaje no aparece en la base; en reunión se queda de pie junto a la sala de juntas
   let enSala = 0;
   todos.forEach((p, i) => {
-    const pr = p.presencia?.estado; if (pr === 'viaje') return;
+    const pr = estadoPresencia(p); if (pr === 'viaje') return;
     const col = { direccion: ACC.azul, comercial: ACC.morado, finanzas: ACC.verde, almacen: ACC.naranja }[p.rol] || ACC.gris;
     const per = persona(ctx, col, p.generico ? .9 : 1); per.position.set(ofiPos.x + rutasOf[0][0], .5, ofiPos.z + rutasOf[0][1]);
-    add(per, { tipo: 'persona', titulo: p.nombre, sub: p.generico ? 'equipo' : pr === 'reunion' ? `en reunión: ${p.presencia.titulo}` : (p.actividad ? `ahora: ${p.actividad}` : pendientesTexto(p.pendientes, p.hechas)), pagina: 'agenda', persona: p });
+    add(per, { tipo: 'persona', titulo: p.nombre, sub: globoPersona(p), pagina: 'agenda', persona: p });
     if (pr === 'reunion') { const k = enSala++; per.position.set(ofiPos.x - 7 + (k % 4) * .9, .5, ofiPos.z - .2 + Math.floor(k / 4) * .9); per.rotation.y = Math.PI; return; }
     const fase = i * 1.37, vel = .22 + (i % 3) * .05;
     animados.push((t) => caminar(per, rutasOf, t * vel + fase, ofiPos));
@@ -60,8 +60,8 @@ function interiorOficina(ctx, g, casco, ofiPos) {
     const mesa = box(1.5, .08, .8, 0xC9A27A); mesa.position.set(0, .72, 0); eg.add(mesa);
     for (const [x, z] of [[-.65, -.32], [.65, -.32], [-.65, .32], [.65, .32]]) { const pata = box(.07, .72, .07, 0x6B5A48); pata.position.set(x, .36, z); eg.add(pata); }
     const monitor = box(.7, .45, .05, 0x1D1D1F); monitor.position.set(0, 1.02, -.25); eg.add(monitor);
-    const silla = box(.5, .5, .5, p.presencia?.estado === 'viaje' ? 0xD5D9E0 : p.presencia?.estado === 'reunion' ? ACC.morado : p.actividad ? ACC.verde : p.pendientes ? ACC.naranja : ACC.gris); silla.position.set(0, .25, .65); eg.add(silla);
-    add(eg, { tipo: 'persona', titulo: p.nombre, sub: p.presencia?.estado === 'viaje' ? `de viaje: ${p.presencia.titulo}` : p.actividad ? `pendiente principal: ${p.actividad}` : pendientesTexto(p.pendientes, p.hechas), pagina: 'agenda', persona: p });
+    const est = estadoPresencia(p); const silla = box(.5, .5, .5, est === 'viaje' ? 0xD5D9E0 : est === 'reunion' ? ACC.morado : p.actividad ? ACC.verde : p.pendientes ? ACC.naranja : ACC.gris); silla.position.set(0, .25, .65); eg.add(silla);
+    add(eg, { tipo: 'persona', titulo: p.nombre, sub: globoPersona(p, { dentro: true }), pagina: 'agenda', persona: p });
     eg.traverse((o) => { if (o.isMesh) dentro.push(o); });
     const foto = fotoPersona(p, ACC); foto.position.set(eg.position.x, 2.05, eg.position.z - .25); foto.visible = false; raiz.add(foto); fotos.push(foto); // 3.90.39: foto (o inicial) sobre el escritorio
     const et = etiqueta(ctx, String(p.nombre || '').split(' ')[0], '#1D1D1F'); et.position.set(eg.position.x, 3.4, eg.position.z); et.userData.prioridad = 2; et.userData.minZoom = -1; raiz.add(et); etiquetas.push(et);

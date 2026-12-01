@@ -178,6 +178,15 @@ Principios que no se rompen en ninguna etapa:
   - [x] (3.90.81) Pruebas de coherencia: proyección (GDL en el origen, rumbos de Monterrey/Mérida/Tijuana), coordenadas del catálogo dentro de México, cada cuenta con color y sede existente, `CIUDAD_POR_ESTADO` válido, `hexCss` y `norm`.
   - [x] (3.90.82) Legibilidad de nombres: `nombreCiudad()` puro y probado (acentos «San Luis Potosí», «Ciudad Juárez», conectores en minúscula «Lagos de Moreno», CDMX) en etiquetas, pines, tarjetas de ciudad/camión/vendedor, buscador y minimapa.
   - [x] (4.12.1) Tarjeta de la oficina: pendientes/hechas/genéricos en texto o negativos ya no se concatenan ni restan.
+  - [x] (4.15.25) 2026-12-01 06:16 · `dsoTexto()`: montos («$1,200.50», «MXN 45», «45 pesos») y días imposibles (más de 10 años: centinelas 9999, 99999, «1.2 M») salen vacíos en vez de «DSO 9,999 días» en el banco y el aviso de cartera; +1 bloque de aserciones.
+  - [x] (4.15.24) 2026-12-01 05:56 · `temperaturaTexto()`: lecturas imposibles (fuera de −95 °C a 65 °C: centinelas «-9999», «999.9», «200°F», «1000 K») salen vacías en vez de «-9999°» en la barra del clima; +1 bloque de aserciones.
+  - [x] (4.15.23) 2026-12-01 05:36 · `llegaBarco()`: el retraso en texto («3 días tarde», «2 d de retraso», «atrasado 5 días», «retraso de 4 d», «hace 3 días») y «ayer» / «antier» salen como días tarde (antes «sin ETA»); +1 bloque de aserciones.
+  - [x] (4.15.22) 2026-12-01 05:16 · `globoPersona()` / `estadoPresencia()` puros y probados: el globo de la persona ya no dice «en reunión: » / «de viaje: undefined» con título vacío, una actividad en blanco ya no tapa los pendientes («ahora:   ») y el estado se lee sin importar mayúsculas/acentos/espacios (« Reunión » va a la sala, «VIAJE» sale de la base); +1 bloque de aserciones.
+  - [x] (4.15.21) 2026-12-01 04:56 · `pendientesTexto()`: sin pendientes dice «sin pendientes hoy» (antes «0 pendientes hoy») y ya no agrega «· 0 hechas» en el globo de la persona; +1 bloque de aserciones.
+  - [x] (4.15.20) 2026-12-01 04:36 · `porcentaje()`: lo casi completo (99.5 %–99.99 %) dice «>99 %» en vez de «100 %», para que una cuota o meta a punto no se vea cumplida; +1 bloque de aserciones.
+  - [x] (4.15.19) 2026-12-01 04:16 · `pluralEs()`: siglas en S/X no cambian («CEDIS», «UPS»; antes «CEDISs») y el nombre propio tras la primera palabra se queda («tienda Liverpool» → «tiendas Liverpool»; antes «Liverpooles»), salvo frases en tipo título; +1 bloque de aserciones.
+  - [x] (4.15.18) 2026-12-01 03:57 · `pluralEs()`: palabras llanas en -n ganan tilde en plural («examen» → «exámenes», «volumen» → «volúmenes», «orden de compra» → «órdenes de compra», «imagen» → «imágenes»; antes sin tilde) e irregulares («régimen» → «regímenes», «carácter» → «caracteres»); +1 bloque de aserciones.
+  - [x] (4.15.17) `haceDias()` / `faltanDias()`: «hace 5 minutos», «en 10 min», «hace un momento» = hoy.
   - [x] (3.90.83) Cifras cortas: `cifraCorta()` pura y probada (999 600 ya no sale «1000 K» sino «1.0 M», negativos con signo) en etiquetas, tarjetas y `pesosCorto`; la cartera vencida del panel usa `pesosCorto` (antes «$0.0 M» para montos chicos).
   - [x] (3.90.84) Listas cortas sin vacíos ni repetidos: `listaCorta()` limpia espacios, quita nulos/duplicados y el «+N» cuenta sólo lo que falta (POs del barco en la tarjeta del puerto).
   - [x] (3.90.85) `cuotaRitmo()` aguanta fecha inválida (usa hoy) y venta faltante (0): ya no sale «NaN %» en rojo en la capa/tarjeta de cuota.
@@ -197,6 +206,19 @@ Principios que no se rompen en ninguna etapa:
   - [x] (4.3.9) `tarjetaDe()` usa `pesosCorto()` (999 600 ya no sale «$1000 K» sino «$1.0 M»; negativos «-$5 K») y salta personas, reuniones, racks, barcos, tarimas, distritos, tiendas, camiones, vendedores y destinos nulos (antes lanzaba error al tocar el edificio).
   - [x] (4.3.10) `rumboBarcos()` toma la ETA en texto («3», « 4 ») y trata la vacía o basura como sin ETA (antes «» se leía como 0 y el barco salía atracado) y acepta algo que no es lista; `acomodoEscritorios()` redondea n (3.7 → 3) y `cols` 0 ya no da NaN.
   - [x] (4.3.11) `acomodoRacks()` aguanta `cols` 0/decimal (antes x NaN/Infinity en los racks del CEDIS), `maxNiveles` inválido, marcas vacías y algo que no es lista; `circuitoVendedor()` acepta `tieneRuta` que no es función y `max` 0/decimal.
+  - [x] (4.15.12) `textoEtiqueta()` ya no duplica «…» cuando el corte cae tras unos puntos suspensivos del texto («Andares……») y trata las comillas simples tipográficas ‘…’ y ‹…› como las demás al recortar.
+  - [x] (4.15.16) `nombreCiudad()`: texto de relleno («null», «NULL», «undefined», «N/A», «S/N», «Sin ciudad», «Desconocida», «Ninguna») ya no sale como ciudad (antes «va a Cliente (Null)» en el vendedor y «N/a» en pines/tarjetas); +1 prueba (288).
+  - [x] (4.15.15) `contenedorCerrado()`: «NO CERRADO», «Sin cancelar», «NOT CLOSED» ya no cuentan como cerrados (antes el barco desaparecía del puerto) y acepta estatus en inglés («Cancelled», «CANCELED», «Closed»); +1 prueba con 11 casos (287).
+  - [x] (4.15.14) `siNo()` pura y probada: `capasSonido()` lee día/lluvia tolerante («false», «0», «no», «noche» ya no cuentan como verdadero; antes `lluvia: 'false'` sonaba a lluvia y callaba a los pájaros) y acepta `is_day` 0/1 de Open-Meteo; ilegible → omisión.
+  - [x] (4.15.13) `vistaCiudad()` lee centro, medidas, ángulo y aspecto en texto («12»): antes un centro en texto no viajaba y una medida en texto encuadraba como 8; medida negativa o basura → 8.
+  - [x] (4.15.7) `textoEtiqueta()` quita caracteres de control e invisibles (BOM, ancho cero, guion suave); antes cuadritos en el letrero y contaban para el recorte.
+  - [x] (4.15.8) `textoEtiqueta()` junta acentos descompuestos (NFC) y cuenta por grafema (👨‍💻, banderas = uno): ya no recorta antes de tiempo ni parte un emoji o deja un acento suelto.
+  - [x] (4.15.9) 2026-12-01 00:56 · `enMinutos()` lee unidades en inglés («2 hours», «1 hour and 30 minutes», «1 hour and a half», «in 45 minutes», «2 days», «1 week», «30 secs»); antes sin texto en la cuenta regresiva de reuniones; +1 prueba (284).
+  - [x] (4.15.10) 2026-12-01 01:16 · `textoEtiqueta()`: el recorte ya no deja paréntesis, corchetes ni comillas abiertas sin cerrar («Plaza (Andares Zapopan…» → «Plaza…») ni un signo de apertura o diagonal colgando antes de «…»; +1 prueba (285).
+  - [x] (4.15.11) 2026-12-01 01:36 · `temperaturaTexto()` lee «℃» / «℉» de un solo carácter y la etiqueta al final («24 °C máx», «18° mín.», «24 actual»); antes vacío en el clima de la barra; +1 prueba (286).
+  - [x] (4.15.1) 2026-11-30 22:15 · `enMinutos()` con menos de 48 h dice días y horas («en 1 d 3 h»; antes 36 h salía «en 2 d» y 25 h «en 1 d» en la burbuja y misión de reunión); +1 prueba (277).
+  - [x] (4.15.2) 2026-11-30 22:35 · `ventanasOficina()` con tope de 200 ventanas (un total enorme ya no arma un arreglo gigante) y lee el estado «viaje» sin importar mayúsculas/espacios (« Viaje » ya apaga su ventana); +1 prueba (278).
+  - [x] (4.15.6) 2026-11-30 23:55 · Días hábiles en singular y otras formas («1 día hábil», «1 día natural», «2 días laborables», «3 días de calendario»): `numero()` / `faltanDias()` / `haceDias()` los leen (antes 0 / sin texto en ETAs y tarjetas); +1 prueba (281).
   - [x] (4.12.205) 2026-11-30 06:15 · Plazo compuesto («1 semana y 2 días», «2 semanas 3 días», «1 mes, 5 días», «3 días + 12 h», «1 week and 2 days»): `leeDias()` suma las partes en ETAs, `faltanDias()`, `haceDias()` y días del CEDIS (antes sin texto); +1 prueba (276).
   - [x] (4.13.1) 2026-11-30 15:16 · Avance de tareas «3/5», «3 de 5», «Hechas: 2 of 7», «tres de 5»: `conteoTareas()` toma la primera cifra en la tarjeta de persona (antes «0 pendientes»); +1 prueba ampliada.
   - [x] (4.13.2) 2026-11-30 15:36 · `conteoTareas()` aparta la nota al final («3 (urgentes)»), «más de 10» / «10+», la palabra antes del total («3 pendientes de 5») y redondea a enteros («3.7» → 4); antes 0 o decimales en la tarjeta de persona; +1 bloque de aserciones.
@@ -505,6 +527,10 @@ Principios que no se rompen en ninguna etapa:
 
   - [x] (4.12.203) 2026-11-30 05:35 · `fechaCorta()` lee plazos en meses de calendario («en 2 meses», «hace un mes», «el próximo mes», «el mes pasado», «in 2 months», «a month ago»; día que no existe → último del mes; hasta 36 meses); antes sin fecha; +1 prueba (274).
   - [x] (4.12.204) 2026-11-30 05:56 · `fechaCorta()` lee la parte del mes («finales de diciembre», «a mediados de mes», «principios de enero de 2027», «fin de mes», «end of month», «late December», «mid-Jan 2027»: principios = 1, mediados = 15, finales = último día); antes sin fecha en tarjetas de barco y camión; +1 prueba (275).
+  - [x] (4.15.3) 2026-11-30 22:56 · Rendimiento: el hover ya no lanza el raycast contra todas las instancias en cada cuadro; si el cursor y la cámara no cambian se repite cada 6 cuadros (gente/vehículos que pasan) y el toque/clic fuerza la elección (`escena/interaccion.js#elegir`). Probado en el harness headless sin errores.
+  - [x] (4.15.4) 2026-11-30 23:16 · Legibilidad: `textoEtiqueta()` pura y probada limpia espacios y recorta a 24 caracteres con «…» (corta en palabra) las etiquetas flotantes (marcas, ciudades, pines, cierre); antes un nombre largo salía como letrero enorme que tapaba la escena; +1 prueba (279).
+  - [x] (4.15.5) 2026-11-30 23:36 · `textoEtiqueta()` acepta sólo texto o número finito: objetos, listas, NaN/Infinity y «null»/«NaN» escritos ya no salen como «[object Object]» o «NaN» en las etiquetas flotantes; +1 prueba (280).
+
 ## Necesita a Fernando (el agente no lo hace)
 
 - Nombres del personal de almacén/ventas que no está en el dashboard.
@@ -518,6 +544,21 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-12-01 05:56 · v4.15.24 · Clima: temperaturas imposibles del sensor («-9999», «999.9») ya no salen como «-9999°»; se ocultan.
+- 2026-12-01 05:36 · v4.15.23 · ETA de barcos: «3 días tarde», «2 d de retraso», «hace 3 días», «ayer» se leen como días tarde (antes «sin ETA»).
+- 2026-12-01 04:56 · v4.15.21 · Pulido: «sin pendientes hoy» y sin «· 0 hechas» en el globo de cada persona.
+- 2026-12-01 04:36 · v4.15.20 · Porcentajes: 99.5 %–99.99 % dice «>99 %» y no «100 %» (cuota/meta casi cumplida no se ve cumplida).
+- 2026-12-01 04:16 · v4.15.19 · Plurales: siglas en S/X sin «s» extra («CEDIS») y nombres propios sin plural («tiendas Liverpool»); +1 bloque de aserciones (289).
+- 2026-12-01 03:36 · v4.15.17 · Antigüedad y ETAs: `leeDias()` entiende minutos, segundos y «un momento», «unos minutos», «un rato», «ahorita», «just now» (= hoy; antes sin texto en «hace N d» y en llegadas); +1 prueba (289).
+- 2026-12-01 03:15 · v4.15.16 · Nombres de ciudad: `nombreCiudad()` descarta «null», «N/A», «S/N», «Sin ciudad», «Desconocida» (antes «va a X (Null)»); +1 prueba (288).
+- 2026-12-01 02:56 · v4.15.15 · Barcos: `contenedorCerrado()` respeta la negación («NO CERRADO», «Sin cancelar») y entiende «Cancelled»/«Closed»; +11 aserciones (287).
+- 2026-12-01 02:16 · v4.15.13 · Viajar a una ciudad: `vistaCiudad()` acepta centro/medidas/ángulo/aspecto en texto (antes no viajaba o encuadraba chico); +3 aserciones (287).
+- 2026-12-01 01:56 · v4.15.12 · Etiquetas flotantes: sin «……» doble al recortar tras puntos suspensivos y sin comillas simples tipográficas ‘ ‹ abiertas; +1 prueba (287).
+- 2026-12-01 01:16 · v4.15.10 · Etiquetas flotantes recortadas sin paréntesis, corchetes ni comillas abiertas sin cerrar, ni signo de apertura o diagonal colgando antes de «…»; +1 prueba (285).
+- 2026-12-01 00:36 · v4.15.8 · Etiquetas flotantes: acentos descompuestos se juntan y emojis compuestos/banderas cuentan como uno al recortar (antes recorte temprano y emojis partidos); +1 prueba (283).
+- 2026-12-01 00:15 · v4.15.7 · Etiquetas flotantes sin caracteres de control ni invisibles (BOM, espacio de ancho cero, guion suave, marcas de dirección; el ZWJ de emojis se queda); +1 prueba (282).
+- 2026-11-30 23:36 · v4.15.5 · Etiquetas flotantes sin «[object Object]» ni «NaN» (`textoEtiqueta()` sólo texto/número finito); +1 prueba (280).
+- 2026-11-30 23:16 · v4.15.4 · Etiquetas flotantes largas se recortan a 24 caracteres con «…» (`textoEtiqueta()`); +1 prueba (279).
 - 2026-11-30 06:15 · v4.12.205 · Plazos compuestos («1 semana y 2 días», «1 mes, 5 días», «3 días + 12 h») se suman en ETAs, antigüedad y días del CEDIS (antes sin texto); +1 prueba (276).
 - 2026-11-30 05:35 · v4.12.203 · `fechaCorta()` lee plazos en meses («en 2 meses», «hace un mes», «el próximo mes», «a month ago»); 31 ene + 1 mes = 28 feb; +1 prueba (274).
 - 2026-11-30 04:36 · v4.12.200 · Plazos en inglés y «hoy mismo» / «un par de días» en ETAs, `haceDias()` y `faltanDias()` (antes sin texto); +1 prueba.
@@ -933,3 +974,4 @@ Principios que no se rompen en ninguna etapa:
 - 2026-11-30 15:16 · v4.13.1 · `conteoTareas()` lee avance «3/5», «3 de 5», «2 of 7» → primera cifra (antes 0 en la tarjeta de persona); pruebas ampliadas.
 - 2026-11-30 15:36 · v4.13.2 · `conteoTareas()` lee «3 (urgentes)», «más de 10», «10+», «3 pendientes de 5» y da enteros (antes 0 / decimales en la tarjeta de persona); pruebas ampliadas.
 - 2026-11-30 15:56 · v4.13.3 · `conteoTareas()` lee aproximados («unas 3», «alrededor de 4», «casi 5», «about 3») y el día al final («3 hoy», «2 para hoy», «4 esta semana»); antes 0 en la tarjeta de persona; pruebas ampliadas.
+- 2026-11-30 22:56 · v4.15.3 · Rendimiento: el raycast del hover sólo se repite cuando se mueve el cursor o la cámara (o cada 6 cuadros por la gente que pasa); antes corría contra todas las instancias en cada cuadro.

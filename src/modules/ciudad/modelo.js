@@ -17,9 +17,10 @@ import { estadoCobertura, PERFILES } from '../../lib/cobertura.js';
 // vacío: DSO, temperatura, piezas y ETA en texto no salían); la unidad sola («días», «pz») sigue siendo basura.
 // 4.12.109: más unidades de conteo del ERP/Sheets: «pzs», «pcs», «pc», «u», «tiendas», «sucursales», «clientes», «cajas»,
 // «tarimas», «contenedores», «personas», «SKUs» y «días hábiles/naturales» (antes 0: «1,500 pzs» salía «0 pz»).
+// 4.15.6: también el singular y otras formas («1 día hábil», «1 día natural», «2 días laborables», «3 días de calendario»; antes 0/sin texto).
 // 4.12.150: la unidad también va tras el múltiplo («1.2 mil pz», «2.5k piezas», «3 millones de unidades») y cuentan «pendientes»,
 // «hechas» y «tareas» («3 pendientes», «12 tareas»); antes 0 («0 pz», «0 pendientes hoy»).
-const UNIDAD_FINAL = /(\d|\)|(?<=\d\s*)(?:k|mil|mill[oó]n(?:es)?|mdp|mm))\s*(?:(?:de\s+)?(?:piezas?|pzas?|pzs|pz|pcs?|unidades?|uds?)(?=\.?$)|pendientes?|hechas?|tareas?|piezas?|pzas?|pzs|pz|pcs?|d[ií]as?(?:\s+(?:h[aá]biles|naturales))?|d|°\s*c?|grados?|mxn|pesos?(?:\s+mexicanos)?|unidades?|uds?|u|tiendas?|sucursal(?:es)?|clientes?|cajas?|tarimas?|contenedor(?:es)?|personas?|skus?)\.?$/i;
+const UNIDAD_FINAL = /(\d|\)|(?<=\d\s*)(?:k|mil|mill[oó]n(?:es)?|mdp|mm))\s*(?:(?:de\s+)?(?:piezas?|pzas?|pzs|pz|pcs?|unidades?|uds?)(?=\.?$)|pendientes?|hechas?|tareas?|piezas?|pzas?|pzs|pz|pcs?|d[ií]as?(?:\s+(?:h[aá]bil(?:es)?|natural(?:es)?|laborables?|de\s+calendario))?|d|°\s*c?|grados?|mxn|pesos?(?:\s+mexicanos)?|unidades?|uds?|u|tiendas?|sucursal(?:es)?|clientes?|cajas?|tarimas?|contenedor(?:es)?|personas?|skus?)\.?$/i;
 // 4.12.94: coma decimal de Sheets/Excel en español («24,5», «-3,2», «45,5 días», «$1,50»): una sola coma con 1–2 dígitos
 // detrás y sin puntos es decimal (antes «24,5» se leía 245: «245°», «DSO 455 días»); «1,200» / «1,234,567» siguen siendo miles.
 const COMA_DECIMAL = /^([-+(]?\s*\$?\s*\(?\s*-?\d+),(\d{1,2}\s*%?\)?)$/;
@@ -158,6 +159,32 @@ export const esChico = (s) => { const n = numLegible(s); return Number.isFinite(
 
 // Etiquetas sin encimarse: cajas en pixeles de pantalla { x, y (centro), w, h, prioridad }; se quedan las de mayor prioridad
 // (empate: la primera) y se esconden las que chocan con una ya puesta. Regresa un arreglo de booleanos en el orden recibido.
+// Texto de la etiqueta flotante (4.15.4): limpia espacios, null/undefined → '' y recorta a `max` caracteres visibles
+// (emojis cuentan como uno) con «…», cortando en el último espacio si queda cerca; antes una marca o ciudad larga
+// salía como un letrero enorme que tapaba la escena y chocaba con todo en `etiquetasSinEncimar()`.
+const SEG_GRAFEMAS = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('es', { granularity: 'grapheme' }) : null;
+function grafemas(t) { t = t.normalize('NFC'); return SEG_GRAFEMAS ? Array.from(SEG_GRAFEMAS.segment(t), (x) => x.segment) : Array.from(t); }
+export function textoEtiqueta(texto, max = 24) {
+  // 4.15.5: sólo texto o número finito; objeto, lista, NaN/Infinity o «null»/«undefined»/«NaN» escritos → '' (antes «[object Object]»).
+  if (typeof texto === 'number' ? !Number.isFinite(texto) : typeof texto !== 'string') return '';
+  // 4.15.7: caracteres de control e invisibles (BOM, espacio de ancho cero, guion suave, marcas de dirección) fuera; antes salían
+  // como cuadritos en el letrero, contaban para el recorte y «\uFEFFnull» no se reconocía como vacío. El ZWJ de los emojis se queda.
+  const t = String(texto).replace(/[\u0000-\u0008\u000E-\u001F\u007F-\u009F\u00AD\u200B\u200C\u200E\u200F\u2060\uFEFF]/g, '').replace(/\s+/g, ' ').trim(); if (/^(?:null|undefined|nan|-?infinity)$/i.test(t)) return '';
+  max = Math.floor(Number(max)); if (!Number.isFinite(max) || max < 4) max = 24;
+  // 4.15.8: acentos descompuestos (e + ◌́) se juntan y se cuenta por grafema (👨‍💻, banderas, tono de piel = uno); antes contaban
+  // doble, recortaban antes de tiempo y el corte podía partir un emoji o dejar un acento suelto.
+  const g = grafemas(t); if (g.length <= max) return g.join('');
+  let corte = g.slice(0, max - 1).join(''); const esp = corte.lastIndexOf(' ');
+  if (esp >= Math.floor(max * 0.6)) corte = corte.slice(0, esp);
+  // 4.15.10: el recorte no deja un paréntesis, corchete o comilla abierta sin cerrar («Plaza (Andares Zapopan…» → «Plaza…»;
+  // si antes del signo quedan menos de 3 caracteres sólo se quita el signo) ni un signo de apertura o diagonal colgando al final.
+  // 4.15.12: también comillas simples tipográficas ‘…’ y ‹…›; un «…» o «...» que ya traía el texto ya no se duplica («Andares……»).
+  const ABRE = { '(': ')', '[': ']', '{': '}', '«': '»', '“': '”', '‘': '’', '‹': '›', '¿': '?', '¡': '!' };
+  const pila = []; for (let i = 0; i < corte.length; i++) { const c = corte[i]; if (ABRE[c]) pila.push(i); else if (pila.length && ABRE[corte[pila[pila.length - 1]]] === c) pila.pop(); }
+  if (pila.length) { const i = pila[0]; corte = corte.slice(0, i).trim().length >= 3 ? corte.slice(0, i) : corte.slice(0, i) + corte.slice(i + 1).replace(/[()[\]{}«»“”‘’‹›¿?¡!]/g, ''); }
+  return corte.replace(/[\s.,;:·…\-–—/\\(\[{«“‘‹„¿¡'"]+$/u, '') + '…';
+}
+
 export function etiquetasSinEncimar(cajas, margen = 4) {
   cajas = Array.isArray(cajas) ? cajas : [];
   margen = Number(margen); if (!Number.isFinite(margen) || margen < 0) margen = 4; // margen inválido ya no deja todas encimadas
@@ -300,6 +327,9 @@ const PREFIJO_LUGAR = new Set(['CIUDAD', 'CD', 'VILLA', 'PUERTO', 'PTO', 'HEROIC
 export function nombreCiudad(ciudad) {
   // 4.12.2: «CDMX» / «Cd. de México» ya no salen «Cdmx» / «Cd de México»; sin letras («123», «-», un número) no es ciudad → ''.
   const k = norm(ciudad); if (!k || !/\p{L}/u.test(k)) return '';
+  // 4.15.16: texto de relleno del ERP/Sheets («null», «NULL», «undefined», «N/A», «S/N», «Sin ciudad», «Desconocida») no es
+  // ciudad → '' (antes «va a Cliente (Null)», pines y tarjetas con «N/a»).
+  if (typeof ciudad === 'string' && (!unirTexto(ciudad) || /^\s*(?:n\s*\/\s*a|s\s*\/\s*n|sin\s+(?:ciudad|dato|datos|info)|desconocid[ao]|ninguna?|-+)\s*\.?\s*$/i.test(ciudad))) return '';
   // 4.12.144: «MEXICO D.F.», «MEXICO, DF», «CIUDAD DE MEXICO, CDMX», «CD. DE MEXICO D.F.» también son CDMX (antes «México D.F.»).
   if (/^(?:(?:(?:CIUDAD|CD\.?) DE )?MEXICO\s*,?\s*)?(?:CDMX|D\.?\s?F\.?)$|^(?:CIUDAD|CD\.?) DE MEXICO(?:\s*,?\s*(?:CDMX|D\.?\s?F\.?))?$/.test(k)) return 'CDMX';
   // 4.12.142: siglas de ciudad sueltas como las escriben en Sheets/ERP («GDL», «MTY», «EDOMEX») salen con su nombre
@@ -379,10 +409,13 @@ export function enLaBase(v, b) { if (!v || !b || ![v.zoom, v.cx, v.cz, b.zoom, b
 // Viajar (3.90.16): Vista Ciudad = encuadre de las manzanas de un distrito ({ x, z, ancho, largo }) con la calle de enfrente;
 // el zoom no pasa de DETALLE.gente para que de cerca se vean la gente y las tiendas.
 export function vistaCiudad(caja, op) {
-  const { ang = Math.PI / 4, aspecto = 1.6 } = op && typeof op === 'object' ? op : {};
-  if (!caja || !Number.isFinite(caja.x) || !Number.isFinite(caja.z)) return null;
-  const w = Number.isFinite(caja.ancho) && caja.ancho > 0 ? caja.ancho : 8, l = Number.isFinite(caja.largo) && caja.largo > 0 ? caja.largo : 8;
-  const esq = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => ({ x: caja.x + a * w / 2, z: caja.z + b * l / 2 + (b > 0 ? 2 : 0), r: 2 }));
+  // 4.15.13: centro, medidas, ángulo y aspecto en texto («12») se leen; antes un centro en texto no viajaba (null) y
+  // una medida en texto encuadraba como 8 aunque el distrito fuera grande. Medida negativa/ilegible → 8.
+  const o = op && typeof op === 'object' ? op : {}; const ang = numO(o.ang, Math.PI / 4), aspecto = numO(o.aspecto, 1.6);
+  if (!caja || typeof caja !== 'object') return null;
+  const cx = numO(caja.x, NaN), cz = numO(caja.z, NaN); if (!Number.isFinite(cx) || !Number.isFinite(cz)) return null;
+  const w = medidaCaja(caja.ancho) || 8, l = medidaCaja(caja.largo) || 8;
+  const esq = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => ({ x: cx + a * w / 2, z: cz + b * l / 2 + (b > 0 ? 2 : 0), r: 2 }));
   return encuadre(esq, { ang, aspecto, margen: 1.2, min: 14, max: DETALLE.gente - 5 });
 }
 // Nivel para el botón: 'base' (campus), 'ciudad' (cerca de la ciudad a la que viajaste) o 'lejos' (mapa o en medio).
@@ -937,7 +970,19 @@ export function llegaBarco(dias) {
   if (dias == null || (typeof dias !== 'number' && typeof dias !== 'string') || (typeof dias === 'string' && !dias.trim())) return 'sin ETA';
   // 4.7.29: «1,200» en texto se lee y los días salen con miles es-MX («llega en 1,200 d», «1,200 d tarde»).
   // 4.12.82: con `leeNum()` también «3 días» / «5 d» (antes «sin ETA»).
-  const k = Math.round(typeof dias === 'string' ? leeDias(dias) ?? NaN : dias); if (!Number.isFinite(k) || typeof dias === 'boolean') return 'sin ETA';
+  // 4.15.23: retraso en texto («3 días tarde», «2 d de retraso», «atrasado 5 días», «retraso de 4 d», «hace 3 días») y
+  // «ayer» / «antier» cuentan como días tarde; antes «sin ETA».
+  let dd = dias, tarde = false;
+  if (typeof dd === 'string') {
+    const s = dd.trim().replace(/\.$/, '');
+    if (/^ayer$/i.test(s)) dd = '-1'; else if (/^(?:antier|anteayer|antes\s+de\s+ayer)$/i.test(s)) dd = '-2';
+    else {
+      const r = s.replace(/\s+(?:tarde|de\s+(?:retraso|atraso)|atrasad[oa]s?|retrasad[oa]s?)$/i, '').replace(/^(?:(?:con\s+)?(?:retraso|atraso)\s+de|atrasad[oa]|retrasad[oa]|hace)\s+(?=\S)/i, '');
+      if (r !== s) { tarde = true; dd = r.replace(/^[-−]\s*/, ''); }
+    }
+  }
+  let k = Math.round(typeof dd === 'string' ? leeDias(dd) ?? NaN : dd); if (!Number.isFinite(k) || typeof dias === 'boolean') return 'sin ETA';
+  if (tarde) k = -Math.abs(k);
   const m = (n) => n.toLocaleString('es-MX');
   // 4.12.62: desde 60 días en meses y desde 365 en años, como `haceDias()` / `faltanDias()` («llega en 3 meses», «1 año tarde»;
   // antes «llega en 1,200 d» / «1,500 d tarde»).
@@ -955,7 +1000,11 @@ function minutosTexto(t) {
   if (iso && iso.slice(1).some((v) => v != null)) return (+(iso[1] || 0)) * 1440 + (+(iso[2] || 0)) * 60 + (+(iso[3] || 0)) + (+(iso[4] || 0)) / 60;
   // 4.12.117: plazo y cantidad en palabras como `leeDias()` («en 15 minutos», «dentro de una hora», «faltan dos horas y media»,
   // «aprox. 20 min», «un cuarto de hora», «tres cuartos de hora»); antes sin texto en la cuenta regresiva.
-  let y = t.trim().replace(/^(?:(?:a[uú]n|todav[ií]a)\s+)?(?:(?:empieza|inicia|sale|llega)\s+en|dentro\s+de|faltan?|(?:(?:le|les|nos|me)\s+)?(?:quedan?|restan?)|en)\s+(?=\S)/i, '')
+  // 4.15.9: unidades en inglés («2 hours», «1 hour 30 minutes», «30 secs», «2 days», «in 45 minutes», «1 hour and a half»); antes ''.
+  const en = t.trim().replace(/^in\s+(?=\d)/i, 'en ').replace(/\s+and\s+a\s+half$/i, ' y media').replace(/\s+and\s+/gi, ' y ')
+    .replace(/(\d)\s*hours?\b/gi, '$1 horas').replace(/(\d)\s*minutes?\b/gi, '$1 min').replace(/(\d)\s*(?:seconds?|secs?)\b/gi, '$1 seg')
+    .replace(/(\d)\s*days?\b/gi, '$1 días').replace(/(\d)\s*weeks?\b/gi, '$1 semanas');
+  let y = en.replace(/^(?:(?:a[uú]n|todav[ií]a)\s+)?(?:(?:empieza|inicia|sale|llega)\s+en|dentro\s+de|faltan?|(?:(?:le|les|nos|me)\s+)?(?:quedan?|restan?)|en)\s+(?=\S)/i, '')
     .replace(/^(?:~|≈|aprox(?:imadamente|\.)?|unos|unas|cerca\s+de|alrededor\s+de|como)\s*(?=[\d\p{L}])/iu, '').replace(/\s+aprox(?:imadamente|\.)?\s*$/i, '');
   if (/^(?:un\s+)?cuarto\s+de\s+hora$/i.test(y)) return 15;
   if (/^tres\s+cuartos\s+de\s+hora$/i.test(y)) return 45;
@@ -994,6 +1043,8 @@ export function enMinutos(min) {
   const k = Math.round(typeof min === 'string' ? minutosTexto(min) : min); if (!Number.isFinite(k) || k < 0) return '';
   if (k === 0) return 'empieza ya';
   // 4.12.63: desde 24 h en días y desde 60 días en meses/años, como `faltanDias()` («en 2 d», «en 3 meses»; antes «en 1,200 h»).
+  // 4.15.1: menos de 48 h dice días y horas («en 1 d 3 h»; antes 36 h redondeaba a «en 2 d» y 25 h a «en 1 d»).
+  if (k >= 1440 && k < 2880) { let d = Math.floor(k / 1440), h = Math.round((k % 1440) / 60); if (h === 24) { d++; h = 0; } return `en ${d} d${h ? ` ${h} h` : ''}`; }
   if (k >= 1440) { const d = Math.round(k / 1440); return d < 60 ? `en ${d.toLocaleString('es-MX')} d` : faltanDias(d); }
   const h = Math.floor(k / 60), r = k % 60;
   return h ? `en ${h.toLocaleString('es-MX')} h${r ? ` ${r} min` : ''}` : `en ${k} min`;
@@ -1165,7 +1216,12 @@ const ACENTOS_ESTATUS = { transito: 'tránsito', maritimo: 'marítimo', producci
 // «CONCLUIDO» / «CANCELADO» exactos: «Cancelada» o «Concluida» seguían saliendo como barco en el mar.
 export function contenedorCerrado(x) {
   const s = unirTexto(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
-  return /(^|[^A-Z])(CONCLUID[OA]S?|CANCELAD[OA]S?|CERRAD[OA]S?)([^A-Z]|$)/.test(s.replace(/_/g, ' '));
+  // 4.15.15: «NO CERRADO» / «SIN CANCELAR» / «NOT CLOSED» ya no cuentan (antes el barco desaparecía) y se aceptan los de inglés
+  // («Cancelled», «CANCELED», «Closed»), como `estatusBarco()` acepta «In transit».
+  const t = s.replace(/[_-]/g, ' ');
+  const re = /(^|[^A-Z])(CONCLUID[OA]S?|CANCELAD[OA]S?|CERRAD[OA]S?|CANCELL?ED|CLOSED)(?=[^A-Z]|$)/g;
+  for (let m; (m = re.exec(t));) { if (!/(^|[^A-Z])(NO|SIN|NOT|UN)\s*$/.test(t.slice(0, m.index + m[1].length))) return true; }
+  return false;
 }
 export function estatusBarco(x) {
   // 4.12.167: sin puntuación alrededor («In transit.», «[ARRIVED]», «EN PUERTO:», «*Por zarpar*» → como la palabra sola;
@@ -1329,6 +1385,8 @@ export function porcentaje(v, op) { // 4.7.62: opciones null o que no son objeto
   const k = Math.round(crudo); if (!Number.isFinite(k)) return '—';
   // 4.12.147: un positivo chico que redondea a 0 (0.3 % del inventario, 0.4 % de la cuota) dice «<1 %», no «0 %» como si no hubiera nada.
   if (k === 0 && crudo > 0) return `${signo ? '+' : ''}<1 %`;
+  // 4.15.20: casi completo (99.5 % – 99.99 %) dice «>99 %», no «100 %» como si la cuota o la meta ya estuvieran cumplidas.
+  if (k === 100 && crudo < 100) return `${signo ? '+' : ''}>99 %`;
   const z = k === 0 ? 0 : k; return `${signo && z > 0 ? '+' : ''}${z.toLocaleString('es-MX')} %`;
 }
 // DSO de la cartera (4.7.26): días redondeados en singular/plural con miles es-MX («DSO 45 días», «DSO 1 día»);
@@ -1428,8 +1486,11 @@ export function dsoTexto(v) {
     v = v.replace(/^\s*(?:dso|d[ií]as?(?:\s+(?:de\s+)?(?:cobr[oa]|cartera|cr[eé]dito))?|plazo(?:\s+(?:de\s+)?(?:cobr[oa]|pago))?)\b\.?\s*[:=]?\s*(?=\S)/i, '');
     v = v.replace(/^\s*(?:prom(?:edio)?)\b\.?\s*[:=]?\s*(?=\S)/i, '').replace(/\s*\([^()]*\)\s*$/, '').replace(/\s+(?:prom(?:edio)?)\.?\s*$/i, '');
   }
+  // 4.15.25: un monto («$1,200.50», «MXN 45») no son días, y lo imposible (más de 10 años: centinelas 9999, 99999, «1.2 M»)
+  // sale vacío; antes «DSO 9,999 días» en el banco y el aviso de cartera.
+  if (typeof v === 'string' && /[$€]|\b(?:mxn|usd|pesos?)\b/i.test(v)) return '';
   let n = numero(v); if (!(n > 0) && typeof v === 'string' && (/\d/.test(v) || NUM_PALABRA.test(v))) n = leeDias(v) ?? NaN; // `numero()` da 0 si no lo lee
-  const k = Math.round(n); return Number.isFinite(k) && k > 0 ? `DSO ${plural(k, 'día', 'días')}` : '';
+  const k = Math.round(n); return Number.isFinite(k) && k > 0 && k <= 3650 ? `DSO ${plural(k, 'día', 'días')}` : '';
 }
 // Pendientes de la persona (4.7.46): «1 pendiente hoy · 1,200 hechas» con `plural()`; nulo/ilegible cuenta 0
 // (antes «undefined pendientes hoy · NaN hechas» y sin miles es-MX). Globo de la persona en la oficina y de viaje.
@@ -1457,9 +1518,30 @@ export function conteoTareas(v) {
   }
   const k = numero(v); return Number.isFinite(k) ? Math.max(0, Math.round(k)) : 0; // 4.13.2: tareas enteras («3.7» → 4)
 }
+// 4.15.21: sin pendientes dice «sin pendientes hoy» (antes «0 pendientes hoy») y «· 0 hechas» ya no se agrega (sólo alarga el
+// globo): «3 pendientes hoy», «sin pendientes hoy · 5 hechas».
 export function pendientesTexto(pendientes, hechas) {
-  const c = conteoTareas;
-  return `${plural(c(pendientes), 'pendiente')} hoy · ${plural(c(hechas), 'hecha')}`;
+  const p = conteoTareas(pendientes), h = conteoTareas(hechas);
+  const a = p > 0 ? `${plural(p, 'pendiente')} hoy` : 'sin pendientes hoy';
+  return h > 0 ? `${a} · ${plural(h, 'hecha')}` : a;
+}
+// 4.15.22: globo de la persona en la oficina (afuera) y en su escritorio (`dentro`). Antes, con título de reunión o viaje vacío
+// salía «en reunión: » / «de viaje: undefined», una actividad de puros espacios ganaba a los pendientes («ahora:   ») y el estado
+// sólo contaba escrito exacto (« Reunión » no la mandaba a la sala).
+const VACIO_GLOBO = /^(?:null|undefined|nan|n\/a|-+|—)$/i;
+function textoGlobo(v) { const t = v == null ? '' : String(v).replace(/\s+/g, ' ').trim(); return VACIO_GLOBO.test(t) ? '' : t; }
+export function estadoPresencia(p) {
+  return norm(textoGlobo(p?.presencia?.estado)).toLowerCase(); // « Reunión » → 'reunion', 'VIAJE' → 'viaje'
+}
+export function globoPersona(p, { dentro = false } = {}) {
+  if (!p) return '';
+  const e = estadoPresencia(p), tit = textoGlobo(p.presencia?.titulo), act = textoGlobo(p.actividad);
+  const con = (pre) => (tit ? `${pre}: ${tit}` : pre);
+  if (!dentro && p.generico) return 'equipo';
+  if (!dentro && e === 'reunion') return con('en reunión');
+  if (dentro && e === 'viaje') return con('de viaje');
+  if (act) return `${dentro ? 'pendiente principal' : 'ahora'}: ${act}`;
+  return pendientesTexto(p.pendientes, p.hechas);
 }
 // Temperatura (4.7.45): «24°» redondeada (0 y bajo cero valen: «-3°»); sin dato o ilegible → '' (antes «NaN° en Guadalajara»).
 // 4.12.108: en texto lee la escala al final con «°», «º» (ordinal, como teclean en español) o sin signo y «grados»
@@ -1475,6 +1557,9 @@ const RANGO_TEMP = /^\s*(?:entre\s+|de\s+)?([-+−]?\d+(?:[.,]\d+)?)\s*[°º˚]?
 export function temperaturaTexto(v) {
   let x = v, f = false, kel = false;
   if (typeof v === 'string') {
+    // 4.15.11: «℃» / «℉» de un solo carácter (U+2103 / U+2109, APIs y hojas de Asia) y la etiqueta al final («24 °C máx»,
+    // «18° mín.», «24 actual»); antes salían vacíos en el clima de la barra.
+    v = v.replace(/℃/g, '°C').replace(/℉/g, '°F').replace(/\s+(?:m[aá]x(?:ima)?|m[ií]n(?:ima)?|actual|ahora|hoy)\.?\s*$/i, '');
     v = v.replace(TOLERANCIA, '$1').replace(ETIQUETA_TEMP, '').replace(/\s*[*†‡]+\s*$/, ''); // 4.12.197: «24 °C ± 1» // 4.12.192: nota al pie al final («24°*»)
     const pz = v.split(/\s*;\s*|,\s+/); if (pz.length > 1) v = pz.find((z) => /\d/.test(z)) ?? v; // «Soleado, 24°C»
     const rg = v.match(RANGO_TEMP); if (rg) { const a = leeNum(rg[1]), b = leeNum(rg[2]); if (a != null && b != null) v = `${Math.max(a, b)}${rg[3]}`; }
@@ -1483,7 +1568,11 @@ export function temperaturaTexto(v) {
     if (m) { const e = (m[3] || m[2]).toLowerCase(); f = e[0] === 'f'; kel = e[0] === 'k'; x = m[1]; }
     else x = v.replace(/º|˚/g, '°');
   }
-  let k = leeNum(x); if (k == null) return ''; if (f) k = (k - 32) * 5 / 9; if (kel) { if (k < 0) return ''; k -= 273.15; } const r = Math.round(k); return `${r === 0 ? 0 : r}°`;
+  let k = leeNum(x); if (k == null) return ''; if (f) k = (k - 32) * 5 / 9; if (kel) { if (k < 0) return ''; k -= 273.15; }
+  // 4.15.24: fuera de lo que se ha medido en la Tierra (−90 °C a 60 °C, con margen) es un centinela del sensor o de la hoja
+  // («-9999», «999.9», «-999 °C»): sale vacío en vez de «-9999°» en la barra del clima.
+  if (k < -95 || k > 65) return '';
+  const r = Math.round(k); return `${r === 0 ? 0 : r}°`;
 }
 // Piezas (4.7.27): enteras con miles es-MX («1,200 pz»; antes «1,200.5 pz» con decimales y texto «$1,200» sí cuenta);
 // ilegible → «0 pz». Globos del contenedor/tarima/tráiler, misión de descarga, bitácora de arribos y globo del puerto.
@@ -1506,20 +1595,48 @@ export function pluralEs(uno) {
   if (typeof uno !== 'string' || !uno.trim()) return '';
   const ws = uno.split(/(\s+)/);
   if (ws.filter((x) => x.trim()).length > 1) {
-    let prev = '';
-    return ws.map((x) => { if (!x.trim()) return x; const l = x.toLowerCase(), r = SIN_PLURAL.has(l) || TRAS_DE.has(prev) ? x : pluralPalabra(x); prev = l; return r; }).join('');
+    // 4.15.19: nombre propio tras la primera palabra (mayúscula inicial y no sigla) no cambia: «tienda Liverpool» → «tiendas
+    // Liverpool» (antes «tiendas Liverpooles»), salvo que todo venga en tipo título («Pedido Detenido» → «Pedidos Detenidos»).
+    let prev = '', i = 0; const pal = ws.filter((x) => x.trim()), titulo = pal.every((x) => SIN_PLURAL.has(x.toLowerCase()) || /^\p{Lu}/u.test(x));
+    return ws.map((x) => {
+      if (!x.trim()) return x; const l = x.toLowerCase(), propio = i++ > 0 && !titulo && /^\p{Lu}/u.test(x) && x !== x.toUpperCase();
+      const r = SIN_PLURAL.has(l) || TRAS_DE.has(prev) || propio ? x : pluralPalabra(x); prev = l; return r;
+    }).join('');
   }
   return uno.replace(/\S+/, pluralPalabra);
 }
+// 4.15.18: palabras llanas en -n sin tilde se vuelven esdrújulas al hacer plural y la ganan en la vocal fuerte de la penúltima
+// sílaba («examen» → «exámenes», «volumen» → «volúmenes», «orden» → «órdenes», «imagen» → «imágenes»; antes «examenes»).
+// Monosílabos («tren», «bien») no cambian; «qu»/«gu» ante e/i no cuentan la «u». Irregulares que mueven el acento, aparte.
+const PLURAL_IRREG = { 'régimen': 'regímenes', 'espécimen': 'especímenes', 'carácter': 'caracteres' };
+const CON_TILDE = { a: 'á', e: 'é', i: 'í', o: 'ó', u: 'ú', A: 'Á', E: 'É', I: 'Í', O: 'Ó', U: 'Ú' };
+function esdrujulaEnN(w) {
+  const nucleos = []; let cur = null;
+  for (let i = 0; i < w.length; i++) {
+    const c = w[i], l = c.toLowerCase();
+    const voc = /[aeiouü]/.test(l) && !(l === 'u' && /[qg]/i.test(w[i - 1] || '') && /[ei]/i.test(w[i + 1] || ''));
+    if (!voc) { cur = null; continue; }
+    if (cur && !(/[aeo]/.test(l) && cur.some((j) => /[aeo]/i.test(w[j])))) cur.push(i);
+    else nucleos.push(cur = [i]);
+  }
+  if (nucleos.length < 2) return null;
+  const nu = nucleos[nucleos.length - 2], k = nu.find((j) => /[aeo]/i.test(w[j])) ?? nu[nu.length - 1];
+  if (!CON_TILDE[w[k]]) return null;
+  return `${w.slice(0, k)}${CON_TILDE[w[k]]}${w.slice(k + 1)}es`;
+}
 function pluralPalabra(w) {
   const ult = w.slice(-1), May = w === w.toUpperCase() && /[A-ZÑ]/.test(w);
+  const irr = PLURAL_IRREG[w.toLocaleLowerCase('es-MX')];
+  if (irr) return w[0] === w[0].toLocaleUpperCase('es-MX') && w[0] !== w[0].toLocaleLowerCase('es-MX') ? irr[0].toLocaleUpperCase('es-MX') + irr.slice(1) : irr;
   let p;
   if (!/[aeiouáéíóúü]/i.test(w)) p = w; // abreviatura sin vocal («pz», «km», «kg») no cambia
+  else if (May && w.length > 1 && /[SX]$/.test(w)) p = w; // 4.15.19: sigla en S/X igual («CEDIS», «UPS»; antes «CEDISs»)
   else if (May || /[aeiouáéíóúAEIOUÁÉÍÓÚ]$/.test(w) || !/[a-záéíóúüñ]$/i.test(w)) p = `${w}s`;
   else if (/[^aeiou][áéíóú][ns]$/i.test(w)) p = `${w.slice(0, -2)}${SIN_TILDE[w.slice(-2, -1)]}${w.slice(-1)}es`; // «autobuses»; «país» (hiato) cae abajo
   else if (ult === 'z' || ult === 'Z') p = `${w.slice(0, -1)}${ult === 'z' ? 'ces' : 'CES'}`;
   else if (/[sx]$/i.test(w)) p = /[áéíóú]s$/i.test(w) || (w.match(/[aeiouáéíóú]+/gi) || []).length < 2 ? `${w}es` : w;
   else if (/[áéíóú]n$/i.test(w)) p = `${w.slice(0, -2)}${SIN_TILDE[w.slice(-2, -1)]}nes`;
+  else if (/[aeiou]n$/.test(w) && !/[áéíóú]/i.test(w) && !/\p{Lu}/u.test(w.slice(1)) && esdrujulaEnN(w)) p = esdrujulaEnN(w);
   // 4.12.134: consonante final rara en español (c, f, g, k, p, t, v, w; préstamos) → + s como pide la RAE («racks», «tickets»,
   // «chats», «robots», «clics», «blocs»); antes «rackes» / «ticketes» / «clices». l, r, n, d, j, y, ch siguen + es.
   else if (/[cfgkptvw]$/i.test(w)) p = `${w}s`;
@@ -1609,6 +1726,9 @@ const leeDias = (v) => {
   // (antes «sin ETA» / sin texto); «(aprox.)» entre paréntesis al final también se quita.
   const prox = FUTURO_REL.exec(v); if (prox) return /semana/i.test(prox[0]) ? 7 : 30.4;
   v = v.replace(/^\s*(?:~|≈|aprox(?:imadamente|\.)?|unos|unas|cerca\s+de|alrededor\s+de|como)\s*(?=[\d\p{L}])/iu, '').replace(/\s*\(\s*(?:aprox(?:imadamente|\.)?|aprox|~)\s*\)\s*$/i, '').replace(/\s+(?:aprox(?:imadamente|\.)?|aprox)\s*$/i, '');
+  // 4.15.17: lo que es de hace o en un rato («un momento», «unos minutos», «un rato», «ahorita», «recién», «just now», «a few
+  // minutes») vale 0 días: «hoy» (antes sin texto en la antigüedad y en las ETAs).
+  if (/^\s*(?:(?:un|una|a|a\s+few|few|unos\s+pocos|pocos)\s+)?(?:momentos?|rato|ratito|instante|minutos|segundos|moments?|minutes|seconds)\.?\s*$|^\s*(?:ahorita|ahora(?:\s+mismo)?|reci[eé]n|just\s+now|right\s+now|now)\.?\s*$/i.test(v)) return 0;
   const w = NUM_PALABRA.exec(v); if (w) v = `${PALABRAS_NUM[w[1].toLowerCase()]} ${v.slice(w[0].length)}`;
   // 4.12.112: «y medio/a» al final suma media unidad («1 año y medio» = 1.5 años, «2 semanas y media» = 17.5 d).
   const y = /^\s*(\d+)\s+(\S+)\s+y\s+medi[oa]\.?\s*$/i.exec(v); if (y) v = `${Number(y[1]) + 0.5} ${y[2]}`;
@@ -1621,6 +1741,9 @@ const leeDias = (v) => {
   const cmp = /^\s*(\d+(?:[.,]\d+)?\s*(?:d[ií]as?|d|semanas?|sem\.?|meses|mes|a[ñn]os?|quincenas?|horas?|hrs?|h))\s*(?:,|\+|\b(?:y|and)\b)?\s*(\d+(?:[.,]\d+)?\s*\p{L}+\.?)\s*$/iu.exec(v);
   if (cmp) { const a = leeDias(cmp[1]), b = leeDias(cmp[2]); if (a != null && b != null && Number.isFinite(a) && Number.isFinite(b)) return a + b; }
   const h = /^\s*([-+]?\d+(?:[.,]\d+)?)\s*(?:horas?|hrs?|h)\.?\s*$/i.exec(v); if (h) return Number(h[1].replace(',', '.')) / 24;
+  // 4.15.17: minutos y segundos («5 minutos», «30 min», «45 seg», «10 minutes»; la «m» sola no: puede ser mes) → fracción de día.
+  const mi = /^\s*([-+]?\d+(?:[.,]\d+)?)\s*(?:minutos?|mins?|minutes?)\.?\s*$/i.exec(v); if (mi) return Number(mi[1].replace(',', '.')) / 1440;
+  const sg = /^\s*([-+]?\d+(?:[.,]\d+)?)\s*(?:segundos?|segs?|seconds?|secs?)\.?\s*$/i.exec(v); if (sg) return Number(sg[1].replace(',', '.')) / 86400;
   const q = QUINCENAS.exec(v); if (q) return Number(q[1].replace(',', '.')) * 15;
   const s = SEMANAS.exec(v); if (s) return Number(s[1].replace(',', '.')) * 7;
   const m = MESES_ANIOS.exec(v); if (m) return Number(m[1].replace(',', '.')) * (m[2][0].toLowerCase() === 'm' ? 30.4 : 365);
@@ -2160,8 +2283,19 @@ export function gestoDosDedos(a, b) {
 
 // Sonido ambiente (3.90.76, Etapa 7): qué capas suenan y a qué volumen según día/noche y lluvia. `ruido` = rumor de la ciudad
 // (ruido café filtrado), `lluvia` = ruido más brillante, `pajaros` de día y `grillos` de noche (cada cuántos segundos, aprox.).
+// 4.15.14: día/lluvia se leen como sí/no tolerante (`siNo()`): «false», «0», «no» o 0 ya no cuentan como verdadero (antes
+// `lluvia: 'false'` sonaba a lluvia y callaba a los pájaros) y `is_day` de Open-Meteo (0/1) sirve directo; ilegible → omisión.
+export function siNo(v, omision = false) {
+  if (typeof v === 'boolean') return v;
+  if (typeof v === 'number') return Number.isFinite(v) ? v !== 0 : omision;
+  if (typeof v !== 'string') return omision;
+  const t = v.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (['1', 'true', 'si', 'yes', 'dia', 'day', 'verdadero'].includes(t)) return true;
+  if (['0', 'false', 'no', 'noche', 'night', 'falso'].includes(t)) return false;
+  return omision;
+}
 export function capasSonido(op) {
-  const esDia = op?.esDia ?? true, lluvia = !!op?.lluvia;
+  const esDia = siNo(op?.esDia, true), lluvia = siNo(op?.lluvia, false);
   return {
     ruido: esDia ? .05 : .025,
     lluvia: lluvia ? .06 : 0,
@@ -2200,10 +2334,12 @@ export function formaArbol(x = 0, z = 0) {
 // Ventanas de la oficina (3.90.70, kit low-poly): cuántas se prenden según quién está (todos menos los de viaje), repartidas
 // parejo entre las `total` ventanas. Sin personas: el patrón de siempre (2 de cada 3).
 export function ventanasOficina(personas = [], total = 12) {
-  total = Number.isFinite(Number(total)) && Number(total) >= 0 ? Math.round(Number(total)) : 12;
+  // 4.15.2: tope de 200 ventanas (un total enorme, p. ej. 1e9, ya no arma un arreglo gigante y congela la pestaña) y el estado
+  // «viaje» se lee sin importar mayúsculas/espacios/acentos (« Viaje » apagaba igual que 'viaje'; antes contaba como presente).
+  total = Number.isFinite(Number(total)) && Number(total) >= 0 ? Math.min(200, Math.round(Number(total))) : 12;
   personas = (Array.isArray(personas) ? personas : []).filter(Boolean);
   if (!personas.length) return Array.from({ length: total }, (_, k) => k % 3 !== 0);
-  const n = Math.round(total * personas.filter((p) => p.presencia?.estado !== 'viaje').length / personas.length);
+  const n = Math.round(total * personas.filter((p) => !esClase(p.presencia?.estado, 'viaje')).length / personas.length);
   return Array.from({ length: total }, (_, k) => Math.floor((k + 1) * n / total) > Math.floor(k * n / total));
 }
 

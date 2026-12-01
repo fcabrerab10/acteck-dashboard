@@ -1,7 +1,7 @@
 // Acteck Ciudad · modelo puro. node --test scripts/test-ciudad-modelo.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { conteoTareas, colorCuenta, sedeDeCuenta, nombreSucursal, estatusBarco, comoLista, diasCedis, diasTexto, tonoDias, estadoDias, motivoDias, cuantos, construirModelo, ciudadDeSucursal, CIUDADES, posDe, capasVisibles, DETALLE, esChico, etiquetasSinEncimar, encuadre, campus, encimaDelCampus, juntarCapas, capaVisible, vistaMapa, EXTREMOS_MEXICO, ZOOM_MAX, ZOOM_MIN, zoomEnRango, pinCiudad, enLaBase, vistaCiudad, nivelVista, ciudadesTop, planoMini, leerVista, claveVista, tarjetaDe, resumenBanco, resumenTorre, racksPorMarca, acomodoRacks, demanda3Meses, ponerPosEnPuerto, listaCorta, reunionesDelDia, acomodoEscritorios, presenciaPersonas, topSkus, pesosCorto, recursosBarra, burbujasAtencion, misionesDelDia, capaCiudades, CAPA_TONOS, cuotasPorCuenta, bitacoraEventos, pensamientos, circuitoVendedor, tramoActual, rumboBarcos, repartoPorEstado, CIUDAD_POR_ESTADO, cadenaSuministro, cintasCadena, cuotaRitmo, celebraciones, momentosTiempo, datosEnFecha, eventosCalendario, camionesTemporada, ventanasOficina, formaArbol, rebote, saltito, RECORRIDO, recorridoVisto, capasSonido, gestoDosDedos, paseantesDistrito, nombreCiudad, cifraCorta, norm, PX, K, aPx, PX_ORIGEN, pxAEscena, ORIGEN, COLOR_CUENTA, hexCss, SEDE_POR_CUENTA, RECORRIDO_CLAVE, fechaHoy, sinNulos, listasDatos, LISTAS_DATOS, fechaIso, plural, pluralEs, enMinutos, llegaBarco, numero, unirTexto, tituloCamion, vaA, nombrePersona, nombreTienda, leyendaCuentas, porcentaje, dsoTexto, temperaturaTexto, pendientesTexto, piezasTexto, haceDias, faltanDias, plazoEsp, diaLocal, piezasMes, fechaCorta, carteraPorCuenta, tonoCartera, tonoCarteraCuenta, tonoBanco, tonoCuota, tonoActivas, textoSync, fuenteSync, claveSku, claveTexto , esClase, piezasSiHay, contenedorCerrado } from '../src/modules/ciudad/modelo.js';
+import { textoEtiqueta, conteoTareas, colorCuenta, sedeDeCuenta, nombreSucursal, estatusBarco, comoLista, diasCedis, diasTexto, tonoDias, estadoDias, motivoDias, cuantos, construirModelo, ciudadDeSucursal, CIUDADES, posDe, capasVisibles, DETALLE, esChico, etiquetasSinEncimar, encuadre, campus, encimaDelCampus, juntarCapas, capaVisible, vistaMapa, EXTREMOS_MEXICO, ZOOM_MAX, ZOOM_MIN, zoomEnRango, pinCiudad, enLaBase, vistaCiudad, nivelVista, ciudadesTop, planoMini, leerVista, claveVista, tarjetaDe, resumenBanco, resumenTorre, racksPorMarca, acomodoRacks, demanda3Meses, ponerPosEnPuerto, listaCorta, reunionesDelDia, acomodoEscritorios, presenciaPersonas, topSkus, pesosCorto, recursosBarra, burbujasAtencion, misionesDelDia, capaCiudades, CAPA_TONOS, cuotasPorCuenta, bitacoraEventos, pensamientos, circuitoVendedor, tramoActual, rumboBarcos, repartoPorEstado, CIUDAD_POR_ESTADO, cadenaSuministro, cintasCadena, cuotaRitmo, celebraciones, momentosTiempo, datosEnFecha, eventosCalendario, camionesTemporada, ventanasOficina, formaArbol, rebote, saltito, RECORRIDO, recorridoVisto, capasSonido, gestoDosDedos, paseantesDistrito, nombreCiudad, cifraCorta, norm, PX, K, aPx, PX_ORIGEN, pxAEscena, ORIGEN, COLOR_CUENTA, hexCss, SEDE_POR_CUENTA, RECORRIDO_CLAVE, fechaHoy, sinNulos, listasDatos, LISTAS_DATOS, fechaIso, plural, pluralEs, enMinutos, llegaBarco, numero, unirTexto, tituloCamion, vaA, nombrePersona, nombreTienda, leyendaCuentas, porcentaje, dsoTexto, temperaturaTexto, pendientesTexto, piezasTexto, haceDias, faltanDias, plazoEsp, diaLocal, piezasMes, fechaCorta, carteraPorCuenta, tonoCartera, tonoCarteraCuenta, tonoBanco, tonoCuota, tonoActivas, textoSync, fuenteSync, claveSku, claveTexto , siNo, esClase, piezasSiHay, contenedorCerrado, globoPersona, estadoPresencia } from '../src/modules/ciudad/modelo.js';
 
 const hoy = new Date(2026, 9, 5, 11, 0);
 const d = {
@@ -235,6 +235,9 @@ test('Viajar: vistaCiudad encuadra el distrito de cerca y nivelVista distingue b
   for (const aspecto of [0.5, 1, 2.4]) assert.ok(vistaCiudad(caja, { aspecto }).zoom <= DETALLE.gente, `aspecto ${aspecto} dentro del tope`);
   assert.equal(vistaCiudad(null), null, 'sin distrito no rompe'); assert.equal(vistaCiudad({ x: NaN, z: 0 }), null);
   assert.ok(vistaCiudad({ x: 0, z: 0 }), 'sin medidas usa un tamaño por omisión');
+  assert.deepEqual(vistaCiudad({ x: '10', z: ' -5 ', ancho: '24', largo: '18' }, { ang: String(Math.PI / 4), aspecto: '1.6' }), vistaCiudad({ x: 10, z: -5, ancho: 24, largo: 18 }, { ang: Math.PI / 4, aspecto: 1.6 }), '4.15.13: centro y medidas en texto se leen');
+  assert.deepEqual(vistaCiudad({ x: 0, z: 0, ancho: -5, largo: 'abc' }), vistaCiudad({ x: 0, z: 0 }), 'medida negativa o basura → 8');
+  assert.equal(vistaCiudad({ x: 'abc', z: 0 }), null); assert.equal(vistaCiudad({ x: '', z: 0 }), null); assert.equal(vistaCiudad('caja'), null);
   const b = { cx: 0, cz: 0, zoom: 30 };
   assert.equal(nivelVista({ cx: 0, cz: 0, zoom: 30 }, b, c), 'base');
   assert.equal(nivelVista({ cx: c.cx, cz: c.cz, zoom: c.zoom }, b, c), 'ciudad', 'recién llegado a la ciudad');
@@ -951,6 +954,11 @@ test('pulido: proyección y catálogos coherentes', () => {
   assert.equal(RECORRIDO_CLAVE, 'acteck-ciudad-recorrido');
 });
 
+test('nombreCiudad: texto de relleno no es ciudad (4.15.16)', () => {
+  for (const v of ['null', 'NULL', ' undefined ', 'N/A', 'n/a', 'S/N', 'Sin ciudad', 'SIN DATOS', 'Desconocida', 'NINGUNA', 'nan']) assert.equal(nombreCiudad(v), '', v);
+  assert.equal(nombreCiudad('NAVOJOA'), 'Navojoa'); assert.equal(nombreCiudad('San Nicolás'), 'San Nicolás');
+  assert.equal(vaA({ cliente: 'X', ciudad: 'null' }), 'va a X'); assert.equal(vaA({ cliente: 'X', ciudad: 'GDL' }), 'va a X (Guadalajara)');
+});
 test('nombreCiudad: abreviaturas del ERP completas (4.12.83)', () => {
   assert.equal(nombreCiudad('CD. JUAREZ'), 'Ciudad Juárez'); assert.equal(nombreCiudad('CD JUAREZ'), 'Ciudad Juárez');
   assert.equal(nombreCiudad('Cd.Obregón'), 'Ciudad Obregón'); assert.equal(nombreCiudad('GRAL. ESCOBEDO'), 'General Escobedo');
@@ -1247,6 +1255,11 @@ test('gestos, rebotes, sonido y ventanas aguantan entradas inválidas (sin NaN)'
   assert.equal(saltito(.175, .7, NaN), saltito(.175));
   assert.deepEqual(capasSonido(null), capasSonido()); assert.deepEqual(capasSonido({ esDia: null }), capasSonido());
   assert.equal(capasSonido({ esDia: false, lluvia: 1 }).lluvia, capasSonido({ esDia: false, lluvia: true }).lluvia);
+  // 4.15.14: sí/no tolerante en el sonido
+  assert.deepEqual(capasSonido({ esDia: true, lluvia: 'false' }), capasSonido()); assert.deepEqual(capasSonido({ esDia: 'false' }), capasSonido({ esDia: false }));
+  assert.deepEqual(capasSonido({ esDia: 0, lluvia: '1' }), capasSonido({ esDia: false, lluvia: true })); assert.deepEqual(capasSonido({ esDia: 'Noche' }), capasSonido({ esDia: false }));
+  assert.deepEqual(capasSonido({ esDia: 'basura', lluvia: {} }), capasSonido()); assert.deepEqual(capasSonido({ esDia: NaN, lluvia: [] }), capasSonido());
+  assert.equal(siNo(' Sí '), true); assert.equal(siNo('NO'), false); assert.equal(siNo(2), true); assert.equal(siNo(Infinity, true), true); assert.equal(siNo('día'), true); assert.equal(siNo(null, true), true); assert.equal(siNo('x'), false);
   assert.equal(ventanasOficina([], NaN).length, 12); assert.equal(ventanasOficina([], -3).length, 12); assert.equal(ventanasOficina([], '6').length, 6); assert.equal(ventanasOficina([{ presencia: { estado: 'disponible' } }], 3.6).length, 4);
 });
 
@@ -1477,6 +1490,9 @@ test('plural(): singular con 1, plural con 0/varios y n ilegible; la cadena dice
   // 4.12.121: plural en español sin `varios` (antes «2 mess», «2 camións», «2 lápizs», «2 pzs»)
   for (const [u, v] of [['mes', 'meses'], ['camión', 'camiones'], ['andén', 'andenes'], ['lápiz', 'lápices'], ['reloj', 'relojes'], ['vendedor', 'vendedores'], ['autobús', 'autobuses'], ['país', 'países'], ['lunes', 'lunes'], ['SKU', 'SKUs'], ['pz', 'pz'], ['día', 'días'], ['propuesta abierta', 'propuestas abiertas'], ['pedido de cliente detenido', 'pedidos de cliente detenidos'], ['recién llegado', 'recién llegados']]) assert.equal(pluralEs(u), v, u);
   for (const [u, v] of [['rack', 'racks'], ['ticket', 'tickets'], ['chat', 'chats'], ['robot', 'robots'], ['clic', 'clics'], ['bloc', 'blocs'], ['tráiler', 'tráileres'], ['red', 'redes'], ['rey', 'reyes'], ['sándwich', 'sándwiches'], ['rack de piso', 'racks de piso']]) assert.equal(pluralEs(u), v, `4.12.134 ${u}`);
+  for (const [u, v] of [['examen', 'exámenes'], ['volumen', 'volúmenes'], ['orden', 'órdenes'], ['imagen', 'imágenes'], ['origen', 'orígenes'], ['margen', 'márgenes'], ['joven', 'jóvenes'], ['resumen', 'resúmenes'], ['Resumen', 'Resúmenes'], ['régimen', 'regímenes'], ['Régimen', 'Regímenes'], ['carácter', 'caracteres'], ['tren', 'trenes'], ['bien', 'bienes'], ['camión', 'camiones'], ['iPhone', 'iPhones'], ['orden de compra', 'órdenes de compra'], ['PIN', 'PINs']]) assert.equal(pluralEs(u), v, `4.15.18 ${u}`);
+  for (const [u, v] of [['CEDIS', 'CEDIS'], ['UPS', 'UPS'], ['SKU', 'SKUs'], ['tienda Liverpool', 'tiendas Liverpool'], ['pedido de Walmart', 'pedidos de Walmart'], ['Pedido Detenido', 'Pedidos Detenidos'], ['camión DHL', 'camiones DHL'], ['rack CEDIS', 'racks CEDIS'], ['Tienda nueva', 'Tiendas nuevas']]) assert.equal(pluralEs(u), v, `4.15.19 ${u}`);
+  assert.equal(plural(2, 'orden'), '2 órdenes'); assert.equal(plural(1, 'orden'), '1 orden');
   assert.equal(pluralEs(null), ''); assert.equal(pluralEs('  '), ''); assert.equal(plural(2, 'mes'), '2 meses'); assert.equal(plural(1, 'camión'), '1 camión'); assert.equal(plural(3, 'reunión', 'juntas'), '3 juntas', 'varios manda');
   // 4.12.65: panel «En la ciudad»: «1 de 1 tienda activa» (antes «1 tienda activas»).
   assert.equal(plural(1, 'tienda activa', 'tiendas activas'), '1 tienda activa'); assert.equal(plural(1200, 'tienda activa', 'tiendas activas'), '1,200 tiendas activas');
@@ -1498,8 +1514,15 @@ test('cadenaSuministro() en singular: «1 pz», «1 recién llegado», «1 barco
   assert.equal(v.tramos.find((x) => x.clave === 'puerto').volumen, 'Sin movimiento'); assert.match(v.tramos.find((x) => x.clave === 'cedis').volumen, /^1,500 pz ·/);
 });
 
+test('enMinutos() 4.15.9: unidades en inglés', () => {
+  assert.equal(enMinutos('2 hours'), 'en 2 h'); assert.equal(enMinutos('30 minutes'), 'en 30 min'); assert.equal(enMinutos('1 hour 30 minutes'), 'en 1 h 30 min');
+  assert.equal(enMinutos('1 hour and 30 minutes'), 'en 1 h 30 min'); assert.equal(enMinutos('1 hour and a half'), 'en 1 h 30 min');
+  assert.equal(enMinutos('in 45 minutes'), 'en 45 min'); assert.equal(enMinutos('1 day 3 hours'), 'en 1 d 3 h'); assert.equal(enMinutos('2 days'), 'en 2 d');
+  assert.equal(enMinutos('1 week'), 'en 7 d'); assert.equal(enMinutos('2hours'), 'en 2 h');
+  assert.equal(enMinutos('hours'), ''); assert.equal(enMinutos('inbox'), ''); assert.equal(enMinutos('dentro de 2 horas'), 'en 2 h');
+});
 test('enMinutos() 4.12.189: duración ISO, apóstrofo de minutos, «hora y media» y rangos (el más pronto)', () => {
-  assert.equal(enMinutos('PT15M'), 'en 15 min'); assert.equal(enMinutos('PT1H30M'), 'en 1 h 30 min'); assert.equal(enMinutos('P1DT2H'), 'en 1 d');
+  assert.equal(enMinutos('PT15M'), 'en 15 min'); assert.equal(enMinutos('PT1H30M'), 'en 1 h 30 min'); assert.equal(enMinutos('P1DT2H'), 'en 1 d 2 h');
   assert.equal(enMinutos('P'), ''); assert.equal(enMinutos('PT'), '');
   assert.equal(enMinutos("15'"), 'en 15 min'); assert.equal(enMinutos("1h 30'"), 'en 1 h 30 min'); assert.equal(enMinutos('en 15’'), 'en 15 min');
   assert.equal(enMinutos('hora y media'), 'en 1 h 30 min'); assert.equal(enMinutos('hora y cuarto'), 'en 1 h 15 min'); assert.equal(enMinutos('horario'), '');
@@ -1512,7 +1535,7 @@ test('enMinutos(): «empieza ya» en 0, minutos y horas; ilegible o negativa vac
   assert.equal(enMinutos(60), 'en 1 h'); assert.equal(enMinutos(65), 'en 1 h 5 min'); assert.equal(enMinutos(0.4), 'empieza ya');
   assert.equal(enMinutos('20 seg'), 'empieza ya'); assert.equal(enMinutos('45 s'), 'en 1 min'); assert.equal(enMinutos('90 segundos'), 'en 2 min'); assert.equal(enMinutos('en 120 seg.'), 'en 2 min');
   assert.equal(enMinutos('2 min 30 s'), 'en 3 min'); assert.equal(enMinutos('1:30 min'), 'en 2 min'); assert.equal(enMinutos('1:30'), 'en 1 h 30 min'); assert.equal(enMinutos('3 segadoras'), '');
-  assert.equal(enMinutos('2 días'), 'en 2 d'); assert.equal(enMinutos('1 d'), 'en 1 d'); assert.equal(enMinutos('1.5 dias'), 'en 2 d'); assert.equal(enMinutos('2 semanas'), 'en 14 d'); assert.equal(enMinutos('1 sem.'), 'en 7 d'); assert.equal(enMinutos('3 dientes'), '');
+  assert.equal(enMinutos('2 días'), 'en 2 d'); assert.equal(enMinutos('1 d'), 'en 1 d'); assert.equal(enMinutos('1.5 dias'), 'en 1 d 12 h'); assert.equal(enMinutos('2 semanas'), 'en 14 d'); assert.equal(enMinutos('1 sem.'), 'en 7 d'); assert.equal(enMinutos('3 dientes'), '');
   assert.equal(enMinutos(-3), ''); assert.equal(enMinutos('x'), ''); assert.equal(enMinutos(null), ''); assert.equal(enMinutos(Infinity), '');
   const hoy = new Date(2026, 9, 8, 10, 0);
   const m = { oficina: { agenda: [{ hora: '10:00', titulo: 'Junta', ini: 600, estado: 'próxima' }] } };
@@ -1543,7 +1566,7 @@ test('llegaBarco(): hoy, mañana, en N d, tarde y sin ETA', () => {
   assert.equal(faltanDias('quedan'), ''); assert.equal(faltanDias('todavía quedan 2 d'), 'en 2 d');
   assert.deepEqual(rumboBarcos([{ llegaEnDias: '1 semana' }, { llegaEnDias: '0 sem' }]).map((x) => x.modo), ['llegando', 'atracado']);
   assert.equal(llegaBarco(1200), 'llega en 3 años'); assert.equal(llegaBarco('1,200'), 'llega en 3 años'); assert.equal(llegaBarco(-1500), '4 años tarde'); assert.equal(llegaBarco(true), 'sin ETA');
-  assert.equal(enMinutos(60 * 1200), 'en 50 d'); assert.equal(enMinutos('1,500'), 'en 1 d'); assert.equal(enMinutos(true), '');
+  assert.equal(enMinutos(60 * 1200), 'en 50 d'); assert.equal(enMinutos('1,500'), 'en 1 d 1 h'); assert.equal(enMinutos(true), '');
   assert.equal(llegaBarco(null), 'sin ETA'); assert.equal(llegaBarco(''), 'sin ETA'); assert.equal(llegaBarco('x'), 'sin ETA'); assert.equal(llegaBarco(Infinity), 'sin ETA');
 });
 test('burbujasAtencion() / capaCiudades(): montos con pesosCorto (sin «$1000 K»)', () => {
@@ -1662,10 +1685,11 @@ test('dsoTexto(): días redondeados en singular/plural y nada con 0 o ilegible',
   for (const x of ['(meta 40)', 'mañana', 'hoy', 'la próxima semana', '-1 mes', '0 semanas', 'promedio']) assert.equal(dsoTexto(x), '', x);
 });
 test('pendientesTexto(): singular/plural con miles es-MX; nulo o ilegible cuenta 0', () => {
-  assert.equal(pendientesTexto(1, 1), '1 pendiente hoy · 1 hecha'); assert.equal(pendientesTexto(3, 0), '3 pendientes hoy · 0 hechas');
+  assert.equal(pendientesTexto(0, 5), 'sin pendientes hoy · 5 hechas'); assert.equal(pendientesTexto(0, 1), 'sin pendientes hoy · 1 hecha'); assert.equal(pendientesTexto(2, 0), '2 pendientes hoy'); assert.equal(pendientesTexto(1, '0'), '1 pendiente hoy');
+  assert.equal(pendientesTexto(1, 1), '1 pendiente hoy · 1 hecha'); assert.equal(pendientesTexto(3, 0), '3 pendientes hoy');
   assert.equal(pendientesTexto('1,200', 2), '1,200 pendientes hoy · 2 hechas');
-  assert.equal(pendientesTexto(-3, -2), '0 pendientes hoy · 0 hechas'); assert.equal(pendientesTexto(Infinity, '-1'), '0 pendientes hoy · 0 hechas');
-  assert.equal(pendientesTexto(undefined, null), '0 pendientes hoy · 0 hechas'); assert.equal(pendientesTexto('abc', NaN), '0 pendientes hoy · 0 hechas');
+  assert.equal(pendientesTexto(-3, -2), 'sin pendientes hoy'); assert.equal(pendientesTexto(Infinity, '-1'), 'sin pendientes hoy');
+  assert.equal(pendientesTexto(undefined, null), 'sin pendientes hoy'); assert.equal(pendientesTexto('abc', NaN), 'sin pendientes hoy');
   // 4.12.172: etiqueta al inicio, abreviatura al final y número en palabras.
   assert.equal(pendientesTexto('Pendientes: 3', 'Hechas: 5'), '3 pendientes hoy · 5 hechas');
   assert.equal(pendientesTexto('Pend. 3', 'hechas=1'), '3 pendientes hoy · 1 hecha');
@@ -2669,7 +2693,7 @@ test('nombreSucursal: abreviaturas del ERP (4.12.85)', () => {
 
 test('4.12.87 enMinutos() lee la unidad de minutos y texto con miles', () => {
   assert.equal(enMinutos('15 min'), 'en 15 min'); assert.equal(enMinutos('90 minutos'), 'en 1 h 30 min'); assert.equal(enMinutos(' 5 mins. '), 'en 5 min');
-  assert.equal(enMinutos('1 minuto'), 'en 1 min'); assert.equal(enMinutos('0 min'), 'empieza ya'); assert.equal(enMinutos('1,500'), 'en 1 d');
+  assert.equal(enMinutos('1 minuto'), 'en 1 min'); assert.equal(enMinutos('0 min'), 'empieza ya'); assert.equal(enMinutos('1,500'), 'en 1 d 1 h');
   for (const x of ['min', '-3 min', 'x min', '  ', true, false]) assert.equal(enMinutos(x), '');
   assert.equal(enMinutos('15 h'), 'en 15 h'); // 4.12.91: las horas ya se leen
 });
@@ -2692,7 +2716,7 @@ test('enMinutos(): horas en texto (4.12.91)', () => {
   assert.equal(enMinutos('2 h'), 'en 2 h'); assert.equal(enMinutos('1.5 horas'), 'en 1 h 30 min'); assert.equal(enMinutos('2 hrs.'), 'en 2 h');
   assert.equal(enMinutos('1 hora'), 'en 1 h'); assert.equal(enMinutos('1 h 30 min'), 'en 1 h 30 min'); assert.equal(enMinutos('1 hora y 5 minutos'), 'en 1 h 5 min');
   assert.equal(enMinutos('1:30'), 'en 1 h 30 min'); assert.equal(enMinutos('0:00'), 'empieza ya'); assert.equal(enMinutos('1:75'), ''); assert.equal(enMinutos('h'), '');
-  assert.equal(enMinutos('15 min'), 'en 15 min'); assert.equal(enMinutos('1,500'), 'en 1 d'); assert.equal(enMinutos('48 h'), 'en 2 d');
+  assert.equal(enMinutos('15 min'), 'en 15 min'); assert.equal(enMinutos('1,500'), 'en 1 d 1 h'); assert.equal(enMinutos('48 h'), 'en 2 d');
 });
 
 test('4.12.92 enMinutos(): formas compactas «1h30», «1:30 h» y «90 m»', () => {
@@ -2730,6 +2754,9 @@ test('4.12.96: plural() lee el número en texto con unidad, «$» y «K»', () =
 test('4.12.100: contenedorCerrado() reconoce concluido/cancelado/cerrado en femenino, acentos y guiones', () => {
   for (const s of ['CONCLUIDO', 'Concluida', 'cancelado', 'CANCELADA', 'Cerrado', 'cerrada', ' CANCELADO ', 'PO_CANCELADA', 'Concluídos']) assert.equal(contenedorCerrado(s), true, s);
   for (const s of ['TRANSITO MARITIMO', 'EN PUERTO', '', null, undefined, 42, 'PROXIMO A ZARPAR', 'CERRADURA', 'INCONCLUIDO']) assert.equal(contenedorCerrado(s), false, String(s));
+  // 4.15.15: negación y estatus en inglés.
+  for (const s of ['Cancelled', 'CANCELED', 'closed', 'PO-CANCELADA', 'NO CERRADO; CANCELADO']) assert.equal(contenedorCerrado(s), true, s);
+  for (const s of ['NO CERRADO', 'Sin cancelar', 'NOT CLOSED', 'no-concluido', 'Uncancelled', 'CLOSEDOWN']) assert.equal(contenedorCerrado(s), false, s);
   const m = construirModelo({ contenedores: [
     { contenedor: 'A1', estatus: 'Cancelada', eta_puerto: '2026-12-05' },
     { contenedor: 'B2', estatus: 'Concluida', eta_puerto: '2026-12-05' },
@@ -2988,8 +3015,8 @@ test('estatusBarco(): estatus de naviera en inglés con los nombres cortos (4.12
   assert.equal(estatusBarco('VIAJE'), 'Viaje', 'sólo palabras completas'); assert.equal(estatusBarco('TRANSITO MARITIMO'), 'En el mar');
 });
 test('enMinutos(): días con horas y «día y medio» (4.12.174)', () => {
-  assert.equal(enMinutos('1 d 3 h'), 'en 1 d'); assert.equal(enMinutos('1 día 4 horas'), 'en 1 d'); assert.equal(enMinutos('2 días y 18 h'), 'en 3 d');
-  assert.equal(enMinutos('1 día y medio'), 'en 2 d'); assert.equal(enMinutos('2 días y medio'), 'en 3 d'); assert.equal(enMinutos('en 3 días y 2 hrs'), 'en 3 d');
+  assert.equal(enMinutos('1 d 3 h'), 'en 1 d 3 h'); assert.equal(enMinutos('1 día 4 horas'), 'en 1 d 4 h'); assert.equal(enMinutos('2 días y 18 h'), 'en 3 d');
+  assert.equal(enMinutos('1 día y medio'), 'en 1 d 12 h'); assert.equal(enMinutos('2 días y medio'), 'en 3 d'); assert.equal(enMinutos('en 3 días y 2 hrs'), 'en 3 d');
   assert.equal(enMinutos('1 d y'), ''); assert.equal(enMinutos('2 días'), 'en 2 d');
 });
 
@@ -3181,4 +3208,115 @@ test('4.12.205 plazo compuesto: «1 semana y 2 días», «1 mes, 5 días», «3 
   assert.equal(haceDias('2 semanas y 3 días'), 'hace 17 d'); assert.equal(diasCedis('3 días + 12 h'), 4);
   assert.equal(diasCedis('ETA: 1 sem y 1 d'), 8);
   assert.equal(diasCedis('3 a 5 semanas'), 35); assert.equal(diasCedis('5 y 7'), null); assert.equal(faltanDias('1 semana y xyz'), '');
+});
+
+test('4.15.1: enMinutos() con menos de 48 h dice días y horas', () => {
+  assert.equal(enMinutos(1440), 'en 1 d'); assert.equal(enMinutos(1500), 'en 1 d 1 h'); assert.equal(enMinutos(36 * 60), 'en 1 d 12 h');
+  assert.equal(enMinutos(2879), 'en 2 d'); assert.equal(enMinutos(2850), 'en 2 d'); assert.equal(enMinutos(2880), 'en 2 d');
+  assert.equal(enMinutos('1 d 23 h'), 'en 1 d 23 h'); assert.equal(enMinutos(60 * 72), 'en 3 d');
+});
+test('4.15.2: ventanasOficina() con tope y estado «viaje» tolerante', () => {
+  assert.equal(ventanasOficina([], 1e9).length, 200); assert.equal(ventanasOficina([], 200).length, 200); assert.equal(ventanasOficina([], 12).length, 12);
+  const n = (v) => v.filter(Boolean).length;
+  assert.equal(n(ventanasOficina([{ presencia: { estado: ' Viaje ' } }, { presencia: { estado: 'VIAJE' } }], 4)), 0);
+  assert.equal(n(ventanasOficina([{ presencia: { estado: 'disponible' } }, { presencia: { estado: 'Viaje' } }], 4)), 2);
+  assert.equal(n(ventanasOficina([{ presencia: null }], 4)), 4);
+});
+
+test('4.15.12: textoEtiqueta() no duplica «…» ni deja comillas simples tipográficas abiertas', () => {
+  assert.equal(textoEtiqueta('Andares… Zapopan Centro Comercial Grande', 12), 'Andares…');
+  assert.equal(textoEtiqueta('Andares... Zapopan Centro Comercial Grande', 13), 'Andares…');
+  assert.equal(textoEtiqueta('Tienda ‘Centro comercial grande’ Zapopan', 16), 'Tienda…');
+  assert.equal(textoEtiqueta('Bodega ‹Norte Poniente Grande›', 16), 'Bodega…');
+  assert.equal(textoEtiqueta('Tienda ‘Centro’'), 'Tienda ‘Centro’'); // sin recorte no se toca
+});
+test('4.15.10: textoEtiqueta() no deja paréntesis ni comillas abiertas al recortar', () => {
+  assert.equal(textoEtiqueta('Plaza (Andares Zapopan Norte)'), 'Plaza…');
+  assert.equal(textoEtiqueta('Sucursal «Centro Histórico de León»'), 'Sucursal…');
+  assert.equal(textoEtiqueta('(GDL) Plaza Andares Zapopan Norte'), '(GDL) Plaza Andares…');
+  assert.equal(textoEtiqueta('(Zapopan Norte Plaza Andares Sur)'), 'Zapopan Norte Plaza…');
+  assert.equal(textoEtiqueta('Guadalajara / Zapopan / Tlaquepaque'), 'Guadalajara / Zapopan…');
+  assert.equal(textoEtiqueta('Plaza (Andares)'), 'Plaza (Andares)'); // sin recorte no se toca
+  assert.equal(textoEtiqueta('Centro Comercial Galerías (Norte)', 22), 'Centro Comercial…');
+});
+test('4.15.8: textoEtiqueta() junta acentos y cuenta emojis compuestos como uno', () => {
+  assert.equal(textoEtiqueta('Me\u0301rida'), 'Mérida'); assert.equal(textoEtiqueta('Le\u0301on').length, 4);
+  assert.equal(textoEtiqueta('Sucursa\u0301l Quere\u0301taro Centro'), 'Sucursál Querétaro…'); assert.equal(textoEtiqueta('Quere\u0301taro'.repeat(1), 5), 'Quer…');
+  const emo = '👨\u200D💻'.repeat(11); assert.equal(textoEtiqueta(emo, 10), '👨\u200D💻'.repeat(9) + '…');
+  assert.ok(!/\u200D…$/.test(textoEtiqueta('👨\u200D💻🇲🇽'.repeat(8), 7)));
+  assert.equal(textoEtiqueta('🇲🇽 México'), '🇲🇽 México');
+});
+test('4.15.7: textoEtiqueta() quita caracteres de control e invisibles', () => {
+  assert.equal(textoEtiqueta('\uFEFFGuadalajara'), 'Guadalajara'); assert.equal(textoEtiqueta('Mon\u200Bterrey\u00AD'), 'Monterrey');
+  assert.equal(textoEtiqueta('\u0000Mérida\u0007'), 'Mérida'); assert.equal(textoEtiqueta('\uFEFFnull'), ''); assert.equal(textoEtiqueta('\u200B\u200B'), '');
+  assert.equal(textoEtiqueta('Tij\u200Buana\tB.C.'), 'Tijuana B.C.'); assert.equal(textoEtiqueta('👨\u200D💻 Ventas'), '👨\u200D💻 Ventas');
+  assert.equal(textoEtiqueta('\u200B'.repeat(30) + 'León'), 'León');
+});
+test('4.15.5: textoEtiqueta() descarta objetos, listas, NaN y «null» escrito', () => {
+  assert.equal(textoEtiqueta({}), ''); assert.equal(textoEtiqueta([]), ''); assert.equal(textoEtiqueta(['a']), '');
+  assert.equal(textoEtiqueta(NaN), ''); assert.equal(textoEtiqueta(Infinity), ''); assert.equal(textoEtiqueta(true), '');
+  assert.equal(textoEtiqueta(' null '), ''); assert.equal(textoEtiqueta('NaN'), ''); assert.equal(textoEtiqueta('undefined'), '');
+  assert.equal(textoEtiqueta(1250), '1250'); assert.equal(textoEtiqueta('Nanchital'), 'Nanchital');
+});
+test('4.15.4: textoEtiqueta() limpia y recorta etiquetas largas con «…»', () => {
+  assert.equal(textoEtiqueta(null), ''); assert.equal(textoEtiqueta(undefined), ''); assert.equal(textoEtiqueta(0), '0');
+  assert.equal(textoEtiqueta('  San   Luis  Potosí '), 'San Luis Potosí');
+  assert.equal(textoEtiqueta('acteck. · Guadalajara'), 'acteck. · Guadalajara');
+  assert.equal(textoEtiqueta('Ciudad Nezahualcóyotl, Estado de México'), 'Ciudad Nezahualcóyotl…');
+  assert.equal(textoEtiqueta('ABCDEFGHIJKLMNOPQRSTUVWXYZ'), 'ABCDEFGHIJKLMNOPQRSTUVW…');
+  assert.equal([...new Intl.Segmenter('es', { granularity: 'grapheme' }).segment(textoEtiqueta('🏷️ '.repeat(40)))].length <= 24, true); // 4.15.8: por grafema
+  assert.equal(textoEtiqueta('Lagos de Moreno', 8), 'Lagos…'); assert.equal(textoEtiqueta('abcdefghij', 'x'), 'abcdefghij');
+  assert.equal(textoEtiqueta('abcdefghij', 2).length <= 24, true);
+});
+
+test('4.15.6 día hábil en singular, laborables y de calendario', () => {
+  assert.equal(numero('1 día hábil'), 1); assert.equal(numero('2 días laborables'), 2); assert.equal(numero('1 dia natural'), 1);
+  assert.equal(numero('3 días de calendario'), 3); assert.equal(numero('1 día laborable'), 1);
+  assert.equal(faltanDias('1 día hábil'), 'mañana'); assert.equal(faltanDias('2 días laborables'), 'en 2 d');
+  assert.equal(haceDias('hace 2 días laborables'), 'hace 2 d'); assert.equal(numero('días laborables'), 0);
+});
+test('temperaturaTexto(): «℃» / «℉» de un carácter y etiqueta al final (4.15.11)', () => {
+  assert.equal(temperaturaTexto('24℃'), '24°'); assert.equal(temperaturaTexto('75℉'), '24°'); assert.equal(temperaturaTexto('-3 ℃'), '-3°');
+  assert.equal(temperaturaTexto('24 °C máx'), '24°'); assert.equal(temperaturaTexto('18° mín.'), '18°'); assert.equal(temperaturaTexto('24 actual'), '24°');
+  assert.equal(temperaturaTexto('18-24 ℃ max'), '24°'); assert.equal(temperaturaTexto('máx'), ''); assert.equal(temperaturaTexto('℃'), '');
+});
+test('haceDias()/faltanDias(): minutos, segundos y «un momento» = hoy (4.15.17)', () => {
+  assert.equal(haceDias('hace 5 minutos'), 'hoy'); assert.equal(haceDias('hace 45 seg'), 'hoy'); assert.equal(haceDias('30 min atrás'), 'hoy');
+  assert.equal(haceDias('hace un momento'), 'hoy'); assert.equal(haceDias('hace unos minutos'), 'hoy'); assert.equal(haceDias('a few minutes ago'), 'hoy');
+  assert.equal(haceDias('ahorita'), 'hoy'); assert.equal(haceDias('hace 2000 minutos'), 'ayer'); assert.equal(faltanDias('en 10 minutos'), 'hoy');
+  assert.equal(faltanDias('in 10 minutes'), 'hoy'); assert.equal(faltanDias('en un rato'), 'hoy'); assert.equal(haceDias('5 m'), '');
+  assert.equal(haceDias('3 meses'), 'hace 3 meses'); assert.equal(dsoTexto('5 minutos'), '');
+});
+
+test('porcentaje(): casi 100 dice «>99 %», no «100 %» (4.15.20)', () => {
+  for (const [v, r] of [[99.6, '>99 %'], [99.5, '>99 %'], ['99.9 %', '>99 %'], ['Avance: 999 de 1000', '>99 %'], [100, '100 %'], [100.4, '100 %'], [99.4, '99 %'], ['100 %', '100 %']]) assert.equal(porcentaje(v), r, String(v));
+  assert.equal(porcentaje(99.7, { signo: true }), '+>99 %');
+});
+
+test('globoPersona(): sin título vacío colgando, actividad en blanco no gana, estado tolerante (4.15.22)', () => {
+  const r = (estado, titulo) => ({ nombre: 'Ana', presencia: { estado, titulo }, pendientes: 2 });
+  assert.equal(globoPersona(r('reunion', 'Comité')), 'en reunión: Comité');
+  assert.equal(globoPersona(r('reunion', '')), 'en reunión'); assert.equal(globoPersona(r(' Reunión ', undefined)), 'en reunión');
+  assert.equal(globoPersona(r('viaje', 'null'), { dentro: true }), 'de viaje'); assert.equal(globoPersona(r('VIAJE', ' Monterrey '), { dentro: true }), 'de viaje: Monterrey');
+  assert.equal(globoPersona({ actividad: '   ', pendientes: 3 }), '3 pendientes hoy'); assert.equal(globoPersona({ actividad: ' Cotizar  Liverpool ' }), 'ahora: Cotizar Liverpool');
+  assert.equal(globoPersona({ actividad: 'Cotizar' }, { dentro: true }), 'pendiente principal: Cotizar');
+  assert.equal(globoPersona({ generico: true, actividad: 'x' }), 'equipo'); assert.equal(globoPersona(null), ''); assert.equal(globoPersona({}), 'sin pendientes hoy');
+  assert.equal(globoPersona(r('reunion', 'Comité'), { dentro: true }), '2 pendientes hoy');
+  assert.equal(estadoPresencia({ presencia: { estado: ' Reunión ' } }), 'reunion'); assert.equal(estadoPresencia(null), '');
+});
+
+test('llegaBarco(): retraso en texto y «ayer» cuentan como días tarde (4.15.23)', () => {
+  for (const [v, r] of [['3 días tarde', '3 d tarde'], ['2 d de retraso', '2 d tarde'], ['atrasado 5 días', '5 d tarde'], ['retraso de 4 d', '4 d tarde'],
+    ['hace 3 días', '3 d tarde'], ['ayer', '1 d tarde'], ['Antier', '2 d tarde'], ['90 días tarde', '3 meses tarde'], ['hace 2 semanas', '14 d tarde']]) assert.equal(llegaBarco(v), r, v);
+  assert.equal(llegaBarco('tarde'), 'sin ETA'); assert.equal(llegaBarco('5 días'), 'llega en 5 d'); assert.equal(llegaBarco('mañana'), 'llega mañana');
+});
+
+test('temperaturaTexto(): lecturas imposibles (centinelas) salen vacías (4.15.24)', () => {
+  for (const x of [-9999, 999.9, '-999 °C', '9999', '200°F', '1000 K', 1e9, '-200']) assert.equal(temperaturaTexto(x), '', String(x));
+  assert.equal(temperaturaTexto(56.7), '57°'); assert.equal(temperaturaTexto(-89.2), '-89°'); assert.equal(temperaturaTexto('120 °F'), '49°');
+  assert.equal(temperaturaTexto('297.15 K'), '24°'); assert.equal(temperaturaTexto(0), '0°');
+});
+test('dsoTexto(): montos y días imposibles (centinelas) salen vacíos (4.15.25)', () => {
+  for (const x of [9999, '99999', '9,999 días', '1.2 M', '$1,200.50', 'MXN 45', '45 pesos', 3651]) assert.equal(dsoTexto(x), '', String(x));
+  assert.equal(dsoTexto(3650), 'DSO 3,650 días'); assert.equal(dsoTexto('45 días'), 'DSO 45 días'); assert.equal(dsoTexto('1.5 meses'), 'DSO 46 días');
 });
