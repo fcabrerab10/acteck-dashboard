@@ -15,7 +15,7 @@ import Filtros from '../sellin/Filtros';
 import { roadmapTone } from '../sellin/textos';
 import { MES_ACTUAL, MES_LABEL, MES_FULL, clienteColor, listaShort } from './constantes';
 import { FILTROS_VACIOS, tokens as aTokens, pasaTodos, facetas as calcFacetas, nActivos } from './filtros';
-import { diasObjetivo, referenciaDe, diasCon, tonoDias } from './referencia';
+import { diasObjetivo, referenciaDe, diasCon, tonoDias, celdaMes } from './referencia';
 import CampoNumero from './CampoNumero';
 import PrecioPicker from './PrecioPicker';
 import MiPropuesta from './MiPropuesta';
@@ -138,38 +138,54 @@ export default function Armar({ cliente, contexto, skus, propuesta, setPropuesta
     const medir = () => setAnchoGrid(el.clientWidth); medir();
     const ro = new ResizeObserver(medir); ro.observe(el); return () => ro.disconnect();
   }, []);
-  const apilar = anchoGrid > 0 && anchoGrid < 1180;   // laptop con menú abierto o media pantalla: «Mi propuesta» arriba, catálogo a todo lo ancho
   const nivelCompacto = anchoCat === 0 ? 0 : anchoCat < 1000 ? 2 : anchoCat < 1320 ? 1 : 0;
   const mono = { fontFamily: TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums' };
   const muted = (v) => (v ? int(v) : <span style={{ color: theme.textSubtle || theme.textMuted }}>—</span>);
-  const dosLineas = (arriba, abajo, title) => <span title={title} style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-end', lineHeight: 1.15 }}>{arriba}{abajo ? <span style={{ fontSize: 9.5, ...mono }}>{abajo}</span> : null}</span>;
+  // Renglón de una sola línea (Fernando, 2026-12-01: «más compacta»): dato y, pegado en chico, su apoyo.
+  const enLinea = (a, b, title) => <span title={title} style={{ display: 'inline-flex', alignItems: 'baseline', gap: 4, whiteSpace: 'nowrap' }}>{a}{b ? <span style={{ fontSize: 9.5, ...mono }}>{b}</span> : null}</span>;
+  const rojo = theme.red || '#FF3B30', naranja = theme.orange || '#FF9500', verde = theme.green || '#34C759';
+  // Celda de mes: venta · inventario con el que arrancó · barrita (naranja = arrancó casi vacío · verde = se resurtió).
+  const celda = (r, key, actual) => {
+    const c = celdaMes(r.selloutMes?.[key], r.invMes?.[key], refs.get(r.sku)?.ritmo);
+    const col = c.res ? verde : c.sin ? naranja : null;
+    const tip = c.hay ? `Vendió ${int(c.venta)} · arrancó el mes con ${int(c.ini)}${c.res ? ` y se resurtió hasta ${int(c.max)}` : ''}${c.sin ? ' (casi sin inventario)' : ''}` : `Vendió ${int(c.venta)} · sin foto de inventario de ese mes`;
+    return (
+      <span title={tip} style={{ display: 'inline-flex', flexDirection: 'column', gap: 1, minWidth: 44, verticalAlign: 'middle' }}>
+        <span style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'flex-end', gap: 4, lineHeight: 1.15 }}>
+          <span style={{ fontWeight: c.venta ? 600 : 400, color: !c.venta ? (theme.textSubtle || theme.textMuted) : actual ? accent : theme.text }}>{c.venta ? int(c.venta) : '—'}</span>
+          {c.hay && <span style={{ fontSize: 9, color: c.sin ? naranja : theme.textMuted, fontWeight: c.sin ? 600 : 400 }}>{int(c.ini)}{c.res ? <span style={{ color: verde, fontWeight: 600 }}>↑{int(c.max)}</span> : null}</span>}
+        </span>
+        {c.hay && <span style={{ height: 2, borderRadius: 99, background: theme.border, overflow: 'hidden' }}><span style={{ display: 'block', height: '100%', width: `${c.pct}%`, borderRadius: 99, background: col || theme.textSubtle || theme.textMuted, opacity: col ? 1 : 0.55 }} /></span>}
+      </span>
+    );
+  };
   const fmtArribo = (a) => (a?.fecha ? `${fechaCorta(a.fecha)} · ${int(a.piezas)} pz` : '—');
 
   const columnas = [
     { key: 'sku', label: 'SKU', align: 'left', width: 96, sort: true, mono: true, render: (r) => <span style={{ ...mono, fontWeight: 600, color: r.sku in propuesta ? accent : theme.text }}>{r.sku}</span> },
     { key: 'descripcion', label: 'Descripción', align: 'left', maxWidth: nivelCompacto ? 170 : 260, sort: true, render: (r) => <span title={r.descripcion}>{r.descripcion || '—'}</span> },
     { key: 'familia', label: 'Familia', align: 'left', width: 100, sort: true, render: (r) => <span style={{ color: theme.textMuted, fontSize: 10.5 }}>{r.familia || '—'}{r.rdmp ? <Pill tone={roadmapTone(r.rdmp)} size="xs" style={{ marginLeft: 5 }}>{r.rdmp}</Pill> : null}</span> },
-    { key: 'invCliente', label: 'Inv cli', width: 62, sort: true, render: (r) => {
-      // Piezas en el cliente y, en chico, los días que le duran contra su objetivo (60 d; Digitalife 90): rojo < la mitad · naranja < objetivo.
+    { key: 'invCliente', label: 'Inv cli', width: 70, sort: true, render: (r) => {
+      // Piezas en el cliente y, pegado, los días que le duran contra su objetivo (60 d; Digitalife 90): rojo < la mitad · naranja < objetivo.
       const x = refs.get(r.sku); const t = tonoDias(x?.dias, objetivo);
-      const col = t === 'red' ? (theme.red || '#FF3B30') : t === 'orange' ? (theme.orange || '#FF9500') : theme.textMuted;
-      return dosLineas(<span style={{ color: t === 'red' ? col : theme.text, fontWeight: t === 'red' ? 600 : 400 }}>{x?.dias != null || r.invCliente ? int(N(r.invCliente)) : '—'}</span>,
+      const col = t === 'red' ? rojo : t === 'orange' ? naranja : theme.textMuted;
+      return enLinea(<span style={{ color: t === 'red' ? col : theme.text, fontWeight: t === 'red' ? 600 : 400 }}>{x?.dias != null || r.invCliente ? int(N(r.invCliente)) : '—'}</span>,
         x?.dias != null ? <span style={{ color: col }}>{x.dias > 999 ? '+999 d' : `${int(x.dias)} d`}</span> : null, `${x?.porQue || ''} · objetivo ${objetivo} d`);
     } },
-    ...[2, 1, 0].map((idx) => ({ key: `m${idx}`, label: mesLbl(mesesKeys[idx]), width: 46, render: (r) => <span style={{ color: theme.textMuted }}>{muted(N(r.selloutMes?.[mesesKeys[idx]]))}</span> })),
-    ...(mesActualKey ? [{ key: 'mAct', label: `${mesLbl(mesActualKey)}·`, title: 'Mes en curso (lo cargado hasta hoy)', width: 48, render: (r) => <span style={{ color: accent }}>{muted(N(r.selloutMes?.[mesActualKey]))}</span> }] : []),
-    { key: 'invActeck', label: 'Inv Ack', width: 64, sort: true, render: (r) => dosLineas(muted(r.invActeck),
-      r.invActeck || r.dispActeck ? <span style={{ color: N(r.dispActeck) > 0 ? theme.textMuted : (theme.red || '#FF3B30') }}>{int(N(r.dispActeck))} disp</span> : null,
+    ...[2, 1, 0].map((idx) => ({ key: `m${idx}`, label: mesLbl(mesesKeys[idx]), width: 58, render: (r) => celda(r, mesesKeys[idx], false) })),
+    ...(mesActualKey ? [{ key: 'mAct', label: `${mesLbl(mesActualKey)}·`, width: 58, render: (r) => celda(r, mesActualKey, true) }] : []),
+    { key: 'invActeck', label: 'Inv Ack · disp', width: 92, sort: true, render: (r) => enLinea(muted(r.invActeck),
+      r.invActeck || r.dispActeck ? <span style={{ color: N(r.dispActeck) > 0 ? theme.textMuted : rojo }}>{int(N(r.dispActeck))}</span> : null,
       `${int(N(r.invActeck))} pz en almacenes comerciales · ${int(N(r.dispActeck))} disponibles para vender`) },
     { key: 'arribo', label: 'Llega', width: 96, render: (r) => (r.arribo?.fecha ? <span title={`${r.arribo.po ? `${r.arribo.po} · ` : ''}${r.arribo.estatus ? String(r.arribo.estatus).toLowerCase() + ' · ' : ''}${int(r.arribo.total)} pz en camino en total`} style={{ ...mono, fontSize: 10.5, color: theme.textMuted, whiteSpace: 'nowrap' }}>{fmtArribo(r.arribo)}</span> : <span style={{ color: theme.textSubtle || theme.textMuted }}>—</span>) },
     { key: 'spiff', label: 'SPIFF', width: 60, sort: true, render: (r) => (r.spiff > 0 ? <Pill tone="yellow" size="xs">${r.spiff}/pz</Pill> : <span style={{ color: theme.textSubtle || theme.textMuted }}>—</span>) },
-    { key: 'piezas', label: 'Piezas', width: 76, render: (r) => (r.sku in propuesta ? (() => {
-      // En chico, en cuántos días queda el cliente con estas piezas (referencia discreta).
+    { key: 'piezas', label: 'Piezas', width: 104, render: (r) => (r.sku in propuesta ? (() => {
+      // Pegado al campo, en chico, en cuántos días queda el cliente con estas piezas (referencia discreta).
       const d = diasCon(r, propuesta[r.sku].piezas, refOpts);
-      return dosLineas(<CampoNumero value={propuesta[r.sku].piezas} onChange={(n) => editarSku(r.sku, { piezas: n ?? 0 })} acento invalido={!(Number(propuesta[r.sku].piezas) > 0)} ariaLabel={`Piezas de ${r.sku}`} />,
-        d != null ? <span style={{ color: theme.textMuted }}>queda en {d > 999 ? '+999' : int(d)} d</span> : null, d != null ? `Con estas piezas el cliente queda en ${int(d)} días (objetivo ${objetivo})` : undefined);
+      return enLinea(<CampoNumero alto={20} ancho={54} value={propuesta[r.sku].piezas} onChange={(n) => editarSku(r.sku, { piezas: n ?? 0 })} acento invalido={!(Number(propuesta[r.sku].piezas) > 0)} ariaLabel={`Piezas de ${r.sku}`} />,
+        d != null ? <span style={{ color: theme.textMuted }}>→ {d > 999 ? '+999' : int(d)} d</span> : null, d != null ? `Con estas piezas el cliente queda en ${int(d)} días (objetivo ${objetivo})` : undefined);
     })() : (
-      <CampoNumero value={piezasPrevias[r.sku] ?? null} placeholder={refs.get(r.sku)?.faltan ? String(int(refs.get(r.sku).faltan)) : ''}
+      <CampoNumero alto={20} ancho={54} value={piezasPrevias[r.sku] ?? null} placeholder={refs.get(r.sku)?.faltan ? String(int(refs.get(r.sku).faltan)) : ''}
         onChange={(n) => setPiezasPrevias((prev) => ({ ...prev, [r.sku]: n }))}
         onEnter={() => toggleSku(r.sku)}
         title="Piezas a proponer: escribe la cantidad y marca la fila (Enter también la agrega). En gris, lo que le falta para su objetivo de días." ariaLabel={`Piezas a proponer de ${r.sku}`} />
@@ -178,7 +194,7 @@ export default function Armar({ cliente, contexto, skus, propuesta, setPropuesta
       if (r.sku in propuesta) return <PrecioPicker r={r} val={propuesta[r.sku]} onChange={(patch) => editarSku(r.sku, patch)} />;
       // Sin marcar: el porqué de la cuenta, en una línea (vende · tiene · le faltan).
       const x = refs.get(r.sku);
-      return <span title={x?.porQue} style={{ display: 'block', fontSize: 10, lineHeight: 1.2, color: x?.faltan > 0 ? theme.text : (theme.textSubtle || theme.textMuted), whiteSpace: 'normal' }}>{x?.corto || x?.porQue || 'Marcar para editar'}</span>;
+      return <span title={x?.porQue} style={{ fontSize: 10, color: x?.faltan > 0 ? theme.text : (theme.textSubtle || theme.textMuted), whiteSpace: 'nowrap' }}>{x?.mini || x?.porQue || 'Marcar para editar'}</span>;
     } },
     { key: 'total', label: 'Total', width: 88, bold: true, render: (r) => (r.sku in propuesta ? money(N(propuesta[r.sku].piezas) * N(propuesta[r.sku].precio)) : <span style={{ color: theme.textSubtle || theme.textMuted }}>—</span>) },
     { key: 'sel', label: '', align: 'center', width: 36, render: (r) => {
@@ -228,7 +244,11 @@ export default function Armar({ cliente, contexto, skus, propuesta, setPropuesta
         )}
       </Hero>
 
-      <div ref={gridRef} style={{ display: 'grid', gridTemplateColumns: apilar ? 'minmax(0, 1fr)' : 'minmax(0, 1fr) 320px', gap: 10, alignItems: 'start' }}>
+      {/* Catálogo a todo lo ancho y más alto; «Mi propuesta» es una franja de una línea arriba (2026-12-01). */}
+      <MiPropuesta compacta cliente={cliente} propuestaLista={propuestaLista} totalPropuesta={totalPropuesta} piezasTotal={piezasTotal}
+          spiffTotal={spiffTotal} spiffSkusCount={spiffSkusCount} spiffDisponiblesCount={spiffDisponiblesCount}
+          margenProm={margenProm} gap={contexto?.gap} cuota={contexto?.cuota} sensible={sensible} autosave={autosave} onGuardar={onGuardar} onRevisar={onRevisar} onQuitar={quitarSku} onVaciar={vaciar} onEditar={editarSku} />
+      <div ref={gridRef} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 10, alignItems: 'start' }}>
         <div ref={catalogoRef} style={{ minWidth: 0 }}>
         <Panel padding="0" titulo="Catálogo" meta={`${int(filtrados.length)} de ${int(skus.length)} SKUs · ${propuestaLista.length} seleccionados`}
           acciones={<BuscadorEntiende value={busqueda} onChange={setBusqueda} resultados={int(filtrados.length)} categorias={categorias} placeholder={'Buscar: AC-93, monitor 27", balam, mouse inalámbrico…'} width={380} />}>
@@ -248,15 +268,12 @@ export default function Armar({ cliente, contexto, skus, propuesta, setPropuesta
           </div>
           <div style={{ padding: 0 }}>
             <TablaCompacta dense columnas={columnas.filter((c) => nivelCompacto === 0 || !(c.key === 'spiff' || (nivelCompacto >= 2 && c.key === 'familia')))} filas={filtrados.slice(0, LIMITE)} rowKey={(r) => r.sku} orden={orden} onSort={onSort}
-              onRowClick={(r) => toggleSku(r.sku)} maxHeight="calc(100vh - 330px)" vacio="Ningún SKU coincide con la búsqueda y los filtros."
+              onRowClick={(r) => toggleSku(r.sku)} maxHeight="calc(100vh - 250px)" vacio="Ningún SKU coincide con la búsqueda y los filtros."
               rowStyle={(r) => (r.sku in propuesta ? { background: `${accent}${theme.mode === 'dark' ? '1F' : '0D'}` } : null)} />
             {filtrados.length > LIMITE && <div style={{ padding: 10, textAlign: 'center', fontSize: 11, color: theme.textMuted }}>Mostrando {LIMITE} de {int(filtrados.length)} · afina la búsqueda o los filtros</div>}
           </div>
         </Panel>
         </div>
-        <MiPropuesta cliente={cliente} propuestaLista={propuestaLista} totalPropuesta={totalPropuesta} piezasTotal={piezasTotal}
-          spiffTotal={spiffTotal} spiffSkusCount={spiffSkusCount} spiffDisponiblesCount={spiffDisponiblesCount}
-          margenProm={margenProm} gap={contexto?.gap} cuota={contexto?.cuota} sensible={sensible} autosave={autosave} onGuardar={onGuardar} onRevisar={onRevisar} onQuitar={quitarSku} onVaciar={vaciar} onEditar={editarSku} />
       </div>
     </div>
   );

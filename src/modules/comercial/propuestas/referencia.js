@@ -29,7 +29,8 @@ export function referenciaDe(r, opts = {}) {
   const base = `Vende ${Math.round(ritmo)}/mes · tiene ${stock} (${dias} d)`;
   // `corto` va en la fila (el inventario y sus días ya tienen su columna); `porQue` completo en el tooltip.
   const corto = faltan > 0 ? `Vende ${Math.round(ritmo)}/mes · faltan ${faltan} para ${objetivo} d` : `Vende ${Math.round(ritmo)}/mes · ya cubre ${objetivo} d`;
-  return { ritmo, dias, objetivo, faltan, corto, porQue: faltan > 0 ? `${base} · le faltan ${faltan} para ${objetivo} d` : `${base} · ya cubre ${objetivo} d` };
+  const mini = `${Math.round(ritmo)}/mes · ${faltan > 0 ? `faltan ${faltan}` : 'ya cubre'}`;   // una línea, para el renglón compacto
+  return { ritmo, dias, objetivo, faltan, corto, mini, porQue: faltan > 0 ? `${base} · le faltan ${faltan} para ${objetivo} d` : `${base} · ya cubre ${objetivo} d` };
 }
 
 /** Días en que queda el cliente si se le surten `piezas` (null si no vende). */
@@ -37,3 +38,16 @@ export const diasCon = (r, piezas, opts = {}) => { const ritmo = ritmoDe(r, opts
 
 /** Tono de los días contra el objetivo: rojo < la mitad · naranja < objetivo · normal. */
 export const tonoDias = (dias, objetivo) => (dias == null ? 'gray' : dias < objetivo / 2 ? 'red' : dias < objetivo ? 'orange' : 'gray');
+
+/**
+ * Celda de mes: venta junto al inventario con el que ARRANCÓ el cliente (`inv` = { ini, max } o undefined).
+ *   sin = arrancó con menos de la mitad de lo que vende al mes · res = se resurtió en el mes (subió ≥ 25 % y ≥ 5 pz)
+ *   pct = qué tan surtido arrancó contra un mes de venta (5–100) para la barrita.
+ */
+export function celdaMes(venta, inv, ritmo) {
+  if (!inv) return { venta: N(venta), hay: false };
+  const ini = N(inv.ini), max = N(inv.max), base = Math.max(1, N(ritmo));
+  const res = max >= ini * 1.25 && max - ini >= 5;
+  const sin = !res && N(ritmo) > 0 && ini < N(ritmo) / 2;
+  return { venta: N(venta), hay: true, ini, max, res, sin, pct: Math.max(5, Math.min(100, Math.round((Math.max(ini, res ? max : 0) / base) * 100))) };
+}

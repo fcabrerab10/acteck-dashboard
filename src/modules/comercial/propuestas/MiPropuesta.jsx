@@ -23,11 +23,57 @@ export function IndicadorGuardado({ autosave }) {
   return <Pill tone="gray" size="xs" title="Se guarda solo en cuanto marques algo">Nuevo</Pill>;
 }
 
-export default function MiPropuesta({ cliente, propuestaLista, totalPropuesta, piezasTotal, spiffTotal, spiffSkusCount, spiffDisponiblesCount, margenProm, gap, cuota, sensible, autosave, onGuardar, onRevisar, onQuitar, onVaciar, onEditar }) {
+export default function MiPropuesta({ cliente, propuestaLista, totalPropuesta, piezasTotal, spiffTotal, spiffSkusCount, spiffDisponiblesCount, margenProm, gap, cuota, sensible, autosave, onGuardar, onRevisar, onQuitar, onVaciar, onEditar, compacta = false }) {
   const { theme } = useTheme();
   const vacia = propuestaLista.length === 0;
   const mono = { fontFamily: TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums' };
+  const [abierta, setAbierta] = useState(false);
   const eyebrow = { fontFamily: TYPO.fontDisplay, fontSize: 9, fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', color: theme.textMuted };
+  // Franja de una línea arriba del catálogo (2026-12-01, Fernando: «la tarjeta de catálogo hay que hacerla más grande»):
+  // totales, avance del gap y acciones; las líneas se despliegan con «Ver líneas».
+  if (compacta) {
+    const cubre = gap > 0 ? Math.min(1, totalPropuesta / gap) : 1;
+    const col = gap <= 0 || cubre >= 1 ? (theme.green || '#34C759') : (theme.accent || '#007AFF');
+    const dato = (k, v, color) => <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 6 }}><span style={eyebrow}>{k}</span><span style={{ ...mono, fontSize: 16, fontWeight: 600, letterSpacing: '-0.02em', color: color || theme.text }}>{v}</span></span>;
+    return (
+      <Panel padding="8px 14px">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+          <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 13, fontWeight: 600, letterSpacing: '-0.01em', color: theme.text }}>Mi propuesta</span>
+          {dato('Total', vacia ? '—' : money(totalPropuesta), vacia ? theme.textMuted : (theme.green || '#34C759'))}
+          {dato('SKUs', int(propuestaLista.length))}
+          {dato('Piezas', int(piezasTotal))}
+          {cuota > 0 && (
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, ...mono, fontSize: 10.5, color: theme.textMuted }}>
+              {gap > 0 ? `Gap ${moneyCompact(gap)}` : 'Cuota cumplida'}
+              {gap > 0 && <span style={{ width: 110, height: 5, borderRadius: 999, background: theme.border, overflow: 'hidden' }}><span style={{ display: 'block', width: `${cubre * 100}%`, height: '100%', background: col, borderRadius: 999, transition: 'width 220ms ease' }} /></span>}
+              {gap > 0 && <span style={{ color: col, fontWeight: 600 }}>{vacia ? '0%' : `cubre ${Math.round((totalPropuesta / gap) * 100)}%`}</span>}
+            </span>
+          )}
+          {spiffDisponiblesCount > 0 && spiffTotal > 0 && <Pill tone="yellow" size="xs">SPIFF {money(spiffTotal)}</Pill>}
+          {sensible && margenProm != null && <Pill size="xs" tone={margenProm >= 25 ? 'green' : margenProm >= 15 ? 'orange' : 'red'} title="Margen ponderado vs costo promedio">Margen ⌀ {pct(margenProm, 1)}</Pill>}
+          <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <IndicadorGuardado autosave={autosave} />
+            {!vacia && <Boton onClick={() => setAbierta((v) => !v)}>{abierta ? 'Ocultar líneas' : `Ver líneas (${propuestaLista.length})`}</Boton>}
+            <Boton icon={Save} onClick={onGuardar} disabled={vacia || autosave?.guardando} title="Guardar ahora (además del autoguardado)">Guardar</Boton>
+            <Boton primario disabled={vacia} onClick={onRevisar}>Revisar y exportar <ChevronRight size={13} /></Boton>
+          </span>
+        </div>
+        {abierta && !vacia && (
+          <div style={{ marginTop: 8, borderTop: `1px solid ${theme.border}`, maxHeight: 220, overflow: 'auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))', columnGap: 18 }}>
+            {propuestaLista.map((r) => (
+              <div key={r.sku} style={{ display: 'grid', gridTemplateColumns: '1fr auto auto auto', gap: 6, alignItems: 'center', padding: '4px 0', borderBottom: `1px solid ${theme.divider || theme.border}`, fontSize: 10.5 }}>
+                <div style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={r.descripcion}><span style={{ ...mono, fontWeight: 600, color: theme.text }}>{r.sku}</span> <span style={{ color: theme.textMuted }}>{r.descripcion}</span></div>
+                <CampoNumero alto={20} value={r.piezas} onChange={(n) => onEditar?.(r.sku, { piezas: n ?? 0 })} ancho={50} ariaLabel={`Piezas de ${r.sku}`} />
+                <div style={{ ...mono, color: theme.text, fontWeight: 600, minWidth: 64, textAlign: 'right' }}>{money((Number(r.piezas) || 0) * (Number(r.precio) || 0))}</div>
+                <button type="button" onClick={() => onQuitar?.(r.sku)} title={`Quitar ${r.sku}`} aria-label={`Quitar ${r.sku}`} style={{ width: 22, height: 22, borderRadius: 999, border: 0, background: 'transparent', color: theme.textMuted, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><X size={12} /></button>
+              </div>
+            ))}
+            {onVaciar && <button type="button" onClick={() => { if (window.confirm(`¿Vaciar la propuesta? Se quitan los ${propuestaLista.length} SKUs.`)) onVaciar(); }} style={{ border: 0, background: 'transparent', color: theme.textMuted, fontFamily: TYPO.fontText, fontSize: 10.5, cursor: 'pointer', padding: '6px 0', textAlign: 'left' }}>Vaciar propuesta</button>}
+          </div>
+        )}
+      </Panel>
+    );
+  }
   return (
     <Panel titulo="Mi propuesta" meta={`${cliente.label} · ${propuestaLista.length} SKU${propuestaLista.length === 1 ? '' : 's'}`}
       acciones={<IndicadorGuardado autosave={autosave} />} padding="12px 14px" style={{ position: 'sticky', top: 10 }}>

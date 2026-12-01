@@ -74,7 +74,7 @@ export async function fetchCatalogo(clienteKey) {
     return supabase.from('inventario_cliente').select('sku,stock,titulo,anio,semana').eq('cliente', clienteKey).eq('anio', ultAnio).eq('semana', ultSemana).limit(5000);
   })();
 
-  const [roadmapRes, invAckData, invCliRes, preciosRes, costosRes, selloutRows, factRes, cuotaRes, spiffsRes, transitoRes] = await Promise.all([
+  const [roadmapRes, invAckData, invCliRes, preciosRes, costosRes, selloutRows, factRes, cuotaRes, spiffsRes, transitoRes, invMesRows] = await Promise.all([
     // Roadmap + SKUs nuevos con forma de producto que ya tienen existencia o vienen en camino (2026-11-18).
     supabase.from('v_skus_producto').select('sku,marca,familia,categoria,descripcion,rdmp').eq('activo', true).limit(5000),
     invAckDataP,
@@ -90,6 +90,8 @@ export async function fetchCatalogo(clienteKey) {
     supabase.from('cuotas_mensuales').select('cuota_min,cuota_ideal').eq('cliente', clienteKey).eq('anio', MES_ACTUAL.anio).eq('mes', MES_ACTUAL.mes),
     fetchSpiffsActivos(),
     cachedQuery(supabase.from('v_transito_sku').select('sku,cantidad,eta_mas_cercana,embarques_detalle')),
+    // Con cuánto arrancó el cliente cada mes y hasta cuánto subió (fotos semanales): para leer la venta con su inventario.
+    fetchAllQ(() => supabase.from('v_inventario_cliente_sku_mes').select('sku,anio,mes,inv_inicio,inv_max').eq('cliente', clienteKey).in('anio', [...new Set(mmTodos.map((m) => m.anio))]), { label: 'propuestas' }).catch(() => []),
   ]);
 
   // INV ACK = Σ inventario sobre almacenes comerciales (misma lista que almacenes_config.comercial / v_inventario_comercial).
@@ -129,6 +131,12 @@ export async function fetchCatalogo(clienteKey) {
   const costoPorSku = new Map();
   for (const r of costosRes.data || []) { const k = r.articulo ?? r.sku; if (k && !costoPorSku.has(k) && Number(r.costo_promedio) > 0) costoPorSku.set(k, Number(r.costo_promedio)); }
 
+  const invMes = new Map();
+  for (const r of invMesRows || []) {
+    const k = `${r.anio}-${String(r.mes).padStart(2, '0')}`;
+    if (!invMes.has(r.sku)) invMes.set(r.sku, {});
+    invMes.get(r.sku)[k] = { ini: Number(r.inv_inicio) || 0, max: Number(r.inv_max) || 0 };
+  }
   const mesesKeys = mm.map((m) => `${m.anio}-${String(m.mes).padStart(2, '0')}`);
   const mesActualKey = `${MES_ACTUAL.anio}-${String(MES_ACTUAL.mes).padStart(2, '0')}`;
   const cerrados = new Set(mesesKeys);
@@ -156,6 +164,7 @@ export async function fetchCatalogo(clienteKey) {
       descripcion: r.descripcion || invCliTitulos.get(r.sku) || '', rdmp: r.rdmp || '',
       invActeck: invAck.get(r.sku) || 0, dispActeck: dispAck.get(r.sku) || 0, arribo: arribo.get(r.sku) || null, invCliente: invCli.get(r.sku)?.stock || 0,
       sellout90: sellout.get(r.sku) || 0, promSellout: Math.round((sellout.get(r.sku) || 0) / 3),
+      invMes: invMes.get(r.sku) || {},
       selloutMes: Object.fromEntries([...mesesKeys, mesActualKey].map((k) => [k, Number(sm[k]) || 0])),
       precios: preciosPorSku.get(r.sku) || {}, costo: costoPorSku.get(r.sku) || 0,
       spiff: spiffsRes?.byKey?.get(r.sku)?.monto || 0,
@@ -188,7 +197,7 @@ export async function fetchCatalogo(clienteKey) {
     contexto: {
       cuota, facturado, gap: Math.max(0, cuota - facturado), diasRestantes,
       skusConInv: rows.filter((r) => r.invActeck > 0).length,
-      spiffsMeta: spiffsRes?.meta || null, warnings, fuentes, mesesKeys, mesActualKey, fraccionMes, corteMes: corte || null,
+      spiffsMeta: spiffsRes?.meta || null, warnings, fuentes, mesesKeys, mesActualKey, fraccionMes, hayInvMes: invMes.size > 0, corteMes: corte || null,
       diag: { totalSkus: rows.length, skusConPrecios, spiffsActivos: spiffsRes?.meta?.total || 0 },
     },
   };

@@ -22,3 +22,11 @@ test('días con la propuesta y tono', () => {
   assert.equal(diasCon(r, 195, o), 60);
   assert.equal(tonoDias(10, 60), 'red'); assert.equal(tonoDias(45, 60), 'orange'); assert.equal(tonoDias(60, 60), 'gray'); assert.equal(tonoDias(50, 90), 'orange');
 });
+
+import { celdaMes } from '../src/modules/comercial/propuestas/referencia.js';
+test('celda de mes: sin inventario, resurtido y sin foto', () => {
+  assert.equal(celdaMes(6, { ini: 8, max: 8 }, 48).sin, true);
+  const res = celdaMes(6, { ini: 0, max: 143 }, 19); assert.equal(res.res, true); assert.equal(res.sin, false); assert.equal(res.pct, 100);
+  const ok = celdaMes(53, { ini: 51, max: 51 }, 48); assert.equal(ok.sin, false); assert.equal(ok.res, false);
+  assert.equal(celdaMes(10, undefined, 20).hay, false);
+});
