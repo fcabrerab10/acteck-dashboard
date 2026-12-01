@@ -1498,6 +1498,13 @@ test('cadenaSuministro() en singular: «1 pz», «1 recién llegado», «1 barco
   assert.equal(v.tramos.find((x) => x.clave === 'puerto').volumen, 'Sin movimiento'); assert.match(v.tramos.find((x) => x.clave === 'cedis').volumen, /^1,500 pz ·/);
 });
 
+test('enMinutos() 4.15.9: unidades en inglés', () => {
+  assert.equal(enMinutos('2 hours'), 'en 2 h'); assert.equal(enMinutos('30 minutes'), 'en 30 min'); assert.equal(enMinutos('1 hour 30 minutes'), 'en 1 h 30 min');
+  assert.equal(enMinutos('1 hour and 30 minutes'), 'en 1 h 30 min'); assert.equal(enMinutos('1 hour and a half'), 'en 1 h 30 min');
+  assert.equal(enMinutos('in 45 minutes'), 'en 45 min'); assert.equal(enMinutos('1 day 3 hours'), 'en 1 d 3 h'); assert.equal(enMinutos('2 days'), 'en 2 d');
+  assert.equal(enMinutos('1 week'), 'en 7 d'); assert.equal(enMinutos('2hours'), 'en 2 h');
+  assert.equal(enMinutos('hours'), ''); assert.equal(enMinutos('inbox'), ''); assert.equal(enMinutos('dentro de 2 horas'), 'en 2 h');
+});
 test('enMinutos() 4.12.189: duración ISO, apóstrofo de minutos, «hora y media» y rangos (el más pronto)', () => {
   assert.equal(enMinutos('PT15M'), 'en 15 min'); assert.equal(enMinutos('PT1H30M'), 'en 1 h 30 min'); assert.equal(enMinutos('P1DT2H'), 'en 1 d 2 h');
   assert.equal(enMinutos('P'), ''); assert.equal(enMinutos('PT'), '');

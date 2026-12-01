@@ -976,7 +976,11 @@ function minutosTexto(t) {
   if (iso && iso.slice(1).some((v) => v != null)) return (+(iso[1] || 0)) * 1440 + (+(iso[2] || 0)) * 60 + (+(iso[3] || 0)) + (+(iso[4] || 0)) / 60;
   // 4.12.117: plazo y cantidad en palabras como `leeDias()` («en 15 minutos», «dentro de una hora», «faltan dos horas y media»,
   // «aprox. 20 min», «un cuarto de hora», «tres cuartos de hora»); antes sin texto en la cuenta regresiva.
-  let y = t.trim().replace(/^(?:(?:a[uú]n|todav[ií]a)\s+)?(?:(?:empieza|inicia|sale|llega)\s+en|dentro\s+de|faltan?|(?:(?:le|les|nos|me)\s+)?(?:quedan?|restan?)|en)\s+(?=\S)/i, '')
+  // 4.15.9: unidades en inglés («2 hours», «1 hour 30 minutes», «30 secs», «2 days», «in 45 minutes», «1 hour and a half»); antes ''.
+  const en = t.trim().replace(/^in\s+(?=\d)/i, 'en ').replace(/\s+and\s+a\s+half$/i, ' y media').replace(/\s+and\s+/gi, ' y ')
+    .replace(/(\d)\s*hours?\b/gi, '$1 horas').replace(/(\d)\s*minutes?\b/gi, '$1 min').replace(/(\d)\s*(?:seconds?|secs?)\b/gi, '$1 seg')
+    .replace(/(\d)\s*days?\b/gi, '$1 días').replace(/(\d)\s*weeks?\b/gi, '$1 semanas');
+  let y = en.replace(/^(?:(?:a[uú]n|todav[ií]a)\s+)?(?:(?:empieza|inicia|sale|llega)\s+en|dentro\s+de|faltan?|(?:(?:le|les|nos|me)\s+)?(?:quedan?|restan?)|en)\s+(?=\S)/i, '')
     .replace(/^(?:~|≈|aprox(?:imadamente|\.)?|unos|unas|cerca\s+de|alrededor\s+de|como)\s*(?=[\d\p{L}])/iu, '').replace(/\s+aprox(?:imadamente|\.)?\s*$/i, '');
   if (/^(?:un\s+)?cuarto\s+de\s+hora$/i.test(y)) return 15;
   if (/^tres\s+cuartos\s+de\s+hora$/i.test(y)) return 45;
