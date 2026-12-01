@@ -68,13 +68,14 @@ export default function Armar({ cliente, contexto, skus, propuesta, setPropuesta
   const categorias = useMemo(() => [...new Set(skus.map((r) => r.categoria || r.familia).filter(Boolean))], [skus]);
   const filtro = useMemo(() => ({ ...f, tokens: aTokens(busqueda), interp: interpretarBusqueda(busqueda, { categorias }) }), [f, busqueda, categorias]);
   const facetas = useMemo(() => calcFacetas(skus, filtro), [skus, filtro]);
+  // Días de inventario en el cliente al ritmo de los 3 meses cerrados; sin ritmo → muy alto (al final al ordenar).
+  const diasCli = (r) => (N(r.sellout90) > 0 ? Math.floor((N(r.invCliente) / (N(r.sellout90) / 3)) * 30) : 99999);
   const filtrados = useMemo(() => {
     const arr = skus.filter((r) => pasaTodos(r, filtro));
     if (orden.col) {
       const mult = orden.dir === 'asc' ? 1 : -1;
       const esTexto = ['sku', 'descripcion', 'familia'].includes(orden.col);
       arr.sort((a, b) => {
-        if (orden.col === 'ultima') return ((a.ultimaCompra?.k || 0) - (b.ultimaCompra?.k || 0)) * mult;
         if (esTexto) return String(a[orden.col] || '').localeCompare(String(b[orden.col] || ''), 'es') * mult;
         return (N(a[orden.col]) - N(b[orden.col])) * mult;
       });
@@ -95,6 +96,7 @@ export default function Armar({ cliente, contexto, skus, propuesta, setPropuesta
   const limpiar = () => { setF(FILTROS_VACIOS()); setBusqueda(''); };
 
   const mesesKeys = contexto?.mesesKeys || [];
+  const mesActualKey = contexto?.mesActualKey || '';
   const mesLbl = (k) => { const [, m] = String(k).split('-').map(Number); return MES_LABEL[(m || 1) - 1]; };
 
   const lineaNueva = (meta, piezas) => {
@@ -141,7 +143,7 @@ export default function Armar({ cliente, contexto, skus, propuesta, setPropuesta
 
   const cuotaPct = contexto?.cuota > 0 ? Math.min(100, Math.round((contexto.facturado / contexto.cuota) * 100)) : 0;
   // Regla de ancho: en laptops (Karolina, 2026-09-28) la tabla se cortaba a la derecha. Se mide el panel y, si no
-  // cabe, se ocultan columnas de apoyo (meses sueltos, SPIFF, familia, últ. compra); ⌀ 3m, inventarios, Llega,
+  // cabe, se ocultan columnas de apoyo (SPIFF y familia; los meses sueltos se quedan siempre: Fernando 2026-11-30); ⌀ 3m, inventarios, Llega,
   // piezas y precio siempre se quedan. Las ocultas siguen en el tooltip del SKU.
   const catalogoRef = useRef(null);
   const [anchoCat, setAnchoCat] = useState(0);
@@ -162,32 +164,28 @@ export default function Armar({ cliente, contexto, skus, propuesta, setPropuesta
   const mono = { fontFamily: TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums' };
   const muted = (v) => (v ? int(v) : <span style={{ color: theme.textSubtle || theme.textMuted }}>—</span>);
   const sugTitle = (s) => `Vendió ${int(s.ritmo)} pz/mes en los 3 meses cerrados · stock del cliente ${int(s.stock)} pz (${s.stock ? `${s.dias} días de cobertura` : 'sin stock'}) → necesita ${int(s.necesarias)} pz para 1 mes · disponible en Acteck ${int(s.disp)} pz${s.sinStock ? ' → sin stock para proponer' : s.piezas < s.necesarias ? ` → se sugiere lo disponible: ${int(s.piezas)} pz` : ''}`;
+  const dosLineas = (arriba, abajo, title) => <span title={title} style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-end', lineHeight: 1.15 }}>{arriba}{abajo ? <span style={{ fontSize: 9.5, ...mono }}>{abajo}</span> : null}</span>;
   const fmtArribo = (a) => (a?.fecha ? `${fechaCorta(a.fecha)} · ${int(a.piezas)} pz` : '—');
 
   const columnas = [
     { key: 'sku', label: 'SKU', align: 'left', width: 96, sort: true, mono: true, render: (r) => <span style={{ ...mono, fontWeight: 600, color: r.sku in propuesta ? accent : theme.text }}>{r.sku}</span> },
     { key: 'descripcion', label: 'Descripción', align: 'left', maxWidth: nivelCompacto ? 170 : 260, sort: true, render: (r) => <span title={r.descripcion}>{r.descripcion || '—'}</span> },
     { key: 'familia', label: 'Familia', align: 'left', width: 100, sort: true, render: (r) => <span style={{ color: theme.textMuted, fontSize: 10.5 }}>{r.familia || '—'}{r.rdmp ? <Pill tone={roadmapTone(r.rdmp)} size="xs" style={{ marginLeft: 5 }}>{r.rdmp}</Pill> : null}</span> },
-    { key: 'invCliente', label: 'Inv cli', width: 60, sort: true, render: (r) => { const s = sugeridos.get(r.sku); return s ? <span style={{ color: theme.red || '#FF3B30', fontWeight: 600 }} title={s.stock ? `${s.dias} días de cobertura` : 'Sin stock en el cliente'}>{int(s.stock)}</span> : muted(r.invCliente); } },
-    ...[2, 1, 0].map((idx) => ({ key: `m${idx}`, label: mesLbl(mesesKeys[idx]), width: 52, render: (r) => <span style={{ color: theme.textMuted }}>{muted(N(r.selloutMes?.[mesesKeys[idx]]))}</span> })),
-    { key: 'promSellout', label: '⌀ 3m', width: 56, sort: true, bold: true, render: (r) => muted(r.promSellout) },
-    { key: 'invActeck', label: 'Inv Ack', width: 62, sort: true, render: (r) => muted(r.invActeck) },
+    { key: 'invCliente', label: 'Inv cli', width: 62, sort: true, render: (r) => {
+      // Piezas en el cliente y, en chico, los días que le duran al ritmo de los 3 meses cerrados (rojo < 30 · naranja < 60).
+      const d = diasCli(r); const conRitmo = N(r.sellout90) > 0;
+      const col = !conRitmo ? theme.textMuted : d < 30 ? (theme.red || '#FF3B30') : d < 60 ? (theme.orange || '#FF9500') : theme.textMuted;
+      return dosLineas(<span style={{ color: conRitmo && d < 30 ? col : theme.text, fontWeight: conRitmo && d < 30 ? 600 : 400 }}>{conRitmo || r.invCliente ? int(N(r.invCliente)) : '—'}</span>,
+        conRitmo ? <span style={{ color: col }}>{d >= 999 ? '+999 d' : `${int(d)} d`}</span> : null, conRitmo ? `${int(N(r.invCliente))} pz en el cliente ÷ ${int(r.promSellout)} pz/mes = ${int(d)} días` : 'Sin sell out en los 3 meses cerrados');
+    } },
+    ...[2, 1, 0].map((idx) => ({ key: `m${idx}`, label: mesLbl(mesesKeys[idx]), width: 46, render: (r) => <span style={{ color: theme.textMuted }}>{muted(N(r.selloutMes?.[mesesKeys[idx]]))}</span> })),
+    ...(mesActualKey ? [{ key: 'mAct', label: `${mesLbl(mesActualKey)}·`, title: 'Mes en curso (lo cargado hasta hoy)', width: 48, render: (r) => <span style={{ color: accent }}>{muted(N(r.selloutMes?.[mesActualKey]))}</span> }] : []),
+    { key: 'promSellout', label: '⌀ 3m', width: 52, sort: true, bold: true, render: (r) => muted(r.promSellout) },
+    { key: 'invActeck', label: 'Inv Ack', width: 64, sort: true, render: (r) => dosLineas(muted(r.invActeck),
+      r.invActeck || r.dispActeck ? <span style={{ color: N(r.dispActeck) > 0 ? theme.textMuted : (theme.red || '#FF3B30') }}>{int(N(r.dispActeck))} disp</span> : null,
+      `${int(N(r.invActeck))} pz en almacenes comerciales · ${int(N(r.dispActeck))} disponibles para vender`) },
     { key: 'arribo', label: 'Llega', width: 96, render: (r) => (r.arribo?.fecha ? <span title={`${r.arribo.po ? `${r.arribo.po} · ` : ''}${r.arribo.estatus ? String(r.arribo.estatus).toLowerCase() + ' · ' : ''}${int(r.arribo.total)} pz en camino en total`} style={{ ...mono, fontSize: 10.5, color: theme.textMuted, whiteSpace: 'nowrap' }}>{fmtArribo(r.arribo)}</span> : <span style={{ color: theme.textSubtle || theme.textMuted }}>—</span>) },
     { key: 'spiff', label: 'SPIFF', width: 60, sort: true, render: (r) => (r.spiff > 0 ? <Pill tone="yellow" size="xs">${r.spiff}/pz</Pill> : <span style={{ color: theme.textSubtle || theme.textMuted }}>—</span>) },
-    { key: 'ultima', label: 'Últ. compra', align: 'left', width: 104, sort: true, render: (r) => {
-      // Última compra = último mes con piezas facturadas a este cliente (ERP por mes). La última propuesta enviada va en el tooltip.
-      const u = r.ultimaCompra; const m = memoria?.get(r.sku);
-      const sel = propuesta[r.sku];
-      const difiere = m && sel && N(sel.precio) > 0 && Math.abs(N(sel.precio) - m.precio) > 0.005;
-      const tip = [u ? `Última compra: ${MES_LABEL[u.mes - 1]} ${u.anio} · ${int(u.piezas)} pz · ${money(u.monto)}` : 'Nunca lo ha comprado', m ? `Última propuesta enviada: ${m.nombre} · ${fechaCorta(m.fecha)} · ${int(m.piezas)} pz · ${money(m.precio)} · ${m.lista || 'sin lista'}` : ''].filter(Boolean).join('\n');
-      if (!u) return <span title={tip} style={{ color: theme.textSubtle || theme.textMuted, fontSize: 10 }}>nunca</span>;
-      return (
-        <span title={tip} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 10.5, color: theme.textMuted, ...mono, whiteSpace: 'nowrap' }}>
-          {MES_LABEL[u.mes - 1]} {String(u.anio).slice(2)} · <span style={{ color: theme.text, fontWeight: 600 }}>{int(u.piezas)} pz</span>
-          {difiere && <Pill tone={N(sel.precio) < m.precio ? 'orange' : 'blue'} size="xs" title={`Precio elegido ${N(sel.precio) < m.precio ? 'menor' : 'mayor'} que el último propuesto (${money(m.precio)})`}>≠</Pill>}
-        </span>
-      );
-    } },
     { key: 'piezas', label: 'Piezas', width: 76, render: (r) => (r.sku in propuesta ? (
       <CampoNumero value={propuesta[r.sku].piezas} onChange={(n) => editarSku(r.sku, { piezas: n ?? 0 })} acento invalido={!(Number(propuesta[r.sku].piezas) > 0)} ariaLabel={`Piezas de ${r.sku}`} />
     ) : (
@@ -291,7 +289,7 @@ export default function Armar({ cliente, contexto, skus, propuesta, setPropuesta
             </div>
           )}
           <div style={{ padding: 0 }}>
-            <TablaCompacta dense columnas={columnas.filter((c) => nivelCompacto === 0 || !(['m0', 'm1', 'm2', 'spiff'].includes(c.key) || (nivelCompacto >= 2 && ['familia', 'ultima'].includes(c.key))))} filas={filtrados.slice(0, LIMITE)} rowKey={(r) => r.sku} orden={orden} onSort={onSort}
+            <TablaCompacta dense columnas={columnas.filter((c) => nivelCompacto === 0 || !(c.key === 'spiff' || (nivelCompacto >= 2 && c.key === 'familia')))} filas={filtrados.slice(0, LIMITE)} rowKey={(r) => r.sku} orden={orden} onSort={onSort}
               onRowClick={(r) => toggleSku(r.sku)} maxHeight="calc(100vh - 330px)" vacio="Ningún SKU coincide con la búsqueda y los filtros."
               rowStyle={(r) => (r.sku in propuesta ? { background: `${accent}${theme.mode === 'dark' ? '1F' : '0D'}` } : sombreado && sugeridos.has(r.sku) ? { background: `${accent}14` } : null)} />
             {filtrados.length > LIMITE && <div style={{ padding: 10, textAlign: 'center', fontSize: 11, color: theme.textMuted }}>Mostrando {LIMITE} de {int(filtrados.length)} · afina la búsqueda o los filtros</div>}

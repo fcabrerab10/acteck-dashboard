@@ -71,7 +71,7 @@ function useSelloutCliente(clienteKey, enabled) {
     queryKey: ['movil', 'propuesta-sellout', clienteKey], staleTime: STALE, enabled: !!clienteKey && enabled,
     queryFn: async () => {
       const mm = mesesCerrados();
-      const rows = await fetchSellout(clienteKey, mm, Math.min(...mm.map((m) => m.anio)), Math.max(...mm.map((m) => m.anio)));
+      const rows = await fetchSellout(clienteKey, mm);
       const m = new Map();
       rows.forEach((r) => m.set(r.sku, (m.get(r.sku) || 0) + N(r.cantidad)));
       m.forEach((v, k) => m.set(k, Math.round(v / 3)));
