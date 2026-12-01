@@ -178,6 +178,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (3.90.81) Pruebas de coherencia: proyección (GDL en el origen, rumbos de Monterrey/Mérida/Tijuana), coordenadas del catálogo dentro de México, cada cuenta con color y sede existente, `CIUDAD_POR_ESTADO` válido, `hexCss` y `norm`.
   - [x] (3.90.82) Legibilidad de nombres: `nombreCiudad()` puro y probado (acentos «San Luis Potosí», «Ciudad Juárez», conectores en minúscula «Lagos de Moreno», CDMX) en etiquetas, pines, tarjetas de ciudad/camión/vendedor, buscador y minimapa.
   - [x] (4.12.1) Tarjeta de la oficina: pendientes/hechas/genéricos en texto o negativos ya no se concatenan ni restan.
+  - [x] (4.15.23) 2026-12-01 05:36 · `llegaBarco()`: el retraso en texto («3 días tarde», «2 d de retraso», «atrasado 5 días», «retraso de 4 d», «hace 3 días») y «ayer» / «antier» salen como días tarde (antes «sin ETA»); +1 bloque de aserciones.
   - [x] (4.15.22) 2026-12-01 05:16 · `globoPersona()` / `estadoPresencia()` puros y probados: el globo de la persona ya no dice «en reunión: » / «de viaje: undefined» con título vacío, una actividad en blanco ya no tapa los pendientes («ahora:   ») y el estado se lee sin importar mayúsculas/acentos/espacios (« Reunión » va a la sala, «VIAJE» sale de la base); +1 bloque de aserciones.
   - [x] (4.15.21) 2026-12-01 04:56 · `pendientesTexto()`: sin pendientes dice «sin pendientes hoy» (antes «0 pendientes hoy») y ya no agrega «· 0 hechas» en el globo de la persona; +1 bloque de aserciones.
   - [x] (4.15.20) 2026-12-01 04:36 · `porcentaje()`: lo casi completo (99.5 %–99.99 %) dice «>99 %» en vez de «100 %», para que una cuota o meta a punto no se vea cumplida; +1 bloque de aserciones.
@@ -541,6 +542,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-12-01 05:36 · v4.15.23 · ETA de barcos: «3 días tarde», «2 d de retraso», «hace 3 días», «ayer» se leen como días tarde (antes «sin ETA»).
 - 2026-12-01 04:56 · v4.15.21 · Pulido: «sin pendientes hoy» y sin «· 0 hechas» en el globo de cada persona.
 - 2026-12-01 04:36 · v4.15.20 · Porcentajes: 99.5 %–99.99 % dice «>99 %» y no «100 %» (cuota/meta casi cumplida no se ve cumplida).
 - 2026-12-01 04:16 · v4.15.19 · Plurales: siglas en S/X sin «s» extra («CEDIS») y nombres propios sin plural («tiendas Liverpool»); +1 bloque de aserciones (289).

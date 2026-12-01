@@ -970,7 +970,19 @@ export function llegaBarco(dias) {
   if (dias == null || (typeof dias !== 'number' && typeof dias !== 'string') || (typeof dias === 'string' && !dias.trim())) return 'sin ETA';
   // 4.7.29: «1,200» en texto se lee y los días salen con miles es-MX («llega en 1,200 d», «1,200 d tarde»).
   // 4.12.82: con `leeNum()` también «3 días» / «5 d» (antes «sin ETA»).
-  const k = Math.round(typeof dias === 'string' ? leeDias(dias) ?? NaN : dias); if (!Number.isFinite(k) || typeof dias === 'boolean') return 'sin ETA';
+  // 4.15.23: retraso en texto («3 días tarde», «2 d de retraso», «atrasado 5 días», «retraso de 4 d», «hace 3 días») y
+  // «ayer» / «antier» cuentan como días tarde; antes «sin ETA».
+  let dd = dias, tarde = false;
+  if (typeof dd === 'string') {
+    const s = dd.trim().replace(/\.$/, '');
+    if (/^ayer$/i.test(s)) dd = '-1'; else if (/^(?:antier|anteayer|antes\s+de\s+ayer)$/i.test(s)) dd = '-2';
+    else {
+      const r = s.replace(/\s+(?:tarde|de\s+(?:retraso|atraso)|atrasad[oa]s?|retrasad[oa]s?)$/i, '').replace(/^(?:(?:con\s+)?(?:retraso|atraso)\s+de|atrasad[oa]|retrasad[oa]|hace)\s+(?=\S)/i, '');
+      if (r !== s) { tarde = true; dd = r.replace(/^[-−]\s*/, ''); }
+    }
+  }
+  let k = Math.round(typeof dd === 'string' ? leeDias(dd) ?? NaN : dd); if (!Number.isFinite(k) || typeof dias === 'boolean') return 'sin ETA';
+  if (tarde) k = -Math.abs(k);
   const m = (n) => n.toLocaleString('es-MX');
   // 4.12.62: desde 60 días en meses y desde 365 en años, como `haceDias()` / `faltanDias()` («llega en 3 meses», «1 año tarde»;
   // antes «llega en 1,200 d» / «1,500 d tarde»).

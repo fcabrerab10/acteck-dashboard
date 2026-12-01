@@ -3304,3 +3304,9 @@ test('globoPersona(): sin título vacío colgando, actividad en blanco no gana, 
   assert.equal(globoPersona(r('reunion', 'Comité'), { dentro: true }), '2 pendientes hoy');
   assert.equal(estadoPresencia({ presencia: { estado: ' Reunión ' } }), 'reunion'); assert.equal(estadoPresencia(null), '');
 });
+
+test('llegaBarco(): retraso en texto y «ayer» cuentan como días tarde (4.15.23)', () => {
+  for (const [v, r] of [['3 días tarde', '3 d tarde'], ['2 d de retraso', '2 d tarde'], ['atrasado 5 días', '5 d tarde'], ['retraso de 4 d', '4 d tarde'],
+    ['hace 3 días', '3 d tarde'], ['ayer', '1 d tarde'], ['Antier', '2 d tarde'], ['90 días tarde', '3 meses tarde'], ['hace 2 semanas', '14 d tarde']]) assert.equal(llegaBarco(v), r, v);
+  assert.equal(llegaBarco('tarde'), 'sin ETA'); assert.equal(llegaBarco('5 días'), 'llega en 5 d'); assert.equal(llegaBarco('mañana'), 'llega mañana');
+});
