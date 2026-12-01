@@ -12,14 +12,16 @@
 // Una propuesta enviada/cerrada abre en modo detalle (resumen + líneas + compartir de nuevo) con "Editar".
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, Trash2, Share2, Save, Tag, Pencil, ClipboardList, AlertTriangle, CalendarClock } from 'lucide-react';
+import { Plus, Trash2, Share2, Save, Tag, Pencil, ClipboardList, AlertTriangle, CalendarClock, LayoutList } from 'lucide-react';
 import { useTheme } from '../../lib/themeContext';
 import { TYPO } from '../../lib/themeTokens';
 import { supabase } from '../../lib/supabase';
 import { cachedQuery } from '../../lib/queries';
-import { CLIENTES, MES_LABEL, MES_FULL, mesesCerrados, nuevaPropuestaId, LISTA_POR_CLIENTE, listaShort, listaColor, normalizarEstado, estadoInfo, finDeMesISO } from '../../modules/comercial/propuestas/constantes';
+import { CLIENTES, MES_LABEL, MES_FULL, nuevaPropuestaId, LISTA_POR_CLIENTE, listaShort, listaColor, normalizarEstado, estadoInfo, finDeMesISO } from '../../modules/comercial/propuestas/constantes';
 import { vigenciaTexto } from '../../modules/comercial/propuestas/textos';
-import { fetchSellout } from '../../modules/comercial/propuestas/datos';
+import { fetchCatalogo } from '../../modules/comercial/propuestas/datos';
+import { diasObjetivo, referenciaDe, diasCon } from '../../modules/comercial/propuestas/referencia';
+import CatalogoM, { InfoSkuM } from './propuestas/CatalogoM';
 import { propuestaExcelBlob } from '../../modules/comercial/propuestas/excelPropuesta';
 import { compartirArchivo, puedeCompartirArchivos } from '../../lib/compartirArchivo';
 import { useNav } from '../nav';
@@ -28,9 +30,6 @@ import { useCatalogoBusqueda, colorCliente } from '../datos';
 import { money, int, MONO, N } from '../util';
 import { CampoCantidad } from './SOPExport';
 import RevisarM from './propuestas/RevisarM';
-import { useDrillSkus, useDrillInventario } from '../../modules/comercial/sellout/datos';
-import { useNuestroStock } from './cliente/datos';
-import { sugeridosArmador, lineaSugerido } from './propuestas/calculo';
 import { textoPropuesta } from '../../modules/comercial/propuestas/textos';
 import { compartir, copiar } from '../../lib/whatsapp';
 
@@ -65,19 +64,10 @@ function useSkusPropuesta(skus) {
   });
 }
 
-// ── Sell-out del cliente en los 3 meses cerrados → promedio mensual por SKU (piezas por defecto, como escritorio) ──
-function useSelloutCliente(clienteKey, enabled) {
-  return useQuery({
-    queryKey: ['movil', 'propuesta-sellout', clienteKey], staleTime: STALE, enabled: !!clienteKey && enabled,
-    queryFn: async () => {
-      const mm = mesesCerrados();
-      const rows = await fetchSellout(clienteKey, mm);
-      const m = new Map();
-      rows.forEach((r) => m.set(r.sku, (m.get(r.sku) || 0) + N(r.cantidad)));
-      m.forEach((v, k) => m.set(k, Math.round(v / 3)));
-      return m;
-    },
-  });
+// ── Catálogo del armador: el MISMO de la computadora (venta mes a mes, inventario del cliente por mes, inventario
+// Acteck y disponible, llegadas, precios). Sin sugeridos automáticos (Fernando, 2026-12-01). ──
+function useCatalogoArmador(clienteKey, enabled) {
+  return useQuery({ queryKey: ['movil', 'propuesta-catalogo', clienteKey], staleTime: STALE, enabled: !!clienteKey && enabled, queryFn: () => fetchCatalogo(clienteKey) });
 }
 
 // `skusIniciales` / `clienteInicial` (2026-10-05): propuesta nueva con la canasta precargada (piezas 1; precio y lista
@@ -141,19 +131,14 @@ export default function PropuestaEditor({ id, skusIniciales = null, clienteInici
 
   const skus = useMemo(() => Object.keys(lineas), [lineas]);
   const { data: info } = useSkusPropuesta(skus);
-  const { data: sellout } = useSelloutCliente(clienteKey, cargado && modo === 'editar');
-  // Sugeridos del armador (3.87.0): SKUs que el cliente vende en 3 meses cerrados y tiene agotados o con < 30 días en piso,
-  // topados a nuestro disponible (misma regla que sugeridos.js del escritorio, con datos chicos: sell out y stock de la cuenta).
-  const anioHoy = hoy.getFullYear();
-  const { data: soRows = [] } = useDrillSkus(clienteKey, anioHoy, cargado && modo === 'editar');
-  const { data: invCli = [] } = useDrillInventario(clienteKey, cargado && modo === 'editar');
-  const sellout3m = useMemo(() => { const keys = new Set(mesesCerrados().map((m) => `${m.anio}-${m.mes}`)); const m = new Map(); soRows.forEach((r) => { if (keys.has(`${N(r.anio)}-${N(r.mes)}`)) m.set(r.sku, (m.get(r.sku) || 0) + N(r.cantidad)); }); return m; }, [soRows]);
-  const stockCli = useMemo(() => { const m = new Map(); invCli.forEach((r) => { if (r.sku) m.set(r.sku, (m.get(r.sku) || 0) + N(r.stock)); }); return m; }, [invCli]);
-  const descCli = useMemo(() => new Map(invCli.filter((r) => r.sku && r.titulo).map((r) => [r.sku, r.titulo])), [invCli]);
-  const { data: nuestro } = useNuestroStock([...sellout3m.keys()], cargado && modo === 'editar');
+  const { data: cat, isLoading: cargandoCat } = useCatalogoArmador(clienteKey, cargado && modo !== 'detalle');
+  const objetivo = diasObjetivo(clienteKey);
+  const refOpts = useMemo(() => ({ mesesKeys: cat?.contexto?.mesesKeys || [], mesActualKey: cat?.contexto?.mesActualKey || '', fraccionMes: cat?.contexto?.fraccionMes || 0, objetivo }), [cat, objetivo]);
+  const catSku = useMemo(() => new Map((cat?.skus || []).map((r) => [r.sku, r])), [cat]);
+  const refs = useMemo(() => { const m = new Map(); (cat?.skus || []).forEach((r) => m.set(r.sku, referenciaDe(r, refOpts))); return m; }, [cat, refOpts]);
+  const stockCli = useMemo(() => new Map((cat?.skus || []).filter((r) => N(r.invCliente) > 0).map((r) => [r.sku, N(r.invCliente)])), [cat]);
   const cli = CLIENTES.find((c) => c.key === clienteKey) || CLIENTES[0];
   const color = colorCliente(clienteKey, theme);
-  const sug = useMemo(() => sugeridosArmador({ sellout3m, stockCliente: stockCli, nuestro: nuestro || new Map(), descripciones: descCli, enLineas: new Set(skus) }), [sellout3m, stockCli, nuestro, descCli, skus]);
 
   const listasDisponibles = useMemo(() => {
     const s = new Set();
@@ -172,10 +157,11 @@ export default function PropuestaEditor({ id, skusIniciales = null, clienteInici
   const precioDe = (sku, l) => { const p = info?.precios.get(sku) || {}; if (l && p[l] != null) return { lista: l, precio: p[l] }; const k = Object.keys(p)[0]; return k ? { lista: k, precio: p[k] } : { lista: '', precio: 0 }; };
   const editar = (sku, cambios) => { setLineas((prev) => (prev[sku] ? { ...prev, [sku]: { ...prev[sku], ...cambios } } : prev)); setSucio(true); };
   const quitar = (sku) => { setLineas((prev) => { const n = { ...prev }; delete n[sku]; return n; }); setSucio(true); };
+  const [catalogoAbierto, setCatalogoAbierto] = useState(false);
   const agregar = (s) => {
     if (lineas[s.sku]) return;
     const { lista: l, precio } = precioDe(s.sku, lista);
-    setLineas((prev) => ({ ...prev, [s.sku]: { sku: s.sku, piezas: Math.max(1, sellout?.get(s.sku) || 1), precio, listaSel: l, descripcion: s.descripcion || '', marca: s.marca || '', familia: s.familia || '' } }));
+    setLineas((prev) => ({ ...prev, [s.sku]: { sku: s.sku, piezas: Math.max(5, refs.get(s.sku)?.faltan || 0), precio, listaSel: l, descripcion: s.descripcion || '', marca: s.marca || '', familia: s.familia || '' } }));
     setSucio(true);
   };
   // Al llegar precios/meta de un SKU recién agregado (o al cambiar de cliente), completa las líneas que quedaron en 0 / sin lista.
@@ -311,7 +297,7 @@ export default function PropuestaEditor({ id, skusIniciales = null, clienteInici
       {propuestaLista.length > 0 && (
         <div style={{ margin: '0 16px 10px', padding: '12px 14px', borderRadius: 12, background: theme.surfaceInverse || theme.surfaceDark, color: theme.textOnInverse || theme.textOnDark, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
           <div><div style={{ fontFamily: TYPO.fontDisplay, fontSize: 10, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', opacity: 0.65 }}>Mi propuesta</div><div style={{ fontFamily: TYPO.fontDisplay, fontSize: 24, fontWeight: 600, letterSpacing: '-0.025em', fontVariantNumeric: 'tabular-nums' }}>{money(total)}</div></div>
-          <div style={{ fontSize: 11.5, opacity: 0.75, textAlign: 'right', lineHeight: 1.4 }}>{int(propuestaLista.length)} SKUs · {int(piezas)} pz<br />{listaShort(lista)}{piezas > 0 ? ` · ${money(total / piezas)} prom.` : ''}</div>
+          <div style={{ fontSize: 11.5, opacity: 0.75, textAlign: 'right', lineHeight: 1.4 }}>{int(propuestaLista.length)} SKUs · {int(piezas)} pz<br />{listaShort(lista)}{piezas > 0 ? ` · ${money(total / piezas)} prom.` : ''}{cat?.contexto?.cuota > 0 ? <><br />{cat.contexto.gap > 0 ? `cubre ${Math.round((total / cat.contexto.gap) * 100)}% del gap de ${money(cat.contexto.gap)}` : 'cuota del mes cumplida'}</> : null}</div>
         </div>
       )}
 
@@ -328,19 +314,11 @@ export default function PropuestaEditor({ id, skusIniciales = null, clienteInici
               style={{ height: 34, border: `1px solid ${theme.border}`, borderRadius: 10, padding: '0 10px', background: theme.bg, color: theme.text, fontFamily: TYPO.fontText, fontSize: 15, outline: 'none' }} />} />
           <Fila icon={Tag} color={listaColor(lista)} titulo={lista} sub={`Lista de precios · ${listasDisponibles.length} disponible${listasDisponibles.length === 1 ? '' : 's'} para estos SKUs`} onClick={() => setEligiendoLista('todas')} />
         </ListaAgrupada>
-        <BotonGrande icon={Plus} onClick={() => setBuscando(true)}>{propuestaLista.length ? 'Agregar otro SKU' : 'Agregar SKU'}</BotonGrande>
+        <BotonGrande primario icon={LayoutList} onClick={() => setCatalogoAbierto(true)}>Catálogo de {cli.label}</BotonGrande>
+        <BotonGrande icon={Plus} onClick={() => setBuscando(true)}>Agregar un SKU por clave</BotonGrande>
       </div>
 
-      {sug.total > 0 && (
-        <ListaAgrupada titulo="Sugeridos" meta={`${sug.total} · ${sug.aceptables} con stock`} style={{ marginTop: 14 }}
-          accion={sug.aceptables > 0 ? <Pill tone="blue" onClick={() => { sug.lista.filter((x) => !x.sinStock).forEach((x) => { agregar({ sku: x.sku, descripcion: x.descripcion }); editar(x.sku, { piezas: x.piezas }); }); toast.ok(`${sug.lista.filter((x) => !x.sinStock).length} sugeridos aceptados`); }} style={{ cursor: 'pointer' }}>Aceptar todos</Pill> : null}
-          pie={`Vende en ${cli.label} en los 3 meses cerrados y está agotado o con menos de 30 días en su piso; piezas = lo que le falta para un mes, topado a lo que tenemos (múltiplos de 5).`}>
-          {sug.lista.map((x) => <Fila key={x.sku} titulo={<span style={{ fontFamily: TYPO.fontDisplay }}>{x.sku}{x.descripcion ? <span style={{ fontWeight: 400, color: theme.textMuted }}> {x.descripcion}</span> : null}</span>} sub={lineaSugerido(x, cli.label)} valor={x.sinStock ? '—' : `${int(x.piezas)} pz`} chevron={false}
-            pill={x.sinStock ? { tone: 'red', label: x.arribo?.fecha ? `llega ${x.arribo.fecha}` : 'sin stock' } : null}
-            trailing={x.sinStock ? null : <button type="button" onClick={() => { agregar({ sku: x.sku, descripcion: x.descripcion }); editar(x.sku, { piezas: x.piezas }); }} style={{ flexShrink: 0, height: 30, padding: '0 10px', borderRadius: 999, border: 0, background: `${theme.accent}1A`, color: theme.accent, fontFamily: TYPO.fontText, fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>Aceptar</button>} />)}
-        </ListaAgrupada>
-      )}
-      {propuestaLista.length === 0 && <Vacio icon={ClipboardList} color={theme.textMuted} titulo="Sin líneas todavía" sub="Busca un SKU: la línea toma las piezas del sell-out promedio de 3 meses y el precio de la lista elegida; puedes editar ambos." style={{ padding: '24px 20px 8px' }} />}
+      {propuestaLista.length === 0 && <Vacio icon={ClipboardList} color={theme.textMuted} titulo="Sin líneas todavía" sub={`Abre el catálogo: cada SKU trae su venta mes a mes, el inventario con el que arrancó y lo que le falta para ${objetivo} días. Nada se agrega solo.`} style={{ padding: '24px 20px 8px' }} />}
       {propuestaLista.length > 0 && (
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', padding: '16px 28px 6px' }}>
           <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 11, fontWeight: 600, letterSpacing: '0.07em', textTransform: 'uppercase', color: theme.textSubtle || theme.textMuted }}>Líneas <span style={{ fontFamily: MONO, letterSpacing: 0, textTransform: 'none', fontWeight: 500 }}>{propuestaLista.length}</span></span>
@@ -354,13 +332,14 @@ export default function PropuestaEditor({ id, skusIniciales = null, clienteInici
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 15.5, fontWeight: 600, letterSpacing: '-0.015em' }}>{r.sku}{r.marca && <span style={{ fontWeight: 500, fontSize: 12, color: theme.textMuted, marginLeft: 8, fontFamily: TYPO.fontText }}>{r.marca}</span>}</div>
                   <div style={{ fontSize: 12.5, color: theme.textMuted, marginTop: 2, lineHeight: 1.35, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{r.descripcion || 'Sin descripción'}</div>
-                  <div style={{ fontSize: 11, color: theme.textSubtle || theme.textMuted, marginTop: 3 }}>{info?.inventario.has(r.sku) ? `${int(info.inventario.get(r.sku))} pz en inventario` : ''}{sellout?.get(r.sku) ? ` · ${int(sellout.get(r.sku))} pz/mes sell-out` : ''}</div>
                 </div>
                 <div style={{ textAlign: 'right', flexShrink: 0 }}>
                   <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 16, fontWeight: 600, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>{money(N(r.piezas) * N(r.precio))}</div>
                   <button type="button" onClick={() => quitar(r.sku)} aria-label="Quitar" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, height: 26, padding: '0 6px', marginRight: -6, border: 0, background: 'transparent', color: theme.textMuted, fontFamily: TYPO.fontText, fontSize: 12, cursor: 'pointer' }}><Trash2 size={13} />Quitar</button>
                 </div>
               </div>
+              {catSku.has(r.sku) && <div style={{ marginTop: 10 }}><InfoSkuM r={catSku.get(r.sku)} x={refs.get(r.sku)} mesesKeys={refOpts.mesesKeys} mesActualKey={refOpts.mesActualKey} objetivo={objetivo} /></div>}
+              {catSku.has(r.sku) && diasCon(catSku.get(r.sku), r.piezas, refOpts) != null && <div style={{ fontSize: 11, color: theme.textSubtle || theme.textMuted, marginTop: 4 }}>Con {int(r.piezas)} pz queda en {int(Math.min(999, diasCon(catSku.get(r.sku), r.piezas, refOpts)))} d</div>}
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10 }}>
                 <CampoCantidad value={N(r.piezas)} onChange={(v) => editar(r.sku, { piezas: v })} min={1} ancho={128} />
                 <PrecioLinea r={r} theme={theme} onPrecio={(p) => editar(r.sku, { precio: p, listaSel: '__custom' })} onLista={() => setEligiendoLista(r.sku)} />
@@ -375,6 +354,8 @@ export default function PropuestaEditor({ id, skusIniciales = null, clienteInici
         <div style={{ fontSize: 11.5, color: theme.textSubtle || theme.textMuted, textAlign: 'center', lineHeight: 1.4 }}>Se exportará como <b>Propuesta {cli.label} {(nombre || 'Cierre').trim()} {MES_FULL[hoy.getMonth()]} {hoy.getFullYear()}.xlsx</b> con vigencia al {vigenciaTexto(vigencia)}, el mismo Excel que la computadora. Al compartirlo la propuesta queda como enviada; cuando el cliente facture se cierra sola.</div>
       </div>
 
+      <CatalogoM abierto={catalogoAbierto} onClose={() => setCatalogoAbierto(false)} cargando={cargandoCat} skus={cat?.skus || []} refs={refs} contexto={cat?.contexto} objetivo={objetivo} clienteLabel={cli.label}
+        enLineas={new Set(skus)} onToggle={(r) => (lineas[r.sku] ? quitar(r.sku) : agregar(r))} />
       <HojaBuscarSkuProp abierto={buscando} onClose={() => setBuscando(false)} enLineas={skus} theme={theme} onElegir={(s) => { agregar(s); setBuscando(false); }} />
 
       <HojaM abierto={!!eligiendoLista} onClose={() => setEligiendoLista(null)} titulo={eligiendoLista === 'todas' ? 'Lista de precios' : `Precio de ${eligiendoLista}`} sub={eligiendoLista === 'todas' ? 'Aplica a todas las líneas sin precio personalizado' : 'Elige la lista para esta línea'} alto="62vh">

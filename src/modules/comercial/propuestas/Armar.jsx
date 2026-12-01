@@ -15,7 +15,8 @@ import Filtros from '../sellin/Filtros';
 import { roadmapTone } from '../sellin/textos';
 import { MES_ACTUAL, MES_LABEL, MES_FULL, clienteColor, listaShort } from './constantes';
 import { FILTROS_VACIOS, tokens as aTokens, pasaTodos, facetas as calcFacetas, nActivos } from './filtros';
-import { diasObjetivo, referenciaDe, diasCon, tonoDias, celdaMes } from './referencia';
+import { diasObjetivo, referenciaDe, diasCon, tonoDias } from './referencia';
+import CeldaMes from './CeldaMes';
 import CampoNumero from './CampoNumero';
 import PrecioPicker from './PrecioPicker';
 import MiPropuesta from './MiPropuesta';
@@ -143,22 +144,8 @@ export default function Armar({ cliente, contexto, skus, propuesta, setPropuesta
   const muted = (v) => (v ? int(v) : <span style={{ color: theme.textSubtle || theme.textMuted }}>—</span>);
   // Renglón de una sola línea (Fernando, 2026-12-01: «más compacta»): dato y, pegado en chico, su apoyo.
   const enLinea = (a, b, title) => <span title={title} style={{ display: 'inline-flex', alignItems: 'baseline', gap: 4, whiteSpace: 'nowrap' }}>{a}{b ? <span style={{ fontSize: 9.5, ...mono }}>{b}</span> : null}</span>;
-  const rojo = theme.red || '#FF3B30', naranja = theme.orange || '#FF9500', verde = theme.green || '#34C759';
-  // Celda de mes: venta · inventario con el que arrancó · barrita (naranja = arrancó casi vacío · verde = se resurtió).
-  const celda = (r, key, actual) => {
-    const c = celdaMes(r.selloutMes?.[key], r.invMes?.[key], refs.get(r.sku)?.ritmo);
-    const col = c.res ? verde : c.sin ? naranja : null;
-    const tip = c.hay ? `Vendió ${int(c.venta)} · arrancó el mes con ${int(c.ini)}${c.res ? ` y se resurtió hasta ${int(c.max)}` : ''}${c.sin ? ' (casi sin inventario)' : ''}` : `Vendió ${int(c.venta)} · sin foto de inventario de ese mes`;
-    return (
-      <span title={tip} style={{ display: 'inline-flex', flexDirection: 'column', gap: 1, minWidth: 44, verticalAlign: 'middle' }}>
-        <span style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'flex-end', gap: 4, lineHeight: 1.15 }}>
-          <span style={{ fontWeight: c.venta ? 600 : 400, color: !c.venta ? (theme.textSubtle || theme.textMuted) : actual ? accent : theme.text }}>{c.venta ? int(c.venta) : '—'}</span>
-          {c.hay && <span style={{ fontSize: 9, color: c.sin ? naranja : theme.textMuted, fontWeight: c.sin ? 600 : 400 }}>{int(c.ini)}{c.res ? <span style={{ color: verde, fontWeight: 600 }}>↑{int(c.max)}</span> : null}</span>}
-        </span>
-        {c.hay && <span style={{ height: 2, borderRadius: 99, background: theme.border, overflow: 'hidden' }}><span style={{ display: 'block', height: '100%', width: `${c.pct}%`, borderRadius: 99, background: col || theme.textSubtle || theme.textMuted, opacity: col ? 1 : 0.55 }} /></span>}
-      </span>
-    );
-  };
+  const rojo = theme.red || '#FF3B30', naranja = theme.orange || '#FF9500';
+  const celda = (r, key, actual) => <CeldaMes venta={r.selloutMes?.[key]} inv={r.invMes?.[key]} ritmo={refs.get(r.sku)?.ritmo} actual={actual} />;
   const fmtArribo = (a) => (a?.fecha ? `${fechaCorta(a.fecha)} · ${int(a.piezas)} pz` : '—');
 
   const columnas = [
