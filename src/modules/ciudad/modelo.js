@@ -994,6 +994,8 @@ export function enMinutos(min) {
   const k = Math.round(typeof min === 'string' ? minutosTexto(min) : min); if (!Number.isFinite(k) || k < 0) return '';
   if (k === 0) return 'empieza ya';
   // 4.12.63: desde 24 h en días y desde 60 días en meses/años, como `faltanDias()` («en 2 d», «en 3 meses»; antes «en 1,200 h»).
+  // 4.15.1: menos de 48 h dice días y horas («en 1 d 3 h»; antes 36 h redondeaba a «en 2 d» y 25 h a «en 1 d»).
+  if (k >= 1440 && k < 2880) { let d = Math.floor(k / 1440), h = Math.round((k % 1440) / 60); if (h === 24) { d++; h = 0; } return `en ${d} d${h ? ` ${h} h` : ''}`; }
   if (k >= 1440) { const d = Math.round(k / 1440); return d < 60 ? `en ${d.toLocaleString('es-MX')} d` : faltanDias(d); }
   const h = Math.floor(k / 60), r = k % 60;
   return h ? `en ${h.toLocaleString('es-MX')} h${r ? ` ${r} min` : ''}` : `en ${k} min`;

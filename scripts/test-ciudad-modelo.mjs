@@ -1499,7 +1499,7 @@ test('cadenaSuministro() en singular: «1 pz», «1 recién llegado», «1 barco
 });
 
 test('enMinutos() 4.12.189: duración ISO, apóstrofo de minutos, «hora y media» y rangos (el más pronto)', () => {
-  assert.equal(enMinutos('PT15M'), 'en 15 min'); assert.equal(enMinutos('PT1H30M'), 'en 1 h 30 min'); assert.equal(enMinutos('P1DT2H'), 'en 1 d');
+  assert.equal(enMinutos('PT15M'), 'en 15 min'); assert.equal(enMinutos('PT1H30M'), 'en 1 h 30 min'); assert.equal(enMinutos('P1DT2H'), 'en 1 d 2 h');
   assert.equal(enMinutos('P'), ''); assert.equal(enMinutos('PT'), '');
   assert.equal(enMinutos("15'"), 'en 15 min'); assert.equal(enMinutos("1h 30'"), 'en 1 h 30 min'); assert.equal(enMinutos('en 15’'), 'en 15 min');
   assert.equal(enMinutos('hora y media'), 'en 1 h 30 min'); assert.equal(enMinutos('hora y cuarto'), 'en 1 h 15 min'); assert.equal(enMinutos('horario'), '');
@@ -1512,7 +1512,7 @@ test('enMinutos(): «empieza ya» en 0, minutos y horas; ilegible o negativa vac
   assert.equal(enMinutos(60), 'en 1 h'); assert.equal(enMinutos(65), 'en 1 h 5 min'); assert.equal(enMinutos(0.4), 'empieza ya');
   assert.equal(enMinutos('20 seg'), 'empieza ya'); assert.equal(enMinutos('45 s'), 'en 1 min'); assert.equal(enMinutos('90 segundos'), 'en 2 min'); assert.equal(enMinutos('en 120 seg.'), 'en 2 min');
   assert.equal(enMinutos('2 min 30 s'), 'en 3 min'); assert.equal(enMinutos('1:30 min'), 'en 2 min'); assert.equal(enMinutos('1:30'), 'en 1 h 30 min'); assert.equal(enMinutos('3 segadoras'), '');
-  assert.equal(enMinutos('2 días'), 'en 2 d'); assert.equal(enMinutos('1 d'), 'en 1 d'); assert.equal(enMinutos('1.5 dias'), 'en 2 d'); assert.equal(enMinutos('2 semanas'), 'en 14 d'); assert.equal(enMinutos('1 sem.'), 'en 7 d'); assert.equal(enMinutos('3 dientes'), '');
+  assert.equal(enMinutos('2 días'), 'en 2 d'); assert.equal(enMinutos('1 d'), 'en 1 d'); assert.equal(enMinutos('1.5 dias'), 'en 1 d 12 h'); assert.equal(enMinutos('2 semanas'), 'en 14 d'); assert.equal(enMinutos('1 sem.'), 'en 7 d'); assert.equal(enMinutos('3 dientes'), '');
   assert.equal(enMinutos(-3), ''); assert.equal(enMinutos('x'), ''); assert.equal(enMinutos(null), ''); assert.equal(enMinutos(Infinity), '');
   const hoy = new Date(2026, 9, 8, 10, 0);
   const m = { oficina: { agenda: [{ hora: '10:00', titulo: 'Junta', ini: 600, estado: 'próxima' }] } };
@@ -1543,7 +1543,7 @@ test('llegaBarco(): hoy, mañana, en N d, tarde y sin ETA', () => {
   assert.equal(faltanDias('quedan'), ''); assert.equal(faltanDias('todavía quedan 2 d'), 'en 2 d');
   assert.deepEqual(rumboBarcos([{ llegaEnDias: '1 semana' }, { llegaEnDias: '0 sem' }]).map((x) => x.modo), ['llegando', 'atracado']);
   assert.equal(llegaBarco(1200), 'llega en 3 años'); assert.equal(llegaBarco('1,200'), 'llega en 3 años'); assert.equal(llegaBarco(-1500), '4 años tarde'); assert.equal(llegaBarco(true), 'sin ETA');
-  assert.equal(enMinutos(60 * 1200), 'en 50 d'); assert.equal(enMinutos('1,500'), 'en 1 d'); assert.equal(enMinutos(true), '');
+  assert.equal(enMinutos(60 * 1200), 'en 50 d'); assert.equal(enMinutos('1,500'), 'en 1 d 1 h'); assert.equal(enMinutos(true), '');
   assert.equal(llegaBarco(null), 'sin ETA'); assert.equal(llegaBarco(''), 'sin ETA'); assert.equal(llegaBarco('x'), 'sin ETA'); assert.equal(llegaBarco(Infinity), 'sin ETA');
 });
 test('burbujasAtencion() / capaCiudades(): montos con pesosCorto (sin «$1000 K»)', () => {
@@ -2669,7 +2669,7 @@ test('nombreSucursal: abreviaturas del ERP (4.12.85)', () => {
 
 test('4.12.87 enMinutos() lee la unidad de minutos y texto con miles', () => {
   assert.equal(enMinutos('15 min'), 'en 15 min'); assert.equal(enMinutos('90 minutos'), 'en 1 h 30 min'); assert.equal(enMinutos(' 5 mins. '), 'en 5 min');
-  assert.equal(enMinutos('1 minuto'), 'en 1 min'); assert.equal(enMinutos('0 min'), 'empieza ya'); assert.equal(enMinutos('1,500'), 'en 1 d');
+  assert.equal(enMinutos('1 minuto'), 'en 1 min'); assert.equal(enMinutos('0 min'), 'empieza ya'); assert.equal(enMinutos('1,500'), 'en 1 d 1 h');
   for (const x of ['min', '-3 min', 'x min', '  ', true, false]) assert.equal(enMinutos(x), '');
   assert.equal(enMinutos('15 h'), 'en 15 h'); // 4.12.91: las horas ya se leen
 });
@@ -2692,7 +2692,7 @@ test('enMinutos(): horas en texto (4.12.91)', () => {
   assert.equal(enMinutos('2 h'), 'en 2 h'); assert.equal(enMinutos('1.5 horas'), 'en 1 h 30 min'); assert.equal(enMinutos('2 hrs.'), 'en 2 h');
   assert.equal(enMinutos('1 hora'), 'en 1 h'); assert.equal(enMinutos('1 h 30 min'), 'en 1 h 30 min'); assert.equal(enMinutos('1 hora y 5 minutos'), 'en 1 h 5 min');
   assert.equal(enMinutos('1:30'), 'en 1 h 30 min'); assert.equal(enMinutos('0:00'), 'empieza ya'); assert.equal(enMinutos('1:75'), ''); assert.equal(enMinutos('h'), '');
-  assert.equal(enMinutos('15 min'), 'en 15 min'); assert.equal(enMinutos('1,500'), 'en 1 d'); assert.equal(enMinutos('48 h'), 'en 2 d');
+  assert.equal(enMinutos('15 min'), 'en 15 min'); assert.equal(enMinutos('1,500'), 'en 1 d 1 h'); assert.equal(enMinutos('48 h'), 'en 2 d');
 });
 
 test('4.12.92 enMinutos(): formas compactas «1h30», «1:30 h» y «90 m»', () => {
@@ -2988,8 +2988,8 @@ test('estatusBarco(): estatus de naviera en inglés con los nombres cortos (4.12
   assert.equal(estatusBarco('VIAJE'), 'Viaje', 'sólo palabras completas'); assert.equal(estatusBarco('TRANSITO MARITIMO'), 'En el mar');
 });
 test('enMinutos(): días con horas y «día y medio» (4.12.174)', () => {
-  assert.equal(enMinutos('1 d 3 h'), 'en 1 d'); assert.equal(enMinutos('1 día 4 horas'), 'en 1 d'); assert.equal(enMinutos('2 días y 18 h'), 'en 3 d');
-  assert.equal(enMinutos('1 día y medio'), 'en 2 d'); assert.equal(enMinutos('2 días y medio'), 'en 3 d'); assert.equal(enMinutos('en 3 días y 2 hrs'), 'en 3 d');
+  assert.equal(enMinutos('1 d 3 h'), 'en 1 d 3 h'); assert.equal(enMinutos('1 día 4 horas'), 'en 1 d 4 h'); assert.equal(enMinutos('2 días y 18 h'), 'en 3 d');
+  assert.equal(enMinutos('1 día y medio'), 'en 1 d 12 h'); assert.equal(enMinutos('2 días y medio'), 'en 3 d'); assert.equal(enMinutos('en 3 días y 2 hrs'), 'en 3 d');
   assert.equal(enMinutos('1 d y'), ''); assert.equal(enMinutos('2 días'), 'en 2 d');
 });
 
@@ -3181,4 +3181,10 @@ test('4.12.205 plazo compuesto: «1 semana y 2 días», «1 mes, 5 días», «3 
   assert.equal(haceDias('2 semanas y 3 días'), 'hace 17 d'); assert.equal(diasCedis('3 días + 12 h'), 4);
   assert.equal(diasCedis('ETA: 1 sem y 1 d'), 8);
   assert.equal(diasCedis('3 a 5 semanas'), 35); assert.equal(diasCedis('5 y 7'), null); assert.equal(faltanDias('1 semana y xyz'), '');
+});
+
+test('4.15.1: enMinutos() con menos de 48 h dice días y horas', () => {
+  assert.equal(enMinutos(1440), 'en 1 d'); assert.equal(enMinutos(1500), 'en 1 d 1 h'); assert.equal(enMinutos(36 * 60), 'en 1 d 12 h');
+  assert.equal(enMinutos(2879), 'en 2 d'); assert.equal(enMinutos(2850), 'en 2 d'); assert.equal(enMinutos(2880), 'en 2 d');
+  assert.equal(enMinutos('1 d 23 h'), 'en 1 d 23 h'); assert.equal(enMinutos(60 * 72), 'en 3 d');
 });
