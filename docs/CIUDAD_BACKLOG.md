@@ -507,6 +507,8 @@ Principios que no se rompen en ninguna etapa:
 
   - [x] (4.12.203) 2026-11-30 05:35 · `fechaCorta()` lee plazos en meses de calendario («en 2 meses», «hace un mes», «el próximo mes», «el mes pasado», «in 2 months», «a month ago»; día que no existe → último del mes; hasta 36 meses); antes sin fecha; +1 prueba (274).
   - [x] (4.12.204) 2026-11-30 05:56 · `fechaCorta()` lee la parte del mes («finales de diciembre», «a mediados de mes», «principios de enero de 2027», «fin de mes», «end of month», «late December», «mid-Jan 2027»: principios = 1, mediados = 15, finales = último día); antes sin fecha en tarjetas de barco y camión; +1 prueba (275).
+  - [x] (4.15.3) 2026-11-30 22:56 · Rendimiento: el hover ya no lanza el raycast contra todas las instancias en cada cuadro; si el cursor y la cámara no cambian se repite cada 6 cuadros (gente/vehículos que pasan) y el toque/clic fuerza la elección (`escena/interaccion.js#elegir`). Probado en el harness headless sin errores.
+
 ## Necesita a Fernando (el agente no lo hace)
 
 - Nombres del personal de almacén/ventas que no está en el dashboard.
@@ -935,3 +937,4 @@ Principios que no se rompen en ninguna etapa:
 - 2026-11-30 15:16 · v4.13.1 · `conteoTareas()` lee avance «3/5», «3 de 5», «2 of 7» → primera cifra (antes 0 en la tarjeta de persona); pruebas ampliadas.
 - 2026-11-30 15:36 · v4.13.2 · `conteoTareas()` lee «3 (urgentes)», «más de 10», «10+», «3 pendientes de 5» y da enteros (antes 0 / decimales en la tarjeta de persona); pruebas ampliadas.
 - 2026-11-30 15:56 · v4.13.3 · `conteoTareas()` lee aproximados («unas 3», «alrededor de 4», «casi 5», «about 3») y el día al final («3 hoy», «2 para hoy», «4 esta semana»); antes 0 en la tarjeta de persona; pruebas ampliadas.
+- 2026-11-30 22:56 · v4.15.3 · Rendimiento: el raycast del hover sólo se repite cuando se mueve el cursor o la cámara (o cada 6 cuadros por la gente que pasa); antes corría contra todas las instancias en cada cuadro.
