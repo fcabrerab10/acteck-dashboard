@@ -1510,6 +1510,24 @@ export function pendientesTexto(pendientes, hechas) {
   const a = p > 0 ? `${plural(p, 'pendiente')} hoy` : 'sin pendientes hoy';
   return h > 0 ? `${a} · ${plural(h, 'hecha')}` : a;
 }
+// 4.15.22: globo de la persona en la oficina (afuera) y en su escritorio (`dentro`). Antes, con título de reunión o viaje vacío
+// salía «en reunión: » / «de viaje: undefined», una actividad de puros espacios ganaba a los pendientes («ahora:   ») y el estado
+// sólo contaba escrito exacto (« Reunión » no la mandaba a la sala).
+const VACIO_GLOBO = /^(?:null|undefined|nan|n\/a|-+|—)$/i;
+function textoGlobo(v) { const t = v == null ? '' : String(v).replace(/\s+/g, ' ').trim(); return VACIO_GLOBO.test(t) ? '' : t; }
+export function estadoPresencia(p) {
+  return norm(textoGlobo(p?.presencia?.estado)).toLowerCase(); // « Reunión » → 'reunion', 'VIAJE' → 'viaje'
+}
+export function globoPersona(p, { dentro = false } = {}) {
+  if (!p) return '';
+  const e = estadoPresencia(p), tit = textoGlobo(p.presencia?.titulo), act = textoGlobo(p.actividad);
+  const con = (pre) => (tit ? `${pre}: ${tit}` : pre);
+  if (!dentro && p.generico) return 'equipo';
+  if (!dentro && e === 'reunion') return con('en reunión');
+  if (dentro && e === 'viaje') return con('de viaje');
+  if (act) return `${dentro ? 'pendiente principal' : 'ahora'}: ${act}`;
+  return pendientesTexto(p.pendientes, p.hechas);
+}
 // Temperatura (4.7.45): «24°» redondeada (0 y bajo cero valen: «-3°»); sin dato o ilegible → '' (antes «NaN° en Guadalajara»).
 // 4.12.108: en texto lee la escala al final con «°», «º» (ordinal, como teclean en español) o sin signo y «grados»
 // («24 C», «24ºC», «24 grados», «24 °C»); «°F» / «F» / «Fahrenheit» se pasa a Celsius («75 °F» → «24°»; antes salían vacíos).
