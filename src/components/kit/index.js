@@ -12,6 +12,7 @@ export { default as HeatCell, nivel } from './HeatCell';
 export { default as Panel } from './Panel';
 export { default as Filtros, ordenarOpciones, filtrarOpciones, normaliza, estaSel, cuentaSel, idsSel, etiquetaDe } from './Filtros';
 export { default as Boton } from './Boton';
+export { default as PuertaCarga } from './PuertaCarga';
 export { default as Skeleton, SkeletonPantalla } from './Skeleton';
 export { default as Cargando } from './Cargando';
 export { toast, ToastHost } from './Toast';

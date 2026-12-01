@@ -18,7 +18,7 @@ import React, { Suspense, useMemo, useRef, useState } from 'react';
 import { ChevronDown, X, GripVertical, ArrowUp, ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react';
 import { useTheme } from '../../lib/themeContext';
 import { TYPO } from '../../lib/themeTokens';
-import { Cargando } from '../kit';
+import { Cargando, PuertaCarga } from '../kit';
 import { PageTransition } from '../apple/AppleLoader';
 import PaginaContenido from '../PaginaContenido';
 import { nodosPlanos, CLIENTES_NAV } from './arbol';
@@ -199,9 +199,9 @@ function PanelPagina({
       <div data-panel-scroll={indice} style={{ flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', padding: '8px 12px 16px' }}>
         {/* La transición de página sólo en el principal: en los demás distrae más de lo que ayuda. */}
         <Envoltura principal={principal} claveTransicion={`${columna.clienteKey || 'g'}-${columna.pagina}`}>
-          <Suspense fallback={<Cargando pantalla={columna.pagina} />}>
+          <PuertaCarga key={`${columna.clienteKey || 'g'}-${columna.pagina}`} alto="320px" fallback={<Cargando pantalla={columna.pagina} />}>
             <PaginaContenido {...paginaProps} sinCabecera onNavegar={onNavegar} pagina={columna.pagina} clienteKey={columna.clienteKey || null} />
-          </Suspense>
+          </PuertaCarga>
         </Envoltura>
       </div>
     </section>

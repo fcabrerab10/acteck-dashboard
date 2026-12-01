@@ -23,6 +23,7 @@ import useContadorNotificaciones from '../components/notificaciones/useContadorN
 import { useContadorAgenda } from '../modules/agenda5/base/datos';
 import { NavContext, Pantalla } from './nav';
 import { HojaM, Skeleton, Proximamente } from './piezas';
+import PuertaCarga from '../components/kit/PuertaCarga';
 import { leerLS, guardarLS } from './util';
 import { destino, TABS_RAIZ, seccionDeId } from './rutas';
 import BarraSuperior from './menu/BarraSuperior';
@@ -45,12 +46,13 @@ const BORDE = 24; // px desde el borde izquierdo que abren el cajón
 
 function Cargando() {
   return (
-    <div style={{ padding: '24px 16px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <Skeleton w="55%" h={26} r={8} />
-      <Skeleton w="35%" h={12} />
-      <Skeleton h={120} r={12} style={{ marginTop: 8 }} />
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}><Skeleton h={80} r={12} /><Skeleton h={80} r={12} /></div>
-      <Skeleton h={160} r={12} />
+    // «Se arma» (2026-12-01): los bloques entran uno por uno y respiran; sin barrido de luz (clase .kit-silueta lo apaga).
+    <div className="kit-silueta" style={{ padding: '24px 16px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div className="kit-arma" style={{ '--i': 0, display: 'flex', flexDirection: 'column', gap: 12 }}><Skeleton w="55%" h={26} r={8} /><Skeleton w="35%" h={12} /></div>
+      <div className="kit-arma" style={{ '--i': 1, marginTop: 8 }}><Skeleton h={120} r={12} /></div>
+      <div className="kit-arma" style={{ '--i': 2, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}><Skeleton h={80} r={12} /><Skeleton h={80} r={12} /></div>
+      <div className="kit-arma" style={{ '--i': 3 }}><Skeleton h={160} r={12} /></div>
+      <div className="kit-arma" style={{ '--i': 4 }}><Skeleton h={120} r={12} /></div>
     </div>
   );
 }
@@ -284,15 +286,15 @@ export default function MovilApp({ perfil, onCerrarSesion, inicial = null, onRut
           return (
             <div key={id} data-tab={id} style={{ position: 'absolute', inset: 0, display: activa ? 'block' : 'none' }}>
               <Pantalla id="raiz" seccion={seccionDeId(TAB_A_NODO[id])} cubierta={pila.some((e) => e.fase !== 'saliendo')} onRefrescar={id === 'agenda' ? undefined : refrescar} sinBarraInferior={sinBarra}>
-                <Suspense fallback={<Cargando />}>
-                  <Comp key={claveRaiz} {...propsRaiz} />
-                </Suspense>
+                <PuertaCarga key={claveRaiz} fallback={<Cargando />}>
+                  <Comp {...propsRaiz} />
+                </PuertaCarga>
               </Pantalla>
               {pila.map((e, i) => (
                 <Pantalla key={e.key} id={e.key} fase={e.fase} puedeVolver
                   seccion={seccionDeId([...pila.slice(0, i + 1)].reverse().find((x) => x.activo)?.activo || TAB_A_NODO[id])} onPop={pop} onRefrescar={refrescar} sinBarraInferior={sinBarra}
                   cubierta={i < topIdx && pila.slice(i + 1).some((x) => x.fase !== 'saliendo')}>
-                  <Suspense fallback={<Cargando />}>{e.el}</Suspense>
+                  <PuertaCarga fallback={<Cargando />}>{e.el}</PuertaCarga>
                 </Pantalla>
               ))}
             </div>

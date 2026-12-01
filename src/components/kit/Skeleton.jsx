@@ -155,7 +155,7 @@ export function SkeletonPantalla({ silueta, pantalla, style }) {
   const filas = silueta || SILUETAS[pantalla] || SILUETAS.default;
   return (
     <div className="kit-silueta" style={{ display: 'flex', flexDirection: 'column', gap: 10, '--sk-brillo': theme.mode === 'dark' ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.55)', ...style }}>
-      {filas.map((f, i) => <div key={i} style={f.gap != null ? { marginBottom: f.gap - 10 } : undefined}><Bloque fila={f} theme={theme} idx={i} /></div>)}
+      {filas.map((f, i) => <div key={i} className="kit-arma" style={{ '--i': Math.min(i, 8), ...(f.gap != null ? { marginBottom: f.gap - 10 } : null) }}><Bloque fila={f} theme={theme} idx={i} /></div>)}
     </div>
   );
 }

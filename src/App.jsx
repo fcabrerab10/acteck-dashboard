@@ -40,7 +40,7 @@ import {
 import { PerfilContext } from './lib/perfilContext';
 import { ThemeProvider } from './lib/themeContext';
 import { PageTransition } from './components/apple/AppleLoader';
-import { Cargando, prefetchGraficas } from './components/kit';
+import { Cargando, PuertaCarga, prefetchGraficas } from './components/kit';
 import { precargarEnCola, siguientesPantallas } from './lib/prefetch';
 import { useBreakpoint, isMobile, useMobileShell } from './lib/useBreakpoint';
 // Responsive por dispositivo (2026-09-21): modo por ancho+táctil, preferencias por máquina
@@ -585,9 +585,10 @@ export default function App() {
             margin: '0 auto',
           }}>
           <PageTransition keyId={vistaActual === 'configuracion' ? 'configuracion' : `${clienteActivo || 'g'}-${paginaActiva}`}>
-          <Suspense fallback={<Cargando pantalla={paginaHoy} />}>
+          {/* La silueta se queda hasta que la pantalla terminó de traer todo (ver kit/PuertaCarga). */}
+          <PuertaCarga key={`${clienteActivo || 'g'}-${paginaHoy}`} fallback={<Cargando pantalla={paginaHoy} />}>
             <PaginaContenido {...paginaProps} pagina={paginaHoy} clienteKey={clienteActivo} />
-          </Suspense>
+          </PuertaCarga>
           </PageTransition>
           <ToastHost />
         </div>

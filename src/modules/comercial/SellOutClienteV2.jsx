@@ -7,7 +7,8 @@
 // ─ Tabla SKU con Roadmap chip + 12 meses heat + Inv. Digitalife
 
 import { compacto } from '../../lib/format.js';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import EnsamblesResumen from './sellout/EnsamblesResumen';
 import { useUnidadDetalle, fmtUnidad, SelectorUnidad } from './sellin/unidad.jsx';
 import { useRoadmap, useInventarioCliente } from '../../lib/queries';
 import { useApoyosPorSku } from './pagosv3/datosApoyos';
@@ -216,6 +217,7 @@ export default function SellOutClienteV2({ clienteKey = 'digitalife' }) {
     }
     return { ytdPz, ytdMonto, ytdN, mtdPz, mtdMonto, mtdN };
   }, [mensual, anio, mesActual]);
+  const familiaDeSku = useCallback((sku) => roadmapMap.get(sku)?.familia || '', [roadmapMap]);
   const ensPorSku = useMemo(() => {
     const m = new Map();
     for (const r of skuMesRaw) { if (Number(r.anio) !== anio) continue; const pz = Number(r.piezas_ensamble) || 0; if (pz > 0) m.set(r.sku, (m.get(r.sku) || 0) + pz); }
@@ -564,7 +566,7 @@ export default function SellOutClienteV2({ clienteKey = 'digitalife' }) {
             title="componentes nuestros dentro de PCs armadas"
             big={fmt.money(ens.ytdMonto)}
             bigSmall={`${fmt.int(ens.ytdPz)} pz`}
-            sub={<>{fmt.int(ens.ytdN)} ensambles · ya sumado al sell out · {MESES[mesActual - 1]}: <strong style={{ color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{fmt.int(ens.mtdPz)} pz</strong></>}
+            sub={<>ya sumado al sell out · {MESES[mesActual - 1]}: <strong style={{ color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{fmt.int(ens.mtdPz)} pz</strong></>}
           />
         )}
       </div>
@@ -582,6 +584,9 @@ export default function SellOutClienteV2({ clienteKey = 'digitalife' }) {
       {/* Composición marca */}
       <MarcaCard theme={theme} P={P} marcas={marcaYTD} totalYTD={totalYTD}
         selected={marcaFilter} onSelect={setMarcaFilter} />
+
+      {/* Ensambles medidos por PC (cuántas, con cuántos componentes nuestros) y por familia (2026-12-01) */}
+      {ens.ytdPz > 0 && <EnsamblesResumen clienteKey={clienteKey} anio={anio} mes={mesActual} skuMes={skuMesRaw} familiaDe={familiaDeSku} montoMes={ens.mtdMonto} />}
 
       {/* Ensambles: qué PCs arma el cliente y qué componentes nuestros lleva cada una */}
       {modelos.length > 0 && <EnsamblesCard theme={theme} P={P} modelos={modelos} />}
