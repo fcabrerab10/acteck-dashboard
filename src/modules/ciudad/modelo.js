@@ -327,6 +327,9 @@ const PREFIJO_LUGAR = new Set(['CIUDAD', 'CD', 'VILLA', 'PUERTO', 'PTO', 'HEROIC
 export function nombreCiudad(ciudad) {
   // 4.12.2: «CDMX» / «Cd. de México» ya no salen «Cdmx» / «Cd de México»; sin letras («123», «-», un número) no es ciudad → ''.
   const k = norm(ciudad); if (!k || !/\p{L}/u.test(k)) return '';
+  // 4.15.16: texto de relleno del ERP/Sheets («null», «NULL», «undefined», «N/A», «S/N», «Sin ciudad», «Desconocida») no es
+  // ciudad → '' (antes «va a Cliente (Null)», pines y tarjetas con «N/a»).
+  if (typeof ciudad === 'string' && (!unirTexto(ciudad) || /^\s*(?:n\s*\/\s*a|s\s*\/\s*n|sin\s+(?:ciudad|dato|datos|info)|desconocid[ao]|ninguna?|-+)\s*\.?\s*$/i.test(ciudad))) return '';
   // 4.12.144: «MEXICO D.F.», «MEXICO, DF», «CIUDAD DE MEXICO, CDMX», «CD. DE MEXICO D.F.» también son CDMX (antes «México D.F.»).
   if (/^(?:(?:(?:CIUDAD|CD\.?) DE )?MEXICO\s*,?\s*)?(?:CDMX|D\.?\s?F\.?)$|^(?:CIUDAD|CD\.?) DE MEXICO(?:\s*,?\s*(?:CDMX|D\.?\s?F\.?))?$/.test(k)) return 'CDMX';
   // 4.12.142: siglas de ciudad sueltas como las escriben en Sheets/ERP («GDL», «MTY», «EDOMEX») salen con su nombre

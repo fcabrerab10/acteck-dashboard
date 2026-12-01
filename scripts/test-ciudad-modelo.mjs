@@ -954,6 +954,11 @@ test('pulido: proyección y catálogos coherentes', () => {
   assert.equal(RECORRIDO_CLAVE, 'acteck-ciudad-recorrido');
 });
 
+test('nombreCiudad: texto de relleno no es ciudad (4.15.16)', () => {
+  for (const v of ['null', 'NULL', ' undefined ', 'N/A', 'n/a', 'S/N', 'Sin ciudad', 'SIN DATOS', 'Desconocida', 'NINGUNA', 'nan']) assert.equal(nombreCiudad(v), '', v);
+  assert.equal(nombreCiudad('NAVOJOA'), 'Navojoa'); assert.equal(nombreCiudad('San Nicolás'), 'San Nicolás');
+  assert.equal(vaA({ cliente: 'X', ciudad: 'null' }), 'va a X'); assert.equal(vaA({ cliente: 'X', ciudad: 'GDL' }), 'va a X (Guadalajara)');
+});
 test('nombreCiudad: abreviaturas del ERP completas (4.12.83)', () => {
   assert.equal(nombreCiudad('CD. JUAREZ'), 'Ciudad Juárez'); assert.equal(nombreCiudad('CD JUAREZ'), 'Ciudad Juárez');
   assert.equal(nombreCiudad('Cd.Obregón'), 'Ciudad Obregón'); assert.equal(nombreCiudad('GRAL. ESCOBEDO'), 'General Escobedo');
