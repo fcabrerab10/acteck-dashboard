@@ -6,7 +6,7 @@ import { ChevronRight, Save, X, Minus, Plus } from 'lucide-react';
 import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { Panel, Pill, Boton } from '../../../components/kit';
-import { money, int, pct, relativo } from '../../../lib/format';
+import { money, moneyCompact, int, pct, relativo } from '../../../lib/format';
 import CampoNumero from './CampoNumero';
 
 export function IndicadorGuardado({ autosave }) {
@@ -23,7 +23,7 @@ export function IndicadorGuardado({ autosave }) {
   return <Pill tone="gray" size="xs" title="Se guarda solo en cuanto marques algo">Nuevo</Pill>;
 }
 
-export default function MiPropuesta({ cliente, propuestaLista, totalPropuesta, piezasTotal, spiffTotal, spiffSkusCount, spiffDisponiblesCount, margenProm, sensible, autosave, onGuardar, onRevisar, onQuitar, onVaciar, onEditar }) {
+export default function MiPropuesta({ cliente, propuestaLista, totalPropuesta, piezasTotal, spiffTotal, spiffSkusCount, spiffDisponiblesCount, margenProm, gap, cuota, sensible, autosave, onGuardar, onRevisar, onQuitar, onVaciar, onEditar }) {
   const { theme } = useTheme();
   const vacia = propuestaLista.length === 0;
   const mono = { fontFamily: TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums' };
@@ -41,6 +41,20 @@ export default function MiPropuesta({ cliente, propuestaLista, totalPropuesta, p
           <div style={{ ...mono, fontSize: 22, fontWeight: 600, letterSpacing: '-0.02em', color: theme.text, marginTop: 3, lineHeight: 1 }}>{int(piezasTotal)}</div>
         </div>
       </div>
+      {/* Avance contra el gap de cuota del mes (2026-11-30): cuánto de lo que falta facturar cubre esta propuesta. */}
+      {cuota > 0 && (() => {
+        const cubre = gap > 0 ? Math.min(1, totalPropuesta / gap) : 1;
+        const col = gap <= 0 || cubre >= 1 ? (theme.green || '#34C759') : (theme.accent || '#007AFF');
+        return (
+          <div style={{ padding: '10px 0 0' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10.5, color: theme.textMuted, ...mono }}>
+              <span>{gap > 0 ? `Gap de cuota ${moneyCompact(gap)}` : 'Cuota del mes cumplida'}</span>
+              {gap > 0 && <span style={{ color: col, fontWeight: 600 }}>{vacia ? '0%' : `cubre ${Math.round((totalPropuesta / gap) * 100)}%`}</span>}
+            </div>
+            {gap > 0 && <div style={{ height: 5, borderRadius: 999, background: theme.border, marginTop: 5, overflow: 'hidden' }}><div style={{ width: `${cubre * 100}%`, height: '100%', background: col, borderRadius: 999, transition: 'width 220ms ease' }} /></div>}
+          </div>
+        );
+      })()}
       {(spiffDisponiblesCount > 0 || (sensible && margenProm != null)) && (
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', padding: '10px 0 0' }}>
           {spiffDisponiblesCount > 0 && <Pill tone="yellow" title={`${spiffSkusCount} de ${spiffDisponiblesCount} SKUs con SPIFF en la propuesta`}>SPIFF {spiffTotal > 0 ? money(spiffTotal) : '—'} · {spiffSkusCount}/{spiffDisponiblesCount}</Pill>}
@@ -49,7 +63,7 @@ export default function MiPropuesta({ cliente, propuestaLista, totalPropuesta, p
       )}
       {vacia ? (
         <div style={{ margin: '12px 0', padding: '18px 12px', textAlign: 'center', color: theme.textMuted, fontSize: 11.5, border: `1px dashed ${theme.border}`, borderRadius: 10 }}>
-          Acepta los sugeridos o marca SKUs de la tabla para armar tu propuesta.
+          Marca SKUs de la tabla para armar tu propuesta.
         </div>
       ) : (
         <div style={{ maxHeight: 260, overflow: 'auto', margin: '8px 0 4px' }}>

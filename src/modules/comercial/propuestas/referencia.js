@@ -1,0 +1,39 @@
+// referencia.js — lo que el armador enseña para DECIDIR las piezas (2026-11-30). No sugiere ni marca nada solo
+// (Fernando: «no me gustan los sugeridos automáticos»): sólo da la cuenta y el porqué en una línea.
+//   Objetivo de inventario en el cliente: 60 días; Digitalife 90.
+//   Ritmo: pesa más lo reciente — mes en curso llevado a mes completo ×3 (si ya va ≥ un tercio del mes),
+//   último cerrado ×3, anterior ×2, el de antes ×1.
+//   Faltan = ritmo × objetivo − su inventario, hacia arriba en múltiplos de 5.
+const N = (v) => Number(v) || 0;
+
+export const DIAS_OBJETIVO = { digitalife: 90 };
+export const diasObjetivo = (clienteKey) => DIAS_OBJETIVO[clienteKey] || 60;
+
+/** pz/mes ponderado. mesesKeys = [último cerrado, anterior, el de antes]; fraccionMes = parte del mes en curso ya cargada (0–1). */
+export function ritmoDe(r, { mesesKeys = [], mesActualKey = '', fraccionMes = 0 } = {}) {
+  const sm = r?.selloutMes || {};
+  let num = 0, den = 0;
+  [3, 2, 1].forEach((w, i) => { if (mesesKeys[i]) { num += N(sm[mesesKeys[i]]) * w; den += w; } });
+  if (mesActualKey && fraccionMes >= 1 / 3) { num += (N(sm[mesActualKey]) / Math.min(1, fraccionMes)) * 3; den += 3; }
+  return den > 0 ? num / den : 0;
+}
+
+/** { ritmo, dias, objetivo, faltan, porQue } — dias = null si no vende. */
+export function referenciaDe(r, opts = {}) {
+  const objetivo = opts.objetivo || 60;
+  const ritmo = ritmoDe(r, opts);
+  const stock = N(r?.invCliente);
+  if (!(ritmo > 0)) return { ritmo: 0, dias: null, objetivo, faltan: 0, porQue: stock > 0 ? `Tiene ${stock} pz y no ha vendido en estos meses` : 'Sin venta en estos meses' };
+  const dias = Math.floor((stock / ritmo) * 30);
+  const faltan = Math.max(0, Math.ceil(((ritmo * objetivo) / 30 - stock) / 5) * 5);
+  const base = `Vende ${Math.round(ritmo)}/mes · tiene ${stock} (${dias} d)`;
+  // `corto` va en la fila (el inventario y sus días ya tienen su columna); `porQue` completo en el tooltip.
+  const corto = faltan > 0 ? `Vende ${Math.round(ritmo)}/mes · faltan ${faltan} para ${objetivo} d` : `Vende ${Math.round(ritmo)}/mes · ya cubre ${objetivo} d`;
+  return { ritmo, dias, objetivo, faltan, corto, porQue: faltan > 0 ? `${base} · le faltan ${faltan} para ${objetivo} d` : `${base} · ya cubre ${objetivo} d` };
+}
+
+/** Días en que queda el cliente si se le surten `piezas` (null si no vende). */
+export const diasCon = (r, piezas, opts = {}) => { const ritmo = ritmoDe(r, opts); return ritmo > 0 ? Math.floor(((N(r?.invCliente) + N(piezas)) / ritmo) * 30) : null; };
+
+/** Tono de los días contra el objetivo: rojo < la mitad · naranja < objetivo · normal. */
+export const tonoDias = (dias, objetivo) => (dias == null ? 'gray' : dias < objetivo / 2 ? 'red' : dias < objetivo ? 'orange' : 'gray');

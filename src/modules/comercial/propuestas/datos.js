@@ -22,13 +22,13 @@ export async function fetchSellout(clienteKey, mm) {
   const anios = Array.from(new Set(mm.map((m) => m.anio)));
   let data = [];
   if (clienteKey === 'digitalife' || clienteKey === 'dicotech') {
-    data = await fetchAllQ(() => supabase.from('v_sellout_detalle_sku_mes').select('sku,piezas,anio,mes').eq('cliente', clienteKey).in('anio', anios), { label: 'propuestas' });
+    data = await fetchAllQ(() => supabase.from('v_sellout_detalle_sku_mes').select('sku,piezas,anio,mes,ultima_fecha').eq('cliente', clienteKey).in('anio', anios), { label: 'propuestas' });
   } else if (clienteKey === 'pcel') {
     data = await fetchAllQ(() => supabase.from('v_sellout_pcel_sku_mes').select('sku,piezas,anio,mes').in('anio', anios), { label: 'propuestas' });
   }
   return (data || [])
     .filter((r) => r.sku && mesesSet.has(`${r.anio}-${String(r.mes).padStart(2, '0')}`))
-    .map((r) => ({ sku: r.sku, cantidad: Number(r.piezas) || 0, anio: Number(r.anio), mes: Number(r.mes) }));
+    .map((r) => ({ sku: r.sku, cantidad: Number(r.piezas) || 0, anio: Number(r.anio), mes: Number(r.mes), ultima: r.ultima_fecha || null }));
 }
 
 // ═══ Fetch de SPIFFs activos hoy ═══
@@ -132,6 +132,11 @@ export async function fetchCatalogo(clienteKey) {
   const mesesKeys = mm.map((m) => `${m.anio}-${String(m.mes).padStart(2, '0')}`);
   const mesActualKey = `${MES_ACTUAL.anio}-${String(MES_ACTUAL.mes).padStart(2, '0')}`;
   const cerrados = new Set(mesesKeys);
+  // Parte del mes en curso ya cargada (0–1): hasta el último día con venta de la fuente; PCEL no trae fecha → hoy.
+  const diasMes = new Date(MES_ACTUAL.anio, MES_ACTUAL.mes, 0).getDate();
+  let corte = 0;
+  for (const r of selloutRows) if (r.ultima && String(r.ultima).slice(0, 7) === mesActualKey) corte = Math.max(corte, Number(String(r.ultima).slice(8, 10)) || 0);
+  const fraccionMes = Math.min(1, (corte || (clienteKey === 'pcel' ? new Date().getDate() : 0)) / diasMes);
   const sellout90 = selloutRows.filter((r) => cerrados.has(`${r.anio}-${String(r.mes).padStart(2, '0')}`));
   const sellout = new Map(), selloutPorMes = new Map();
   for (const r of selloutRows) {
@@ -183,7 +188,7 @@ export async function fetchCatalogo(clienteKey) {
     contexto: {
       cuota, facturado, gap: Math.max(0, cuota - facturado), diasRestantes,
       skusConInv: rows.filter((r) => r.invActeck > 0).length,
-      spiffsMeta: spiffsRes?.meta || null, warnings, fuentes, mesesKeys, mesActualKey,
+      spiffsMeta: spiffsRes?.meta || null, warnings, fuentes, mesesKeys, mesActualKey, fraccionMes, corteMes: corte || null,
       diag: { totalSkus: rows.length, skusConPrecios, spiffsActivos: spiffsRes?.meta?.total || 0 },
     },
   };
