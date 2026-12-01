@@ -17,7 +17,7 @@ export function resumenPropuestas({ propuestas = [], factMap = new Map(), efecti
   const porEstado = (e) => delMes.filter((p) => p.estado === e);
   const suma = (l) => l.reduce((s, p) => s + totalDe(p), 0);
   // `efectividades` (Map id → efectividad) evita recalcular cuando la pantalla ya las tiene (landing web).
-  const efect = propuestas.map((p) => ({ p, ef: efectividades ? efectividades.get(p.id) : calcularEfectividad(p, factMap) })).filter((x) => x.ef);
+  const efect = propuestas.map((p) => ({ p, ef: efectividades ? efectividades.get(p.id) : calcularEfectividad(p, factMap, hoy) })).filter((x) => x.ef);
   const cerradasInfo = new Map(efect.map((x) => [x.p.id, x.ef]));
   // Conversión promedio: propuestas con ventana completa enviadas en los últimos 3 meses (ponderada por monto propuesto).
   const lim = new Date(hoy.getFullYear(), hoy.getMonth() - 3, 1).getTime();

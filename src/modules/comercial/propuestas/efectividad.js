@@ -54,11 +54,10 @@ export async function cargarFacturacionVentanas(propuestas) {
   return map;
 }
 
-export function calcularEfectividad(p, factMap) {
+export function calcularEfectividad(p, factMap, hoy = new Date()) {
   if (!['enviada', 'cerrada'].includes(p.estado) || !p.enviadaAt) return null;
   const ventana = ventanaEfectividad(p.enviadaAt);
   if (!ventana.length) return null;
-  const hoy = new Date();
   const ult = ventana[ventana.length - 1];
   const finVentana = new Date(ult.anio, ult.mes, 0, 23, 59, 59);
   const completa = hoy > finVentana;
