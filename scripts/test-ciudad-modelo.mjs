@@ -3337,3 +3337,9 @@ test('fechaCorta(): fechas centinela salen vacías (4.18.3)', () => {
   assert.equal(fechaCorta('2026-12-01', h), '1 dic');
   assert.equal(tarjetaDe({ tipo: 'barco', barco: { piezas: 1, eta: '1900-01-01' } }, { hoyIso: '2026-12-01' }).numeros[1][1], '—');
 });
+
+test('Tarjeta del camión: fecha centinela = «—» (4.18.4)', () => {
+  const m = { hoyIso: '2026-12-01', camiones: [{ folio: 'F1', fecha: '1900-01-01', cliente: 'A', paqueteria: 'DHL' }, { folio: 'F2', fecha: '9999-12-31', cliente: 'A', monto: 1 }, { folio: 'F3', fecha: '2026-11-30', cliente: 'A', monto: 1 }] };
+  for (const f of ['F1', 'F2']) { const t = tarjetaDe({ tipo: 'camion', folio: f }, m); assert.deepEqual(t.numeros.find((x) => /^Sal/.test(x[0])), ['Salió', '—'], f); assert.notEqual(t.estado, 'ambar'); }
+  assert.match(tarjetaDe({ tipo: 'camion', folio: 'F3' }, m).numeros.find((x) => x[0] === 'Salió')[1], /^30 nov · ayer$/);
+});

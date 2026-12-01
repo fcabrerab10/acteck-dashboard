@@ -1972,8 +1972,9 @@ export function tarjetaDe(tag, modelo) {
     // Envío con más de 5 días en camino = ámbar.
     const c = sn(m.camiones).find((x) => x.folio === tag.folio);
     if (c) {
-      const nd = c.fecha ? dias(c.fecha, m.hoyIso || diaLocal().iso) : null, n = Number.isFinite(nd) ? nd : null; // fecha mala: sin «hace NaN d»
-      const fs = fechaIso(c.fecha); // 4.7.23: un Date ya no sale «Wed Oct 07»; ilegible → «—»
+      // 4.18.4: fecha centinela («1900-01-01», «9999-12-31»: `fechaCorta()` vacía) = sin fecha: «—» y sin ámbar (antes «hace 127 años»).
+      const fs = fechaCorta(c.fecha, m.hoyIso) ? fechaIso(c.fecha) : null; // 4.7.23: un Date ya no sale «Wed Oct 07»; ilegible → «—»
+      const nd = fs ? dias(c.fecha, m.hoyIso || diaLocal().iso) : null, n = Number.isFinite(nd) ? nd : null; // fecha mala: sin «hace NaN d»
       // 4.12.12: con fecha futura (factura/envío fechado adelante) el renglón dice «Sale · 26 nov · mañana» / «· en 3 d» (antes «Salió · 26 nov · hoy»).
       const futuro = n != null && n < 0, cuando = futuro ? faltanDias(-n) : haceDias(n); // 4.12.61: «en 3 meses» (antes «en 400 d»)
       const salio = fs ? unirTexto([fechaCorta(fs, m.hoyIso), cuando]) || fechaCorta(fs, m.hoyIso) : '—'; // 4.7.43: «6 oct · ayer» (antes «2026-10-06» crudo)
