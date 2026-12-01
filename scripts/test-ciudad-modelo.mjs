@@ -2611,7 +2611,7 @@ test('Días de inventario: bordes del semáforo «Días de Inv» de Inicio (< 30
 test('4.12.59 haceDias(): desde 60 d en meses y desde 365 en años', () => {
   assert.equal(haceDias(59), 'hace 59 d'); assert.equal(haceDias(60), 'hace 2 meses');
   assert.equal(haceDias(91), 'hace 3 meses'); assert.equal(haceDias(350), 'hace 11 meses'); assert.equal(haceDias(364), 'hace 11 meses');
-  assert.equal(haceDias(365), 'hace 1 año'); assert.equal(haceDias(800), 'hace 2 años'); assert.equal(haceDias(365000), 'hace 1,000 años');
+  assert.equal(haceDias(365), 'hace 1 año'); assert.equal(haceDias(800), 'hace 2 años'); assert.equal(haceDias(7000), 'hace 19 años');
 });
 
 test('4.12.60 unirTexto(): «NULL», «Null», «nan», «#N/A» del ERP/hojas no salen en el globo', () => {
@@ -3342,4 +3342,10 @@ test('Tarjeta del camión: fecha centinela = «—» (4.18.4)', () => {
   const m = { hoyIso: '2026-12-01', camiones: [{ folio: 'F1', fecha: '1900-01-01', cliente: 'A', paqueteria: 'DHL' }, { folio: 'F2', fecha: '9999-12-31', cliente: 'A', monto: 1 }, { folio: 'F3', fecha: '2026-11-30', cliente: 'A', monto: 1 }] };
   for (const f of ['F1', 'F2']) { const t = tarjetaDe({ tipo: 'camion', folio: f }, m); assert.deepEqual(t.numeros.find((x) => /^Sal/.test(x[0])), ['Salió', '—'], f); assert.notEqual(t.estado, 'ambar'); }
   assert.match(tarjetaDe({ tipo: 'camion', folio: 'F3' }, m).numeros.find((x) => x[0] === 'Salió')[1], /^30 nov · ayer$/);
+});
+
+test('haceDias() / faltanDias(): más de 20 años = centinela → vacío (4.18.5)', () => {
+  for (const x of [9999, '99999', 365000, '9,999 días', '30 años', 7306]) { assert.equal(haceDias(x), '', String(x)); assert.equal(faltanDias(x), '', String(x)); }
+  assert.equal(haceDias(7305), 'hace 20 años'); assert.equal(faltanDias('20 años'), 'en 20 años'); assert.equal(haceDias('1,200'), 'hace 3 años');
+  assert.equal(faltanDias(-99999), 'hoy'); assert.equal(haceDias(-99999), 'hoy');
 });

@@ -1400,6 +1400,7 @@ export function porcentaje(v, op) { // 4.7.62: opciones null o que no son objeto
 // 0, negativo o ilegible no pone texto (antes «DSO 45.678 d» / «DSO 0 d» en el aviso de cartera del panel).
 // Antigüedad en días (4.7.28): «hoy» (0 o futuro), «ayer», «hace 1,200 d» con miles es-MX y redondeada (antes «hace 1200 d»,
 // «hace 2.6 d»); ilegible → ''. Bitácora (camiones/arribos) y tarjeta del camión.
+const DIAS_CENTINELA = 7305; // 4.18.5: 20 años; más es un centinela, no un plazo ni una antigüedad
 export function haceDias(v) {
   // 4.7.77: con `leeNum()`: texto en blanco (« ») y listas (`[]`) ya no dicen «hoy».
   // 4.12.119: antigüedad ya escrita como pasado («hace 3 días», «3 días atrás», «desde hace 2 semanas», «2 meses de antigüedad»,
@@ -1417,6 +1418,9 @@ export function haceDias(v) {
   }
   if (typeof v === 'string') v = v.replace(/^\s*(?:desde\s+)?hace\s+(?=\S)/i, '').replace(/\s+(?:atr[aá]s|de\s+antig[uü]edad)\.?\s*$/i, '');
   const n = leeDias(v); if (n == null) return ''; const k = Math.round(n);
+  // 4.18.5: más de 20 años (7,305 d: centinelas 9999, 99999, 365000) es relleno del ERP/hoja, no una antigüedad: vacío
+  // (antes «hace 27 años» / «hace 1,000 años» en la bitácora y la tarjeta del camión), como `fechaCorta()` con sus fechas.
+  if (k > DIAS_CENTINELA) return '';
   // 4.12.59: desde 60 días en meses y desde 365 en años («hace 3 meses», «hace 1 año»; antes «hace 1,200 d»).
   if (k <= 0) return 'hoy'; if (k === 1) return 'ayer';
   if (k < 60) return `hace ${k} d`;
@@ -1435,6 +1439,7 @@ export function faltanDias(v) {
     if (/^(?:desde\s+)?hace\s+\S/.test(t) || /\S\s+(?:atr[aá]s|de\s+antig[uü]edad)$/.test(t)) return haceDias(v) ? 'hoy' : '';
   }
   const n = leeDias(v); if (n == null) return ''; const k = Math.round(n);
+  if (k > DIAS_CENTINELA) return ''; // 4.18.5: «en 27 años» / «en 273 años» de un centinela → vacío, como `haceDias()`
   if (k <= 0) return 'hoy'; if (k === 1) return 'mañana';
   if (k < 60) return `en ${k} d`;
   if (k < 365) return `en ${Math.min(11, Math.round(k / 30.4))} meses`;
