@@ -3316,3 +3316,7 @@ test('temperaturaTexto(): lecturas imposibles (centinelas) salen vacías (4.15.2
   assert.equal(temperaturaTexto(56.7), '57°'); assert.equal(temperaturaTexto(-89.2), '-89°'); assert.equal(temperaturaTexto('120 °F'), '49°');
   assert.equal(temperaturaTexto('297.15 K'), '24°'); assert.equal(temperaturaTexto(0), '0°');
 });
+test('dsoTexto(): montos y días imposibles (centinelas) salen vacíos (4.15.25)', () => {
+  for (const x of [9999, '99999', '9,999 días', '1.2 M', '$1,200.50', 'MXN 45', '45 pesos', 3651]) assert.equal(dsoTexto(x), '', String(x));
+  assert.equal(dsoTexto(3650), 'DSO 3,650 días'); assert.equal(dsoTexto('45 días'), 'DSO 45 días'); assert.equal(dsoTexto('1.5 meses'), 'DSO 46 días');
+});

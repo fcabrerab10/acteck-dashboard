@@ -1486,8 +1486,11 @@ export function dsoTexto(v) {
     v = v.replace(/^\s*(?:dso|d[ií]as?(?:\s+(?:de\s+)?(?:cobr[oa]|cartera|cr[eé]dito))?|plazo(?:\s+(?:de\s+)?(?:cobr[oa]|pago))?)\b\.?\s*[:=]?\s*(?=\S)/i, '');
     v = v.replace(/^\s*(?:prom(?:edio)?)\b\.?\s*[:=]?\s*(?=\S)/i, '').replace(/\s*\([^()]*\)\s*$/, '').replace(/\s+(?:prom(?:edio)?)\.?\s*$/i, '');
   }
+  // 4.15.25: un monto («$1,200.50», «MXN 45») no son días, y lo imposible (más de 10 años: centinelas 9999, 99999, «1.2 M»)
+  // sale vacío; antes «DSO 9,999 días» en el banco y el aviso de cartera.
+  if (typeof v === 'string' && /[$€]|\b(?:mxn|usd|pesos?)\b/i.test(v)) return '';
   let n = numero(v); if (!(n > 0) && typeof v === 'string' && (/\d/.test(v) || NUM_PALABRA.test(v))) n = leeDias(v) ?? NaN; // `numero()` da 0 si no lo lee
-  const k = Math.round(n); return Number.isFinite(k) && k > 0 ? `DSO ${plural(k, 'día', 'días')}` : '';
+  const k = Math.round(n); return Number.isFinite(k) && k > 0 && k <= 3650 ? `DSO ${plural(k, 'día', 'días')}` : '';
 }
 // Pendientes de la persona (4.7.46): «1 pendiente hoy · 1,200 hechas» con `plural()`; nulo/ilegible cuenta 0
 // (antes «undefined pendientes hoy · NaN hechas» y sin miles es-MX). Globo de la persona en la oficina y de viaje.
