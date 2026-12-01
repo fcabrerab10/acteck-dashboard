@@ -64,7 +64,7 @@ test('SucursalesMovimientoVista: tres listas con frases y vacíos', () => {
   const m = movimientoSucursales([s('GDL', 8, 0.9e6), s('GDL', 9, 2.1e6), s('MTY', 8, 1.5e6), s('MTY', 9, 1.0e6), s('PUE', 7, 300e3), s('PUE', 8, 300e3)], { anio: 2026, mes: 9 });
   const html = pintar(React.createElement(SucursalesMovimientoVista, { m }));
   assert.match(html, /Sucursales que suben, bajan y dejaron de vender/);
-  assert.match(html, /GDL/); assert.match(html, /\$2,100K en sep · \$900K en ago/); assert.match(html, /\+\$1,200K/);
+  assert.match(html, /GDL/); assert.match(html, /\$2\.100M en sep · \$900K en ago/); assert.match(html, /\+\$1\.200M/);
   assert.match(html, /MTY/); assert.match(html, /−\$500K/);
   assert.match(html, /PUE/); assert.match(html, /vendía \$200K\/mes/); assert.match(html, /dejó de vender/);
   assert.ok(!/NaN|undefined/.test(html));

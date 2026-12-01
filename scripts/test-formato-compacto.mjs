@@ -5,15 +5,16 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { moneyCompact1, moneyCompact, compacto } from '../src/lib/format.js';
 
-// 2026-12-01 (Fernando: «no únicamente 3.52, quiero ver 3,524»): los compactos ya no pintan millones con un decimal.
-// Regla única en format.js#compacto: ≥ 1,000 M → «1,234M» · ≥ 100 K → «3,352K» · menos → la cifra completa.
-test('compacto: miles con separador, sin perder cifras', () => {
-  assert.equal(compacto(3352400), '3,352K'); assert.equal(compacto(820400), '820K'); assert.equal(compacto(99999), '99,999');
-  assert.equal(compacto(100000), '100K'); assert.equal(compacto(82340), '82,340'); assert.equal(compacto(0), '0');
-  assert.equal(compacto(1.2345e9), '1,235M'); assert.equal(compacto(-1.5e6), '-1,500K'); assert.equal(compacto(null), '0');
-  assert.equal(moneyCompact(20134000), '$20,134K'); assert.equal(moneyCompact(-1.5e6), '-$1,500K'); assert.equal(moneyCompact(null), '—'); assert.equal(moneyCompact(0), '$0');
-  assert.equal(moneyCompact1(1e6), '$1,000K'); assert.equal(moneyCompact1(-1.5e6), '$-1,500K'); assert.equal(moneyCompact1(-1.5e6, { signo: '−' }), '−$1,500K');
-  assert.equal(moneyCompact1('2500000'), '$2,500K'); assert.equal(moneyCompact1('abc'), '$0'); assert.equal(moneyCompact1(999.5), '$1,000');
+// 2026-12-01 (Fernando: «no únicamente 3.52, quiero ver 3,524»; «con millones déjalo en M, antes de un millón la K»).
+// Regla única en format.js#compacto: ≥ 1 M → tres decimales «3.352M» · ≥ 100 K → «820K» · ≥ 1 K → «86.4K» · menos → «950».
+test('compacto: millones con tres decimales y miles en K', () => {
+  assert.equal(compacto(3352400), '3.352M'); assert.equal(compacto(20128000), '20.128M'); assert.equal(compacto(1.2345678e9), '1,234.568M');
+  assert.equal(compacto(820400), '820K'); assert.equal(compacto(999499), '999K'); assert.equal(compacto(999600), '1.000M');
+  assert.equal(compacto(86400), '86.4K'); assert.equal(compacto(86000), '86K'); assert.equal(compacto(1500), '1.5K'); assert.equal(compacto(950), '950'); assert.equal(compacto(0), '0');
+  assert.equal(compacto(-1.5e6), '-1.500M'); assert.equal(compacto(null), '0');
+  assert.equal(moneyCompact(20134000), '$20.134M'); assert.equal(moneyCompact(-1.5e6), '-$1.500M'); assert.equal(moneyCompact(null), '—'); assert.equal(moneyCompact(0), '$0');
+  assert.equal(moneyCompact1(1e6), '$1.000M'); assert.equal(moneyCompact1(-1.5e6), '$-1.500M'); assert.equal(moneyCompact1(-1.5e6, { signo: '−' }), '−$1.500M');
+  assert.equal(moneyCompact1('2500000'), '$2.500M'); assert.equal(moneyCompact1('abc'), '$0'); assert.equal(moneyCompact1(820400), '$820K');
 });
 
 test('las siete copias ya llaman a la de src/lib/format.js', () => {

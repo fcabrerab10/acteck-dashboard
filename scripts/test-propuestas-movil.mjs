@@ -47,7 +47,7 @@ test('resumenPropuestas: estados del mes, conversión ponderada, serie y frase',
   assert.equal(Math.round(r.conversion), 53); assert.equal(r.nConv, 1);
   assert.equal(r.serie.length, 12); const sep = r.serie[10]; assert.equal(sep.label, 'Sep'); assert.equal(sep.propuesto, 1314000); assert.equal(sep.facturado, 690000);
   assert.equal(r.ultima.id, 'p1');
-  assert.match(calc.frasePropuestas(r, { mes: 10, hoy: HOY }), /Van 2 propuestas para octubre por \$1,692K: 1 en borrador, 1 enviada esperando OC\. Las últimas convirtieron el 53 %\./);
+  assert.match(calc.frasePropuestas(r, { mes: 10, hoy: HOY }), /Van 2 propuestas para octubre por \$1\.692M: 1 en borrador, 1 enviada esperando OC\. Las últimas convirtieron el 53 %\./);
   assert.equal(calc.diasDesde('2026-10-04T10:00:00Z', HOY), 2);
 });
 

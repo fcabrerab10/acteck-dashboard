@@ -70,7 +70,7 @@ test('calculo · resumenLista: activos, riesgo, nuevos, cuota, frase y canales',
   assert.equal(r.kpis.nuevos, 1, 'el cliente sin 2025');
   assert.equal(r.kpis.conCuota, 3);
   assert.ok(r.kpis.pctCuotaYtd > 0);
-  assert.match(r.hero.frase, /^4 clientes compraron \$[\d,]+K? en octubre; \d de los 3 grandes van abajo de su cuota y 1 cliente de septiembre no ha comprado\.$/);
+  assert.match(r.hero.frase, /^4 clientes compraron \$[\d.,]+[MK] en octubre; \d de los 3 grandes van abajo de su cuota y 1 cliente de septiembre no ha comprado\.$/);
   assert.equal(r.hero.cuota, 9_400_000, 'cuota del mes de los tres con cuota');
   assert.deepEqual(r.canales.map((g) => g.id), ['MAYOREO', 'DISTRIBUIDOR', 'MOSTRADOR']);
   const cva = r.clientes.find((c) => c.cliente === '00417');
@@ -311,7 +311,7 @@ test('vista · RitmoM: lista con quién se mueve y a quién llamar; ficha con ri
   const s1 = render(QuienSeMueveM, { diario: CARTERA, nombres, solo, hoy: HOY, onAbrir: (c) => { abierto = c; } });
   sano(s1, 'QuienSeMueveM');
   assert.match(s1, /Quién se mueve/); assert.match(s1, /oct al día 9 vs sep a mismo día/); assert.match(s1, /Suben/); assert.match(s1, /Bajan/);
-  assert.match(s1, /CVA/); assert.match(s1, /\+\$1,[0-9]{3}K/, 'CVA sube vs sep a mismo día');
+  assert.match(s1, /CVA/); assert.match(s1, /\+\$1\.[0-9]{3}M/, 'CVA sube vs sep a mismo día');
   assert.match(s1, /Compraron en sep y en oct no/); assert.match(s1, /CT Internacional/); assert.match(s1, /atrasado \d+ d/);
   assert.ok(!/Nuevo</.test(s1), 'el ocasional no sale');
 
@@ -347,7 +347,7 @@ test('vista · RitmoM: lista con quién se mueve y a quién llamar; ficha con ri
   assert.equal(ms.suben[0].sucursal, 'MONTERREY'); assert.equal(ms.bajan[0].sucursal, 'GUADALAJARA'); assert.equal(ms.sinVenta[0].sucursal, 'LEON');
   const s5 = render(SucursalesMovimientoM, { suc: SUC2, anio: 2026, mes: 10 });
   sano(s5, 'SucursalesMovimientoM');
-  assert.match(s5, /Sucursales que suben, bajan y dejaron de vender/); assert.match(s5, /MONTERREY/); assert.match(s5, /\+\$400K/); assert.match(s5, /GUADALAJARA/); assert.match(s5, /−\$1,2[0-9][0-9]K/); assert.match(s5, /LEON/); assert.match(s5, /dejó de vender/); assert.match(s5, /vendía \$/);
+  assert.match(s5, /Sucursales que suben, bajan y dejaron de vender/); assert.match(s5, /MONTERREY/); assert.match(s5, /\+\$400K/); assert.match(s5, /GUADALAJARA/); assert.match(s5, /−\$1\.2[0-9][0-9]M/); assert.match(s5, /LEON/); assert.match(s5, /dejó de vender/); assert.match(s5, /vendía \$/);
   const filaCva = { ...filasSo.find((f) => f.cuenta === 'cva'), sucursales: 21, clientesFinales: 812, estados: 12, vendedores: null };
   const { bloques, nota } = bloquesDe('cva', filaCva);
   const s6 = render(SellOutVista, { cuenta: 'cva', nombre: 'CVA', fila: filaCva, bloques, nota, anio: 2026, mes: 10, dias: DIAS.filter((d2) => d2.cuenta === 'cva'), mensualCuenta: MENSUAL_SO.filter((r2) => r2.cuenta === 'cva'), skus: SKUS_SO, suc: SUC2, cf: CF, edo: EDO, rd: RD, hoy: HOY });

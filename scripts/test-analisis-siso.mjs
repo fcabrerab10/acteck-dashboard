@@ -31,10 +31,10 @@ test('serieSiSoAnio: 12 meses, futuro en null, cuenta y cuota', () => {
 test('fraseSiSo: racha de cuota, sell out y SO/SI', () => {
   const serie = s.serieSiSoAnio({ mensual, mensualSO, cuenta: 'cva', cuotas, cliente: '00417', anio: 2026, hastaMes: 10 });
   const f = s.fraseSiSo(serie, { anio: 2026, hastaMes: 10 });
-  assert.match(f, /^Arriba de cuota desde jun \(sep al 160 %\); en sep desplazó \$34,800K y le vendimos \$16,000K: SO\/SI 2\.2\.$/);
+  assert.match(f, /^Arriba de cuota desde jun \(sep al 160 %\); en sep desplazó \$34\.800M y le vendimos \$16\.000M: SO\/SI 2\.2\.$/);
   // sin sell out → compara con el año anterior; sin cuota → sólo esa parte
   const sin = s.serieSiSoAnio({ mensual, cuenta: null, cuotas: null, cliente: '00417', anio: 2026, hastaMes: 10 });
-  assert.equal(s.fraseSiSo(sin, { anio: 2026, hastaMes: 10 }), 'En sep le vendimos $16,000K (+100 % vs sep 2025).');
+  assert.equal(s.fraseSiSo(sin, { anio: 2026, hastaMes: 10 }), 'En sep le vendimos $16.000M (+100 % vs sep 2025).');
   // debajo de cuota en un solo mes
   const m2 = new Map(mensual); m2.set(idxMes(2026, 9), { fact_neta: 5e6 });
   const bajo = s.serieSiSoAnio({ mensual: m2, cuenta: null, cuotas, cliente: '00417', anio: 2026, hastaMes: 10 });

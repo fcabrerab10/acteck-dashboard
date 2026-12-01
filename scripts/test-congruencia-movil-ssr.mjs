@@ -204,7 +204,7 @@ test('TableroVista · secciones por mes con monto, tarjetas con cobertura y «Mo
   assert.equal(columnas.at(-1).clave, 'fuera');
   const html = render(h(TableroVista, { columnas, puedeEditar: true, onAbrir() {}, onMover() {}, onNuevo() {} }));
   sano(html, 'tablero');
-  for (const t of ['noviembre 2026', 'diciembre 2026', 'Más adelante', 'Bocinas Buen Fin', 'Gabinetes Batauro', 'Regreso a clases', '$50,000', 'Digitalife', 'Confirmado', '100 %', 'faltan 60 pz', 'Mover Bocinas Buen Fin a otro mes', 'Proyecto en Nov 26']) assert.ok(html.includes(t), `falta «${t}»`);
+  for (const t of ['noviembre 2026', 'diciembre 2026', 'Más adelante', 'Bocinas Buen Fin', 'Gabinetes Batauro', 'Regreso a clases', '$50K', 'Digitalife', 'Confirmado', '100 %', 'faltan 60 pz', 'Mover Bocinas Buen Fin a otro mes', 'Proyecto en Nov 26']) assert.ok(html.includes(t), `falta «${t}»`);
   assert.equal((html.match(/data-mes=/g) || []).length, columnas.length);
   assert.ok(!/draggable/.test(html), 'en el celular no se arrastra');
   const lectura = render(h(TableroVista, { columnas, puedeEditar: false, onAbrir() {} }), 'paper');

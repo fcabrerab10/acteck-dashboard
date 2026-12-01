@@ -84,7 +84,7 @@ test('sell out · octubre sin sell out → usa septiembre y lo dice; cifras del 
   assert.ok(r.soSi > 185 && r.soSi < 195, `SO/SI ≈ 190 % sin el sell in de Ingram retail (${r.soSi})`);
   assert.equal(r.inv.cuentas, 3); assert.ok(r.inv.semanas > 0);
   assert.equal(r.skus.activos, 3); assert.equal(r.skus.roadmap, 4); assert.equal(r.skus.sinMovimiento, 1);
-  assert.match(r.frase, /^El canal desplazó \$56,000K en septiembre, 67 % arriba de sep 25; SO\/SI 1\.9\d y \d+ semanas de inventario en cuentas\.$/);
+  assert.match(r.frase, /^El canal desplazó \$56\.000M en septiembre, 67 % arriba de sep 25; SO\/SI 1\.9\d y \d+ semanas de inventario en cuentas\.$/);
   assert.match(r.reparto, /^CT Internacional 54 % · Grupo CVA 36 % · Digitalife 11 %$/);
   assert.equal(r.serie.length, 12); assert.equal(r.serie[9].cur, null, 'octubre sin dato = null, no $0'); assert.equal(r.serie[8].cur, 56e6);
   assert.equal(r.mixes.canal[0].label, 'Mayoreo'); assert.equal(r.mixes.marca[0].label, 'Acteck'); assert.equal(r.mixes.categoria[0].label, 'Monitores');

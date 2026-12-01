@@ -94,7 +94,7 @@ test('1 · comprar ahora: agotado primero, «+ Solicitud» por SKU, «Agregar to
   assert.deepEqual(comprar.todos.map((c) => c.sku), ['AC-935777', 'BR-940010']);
   const html = texto(render(ComprarAhoraVista, { comprar, sensible: true, puedeEditar: true, enSolicitud: new Set(['BR-940010']) }));
   assert.match(html, /Comprar ahora/);
-  assert.match(html, /2 SKUs · 1,700 pz · \$16,000 USD/);
+  assert.match(html, /2 SKUs · 1,700 pz · \$16K USD/);
   assert.match(html, /agotado/);
   assert.match(html, /Agregar todos/);
   assert.match(html, /en solicitud/);
@@ -123,7 +123,7 @@ test('2 · arribos por PO y ficha de PO: contenedor, naviera, urge/justo/holgado
   assert.doesNotMatch(texto(render(ArribosVista, { arribos, sensible: false })), /USD/);
 
   const ficha = texto(render(FichaPOVistaWeb, { po, sensible: true }));
-  for (const t of ['MSKU1234567', 'MAERSK', 'en el mar', 'ETD', '20 oct', '5 dic', 'Guadalajara', 'AC-935777', '600', 'urge', 'Compartir arribo', '$3,000 USD']) assert.ok(ficha.includes(t), `la ficha debe traer «${t}»`);
+  for (const t of ['MSKU1234567', 'MAERSK', 'en el mar', 'ETD', '20 oct', '5 dic', 'Guadalajara', 'AC-935777', '600', 'urge', 'Compartir arribo', '$3K USD']) assert.ok(ficha.includes(t), `la ficha debe traer «${t}»`);
   assert.doesNotMatch(texto(render(FichaPOVistaWeb, { po, sensible: false })), /USD/);
   const holgada = texto(render(FichaPOVistaWeb, { po: arribos.find((p) => p.po === 'ABT290') }));
   assert.match(holgada, /holgado/);
@@ -224,7 +224,7 @@ test('4 · Producto 360 web: las cuatro caras; costo, margen y USD sólo con per
   const arribos = sop.arribosPorPo({ transito: [TRANSITO[0]], porSku, hoy: HOY });
   const abasto = { row, arribos, puedeEditar: true, cantidad: 1200, enSolicitud: false };
   const ab = texto(render(Producto360Vista, { ...base, cara: 'abasto', sensible: true, abasto }));
-  for (const t of ['Está agotado con demanda', 'la PO ABT300 llega el 5 de diciembre', 'Cobertura', 'Agotado', 'Sugerido', '1,200 pz', '$6,000 USD', 'Lo que llega', 'Por qué 1,200 pz', 'Venta real de 400 pz/mes', 'Agregar a solicitud']) assert.ok(ab.includes(t), `Abasto debe traer «${t}»`);
+  for (const t of ['Está agotado con demanda', 'la PO ABT300 llega el 5 de diciembre', 'Cobertura', 'Agotado', 'Sugerido', '1,200 pz', '$6K USD', 'Lo que llega', 'Por qué 1,200 pz', 'Venta real de 400 pz/mes', 'Agregar a solicitud']) assert.ok(ab.includes(t), `Abasto debe traer «${t}»`);
   assert.doesNotMatch(texto(render(Producto360Vista, { ...base, cara: 'abasto', sensible: false, abasto })), /USD/);
   assert.match(texto(render(Producto360Vista, { ...base, cara: 'abasto', abasto: { row: null, arribos: [] } })), /Sin datos de abasto/);
 

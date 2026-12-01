@@ -28,18 +28,22 @@ export function money(n) {
 }
 
 /**
- * Parte numérica abreviada SIN perder cifras (2026-12-01, Fernando: «no únicamente 3.52, quiero ver 3,524»):
- *   ≥ 1,000 M → «1,234M» · ≥ 100 K → «3,352K» / «820K» · menos → «82,340». Conserva el signo. Es la única regla:
- *   todo formato compacto de dinero del dashboard pasa por aquí (antes cada pantalla pintaba «3.35M» a su modo).
+ * Parte numérica abreviada SIN perder cifras (2026-12-01, Fernando: «no únicamente 3.52, quiero ver 3,524» y después
+ * «cuando sí hay millones déjalo en M; antes de un millón déjales la K»):
+ *   ≥ 1 M → millones con TRES decimales «3.352M» · «20.128M» · «1,234.567M»
+ *   ≥ 100 K → «820K» · ≥ 1 K → un decimal «86.4K» (sin «.0») · menos → la cifra «950». Conserva el signo.
+ * Es la única regla: todo formato compacto de dinero del dashboard pasa por aquí.
  */
+const NUM_M3 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 export function compacto(n) {
   const v = Number(n) || 0, a = Math.abs(v), s = v < 0 ? '-' : '';
-  if (a >= 1e9) return `${s}${NUM_INT.format(Math.round(a / 1e6))}M`;
-  if (a >= 1e5) return `${s}${NUM_INT.format(Math.round(a / 1e3))}K`;
-  return `${s}${NUM_INT.format(Math.round(a))}`;
+  if (a >= 999500) return `${s}${NUM_M3.format(a / 1e6)}M`;
+  if (a >= 99950) return `${s}${Math.round(a / 1e3)}K`;
+  if (a >= 999.5) return `${s}${(a / 1e3).toFixed(1).replace(/\.0$/, '')}K`;
+  return `${s}${Math.round(a)}`;
 }
 
-/** $3,352K · $820K · $82,340 — para KPIs y ejes. Nulo/NaN → '—'. 0 → '$0'. */
+/** $3.352M · $820K · $86.4K · $950 — para KPIs y ejes. Nulo/NaN → '—'. 0 → '$0'. */
 export function moneyCompact(n) {
   if (!esNumero(n)) return '—';
   const v = aNumero(n);
