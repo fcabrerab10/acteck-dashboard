@@ -3203,6 +3203,15 @@ test('4.15.2: ventanasOficina() con tope y estado «viaje» tolerante', () => {
   assert.equal(n(ventanasOficina([{ presencia: null }], 4)), 4);
 });
 
+test('4.15.10: textoEtiqueta() no deja paréntesis ni comillas abiertas al recortar', () => {
+  assert.equal(textoEtiqueta('Plaza (Andares Zapopan Norte)'), 'Plaza…');
+  assert.equal(textoEtiqueta('Sucursal «Centro Histórico de León»'), 'Sucursal…');
+  assert.equal(textoEtiqueta('(GDL) Plaza Andares Zapopan Norte'), '(GDL) Plaza Andares…');
+  assert.equal(textoEtiqueta('(Zapopan Norte Plaza Andares Sur)'), 'Zapopan Norte Plaza…');
+  assert.equal(textoEtiqueta('Guadalajara / Zapopan / Tlaquepaque'), 'Guadalajara / Zapopan…');
+  assert.equal(textoEtiqueta('Plaza (Andares)'), 'Plaza (Andares)'); // sin recorte no se toca
+  assert.equal(textoEtiqueta('Centro Comercial Galerías (Norte)', 22), 'Centro Comercial…');
+});
 test('4.15.8: textoEtiqueta() junta acentos y cuenta emojis compuestos como uno', () => {
   assert.equal(textoEtiqueta('Me\u0301rida'), 'Mérida'); assert.equal(textoEtiqueta('Le\u0301on').length, 4);
   assert.equal(textoEtiqueta('Sucursa\u0301l Quere\u0301taro Centro'), 'Sucursál Querétaro…'); assert.equal(textoEtiqueta('Quere\u0301taro'.repeat(1), 5), 'Quer…');

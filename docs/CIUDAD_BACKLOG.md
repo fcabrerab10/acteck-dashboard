@@ -200,6 +200,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (4.15.7) `textoEtiqueta()` quita caracteres de control e invisibles (BOM, ancho cero, guion suave); antes cuadritos en el letrero y contaban para el recorte.
   - [x] (4.15.8) `textoEtiqueta()` junta acentos descompuestos (NFC) y cuenta por grafema (👨‍💻, banderas = uno): ya no recorta antes de tiempo ni parte un emoji o deja un acento suelto.
   - [x] (4.15.9) 2026-12-01 00:56 · `enMinutos()` lee unidades en inglés («2 hours», «1 hour and 30 minutes», «1 hour and a half», «in 45 minutes», «2 days», «1 week», «30 secs»); antes sin texto en la cuenta regresiva de reuniones; +1 prueba (284).
+  - [x] (4.15.10) 2026-12-01 01:16 · `textoEtiqueta()`: el recorte ya no deja paréntesis, corchetes ni comillas abiertas sin cerrar («Plaza (Andares Zapopan…» → «Plaza…») ni un signo de apertura o diagonal colgando antes de «…»; +1 prueba (285).
   - [x] (4.15.1) 2026-11-30 22:15 · `enMinutos()` con menos de 48 h dice días y horas («en 1 d 3 h»; antes 36 h salía «en 2 d» y 25 h «en 1 d» en la burbuja y misión de reunión); +1 prueba (277).
   - [x] (4.15.2) 2026-11-30 22:35 · `ventanasOficina()` con tope de 200 ventanas (un total enorme ya no arma un arreglo gigante) y lee el estado «viaje» sin importar mayúsculas/espacios (« Viaje » ya apaga su ventana); +1 prueba (278).
   - [x] (4.15.6) 2026-11-30 23:55 · Días hábiles en singular y otras formas («1 día hábil», «1 día natural», «2 días laborables», «3 días de calendario»): `numero()` / `faltanDias()` / `haceDias()` los leen (antes 0 / sin texto en ETAs y tarjetas); +1 prueba (281).
@@ -528,6 +529,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-12-01 01:16 · v4.15.10 · Etiquetas flotantes recortadas sin paréntesis, corchetes ni comillas abiertas sin cerrar, ni signo de apertura o diagonal colgando antes de «…»; +1 prueba (285).
 - 2026-12-01 00:36 · v4.15.8 · Etiquetas flotantes: acentos descompuestos se juntan y emojis compuestos/banderas cuentan como uno al recortar (antes recorte temprano y emojis partidos); +1 prueba (283).
 - 2026-12-01 00:15 · v4.15.7 · Etiquetas flotantes sin caracteres de control ni invisibles (BOM, espacio de ancho cero, guion suave, marcas de dirección; el ZWJ de emojis se queda); +1 prueba (282).
 - 2026-11-30 23:36 · v4.15.5 · Etiquetas flotantes sin «[object Object]» ni «NaN» (`textoEtiqueta()` sólo texto/número finito); +1 prueba (280).
