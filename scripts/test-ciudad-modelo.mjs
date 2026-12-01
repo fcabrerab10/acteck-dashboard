@@ -3203,6 +3203,13 @@ test('4.15.2: ventanasOficina() con tope y estado «viaje» tolerante', () => {
   assert.equal(n(ventanasOficina([{ presencia: null }], 4)), 4);
 });
 
+test('4.15.12: textoEtiqueta() no duplica «…» ni deja comillas simples tipográficas abiertas', () => {
+  assert.equal(textoEtiqueta('Andares… Zapopan Centro Comercial Grande', 12), 'Andares…');
+  assert.equal(textoEtiqueta('Andares... Zapopan Centro Comercial Grande', 13), 'Andares…');
+  assert.equal(textoEtiqueta('Tienda ‘Centro comercial grande’ Zapopan', 16), 'Tienda…');
+  assert.equal(textoEtiqueta('Bodega ‹Norte Poniente Grande›', 16), 'Bodega…');
+  assert.equal(textoEtiqueta('Tienda ‘Centro’'), 'Tienda ‘Centro’'); // sin recorte no se toca
+});
 test('4.15.10: textoEtiqueta() no deja paréntesis ni comillas abiertas al recortar', () => {
   assert.equal(textoEtiqueta('Plaza (Andares Zapopan Norte)'), 'Plaza…');
   assert.equal(textoEtiqueta('Sucursal «Centro Histórico de León»'), 'Sucursal…');

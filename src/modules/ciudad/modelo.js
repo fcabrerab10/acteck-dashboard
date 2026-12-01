@@ -178,10 +178,11 @@ export function textoEtiqueta(texto, max = 24) {
   if (esp >= Math.floor(max * 0.6)) corte = corte.slice(0, esp);
   // 4.15.10: el recorte no deja un paréntesis, corchete o comilla abierta sin cerrar («Plaza (Andares Zapopan…» → «Plaza…»;
   // si antes del signo quedan menos de 3 caracteres sólo se quita el signo) ni un signo de apertura o diagonal colgando al final.
-  const ABRE = { '(': ')', '[': ']', '{': '}', '«': '»', '“': '”', '¿': '?', '¡': '!' };
+  // 4.15.12: también comillas simples tipográficas ‘…’ y ‹…›; un «…» o «...» que ya traía el texto ya no se duplica («Andares……»).
+  const ABRE = { '(': ')', '[': ']', '{': '}', '«': '»', '“': '”', '‘': '’', '‹': '›', '¿': '?', '¡': '!' };
   const pila = []; for (let i = 0; i < corte.length; i++) { const c = corte[i]; if (ABRE[c]) pila.push(i); else if (pila.length && ABRE[corte[pila[pila.length - 1]]] === c) pila.pop(); }
-  if (pila.length) { const i = pila[0]; corte = corte.slice(0, i).trim().length >= 3 ? corte.slice(0, i) : corte.slice(0, i) + corte.slice(i + 1).replace(/[()[\]{}«»“”¿?¡!]/g, ''); }
-  return corte.replace(/[\s.,;:·\-–—/\\(\[{«“¿¡'"]+$/u, '') + '…';
+  if (pila.length) { const i = pila[0]; corte = corte.slice(0, i).trim().length >= 3 ? corte.slice(0, i) : corte.slice(0, i) + corte.slice(i + 1).replace(/[()[\]{}«»“”‘’‹›¿?¡!]/g, ''); }
+  return corte.replace(/[\s.,;:·…\-–—/\\(\[{«“‘‹„¿¡'"]+$/u, '') + '…';
 }
 
 export function etiquetasSinEncimar(cajas, margen = 4) {
