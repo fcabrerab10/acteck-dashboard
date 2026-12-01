@@ -1373,6 +1373,8 @@ export function porcentaje(v, op) { // 4.7.62: opciones null o que no son objeto
   const k = Math.round(crudo); if (!Number.isFinite(k)) return '—';
   // 4.12.147: un positivo chico que redondea a 0 (0.3 % del inventario, 0.4 % de la cuota) dice «<1 %», no «0 %» como si no hubiera nada.
   if (k === 0 && crudo > 0) return `${signo ? '+' : ''}<1 %`;
+  // 4.15.20: casi completo (99.5 % – 99.99 %) dice «>99 %», no «100 %» como si la cuota o la meta ya estuvieran cumplidas.
+  if (k === 100 && crudo < 100) return `${signo ? '+' : ''}>99 %`;
   const z = k === 0 ? 0 : k; return `${signo && z > 0 ? '+' : ''}${z.toLocaleString('es-MX')} %`;
 }
 // DSO de la cartera (4.7.26): días redondeados en singular/plural con miles es-MX («DSO 45 días», «DSO 1 día»);

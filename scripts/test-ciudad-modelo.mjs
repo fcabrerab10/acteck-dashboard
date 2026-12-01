@@ -3286,3 +3286,8 @@ test('haceDias()/faltanDias(): minutos, segundos y «un momento» = hoy (4.15.17
   assert.equal(faltanDias('in 10 minutes'), 'hoy'); assert.equal(faltanDias('en un rato'), 'hoy'); assert.equal(haceDias('5 m'), '');
   assert.equal(haceDias('3 meses'), 'hace 3 meses'); assert.equal(dsoTexto('5 minutos'), '');
 });
+
+test('porcentaje(): casi 100 dice «>99 %», no «100 %» (4.15.20)', () => {
+  for (const [v, r] of [[99.6, '>99 %'], [99.5, '>99 %'], ['99.9 %', '>99 %'], ['Avance: 999 de 1000', '>99 %'], [100, '100 %'], [100.4, '100 %'], [99.4, '99 %'], ['100 %', '100 %']]) assert.equal(porcentaje(v), r, String(v));
+  assert.equal(porcentaje(99.7, { signo: true }), '+>99 %');
+});

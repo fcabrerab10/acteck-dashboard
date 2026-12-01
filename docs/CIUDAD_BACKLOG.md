@@ -178,6 +178,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (3.90.81) Pruebas de coherencia: proyección (GDL en el origen, rumbos de Monterrey/Mérida/Tijuana), coordenadas del catálogo dentro de México, cada cuenta con color y sede existente, `CIUDAD_POR_ESTADO` válido, `hexCss` y `norm`.
   - [x] (3.90.82) Legibilidad de nombres: `nombreCiudad()` puro y probado (acentos «San Luis Potosí», «Ciudad Juárez», conectores en minúscula «Lagos de Moreno», CDMX) en etiquetas, pines, tarjetas de ciudad/camión/vendedor, buscador y minimapa.
   - [x] (4.12.1) Tarjeta de la oficina: pendientes/hechas/genéricos en texto o negativos ya no se concatenan ni restan.
+  - [x] (4.15.20) 2026-12-01 04:36 · `porcentaje()`: lo casi completo (99.5 %–99.99 %) dice «>99 %» en vez de «100 %», para que una cuota o meta a punto no se vea cumplida; +1 bloque de aserciones.
   - [x] (4.15.19) 2026-12-01 04:16 · `pluralEs()`: siglas en S/X no cambian («CEDIS», «UPS»; antes «CEDISs») y el nombre propio tras la primera palabra se queda («tienda Liverpool» → «tiendas Liverpool»; antes «Liverpooles»), salvo frases en tipo título; +1 bloque de aserciones.
   - [x] (4.15.18) 2026-12-01 03:57 · `pluralEs()`: palabras llanas en -n ganan tilde en plural («examen» → «exámenes», «volumen» → «volúmenes», «orden de compra» → «órdenes de compra», «imagen» → «imágenes»; antes sin tilde) e irregulares («régimen» → «regímenes», «carácter» → «caracteres»); +1 bloque de aserciones.
   - [x] (4.15.17) `haceDias()` / `faltanDias()`: «hace 5 minutos», «en 10 min», «hace un momento» = hoy.
