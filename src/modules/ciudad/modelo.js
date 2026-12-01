@@ -2202,10 +2202,12 @@ export function formaArbol(x = 0, z = 0) {
 // Ventanas de la oficina (3.90.70, kit low-poly): cuántas se prenden según quién está (todos menos los de viaje), repartidas
 // parejo entre las `total` ventanas. Sin personas: el patrón de siempre (2 de cada 3).
 export function ventanasOficina(personas = [], total = 12) {
-  total = Number.isFinite(Number(total)) && Number(total) >= 0 ? Math.round(Number(total)) : 12;
+  // 4.15.2: tope de 200 ventanas (un total enorme, p. ej. 1e9, ya no arma un arreglo gigante y congela la pestaña) y el estado
+  // «viaje» se lee sin importar mayúsculas/espacios/acentos (« Viaje » apagaba igual que 'viaje'; antes contaba como presente).
+  total = Number.isFinite(Number(total)) && Number(total) >= 0 ? Math.min(200, Math.round(Number(total))) : 12;
   personas = (Array.isArray(personas) ? personas : []).filter(Boolean);
   if (!personas.length) return Array.from({ length: total }, (_, k) => k % 3 !== 0);
-  const n = Math.round(total * personas.filter((p) => p.presencia?.estado !== 'viaje').length / personas.length);
+  const n = Math.round(total * personas.filter((p) => !esClase(p.presencia?.estado, 'viaje')).length / personas.length);
   return Array.from({ length: total }, (_, k) => Math.floor((k + 1) * n / total) > Math.floor(k * n / total));
 }
 

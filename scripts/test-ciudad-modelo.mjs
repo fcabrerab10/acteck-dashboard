@@ -3188,3 +3188,10 @@ test('4.15.1: enMinutos() con menos de 48 h dice días y horas', () => {
   assert.equal(enMinutos(2879), 'en 2 d'); assert.equal(enMinutos(2850), 'en 2 d'); assert.equal(enMinutos(2880), 'en 2 d');
   assert.equal(enMinutos('1 d 23 h'), 'en 1 d 23 h'); assert.equal(enMinutos(60 * 72), 'en 3 d');
 });
+test('4.15.2: ventanasOficina() con tope y estado «viaje» tolerante', () => {
+  assert.equal(ventanasOficina([], 1e9).length, 200); assert.equal(ventanasOficina([], 200).length, 200); assert.equal(ventanasOficina([], 12).length, 12);
+  const n = (v) => v.filter(Boolean).length;
+  assert.equal(n(ventanasOficina([{ presencia: { estado: ' Viaje ' } }, { presencia: { estado: 'VIAJE' } }], 4)), 0);
+  assert.equal(n(ventanasOficina([{ presencia: { estado: 'disponible' } }, { presencia: { estado: 'Viaje' } }], 4)), 2);
+  assert.equal(n(ventanasOficina([{ presencia: null }], 4)), 4);
+});
