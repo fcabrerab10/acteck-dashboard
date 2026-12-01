@@ -1673,6 +1673,18 @@ test('pendientesTexto(): singular/plural con miles es-MX; nulo o ilegible cuenta
   assert.equal(pendientesTexto('tres', 'una'), '3 pendientes hoy · 1 hecha'); assert.equal(pendientesTexto('Tareas: dos', 'Total 1,200'), '2 pendientes hoy · 1,200 hechas');
   for (const x of ['Pendientes', 'Pendientes: ', 'pend.', 'Hechas: -2', 'abc', 'media', null, Infinity, {}]) assert.equal(conteoTareas(x), 0, String(x));
   assert.equal(conteoTareas(' 7 '), 7); assert.equal(conteoTareas('Pendiente: 1'), 1);
+  // 4.13.1: avance «N de M» → N.
+  assert.equal(conteoTareas('3/5'), 3); assert.equal(conteoTareas('3 de 5'), 3); assert.equal(conteoTareas('Hechas: 2 of 7'), 2);
+  assert.equal(conteoTareas('dos de cinco'), 0); assert.equal(conteoTareas('tres de 5'), 3); assert.equal(conteoTareas('1,200 / 1,500'), 1200);
+  assert.equal(conteoTareas('3 de 5 tareas'), 3); assert.equal(pendientesTexto('4/6', '2 de 6'), '4 pendientes hoy · 2 hechas');
+  // 4.13.2: nota al final, «más de» / «+», palabra antes del total y enteros.
+  assert.equal(conteoTareas('3 (urgentes)'), 3); assert.equal(conteoTareas('Pendientes: 4 [aprox.]'), 4);
+  assert.equal(conteoTareas('más de 10'), 10); assert.equal(conteoTareas('10+'), 10); assert.equal(conteoTareas('more than 2'), 2);
+  assert.equal(conteoTareas('3 pendientes de 5'), 3); assert.equal(conteoTareas('2 tareas / 7'), 2);
+  assert.equal(conteoTareas('3.7'), 4); assert.equal(conteoTareas(2.4), 2); assert.equal(conteoTareas('(3)'), 0); assert.equal(conteoTareas('más de'), 0);
+  assert.equal(conteoTareas('unas 3'), 3); assert.equal(conteoTareas('alrededor de 4'), 4); assert.equal(conteoTareas('casi 5'), 5);
+  assert.equal(conteoTareas('unos 12 pendientes'), 12); assert.equal(conteoTareas('3 hoy'), 3); assert.equal(conteoTareas('2 para hoy'), 2);
+  assert.equal(conteoTareas('about 3 today'), 3); assert.equal(conteoTareas('unas'), 0); assert.equal(conteoTareas('hoy'), 0);
   const m = { personas: [] }; const t = tarjetaDe({ tipo: 'persona', persona: { nombre: 'Ana', pendientes: 'Pendientes: 3', hechas: '1 hecha' } }, m);
   assert.deepEqual(t.numeros.slice(-2).map((x) => x[1]), ['3', '1']);
 });
