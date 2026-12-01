@@ -198,6 +198,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (4.3.10) `rumboBarcos()` toma la ETA en texto («3», « 4 ») y trata la vacía o basura como sin ETA (antes «» se leía como 0 y el barco salía atracado) y acepta algo que no es lista; `acomodoEscritorios()` redondea n (3.7 → 3) y `cols` 0 ya no da NaN.
   - [x] (4.3.11) `acomodoRacks()` aguanta `cols` 0/decimal (antes x NaN/Infinity en los racks del CEDIS), `maxNiveles` inválido, marcas vacías y algo que no es lista; `circuitoVendedor()` acepta `tieneRuta` que no es función y `max` 0/decimal.
   - [x] (4.15.12) `textoEtiqueta()` ya no duplica «…» cuando el corte cae tras unos puntos suspensivos del texto («Andares……») y trata las comillas simples tipográficas ‘…’ y ‹…› como las demás al recortar.
+  - [x] (4.15.13) `vistaCiudad()` lee centro, medidas, ángulo y aspecto en texto («12»): antes un centro en texto no viajaba y una medida en texto encuadraba como 8; medida negativa o basura → 8.
   - [x] (4.15.7) `textoEtiqueta()` quita caracteres de control e invisibles (BOM, ancho cero, guion suave); antes cuadritos en el letrero y contaban para el recorte.
   - [x] (4.15.8) `textoEtiqueta()` junta acentos descompuestos (NFC) y cuenta por grafema (👨‍💻, banderas = uno): ya no recorta antes de tiempo ni parte un emoji o deja un acento suelto.
   - [x] (4.15.9) 2026-12-01 00:56 · `enMinutos()` lee unidades en inglés («2 hours», «1 hour and 30 minutes», «1 hour and a half», «in 45 minutes», «2 days», «1 week», «30 secs»); antes sin texto en la cuenta regresiva de reuniones; +1 prueba (284).
@@ -531,6 +532,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-12-01 02:16 · v4.15.13 · Viajar a una ciudad: `vistaCiudad()` acepta centro/medidas/ángulo/aspecto en texto (antes no viajaba o encuadraba chico); +3 aserciones (287).
 - 2026-12-01 01:56 · v4.15.12 · Etiquetas flotantes: sin «……» doble al recortar tras puntos suspensivos y sin comillas simples tipográficas ‘ ‹ abiertas; +1 prueba (287).
 - 2026-12-01 01:16 · v4.15.10 · Etiquetas flotantes recortadas sin paréntesis, corchetes ni comillas abiertas sin cerrar, ni signo de apertura o diagonal colgando antes de «…»; +1 prueba (285).
 - 2026-12-01 00:36 · v4.15.8 · Etiquetas flotantes: acentos descompuestos se juntan y emojis compuestos/banderas cuentan como uno al recortar (antes recorte temprano y emojis partidos); +1 prueba (283).

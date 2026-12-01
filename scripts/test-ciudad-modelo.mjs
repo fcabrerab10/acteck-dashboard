@@ -235,6 +235,9 @@ test('Viajar: vistaCiudad encuadra el distrito de cerca y nivelVista distingue b
   for (const aspecto of [0.5, 1, 2.4]) assert.ok(vistaCiudad(caja, { aspecto }).zoom <= DETALLE.gente, `aspecto ${aspecto} dentro del tope`);
   assert.equal(vistaCiudad(null), null, 'sin distrito no rompe'); assert.equal(vistaCiudad({ x: NaN, z: 0 }), null);
   assert.ok(vistaCiudad({ x: 0, z: 0 }), 'sin medidas usa un tamaño por omisión');
+  assert.deepEqual(vistaCiudad({ x: '10', z: ' -5 ', ancho: '24', largo: '18' }, { ang: String(Math.PI / 4), aspecto: '1.6' }), vistaCiudad({ x: 10, z: -5, ancho: 24, largo: 18 }, { ang: Math.PI / 4, aspecto: 1.6 }), '4.15.13: centro y medidas en texto se leen');
+  assert.deepEqual(vistaCiudad({ x: 0, z: 0, ancho: -5, largo: 'abc' }), vistaCiudad({ x: 0, z: 0 }), 'medida negativa o basura → 8');
+  assert.equal(vistaCiudad({ x: 'abc', z: 0 }), null); assert.equal(vistaCiudad({ x: '', z: 0 }), null); assert.equal(vistaCiudad('caja'), null);
   const b = { cx: 0, cz: 0, zoom: 30 };
   assert.equal(nivelVista({ cx: 0, cz: 0, zoom: 30 }, b, c), 'base');
   assert.equal(nivelVista({ cx: c.cx, cz: c.cz, zoom: c.zoom }, b, c), 'ciudad', 'recién llegado a la ciudad');

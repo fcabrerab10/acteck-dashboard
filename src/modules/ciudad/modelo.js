@@ -406,10 +406,13 @@ export function enLaBase(v, b) { if (!v || !b || ![v.zoom, v.cx, v.cz, b.zoom, b
 // Viajar (3.90.16): Vista Ciudad = encuadre de las manzanas de un distrito ({ x, z, ancho, largo }) con la calle de enfrente;
 // el zoom no pasa de DETALLE.gente para que de cerca se vean la gente y las tiendas.
 export function vistaCiudad(caja, op) {
-  const { ang = Math.PI / 4, aspecto = 1.6 } = op && typeof op === 'object' ? op : {};
-  if (!caja || !Number.isFinite(caja.x) || !Number.isFinite(caja.z)) return null;
-  const w = Number.isFinite(caja.ancho) && caja.ancho > 0 ? caja.ancho : 8, l = Number.isFinite(caja.largo) && caja.largo > 0 ? caja.largo : 8;
-  const esq = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => ({ x: caja.x + a * w / 2, z: caja.z + b * l / 2 + (b > 0 ? 2 : 0), r: 2 }));
+  // 4.15.13: centro, medidas, ángulo y aspecto en texto («12») se leen; antes un centro en texto no viajaba (null) y
+  // una medida en texto encuadraba como 8 aunque el distrito fuera grande. Medida negativa/ilegible → 8.
+  const o = op && typeof op === 'object' ? op : {}; const ang = numO(o.ang, Math.PI / 4), aspecto = numO(o.aspecto, 1.6);
+  if (!caja || typeof caja !== 'object') return null;
+  const cx = numO(caja.x, NaN), cz = numO(caja.z, NaN); if (!Number.isFinite(cx) || !Number.isFinite(cz)) return null;
+  const w = medidaCaja(caja.ancho) || 8, l = medidaCaja(caja.largo) || 8;
+  const esq = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => ({ x: cx + a * w / 2, z: cz + b * l / 2 + (b > 0 ? 2 : 0), r: 2 }));
   return encuadre(esq, { ang, aspecto, margen: 1.2, min: 14, max: DETALLE.gente - 5 });
 }
 // Nivel para el botón: 'base' (campus), 'ciudad' (cerca de la ciudad a la que viajaste) o 'lejos' (mapa o en medio).
