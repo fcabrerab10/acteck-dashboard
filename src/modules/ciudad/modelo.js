@@ -1507,6 +1507,9 @@ const RANGO_TEMP = /^\s*(?:entre\s+|de\s+)?([-+−]?\d+(?:[.,]\d+)?)\s*[°º˚]?
 export function temperaturaTexto(v) {
   let x = v, f = false, kel = false;
   if (typeof v === 'string') {
+    // 4.15.11: «℃» / «℉» de un solo carácter (U+2103 / U+2109, APIs y hojas de Asia) y la etiqueta al final («24 °C máx»,
+    // «18° mín.», «24 actual»); antes salían vacíos en el clima de la barra.
+    v = v.replace(/℃/g, '°C').replace(/℉/g, '°F').replace(/\s+(?:m[aá]x(?:ima)?|m[ií]n(?:ima)?|actual|ahora|hoy)\.?\s*$/i, '');
     v = v.replace(TOLERANCIA, '$1').replace(ETIQUETA_TEMP, '').replace(/\s*[*†‡]+\s*$/, ''); // 4.12.197: «24 °C ± 1» // 4.12.192: nota al pie al final («24°*»)
     const pz = v.split(/\s*;\s*|,\s+/); if (pz.length > 1) v = pz.find((z) => /\d/.test(z)) ?? v; // «Soleado, 24°C»
     const rg = v.match(RANGO_TEMP); if (rg) { const a = leeNum(rg[1]), b = leeNum(rg[2]); if (a != null && b != null) v = `${Math.max(a, b)}${rg[3]}`; }

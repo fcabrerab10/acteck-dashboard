@@ -3248,3 +3248,8 @@ test('4.15.6 día hábil en singular, laborables y de calendario', () => {
   assert.equal(faltanDias('1 día hábil'), 'mañana'); assert.equal(faltanDias('2 días laborables'), 'en 2 d');
   assert.equal(haceDias('hace 2 días laborables'), 'hace 2 d'); assert.equal(numero('días laborables'), 0);
 });
+test('temperaturaTexto(): «℃» / «℉» de un carácter y etiqueta al final (4.15.11)', () => {
+  assert.equal(temperaturaTexto('24℃'), '24°'); assert.equal(temperaturaTexto('75℉'), '24°'); assert.equal(temperaturaTexto('-3 ℃'), '-3°');
+  assert.equal(temperaturaTexto('24 °C máx'), '24°'); assert.equal(temperaturaTexto('18° mín.'), '18°'); assert.equal(temperaturaTexto('24 actual'), '24°');
+  assert.equal(temperaturaTexto('18-24 ℃ max'), '24°'); assert.equal(temperaturaTexto('máx'), ''); assert.equal(temperaturaTexto('℃'), '');
+});
