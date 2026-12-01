@@ -178,6 +178,10 @@ Principios que no se rompen en ninguna etapa:
   - [x] (3.90.81) Pruebas de coherencia: proyección (GDL en el origen, rumbos de Monterrey/Mérida/Tijuana), coordenadas del catálogo dentro de México, cada cuenta con color y sede existente, `CIUDAD_POR_ESTADO` válido, `hexCss` y `norm`.
   - [x] (3.90.82) Legibilidad de nombres: `nombreCiudad()` puro y probado (acentos «San Luis Potosí», «Ciudad Juárez», conectores en minúscula «Lagos de Moreno», CDMX) en etiquetas, pines, tarjetas de ciudad/camión/vendedor, buscador y minimapa.
   - [x] (4.12.1) Tarjeta de la oficina: pendientes/hechas/genéricos en texto o negativos ya no se concatenan ni restan.
+  - [x] (4.18.5) 2026-12-01 15:56 · `haceDias()` / `faltanDias()`: más de 20 años (centinelas 9999, 99999, 365000 días) salen vacíos en vez de «hace 27 años» / «en 273 años» en la bitácora y la tarjeta del camión; +1 bloque de aserciones.
+  - [x] (4.18.4) 2026-12-01 15:38 · Tarjeta del camión: con fecha centinela («1900-01-01», «9999-12-31») el renglón «Salió» dice «—» y no se pone ámbar (antes «hace 127 años» / «Sale · en 7,978 años»); +1 bloque de aserciones.
+  - [x] (4.18.3) 2026-12-01 15:36 · `fechaCorta()`: fechas centinela del ERP/Excel («1900-01-01», «1899-12-30», «1970-01-01», «9999-12-31», «2099-12-31»; más de 20 años de hoy) salen «—» en tarjetas de barco y camión en vez de «1 ene 1900»; +1 bloque de aserciones.
+  - [x] (4.18.2) 2026-12-01 15:16 · `nombrePersona()`: relleno del ERP/Sheets como nombre («N/A», «-», «0», «???», «Sin nombre», «Por asignar», «No asignado», «Desconocido», «TBD», «XXX») usa el correo (antes el globo y la tarjeta de persona decían «N/A» / «Sin Asignar»); un número de empleado queda sólo si no hay correo; +1 bloque de aserciones.
   - [x] (4.15.25) 2026-12-01 06:16 · `dsoTexto()`: montos («$1,200.50», «MXN 45», «45 pesos») y días imposibles (más de 10 años: centinelas 9999, 99999, «1.2 M») salen vacíos en vez de «DSO 9,999 días» en el banco y el aviso de cartera; +1 bloque de aserciones.
   - [x] (4.15.24) 2026-12-01 05:56 · `temperaturaTexto()`: lecturas imposibles (fuera de −95 °C a 65 °C: centinelas «-9999», «999.9», «200°F», «1000 K») salen vacías en vez de «-9999°» en la barra del clima; +1 bloque de aserciones.
   - [x] (4.15.23) 2026-12-01 05:36 · `llegaBarco()`: el retraso en texto («3 días tarde», «2 d de retraso», «atrasado 5 días», «retraso de 4 d», «hace 3 días») y «ayer» / «antier» salen como días tarde (antes «sin ETA»); +1 bloque de aserciones.
@@ -544,6 +548,8 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-12-01 15:38 · v4.18.4 · Tarjeta del camión: fechas centinela ya no dicen «hace 127 años»; salen «—».
+- 2026-12-01 15:36 · v4.18.3 · Tarjetas: fechas centinela («1 ene 1900», «31 dic 9999») ya no se muestran; salen «—».
 - 2026-12-01 05:56 · v4.15.24 · Clima: temperaturas imposibles del sensor («-9999», «999.9») ya no salen como «-9999°»; se ocultan.
 - 2026-12-01 05:36 · v4.15.23 · ETA de barcos: «3 días tarde», «2 d de retraso», «hace 3 días», «ayer» se leen como días tarde (antes «sin ETA»).
 - 2026-12-01 04:56 · v4.15.21 · Pulido: «sin pendientes hoy» y sin «· 0 hechas» en el globo de cada persona.

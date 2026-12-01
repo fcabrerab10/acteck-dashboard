@@ -1124,8 +1124,11 @@ export function fechaCorta(x, hoy) {
   // dic») se lee sin él; antes sin fecha en tarjetas de barco y camión. Sólo si sin quitarlo no se leía («Mar 15» = marzo).
   const sinDia = typeof x === 'string' ? x.replace(DIA_SEMANA_INICIO, '') : x;
   const f = fechaIso(x) || fechaSinAnio(x, hoy) || (sinDia !== x ? fechaIso(sinDia) || fechaSinAnio(sinDia, hoy) : ''); if (!f) return '';
+  // 4.18.3: fechas centinela del ERP/Excel («1900-01-01», «1899-12-30», «1970-01-01», «9999-12-31», «2099-12-31»: más de 20
+  // años antes o después de hoy) salen vacías (la tarjeta pone «—») en vez de «1 ene 1900» o «31 dic 9999».
+  const anio = Number(f.slice(0, 4)), anioHoy = fechaHoy(hoy).getFullYear(); if (Math.abs(anio - anioHoy) > 20) return '';
   const c = new Date(`${f}T12:00:00`).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' }).replace(/\.$/, '');
-  return Number(f.slice(0, 4)) === fechaHoy(hoy).getFullYear() ? c : `${c} ${f.slice(0, 4)}`;
+  return anio === anioHoy ? c : `${c} ${f.slice(0, 4)}`;
 }
 // Última sincronización en la bitácora (4.12.26) con las palabras del importador (`frescura.js`): 'success'/'ok' → «Se
 // actualizaron los datos», 'warning' → «… · con avisos», 'error' → ⚠️ «Falló una actualización de datos». Antes salía el
@@ -1270,7 +1273,11 @@ function ordenNatural(n) {
   return a >= 1 && a <= 3 && b >= 1 && b <= 2 && !AREAS_NOMBRE.has(norm(m[2]).toLowerCase().replace(/\.$/, '')) ? `${m[2]} ${m[1]}` : n;
 }
 export function nombrePersona(p) {
-  const n = ordenNatural(unirTexto(p?.nombre).replace(/\s+/g, ' '));
+  // 4.18.2: relleno del ERP/Sheets («N/A», «-», «0», «???», «Sin nombre», «Por asignar», «Desconocido», «TBD», «XXX») no es
+  // nombre: se usa el correo (antes el globo y la tarjeta decían «N/A» o «Sin Asignar»).
+  let n = ordenNatural(unirTexto(p?.nombre).replace(/\s+/g, ' '));
+  const clave = /[1-9]/.test(n) && !/\p{L}/u.test(n) ? n : ''; // un número de empleado («123») queda si no hay correo
+  if (!/\p{L}/u.test(n) || /^\s*(?:n\s*\/\s*a|n\.\s*a\.?|s\s*\/\s*n|sin\s+(?:nombre|asignar|asignad[oa]|dato|datos|info)|no\s+asignad[oa]|por\s+asignar|desconocid[oa]|ningun[oa]?|tbd|x{2,})\s*\.?\s*$/i.test(n)) n = '';
   if (n && /\p{L}/u.test(n) && (!/\p{Ll}/u.test(n) || !/\p{Lu}/u.test(n))) {
     // 4.12.89: también tras guion o apóstrofo («ANA-MARÍA O'NEIL» → «Ana-María O'Neil»; antes «Ana-maría O'neil»).
     // 4.12.107: signos al inicio («(», comillas, ««») se apartan como en `nombreCiudad()`: «(JP)» → «(JP)» (sigla sin vocal),
@@ -1291,7 +1298,7 @@ export function nombrePersona(p) {
     .map((w) => w.charAt(0).toLocaleUpperCase('es-MX') + w.slice(1).toLocaleLowerCase('es-MX') + (/^\p{L}$/u.test(w) ? '.' : ''))
     // 4.12.153: el nombre sacado del correo también recupera acentos comunes («jose.perez@» → «José Pérez»; antes «Jose Perez»).
     .map((w) => (/[áéíóúñ]/i.test(w) ? w : ACENTOS_NOMBRE[norm(w)] || w)).join(' ');
-  return e || 'Persona';
+  return e || clave || 'Persona';
 }
 // Nombre de la tienda (4.7.39): «Pcel · Centro»; sin nombre de cuenta usa la clave, sin sucursal sólo la cuenta,
 // sin nada «Tienda». Es también la llave con que la tarjeta encuentra la tienda tocada (antes «Pcel · null» y la
@@ -1393,6 +1400,7 @@ export function porcentaje(v, op) { // 4.7.62: opciones null o que no son objeto
 // 0, negativo o ilegible no pone texto (antes «DSO 45.678 d» / «DSO 0 d» en el aviso de cartera del panel).
 // Antigüedad en días (4.7.28): «hoy» (0 o futuro), «ayer», «hace 1,200 d» con miles es-MX y redondeada (antes «hace 1200 d»,
 // «hace 2.6 d»); ilegible → ''. Bitácora (camiones/arribos) y tarjeta del camión.
+const DIAS_CENTINELA = 7305; // 4.18.5: 20 años; más es un centinela, no un plazo ni una antigüedad
 export function haceDias(v) {
   // 4.7.77: con `leeNum()`: texto en blanco (« ») y listas (`[]`) ya no dicen «hoy».
   // 4.12.119: antigüedad ya escrita como pasado («hace 3 días», «3 días atrás», «desde hace 2 semanas», «2 meses de antigüedad»,
@@ -1410,6 +1418,9 @@ export function haceDias(v) {
   }
   if (typeof v === 'string') v = v.replace(/^\s*(?:desde\s+)?hace\s+(?=\S)/i, '').replace(/\s+(?:atr[aá]s|de\s+antig[uü]edad)\.?\s*$/i, '');
   const n = leeDias(v); if (n == null) return ''; const k = Math.round(n);
+  // 4.18.5: más de 20 años (7,305 d: centinelas 9999, 99999, 365000) es relleno del ERP/hoja, no una antigüedad: vacío
+  // (antes «hace 27 años» / «hace 1,000 años» en la bitácora y la tarjeta del camión), como `fechaCorta()` con sus fechas.
+  if (k > DIAS_CENTINELA) return '';
   // 4.12.59: desde 60 días en meses y desde 365 en años («hace 3 meses», «hace 1 año»; antes «hace 1,200 d»).
   if (k <= 0) return 'hoy'; if (k === 1) return 'ayer';
   if (k < 60) return `hace ${k} d`;
@@ -1428,6 +1439,7 @@ export function faltanDias(v) {
     if (/^(?:desde\s+)?hace\s+\S/.test(t) || /\S\s+(?:atr[aá]s|de\s+antig[uü]edad)$/.test(t)) return haceDias(v) ? 'hoy' : '';
   }
   const n = leeDias(v); if (n == null) return ''; const k = Math.round(n);
+  if (k > DIAS_CENTINELA) return ''; // 4.18.5: «en 27 años» / «en 273 años» de un centinela → vacío, como `haceDias()`
   if (k <= 0) return 'hoy'; if (k === 1) return 'mañana';
   if (k < 60) return `en ${k} d`;
   if (k < 365) return `en ${Math.min(11, Math.round(k / 30.4))} meses`;
@@ -1965,8 +1977,9 @@ export function tarjetaDe(tag, modelo) {
     // Envío con más de 5 días en camino = ámbar.
     const c = sn(m.camiones).find((x) => x.folio === tag.folio);
     if (c) {
-      const nd = c.fecha ? dias(c.fecha, m.hoyIso || diaLocal().iso) : null, n = Number.isFinite(nd) ? nd : null; // fecha mala: sin «hace NaN d»
-      const fs = fechaIso(c.fecha); // 4.7.23: un Date ya no sale «Wed Oct 07»; ilegible → «—»
+      // 4.18.4: fecha centinela («1900-01-01», «9999-12-31»: `fechaCorta()` vacía) = sin fecha: «—» y sin ámbar (antes «hace 127 años»).
+      const fs = fechaCorta(c.fecha, m.hoyIso) ? fechaIso(c.fecha) : null; // 4.7.23: un Date ya no sale «Wed Oct 07»; ilegible → «—»
+      const nd = fs ? dias(c.fecha, m.hoyIso || diaLocal().iso) : null, n = Number.isFinite(nd) ? nd : null; // fecha mala: sin «hace NaN d»
       // 4.12.12: con fecha futura (factura/envío fechado adelante) el renglón dice «Sale · 26 nov · mañana» / «· en 3 d» (antes «Salió · 26 nov · hoy»).
       const futuro = n != null && n < 0, cuando = futuro ? faltanDias(-n) : haceDias(n); // 4.12.61: «en 3 meses» (antes «en 400 d»)
       const salio = fs ? unirTexto([fechaCorta(fs, m.hoyIso), cuando]) || fechaCorta(fs, m.hoyIso) : '—'; // 4.7.43: «6 oct · ayer» (antes «2026-10-06» crudo)
