@@ -3196,6 +3196,13 @@ test('4.15.2: ventanasOficina() con tope y estado «viaje» tolerante', () => {
   assert.equal(n(ventanasOficina([{ presencia: null }], 4)), 4);
 });
 
+test('4.15.8: textoEtiqueta() junta acentos y cuenta emojis compuestos como uno', () => {
+  assert.equal(textoEtiqueta('Me\u0301rida'), 'Mérida'); assert.equal(textoEtiqueta('Le\u0301on').length, 4);
+  assert.equal(textoEtiqueta('Sucursa\u0301l Quere\u0301taro Centro'), 'Sucursál Querétaro…'); assert.equal(textoEtiqueta('Quere\u0301taro'.repeat(1), 5), 'Quer…');
+  const emo = '👨\u200D💻'.repeat(11); assert.equal(textoEtiqueta(emo, 10), '👨\u200D💻'.repeat(9) + '…');
+  assert.ok(!/\u200D…$/.test(textoEtiqueta('👨\u200D💻🇲🇽'.repeat(8), 7)));
+  assert.equal(textoEtiqueta('🇲🇽 México'), '🇲🇽 México');
+});
 test('4.15.7: textoEtiqueta() quita caracteres de control e invisibles', () => {
   assert.equal(textoEtiqueta('\uFEFFGuadalajara'), 'Guadalajara'); assert.equal(textoEtiqueta('Mon\u200Bterrey\u00AD'), 'Monterrey');
   assert.equal(textoEtiqueta('\u0000Mérida\u0007'), 'Mérida'); assert.equal(textoEtiqueta('\uFEFFnull'), ''); assert.equal(textoEtiqueta('\u200B\u200B'), '');
@@ -3214,7 +3221,7 @@ test('4.15.4: textoEtiqueta() limpia y recorta etiquetas largas con «…»', ()
   assert.equal(textoEtiqueta('acteck. · Guadalajara'), 'acteck. · Guadalajara');
   assert.equal(textoEtiqueta('Ciudad Nezahualcóyotl, Estado de México'), 'Ciudad Nezahualcóyotl…');
   assert.equal(textoEtiqueta('ABCDEFGHIJKLMNOPQRSTUVWXYZ'), 'ABCDEFGHIJKLMNOPQRSTUVW…');
-  assert.equal(Array.from(textoEtiqueta('🏷️ '.repeat(40))).length <= 24, true);
+  assert.equal([...new Intl.Segmenter('es', { granularity: 'grapheme' }).segment(textoEtiqueta('🏷️ '.repeat(40)))].length <= 24, true); // 4.15.8: por grafema
   assert.equal(textoEtiqueta('Lagos de Moreno', 8), 'Lagos…'); assert.equal(textoEtiqueta('abcdefghij', 'x'), 'abcdefghij');
   assert.equal(textoEtiqueta('abcdefghij', 2).length <= 24, true);
 });

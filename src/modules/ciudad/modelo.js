@@ -162,6 +162,8 @@ export const esChico = (s) => { const n = numLegible(s); return Number.isFinite(
 // Texto de la etiqueta flotante (4.15.4): limpia espacios, null/undefined → '' y recorta a `max` caracteres visibles
 // (emojis cuentan como uno) con «…», cortando en el último espacio si queda cerca; antes una marca o ciudad larga
 // salía como un letrero enorme que tapaba la escena y chocaba con todo en `etiquetasSinEncimar()`.
+const SEG_GRAFEMAS = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('es', { granularity: 'grapheme' }) : null;
+function grafemas(t) { t = t.normalize('NFC'); return SEG_GRAFEMAS ? Array.from(SEG_GRAFEMAS.segment(t), (x) => x.segment) : Array.from(t); }
 export function textoEtiqueta(texto, max = 24) {
   // 4.15.5: sólo texto o número finito; objeto, lista, NaN/Infinity o «null»/«undefined»/«NaN» escritos → '' (antes «[object Object]»).
   if (typeof texto === 'number' ? !Number.isFinite(texto) : typeof texto !== 'string') return '';
@@ -169,7 +171,9 @@ export function textoEtiqueta(texto, max = 24) {
   // como cuadritos en el letrero, contaban para el recorte y «\uFEFFnull» no se reconocía como vacío. El ZWJ de los emojis se queda.
   const t = String(texto).replace(/[\u0000-\u0008\u000E-\u001F\u007F-\u009F\u00AD\u200B\u200C\u200E\u200F\u2060\uFEFF]/g, '').replace(/\s+/g, ' ').trim(); if (/^(?:null|undefined|nan|-?infinity)$/i.test(t)) return '';
   max = Math.floor(Number(max)); if (!Number.isFinite(max) || max < 4) max = 24;
-  const g = Array.from(t); if (g.length <= max) return t;
+  // 4.15.8: acentos descompuestos (e + ◌́) se juntan y se cuenta por grafema (👨‍💻, banderas, tono de piel = uno); antes contaban
+  // doble, recortaban antes de tiempo y el corte podía partir un emoji o dejar un acento suelto.
+  const g = grafemas(t); if (g.length <= max) return g.join('');
   let corte = g.slice(0, max - 1).join(''); const esp = corte.lastIndexOf(' ');
   if (esp >= Math.floor(max * 0.6)) corte = corte.slice(0, esp);
   return corte.replace(/[\s.,;:·\-–—]+$/u, '') + '…';
