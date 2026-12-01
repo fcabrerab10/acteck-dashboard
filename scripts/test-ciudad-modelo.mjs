@@ -3310,3 +3310,9 @@ test('llegaBarco(): retraso en texto y «ayer» cuentan como días tarde (4.15.2
     ['hace 3 días', '3 d tarde'], ['ayer', '1 d tarde'], ['Antier', '2 d tarde'], ['90 días tarde', '3 meses tarde'], ['hace 2 semanas', '14 d tarde']]) assert.equal(llegaBarco(v), r, v);
   assert.equal(llegaBarco('tarde'), 'sin ETA'); assert.equal(llegaBarco('5 días'), 'llega en 5 d'); assert.equal(llegaBarco('mañana'), 'llega mañana');
 });
+
+test('temperaturaTexto(): lecturas imposibles (centinelas) salen vacías (4.15.24)', () => {
+  for (const x of [-9999, 999.9, '-999 °C', '9999', '200°F', '1000 K', 1e9, '-200']) assert.equal(temperaturaTexto(x), '', String(x));
+  assert.equal(temperaturaTexto(56.7), '57°'); assert.equal(temperaturaTexto(-89.2), '-89°'); assert.equal(temperaturaTexto('120 °F'), '49°');
+  assert.equal(temperaturaTexto('297.15 K'), '24°'); assert.equal(temperaturaTexto(0), '0°');
+});

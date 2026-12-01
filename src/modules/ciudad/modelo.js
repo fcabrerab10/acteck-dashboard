@@ -1565,7 +1565,11 @@ export function temperaturaTexto(v) {
     if (m) { const e = (m[3] || m[2]).toLowerCase(); f = e[0] === 'f'; kel = e[0] === 'k'; x = m[1]; }
     else x = v.replace(/º|˚/g, '°');
   }
-  let k = leeNum(x); if (k == null) return ''; if (f) k = (k - 32) * 5 / 9; if (kel) { if (k < 0) return ''; k -= 273.15; } const r = Math.round(k); return `${r === 0 ? 0 : r}°`;
+  let k = leeNum(x); if (k == null) return ''; if (f) k = (k - 32) * 5 / 9; if (kel) { if (k < 0) return ''; k -= 273.15; }
+  // 4.15.24: fuera de lo que se ha medido en la Tierra (−90 °C a 60 °C, con margen) es un centinela del sensor o de la hoja
+  // («-9999», «999.9», «-999 °C»): sale vacío en vez de «-9999°» en la barra del clima.
+  if (k < -95 || k > 65) return '';
+  const r = Math.round(k); return `${r === 0 ? 0 : r}°`;
 }
 // Piezas (4.7.27): enteras con miles es-MX («1,200 pz»; antes «1,200.5 pz» con decimales y texto «$1,200» sí cuenta);
 // ilegible → «0 pz». Globos del contenedor/tarima/tráiler, misión de descarga, bitácora de arribos y globo del puerto.
