@@ -3329,3 +3329,11 @@ test('nombrePersona(): relleno del ERP («N/A», «-», «Sin nombre», «TBD»)
   assert.equal(nombrePersona({ nombre: 'Xóchitl' }), 'Xóchitl');
   assert.equal(nombrePersona({ nombre: '(JP)' }), '(JP)');
 });
+
+test('fechaCorta(): fechas centinela salen vacías (4.18.3)', () => {
+  const h = new Date(2026, 11, 1, 15);
+  for (const x of ['1900-01-01', '1899-12-30', '1970-01-01', '1970-01-01T00:00:00Z', '9999-12-31', '2099-12-31', '2200-01-01']) assert.equal(fechaCorta(x, h), '', x);
+  assert.equal(fechaCorta('2025-12-01', h), '1 dic 2025'); assert.equal(fechaCorta('2046-06-15', h), '15 jun 2046');
+  assert.equal(fechaCorta('2026-12-01', h), '1 dic');
+  assert.equal(tarjetaDe({ tipo: 'barco', barco: { piezas: 1, eta: '1900-01-01' } }, { hoyIso: '2026-12-01' }).numeros[1][1], '—');
+});

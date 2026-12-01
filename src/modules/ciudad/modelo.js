@@ -1124,8 +1124,11 @@ export function fechaCorta(x, hoy) {
   // dic») se lee sin él; antes sin fecha en tarjetas de barco y camión. Sólo si sin quitarlo no se leía («Mar 15» = marzo).
   const sinDia = typeof x === 'string' ? x.replace(DIA_SEMANA_INICIO, '') : x;
   const f = fechaIso(x) || fechaSinAnio(x, hoy) || (sinDia !== x ? fechaIso(sinDia) || fechaSinAnio(sinDia, hoy) : ''); if (!f) return '';
+  // 4.18.3: fechas centinela del ERP/Excel («1900-01-01», «1899-12-30», «1970-01-01», «9999-12-31», «2099-12-31»: más de 20
+  // años antes o después de hoy) salen vacías (la tarjeta pone «—») en vez de «1 ene 1900» o «31 dic 9999».
+  const anio = Number(f.slice(0, 4)), anioHoy = fechaHoy(hoy).getFullYear(); if (Math.abs(anio - anioHoy) > 20) return '';
   const c = new Date(`${f}T12:00:00`).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' }).replace(/\.$/, '');
-  return Number(f.slice(0, 4)) === fechaHoy(hoy).getFullYear() ? c : `${c} ${f.slice(0, 4)}`;
+  return anio === anioHoy ? c : `${c} ${f.slice(0, 4)}`;
 }
 // Última sincronización en la bitácora (4.12.26) con las palabras del importador (`frescura.js`): 'success'/'ok' → «Se
 // actualizaron los datos», 'warning' → «… · con avisos», 'error' → ⚠️ «Falló una actualización de datos». Antes salía el
