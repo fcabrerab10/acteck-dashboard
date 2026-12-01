@@ -2199,8 +2199,19 @@ export function gestoDosDedos(a, b) {
 
 // Sonido ambiente (3.90.76, Etapa 7): qué capas suenan y a qué volumen según día/noche y lluvia. `ruido` = rumor de la ciudad
 // (ruido café filtrado), `lluvia` = ruido más brillante, `pajaros` de día y `grillos` de noche (cada cuántos segundos, aprox.).
+// 4.15.14: día/lluvia se leen como sí/no tolerante (`siNo()`): «false», «0», «no» o 0 ya no cuentan como verdadero (antes
+// `lluvia: 'false'` sonaba a lluvia y callaba a los pájaros) y `is_day` de Open-Meteo (0/1) sirve directo; ilegible → omisión.
+export function siNo(v, omision = false) {
+  if (typeof v === 'boolean') return v;
+  if (typeof v === 'number') return Number.isFinite(v) ? v !== 0 : omision;
+  if (typeof v !== 'string') return omision;
+  const t = v.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (['1', 'true', 'si', 'yes', 'dia', 'day', 'verdadero'].includes(t)) return true;
+  if (['0', 'false', 'no', 'noche', 'night', 'falso'].includes(t)) return false;
+  return omision;
+}
 export function capasSonido(op) {
-  const esDia = op?.esDia ?? true, lluvia = !!op?.lluvia;
+  const esDia = siNo(op?.esDia, true), lluvia = siNo(op?.lluvia, false);
   return {
     ruido: esDia ? .05 : .025,
     lluvia: lluvia ? .06 : 0,

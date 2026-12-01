@@ -198,6 +198,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (4.3.10) `rumboBarcos()` toma la ETA en texto («3», « 4 ») y trata la vacía o basura como sin ETA (antes «» se leía como 0 y el barco salía atracado) y acepta algo que no es lista; `acomodoEscritorios()` redondea n (3.7 → 3) y `cols` 0 ya no da NaN.
   - [x] (4.3.11) `acomodoRacks()` aguanta `cols` 0/decimal (antes x NaN/Infinity en los racks del CEDIS), `maxNiveles` inválido, marcas vacías y algo que no es lista; `circuitoVendedor()` acepta `tieneRuta` que no es función y `max` 0/decimal.
   - [x] (4.15.12) `textoEtiqueta()` ya no duplica «…» cuando el corte cae tras unos puntos suspensivos del texto («Andares……») y trata las comillas simples tipográficas ‘…’ y ‹…› como las demás al recortar.
+  - [x] (4.15.14) `siNo()` pura y probada: `capasSonido()` lee día/lluvia tolerante («false», «0», «no», «noche» ya no cuentan como verdadero; antes `lluvia: 'false'` sonaba a lluvia y callaba a los pájaros) y acepta `is_day` 0/1 de Open-Meteo; ilegible → omisión.
   - [x] (4.15.13) `vistaCiudad()` lee centro, medidas, ángulo y aspecto en texto («12»): antes un centro en texto no viajaba y una medida en texto encuadraba como 8; medida negativa o basura → 8.
   - [x] (4.15.7) `textoEtiqueta()` quita caracteres de control e invisibles (BOM, ancho cero, guion suave); antes cuadritos en el letrero y contaban para el recorte.
   - [x] (4.15.8) `textoEtiqueta()` junta acentos descompuestos (NFC) y cuenta por grafema (👨‍💻, banderas = uno): ya no recorta antes de tiempo ni parte un emoji o deja un acento suelto.
