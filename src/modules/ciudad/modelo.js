@@ -1345,6 +1345,11 @@ export function tituloReunion(v, omision = 'Reunión') { const t = sinRelleno(v)
 // 4.19.13: título de tarea de la agenda para el globo de la persona («ahora: …»): relleno («N/A», «-», «???», «Sin título»,
 // «Sin asunto», «Untitled», «Por definir») → '' (antes «ahora: Sin título» tapaba los pendientes del día).
 export function tituloTarea(v) { return tituloReunion(v, ''); }
+// 4.19.14: nombre de vendedor limpio o '' si es relleno del ERP/Sheets («N/A», «-», «S/N», «Sin vendedor», «Sin agente», «Vacante»,
+// «Por asignar», «No asignado»…). Antes el mayorista usaba /^(SIN|N\/?A|-)/ y tiraba nombres reales («Natalia», «Nancy», «Sinforoso»),
+// y el ERP no filtraba nada (salía un coche «N/A» / «Sin Vendedor»).
+const RELLENO_VENDEDOR = /^\s*(?:sin\s+(?:vendedor|agente|ejecutivo|representante|asesor)(?:\s+asignad[oa])?|vendedor\s+no\s+asignado|vacante|por\s+definir|n\s*\/\s*d|no\s+aplica)\s*\.?\s*$/i;
+export function nombreVendedor(v) { const t = sinRelleno(v); return !t || RELLENO_VENDEDOR.test(t) ? '' : t; }
 export function tituloContenedor(id) { const k = sinRelleno(id); return k ? `Contenedor ${k}` : 'Contenedor'; }
 // 4.19.3: lo mismo para folios y clientes: texto limpio o '' si es relleno (sin letras ni dígitos 1–9, o `RELLENO_SUC`).
 function sinRelleno(v) { const t = unirTexto(v).replace(/\s+/g, ' '); return !t || (!/\p{L}/u.test(t) && !/[1-9]/.test(t)) || RELLENO_SUC.test(t) ? '' : t; }
@@ -2507,7 +2512,7 @@ export function construirModelo(d, hoy = new Date()) {
   // 4.7.48: el vendedor del mayorista se junta por cuenta sin espacios y `norm()` del nombre (« JUAN  PEREZ » = «Juan Perez»; antes salían dos vendedores con la venta partida) y sin nombre se salta.
   for (const r of d.vendedoresMayoristas || []) { if (N(r.anio) !== anio) continue; const cu = typeof r.cuenta === 'string' ? r.cuenta.trim() : r.cuenta; const kv = norm(r.vendedor).replace(/\s+/g, ' '); if (!kv) continue; const k = `${cu}|${kv}`; const o = vm.get(k) || { cuenta: cu, nombre: unirTexto(r.vendedor).replace(/\s+/g, ' '), importe: 0, sucursal: r.sucursal || null, ultimoMes: 0 }; o.importe += N(r.importe); if (N(r.mes) >= o.ultimoMes && N(r.importe) > 0) { o.ultimoMes = N(r.mes); o.sucursal = r.sucursal || o.sucursal; } vm.set(k, o); }
   for (const v of vm.values()) {
-    if (!v.nombre || /^(SIN|N\/?A|-)/i.test(v.nombre)) continue;
+    if (!nombreVendedor(v.nombre)) continue;
     const c = v.sucursal ? ciudadDeSucursal(v.sucursal) : null;
     const ciudad = (c && c.ciudad) || sedeDeCuenta(v.cuenta);
     if (!porCiudad.has(ciudad)) tienda(ciudad, { cuenta: v.cuenta, nombreCuenta: unirTexto(cuentaDe(v.cuenta)?.nombre) || v.cuenta, sucursal: 'Matriz', importe: 0, previo: 0, vendio: false, virtual: false, vendedores: 0 });
@@ -2560,7 +2565,7 @@ export function construirModelo(d, hoy = new Date()) {
   // ── Vendedores del ERP (equipo comercial): de la oficina a sus clientes ──
   // 4.7.44: el vendedor se junta por `norm()` (« JUAN  PEREZ » = «Juan Perez», espacios dobles incluidos; antes salían dos coches con la misma tarjeta) y sin nombre se salta.
   const ve = new Map();
-  for (const r of d.vendedoresErp || []) { if (N(r.anio) !== anio) continue; const kv = norm(r.vendedor).replace(/\s+/g, ' '); if (!kv) continue; const o = ve.get(kv) || { nombre: unirTexto(r.vendedor), clientes: new Map(), total: 0, totalMes: 0 }; ve.set(kv, o); o.total += N(r.fact_neta); if (N(r.mes) === mes) o.totalMes += N(r.fact_neta); const ck = claveErp(r.cliente_key); const c = o.clientes.get(ck) || { cliente_key: ck, nombre: r.cliente_nombre, fact: 0 }; c.fact += N(r.fact_neta); o.clientes.set(ck, c); }
+  for (const r of d.vendedoresErp || []) { if (N(r.anio) !== anio) continue; const kv = norm(r.vendedor).replace(/\s+/g, ' '); if (!kv || !nombreVendedor(r.vendedor)) continue; const o = ve.get(kv) || { nombre: unirTexto(r.vendedor), clientes: new Map(), total: 0, totalMes: 0 }; ve.set(kv, o); o.total += N(r.fact_neta); if (N(r.mes) === mes) o.totalMes += N(r.fact_neta); const ck = claveErp(r.cliente_key); const c = o.clientes.get(ck) || { cliente_key: ck, nombre: r.cliente_nombre, fact: 0 }; c.fact += N(r.fact_neta); o.clientes.set(ck, c); }
   const vendedoresRuta = [...ve.values()].filter((v) => v.nombre && v.total > 0).sort((a, b) => b.total - a.total).slice(0, 10).map((v, i) => {
     const top = [...v.clientes.values()].sort((a, b) => b.fact - a.fact).slice(0, 3);
     // 4.12.40: el destino usa el nombre de la cuenta del dashboard cuando la cuenta se identificó («va a CT Internacional», como el
