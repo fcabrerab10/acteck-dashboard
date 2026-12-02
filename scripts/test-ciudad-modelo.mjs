@@ -1,7 +1,7 @@
 // Acteck Ciudad · modelo puro. node --test scripts/test-ciudad-modelo.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { idReunion, textoEtiqueta, conteoTareas, colorCuenta, sedeDeCuenta, nombreSucursal, estatusBarco, comoLista, diasCedis, diasTexto, tonoDias, estadoDias, motivoDias, cuantos, construirModelo, ciudadDeSucursal, CIUDADES, posDe, capasVisibles, DETALLE, esChico, etiquetasSinEncimar, encuadre, campus, encimaDelCampus, juntarCapas, capaVisible, vistaMapa, EXTREMOS_MEXICO, ZOOM_MAX, ZOOM_MIN, zoomEnRango, pinCiudad, enLaBase, vistaCiudad, nivelVista, ciudadesTop, planoMini, leerVista, claveVista, tarjetaDe, resumenBanco, resumenTorre, racksPorMarca, acomodoRacks, demanda3Meses, ponerPosEnPuerto, listaCorta, reunionesDelDia, acomodoEscritorios, presenciaPersonas, topSkus, pesosCorto, recursosBarra, burbujasAtencion, misionesDelDia, capaCiudades, CAPA_TONOS, cuotasPorCuenta, bitacoraEventos, pensamientos, circuitoVendedor, tramoActual, rumboBarcos, repartoPorEstado, CIUDAD_POR_ESTADO, cadenaSuministro, cintasCadena, cuotaRitmo, celebraciones, momentosTiempo, datosEnFecha, eventosCalendario, camionesTemporada, ventanasOficina, formaArbol, rebote, saltito, RECORRIDO, recorridoVisto, capasSonido, gestoDosDedos, paseantesDistrito, nombreCiudad, cifraCorta, norm, PX, K, aPx, PX_ORIGEN, pxAEscena, ORIGEN, COLOR_CUENTA, hexCss, SEDE_POR_CUENTA, RECORRIDO_CLAVE, fechaHoy, sinNulos, listasDatos, LISTAS_DATOS, fechaIso, plural, pluralEs, enMinutos, llegaBarco, numero, unirTexto, tituloCamion, vaA, nombrePersona, nombreTienda, leyendaCuentas, porcentaje, dsoTexto, temperaturaTexto, pendientesTexto, piezasTexto, haceDias, faltanDias, plazoEsp, diaLocal, piezasMes, fechaCorta, carteraPorCuenta, tonoCartera, tonoCarteraCuenta, tonoBanco, tonoCuota, tonoActivas, textoSync, fuenteSync, claveSku, claveTexto , siNo, esClase, piezasSiHay, contenedorCerrado, globoPersona, estadoPresencia, tituloContenedor, tituloReunion, tituloTarea, nombreVendedor } from '../src/modules/ciudad/modelo.js';
+import { nombreCorto, idReunion, textoEtiqueta, conteoTareas, colorCuenta, sedeDeCuenta, nombreSucursal, estatusBarco, comoLista, diasCedis, diasTexto, tonoDias, estadoDias, motivoDias, cuantos, construirModelo, ciudadDeSucursal, CIUDADES, posDe, capasVisibles, DETALLE, esChico, etiquetasSinEncimar, encuadre, campus, encimaDelCampus, juntarCapas, capaVisible, vistaMapa, EXTREMOS_MEXICO, ZOOM_MAX, ZOOM_MIN, zoomEnRango, pinCiudad, enLaBase, vistaCiudad, nivelVista, ciudadesTop, planoMini, leerVista, claveVista, tarjetaDe, resumenBanco, resumenTorre, racksPorMarca, acomodoRacks, demanda3Meses, ponerPosEnPuerto, listaCorta, reunionesDelDia, acomodoEscritorios, presenciaPersonas, topSkus, pesosCorto, recursosBarra, burbujasAtencion, misionesDelDia, capaCiudades, CAPA_TONOS, cuotasPorCuenta, bitacoraEventos, pensamientos, circuitoVendedor, tramoActual, rumboBarcos, repartoPorEstado, CIUDAD_POR_ESTADO, cadenaSuministro, cintasCadena, cuotaRitmo, celebraciones, momentosTiempo, datosEnFecha, eventosCalendario, camionesTemporada, ventanasOficina, formaArbol, rebote, saltito, RECORRIDO, recorridoVisto, capasSonido, gestoDosDedos, paseantesDistrito, nombreCiudad, cifraCorta, norm, PX, K, aPx, PX_ORIGEN, pxAEscena, ORIGEN, COLOR_CUENTA, hexCss, SEDE_POR_CUENTA, RECORRIDO_CLAVE, fechaHoy, sinNulos, listasDatos, LISTAS_DATOS, fechaIso, plural, pluralEs, enMinutos, llegaBarco, numero, unirTexto, tituloCamion, vaA, nombrePersona, nombreTienda, leyendaCuentas, porcentaje, dsoTexto, temperaturaTexto, pendientesTexto, piezasTexto, haceDias, faltanDias, plazoEsp, diaLocal, piezasMes, fechaCorta, carteraPorCuenta, tonoCartera, tonoCarteraCuenta, tonoBanco, tonoCuota, tonoActivas, textoSync, fuenteSync, claveSku, claveTexto , siNo, esClase, piezasSiHay, contenedorCerrado, globoPersona, estadoPresencia, tituloContenedor, tituloReunion, tituloTarea, nombreVendedor } from '../src/modules/ciudad/modelo.js';
 
 const hoy = new Date(2026, 9, 5, 11, 0);
 const d = {
@@ -77,7 +77,7 @@ test('modelo completo', () => {
   assert.ok(m.oficina.reunionEnCurso, 'reunión en curso a las 11:00');
   assert.equal(m.cedis.dias, 128); assert.ok(m.cedis.racks >= 3);
   assert.equal(m.puerto.barcos.length, 1); assert.equal(m.puerto.tarimas.length, 1); assert.equal(m.puerto.barcos[0].id, 'A1');
-  const her = m.distritos.find((x) => x.ciudad === 'HERMOSILLO'); assert.ok(her); assert.equal(her.tiendas[0].vendio, true); assert.equal(her.vendedores[0].nombre, 'Maria Galvez');
+  const her = m.distritos.find((x) => x.ciudad === 'HERMOSILLO'); assert.ok(her); assert.equal(her.tiendas[0].vendio, true); assert.equal(her.vendedores[0].nombre, 'María Galvez');
   const gdl = m.distritos.find((x) => x.ciudad === 'GUADALAJARA'); assert.ok(gdl.tiendas.some((t) => /en línea/.test(t.sucursal)), 'Amazon va a la sede como en línea');
   const mer = m.distritos.find((x) => x.ciudad === 'MERIDA'); assert.ok(mer && mer.tiendas[0].sucursal === 'Matriz' && mer.tiendas[0].vendio, 'Kabik sin sucursales → Matriz en Mérida con su venta del mes');
   assert.equal(m.camiones.length, 2); assert.equal(m.camiones[0].ciudad, 'HERMOSILLO'); assert.equal(m.camiones[1].envio, true); assert.equal(m.camiones[1].ciudad, 'MONTERREY');
@@ -1927,7 +1927,7 @@ test('Vendedores del ERP: se juntan por nombre normalizado (4.7.44)', () => {
   const fila = (vendedor, fact) => ({ anio: 2026, mes: 10, vendedor, cliente_key: '1', cliente_nombre: 'Cliente', fact_neta: fact });
   const m = construirModelo({ vendedoresErp: [fila('JUAN PEREZ', 100), fila(' Juan  Perez ', 50), fila('   ', 999), fila(null, 999)] }, hoy);
   assert.equal(m.vendedoresRuta.length, 1); const v = m.vendedoresRuta[0];
-  assert.equal(v.total, 150); assert.equal(v.totalMes, 150); assert.equal(v.clientes, 1); assert.equal(v.nombre, 'Juan Perez');
+  assert.equal(v.total, 150); assert.equal(v.totalMes, 150); assert.equal(v.clientes, 1); assert.equal(v.nombre, 'Juan Pérez');
   const t = tarjetaDe({ tipo: 'vendedorErp', titulo: v.nombre }, m); assert.ok(t.numeros.length > 0);
 });
 
@@ -3534,4 +3534,15 @@ test('4.19.18 clave ERP de cliente de relleno no sale como cliente del camión n
   for (const c of rel) assert.equal(c.cliente, null, String(c.cliente));
   for (const c of mo.camiones || []) assert.ok(!/^(N\/A|-|S\/N|Sin cliente|0)$/i.test(String(c.cliente ?? '')), String(c.cliente));
   for (const v of mo.vendedoresRuta || []) for (const x of v.destinos || []) assert.ok(!/^(N\/A|-|S\/N|Sin cliente)$/i.test(String(x.cliente ?? '')), String(x.cliente));
+});
+
+test('4.19.19 nombreCorto: acentos y partículas en el nombre corto del vendedor', () => {
+  assert.equal(nombreCorto('JOSE LOPEZ GARCIA'), 'José López');
+  assert.equal(nombreCorto('JUAN PEREZ DE LA ROSA'), 'Juan Pérez');
+  assert.equal(nombreCorto('JUAN DE LA CRUZ'), 'Juan de la Cruz');
+  assert.equal(nombreCorto('MARIA DEL CARMEN LOPEZ GARCIA'), 'María López');
+  assert.equal(nombreCorto('ana maría'), 'Ana María');
+  assert.equal(nombreCorto('Natalia Ruiz'), 'Natalia Ruiz');
+  assert.equal(nombreCorto('DE LA ROSA'), 'De la Rosa');
+  for (const v of ['', null, undefined, 'N/A', '  ']) assert.equal(nombreCorto(v), '', String(v));
 });

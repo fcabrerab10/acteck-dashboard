@@ -2247,7 +2247,18 @@ export function carteraPorCuenta(filas) {
 }
 // Días entre dos fechas con `fechaIso()` (4.3.29): « 2026-10-03» con espacios o un Date ya cuentan (antes NaN: el camión o el barco desaparecía); ilegible → NaN.
 const dias = (a, b) => { const x = fechaIso(a), y = fechaIso(b); return x && y ? Math.round((new Date(`${y}T12:00:00`) - new Date(`${x}T12:00:00`)) / 86400000) : NaN; };
-const nombreCorto = (s) => { const p = norm(s).split(/\s+/).filter(Boolean); if (!p.length) return ''; const cap = (w) => w.charAt(0) + w.slice(1).toLowerCase(); return p.length >= 3 ? `${cap(p[0])} ${cap(p[p.length - 2])}` : p.map(cap).join(' '); };
+// 4.19.19: nombre corto del vendedor (nombre + primer apellido) sobre `nombrePersona()`: conserva/recupera acentos
+// («JOSE LOPEZ GARCIA» → «José López»; antes «Jose Lopez») y no parte partículas («JUAN PEREZ DE LA ROSA» → «Juan Pérez»,
+// «JUAN DE LA CRUZ» → «Juan de la Cruz»; antes «Juan La»).
+export function nombreCorto(s) {
+  if (!sinRelleno(s)) return '';
+  const n = nombrePersona({ nombre: s });
+  if (!/\p{L}/u.test(n)) return n;
+  const t = []; let pend = [];
+  for (const w of n.split(' ').filter(Boolean)) { if (CONECTORES.has(norm(w))) pend.push(w); else { t.push([...pend, w].join(' ')); pend = []; } }
+  if (pend.length) { if (t.length) t[t.length - 1] += ` ${pend.join(' ')}`; else t.push(pend.join(' ')); }
+  return t.length >= 3 ? `${t[0]} ${t[t.length - 2]}` : t.join(' ');
+}
 
 // Barra de tiempo (etapa 6, paso 1): momentos a los que se puede regresar la ciudad (Hoy / Ayer / Hace 7 días / Inicio de mes,
 // a la misma hora; inicio de mes = día 1 a mediodía). Se quitan los que caen en el mismo día que uno anterior.
