@@ -917,7 +917,7 @@ export function reunionesDelDia(reuniones = [], hoy = new Date()) {
     // 4.12.32: id/cliente_key que llegan como objeto, lista, booleano o NaN se ignoran (antes «id:[object Object]» juntaba reuniones distintas en una).
     const id = unirTexto(r.id), k = id ? `id:${id}` : `${norm(unirTexto(r.titulo))}|${t.getTime()}`; if (vistas.has(k)) return null; vistas.add(k);
     const ini = t.getHours() * 60 + t.getMinutes(), fin = ini + duracionMin(r.duracion_min);
-    return { titulo: unirTexto(r.titulo) || 'Reunión', cliente_key: unirTexto(r.cliente_key) || null, hora: `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`, ini, fin, estado: ahora >= fin ? 'hecha' : ahora >= ini ? 'en curso' : 'próxima' };
+    return { titulo: tituloReunion(r.titulo, 'Reunión'), cliente_key: unirTexto(r.cliente_key) || null, hora: `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`, ini, fin, estado: ahora >= fin ? 'hecha' : ahora >= ini ? 'en curso' : 'próxima' };
   }).filter(Boolean).sort((a, b) => a.ini - b.ini);
 }
 
@@ -946,7 +946,7 @@ export function presenciaPersonas(personas = [], reuniones = [], viajes = [], ho
   for (const p of comoLista(personas)) {
     if (!p || typeof p !== 'object') continue;
     const v = viajeHoy.find((r) => de(r, p.id)); const r = !v && enCurso.find((x) => de(x, p.id));
-    p.presencia = v ? { estado: 'viaje', titulo: unirTexto(v.titulo) || 'Viaje' } : r ? { estado: 'reunion', titulo: unirTexto(r.titulo) || 'Reunión' } : { estado: 'disponible', titulo: null };
+    p.presencia = v ? { estado: 'viaje', titulo: tituloReunion(v.titulo, 'Viaje') } : r ? { estado: 'reunion', titulo: tituloReunion(r.titulo, 'Reunión') } : { estado: 'disponible', titulo: null };
   }
   return personas;
 }
@@ -1338,6 +1338,10 @@ const ABREV_SUC = new Set(['SUC', 'AV', 'AVE', 'BLVD', 'COL', 'FRACC', 'PROL', '
 const RELLENO_SUC = /^\s*(?:n\s*\/\s*a|n\.?\s*a\.?|s\s*\/\s*n|sin\s+(?:sucursal|contenedor|nombre|asignar|asignad[oa]|dato|datos|info|tienda|folio|cliente|po|oc|proveedor|gu[ií]a|rastreo|paqueter[ií]a|transportista)|no\s+asignad[oa]|por\s+asignar|desconocid[oa]|ningun[oa]?|tbd|x{2,})\s*\.?\s*$/i;
 // 4.19.11: título de la tarjeta del contenedor (puerto, barco, misiones, bitácora): «Contenedor MSCU123» o sólo «Contenedor»
 // si el id es relleno del ERP/Sheets («N/A», «S/N», «-», «Sin contenedor») o vacío (antes «Contenedor N/A»).
+// 4.19.12: título de reunión o viaje de relleno del ERP/calendario («N/A», «-», «???», «Sin título», «Sin asunto», «(sin asunto)»,
+// «Untitled», «Por definir») → la omisión. Antes la sala de juntas, las misiones y el globo de la persona decían «09:00 · N/A» / «en reunión: Sin título».
+const RELLENO_TITULO = /^\s*\(?\s*(?:sin\s+(?:t[ií]tulo|asunto|nombre|descripci[oó]n)|untitled|no\s+title|por\s+definir|n\s*\/\s*d)\s*\)?\s*\.?\s*$/i;
+export function tituloReunion(v, omision = 'Reunión') { const t = sinRelleno(v); return !t || RELLENO_TITULO.test(t) ? omision : t; }
 export function tituloContenedor(id) { const k = sinRelleno(id); return k ? `Contenedor ${k}` : 'Contenedor'; }
 // 4.19.3: lo mismo para folios y clientes: texto limpio o '' si es relleno (sin letras ni dígitos 1–9, o `RELLENO_SUC`).
 function sinRelleno(v) { const t = unirTexto(v).replace(/\s+/g, ' '); return !t || (!/\p{L}/u.test(t) && !/[1-9]/.test(t)) || RELLENO_SUC.test(t) ? '' : t; }
