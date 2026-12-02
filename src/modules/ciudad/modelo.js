@@ -1340,7 +1340,8 @@ export function nombrePersona(p) {
 // 4.19.15: nombre de cuenta de relleno del catálogo («N/A», «-», «Sin nombre», «Sin asignar») cae a la clave de la cuenta
 // (antes la tienda se titulaba «N/A · Hermosillo» y la leyenda decía «N/A»). Mismo criterio en la leyenda y en `construirModelo()`.
 export function nombreTienda(t) {
-  return unirTexto(sinRelleno(t?.nombreCuenta) || t?.cuenta, nombreSucursal(t?.sucursal)) || 'Tienda';
+  // 4.19.25: clave de cuenta de relleno («N/A», «-», «S/N») tampoco sale: queda la sucursal sola (antes «N/A · Centro»).
+  return unirTexto(sinRelleno(t?.nombreCuenta) || sinRelleno(t?.cuenta), nombreSucursal(t?.sucursal)) || 'Tienda';
 }
 // Sucursal legible (4.12.33): sólo toca la que viene TODA en mayúsculas (una ya escrita «Galerías GDL» se respeta). Cada palabra
 // como `nombreCiudad()` (acentos conocidos, conectores en minúscula) salvo siglas: palabras cortas sin vocal («CT», «GDL», «MTY»),

@@ -3590,3 +3590,10 @@ test('4.19.24 cuotasPorCuenta: cuenta/cliente ERP de relleno no cuenta', () => {
   assert.equal(q.has('b'), false); assert.equal(q.has('N/A'), false);
   assert.deepEqual(cuotasPorCuenta([{ cliente_erp: 'C-10', cuenta_sellout: 'a', cuota_venta: 5 }], [{ cliente: 'C-10', fact_neta: 2 }]).get('a'), { venta: 2, cuota: 5 }, 'clave real se queda');
 });
+
+test('4.19.25 nombreTienda: clave de cuenta de relleno no sale', () => {
+  assert.equal(nombreTienda({ nombreCuenta: 'N/A', cuenta: 'N/A', sucursal: 'CENTRO' }), 'Centro');
+  assert.equal(nombreTienda({ nombreCuenta: null, cuenta: '-', sucursal: 'Centro' }), 'Centro');
+  assert.equal(nombreTienda({ cuenta: 'S/N', sucursal: 'N/A' }), 'Tienda');
+  assert.equal(nombreTienda({ nombreCuenta: 'Sin nombre', cuenta: '10', sucursal: 'Centro' }), '10 · Centro', 'clave real se queda');
+});
