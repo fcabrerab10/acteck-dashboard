@@ -539,7 +539,7 @@ export function misionesDelDia(m, hoy = new Date(), max = 8) {
   const ahora = hoy.getHours() * 60 + hoy.getMinutes();
   for (const r of comoLista(m.oficina?.agenda)) { // 4.7.71: agenda que no es lista ya no lanza error
     if (!r) continue; const ini = Number.isFinite(r.ini) ? r.ini : null; const hecha = r.estado === 'hecha', falta = ini == null ? NaN : ini - ahora;
-    out.push({ id: `reunion-${r.hora}-${r.titulo}`, icono: '📅', nivel: r.estado === 'en curso' || (falta >= 0 && falta <= 15) ? 'ambar' : null, hecha,
+    out.push({ id: idReunion(r), icono: '📅', nivel: r.estado === 'en curso' || (falta >= 0 && falta <= 15) ? 'ambar' : null, hecha,
       texto: `${unirTexto(r.hora, unirTexto(r.titulo) || 'Reunión') /* 4.7.36: título vacío/null ya no dice «null» */}${r.estado === 'en curso' ? ' · ahora' : !hecha && falta >= 0 && falta <= 15 ? ` · ${enMinutos(falta)}` : ''}`, ir: { tipo: 'oficina' }, tarjeta: { tipo: 'sala', titulo: 'Sala de juntas', sub: 'Reuniones de hoy' }, orden: ini ?? 24 * 60 });
   }
   // 4.19.11: contenedor de relleno del ERP/Sheets («N/A», «S/N», «-», «Sin contenedor») → «Descargar un contenedor» (antes
@@ -744,7 +744,7 @@ export function bitacoraEventos(m, hoy = new Date(), max = 12) {
   const sy = m.ultimaSync?.created_at ? fechaHora(m.ultimaSync.created_at) : null;
   if (sy && sy.f <= hoyIso) out.push({ id: 'sync', ...textoSync(m.ultimaSync.status, m.ultimaSync.fuente), clave: `${sy.f} ${sy.h}`, cuando: sy.f === hoyIso ? sy.h : cuando(sy.f), ir: null });
   const ahora = hoy.getHours() * 60 + hoy.getMinutes();
-  for (const r of comoLista(m.oficina?.agenda)) if (r && Number.isFinite(r.ini) && r.ini <= ahora) out.push({ id: `reunion-${r.hora}-${r.titulo}`, icono: '📅', texto: `${r.estado === 'en curso' ? 'Empezó' : 'Fue'} ${unirTexto(r.titulo) || 'una reunión'}`, clave: `${hoyIso} ${r.hora}`, cuando: r.hora, ir: { tipo: 'oficina' }, tarjeta: { tipo: 'sala', titulo: 'Sala de juntas', sub: 'Reuniones de hoy' } });
+  for (const r of comoLista(m.oficina?.agenda)) if (r && Number.isFinite(r.ini) && r.ini <= ahora) out.push({ id: idReunion(r), icono: '📅', texto: `${r.estado === 'en curso' ? 'Empezó' : 'Fue'} ${unirTexto(r.titulo) || 'una reunión'}`, clave: `${hoyIso} ${r.hora}`, cuando: r.hora, ir: { tipo: 'oficina' }, tarjeta: { tipo: 'sala', titulo: 'Sala de juntas', sub: 'Reuniones de hoy' } });
   const vistos = new Set();
   return out.sort((a, c) => (a.clave < c.clave ? 1 : a.clave > c.clave ? -1 : 0)).filter((x) => !vistos.has(x.id) && vistos.add(x.id)).slice(0, max).map(({ clave, ...x }) => ({ grande: false, tarjeta: null, ir: null, ...x }));
 }
@@ -908,6 +908,9 @@ const duracionMin = (d) => {
   }
   return Number.isFinite(n) && n > 0 ? n : 60;
 };
+// 4.19.17: id de la reunión en misiones y bitácora: con id del calendario no chocan dos reuniones distintas a la misma hora con el
+// mismo título (p. ej. dos «N/A» → «Reunión»: la bitácora tiraba una y las misiones repetían la llave).
+export function idReunion(r) { const id = unirTexto(r?.id); return id ? `reunion-id-${id}` : `reunion-${unirTexto(r?.hora)}-${unirTexto(r?.titulo)}`; }
 export function reunionesDelDia(reuniones = [], hoy = new Date()) {
   hoy = fechaHoy(hoy);
   const ahora = hoy.getHours() * 60 + hoy.getMinutes();
@@ -917,7 +920,7 @@ export function reunionesDelDia(reuniones = [], hoy = new Date()) {
     // 4.12.32: id/cliente_key que llegan como objeto, lista, booleano o NaN se ignoran (antes «id:[object Object]» juntaba reuniones distintas en una).
     const id = unirTexto(r.id), k = id ? `id:${id}` : `${norm(unirTexto(r.titulo))}|${t.getTime()}`; if (vistas.has(k)) return null; vistas.add(k);
     const ini = t.getHours() * 60 + t.getMinutes(), fin = ini + duracionMin(r.duracion_min);
-    return { titulo: tituloReunion(r.titulo, 'Reunión'), cliente_key: unirTexto(r.cliente_key) || null, hora: `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`, ini, fin, estado: ahora >= fin ? 'hecha' : ahora >= ini ? 'en curso' : 'próxima' };
+    return { id: id || null, titulo: tituloReunion(r.titulo, 'Reunión'), cliente_key: unirTexto(r.cliente_key) || null, hora: `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`, ini, fin, estado: ahora >= fin ? 'hecha' : ahora >= ini ? 'en curso' : 'próxima' };
   }).filter(Boolean).sort((a, b) => a.ini - b.ini);
 }
 
