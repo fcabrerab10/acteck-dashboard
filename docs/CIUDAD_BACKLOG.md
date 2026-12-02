@@ -178,6 +178,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (3.90.81) Pruebas de coherencia: proyección (GDL en el origen, rumbos de Monterrey/Mérida/Tijuana), coordenadas del catálogo dentro de México, cada cuenta con color y sede existente, `CIUDAD_POR_ESTADO` válido, `hexCss` y `norm`.
   - [x] (3.90.82) Legibilidad de nombres: `nombreCiudad()` puro y probado (acentos «San Luis Potosí», «Ciudad Juárez», conectores en minúscula «Lagos de Moreno», CDMX) en etiquetas, pines, tarjetas de ciudad/camión/vendedor, buscador y minimapa.
   - [x] (4.12.1) Tarjeta de la oficina: pendientes/hechas/genéricos en texto o negativos ya no se concatenan ni restan.
+  - [x] (4.19.9) 2026-12-02 00:56 · Envíos del Tracking: guía, OC y paquetería de relleno del ERP/Sheets («N/A», «-», «0», «S/N», «???», «Sin guía», «Sin OC», «Sin paquetería», «Por asignar») ya no cuentan; antes la bitácora decía «Salió guía N/A … · N/A» y la tarjeta del camión «Paquetería N/A»; +1 bloque de aserciones.
   - [x] (4.19.8) 2026-12-02 00:35 · `racksPorMarca()`: marca de relleno del ERP/Sheets («N/A», «-», «0», «???», «N/D», «Por definir», «[N/A]», «Sin Marca») cae en «SIN MARCA»; antes el CEDIS abría un rack «N/A» o «-» aparte; +1 bloque de aserciones.
   - [x] (4.19.7) 2026-12-02 00:17 · `nombreCiudad()`: más relleno del ERP/Sheets («TBD», «XXX», «Por definir», «Por asignar», «N.A.», «NA», «N/D», «No aplica», «No disponible», «Sin asignar», «Sin municipio», «[N/A]») sale vacío; antes pines, tarjetas y «va a …» decían «Tbd» / «Por Definir» / «N/d»; +1 bloque de aserciones.
   - [x] (4.19.6) 2026-12-01 23:55 · `claveSku()`: SKU de relleno del ERP/Sheets («N/A», «-», «???», «S/N», «Sin SKU», «Sin artículo», «XXX») se salta; ya no sale «N/A» en el top de la tienda ni junta renglones sin SKU en racks del CEDIS y demanda (un «0» o número se queda); +1 bloque de aserciones.
@@ -555,6 +556,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-12-02 00:56 · v4.19.9 · Envíos: guía, OC y paquetería de relleno («N/A», «-», «0», «Sin guía», «Por asignar») ya no salen en la bitácora ni en la tarjeta del camión.
 - 2026-12-01 23:35 · v4.19.5 · Barcos: estatus de relleno («N/A», «-», «Sin estatus», «Por definir») ya no sale en la tarjeta del contenedor.
 - 2026-12-01 23:16 · v4.19.4 · Barcos: POs y proveedor de relleno («N/A», «-», «Sin PO») ya no salen en la tarjeta del contenedor.
 - 2026-12-01 22:16 · v4.19.2 · Tiendas: una sucursal de relleno («N/A», «-», «Sin sucursal») ya no sale en el título («Pcel · N/A» → «Pcel»).

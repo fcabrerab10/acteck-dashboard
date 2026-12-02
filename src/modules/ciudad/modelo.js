@@ -720,7 +720,7 @@ export function bitacoraEventos(m, hoy = new Date(), max = 12) {
   for (const c of comoLista(m.camiones)) {
     const f = fechaIso(c?.fecha); if (!f || f > hoyIso) continue;
     out.push(c.envio
-      ? { id: idDe('envio', c.folio, f), icono: '🚚', texto: unirTexto(`Salió ${unirTexto(c.folio) || 'un envío'}${unirTexto(c.cliente) ? ` a ${unirTexto(c.cliente)}` : ''}`, c.paqueteria), clave: `${f} 00:01`, cuando: cuando(f), ir: { tipo: 'ciudad', ciudad: c.ciudad } }
+      ? { id: idDe('envio', c.folio, f), icono: '🚚', texto: unirTexto(`Salió ${unirTexto(c.folio) || 'un envío'}${unirTexto(c.cliente) ? ` a ${unirTexto(c.cliente)}` : ''}`, sinRelleno(c.paqueteria)), clave: `${f} 00:01`, cuando: cuando(f), ir: { tipo: 'ciudad', ciudad: c.ciudad } }
       : { id: idDe('factura', c.folio, f), icono: '🧾', texto: unirTexto(unirTexto(c.folio) ? `Factura ${unirTexto(c.folio)}` : 'Factura', c.cliente, pesos(c.monto)), clave: `${f} 00:01`, cuando: cuando(f), grande: numero(c.monto) >= 500000, ir: { tipo: 'ciudad', ciudad: c.ciudad } });
   }
   for (const b of [...comoLista(m.puerto?.tarimas), ...comoLista(m.puerto?.barcos)]) {
@@ -1330,7 +1330,7 @@ function esRomano(c) { return typeof c === 'string' && c.length >= 2 && /^X{0,3}
 const ABREV_SUC = new Set(['SUC', 'AV', 'AVE', 'BLVD', 'COL', 'FRACC', 'PROL', 'ESQ', 'LOC', 'PZA', 'PLZ', 'CTO', 'NO', 'NUM', 'KM']);
 // 4.18.6: relleno del ERP/Sheets como sucursal («N/A», «-», «0», «???», «S/N», «Sin sucursal», «XXX») sale vacío: la tienda se
 // titula sólo con la cuenta («Pcel»; antes «Pcel · N/A» / «Pcel · Sin Sucursal»). Un número de tienda («12») se queda.
-const RELLENO_SUC = /^\s*(?:n\s*\/\s*a|n\.?\s*a\.?|s\s*\/\s*n|sin\s+(?:sucursal|nombre|asignar|asignad[oa]|dato|datos|info|tienda|folio|cliente|po|oc|proveedor)|no\s+asignad[oa]|por\s+asignar|desconocid[oa]|ningun[oa]?|tbd|x{2,})\s*\.?\s*$/i;
+const RELLENO_SUC = /^\s*(?:n\s*\/\s*a|n\.?\s*a\.?|s\s*\/\s*n|sin\s+(?:sucursal|nombre|asignar|asignad[oa]|dato|datos|info|tienda|folio|cliente|po|oc|proveedor|gu[ií]a|rastreo|paqueter[ií]a|transportista)|no\s+asignad[oa]|por\s+asignar|desconocid[oa]|ningun[oa]?|tbd|x{2,})\s*\.?\s*$/i;
 // 4.19.3: lo mismo para folios y clientes: texto limpio o '' si es relleno (sin letras ni dígitos 1–9, o `RELLENO_SUC`).
 function sinRelleno(v) { const t = unirTexto(v).replace(/\s+/g, ' '); return !t || (!/\p{L}/u.test(t) && !/[1-9]/.test(t)) || RELLENO_SUC.test(t) ? '' : t; }
 export function nombreSucursal(s) {
@@ -2011,7 +2011,7 @@ export function tarjetaDe(tag, modelo) {
       // 4.7.41: destino con `nombreCiudad()` («LEON» → «León», «SAN LUIS POTOSI» → «San Luis Potosí», CDMX; antes «Leon»)
       // y cliente/paquetería con `unirTexto()` (« » o «null» ya no salen como texto: «—»).
       const destino = nombreCiudad(c.ciudad) || '—', txt = (x) => unirTexto(x) || '—';
-      t.numeros = c.envio ? [['Cliente', txt(c.cliente)], ['Paquetería', txt(c.paqueteria)], rSalio, ['Destino', destino]] : [['Cliente', txt(c.cliente)], ['Factura', pesos(c.monto)], ['Piezas', num(c.piezas)], rSalio];
+      t.numeros = c.envio ? [['Cliente', txt(c.cliente)], ['Paquetería', sinRelleno(c.paqueteria) || '—'], rSalio, ['Destino', destino]] : [['Cliente', txt(c.cliente)], ['Factura', pesos(c.monto)], ['Piezas', num(c.piezas)], rSalio];
       t.estado = c.envio && n != null && n > 5 ? 'ambar' : 'verde';
     }
   } else if (tag.tipo === 'vendedorErp') {
@@ -2535,7 +2535,10 @@ export function construirModelo(d, hoy = new Date()) {
     if (!salida || entrega) continue;
     const key = claveErp(e.oc_clientes?.cliente_key) || 'digitalife';
     const edad = dias(salida, hoyIso); if (!Number.isFinite(edad) || edad > 20) continue; // salida ilegible: sin camión (antes progreso NaN)
-    camiones.push({ folio: unirTexto(e.guia_rastreo) ? `guía ${unirTexto(e.guia_rastreo)}` : unirTexto(e.oc_clientes?.numero_oc) ? `envío OC ${unirTexto(e.oc_clientes.numero_oc)}` : 'envío OC', cliente: unirTexto(cuentas.get(key)?.nombre) || key, ciudad: SEDE_POR_CUENTA[key] || 'CIUDAD DE MEXICO', monto: 0, piezas: 0, fecha: salida, progreso: Math.min(0.9, 0.15 + Math.max(0, edad) * 0.15), envio: true, paqueteria: e.paqueteria || null });
+    // 4.19.9: guía, OC y paquetería de relleno del ERP/Sheets («N/A», «-», «0», «S/N», «Sin guía», «Por asignar») no cuentan
+    // (antes «Salió guía N/A … · N/A» en la bitácora y «Paquetería N/A» en la tarjeta del camión).
+    const guia = sinRelleno(e.guia_rastreo), oc = sinRelleno(e.oc_clientes?.numero_oc);
+    camiones.push({ folio: guia ? `guía ${guia}` : oc ? `envío OC ${oc}` : 'envío OC', cliente: unirTexto(cuentas.get(key)?.nombre) || key, ciudad: SEDE_POR_CUENTA[key] || 'CIUDAD DE MEXICO', monto: 0, piezas: 0, fecha: salida, progreso: Math.min(0.9, 0.15 + Math.max(0, edad) * 0.15), envio: true, paqueteria: sinRelleno(e.paqueteria) || null });
   }
 
   // ── Vendedores del ERP (equipo comercial): de la oficina a sus clientes ──

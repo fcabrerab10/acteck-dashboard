@@ -3400,3 +3400,20 @@ test('racksPorMarca(): marca de relleno cae en «SIN MARCA» (4.19.8)', () => {
   const por = Object.fromEntries(r.map((g) => [g.marca, g.skus]));
   assert.deepEqual(por, { 'SIN MARCA': 8, ACTECK: 1, NAKAMICHI: 1, 'BALAM RUSH': 1 });
 });
+test('envíos: guía, OC y paquetería de relleno no cuentan (4.19.9)', () => {
+  const hoy = new Date(2026, 9, 7);
+  const m = construirModelo({ ...d, envios: [
+    { fecha_surtida: '2026-10-05', fecha_entregada: null, guia_rastreo: 'N/A', paqueteria: 'Sin paquetería', oc_clientes: { cliente_key: 'pcel', numero_oc: 'OC-7' } },
+    { fecha_surtida: '2026-10-05', fecha_entregada: null, guia_rastreo: ' - ', paqueteria: '0', oc_clientes: { cliente_key: 'pcel', numero_oc: 'S/N' } },
+    { fecha_surtida: '2026-10-05', fecha_entregada: null, guia_rastreo: 'Sin guía', paqueteria: 'Por asignar', oc_clientes: { cliente_key: 'pcel', numero_oc: '???' } },
+    { fecha_surtida: '2026-10-05', fecha_entregada: null, guia_rastreo: '0', paqueteria: 'N/A', oc_clientes: { cliente_key: 'pcel', numero_oc: 'Sin OC' } },
+    { fecha_surtida: '2026-10-05', fecha_entregada: null, guia_rastreo: ' 7781 ', paqueteria: ' Estafeta ', oc_clientes: { cliente_key: 'pcel' } }] }, hoy);
+  const env = m.camiones.filter((c) => c.envio);
+  assert.deepEqual(env.map((c) => c.folio), ['envío OC OC-7', 'envío OC', 'envío OC', 'envío OC', 'guía 7781']);
+  assert.deepEqual(env.map((c) => c.paqueteria), [null, null, null, null, 'Estafeta']);
+  const mc = { hoyIso: '2026-10-07', camiones: [{ folio: 'E1', envio: true, cliente: 'PCEL', paqueteria: 'N/A', ciudad: 'MONTERREY', fecha: '2026-10-06' }, { folio: 'E2', envio: true, cliente: 'PCEL', paqueteria: 'Sin transportista', ciudad: 'MONTERREY', fecha: '2026-10-06' }] };
+  assert.deepEqual(tarjetaDe({ tipo: 'camion', folio: 'E1' }, mc).numeros[1], ['Paquetería', '—']);
+  assert.deepEqual(tarjetaDe({ tipo: 'camion', folio: 'E2' }, mc).numeros[1], ['Paquetería', '—']);
+  for (const e of bitacoraEventos(mc, new Date(2026, 9, 7)).filter((x) => x.icono === '🚚')) assert.ok(!/N\/A|transportista/i.test(e.texto), e.texto);
+  assert.equal(tarjetaDe({ tipo: 'camion', folio: 'guía 9' }, { hoyIso: '2026-10-07', camiones: [{ folio: 'guía 9', envio: true, cliente: 'PCEL', paqueteria: 'DHL', ciudad: 'MONTERREY', fecha: '2026-10-06' }] }).numeros[1][1], 'DHL');
+});
