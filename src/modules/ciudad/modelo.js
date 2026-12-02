@@ -1342,6 +1342,9 @@ const RELLENO_SUC = /^\s*(?:n\s*\/\s*a|n\.?\s*a\.?|s\s*\/\s*n|sin\s+(?:sucursal|
 // «Untitled», «Por definir») → la omisión. Antes la sala de juntas, las misiones y el globo de la persona decían «09:00 · N/A» / «en reunión: Sin título».
 const RELLENO_TITULO = /^\s*\(?\s*(?:sin\s+(?:t[ií]tulo|asunto|nombre|descripci[oó]n)|untitled|no\s+title|por\s+definir|n\s*\/\s*d)\s*\)?\s*\.?\s*$/i;
 export function tituloReunion(v, omision = 'Reunión') { const t = sinRelleno(v); return !t || RELLENO_TITULO.test(t) ? omision : t; }
+// 4.19.13: título de tarea de la agenda para el globo de la persona («ahora: …»): relleno («N/A», «-», «???», «Sin título»,
+// «Sin asunto», «Untitled», «Por definir») → '' (antes «ahora: Sin título» tapaba los pendientes del día).
+export function tituloTarea(v) { return tituloReunion(v, ''); }
 export function tituloContenedor(id) { const k = sinRelleno(id); return k ? `Contenedor ${k}` : 'Contenedor'; }
 // 4.19.3: lo mismo para folios y clientes: texto limpio o '' si es relleno (sin letras ni dígitos 1–9, o `RELLENO_SUC`).
 function sinRelleno(v) { const t = unirTexto(v).replace(/\s+/g, ' '); return !t || (!/\p{L}/u.test(t) && !/[1-9]/.test(t)) || RELLENO_SUC.test(t) ? '' : t; }
@@ -1580,7 +1583,7 @@ export function estadoPresencia(p) {
 }
 export function globoPersona(p, { dentro = false } = {}) {
   if (!p) return '';
-  const e = estadoPresencia(p), tit = textoGlobo(p.presencia?.titulo), act = textoGlobo(p.actividad);
+  const e = estadoPresencia(p), tit = textoGlobo(p.presencia?.titulo), act = tituloTarea(textoGlobo(p.actividad));
   const con = (pre) => (tit ? `${pre}: ${tit}` : pre);
   if (!dentro && p.generico) return 'equipo';
   if (!dentro && e === 'reunion') return con('en reunión');
@@ -2427,7 +2430,8 @@ export function construirModelo(d, hoy = new Date()) {
     const enCurso = abiertas.find((it) => it.inicio_real);
     const quien = unirTexto(p.nombre, p.puesto); // 4.7.38: sin «null» en la búsqueda del rol
     return { id: p.user_id, nombre: nombrePersona(p), puesto: unirTexto(p.puesto) || unirTexto(p.rol), rol: /millan|finanz/i.test(quien) ? 'finanzas' : /karolina|comercial/i.test(quien) ? 'comercial' : 'direccion',
-      pendientes: abiertas.length, hechas: mios.filter((it) => esClase(it.estado, 'hecha')).length, actividad: (enCurso ? unirTexto(enCurso.titulo) : unirTexto(abiertas[0]?.titulo)) || null, avatar: p.avatar_url || null };
+      pendientes: abiertas.length, hechas: mios.filter((it) => esClase(it.estado, 'hecha')).length, actividad: (enCurso ? tituloTarea(enCurso.titulo) : abiertas.map((it) => tituloTarea(it.titulo)).find(Boolean)) || null, // 4.19.13: sin títulos de relleno
+      avatar: p.avatar_url || null };
   });
   const reuniones = (d.reunionesHoy || []).filter((r) => !esClase(r.tipo, 'viaje'));
   // 4.7.66: el conteo y la reunión en curso salen de la agenda limpia (antes una reunión con fecha ilegible o repetida sumaba
