@@ -3379,3 +3379,10 @@ test('estatusBarco(): estatus de relleno = vacío (4.19.5)', () => {
   const tb = (estatus) => tarjetaDe({ tipo: 'barco', id: 'B1' }, { hoyIso: '2026-12-01', puerto: { barcos: [{ id: 'B1', estatus, piezas: 10 }], tarimas: [] } });
   const t = tb('N/A'); assert.ok(!t.numeros.some((r) => r[0] === 'Estatus'), 'sin renglón Estatus'); assert.ok(!/n\/a/i.test(JSON.stringify(t)), 'sin «n/a» en la tarjeta');
 });
+
+test('claveSku(): SKU de relleno = se salta (4.19.6)', () => {
+  for (const x of ['N/A', 'n/a', '-', '--', '???', 'S/N', 'Sin SKU', 'sin artículo', 'Sin codigo', 'XXX', ' . ']) assert.equal(claveSku(x), '', x);
+  assert.equal(claveSku('ac-1'), 'AC-1'); assert.equal(claveSku('0'), '0'); assert.equal(claveSku(0), '0'); assert.equal(claveSku('SINSKU'), 'SINSKU'); assert.equal(claveSku('NA-200'), 'NA-200');
+  const top = topSkus([{ sku: 'N/A', importe: 900 }, { sku: '-', importe: 800 }, { sku: 'ac-1', importe: 10 }, { sku: 'AC-1', importe: 5 }]);
+  assert.deepEqual(top.map((o) => [o.sku, o.importe]), [['AC-1', 15]]);
+});

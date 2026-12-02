@@ -948,8 +948,13 @@ export function presenciaPersonas(personas = [], reuniones = [], viajes = [], ho
 // Clave de SKU (4.12.29): texto limpio en mayúsculas («ac-1 » = «AC-1») o número entero/decimal finito; un SKU que llega como
 // objeto, lista, booleano, NaN o en blanco → '' (se salta). Antes `String()` lo volvía «[OBJECT OBJECT]» / «TRUE» / «NAN» en el
 // top de la tienda, los racks del CEDIS y la demanda de 3 meses (y todos esos renglones se juntaban en un solo SKU falso).
+// 4.19.6: relleno del ERP/Sheets como SKU («N/A», «-», «???», «S/N», «Sin SKU», «Sin artículo», «XXX») → '' (se salta). Antes
+// salía «N/A» en el top de la tienda y juntaba renglones sin SKU en los racks del CEDIS y la demanda. Un «0» o número se queda.
+const RELLENO_SKU = /^\s*sin\s+(?:sku|art[ií]culo|c[oó]digo|modelo|clave)\s*\.?\s*$/i;
 export function claveSku(v) {
-  return typeof v === 'string' ? v.trim().toUpperCase() : typeof v === 'number' && Number.isFinite(v) ? String(v) : '';
+  if (typeof v === 'number') return Number.isFinite(v) ? String(v) : '';
+  if (typeof v !== 'string') return '';
+  const t = v.trim(); return !t || (!/\p{L}/u.test(t) && !/\d/.test(t)) || RELLENO_SUC.test(t) || RELLENO_SKU.test(t) ? '' : t.toUpperCase();
 }
 // Clave de texto (4.12.37): como `claveSku()` pero sin mayúsculas, para cuentas y clientes ERP; un objeto, lista, booleano o
 // NaN → '' (se salta). Antes `String()` hacía cuentas falsas «[object Object]» / «true» en la capa de cuota y el reparto por estado.
