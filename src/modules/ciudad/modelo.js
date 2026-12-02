@@ -1004,6 +1004,7 @@ export function llegaBarco(dias) {
   }
   let k = Math.round(typeof dd === 'string' ? leeDias(dd) ?? NaN : dd); if (!Number.isFinite(k) || typeof dias === 'boolean') return 'sin ETA';
   if (tarde) k = -Math.abs(k);
+  if (Math.abs(k) > DIAS_CENTINELA) return 'sin ETA'; // 4.19.22: centinela (9999, 2.9 M de días) → antes «llega » / « tarde»
   const m = (n) => n.toLocaleString('es-MX');
   // 4.12.62: desde 60 días en meses y desde 365 en años, como `haceDias()` / `faltanDias()` («llega en 3 meses», «1 año tarde»;
   // antes «llega en 1,200 d» / «1,500 d tarde»).
@@ -2477,9 +2478,12 @@ export function construirModelo(d, hoy = new Date()) {
   const barcos = []; const tarimas = [];
   for (const c of d.contenedores || []) {
     if (contenedorCerrado(c.estatus)) continue;
-    const arribo = fechaIso(c.arribo_cedis); const eta = fechaIso(c.eta_puerto); // fecha mala = sin fecha (antes progreso/llegada NaN)
+    // 4.19.22: fecha centinela del ERP/hoja («9999-12-31», «1900-01-01»: más de 20 años de hoy) = sin fecha; antes el barco decía
+    // «llega » (vacío) en verde y la barra de progreso salía en 2 %.
+    const fReal = (x) => { const f = fechaIso(x); return f && Math.abs(Number(f.slice(0, 4)) - Number(hoyIso.slice(0, 4))) <= 20 ? f : null; };
+    const arribo = fReal(c.arribo_cedis); const eta = fReal(c.eta_puerto); // fecha mala = sin fecha (antes progreso/llegada NaN)
     if (arribo && dias(hoyIso, arribo) < -3) continue; // llegó hace días: ya no se dibuja
-    const inicio = fechaIso(c.etd) || fechaIso(c.fin_produccion) || fechaIso(c.fecha_emision);
+    const inicio = fReal(c.etd) || fReal(c.fin_produccion) || fReal(c.fecha_emision);
     const fin = arribo || eta || null;
     let p = 0.5;
     if (inicio && fin) { const tot = Math.max(1, dias(inicio, fin)); p = Math.max(0.02, Math.min(0.98, dias(inicio, hoyIso) / tot)); }

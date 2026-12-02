@@ -3563,3 +3563,15 @@ test('4.19.21 carteraPorCuenta: corte centinela no gana como el más reciente', 
   assert.equal(carteraPorCuenta([{ cliente: 'x', fecha_corte: '2026-10-01', saldo_vencido: 1 }, { cliente: 'x', fecha_corte: '2026-11-01', saldo_vencido: 2 }], hoy).get('x').vencido, 2, 'reales: el más reciente');
   assert.equal(carteraPorCuenta([{ cliente: 'x', fecha_corte: '9999-12-31', saldo_vencido: 1 }, { cliente: 'x', fecha_corte: '9999-12-31', saldo_vencido: 2 }], hoy).get('x').vencido, 2, 'dos centinelas: el último');
 });
+test('4.19.22 barcos: ETA/arribo centinela = sin ETA', () => {
+  for (const v of [2900000, -45000, '9999', 8000]) assert.equal(llegaBarco(v), 'sin ETA', String(v));
+  assert.equal(llegaBarco(5000), 'llega en 13 años');
+  assert.equal(llegaBarco(-400), '1 año tarde');
+  const hoy = new Date(2026, 11, 2, 12);
+  const m = construirModelo({ contenedores: [
+    { contenedor: 'S', estatus: 'TRANSITO MARITIMO', eta_puerto: '9999-12-31', etd: '1900-01-01', piezas: 3 },
+    { contenedor: 'R', estatus: 'TRANSITO MARITIMO', eta_puerto: '2026-12-10', arribo_cedis: '2099-12-31', piezas: 2 }] }, hoy);
+  const s = m.puerto.barcos.find((b) => b.id === 'S'), r = m.puerto.barcos.find((b) => b.id === 'R');
+  assert.equal(s.llegaEnDias, null); assert.equal(s.eta, null); assert.equal(llegaBarco(s.llegaEnDias), 'sin ETA');
+  assert.equal(r.llegaEnDias, 8); assert.equal(r.arribo, null);
+});
