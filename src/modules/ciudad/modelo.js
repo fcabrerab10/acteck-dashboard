@@ -542,7 +542,10 @@ export function misionesDelDia(m, hoy = new Date(), max = 8) {
     out.push({ id: `reunion-${r.hora}-${r.titulo}`, icono: '📅', nivel: r.estado === 'en curso' || (falta >= 0 && falta <= 15) ? 'ambar' : null, hecha,
       texto: `${unirTexto(r.hora, unirTexto(r.titulo) || 'Reunión') /* 4.7.36: título vacío/null ya no dice «null» */}${r.estado === 'en curso' ? ' · ahora' : !hecha && falta >= 0 && falta <= 15 ? ` · ${enMinutos(falta)}` : ''}`, ir: { tipo: 'oficina' }, tarjeta: { tipo: 'sala', titulo: 'Sala de juntas', sub: 'Reuniones de hoy' }, orden: ini ?? 24 * 60 });
   }
-  for (const t of comoLista(m.puerto?.tarimas)) if (t) { const id = unirTexto(t.id); out.push({ id: `tarima-${id || 'sin-id'}`, icono: '📦', nivel: null, texto: unirTexto(`Descargar ${id || 'un contenedor'}`, piezasSiHay(t.piezas)) /* 4.12.67: sin «· 0 pz» */, ir: { tipo: 'cedis' }, tarjeta: { tipo: 'barco', id: t.id, titulo: id ? `Contenedor ${id}` : 'Contenedor' }, orden: 24 * 60 }); } // 4.7.35: sin id ya no dice «undefined»; tarimas que no son lista no truenan
+  // 4.19.11: contenedor de relleno del ERP/Sheets («N/A», «S/N», «-», «Sin contenedor») → «Descargar un contenedor» (antes
+  // «Descargar N/A» y tarjeta «Contenedor N/A»); sin id cada tarima lleva su propio id (antes dos daban «tarima-sin-id»).
+  let sinIdTarima = 0;
+  for (const t of comoLista(m.puerto?.tarimas)) if (t) { const id = sinRelleno(t.id); out.push({ id: `tarima-${id || `sin-id-${sinIdTarima++}`}`, icono: '📦', nivel: null, texto: unirTexto(`Descargar ${id || 'un contenedor'}`, piezasSiHay(t.piezas)) /* 4.12.67: sin «· 0 pz» */, ir: { tipo: 'cedis' }, tarjeta: { tipo: 'barco', id: t.id, titulo: tituloContenedor(t.id) }, orden: 24 * 60 }); } // 4.7.35: sin id ya no dice «undefined»; tarimas que no son lista no truenan
   const peso = (x) => (x.hecha ? 3 : x.nivel === 'rojo' ? 0 : x.nivel === 'ambar' ? 1 : 2);
   return out.sort((a, c) => peso(a) - peso(c) || a.orden - c.orden).slice(0, max).map(({ orden, ...x }) => ({ hecha: false, ...x }));
 }
@@ -728,7 +731,7 @@ export function bitacoraEventos(m, hoy = new Date(), max = 12) {
   for (const b of [...comoLista(m.puerto?.tarimas), ...comoLista(m.puerto?.barcos)]) {
     const f = fechaIso(b?.arribo); if (!f || f > hoyIso) continue;
     const bid = sinRelleno(b.id); // 4.19.10: contenedor «N/A» / «S/N» / «-» → «Llegó un contenedor» (antes «Llegó N/A al CEDIS»)
-    out.push({ id: idDe('arribo', b.id, f), icono: '📦', texto: unirTexto(`Llegó ${bid || 'un contenedor'} al CEDIS`, piezasSiHay(b.piezas)), clave: `${f} 00:00`, cuando: cuando(f), ir: { tipo: 'cedis' }, tarjeta: { tipo: 'barco', id: b.id, titulo: bid ? `Contenedor ${bid}` : 'Contenedor' } });
+    out.push({ id: idDe('arribo', b.id, f), icono: '📦', texto: unirTexto(`Llegó ${bid || 'un contenedor'} al CEDIS`, piezasSiHay(b.piezas)), clave: `${f} 00:00`, cuando: cuando(f), ir: { tipo: 'cedis' }, tarjeta: { tipo: 'barco', id: b.id, titulo: tituloContenedor(b.id) } });
   }
   // 4.7.31: textos con `unirTexto()`: cliente, folio, contenedor, concepto, estado o título vacíos/nulos ya no dicen «null».
   // Paso 2 (3.90.51): pagos registrados (Pagos V3, `pagado_at` de los últimos días) y la última sincronización del puente.
@@ -1332,7 +1335,10 @@ function esRomano(c) { return typeof c === 'string' && c.length >= 2 && /^X{0,3}
 const ABREV_SUC = new Set(['SUC', 'AV', 'AVE', 'BLVD', 'COL', 'FRACC', 'PROL', 'ESQ', 'LOC', 'PZA', 'PLZ', 'CTO', 'NO', 'NUM', 'KM']);
 // 4.18.6: relleno del ERP/Sheets como sucursal («N/A», «-», «0», «???», «S/N», «Sin sucursal», «XXX») sale vacío: la tienda se
 // titula sólo con la cuenta («Pcel»; antes «Pcel · N/A» / «Pcel · Sin Sucursal»). Un número de tienda («12») se queda.
-const RELLENO_SUC = /^\s*(?:n\s*\/\s*a|n\.?\s*a\.?|s\s*\/\s*n|sin\s+(?:sucursal|nombre|asignar|asignad[oa]|dato|datos|info|tienda|folio|cliente|po|oc|proveedor|gu[ií]a|rastreo|paqueter[ií]a|transportista)|no\s+asignad[oa]|por\s+asignar|desconocid[oa]|ningun[oa]?|tbd|x{2,})\s*\.?\s*$/i;
+const RELLENO_SUC = /^\s*(?:n\s*\/\s*a|n\.?\s*a\.?|s\s*\/\s*n|sin\s+(?:sucursal|contenedor|nombre|asignar|asignad[oa]|dato|datos|info|tienda|folio|cliente|po|oc|proveedor|gu[ií]a|rastreo|paqueter[ií]a|transportista)|no\s+asignad[oa]|por\s+asignar|desconocid[oa]|ningun[oa]?|tbd|x{2,})\s*\.?\s*$/i;
+// 4.19.11: título de la tarjeta del contenedor (puerto, barco, misiones, bitácora): «Contenedor MSCU123» o sólo «Contenedor»
+// si el id es relleno del ERP/Sheets («N/A», «S/N», «-», «Sin contenedor») o vacío (antes «Contenedor N/A»).
+export function tituloContenedor(id) { const k = sinRelleno(id); return k ? `Contenedor ${k}` : 'Contenedor'; }
 // 4.19.3: lo mismo para folios y clientes: texto limpio o '' si es relleno (sin letras ni dígitos 1–9, o `RELLENO_SUC`).
 function sinRelleno(v) { const t = unirTexto(v).replace(/\s+/g, ' '); return !t || (!/\p{L}/u.test(t) && !/[1-9]/.test(t)) || RELLENO_SUC.test(t) ? '' : t; }
 export function nombreSucursal(s) {

@@ -178,6 +178,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (3.90.81) Pruebas de coherencia: proyección (GDL en el origen, rumbos de Monterrey/Mérida/Tijuana), coordenadas del catálogo dentro de México, cada cuenta con color y sede existente, `CIUDAD_POR_ESTADO` válido, `hexCss` y `norm`.
   - [x] (3.90.82) Legibilidad de nombres: `nombreCiudad()` puro y probado (acentos «San Luis Potosí», «Ciudad Juárez», conectores en minúscula «Lagos de Moreno», CDMX) en etiquetas, pines, tarjetas de ciudad/camión/vendedor, buscador y minimapa.
   - [x] (4.12.1) Tarjeta de la oficina: pendientes/hechas/genéricos en texto o negativos ya no se concatenan ni restan.
+  - [x] (4.19.11) 2026-12-02 01:36 · Contenedor de relleno del ERP/Sheets («N/A», «S/N», «-», «Sin contenedor»): `tituloContenedor()` puro y probado; «Hoy en Acteck» dice «Descargar un contenedor» (antes «Descargar N/A») y cada tarima sin id lleva su propio id (antes dos chocaban en «tarima-sin-id»); la tarjeta del contenedor (tarimas del CEDIS, barcos, misiones, bitácora) dice «Contenedor» en vez de «Contenedor N/A»; +1 bloque de aserciones.
   - [x] (4.19.10) 2026-12-02 01:16 · Bitácora y tarjeta del camión: folio, cliente y contenedor de relleno del ERP/Sheets («N/A», «S/N», «-», «Sin cliente») ya no salen (antes «Factura N/A · Sin cliente», «Salió E9 a N/A», «Llegó N/A al CEDIS», Cliente «N/A») ni se usan como id (dos «N/A» del mismo día chocaban); +1 bloque de aserciones.
   - [x] (4.19.9) 2026-12-02 00:56 · Envíos del Tracking: guía, OC y paquetería de relleno del ERP/Sheets («N/A», «-», «0», «S/N», «???», «Sin guía», «Sin OC», «Sin paquetería», «Por asignar») ya no cuentan; antes la bitácora decía «Salió guía N/A … · N/A» y la tarjeta del camión «Paquetería N/A»; +1 bloque de aserciones.
   - [x] (4.19.8) 2026-12-02 00:35 · `racksPorMarca()`: marca de relleno del ERP/Sheets («N/A», «-», «0», «???», «N/D», «Por definir», «[N/A]», «Sin Marca») cae en «SIN MARCA»; antes el CEDIS abría un rack «N/A» o «-» aparte; +1 bloque de aserciones.
@@ -557,6 +558,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-12-02 01:36 · v4.19.11 · Contenedor de relleno («N/A», «S/N», «-») ya no sale en misiones ni en la tarjeta del contenedor (`tituloContenedor()`); ids de tarimas sin contenedor ya no chocan.
 - 2026-12-02 00:56 · v4.19.9 · Envíos: guía, OC y paquetería de relleno («N/A», «-», «0», «Sin guía», «Por asignar») ya no salen en la bitácora ni en la tarjeta del camión.
 - 2026-12-01 23:35 · v4.19.5 · Barcos: estatus de relleno («N/A», «-», «Sin estatus», «Por definir») ya no sale en la tarjeta del contenedor.
 - 2026-12-01 23:16 · v4.19.4 · Barcos: POs y proveedor de relleno («N/A», «-», «Sin PO») ya no salen en la tarjeta del contenedor.

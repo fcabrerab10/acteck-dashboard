@@ -1,7 +1,7 @@
 // Acteck Ciudad · modelo puro. node --test scripts/test-ciudad-modelo.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { textoEtiqueta, conteoTareas, colorCuenta, sedeDeCuenta, nombreSucursal, estatusBarco, comoLista, diasCedis, diasTexto, tonoDias, estadoDias, motivoDias, cuantos, construirModelo, ciudadDeSucursal, CIUDADES, posDe, capasVisibles, DETALLE, esChico, etiquetasSinEncimar, encuadre, campus, encimaDelCampus, juntarCapas, capaVisible, vistaMapa, EXTREMOS_MEXICO, ZOOM_MAX, ZOOM_MIN, zoomEnRango, pinCiudad, enLaBase, vistaCiudad, nivelVista, ciudadesTop, planoMini, leerVista, claveVista, tarjetaDe, resumenBanco, resumenTorre, racksPorMarca, acomodoRacks, demanda3Meses, ponerPosEnPuerto, listaCorta, reunionesDelDia, acomodoEscritorios, presenciaPersonas, topSkus, pesosCorto, recursosBarra, burbujasAtencion, misionesDelDia, capaCiudades, CAPA_TONOS, cuotasPorCuenta, bitacoraEventos, pensamientos, circuitoVendedor, tramoActual, rumboBarcos, repartoPorEstado, CIUDAD_POR_ESTADO, cadenaSuministro, cintasCadena, cuotaRitmo, celebraciones, momentosTiempo, datosEnFecha, eventosCalendario, camionesTemporada, ventanasOficina, formaArbol, rebote, saltito, RECORRIDO, recorridoVisto, capasSonido, gestoDosDedos, paseantesDistrito, nombreCiudad, cifraCorta, norm, PX, K, aPx, PX_ORIGEN, pxAEscena, ORIGEN, COLOR_CUENTA, hexCss, SEDE_POR_CUENTA, RECORRIDO_CLAVE, fechaHoy, sinNulos, listasDatos, LISTAS_DATOS, fechaIso, plural, pluralEs, enMinutos, llegaBarco, numero, unirTexto, tituloCamion, vaA, nombrePersona, nombreTienda, leyendaCuentas, porcentaje, dsoTexto, temperaturaTexto, pendientesTexto, piezasTexto, haceDias, faltanDias, plazoEsp, diaLocal, piezasMes, fechaCorta, carteraPorCuenta, tonoCartera, tonoCarteraCuenta, tonoBanco, tonoCuota, tonoActivas, textoSync, fuenteSync, claveSku, claveTexto , siNo, esClase, piezasSiHay, contenedorCerrado, globoPersona, estadoPresencia } from '../src/modules/ciudad/modelo.js';
+import { textoEtiqueta, conteoTareas, colorCuenta, sedeDeCuenta, nombreSucursal, estatusBarco, comoLista, diasCedis, diasTexto, tonoDias, estadoDias, motivoDias, cuantos, construirModelo, ciudadDeSucursal, CIUDADES, posDe, capasVisibles, DETALLE, esChico, etiquetasSinEncimar, encuadre, campus, encimaDelCampus, juntarCapas, capaVisible, vistaMapa, EXTREMOS_MEXICO, ZOOM_MAX, ZOOM_MIN, zoomEnRango, pinCiudad, enLaBase, vistaCiudad, nivelVista, ciudadesTop, planoMini, leerVista, claveVista, tarjetaDe, resumenBanco, resumenTorre, racksPorMarca, acomodoRacks, demanda3Meses, ponerPosEnPuerto, listaCorta, reunionesDelDia, acomodoEscritorios, presenciaPersonas, topSkus, pesosCorto, recursosBarra, burbujasAtencion, misionesDelDia, capaCiudades, CAPA_TONOS, cuotasPorCuenta, bitacoraEventos, pensamientos, circuitoVendedor, tramoActual, rumboBarcos, repartoPorEstado, CIUDAD_POR_ESTADO, cadenaSuministro, cintasCadena, cuotaRitmo, celebraciones, momentosTiempo, datosEnFecha, eventosCalendario, camionesTemporada, ventanasOficina, formaArbol, rebote, saltito, RECORRIDO, recorridoVisto, capasSonido, gestoDosDedos, paseantesDistrito, nombreCiudad, cifraCorta, norm, PX, K, aPx, PX_ORIGEN, pxAEscena, ORIGEN, COLOR_CUENTA, hexCss, SEDE_POR_CUENTA, RECORRIDO_CLAVE, fechaHoy, sinNulos, listasDatos, LISTAS_DATOS, fechaIso, plural, pluralEs, enMinutos, llegaBarco, numero, unirTexto, tituloCamion, vaA, nombrePersona, nombreTienda, leyendaCuentas, porcentaje, dsoTexto, temperaturaTexto, pendientesTexto, piezasTexto, haceDias, faltanDias, plazoEsp, diaLocal, piezasMes, fechaCorta, carteraPorCuenta, tonoCartera, tonoCarteraCuenta, tonoBanco, tonoCuota, tonoActivas, textoSync, fuenteSync, claveSku, claveTexto , siNo, esClase, piezasSiHay, contenedorCerrado, globoPersona, estadoPresencia, tituloContenedor } from '../src/modules/ciudad/modelo.js';
 
 const hoy = new Date(2026, 9, 5, 11, 0);
 const d = {
@@ -3434,4 +3434,20 @@ test('bitácora y camión: folio, cliente y contenedor de relleno no salen (4.19
   assert.equal(ev.filter((e) => /^Llegó un contenedor/.test(e.texto)).length, 2);
   assert.deepEqual(tarjetaDe({ tipo: 'camion', folio: 'E9' }, mc).numeros[0], ['Cliente', '—']);
   assert.deepEqual(tarjetaDe({ tipo: 'camion', folio: 'F-12' }, mc).numeros[0], ['Cliente', 'PCEL']);
+});
+
+test('misiones y tarjeta del contenedor: id de relleno no sale (4.19.11)', () => {
+  assert.equal(tituloContenedor('MSCU1234567'), 'Contenedor MSCU1234567');
+  for (const r of ['N/A', 'n/a', 'S/N', '-', '---', '0', '???', 'Sin contenedor', 'sin  contenedor.', '', null, undefined]) assert.equal(tituloContenedor(r), 'Contenedor', String(r));
+  assert.equal(tituloContenedor(' TGHU 98 '), 'Contenedor TGHU 98');
+  const m = { puerto: { tarimas: [{ id: 'N/A', piezas: 100 }, { id: 'S/N', piezas: 0 }, { id: 'MSCU1', piezas: 5 }], barcos: [] } };
+  const ms = misionesDelDia(m, new Date(2026, 11, 2, 10, 0), 8).filter((x) => x.id.startsWith('tarima-'));
+  assert.equal(ms.length, 3);
+  assert.equal(new Set(ms.map((x) => x.id)).size, 3);
+  assert.ok(ms.every((x) => !/N\/A|S\/N/.test(x.texto) && !/N\/A|S\/N/.test(x.tarjeta.titulo)));
+  assert.ok(ms.some((x) => x.texto.startsWith('Descargar un contenedor')));
+  assert.ok(ms.some((x) => x.texto.startsWith('Descargar MSCU1') && x.tarjeta.titulo === 'Contenedor MSCU1'));
+  const b = bitacoraEventos({ puerto: { tarimas: [{ id: 'N/A', arribo: '2026-12-01' }], barcos: [] } }, new Date(2026, 11, 2, 10, 0));
+  const a = comoLista(b).find((x) => x.id.startsWith('arribo-'));
+  if (a) assert.equal(a.tarjeta.titulo, 'Contenedor');
 });
