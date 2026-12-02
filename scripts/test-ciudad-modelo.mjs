@@ -3554,3 +3554,12 @@ test('4.19.20 numero/pesosCorto: marca de IVA al final', () => {
   assert.equal(pesosCorto('$1,200 + IVA'), '$1.2 K');
   for (const v of ['IVA', '+ IVA', 'sin IVA', 'I.V.A.', '1,200 positiva']) assert.equal(numero(v), 0, v);
 });
+test('4.19.21 carteraPorCuenta: corte centinela no gana como el más reciente', () => {
+  const hoy = new Date(2026, 11, 2, 12);
+  for (const c of ['9999-12-31', '2099-12-31', '1900-01-01', '1899-12-30']) {
+    assert.equal(carteraPorCuenta([{ cliente: 'x', fecha_corte: '2026-11-30', saldo_vencido: 3 }, { cliente: 'x', fecha_corte: c, saldo_vencido: 4 }], hoy).get('x').vencido, 3, c);
+    assert.equal(carteraPorCuenta([{ cliente: 'x', fecha_corte: c, saldo_vencido: 4 }, { cliente: 'x', fecha_corte: '2026-11-30', saldo_vencido: 3 }], hoy).get('x').vencido, 3, c + ' primero');
+  }
+  assert.equal(carteraPorCuenta([{ cliente: 'x', fecha_corte: '2026-10-01', saldo_vencido: 1 }, { cliente: 'x', fecha_corte: '2026-11-01', saldo_vencido: 2 }], hoy).get('x').vencido, 2, 'reales: el más reciente');
+  assert.equal(carteraPorCuenta([{ cliente: 'x', fecha_corte: '9999-12-31', saldo_vencido: 1 }, { cliente: 'x', fecha_corte: '9999-12-31', saldo_vencido: 2 }], hoy).get('x').vencido, 2, 'dos centinelas: el último');
+});

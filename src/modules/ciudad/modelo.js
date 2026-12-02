@@ -2236,15 +2236,18 @@ export function fechaIso(x) {
 // Cartera por cuenta (4.7.52): la vista trae un corte por `cliente`, pero « digitalife » y «digitalife» son dos renglones que
 // se juntan al limpiar la clave; antes ganaba el último que llegaba (podía ser el corte viejo). Ahora gana el de `fecha_corte`
 // más reciente (una fecha ilegible pierde contra una legible; empate → el último). Cliente vacío o renglón nulo se salta.
-export function carteraPorCuenta(filas) {
-  const out = new Map();
+// 4.19.21: un corte centinela del ERP/hoja («9999-12-31», «2099-12-31», «1900-01-01»: más de 20 años de hoy, como `fechaCorta()`)
+// cuenta como ilegible; antes «9999-12-31» ganaba siempre como «el más reciente» y tapaba el corte real de la cuenta.
+export function carteraPorCuenta(filas, hoy = new Date()) {
+  const out = new Map(), anioHoy = fechaHoy(hoy).getFullYear();
+  const corte = (x) => { const f = fechaIso(x); return f && Math.abs(Number(f.slice(0, 4)) - anioHoy) <= 20 ? f : null; };
   for (const c of comoLista(filas)) {
     // 4.7.74: la clave va en minúsculas como las cuentas de la Ciudad («PCEL» = «pcel»; antes no encontraba su tienda ni su sede)
     // y un cliente que no es texto ni número (objeto, lista, booleano) se salta (antes la clave «[object Object]» / «true»).
     const cl = c?.cliente, k = typeof cl === 'string' || (typeof cl === 'number' && Number.isFinite(cl)) ? String(cl).trim().toLowerCase() : ''; if (!k) continue;
     // 4.7.81: DSO vacío/ilegible queda null (antes 0 y bajaba el DSO ponderado del banco), como Inicio (`e.dso != null`).
     const v = { vencido: N(c.saldo_vencido), saldo: N(c.saldo_actual), mas90: N(c.aging_mas90), dso: leeNum(c.dso), corte: c.fecha_corte };
-    const ya = out.get(k), fa = fechaIso(ya?.corte), fb = fechaIso(v.corte);
+    const ya = out.get(k), fa = corte(ya?.corte), fb = corte(v.corte);
     if (!ya || (fb && (!fa || fb >= fa)) || (!fa && !fb)) out.set(k, v);
   }
   return out;
@@ -2539,7 +2542,7 @@ export function construirModelo(d, hoy = new Date()) {
     porCiudad.get(ciudad).vendedores.push({ nombre: nombreCorto(v.nombre), nombreCompleto: v.nombre, cuenta: v.cuenta, nombreCuenta: sinRelleno(cuentaDe(v.cuenta)?.nombre) || v.cuenta, importe: v.importe, activo: v.ultimoMes >= mesPrev });
   }
   // Cartera (propios): saldo vencido → bandera roja en su Matriz / primera tienda de la sede.
-  const carteraPor = carteraPorCuenta(d.cartera); // 4.7.49: « digitalife » = «digitalife»; 4.7.52: con dos cortes gana el más reciente
+  const carteraPor = carteraPorCuenta(d.cartera, hoy); // 4.7.49: « digitalife » = «digitalife»; 4.7.52: con dos cortes gana el más reciente
   for (const [cuenta, c] of carteraPor) {
     const sede = sedeDeCuenta(cuenta);
     if (!porCiudad.has(sede)) continue;
