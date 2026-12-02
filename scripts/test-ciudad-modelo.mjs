@@ -3417,3 +3417,21 @@ test('envíos: guía, OC y paquetería de relleno no cuentan (4.19.9)', () => {
   for (const e of bitacoraEventos(mc, new Date(2026, 9, 7)).filter((x) => x.icono === '🚚')) assert.ok(!/N\/A|transportista/i.test(e.texto), e.texto);
   assert.equal(tarjetaDe({ tipo: 'camion', folio: 'guía 9' }, { hoyIso: '2026-10-07', camiones: [{ folio: 'guía 9', envio: true, cliente: 'PCEL', paqueteria: 'DHL', ciudad: 'MONTERREY', fecha: '2026-10-06' }] }).numeros[1][1], 'DHL');
 });
+
+test('bitácora y camión: folio, cliente y contenedor de relleno no salen (4.19.10)', () => {
+  const mc = { hoyIso: '2026-10-07', camiones: [
+    { folio: 'N/A', cliente: 'Sin cliente', monto: 1000, ciudad: 'MONTERREY', fecha: '2026-10-06' },
+    { folio: 'S/N', cliente: '-', monto: 2000, ciudad: 'MONTERREY', fecha: '2026-10-06' },
+    { folio: 'E9', envio: true, cliente: 'N/A', paqueteria: 'DHL', ciudad: 'MONTERREY', fecha: '2026-10-06' },
+    { folio: 'F-12', cliente: 'PCEL', monto: 3000, ciudad: 'MONTERREY', fecha: '2026-10-06' }],
+    puerto: { tarimas: [{ id: 'N/A', arribo: '2026-10-06', piezas: 10 }, { id: 'S/N', arribo: '2026-10-06' }, { id: 'MSCU123', arribo: '2026-10-06' }] } };
+  const ev = bitacoraEventos(mc, new Date(2026, 9, 7), 30);
+  for (const e of ev) assert.ok(!/N\/A|S\/N|Sin cliente| · -|a -/.test(e.texto), e.texto);
+  assert.equal(new Set(ev.map((e) => e.id)).size, ev.length);
+  assert.ok(ev.some((e) => e.texto.startsWith('Factura F-12') && /PCEL/.test(e.texto)));
+  assert.ok(ev.some((e) => e.texto === 'Salió E9 · DHL'), ev.map((e) => e.texto).join(' | '));
+  assert.ok(ev.some((e) => /^Llegó MSCU123 al CEDIS/.test(e.texto)));
+  assert.equal(ev.filter((e) => /^Llegó un contenedor/.test(e.texto)).length, 2);
+  assert.deepEqual(tarjetaDe({ tipo: 'camion', folio: 'E9' }, mc).numeros[0], ['Cliente', '—']);
+  assert.deepEqual(tarjetaDe({ tipo: 'camion', folio: 'F-12' }, mc).numeros[0], ['Cliente', 'PCEL']);
+});

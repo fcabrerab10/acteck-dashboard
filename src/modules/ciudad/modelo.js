@@ -716,16 +716,18 @@ export function bitacoraEventos(m, hoy = new Date(), max = 12) {
   // 4.7.61: sin folio/id, cada renglón lleva su propio id (antes dos facturas, envíos o contenedores sin folio daban el mismo
   // «factura-null» y el filtro de repetidos dejaba sólo uno en la bitácora); con folio, el mismo folio sigue saliendo una vez.
   let sinId = 0;
-  const idDe = (pre, v, f) => { const k = unirTexto(v); return k ? `${pre}-${k}` : `${pre}-sin-id-${f}-${sinId++}`; };
+  // 4.19.10: folio, cliente o contenedor de relleno del ERP/Sheets («N/A», «-», «S/N», «Sin cliente») no sale en el texto y
+  // tampoco sirve de id (antes dos «N/A» del mismo día daban el mismo id).
+  const idDe = (pre, v, f) => { const k = sinRelleno(v); return k ? `${pre}-${k}` : `${pre}-sin-id-${f}-${sinId++}`; };
   for (const c of comoLista(m.camiones)) {
     const f = fechaIso(c?.fecha); if (!f || f > hoyIso) continue;
     out.push(c.envio
-      ? { id: idDe('envio', c.folio, f), icono: '🚚', texto: unirTexto(`Salió ${unirTexto(c.folio) || 'un envío'}${unirTexto(c.cliente) ? ` a ${unirTexto(c.cliente)}` : ''}`, sinRelleno(c.paqueteria)), clave: `${f} 00:01`, cuando: cuando(f), ir: { tipo: 'ciudad', ciudad: c.ciudad } }
-      : { id: idDe('factura', c.folio, f), icono: '🧾', texto: unirTexto(unirTexto(c.folio) ? `Factura ${unirTexto(c.folio)}` : 'Factura', c.cliente, pesos(c.monto)), clave: `${f} 00:01`, cuando: cuando(f), grande: numero(c.monto) >= 500000, ir: { tipo: 'ciudad', ciudad: c.ciudad } });
+      ? { id: idDe('envio', c.folio, f), icono: '🚚', texto: unirTexto(`Salió ${sinRelleno(c.folio) || 'un envío'}${sinRelleno(c.cliente) ? ` a ${sinRelleno(c.cliente)}` : ''}`, sinRelleno(c.paqueteria)), clave: `${f} 00:01`, cuando: cuando(f), ir: { tipo: 'ciudad', ciudad: c.ciudad } }
+      : { id: idDe('factura', c.folio, f), icono: '🧾', texto: unirTexto(sinRelleno(c.folio) ? `Factura ${sinRelleno(c.folio)}` : 'Factura', sinRelleno(c.cliente), pesos(c.monto)), clave: `${f} 00:01`, cuando: cuando(f), grande: numero(c.monto) >= 500000, ir: { tipo: 'ciudad', ciudad: c.ciudad } });
   }
   for (const b of [...comoLista(m.puerto?.tarimas), ...comoLista(m.puerto?.barcos)]) {
     const f = fechaIso(b?.arribo); if (!f || f > hoyIso) continue;
-    const bid = unirTexto(b.id);
+    const bid = sinRelleno(b.id); // 4.19.10: contenedor «N/A» / «S/N» / «-» → «Llegó un contenedor» (antes «Llegó N/A al CEDIS»)
     out.push({ id: idDe('arribo', b.id, f), icono: '📦', texto: unirTexto(`Llegó ${bid || 'un contenedor'} al CEDIS`, piezasSiHay(b.piezas)), clave: `${f} 00:00`, cuando: cuando(f), ir: { tipo: 'cedis' }, tarjeta: { tipo: 'barco', id: b.id, titulo: bid ? `Contenedor ${bid}` : 'Contenedor' } });
   }
   // 4.7.31: textos con `unirTexto()`: cliente, folio, contenedor, concepto, estado o título vacíos/nulos ya no dicen «null».
@@ -2010,7 +2012,7 @@ export function tarjetaDe(tag, modelo) {
       const rSalio = [futuro ? 'Sale' : 'Salió', salio];
       // 4.7.41: destino con `nombreCiudad()` («LEON» → «León», «SAN LUIS POTOSI» → «San Luis Potosí», CDMX; antes «Leon»)
       // y cliente/paquetería con `unirTexto()` (« » o «null» ya no salen como texto: «—»).
-      const destino = nombreCiudad(c.ciudad) || '—', txt = (x) => unirTexto(x) || '—';
+      const destino = nombreCiudad(c.ciudad) || '—', txt = (x) => sinRelleno(x) || '—'; // 4.19.10: cliente «N/A» → «—»
       t.numeros = c.envio ? [['Cliente', txt(c.cliente)], ['Paquetería', sinRelleno(c.paqueteria) || '—'], rSalio, ['Destino', destino]] : [['Cliente', txt(c.cliente)], ['Factura', pesos(c.monto)], ['Piezas', num(c.piezas)], rSalio];
       t.estado = c.envio && n != null && n > 5 ? 'ambar' : 'verde';
     }
