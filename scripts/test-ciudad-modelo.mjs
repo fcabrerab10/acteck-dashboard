@@ -3603,3 +3603,13 @@ test('4.19.25 nombreTienda: clave de cuenta de relleno no sale', () => {
   assert.equal(nombreTienda({ cuenta: 'S/N', sucursal: 'N/A' }), 'Tienda');
   assert.equal(nombreTienda({ nombreCuenta: 'Sin nombre', cuenta: '10', sucursal: 'Centro' }), '10 · Centro', 'clave real se queda');
 });
+test('textoSync: estado y fuente de relleno del puente no se agregan (4.19.27)', () => {
+  const ok = 'Se actualizaron los datos';
+  for (const v of ['N/A', '-', '???', 'unknown', 'None', 'null', 'Sin estado', 'Por definir', 'N/D', 'No disponible', 'Desconocido'])
+    assert.deepEqual(textoSync(v, 'Inventario ERP'), { icono: '🔄', texto: `${ok} · Inventario ERP` }, v);
+  for (const f of ['N/A', '-', 'S/N', 'Sin fuente', '  '])
+    assert.deepEqual(textoSync('success', f), { icono: '🔄', texto: ok }, f);
+  assert.deepEqual(textoSync('error', 'N/A'), { icono: '⚠️', texto: 'Falló una actualización de datos' });
+  assert.equal(textoSync('foo bar', 'ERP').texto, `${ok} · ERP · foo bar`, 'estado desconocido real se queda');
+  assert.equal(textoSync('success', 'Inventario ERP').texto, `${ok} · Inventario ERP`);
+});

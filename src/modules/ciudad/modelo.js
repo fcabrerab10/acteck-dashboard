@@ -1188,9 +1188,12 @@ function claseSync(st) {
   if (http) return +http[1] >= 4 ? 'fallo' : +http[1] === 2 ? 'exito' : null;
   return null;
 }
+// Estado de relleno del puente/ERP («N/A», «-», «???», «unknown», «none», «Sin estado», «Por definir», «N/D»): no se agrega (4.19.27).
+const RELLENO_SYNC = /^(?:unknown|none|null|undefined|nil|desconocid[oa]|sin (?:estado|estatus|status|dato|datos|info)|por definir|n ?\/ ?d|no (?:aplica|disponible))$/;
 export function textoSync(status, fuente) {
   // 4.12.166: sin puntuación alrededor («Success.», «OK!», «error:», «[running]» → como la palabra sola; antes «· success.»).
-  const st = unirTexto(typeof status === 'string' || typeof status === 'number' ? String(status).toLowerCase().replace(/[_-]+/g, ' ').replace(SYNC_PUNTA, '').replace(/\s+/g, ' ') : status), f = unirTexto(fuente);
+  // 4.19.27: fuente de relleno («N/A», «-», «Sin fuente») tampoco se agrega (antes «Se actualizaron los datos · N/A»).
+  const st = unirTexto(typeof status === 'string' || typeof status === 'number' ? String(status).toLowerCase().replace(/[_-]+/g, ' ').replace(SYNC_PUNTA, '').replace(/\s+/g, ' ') : status), f0 = sinRelleno(fuente), f = /^sin\s+(?:fuente|origen)\.?$/i.test(f0) ? '' : f0;
   let k = claseSync(st);
   if (!k) {
     // 4.12.195: sin la etiqueta al inicio y sin el detalle tras la primera palabra o frase conocida.
@@ -1208,7 +1211,7 @@ export function textoSync(status, fuente) {
   if (k === 'aviso') return { icono: '🔄', texto: unirTexto('Se actualizaron los datos', f, 'con avisos') };
   if (k === 'cancela') return { icono: '⏸️', texto: unirTexto('Se canceló una actualización de datos', f) };
   if (k === 'curso') return { icono: '🔄', texto: unirTexto('Actualizando los datos', f) };
-  return { icono: '🔄', texto: unirTexto('Se actualizaron los datos', f, k === 'exito' ? '' : st) };
+  return { icono: '🔄', texto: unirTexto('Se actualizaron los datos', f, k === 'exito' || RELLENO_SYNC.test(st) ? '' : sinRelleno(st)) };
 }
 // Fuente de la última sincronización (4.12.47): el `status_key` de `sync_events` con el título del catálogo del importador
 // (`PUENTE` de `settings/importador/config.js`, que `datos.js` pasa para que este archivo no lo importe): 'erp_inventario' →
