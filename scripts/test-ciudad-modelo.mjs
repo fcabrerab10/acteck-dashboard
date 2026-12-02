@@ -3554,6 +3554,12 @@ test('4.19.20 numero/pesosCorto: marca de IVA al final', () => {
   assert.equal(pesosCorto('$1,200 + IVA'), '$1.2 K');
   for (const v of ['IVA', '+ IVA', 'sin IVA', 'I.V.A.', '1,200 positiva']) assert.equal(numero(v), 0, v);
 });
+test('4.19.23 numero/pesosCorto: moneda nacional entre paréntesis al final', () => {
+  for (const [v, n] of [['1,200 (MXN)', 1200], ['$1,200.00 (M.N.)', 1200], ['$1,200 (mn)', 1200], ['1.2 M (pesos)', 1200000], ['1,200 ( MXN )', 1200],
+    ['(1,200) (MXN)', -1200], ['$1,200 (pesos mexicanos)', 1200], ['$1,200 (MXN) + IVA', 1200], ['12 % (MXN)', 12]]) assert.equal(numero(v), n, v);
+  assert.equal(pesosCorto('$1,200 (MXN)'), '$1.2 K');
+  for (const v of ['(MXN)', '1,200 (USD)', 'pesos (MXN)', '1,200 (MXN', '1,200 (MXN) x']) assert.equal(numero(v), 0, v);
+});
 test('4.19.21 carteraPorCuenta: corte centinela no gana como el más reciente', () => {
   const hoy = new Date(2026, 11, 2, 12);
   for (const c of ['9999-12-31', '2099-12-31', '1900-01-01', '1899-12-30']) {

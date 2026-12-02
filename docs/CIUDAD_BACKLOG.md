@@ -178,6 +178,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (3.90.81) Pruebas de coherencia: proyección (GDL en el origen, rumbos de Monterrey/Mérida/Tijuana), coordenadas del catálogo dentro de México, cada cuenta con color y sede existente, `CIUDAD_POR_ESTADO` válido, `hexCss` y `norm`.
   - [x] (3.90.82) Legibilidad de nombres: `nombreCiudad()` puro y probado (acentos «San Luis Potosí», «Ciudad Juárez», conectores en minúscula «Lagos de Moreno», CDMX) en etiquetas, pines, tarjetas de ciudad/camión/vendedor, buscador y minimapa.
   - [x] (4.12.1) Tarjeta de la oficina: pendientes/hechas/genéricos en texto o negativos ya no se concatenan ni restan.
+  - [x] (4.19.23) 2026-12-02 05:36 · `numero()` / `pesosCorto()`: moneda nacional entre paréntesis al final («1,200 (MXN)», «$1,200.00 (M.N.)», «1.2 M (pesos)», «(1,200) (MXN)») se aparta y queda el monto (antes 0 / «$0»); «(USD)» sigue fuera; +1 bloque de aserciones.
   - [x] (4.19.22) 2026-12-02 05:15 · Barcos: ETA/arribo/salida centinela del ERP/hoja («9999-12-31», «2099-12-31», «1900-01-01»: más de 20 años de hoy) = sin fecha en `construirModelo()`, y `llegaBarco()` con más de 20 años dice «sin ETA»; antes el barco decía «llega » (vacío) en verde en la tarjeta y el resumen del puerto; +1 bloque de aserciones.
   - [x] (4.19.21) 2026-12-02 04:56 · `carteraPorCuenta()`: corte centinela del ERP/hoja («9999-12-31», «2099-12-31», «1900-01-01»: más de 20 años de hoy) cuenta como ilegible; antes «9999-12-31» ganaba como «el corte más reciente» y tapaba el corte real (vencido, saldo y DSO viejos o falsos en el banco y la tienda); +1 bloque de aserciones.
   - [x] (4.19.20) 2026-12-02 04:36 · `numero()` / `pesosCorto()`: marca de IVA al final («$500 + IVA», «1,200 más IVA», «$1,200 IVA incluido», «c/IVA», «s/IVA», «sin IVA», «+ I.V.A.») se aparta y queda el monto (antes 0 / «$0»); «USD» sigue fuera a propósito; +1 bloque de aserciones.
@@ -569,6 +570,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-12-02 05:36 · v4.19.23 · Montos con la moneda entre paréntesis al final («1,200 (MXN)», «$1,200 (M.N.)») ya no salen en $0.
 - 2026-12-02 04:56 · v4.19.21 · Cartera: un corte centinela («9999-12-31», «1900-01-01») ya no gana como el más reciente y tapa el corte real de la cuenta.
 - 2026-12-02 02:36 · v4.19.14 · Vendedores de mayoristas con nombre «Na…»/«Sin…» ya no desaparecen; vendedores de relleno del ERP («N/A», «Sin vendedor») ya no salen como coche; `nombreVendedor()` probado.
 - 2026-12-02 02:17 · v4.19.13 · Oficina: el globo de la persona ya no dice «ahora: Sin título» con tareas de relleno; muestra la siguiente tarea real o sus pendientes.
