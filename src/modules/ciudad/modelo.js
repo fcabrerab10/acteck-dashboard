@@ -330,6 +330,9 @@ export function nombreCiudad(ciudad) {
   // 4.15.16: texto de relleno del ERP/Sheets («null», «NULL», «undefined», «N/A», «S/N», «Sin ciudad», «Desconocida») no es
   // ciudad → '' (antes «va a Cliente (Null)», pines y tarjetas con «N/a»).
   if (typeof ciudad === 'string' && (!unirTexto(ciudad) || /^\s*(?:n\s*\/\s*a|s\s*\/\s*n|sin\s+(?:ciudad|dato|datos|info)|desconocid[ao]|ninguna?|-+)\s*\.?\s*$/i.test(ciudad))) return '';
+  // 4.19.7: más relleno («TBD», «XXX», «Por definir», «Por asignar», «N.A.», «NA», «N/D», «No aplica», «No disponible»,
+  // «Sin asignar», «Sin municipio», «[N/A]») tampoco es ciudad (antes pines y tarjetas con «Tbd», «Por Definir», «N/d»).
+  if (typeof ciudad === 'string' && /^\s*[[(«"']?\s*(?:n\s*\/\s*[ad]|n\.?\s*[ad]\.?|s\s*\/\s*n|tbd|x{2,}|por\s+(?:definir|asignar|confirmar)|no\s+(?:aplica|disponible|asignad[ao]|definid[ao])|sin\s+(?:asignar|definir|municipio|localidad|plaza|estado|ubicaci[oó]n))\s*\.?\s*[\])»"']?\s*$/i.test(ciudad)) return '';
   // 4.12.144: «MEXICO D.F.», «MEXICO, DF», «CIUDAD DE MEXICO, CDMX», «CD. DE MEXICO D.F.» también son CDMX (antes «México D.F.»).
   if (/^(?:(?:(?:CIUDAD|CD\.?) DE )?MEXICO\s*,?\s*)?(?:CDMX|D\.?\s?F\.?)$|^(?:CIUDAD|CD\.?) DE MEXICO(?:\s*,?\s*(?:CDMX|D\.?\s?F\.?))?$/.test(k)) return 'CDMX';
   // 4.12.142: siglas de ciudad sueltas como las escriben en Sheets/ERP («GDL», «MTY», «EDOMEX») salen con su nombre

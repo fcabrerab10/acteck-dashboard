@@ -3386,3 +3386,9 @@ test('claveSku(): SKU de relleno = se salta (4.19.6)', () => {
   const top = topSkus([{ sku: 'N/A', importe: 900 }, { sku: '-', importe: 800 }, { sku: 'ac-1', importe: 10 }, { sku: 'AC-1', importe: 5 }]);
   assert.deepEqual(top.map((o) => [o.sku, o.importe]), [['AC-1', 15]]);
 });
+
+test('nombreCiudad(): más relleno del ERP no es ciudad (4.19.7)', () => {
+  for (const v of ['TBD', 'XXX', 'Por definir', 'POR ASIGNAR', 'N.A.', 'NA', 'N/D', 'n.d.', 'No aplica', 'NO DISPONIBLE', 'Sin asignar', 'Sin municipio', '[N/A]', '(TBD)']) assert.equal(nombreCiudad(v), '', v);
+  assert.equal(nombreCiudad('NAVOJOA'), 'Navojoa'); assert.equal(nombreCiudad('NACO'), 'Naco'); assert.equal(nombreCiudad('NOGALES'), 'Nogales'); assert.equal(nombreCiudad('XALAPA'), 'Xalapa');
+  assert.equal(nombreCiudad('SAN LUIS POTOSI'), 'San Luis Potosí'); assert.equal(nombreCiudad('CD. JUAREZ'), 'Ciudad Juárez');
+});
