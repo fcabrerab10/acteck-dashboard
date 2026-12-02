@@ -1236,8 +1236,9 @@ export function estatusBarco(x) {
 }
 // Título del camión (4.7.37): «Factura F1 · promo» / «Envío · F1»; sin folio (null, vacío, «undefined») dice sólo
 // «Factura» / «Envío» en vez de «Factura null». El folio numérico cuenta.
+// 4.19.3: folio de relleno del ERP/Sheets («N/A», «-», «0», «???», «S/N», «Sin folio») cuenta como sin folio (antes «Factura N/A»).
 export function tituloCamion(c, promo) {
-  const f = unirTexto(c?.folio);
+  const f = sinRelleno(c?.folio);
   return c?.envio ? unirTexto('Envío', f) : unirTexto(f ? `Factura ${f}` : 'Factura', promo);
 }
 // Nombre de la persona en la oficina (4.7.38): nombre limpio; sin nombre, la parte del correo antes de «@»
@@ -1317,7 +1318,9 @@ function esRomano(c) { return typeof c === 'string' && c.length >= 2 && /^X{0,3}
 const ABREV_SUC = new Set(['SUC', 'AV', 'AVE', 'BLVD', 'COL', 'FRACC', 'PROL', 'ESQ', 'LOC', 'PZA', 'PLZ', 'CTO', 'NO', 'NUM', 'KM']);
 // 4.18.6: relleno del ERP/Sheets como sucursal («N/A», «-», «0», «???», «S/N», «Sin sucursal», «XXX») sale vacío: la tienda se
 // titula sólo con la cuenta («Pcel»; antes «Pcel · N/A» / «Pcel · Sin Sucursal»). Un número de tienda («12») se queda.
-const RELLENO_SUC = /^\s*(?:n\s*\/\s*a|n\.?\s*a\.?|s\s*\/\s*n|sin\s+(?:sucursal|nombre|asignar|asignad[oa]|dato|datos|info|tienda)|no\s+asignad[oa]|por\s+asignar|desconocid[oa]|ningun[oa]?|tbd|x{2,})\s*\.?\s*$/i;
+const RELLENO_SUC = /^\s*(?:n\s*\/\s*a|n\.?\s*a\.?|s\s*\/\s*n|sin\s+(?:sucursal|nombre|asignar|asignad[oa]|dato|datos|info|tienda|folio|cliente)|no\s+asignad[oa]|por\s+asignar|desconocid[oa]|ningun[oa]?|tbd|x{2,})\s*\.?\s*$/i;
+// 4.19.3: lo mismo para folios y clientes: texto limpio o '' si es relleno (sin letras ni dígitos 1–9, o `RELLENO_SUC`).
+function sinRelleno(v) { const t = unirTexto(v).replace(/\s+/g, ' '); return !t || (!/\p{L}/u.test(t) && !/[1-9]/.test(t)) || RELLENO_SUC.test(t) ? '' : t; }
 export function nombreSucursal(s) {
   const t = unirTexto(s).replace(/\s+/g, ' '); if (!t) return t;
   if ((!/\p{L}/u.test(t) && !/[1-9]/.test(t)) || RELLENO_SUC.test(t)) return '';
@@ -1352,8 +1355,9 @@ export function leyendaCuentas(distritos) {
   return [...out.values()];
 }
 // A dónde va el vendedor (4.7.37): «va a Cliente (Guadalajara)»; sin cliente «va a Guadalajara»; sin nada, vacío.
+// 4.19.3: cliente de relleno («N/A», «-», «Sin cliente», «Por asignar») cuenta como sin cliente (antes «va a N/A (Guadalajara)»).
 export function vaA(parada) {
-  const cl = unirTexto(parada?.cliente), ci = parada?.ciudad ? nombreCiudad(parada.ciudad) : '';
+  const cl = sinRelleno(parada?.cliente), ci = parada?.ciudad ? nombreCiudad(parada.ciudad) : '';
   return cl && ci ? `va a ${cl} (${ci})` : cl || ci ? `va a ${cl || ci}` : '';
 }
 // Porcentaje legible (4.7.24): entero redondeado con miles es-MX («1,250 %»), `signo` antepone «+» a los positivos

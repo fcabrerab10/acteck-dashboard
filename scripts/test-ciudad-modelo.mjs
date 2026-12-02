@@ -3358,3 +3358,10 @@ test('nombreSucursal() / nombreTienda(): relleno como sucursal = sólo la cuenta
   assert.equal(nombreSucursal('12'), '12'); assert.equal(nombreSucursal('Centro'), 'Centro'); assert.equal(nombreSucursal('NAUCALPAN'), 'Naucalpan');
   assert.equal(nombreSucursal('SAN NICOLAS'), 'San Nicolás'); assert.equal(nombreTienda({ nombreCuenta: 'Pcel', sucursal: 'XALAPA' }), 'Pcel · Xalapa');
 });
+
+test('tituloCamion() / vaA(): folio o cliente de relleno = sin folio / sin cliente (4.19.3)', () => {
+  for (const x of ['N/A', 'n/a', '-', '0', 0, '???', 'S/N', 'Sin folio', 'XXX']) assert.equal(tituloCamion({ folio: x }, 'Buen Fin'), 'Factura · Buen Fin', String(x));
+  assert.equal(tituloCamion({ folio: 'N/A', envio: true }), 'Envío'); assert.equal(tituloCamion({ folio: 'F-102' }), 'Factura F-102'); assert.equal(tituloCamion({ folio: 10 }), 'Factura 10');
+  for (const x of ['N/A', '-', 'Sin cliente', 'Por asignar', '0']) assert.equal(vaA({ cliente: x, ciudad: 'GUADALAJARA' }), 'va a Guadalajara', x);
+  assert.equal(vaA({ cliente: 'N/A' }), ''); assert.equal(vaA({ cliente: 'Pcel', ciudad: 'GUADALAJARA' }), 'va a Pcel (Guadalajara)'); assert.equal(vaA({ cliente: '7-Eleven' }), 'va a 7-Eleven');
+});
