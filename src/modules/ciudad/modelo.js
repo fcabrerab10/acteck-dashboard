@@ -1315,8 +1315,13 @@ export function nombreTienda(t) {
 // («JUAN PABLO II», «PLAZA LOMAS III»); una letra suelta («I», «V», «X») no, porque también es inicial o conector.
 function esRomano(c) { return typeof c === 'string' && c.length >= 2 && /^X{0,3}(?:IX|IV|VI{0,3}|I{1,3})$/i.test(c); }
 const ABREV_SUC = new Set(['SUC', 'AV', 'AVE', 'BLVD', 'COL', 'FRACC', 'PROL', 'ESQ', 'LOC', 'PZA', 'PLZ', 'CTO', 'NO', 'NUM', 'KM']);
+// 4.18.6: relleno del ERP/Sheets como sucursal («N/A», «-», «0», «???», «S/N», «Sin sucursal», «XXX») sale vacío: la tienda se
+// titula sólo con la cuenta («Pcel»; antes «Pcel · N/A» / «Pcel · Sin Sucursal»). Un número de tienda («12») se queda.
+const RELLENO_SUC = /^\s*(?:n\s*\/\s*a|n\.?\s*a\.?|s\s*\/\s*n|sin\s+(?:sucursal|nombre|asignar|asignad[oa]|dato|datos|info|tienda)|no\s+asignad[oa]|por\s+asignar|desconocid[oa]|ningun[oa]?|tbd|x{2,})\s*\.?\s*$/i;
 export function nombreSucursal(s) {
-  const t = unirTexto(s).replace(/\s+/g, ' '); if (!t || !/\p{L}/u.test(t) || /\p{Ll}/u.test(t)) return t;
+  const t = unirTexto(s).replace(/\s+/g, ' '); if (!t) return t;
+  if ((!/\p{L}/u.test(t) && !/[1-9]/.test(t)) || RELLENO_SUC.test(t)) return '';
+  if (!/\p{L}/u.test(t) || /\p{Ll}/u.test(t)) return t;
   if (/^(CIUDAD|CD\.?) DE MEXICO$|^CDMX$/.test(norm(t))) return 'CDMX';
   // 4.12.85: abreviaturas del ERP como `nombreCiudad()` («PLAZA CD. JUAREZ» → «Plaza Ciudad Juárez», «PLAZA GRAL.ESCOBEDO» →
   // «Plaza General Escobedo», «SN PEDRO» → «San Pedro»); sólo si les sigue otra palabra (un «CD» suelto al final sigue como sigla).

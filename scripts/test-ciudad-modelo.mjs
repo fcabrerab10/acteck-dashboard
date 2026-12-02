@@ -3349,3 +3349,12 @@ test('haceDias() / faltanDias(): más de 20 años = centinela → vacío (4.18.5
   assert.equal(haceDias(7305), 'hace 20 años'); assert.equal(faltanDias('20 años'), 'en 20 años'); assert.equal(haceDias('1,200'), 'hace 3 años');
   assert.equal(faltanDias(-99999), 'hoy'); assert.equal(haceDias(-99999), 'hoy');
 });
+
+test('nombreSucursal() / nombreTienda(): relleno como sucursal = sólo la cuenta (4.18.6)', () => {
+  for (const x of ['N/A', 'n/a', 'NA', 'N.A.', '-', '--', '0', '.', '???', 'S/N', 'SIN SUCURSAL', 'Sin sucursal', 'XXX', 'Por asignar']) {
+    assert.equal(nombreSucursal(x), '', x); assert.equal(nombreTienda({ nombreCuenta: 'Pcel', sucursal: x }), 'Pcel', x);
+  }
+  assert.equal(nombreTienda({ cuenta: 'k', sucursal: 'N/A' }), 'k'); assert.equal(nombreTienda({ sucursal: '-' }), 'Tienda');
+  assert.equal(nombreSucursal('12'), '12'); assert.equal(nombreSucursal('Centro'), 'Centro'); assert.equal(nombreSucursal('NAUCALPAN'), 'Naucalpan');
+  assert.equal(nombreSucursal('SAN NICOLAS'), 'San Nicolás'); assert.equal(nombreTienda({ nombreCuenta: 'Pcel', sucursal: 'XALAPA' }), 'Pcel · Xalapa');
+});
