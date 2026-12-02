@@ -2550,7 +2550,8 @@ export function construirModelo(d, hoy = new Date()) {
     const key = kc || ck;
     const ciudad = sedeDeCuenta(key, 'CIUDAD DE MEXICO');
     const edad = dias(f.fecha, hoyIso);
-    return { folio: f.folio, cliente: unirTexto(cuenta?.nombre) || ck || null, ciudad, monto: N(f.monto), piezas: N(f.piezas), fecha: f.fecha, progreso: Math.min(0.95, 0.1 + Math.max(0, edad) * 0.12) };
+    return { folio: f.folio, cliente: sinRelleno(cuenta?.nombre) || ck || null, // 4.19.16: nombre «N/A» / «Sin nombre» → clave
+      ciudad, monto: N(f.monto), piezas: N(f.piezas), fecha: f.fecha, progreso: Math.min(0.95, 0.1 + Math.max(0, edad) * 0.12) };
   }).sort((a, b) => b.monto - a.monto).slice(0, 14);
   for (const e of d.envios || []) {
     // 4.7.64: la salida es la primera fecha legible (envío ERP ilegible cae a la surtida) y una entrega en blanco (« ») no cuenta como entregado.
@@ -2561,7 +2562,7 @@ export function construirModelo(d, hoy = new Date()) {
     // 4.19.9: guía, OC y paquetería de relleno del ERP/Sheets («N/A», «-», «0», «S/N», «Sin guía», «Por asignar») no cuentan
     // (antes «Salió guía N/A … · N/A» en la bitácora y «Paquetería N/A» en la tarjeta del camión).
     const guia = sinRelleno(e.guia_rastreo), oc = sinRelleno(e.oc_clientes?.numero_oc);
-    camiones.push({ folio: guia ? `guía ${guia}` : oc ? `envío OC ${oc}` : 'envío OC', cliente: unirTexto(cuentas.get(key)?.nombre) || key, ciudad: SEDE_POR_CUENTA[key] || 'CIUDAD DE MEXICO', monto: 0, piezas: 0, fecha: salida, progreso: Math.min(0.9, 0.15 + Math.max(0, edad) * 0.15), envio: true, paqueteria: sinRelleno(e.paqueteria) || null });
+    camiones.push({ folio: guia ? `guía ${guia}` : oc ? `envío OC ${oc}` : 'envío OC', cliente: sinRelleno(cuentas.get(key)?.nombre) || key, ciudad: SEDE_POR_CUENTA[key] || 'CIUDAD DE MEXICO', monto: 0, piezas: 0, fecha: salida, progreso: Math.min(0.9, 0.15 + Math.max(0, edad) * 0.15), envio: true, paqueteria: sinRelleno(e.paqueteria) || null });
   }
 
   // ── Vendedores del ERP (equipo comercial): de la oficina a sus clientes ──
@@ -2572,7 +2573,7 @@ export function construirModelo(d, hoy = new Date()) {
     const top = [...v.clientes.values()].sort((a, b) => b.fact - a.fact).slice(0, 3);
     // 4.12.40: el destino usa el nombre de la cuenta del dashboard cuando la cuenta se identificó («va a CT Internacional», como el
     // camión); antes salía el nombre crudo del ERP («va a CT INTERNACIONAL DEL NOROESTE SA DE CV»). Sin cuenta, el del ERP limpio.
-    const destinos = top.map((c) => { const ke = cuentaPorErp.get(claveErp(c.cliente_key)) || [...cuentas.entries()].find(([, x]) => norm(x?.nombre) === norm(c.nombre))?.[0]; const key = ke || null; return { cliente: unirTexto(cuentas.get(key)?.nombre) || unirTexto(c.nombre) || unirTexto(c.cliente_key) || null, ciudad: (key && SEDE_POR_CUENTA[key]) || 'CIUDAD DE MEXICO', fact: c.fact }; });
+    const destinos = top.map((c) => { const ke = cuentaPorErp.get(claveErp(c.cliente_key)) || [...cuentas.entries()].find(([, x]) => norm(x?.nombre) === norm(c.nombre))?.[0]; const key = ke || null; return { cliente: sinRelleno(cuentas.get(key)?.nombre) || sinRelleno(c.nombre) || unirTexto(c.cliente_key) || null, ciudad: (key && SEDE_POR_CUENTA[key]) || 'CIUDAD DE MEXICO', fact: c.fact }; });
     return { nombre: nombreCorto(v.nombre), nombreCompleto: v.nombre, total: v.total, totalMes: v.totalMes, clientes: v.clientes.size, destinos, fase: i / 10 };
   });
 

@@ -3503,3 +3503,12 @@ test('4.19.15 nombre de cuenta de relleno («N/A», «Sin nombre») cae a la cla
   for (const t of ts) assert.notEqual(t.nombreCuenta, 'N/A', t.cuenta);
   for (const v of mo.distritos.flatMap((x) => x.vendedores || [])) assert.notEqual(v.nombreCuenta, 'N/A');
 });
+
+test('4.19.16 camiones y destinos de vendedores: nombre de cuenta de relleno cae a la clave', () => {
+  const cuentas = (d.cuentas || []).map((c) => ({ ...c, nombre: 'Sin nombre' }));
+  const mo = construirModelo({ ...d, cuentas }, hoy);
+  const cs = mo.camiones || [];
+  for (const c of cs) assert.ok(!/^(N\/A|Sin nombre)$/i.test(String(c.cliente ?? '')), String(c.cliente));
+  for (const v of mo.vendedores || []) for (const x of v.destinos || []) assert.ok(!/^(N\/A|Sin nombre)$/i.test(String(x.cliente ?? '')), String(x.cliente));
+  console.log('   camiones revisados:', cs.length, '· vendedores:', (mo.vendedores || []).length);
+});
