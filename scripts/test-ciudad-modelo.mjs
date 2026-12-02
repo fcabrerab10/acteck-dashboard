@@ -3373,3 +3373,9 @@ test('listaCorta() / Proveedor del barco: relleno del ERP no cuenta (4.19.4)', (
   for (const x of ['N/A', '-', 'Sin proveedor', '???']) { const t = tb(x); assert.deepEqual(t.numeros.find((r) => r[0] === 'Proveedor'), ['Proveedor', '—'], x); }
   const ok = tb('Foxconn'); assert.deepEqual(ok.numeros.find((r) => r[0] === 'Proveedor'), ['Proveedor', 'Foxconn']);
 });
+test('estatusBarco(): estatus de relleno = vacío (4.19.5)', () => {
+  for (const x of ['N/A', 'n/a', '-', '--', '0', '???', 'Sin estatus', 'SIN STATUS', 'Por definir', 'TBD', 'N/D', 'No disponible', '[N/A]']) assert.equal(estatusBarco(x), '', x);
+  assert.equal(estatusBarco('TRANSITO MARITIMO'), 'En el mar'); assert.equal(estatusBarco('Pendiente'), 'Pendiente'); assert.equal(estatusBarco('PENDIENTE MODULAR'), 'Pendiente');
+  const tb = (estatus) => tarjetaDe({ tipo: 'barco', id: 'B1' }, { hoyIso: '2026-12-01', puerto: { barcos: [{ id: 'B1', estatus, piezas: 10 }], tarimas: [] } });
+  const t = tb('N/A'); assert.ok(!t.numeros.some((r) => r[0] === 'Estatus'), 'sin renglón Estatus'); assert.ok(!/n\/a/i.test(JSON.stringify(t)), 'sin «n/a» en la tarjeta');
+});

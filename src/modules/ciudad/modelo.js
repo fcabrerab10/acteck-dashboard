@@ -1231,6 +1231,9 @@ export function estatusBarco(x) {
   // 4.12.167: sin puntuación alrededor («In transit.», «[ARRIVED]», «EN PUERTO:», «*Por zarpar*» → como la palabra sola;
   // antes «In transit.» no empataba la tabla y salía crudo). La de en medio se queda («ETA 2026-11-30»).
   const s = unirTexto(x).replace(/[_]+/g, ' ').replace(/(\p{L})-(\p{L})/gu, '$1 $2').replace(/^[\s.,;:!¡?¿…()[\]{}"'*]+|[\s.,;:!¡?¿…()[\]{}"'*]+$/g, '').replace(/\s+/g, ' ').trim(); if (!s) return '';
+  // 4.19.5: estatus de relleno del ERP/Sheets («N/A», «-», «0», «???», «Sin estatus», «Por definir», «TBD») sale vacío
+  // (antes «N/a» o «-» en la tarjeta del barco y «sin ETA · n/a»).
+  if (!sinRelleno(s) || /^(?:sin\s+(?:estatus|status|estado)|por\s+definir|pendiente\s+de\s+definir|n\/d|no\s+disponible)\.?$/i.test(s)) return '';
   const clave = s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
   const t = ESTATUS_BARCO[clave] || s.toLowerCase().replace(/\p{L}+/gu, (w) => ACENTOS_ESTATUS[w] || w);
   return t.charAt(0).toUpperCase() + t.slice(1);
