@@ -3392,3 +3392,11 @@ test('nombreCiudad(): más relleno del ERP no es ciudad (4.19.7)', () => {
   assert.equal(nombreCiudad('NAVOJOA'), 'Navojoa'); assert.equal(nombreCiudad('NACO'), 'Naco'); assert.equal(nombreCiudad('NOGALES'), 'Nogales'); assert.equal(nombreCiudad('XALAPA'), 'Xalapa');
   assert.equal(nombreCiudad('SAN LUIS POTOSI'), 'San Luis Potosí'); assert.equal(nombreCiudad('CD. JUAREZ'), 'Ciudad Juárez');
 });
+
+test('racksPorMarca(): marca de relleno cae en «SIN MARCA» (4.19.8)', () => {
+  const marcas = { A1: 'N/A', A2: '-', A3: 'Por definir', A4: '[N/A]', A5: 'n/d', A6: '0', A7: 'acteck', A8: 'Sin Marca', A9: 'NAKAMICHI', B1: 'Balam Rush' };
+  const filas = Object.keys(marcas).map((articulo) => ({ articulo, inventario: 1, costoinventario: 10 })).concat({ articulo: 'Z9', inventario: 1, costoinventario: 1 });
+  const r = racksPorMarca(filas, marcas, 8);
+  const por = Object.fromEntries(r.map((g) => [g.marca, g.skus]));
+  assert.deepEqual(por, { 'SIN MARCA': 8, ACTECK: 1, NAKAMICHI: 1, 'BALAM RUSH': 1 });
+});

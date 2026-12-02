@@ -1841,11 +1841,14 @@ export function burbujasAtencion(m, hoy = new Date()) {
   return out.map((x) => ({ ...x, tag: { tipo: x.lugar } })).sort((a, c) => (a.nivel === 'rojo' ? 0 : 1) - (c.nivel === 'rojo' ? 0 : 1));
 }
 
+const RELLENO_MARCA = /^(?:N\s*\/?\s*D|N\.\s*D\.?|POR\s+DEFINIR|NO\s+(?:APLICA|DISPONIBLE)|SIN\s+MARCA|[^\p{L}1-9]*)$/u;
 export function racksPorMarca(filas = [], marcas = null, n = 8, demanda = null) {
   n = cuantos(n, 8);
   // SKU limpio (3.110.3): « abc» y «ABC» son el mismo SKU (cuenta una vez y encuentra su marca y su demanda).
   const get = (k) => (marcas instanceof Map ? marcas.get(k) : marcas?.[k]);
-  const marcaDe = (raw, k) => norm(get(raw) ?? get(String(raw).trim()) ?? get(k)) || 'SIN MARCA';
+  // 4.19.8: marca de relleno del ERP/Sheets («N/A», «-», «0», «???», «N/D», «Por definir», «[N/A]») cae en «SIN MARCA»
+  // en vez de abrir un rack «N/A» aparte.
+  const marcaDe = (raw, k) => { const t = norm(sinRelleno(get(raw) ?? get(String(raw).trim()) ?? get(k)).replace(/^[[(]\s*|\s*[\])]$/g, '')); return !t || RELLENO_SUC.test(t) || RELLENO_MARCA.test(t) ? 'SIN MARCA' : t; };
   const por = new Map();
   for (const r of comoLista(filas)) {
     const k = claveSku(r?.articulo);
