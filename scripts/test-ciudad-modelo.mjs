@@ -3524,3 +3524,14 @@ test('idReunion: dos reuniones distintas a la misma hora con título de relleno 
   const bi = bitacoraEventos(m, h).filter((x) => x.id.startsWith('reunion-'));
   assert.equal(bi.length, 3); assert.equal(bi.filter((x) => x.texto === 'Fue Reunión').length, 2);
 });
+
+test('4.19.18 clave ERP de cliente de relleno no sale como cliente del camión ni destino', () => {
+  const f0 = construirModelo(d, hoy).hoyIso;
+  const facturas = [...(d.facturas || []), ...['N/A', '-', 'S/N', 'Sin cliente', '0'].map((k, i) => ({ folio: `F-R${i}`, cliente_key: k, fecha: f0, monto: 9e9 - i, piezas: 1 }))];
+  const mo = construirModelo({ ...d, facturas }, hoy);
+  const rel = (mo.camiones || []).filter((c) => /^F-R/.test(c.folio));
+  assert.ok(rel.length > 0);
+  for (const c of rel) assert.equal(c.cliente, null, String(c.cliente));
+  for (const c of mo.camiones || []) assert.ok(!/^(N\/A|-|S\/N|Sin cliente|0)$/i.test(String(c.cliente ?? '')), String(c.cliente));
+  for (const v of mo.vendedoresRuta || []) for (const x of v.destinos || []) assert.ok(!/^(N\/A|-|S\/N|Sin cliente)$/i.test(String(x.cliente ?? '')), String(x.cliente));
+});

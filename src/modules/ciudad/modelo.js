@@ -2546,7 +2546,9 @@ export function construirModelo(d, hoy = new Date()) {
 
   // ── Camiones: facturas recientes del CEDIS a la sede del cliente ──
   // 4.7.51: la clave ERP se limpia (« 1234 » = «1234») en facturas, envíos y destinos de vendedores; la cuenta sale con la clave limpia del mapa.
-  const claveErp = (x) => unirTexto(x); // 4.12.4: NaN, objeto o lista → sin clave (antes cliente «NaN» / «[object Object]» en el camión y la bitácora)
+  // 4.12.4: NaN, objeto o lista → sin clave (antes cliente «NaN» / «[object Object]» en el camión y la bitácora). 4.19.18: clave de relleno del
+  // ERP/Sheets («N/A», «-», «0», «S/N», «Sin cliente») tampoco cuenta (antes camión «Cliente N/A» y «va a N/A»; un envío sin clave cae a Digitalife como antes).
+  const claveErp = (x) => sinRelleno(x);
   const cuentaPorErp = new Map([...cuentas.entries()].filter(([k, c]) => k && claveErp(c?.erp_cliente)).map(([k, c]) => [claveErp(c.erp_cliente), k]));
   const camiones = (d.facturas || []).filter((f) => dias(f.fecha, hoyIso) <= 10).map((f) => {
     const ck = claveErp(f.cliente_key), kc = cuentaPorErp.get(ck), cuenta = kc ? cuentas.get(kc) : null;
