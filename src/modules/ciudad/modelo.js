@@ -797,8 +797,10 @@ export function cuotasPorCuenta(cuotas = [], ventas = []) {
   // sólo los clientes con cuota > 0 suman su venta; antes la venta de un cliente con cuota 0 inflaba el % de su cuenta.
   const porCliente = new Map(); const out = new Map();
   for (const r of comoLista(cuotas)) {
-    const cu = claveTexto(r?.cuenta_sellout); if (!cu) continue; // 4.3.24: « ct » = «ct» (antes otra cuenta o sin color)
-    const k = claveTexto(r.cliente_erp); if (!k) continue;
+    // 4.19.24: cuenta o cliente ERP de relleno del ERP/Sheets («N/A», «-», «0», «S/N», «Sin cliente») no cuenta: antes los renglones
+    // «N/A» de varias cuentas se juntaban en un solo cliente falso (su cuota caía en la última cuenta leída) y la venta «N/A» le sumaba.
+    const cu = sinRelleno(claveTexto(r?.cuenta_sellout)); if (!cu) continue; // 4.3.24: « ct » = «ct» (antes otra cuenta o sin color)
+    const k = sinRelleno(claveTexto(r.cliente_erp)); if (!k) continue;
     const o = porCliente.get(k) || { cuenta: cu, cuota: 0 }; o.cuenta = cu; o.cuota += numero(r.cuota_venta); porCliente.set(k, o); // 4.7.16: «$1,000» ya suma
   }
   const cuentaDe = new Map();
@@ -806,7 +808,7 @@ export function cuotasPorCuenta(cuotas = [], ventas = []) {
     const o = out.get(cuenta) || { venta: 0, cuota: 0 }; out.set(cuenta, o);
     if (cuota > 0) { o.cuota += cuota; cuentaDe.set(k, cuenta); }
   }
-  for (const v of comoLista(ventas)) { const c = cuentaDe.get(claveTexto(v?.cliente)); if (c) out.get(c).venta += numero(v.fact_neta); }
+  for (const v of comoLista(ventas)) { const c = cuentaDe.get(sinRelleno(claveTexto(v?.cliente))); if (c) out.get(c).venta += numero(v.fact_neta); }
   return out;
 }
 

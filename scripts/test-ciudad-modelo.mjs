@@ -3581,3 +3581,12 @@ test('4.19.22 barcos: ETA/arribo centinela = sin ETA', () => {
   assert.equal(s.llegaEnDias, null); assert.equal(s.eta, null); assert.equal(llegaBarco(s.llegaEnDias), 'sin ETA');
   assert.equal(r.llegaEnDias, 8); assert.equal(r.arribo, null);
 });
+
+test('4.19.24 cuotasPorCuenta: cuenta/cliente ERP de relleno no cuenta', () => {
+  const q = cuotasPorCuenta([{ cliente_erp: 'N/A', cuenta_sellout: 'a', cuota_venta: 100 }, { cliente_erp: 'N/A', cuenta_sellout: 'b', cuota_venta: 300 },
+    { cliente_erp: '-', cuenta_sellout: 'b', cuota_venta: 50 }, { cliente_erp: 7, cuenta_sellout: 'N/A', cuota_venta: 80 }, { cliente_erp: 'Sin cliente', cuenta_sellout: 'a', cuota_venta: 9 },
+    { cliente_erp: 1, cuenta_sellout: 'a', cuota_venta: 200 }], [{ cliente: 'N/A', fact_neta: 999 }, { cliente: 1, fact_neta: 150 }, { cliente: 7, fact_neta: 40 }]);
+  assert.deepEqual(q.get('a'), { venta: 150, cuota: 200 });
+  assert.equal(q.has('b'), false); assert.equal(q.has('N/A'), false);
+  assert.deepEqual(cuotasPorCuenta([{ cliente_erp: 'C-10', cuenta_sellout: 'a', cuota_venta: 5 }], [{ cliente: 'C-10', fact_neta: 2 }]).get('a'), { venta: 2, cuota: 5 }, 'clave real se queda');
+});
