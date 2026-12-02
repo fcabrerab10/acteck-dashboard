@@ -3488,3 +3488,18 @@ test('4.19.14 nombreVendedor: relleno fuera, nombres reales con «Na…»/«Sin�
   assert.ok(vm.includes('NATALIA RUIZ'), vm.join());
   assert.ok(!vm.includes('N/A'), vm.join());
 });
+
+test('4.19.15 nombre de cuenta de relleno («N/A», «Sin nombre») cae a la clave en tienda, leyenda y modelo', () => {
+  for (const r of ['N/A', '-', '???', 'Sin nombre', 'SIN ASIGNAR', 'S/N', '']) {
+    assert.equal(nombreTienda({ cuenta: 'pcel', nombreCuenta: r, sucursal: 'HERMOSILLO' }), 'pcel · Hermosillo', r);
+    assert.deepEqual(leyendaCuentas([{ tiendas: [{ cuenta: 'pcel', nombreCuenta: r }] }]), [{ cuenta: 'pcel', nombre: 'pcel' }], r);
+  }
+  assert.equal(nombreTienda({ cuenta: 'pcel', nombreCuenta: 'Pcel', sucursal: 'N/A' }), 'Pcel');
+  assert.deepEqual(leyendaCuentas([{ tiendas: [{ cuenta: 'pcel', nombreCuenta: 'N/A' }, { cuenta: 'pcel', nombreCuenta: 'Pcel' }] }]), [{ cuenta: 'pcel', nombre: 'Pcel' }]);
+  const cuentas = (d.cuentas || []).map((c) => ({ ...c, nombre: 'N/A' }));
+  const mo = construirModelo({ ...d, cuentas }, hoy);
+  const ts = mo.distritos.flatMap((x) => x.tiendas || []);
+  assert.ok(ts.length > 0);
+  for (const t of ts) assert.notEqual(t.nombreCuenta, 'N/A', t.cuenta);
+  for (const v of mo.distritos.flatMap((x) => x.vendedores || [])) assert.notEqual(v.nombreCuenta, 'N/A');
+});

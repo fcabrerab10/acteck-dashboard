@@ -1323,8 +1323,10 @@ export function nombrePersona(p) {
 // tarjeta salía vacía porque el edificio se titulaba «Pcel»).
 // 4.12.33: la sucursal que llega toda en mayúsculas («CIUDAD JUAREZ», «PLAZA DEL SOL») sale legible con `nombreSucursal()`
 // («Ciudad Juárez», «Plaza del Sol»); antes la tarjeta, el globo y el pensamiento decían «CT Internacional · HERMOSILLO».
+// 4.19.15: nombre de cuenta de relleno del catálogo («N/A», «-», «Sin nombre», «Sin asignar») cae a la clave de la cuenta
+// (antes la tienda se titulaba «N/A · Hermosillo» y la leyenda decía «N/A»). Mismo criterio en la leyenda y en `construirModelo()`.
 export function nombreTienda(t) {
-  return unirTexto(unirTexto(t?.nombreCuenta) || t?.cuenta, nombreSucursal(t?.sucursal)) || 'Tienda';
+  return unirTexto(sinRelleno(t?.nombreCuenta) || t?.cuenta, nombreSucursal(t?.sucursal)) || 'Tienda';
 }
 // Sucursal legible (4.12.33): sólo toca la que viene TODA en mayúsculas (una ya escrita «Galerías GDL» se respeta). Cada palabra
 // como `nombreCiudad()` (acentos conocidos, conectores en minúscula) salvo siglas: palabras cortas sin vocal («CT», «GDL», «MTY»),
@@ -1381,7 +1383,7 @@ export function leyendaCuentas(distritos) {
   const out = new Map();
   for (const d of comoLista(distritos)) for (const t of comoLista(d?.tiendas)) {
     const c = unirTexto(t?.cuenta), k = c.toLowerCase(); if (!c) continue;
-    const n = unirTexto(t.nombreCuenta), ya = out.get(k);
+    const n = sinRelleno(t.nombreCuenta), ya = out.get(k); // 4.19.15: «N/A» / «Sin nombre» no gana a la clave
     if (!ya) out.set(k, { cuenta: c, nombre: n || c }); else if (n && ya.nombre === ya.cuenta) ya.nombre = n;
   }
   return [...out.values()];
@@ -2487,7 +2489,7 @@ export function construirModelo(d, hoy = new Date()) {
     if (s.actual + s.previo <= 0) continue;
     const c = ciudadDeSucursal(s.sucursal);
     const sede = sedeDeCuenta(s.cuenta);
-    const nombreCuenta = unirTexto(cuentaDe(s.cuenta)?.nombre) || s.cuenta; // 4.12.11: nombre en objeto ya no sale «[object Object]»
+    const nombreCuenta = sinRelleno(cuentaDe(s.cuenta)?.nombre) || s.cuenta; // 4.12.11: nombre en objeto ya no sale «[object Object]»
     // Luz encendida = vendió este mes; los primeros 10 días del mes también cuenta el mes anterior (si no, la ciudad amanece apagada el día 1).
     const activa = s.actual > 0 || (hoy.getDate() <= 10 && s.previo > 0);
     const t = { cuenta: s.cuenta, nombreCuenta, sucursal: s.sucursal, importe: s.actual, previo: s.previo, vendio: activa, vendioMes: s.actual > 0, virtual: !!c?.virtual, vendedores: s.vendedores };
@@ -2503,9 +2505,9 @@ export function construirModelo(d, hoy = new Date()) {
     const m = (d.cuentaMes || []).filter((r) => unirTexto(r.cuenta).toLowerCase() === c.cuenta.toLowerCase()); // 4.12.43
     const act = m.filter((r) => N(r.anio) === anio && N(r.mes) === mes).reduce((s, r) => s + N(r.importe), 0);
     const prev = m.filter((r) => N(r.anio) === anioPrev && N(r.mes) === mesPrev).reduce((s, r) => s + N(r.importe), 0);
-    tienda(sedeDeCuenta(c.cuenta), { cuenta: c.cuenta, nombreCuenta: unirTexto(c.nombre) || c.cuenta, sucursal: 'Matriz', importe: act, previo: prev, vendio: act > 0 || (hoy.getDate() <= 10 && prev > 0), vendioMes: act > 0, virtual: false, vendedores: 0 });
+    tienda(sedeDeCuenta(c.cuenta), { cuenta: c.cuenta, nombreCuenta: sinRelleno(c.nombre) || c.cuenta, sucursal: 'Matriz', importe: act, previo: prev, vendio: act > 0 || (hoy.getDate() <= 10 && prev > 0), vendioMes: act > 0, virtual: false, vendedores: 0 });
     const sede = sedeDeCuenta(c.cuenta); // 3.90.56: y una tienda por estado donde vende a clientes finales
-    for (const r of repartoPorEstado(c.cuenta, d.clientesFinales, { anio, mes, anioPrev, mesPrev, sede })) tienda(r.ciudad, { cuenta: c.cuenta, nombreCuenta: unirTexto(c.nombre) || c.cuenta, sucursal: `Clientes en ${r.ciudad.toLowerCase().replace(/(^|\s)\S/g, (x) => x.toUpperCase())}`, importe: r.importe, previo: r.previo, vendio: r.importe > 0 || (hoy.getDate() <= 10 && r.previo > 0), vendioMes: r.importe > 0, virtual: false, reparto: true, vendedores: 0 });
+    for (const r of repartoPorEstado(c.cuenta, d.clientesFinales, { anio, mes, anioPrev, mesPrev, sede })) tienda(r.ciudad, { cuenta: c.cuenta, nombreCuenta: sinRelleno(c.nombre) || c.cuenta, sucursal: `Clientes en ${r.ciudad.toLowerCase().replace(/(^|\s)\S/g, (x) => x.toUpperCase())}`, importe: r.importe, previo: r.previo, vendio: r.importe > 0 || (hoy.getDate() <= 10 && r.previo > 0), vendioMes: r.importe > 0, virtual: false, reparto: true, vendedores: 0 });
   }
   // vendedores de los mayoristas → en la ciudad de su sucursal (o la sede de la cuenta)
   const vm = new Map();
@@ -2515,8 +2517,8 @@ export function construirModelo(d, hoy = new Date()) {
     if (!nombreVendedor(v.nombre)) continue;
     const c = v.sucursal ? ciudadDeSucursal(v.sucursal) : null;
     const ciudad = (c && c.ciudad) || sedeDeCuenta(v.cuenta);
-    if (!porCiudad.has(ciudad)) tienda(ciudad, { cuenta: v.cuenta, nombreCuenta: unirTexto(cuentaDe(v.cuenta)?.nombre) || v.cuenta, sucursal: 'Matriz', importe: 0, previo: 0, vendio: false, virtual: false, vendedores: 0 });
-    porCiudad.get(ciudad).vendedores.push({ nombre: nombreCorto(v.nombre), nombreCompleto: v.nombre, cuenta: v.cuenta, nombreCuenta: unirTexto(cuentaDe(v.cuenta)?.nombre) || v.cuenta, importe: v.importe, activo: v.ultimoMes >= mesPrev });
+    if (!porCiudad.has(ciudad)) tienda(ciudad, { cuenta: v.cuenta, nombreCuenta: sinRelleno(cuentaDe(v.cuenta)?.nombre) || v.cuenta, sucursal: 'Matriz', importe: 0, previo: 0, vendio: false, virtual: false, vendedores: 0 });
+    porCiudad.get(ciudad).vendedores.push({ nombre: nombreCorto(v.nombre), nombreCompleto: v.nombre, cuenta: v.cuenta, nombreCuenta: sinRelleno(cuentaDe(v.cuenta)?.nombre) || v.cuenta, importe: v.importe, activo: v.ultimoMes >= mesPrev });
   }
   // Cartera (propios): saldo vencido → bandera roja en su Matriz / primera tienda de la sede.
   const carteraPor = carteraPorCuenta(d.cartera); // 4.7.49: « digitalife » = «digitalife»; 4.7.52: con dos cortes gana el más reciente
