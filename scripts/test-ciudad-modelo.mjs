@@ -3365,3 +3365,11 @@ test('tituloCamion() / vaA(): folio o cliente de relleno = sin folio / sin clien
   for (const x of ['N/A', '-', 'Sin cliente', 'Por asignar', '0']) assert.equal(vaA({ cliente: x, ciudad: 'GUADALAJARA' }), 'va a Guadalajara', x);
   assert.equal(vaA({ cliente: 'N/A' }), ''); assert.equal(vaA({ cliente: 'Pcel', ciudad: 'GUADALAJARA' }), 'va a Pcel (Guadalajara)'); assert.equal(vaA({ cliente: '7-Eleven' }), 'va a 7-Eleven');
 });
+
+test('listaCorta() / Proveedor del barco: relleno del ERP no cuenta (4.19.4)', () => {
+  assert.equal(listaCorta(['N/A', 'PO-2', '-', '0', 'Sin PO', 'S/N', '???', 'PO-9']), 'PO-2, PO-9'); assert.equal(listaCorta(['n/a', 'Sin folio', 0]), '');
+  assert.equal(listaCorta(['PO-1', 'PO-2', 'N/A', 'PO-3', 'PO-4']), 'PO-1, PO-2, PO-3 +1'); assert.equal(listaCorta([7, 'PO  8', 'a']), '7, PO 8, a');
+  const tb = (supplier) => tarjetaDe({ tipo: 'barco', id: 'B1' }, { hoyIso: '2026-12-01', puerto: { barcos: [{ id: 'B1', supplier, piezas: 10 }], tarimas: [] } });
+  for (const x of ['N/A', '-', 'Sin proveedor', '???']) { const t = tb(x); assert.deepEqual(t.numeros.find((r) => r[0] === 'Proveedor'), ['Proveedor', '—'], x); }
+  const ok = tb('Foxconn'); assert.deepEqual(ok.numeros.find((r) => r[0] === 'Proveedor'), ['Proveedor', 'Foxconn']);
+});

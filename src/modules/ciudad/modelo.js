@@ -868,7 +868,8 @@ export function ponerPosEnPuerto(puerto, filas = []) {
 export function listaCorta(lista, n = 3) {
   n = cuantos(n, 3);
   if (!Array.isArray(lista)) return '';
-  const u = [...new Set(lista.map((x) => (typeof x === 'string' || (typeof x === 'number' && Number.isFinite(x)) ? String(x).trim() : '')) /* 4.7.73: objetos, booleanos y NaN fuera (antes «[object Object]») */.filter(Boolean))];
+  // 4.19.4: relleno del ERP/Sheets («N/A», «-», «0», «Sin PO», «S/N», «???») tampoco cuenta (antes «N/A, PO-2 +1»).
+  const u = [...new Set(lista.map((x) => (typeof x === 'string' || (typeof x === 'number' && Number.isFinite(x)) ? sinRelleno(x) : '')) /* 4.7.73: objetos, booleanos y NaN fuera (antes «[object Object]») */.filter(Boolean))];
   // 4.7.56: con n = 0 sale «+3» (antes « +3» con espacio al inicio).
   return [u.slice(0, n).join(', '), u.length > n ? `+${u.length - n}` : ''].filter(Boolean).join(' ');
 }
@@ -1318,7 +1319,7 @@ function esRomano(c) { return typeof c === 'string' && c.length >= 2 && /^X{0,3}
 const ABREV_SUC = new Set(['SUC', 'AV', 'AVE', 'BLVD', 'COL', 'FRACC', 'PROL', 'ESQ', 'LOC', 'PZA', 'PLZ', 'CTO', 'NO', 'NUM', 'KM']);
 // 4.18.6: relleno del ERP/Sheets como sucursal («N/A», «-», «0», «???», «S/N», «Sin sucursal», «XXX») sale vacío: la tienda se
 // titula sólo con la cuenta («Pcel»; antes «Pcel · N/A» / «Pcel · Sin Sucursal»). Un número de tienda («12») se queda.
-const RELLENO_SUC = /^\s*(?:n\s*\/\s*a|n\.?\s*a\.?|s\s*\/\s*n|sin\s+(?:sucursal|nombre|asignar|asignad[oa]|dato|datos|info|tienda|folio|cliente)|no\s+asignad[oa]|por\s+asignar|desconocid[oa]|ningun[oa]?|tbd|x{2,})\s*\.?\s*$/i;
+const RELLENO_SUC = /^\s*(?:n\s*\/\s*a|n\.?\s*a\.?|s\s*\/\s*n|sin\s+(?:sucursal|nombre|asignar|asignad[oa]|dato|datos|info|tienda|folio|cliente|po|oc|proveedor)|no\s+asignad[oa]|por\s+asignar|desconocid[oa]|ningun[oa]?|tbd|x{2,})\s*\.?\s*$/i;
 // 4.19.3: lo mismo para folios y clientes: texto limpio o '' si es relleno (sin letras ni dígitos 1–9, o `RELLENO_SUC`).
 function sinRelleno(v) { const t = unirTexto(v).replace(/\s+/g, ' '); return !t || (!/\p{L}/u.test(t) && !/[1-9]/.test(t)) || RELLENO_SUC.test(t) ? '' : t; }
 export function nombreSucursal(s) {
@@ -1932,7 +1933,7 @@ export function tarjetaDe(tag, modelo) {
       const est = estatusBarco(b.estatus); // 4.7.84: estatus con los nombres del Plan de compras («Por zarpar», «En el mar»)
       const cuando = b.llegaEnDias == null ? (est ? `sin ETA · ${est.toLowerCase()}` : 'sin ETA') : `${fc} · ${llegaBarco(b.llegaEnDias).replace(/^llega /, '')}`; // 4.7.6: «mañana» (antes «en 1 d»)
       if (est && !t.sub.toLowerCase().includes(est.toLowerCase())) t.sub = unirTexto(t.sub, est);
-      t.numeros = [['Proveedor', unirTexto(b.supplier) || '—' /* 4.7.42: « » ya no sale vacío */], [b.arribo ? 'Arribo CEDIS' : 'ETA puerto', cuando], ['Piezas', num(b.piezas)], ['POs', listaCorta(b.listaPos) || (b.pos ? num(b.pos) : '—')]];
+      t.numeros = [['Proveedor', sinRelleno(b.supplier) || '—' /* 4.7.42: « » ya no sale vacío; 4.19.4: «N/A» / «Sin proveedor» tampoco */], [b.arribo ? 'Arribo CEDIS' : 'ETA puerto', cuando], ['Piezas', num(b.piezas)], ['POs', listaCorta(b.listaPos) || (b.pos ? num(b.pos) : '—')]];
       t.estado = b.llegaEnDias == null ? 'ambar' : b.llegaEnDias < 0 ? 'rojo' : 'verde';
     }
   } else if (tag.tipo === 'puerto' && m.puerto) {

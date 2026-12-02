@@ -178,6 +178,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (3.90.81) Pruebas de coherencia: proyección (GDL en el origen, rumbos de Monterrey/Mérida/Tijuana), coordenadas del catálogo dentro de México, cada cuenta con color y sede existente, `CIUDAD_POR_ESTADO` válido, `hexCss` y `norm`.
   - [x] (3.90.82) Legibilidad de nombres: `nombreCiudad()` puro y probado (acentos «San Luis Potosí», «Ciudad Juárez», conectores en minúscula «Lagos de Moreno», CDMX) en etiquetas, pines, tarjetas de ciudad/camión/vendedor, buscador y minimapa.
   - [x] (4.12.1) Tarjeta de la oficina: pendientes/hechas/genéricos en texto o negativos ya no se concatenan ni restan.
+  - [x] (4.19.4) 2026-12-01 23:16 · `listaCorta()` y «Proveedor» del barco: relleno del ERP/Sheets («N/A», «-», «0», «Sin PO», «S/N», «Sin proveedor») ya no cuenta en la lista de POs ni en el «+N» (antes «N/A, PO-2 +1») y el proveedor sale «—»; +1 bloque de aserciones.
   - [x] (4.19.3) 2026-12-01 22:36 · `tituloCamion()` / `vaA()`: folio o cliente de relleno del ERP/Sheets («N/A», «-», «0», «???», «S/N», «Sin folio», «Sin cliente», «Por asignar») cuenta como vacío (antes «Factura N/A» en el camión y «va a N/A (Guadalajara)» en el vendedor); +1 bloque de aserciones.
   - [x] (4.19.2) 2026-12-01 22:16 · `nombreSucursal()` / `nombreTienda()`: relleno del ERP/Sheets como sucursal («N/A», «-», «0», «???», «S/N», «Sin sucursal», «XXX») sale vacío y la tienda se titula sólo con la cuenta (antes «Pcel · N/A»); un número de tienda se queda; +1 bloque de aserciones.
   - [x] (4.18.5) 2026-12-01 15:56 · `haceDias()` / `faltanDias()`: más de 20 años (centinelas 9999, 99999, 365000 días) salen vacíos en vez de «hace 27 años» / «en 273 años» en la bitácora y la tarjeta del camión; +1 bloque de aserciones.
@@ -550,6 +551,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-12-01 23:16 · v4.19.4 · Barcos: POs y proveedor de relleno («N/A», «-», «Sin PO») ya no salen en la tarjeta del contenedor.
 - 2026-12-01 22:16 · v4.19.2 · Tiendas: una sucursal de relleno («N/A», «-», «Sin sucursal») ya no sale en el título («Pcel · N/A» → «Pcel»).
 - 2026-12-01 15:38 · v4.18.4 · Tarjeta del camión: fechas centinela ya no dicen «hace 127 años»; salen «—».
 - 2026-12-01 15:36 · v4.18.3 · Tarjetas: fechas centinela («1 ene 1900», «31 dic 9999») ya no se muestran; salen «—».
