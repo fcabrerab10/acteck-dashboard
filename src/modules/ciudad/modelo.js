@@ -530,12 +530,15 @@ export function resumenTorre(propuestas = [], avisos = [], hoyIso = diaLocal().i
   const esObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
   const si = (v) => (typeof v === 'string' ? ['true', 't', 'si', 'sí', '1'].includes(v.trim().toLowerCase()) : v === true || v === 1);
   const hay = (v) => (typeof v === 'string' ? !!v.trim() : v instanceof Date ? Number.isFinite(v.getTime()) : v != null && v !== false);
-  const ps = comoLista(propuestas).filter((p) => esObj(p) && (typeof p.estatus === 'string' ? p.estatus.trim().toLowerCase() : p.estatus) !== 'borrador');
+  // 4.19.28: estatus «cerrada» (el CHECK de `forecast_propuestas` lo permite) sin `cerrado_at` ya no cuenta como abierta; antes
+  // sólo la fecha de cierre la cerraba y la torre decía «N abiertas» con propuestas ya cerradas.
+  const est = (p) => (typeof p.estatus === 'string' ? p.estatus.trim().toLowerCase() : p.estatus);
+  const ps = comoLista(propuestas).filter((p) => esObj(p) && est(p) !== 'borrador');
   const lineas = ps.flatMap((p) => comoLista(p.forecast_propuesta_lineas)).filter(esObj);
   const mas7 = new Date(t0 + 7 * 86400000).toISOString().slice(0, 10);
   const av = comoLista(avisos).filter(esObj).map((a) => [a, fechaIso(a.fecha_arribo)]).filter(([, f]) => f && f <= mas7);
   const atrasados = av.filter(([, f]) => f < hoyIso);
-  return { abiertas: ps.filter((p) => !hay(p.cerrado_at)).length, lineas: lineas.length, confirmadas: lineas.filter((l) => si(l.confirmado)).length, compradas: lineas.filter((l) => hay(l.comprado_at)).length, arribos7: av.length - atrasados.length, piezas7: av.reduce((s, [a]) => s + Math.max(0, N(a.piezas_a_reservar)), 0), atrasados: atrasados.length };
+  return { abiertas: ps.filter((p) => !hay(p.cerrado_at) && est(p) !== 'cerrada').length, lineas: lineas.length, confirmadas: lineas.filter((l) => si(l.confirmado)).length, compradas: lineas.filter((l) => hay(l.comprado_at)).length, arribos7: av.length - atrasados.length, piezas7: av.reduce((s, [a]) => s + Math.max(0, N(a.piezas_a_reservar)), 0), atrasados: atrasados.length };
 }
 
 // «Hoy en Acteck» (etapa 4, 3.90.46): misiones del día para la lista con «Ir». Junta las alertas de las burbujas (banco,

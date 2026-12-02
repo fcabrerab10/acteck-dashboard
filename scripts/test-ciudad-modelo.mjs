@@ -3613,3 +3613,10 @@ test('textoSync: estado y fuente de relleno del puente no se agregan (4.19.27)',
   assert.equal(textoSync('foo bar', 'ERP').texto, `${ok} · ERP · foo bar`, 'estado desconocido real se queda');
   assert.equal(textoSync('success', 'Inventario ERP').texto, `${ok} · Inventario ERP`);
 });
+
+test('resumenTorre(): estatus «cerrada» sin fecha de cierre ya no es abierta (4.19.28)', () => {
+  const ps = [{ estatus: 'generada' }, { estatus: 'cerrada' }, { estatus: ' Cerrada ' }, { estatus: 'generada', cerrado_at: '2026-11-30' }, { estatus: 'cerrada', cerrado_at: ' ' }];
+  const r = resumenTorre(ps, [], '2026-12-02');
+  assert.equal(r.abiertas, 1);
+  assert.equal(resumenTorre([{ estatus: 'generada', cerrado_at: ' ' }], [], '2026-12-02').abiertas, 1, 'cierre en blanco sin estatus cerrada sigue abierta');
+});
