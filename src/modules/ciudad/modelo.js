@@ -65,8 +65,12 @@ const UN_MILLON = /^([-+]?\$?\s*)(un|medio)\s+(?=mill[oó]n(?![\p{L}]))/iu;
 // 4.12.197: tolerancia tras el valor, como se anota en mediciones y estimados («1,200 ± 50», «12 % ±2», «24 °C +/- 1», «45 días
 // ± 5»): se aparta y queda el valor central (antes 0 / «—»). «±5» solo (sin valor central) sigue basura.
 const TOLERANCIA = /(\d\s*(?:%|[°º˚]\s*[cfk]?|\p{L}[\p{L}.]{0,11})?)\s*(?:±|\+\s*\/\s*-|\+\s*-(?=\s*\d))\s*\d[\d.,]*(?=\s*(?:%|[\p{L}°$].*)?$)/iu;
+// 4.19.20: marca de IVA al final, como se captura en hojas de compras, cotizaciones y notas («$500 + IVA», «1,200 más IVA»,
+// «$1,200 IVA incluido», «$1,000 c/IVA», «s/IVA», «sin IVA», «1.2 M + I.V.A.»): se aparta y queda el monto escrito (antes 0 / «$0»).
+// Pide espacio o signo antes («positiva» no se toca) y un valor antes de la marca («IVA» / «+ IVA» solos siguen basura).
+const IVA_FINAL = /(?<=[\d).%\p{L}])(?:\s*\+\s*|\s+(?:m[aá]s|con|sin|incluye)\s+|\s*\b[cs]\s*\/\s*|\s+)i\.?\s?v\.?\s?a\.?(?:\s+incl(?:uido|\.)?)?$/iu;
 function textoNum(s, quita) {
-  let t = sinPuntoMiles(s.trim().replace(TOLERANCIA, '$1').replace(ETIQUETA_NUM, '').replace(APROX, '').replace(UN_MILLON, (_, a, u) => `${a}${/^un$/i.test(u) ? 1 : 0.5} `).replace(PESOS_EXACTOS, '$1').replace(MILES_RAROS, '$1')).replace(MENOS, '-').replace(MENOS_FINAL, '-$1').replace(MN_FINAL, '$1').replace(UNIDAD_FINAL, '$1').replace(/^(?:mxn|mx(?=\s*\$)|m\.?\s?n\.?(?=\s*[$\d(-]))\s*/i, ''); t = compuesto(t); let e = 0; const m = MULTIPLO.exec(t);
+  let t = sinPuntoMiles(s.trim().replace(IVA_FINAL, '').replace(TOLERANCIA, '$1').replace(ETIQUETA_NUM, '').replace(APROX, '').replace(UN_MILLON, (_, a, u) => `${a}${/^un$/i.test(u) ? 1 : 0.5} `).replace(PESOS_EXACTOS, '$1').replace(MILES_RAROS, '$1')).replace(MENOS, '-').replace(MENOS_FINAL, '-$1').replace(MN_FINAL, '$1').replace(UNIDAD_FINAL, '$1').replace(/^(?:mxn|mx(?=\s*\$)|m\.?\s?n\.?(?=\s*[$\d(-]))\s*/i, ''); t = compuesto(t); let e = 0; const m = MULTIPLO.exec(t);
   if (m && m[2] !== 'm') { e = /^mil\s/i.test(m[2]) ? 9 : /^(k|mil)$/i.test(m[2]) ? 3 : 6; t = t.slice(0, m.index) + m[1] + m[3]; }
   t = t.replace(/^\$\s*(?=\()/, '').replace(COMA_DECIMAL, '$1.$2'); const p = /^\((.*)\)$/.exec(t); const c = (p ? p[1] : t).replace(quita, '');
   if (!c) return NaN; const n = Number(e && !/e/i.test(c) ? `${c}e${e}` : c) * (e && /e/i.test(c) ? 10 ** e : 1); return p ? (n < 0 ? NaN : -n) : n;

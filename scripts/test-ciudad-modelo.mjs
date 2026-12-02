@@ -3546,3 +3546,11 @@ test('4.19.19 nombreCorto: acentos y partículas en el nombre corto del vendedor
   assert.equal(nombreCorto('DE LA ROSA'), 'De la Rosa');
   for (const v of ['', null, undefined, 'N/A', '  ']) assert.equal(nombreCorto(v), '', String(v));
 });
+
+test('4.19.20 numero/pesosCorto: marca de IVA al final', () => {
+  for (const [v, n] of [['$500 + IVA', 500], ['$500+IVA', 500], ['1,200 más IVA', 1200], ['1,200 mas iva', 1200], ['$1,200 IVA incluido', 1200],
+    ['$1,200 iva incl.', 1200], ['$1,200 c/IVA', 1200], ['$1,000 s/IVA', 1000], ['$1,000 sin IVA', 1000], ['$1,000 con IVA', 1000],
+    ['1,000 IVA', 1000], ['$1,200.00 M.N. + IVA', 1200], ['1.2 M + I.V.A.', 1200000], ['(1,200) + IVA', -1200], ['1,200 incluye IVA', 1200]]) assert.equal(numero(v), n, v);
+  assert.equal(pesosCorto('$1,200 + IVA'), '$1.2 K');
+  for (const v of ['IVA', '+ IVA', 'sin IVA', 'I.V.A.', '1,200 positiva']) assert.equal(numero(v), 0, v);
+});
