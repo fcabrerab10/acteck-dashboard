@@ -3560,6 +3560,12 @@ test('4.19.23 numero/pesosCorto: moneda nacional entre paréntesis al final', ()
   assert.equal(pesosCorto('$1,200 (MXN)'), '$1.2 K');
   for (const v of ['(MXN)', '1,200 (USD)', 'pesos (MXN)', '1,200 (MXN', '1,200 (MXN) x']) assert.equal(numero(v), 0, v);
 });
+test('4.19.26 numero/pesosCorto: marca de nota al pie al final', () => {
+  for (const [v, n] of [['$1,200*', 1200], ['1,200 *', 1200], ['12 %*', 12], ['1,200 **', 1200], ['$500 + IVA*', 500], ['1,200†', 1200],
+    ['(1,200)*', -1200], ['1.2 M*', 1200000], ['1,200 MXN*', 1200], ['-5*', -5]]) assert.equal(numero(v), n, v);
+  assert.equal(pesosCorto('$1,200*'), '$1.2 K');
+  for (const v of ['*', '**', '*1,200 x', 'N/A*', '1,200 USD*', '1*2']) assert.equal(numero(v), 0, v);
+});
 test('4.19.21 carteraPorCuenta: corte centinela no gana como el más reciente', () => {
   const hoy = new Date(2026, 11, 2, 12);
   for (const c of ['9999-12-31', '2099-12-31', '1900-01-01', '1899-12-30']) {

@@ -73,8 +73,11 @@ const IVA_FINAL = /(?<=[\d).%\p{L}])(?:\s*\+\s*|\s+(?:m[aá]s|con|sin|incluye)\s
 // «$1,200.00 (M.N.)», «1.2 M (pesos)», «(1,200) (MXN)»): se aparta y queda el monto (antes 0 / «$0»). «(USD)» sigue fuera a
 // propósito (no son pesos) y «(MXN)» solo sigue basura.
 const MONEDA_PAREN = /(?<=[\d).%\p{L}])\s*\(\s*(?:mxn|m\.?\s?n\.?|pesos?(?:\s+mexicanos)?)\s*\)$/iu;
+// 4.19.26: marca de nota al pie tras el valor, como se anotan cifras en hojas y reportes («$1,200*», «12 %*», «1,200 **»,
+// «$500 + IVA*», «1,200†»): se aparta y queda el valor (antes 0 / «$0» / «—»). Pide un valor antes («*» solo sigue basura).
+const NOTA_FINAL = /(?<=[\d).%\p{L}])\s*[*†‡]+$/u;
 function textoNum(s, quita) {
-  let t = sinPuntoMiles(s.trim().replace(IVA_FINAL, '').replace(MONEDA_PAREN, '').replace(TOLERANCIA, '$1').replace(ETIQUETA_NUM, '').replace(APROX, '').replace(UN_MILLON, (_, a, u) => `${a}${/^un$/i.test(u) ? 1 : 0.5} `).replace(PESOS_EXACTOS, '$1').replace(MILES_RAROS, '$1')).replace(MENOS, '-').replace(MENOS_FINAL, '-$1').replace(MN_FINAL, '$1').replace(UNIDAD_FINAL, '$1').replace(/^(?:mxn|mx(?=\s*\$)|m\.?\s?n\.?(?=\s*[$\d(-]))\s*/i, ''); t = compuesto(t); let e = 0; const m = MULTIPLO.exec(t);
+  let t = sinPuntoMiles(s.trim().replace(NOTA_FINAL, '').replace(IVA_FINAL, '').replace(MONEDA_PAREN, '').replace(TOLERANCIA, '$1').replace(ETIQUETA_NUM, '').replace(APROX, '').replace(UN_MILLON, (_, a, u) => `${a}${/^un$/i.test(u) ? 1 : 0.5} `).replace(PESOS_EXACTOS, '$1').replace(MILES_RAROS, '$1')).replace(MENOS, '-').replace(MENOS_FINAL, '-$1').replace(MN_FINAL, '$1').replace(UNIDAD_FINAL, '$1').replace(/^(?:mxn|mx(?=\s*\$)|m\.?\s?n\.?(?=\s*[$\d(-]))\s*/i, ''); t = compuesto(t); let e = 0; const m = MULTIPLO.exec(t);
   if (m && m[2] !== 'm') { e = /^mil\s/i.test(m[2]) ? 9 : /^(k|mil)$/i.test(m[2]) ? 3 : 6; t = t.slice(0, m.index) + m[1] + m[3]; }
   t = t.replace(/^\$\s*(?=\()/, '').replace(COMA_DECIMAL, '$1.$2'); const p = /^\((.*)\)$/.exec(t); const c = (p ? p[1] : t).replace(quita, '');
   if (!c) return NaN; const n = Number(e && !/e/i.test(c) ? `${c}e${e}` : c) * (e && /e/i.test(c) ? 10 ** e : 1); return p ? (n < 0 ? NaN : -n) : n;
