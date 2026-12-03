@@ -3736,6 +3736,16 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Isla Mujeres, Santa Rosalía, Zapotlanejo, Armería, Etzatlán, Hopelchén, Talpa y El Grullo (4.19.58)', () => {
+  for (const [n, c] of [['ISLA MUJERES', 'ISLA MUJERES'], ['Isla Mujeres Q. Roo', 'ISLA MUJERES'], ['OXXO ISLA MUJERES', 'ISLA MUJERES'], ['Santa Rosalía BCS', 'SANTA ROSALIA'],
+    ['STA. ROSALIA', 'SANTA ROSALIA'], ['Zapotlanejo Jal.', 'ZAPOTLANEJO'], ['COPPEL ZAPOTLANEJO', 'ZAPOTLANEJO'], ['Armería Col.', 'ARMERIA'], ['Cd. de Armería', 'ARMERIA'],
+    ['Etzatlán Jal.', 'ETZATLAN'], ['Hopelchén Camp.', 'HOPELCHEN'], ['Talpa de Allende', 'TALPA'], ['TALPA JAL', 'TALPA'], ['El Grullo Jal.', 'EL GRULLO'], ['AURRERA EL GRULLO', 'EL GRULLO']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['ISLA', 'SANTA', 'ZAPOTLAN']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(ciudadDeSucursal('Zapotlán el Grande').ciudad, 'CIUDAD GUZMAN'); assert.equal(ciudadDeSucursal('CANCUN CENTRO').ciudad, 'CANCUN');
+  assert.equal(nombreCiudad('HOPELCHEN'), 'Hopelchén'); assert.equal(nombreCiudad('SANTA ROSALIA'), 'Santa Rosalía'); assert.equal(nombreCiudad('ARMERIA'), 'Armería'); assert.equal(nombreCiudad('EL GRULLO'), 'El Grullo');
+  for (const [e, c] of [['QUINTANA ROO', 'CANCUN'], ['JALISCO', 'GUADALAJARA'], ['COLIMA', CIUDAD_POR_ESTADO.COLIMA], ['CAMPECHE', 'CAMPECHE']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+  assert.notEqual(CIUDAD_POR_ESTADO.COLIMA, 'ARMERIA'); assert.notEqual(CIUDAD_POR_ESTADO['BAJA CALIFORNIA SUR'], 'SANTA ROSALIA');
+});
 test('ciudadDeSucursal(): Huimanguillo, Catemaco, Bacalar, Calpulalpan, Yautepec, Zimapán, Pijijiapan, Zinapécuaro; Chiautempan y Umán conurbadas (4.19.57)', () => {
   for (const [n, c] of [['HUIMANGUILLO', 'HUIMANGUILLO'], ['Huimanguillo Tab.', 'HUIMANGUILLO'], ['COPPEL CATEMACO', 'CATEMACO'], ['Catemaco Ver.', 'CATEMACO'],
     ['Bacalar Q. Roo', 'BACALAR'], ['AURRERA BACALAR', 'BACALAR'], ['Calpulalpan Tlax.', 'CALPULALPAN'], ['Yautepec de Zaragoza', 'YAUTEPEC'], ['YAUTEPEC MOR', 'YAUTEPEC'],
