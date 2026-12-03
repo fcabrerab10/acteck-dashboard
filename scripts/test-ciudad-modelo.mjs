@@ -3736,6 +3736,16 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Salvatierra, Cortázar, Puruándiro, Parras, Huichapan, Zacatepec y Tlapacoyan (4.19.52)', () => {
+  for (const [n, c] of [['Salvatierra Gto.', 'SALVATIERRA'], ['SALVATIERRA', 'SALVATIERRA'], ['Cortázar Gto.', 'CORTAZAR'], ['COPPEL CORTAZAR', 'CORTAZAR'],
+    ['Puruándiro Mich.', 'PURUANDIRO'], ['Puruándiro de Calderón', 'PURUANDIRO'], ['Parras de la Fuente', 'PARRAS'], ['PARRAS COAH', 'PARRAS'],
+    ['Huichapan Hgo.', 'HUICHAPAN'], ['Zacatepec de Hidalgo', 'ZACATEPEC'], ['ZACATEPEC MOR', 'ZACATEPEC'], ['Tlapacoyan Ver.', 'TLAPACOYAN'],
+    ['AURRERA TLAPACOYAN', 'TLAPACOYAN']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('PACHUCA CENTRO').ciudad, 'PACHUCA'); assert.equal(ciudadDeSucursal('CELAYA NORTE').ciudad, 'CELAYA');
+  assert.equal(nombreCiudad('CORTAZAR'), 'Cortázar'); assert.equal(nombreCiudad('PURUANDIRO'), 'Puruándiro'); assert.equal(nombreCiudad('TLAPACOYAN'), 'Tlapacoyan');
+  for (const [e, c] of [['GUANAJUATO', 'LEON'], ['COAHUILA', 'SALTILLO'], ['VERACRUZ', 'VERACRUZ']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+  for (const e of ['MICHOACAN', 'HIDALGO', 'MORELOS']) assert.ok(!['PURUANDIRO', 'HUICHAPAN', 'ZACATEPEC'].includes(CIUDAD_POR_ESTADO[e]), `${e} no cambia`);
+});
 test('ciudadDeSucursal(): Sayula, Teocaltiche, Yahualica, Cihuatlán, Mascota y Zacoalco (4.19.51)', () => {
   for (const [n, c] of [['Sayula Jal.', 'SAYULA'], ['SAYULA', 'SAYULA'], ['Teocaltiche Jal.', 'TEOCALTICHE'], ['Yahualica de González Gallo', 'YAHUALICA'],
     ['YAHUALICA JAL', 'YAHUALICA'], ['Cihuatlán Jal.', 'CIHUATLAN'], ['Barra de Navidad', 'CIHUATLAN'], ['COPPEL MASCOTA', 'MASCOTA'],

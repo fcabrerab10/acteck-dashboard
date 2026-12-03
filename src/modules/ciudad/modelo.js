@@ -339,6 +339,16 @@ export const CIUDADES = {
   CIHUATLAN: { lat: 19.24, lon: -104.57, estado: 'JALISCO' },
   MASCOTA: { lat: 20.52, lon: -104.79, estado: 'JALISCO' },
   ZACOALCO: { lat: 20.23, lon: -103.57, estado: 'JALISCO' },
+  // 4.19.52: municipios con tiendas (antes «Salvatierra», «Cortázar», «Puruándiro», «Parras», «Huichapan», «Zacatepec» o «Tlapacoyan»
+  // no caían en ninguna ciudad). Al final, por `CIUDAD_POR_ESTADO`. «Valle de Santiago» («Valle» solo), «Empalme» (también Empalme Escobedo, Gto.)
+  // y «Sabinas» (Coah. y Sabinas Hidalgo, NL) no, por ambiguos.
+  SALVATIERRA: { lat: 20.21, lon: -100.88, estado: 'GUANAJUATO' },
+  CORTAZAR: { lat: 20.48, lon: -100.96, estado: 'GUANAJUATO' },
+  PURUANDIRO: { lat: 20.09, lon: -101.51, estado: 'MICHOACAN' },
+  PARRAS: { lat: 25.44, lon: -102.18, estado: 'COAHUILA' },
+  HUICHAPAN: { lat: 20.38, lon: -99.65, estado: 'HIDALGO' },
+  ZACATEPEC: { lat: 18.65, lon: -99.19, estado: 'MORELOS' },
+  TLAPACOYAN: { lat: 19.96, lon: -97.21, estado: 'VERACRUZ' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2400,6 +2410,10 @@ const ALIAS = {
   // 4.19.51: abreviaturas con «Jal.» y nombres largos («Yahualica de González Gallo», «Zacoalco de Torres», «Barra de Navidad» = Cihuatlán).
   'SAYULA JAL': 'SAYULA', 'TEOCALTICHE JAL': 'TEOCALTICHE', 'YAHUALICA DE GONZALEZ GALLO': 'YAHUALICA', 'YAHUALICA JAL': 'YAHUALICA',
   'CIHUATLAN JAL': 'CIHUATLAN', 'BARRA DE NAVIDAD': 'CIHUATLAN', 'MASCOTA JAL': 'MASCOTA', 'ZACOALCO DE TORRES': 'ZACOALCO', 'ZACOALCO JAL': 'ZACOALCO',
+  // 4.19.52: abreviaturas con estado (para ganarle a «GTO», «MICH», «COAH», «HGO», «MOR», «VER») y nombres largos.
+  'SALVATIERRA GTO': 'SALVATIERRA', 'CORTAZAR GTO': 'CORTAZAR', 'PURUANDIRO MICH': 'PURUANDIRO', 'PURUANDIRO DE CALDERON': 'PURUANDIRO',
+  'PARRAS DE LA FUENTE': 'PARRAS', 'PARRAS COAH': 'PARRAS', 'HUICHAPAN HGO': 'HUICHAPAN', 'ZACATEPEC MOR': 'ZACATEPEC',
+  'ZACATEPEC DE HIDALGO': 'ZACATEPEC', 'TLAPACOYAN VER': 'TLAPACOYAN',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
