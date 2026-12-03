@@ -3725,6 +3725,16 @@ test('ciudadDeSucursal(): Delicias, Tulum, Ocotlán, Chapala, Jerez, Huatabampo 
   assert.equal(nombreCiudad('OCOTLAN'), 'Ocotlán'); assert.equal(nombreCiudad('HUATABAMPO'), 'Huatabampo'); assert.equal(nombreCiudad('TULA'), 'Tula');
   for (const [e, c] of [['CHIHUAHUA', 'CHIHUAHUA'], ['JALISCO', 'GUADALAJARA'], ['QUINTANA ROO', 'CANCUN'], ['ZACATECAS', 'ZACATECAS'], ['SONORA', 'HERMOSILLO'], ['HIDALGO', 'PACHUCA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Teapa, Cunduacán, Pánuco, Tantoyuca, Motul, Ticul y Huetamo (4.19.48)', () => {
+  for (const [n, c] of [['TEAPA', 'TEAPA'], ['Teapa Tab.', 'TEAPA'], ['COPPEL CUNDUACAN', 'CUNDUACAN'], ['Cunduacán Tab.', 'CUNDUACAN'],
+    ['Pánuco Ver.', 'PANUCO'], ['PANUCO', 'PANUCO'], ['TANTOYUCA VER', 'TANTOYUCA'], ['Motul Yuc.', 'MOTUL'], ['Motul de Carrillo Puerto', 'MOTUL'],
+    ['TICUL YUC', 'TICUL'], ['AURRERA TICUL', 'TICUL'], ['Huetamo de Núñez', 'HUETAMO'], ['HUETAMO MICH', 'HUETAMO']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('VILLAHERMOSA CENTRO').ciudad, 'VILLAHERMOSA'); assert.equal(ciudadDeSucursal('MERIDA NORTE').ciudad, 'MERIDA');
+  assert.equal(ciudadDeSucursal('VERACRUZ PUERTO').ciudad, 'VERACRUZ'); assert.equal(ciudadDeSucursal('MORELIA CENTRO').ciudad, 'MORELIA');
+  assert.equal(ciudadDeSucursal('TEPEACA PUE').ciudad, 'TEPEACA');
+  assert.equal(nombreCiudad('PANUCO'), 'Pánuco'); assert.equal(nombreCiudad('CUNDUACAN'), 'Cunduacán'); assert.equal(nombreCiudad('TANTOYUCA'), 'Tantoyuca');
+  for (const [e, c] of [['TABASCO', 'VILLAHERMOSA'], ['VERACRUZ', 'VERACRUZ'], ['YUCATAN', 'MERIDA'], ['MICHOACAN', 'MORELIA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
 test('ciudadDeSucursal(): Jojutla, Atlacomulco, Ixtlahuaca, Tepeaca, Izúcar, Comalcalco, Macuspana y Huixtla (4.19.46)', () => {
   for (const [n, c] of [['JOJUTLA', 'JOJUTLA'], ['Jojutla de Juárez', 'JOJUTLA'], ['JOJUTLA MOR', 'JOJUTLA'], ['Atlacomulco de Fabela', 'ATLACOMULCO'],
     ['AURRERA ATLACOMULCO', 'ATLACOMULCO'], ['Ixtlahuaca de Rayón', 'IXTLAHUACA'], ['IXTLAHUACA', 'IXTLAHUACA'], ['Tepeaca Pue.', 'TEPEACA'],

@@ -301,6 +301,16 @@ export const CIUDADES = {
   JEREZ: { lat: 22.65, lon: -102.99, estado: 'ZACATECAS' },
   HUATABAMPO: { lat: 26.83, lon: -109.64, estado: 'SONORA' },
   TULA: { lat: 20.05, lon: -99.34, estado: 'HIDALGO' },
+  // 4.19.48: más ciudades con tiendas (antes «Teapa», «Cunduacán», «Pánuco», «Tantoyuca», «Motul», «Ticul» o «Huetamo» no caían
+  // en ninguna ciudad). Al final, por `CIUDAD_POR_ESTADO`. «Martínez de la Torre» no («Martínez» solo es apellido y caería ahí por
+  // nombre parcial), ni «Guerrero Negro» («Guerrero» es estado) o «San Quintín» («San» solo).
+  TEAPA: { lat: 17.55, lon: -92.95, estado: 'TABASCO' },
+  CUNDUACAN: { lat: 18.07, lon: -93.17, estado: 'TABASCO' },
+  PANUCO: { lat: 22.05, lon: -98.18, estado: 'VERACRUZ' },
+  TANTOYUCA: { lat: 21.35, lon: -98.23, estado: 'VERACRUZ' },
+  MOTUL: { lat: 21.10, lon: -89.28, estado: 'YUCATAN' },
+  TICUL: { lat: 20.40, lon: -89.53, estado: 'YUCATAN' },
+  HUETAMO: { lat: 18.63, lon: -100.90, estado: 'MICHOACAN' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -470,7 +480,7 @@ const ACENTOS = { MERIDA: 'Mérida', ENRIQUEZ: 'Enríquez', JUAREZ: 'Juárez', C
   // 4.12.158: más municipios de Jalisco y el Bajío (antes «Poncitlan», «Tototlan», «Cortazar», «Union de Tula», «Purificacion»).
   CORTAZAR: 'Cortázar', PONCITLAN: 'Poncitlán', JILOTLAN: 'Jilotlán', COQUIMATLAN: 'Coquimatlán', TECOLOTLAN: 'Tecolotlán', ZAPOTITLAN: 'Zapotitlán', TOTOTLAN: 'Tototlán', TEOCUITATLAN: 'Teocuitatlán', AMATITAN: 'Amatitán', TENAMAXTLAN: 'Tenamaxtlán', UNION: 'Unión', TLALTIZAPAN: 'Tlaltizapán', TEPOZTLAN: 'Tepoztlán', HUEJUCAR: 'Huejúcar', CHIMALTITAN: 'Chimaltitán', FARIAS: 'Farías', TOLIMAN: 'Tolimán', LIMON: 'Limón', ALEJANDRIA: 'Alejandría', JULIAN: 'Julián', MEXTICACAN: 'Mexticacán', AYOTLAN: 'Ayotlán', TEUCHITLAN: 'Teuchitlán', SEBASTIAN: 'Sebastián', BARRAGAN: 'Barragán', PURIFICACION: 'Purificación',
   // 4.12.159: municipios del norte, sureste y Edomex (antes «Jalpa de Mendez», «General Teran», «Villa del Carbon», «Hunucma», «Cosala»).
-  MENDEZ: 'Méndez', CUNDUACAN: 'Cunduacán', HUNUCMA: 'Hunucmá', HALACHO: 'Halachó', MAXCANU: 'Maxcanú', ZIMATLAN: 'Zimatlán', TARIMBARO: 'Tarímbaro', PERIBAN: 'Peribán',
+  MENDEZ: 'Méndez', CUNDUACAN: 'Cunduacán', PANUCO: 'Pánuco', NUNEZ: 'Núñez', HUNUCMA: 'Hunucmá', HALACHO: 'Halachó', MAXCANU: 'Maxcanú', ZIMATLAN: 'Zimatlán', TARIMBARO: 'Tarímbaro', PERIBAN: 'Peribán',
   JERECUARO: 'Jerécuaro', XICHU: 'Xichú', PENAMILLER: 'Peñamiller', SERDAN: 'Serdán', XONACATLAN: 'Xonacatlán', ZUMPAHUACAN: 'Zumpahuacán', TOMAS: 'Tomás', SIMON: 'Simón',
   POLOTITLAN: 'Polotitlán', CARBON: 'Carbón', PIRAMIDES: 'Pirámides', COCOTITLAN: 'Cocotitlán', MARIN: 'Marín', TERAN: 'Terán', TREVINO: 'Treviño', CASTANOS: 'Castaños',
   COSALA: 'Cosalá', BACUM: 'Bácum', BENJAMIN: 'Benjamín', ELIAS: 'Elías', MAZATAN: 'Mazatán', YECORA: 'Yécora', HUEPAC: 'Huépac', BAVIACORA: 'Baviácora', BANAMICHI: 'Banámichi',
@@ -2345,6 +2355,10 @@ const ALIAS = {
   'OCOTLAN JAL': 'OCOTLAN', 'CHAPALA JAL': 'CHAPALA', AJIJIC: 'CHAPALA', 'JEREZ DE GARCIA SALINAS': 'JEREZ', 'JEREZ ZAC': 'JEREZ',
   'HUATABAMPO SON': 'HUATABAMPO',
   'TULA DE ALLENDE': 'TULA', 'TULA HGO': 'TULA',
+  // 4.19.48: abreviaturas con estado y nombres largos («Pánuco» y «Tantoyuca» para ganarle a «VER» → Veracruz; «Motul» y «Ticul»
+  // a «YUC» → Mérida; «Huetamo» a «MICH» → Morelia; «Teapa» y «Cunduacán» a «TAB» → Villahermosa).
+  'TEAPA TAB': 'TEAPA', 'CUNDUACAN TAB': 'CUNDUACAN', 'PANUCO VER': 'PANUCO', 'TANTOYUCA VER': 'TANTOYUCA', 'MOTUL YUC': 'MOTUL',
+  'MOTUL DE CARRILLO PUERTO': 'MOTUL', 'TICUL YUC': 'TICUL', 'HUETAMO MICH': 'HUETAMO', 'HUETAMO DE NUNEZ': 'HUETAMO',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
