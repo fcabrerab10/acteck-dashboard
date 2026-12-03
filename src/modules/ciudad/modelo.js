@@ -1316,7 +1316,11 @@ function ordenNatural(n) {
 export function nombrePersona(p) {
   // 4.18.2: relleno del ERP/Sheets («N/A», «-», «0», «???», «Sin nombre», «Por asignar», «Desconocido», «TBD», «XXX») no es
   // nombre: se usa el correo (antes el globo y la tarjeta decían «N/A» o «Sin Asignar»).
-  let n = ordenNatural(unirTexto(p?.nombre).replace(/\s+/g, ' '));
+  // 4.19.29: el nombre que es un correo («juan.perez@acteck.com», como deja `perfiles.nombre` el alta por correo) se lee como
+  // correo (antes «Juan.Pérez@acteck.Com» en el escritorio, el globo y la tarjeta); «Ana López <ana@acteck.com>» deja el nombre.
+  let n = unirTexto(p?.nombre).replace(/\s+/g, ' ').replace(/\s*<[^<>\s@]+@[^<>\s]+>$/, '').trim();
+  const correoNombre = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(n) ? n : ''; if (correoNombre) n = '';
+  n = ordenNatural(n);
   const clave = /[1-9]/.test(n) && !/\p{L}/u.test(n) ? n : ''; // un número de empleado («123») queda si no hay correo
   if (!/\p{L}/u.test(n) || /^\s*(?:n\s*\/\s*a|n\.\s*a\.?|s\s*\/\s*n|sin\s+(?:nombre|asignar|asignad[oa]|dato|datos|info)|no\s+asignad[oa]|por\s+asignar|desconocid[oa]|ningun[oa]?|tbd|x{2,})\s*\.?\s*$/i.test(n)) n = '';
   if (n && /\p{L}/u.test(n) && (!/\p{Ll}/u.test(n) || !/\p{Lu}/u.test(n))) {
@@ -1335,7 +1339,7 @@ export function nombrePersona(p) {
   if (n) return n;
   // 4.12.155: una inicial suelta lleva punto («j.perez@» → «J. Pérez», antes «J Pérez»); los números se quedan («ana2» distingue
   // a dos Anas).
-  const e = unirTexto(p?.email).split('@')[0].split(/[._\-+\s]+/).filter((w) => /\p{L}/u.test(w))
+  const e = (unirTexto(p?.email) || correoNombre).split('@')[0].split(/[._\-+\s]+/).filter((w) => /\p{L}/u.test(w))
     .map((w) => w.charAt(0).toLocaleUpperCase('es-MX') + w.slice(1).toLocaleLowerCase('es-MX') + (/^\p{L}$/u.test(w) ? '.' : ''))
     // 4.12.153: el nombre sacado del correo también recupera acentos comunes («jose.perez@» → «José Pérez»; antes «Jose Perez»).
     .map((w) => (/[áéíóúñ]/i.test(w) ? w : ACENTOS_NOMBRE[norm(w)] || w)).join(' ');

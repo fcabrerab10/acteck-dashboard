@@ -3620,3 +3620,12 @@ test('resumenTorre(): estatus «cerrada» sin fecha de cierre ya no es abierta (
   assert.equal(r.abiertas, 1);
   assert.equal(resumenTorre([{ estatus: 'generada', cerrado_at: ' ' }], [], '2026-12-02').abiertas, 1, 'cierre en blanco sin estatus cerrada sigue abierta');
 });
+
+test('nombrePersona(): nombre que es un correo se lee como correo (4.19.29)', () => {
+  assert.equal(nombrePersona({ nombre: 'juan.perez@acteck.com' }), 'Juan Pérez');
+  assert.equal(nombrePersona({ nombre: ' JOSE.LOPEZ@ACTECK.COM ' }), 'José López');
+  assert.equal(nombrePersona({ nombre: 'juan.perez@acteck.com', email: 'ana.gomez@acteck.com' }), 'Ana Gómez', 'el correo del perfil manda');
+  assert.equal(nombrePersona({ nombre: 'Ana López <ana@acteck.com>' }), 'Ana López');
+  assert.equal(nombrePersona({ nombre: 'Juan Pérez' }), 'Juan Pérez');
+  assert.equal(nombrePersona({ nombre: 'N/A', email: 'j.perez@acteck.com' }), 'J. Pérez');
+});
