@@ -3714,6 +3714,15 @@ test('ciudadDeSucursal(): Montemorelos, Cananea, Puerto Peñasco, Huejutla, Ixmi
   assert.equal(nombreCiudad('PUERTO PENASCO'), 'Puerto Peñasco'); assert.equal(nombreCiudad('TIZIMIN'), 'Tizimín'); assert.equal(nombreCiudad('IXMIQUILPAN'), 'Ixmiquilpan');
   for (const [e, c] of [['NUEVO LEON', 'MONTERREY'], ['SONORA', 'HERMOSILLO'], ['HIDALGO', 'PACHUCA'], ['YUCATAN', 'MERIDA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Zacatlán, Tecamachalco, Chilapa, Coatepec, Sombrerete, Compostela y Xicotepec (4.19.45)', () => {
+  for (const [n, c] of [['ZACATLAN', 'ZACATLAN'], ['Zacatlán de las Manzanas', 'ZACATLAN'], ['Zacatlán Pue.', 'ZACATLAN'], ['AURRERA TECAMACHALCO', 'TECAMACHALCO'],
+    ['Tecamachalco Pue.', 'TECAMACHALCO'], ['Chilapa de Álvarez', 'CHILAPA'], ['CHILAPA GRO', 'CHILAPA'], ['COATEPEC VER', 'COATEPEC'], ['Coatepec', 'COATEPEC'],
+    ['SOMBRERETE ZAC', 'SOMBRERETE'], ['COPPEL COMPOSTELA', 'COMPOSTELA'], ['Compostela Nay.', 'COMPOSTELA'], ['Xicotepec de Juárez', 'XICOTEPEC'], ['XICOTEPEC PUE', 'XICOTEPEC']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('CD JUAREZ').ciudad, 'CIUDAD JUAREZ'); assert.equal(ciudadDeSucursal('ZACATECAS CENTRO').ciudad, 'ZACATECAS');
+  assert.equal(ciudadDeSucursal('PUEBLA ANGELOPOLIS').ciudad, 'PUEBLA'); assert.equal(ciudadDeSucursal('XALAPA CENTRO').ciudad, 'XALAPA');
+  assert.equal(nombreCiudad('ZACATLAN'), 'Zacatlán'); assert.equal(nombreCiudad('XICOTEPEC'), 'Xicotepec'); assert.equal(nombreCiudad('COMPOSTELA'), 'Compostela');
+  for (const [e, c] of [['PUEBLA', 'PUEBLA'], ['GUERRERO', 'ACAPULCO'], ['VERACRUZ', 'VERACRUZ'], ['ZACATECAS', 'ZACATECAS'], ['NAYARIT', 'TEPIC']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
 test('ciudadDeSucursal(): Tehuantepec, Taxco, Tlapa, Tlaxiaco, Ocosingo, Jiquilpan y Tepeji (4.19.44)', () => {
   for (const [n, c] of [['TEHUANTEPEC OAX', 'TEHUANTEPEC'], ['Santo Domingo Tehuantepec', 'TEHUANTEPEC'], ['TAXCO', 'TAXCO'], ['Taxco de Alarcón', 'TAXCO'],
     ['Taxco Gro.', 'TAXCO'], ['TLAPA DE COMONFORT', 'TLAPA'], ['Tlaxiaco Oax.', 'TLAXIACO'], ['Heroica Ciudad de Tlaxiaco', 'TLAXIACO'],

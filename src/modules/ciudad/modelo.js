@@ -270,6 +270,16 @@ export const CIUDADES = {
   OCOSINGO: { lat: 16.91, lon: -92.10, estado: 'CHIAPAS' },
   JIQUILPAN: { lat: 19.99, lon: -102.72, estado: 'MICHOACAN' },
   TEPEJI: { lat: 19.90, lon: -99.34, estado: 'HIDALGO' },
+  // 4.19.45: más ciudades con tiendas (antes «Zacatlán», «Tecamachalco», «Chilapa», «Coatepec», «Sombrerete», «Compostela» o
+  // «Xicotepec» no caían en ninguna ciudad). Al final, por `CIUDAD_POR_ESTADO`. «San Andrés Tuxtla» y «Martínez de la Torre» no
+  // («San Andrés» de Cholula, «Martínez» apellido: caerían ahí por nombre parcial) ni «San Cristóbal» (también Ecatepec).
+  ZACATLAN: { lat: 19.93, lon: -97.96, estado: 'PUEBLA' },
+  TECAMACHALCO: { lat: 18.88, lon: -97.73, estado: 'PUEBLA' },
+  CHILAPA: { lat: 17.59, lon: -99.18, estado: 'GUERRERO' },
+  COATEPEC: { lat: 19.45, lon: -96.96, estado: 'VERACRUZ' },
+  SOMBRERETE: { lat: 23.64, lon: -103.64, estado: 'ZACATECAS' },
+  COMPOSTELA: { lat: 21.24, lon: -104.90, estado: 'NAYARIT' },
+  XICOTEPEC: { lat: 20.27, lon: -97.96, estado: 'PUEBLA' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2300,6 +2310,10 @@ const ALIAS = {
   // 4.19.44: nombres largos de las ciudades nuevas («Jiquilpan de Juárez» para no caer en Ciudad Juárez por «JUAREZ»).
   'SANTO DOMINGO TEHUANTEPEC': 'TEHUANTEPEC', 'TAXCO DE ALARCON': 'TAXCO', 'TLAPA DE COMONFORT': 'TLAPA', 'HEROICA CIUDAD DE TLAXIACO': 'TLAXIACO',
   'OCOSINGO CHIS': 'OCOSINGO', 'JIQUILPAN DE JUAREZ': 'JIQUILPAN', 'TEPEJI DEL RIO': 'TEPEJI', 'TEPEJI DEL RIO DE OCAMPO': 'TEPEJI', 'TAXCO GRO': 'TAXCO',
+  // 4.19.45: nombres largos y abreviaturas de las ciudades nuevas («Xicotepec de Juárez» para no caer en Ciudad Juárez por «JUAREZ»).
+  'ZACATLAN DE LAS MANZANAS': 'ZACATLAN', 'ZACATLAN PUE': 'ZACATLAN', 'TECAMACHALCO PUE': 'TECAMACHALCO', 'CHILAPA DE ALVAREZ': 'CHILAPA',
+  'CHILAPA GRO': 'CHILAPA', 'COATEPEC VER': 'COATEPEC', 'SOMBRERETE ZAC': 'SOMBRERETE', 'COMPOSTELA NAY': 'COMPOSTELA',
+  'XICOTEPEC DE JUAREZ': 'XICOTEPEC', 'XICOTEPEC PUE': 'XICOTEPEC',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
