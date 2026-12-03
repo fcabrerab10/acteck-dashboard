@@ -3687,3 +3687,12 @@ test('ciudadDeSucursal(): Tecate, Parral, La Piedad, Zihuatanejo, Cd. Mante, Cd.
   assert.equal(nombreCiudad('JUCHITAN'), 'Juchitán'); assert.equal(nombreCiudad('LA PIEDAD'), 'La Piedad');
   for (const [e, c] of [['BAJA CALIFORNIA', 'TIJUANA'], ['CHIHUAHUA', 'CHIHUAHUA'], ['MICHOACAN', 'MORELIA'], ['GUERRERO', 'ACAPULCO'], ['TAMAULIPAS', 'TAMPICO'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['OAXACA', 'OAXACA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+
+test('ciudadDeSucursal(): Fresnillo, Lagos de Moreno, Cd. Guzmán, Guasave, Cd. Acuña, Matehuala, y Cozumel (4.19.37)', () => {
+  for (const [n, c] of [['SORIANA FRESNILLO', 'FRESNILLO'], ['Lagos de Moreno', 'LAGOS DE MORENO'], ['CD. GUZMÁN', 'CIUDAD GUZMAN'], ['Zapotlán el Grande', 'CIUDAD GUZMAN'],
+    ['GUASAVE SIN', 'GUASAVE'], ['CD. ACUÑA', 'CIUDAD ACUNA'], ['Ciudad Acuña', 'CIUDAD ACUNA'], ['MATEHUALA SLP', 'MATEHUALA'], ['CHEDRAUI COZUMEL', 'COZUMEL']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('MATEHUALA').ciudad, 'MATEHUALA'); assert.equal(ciudadDeSucursal('SAN LUIS POTOSI CENTRO').ciudad, 'SAN LUIS POTOSI');
+  assert.equal(ciudadDeSucursal('LAGOS').ciudad === 'LAGOS DE MORENO', true, 'nombre parcial');
+  assert.equal(nombreCiudad('CIUDAD GUZMAN'), 'Ciudad Guzmán'); assert.equal(nombreCiudad('CIUDAD ACUNA'), 'Ciudad Acuña'); assert.equal(nombreCiudad('LAGOS DE MORENO'), 'Lagos de Moreno');
+  for (const [e, c] of [['ZACATECAS', 'ZACATECAS'], ['JALISCO', 'GUADALAJARA'], ['SINALOA', 'CULIACAN'], ['COAHUILA', 'SALTILLO'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['QUINTANA ROO', 'CANCUN'], ['SONORA', 'HERMOSILLO']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});

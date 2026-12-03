@@ -186,6 +186,16 @@ export const CIUDADES = {
   'CIUDAD VALLES': { lat: 21.99, lon: -99.01, estado: 'SAN LUIS POTOSI' },
   'SALINA CRUZ': { lat: 16.17, lon: -95.2, estado: 'OAXACA' },
   JUCHITAN: { lat: 16.43, lon: -95.02, estado: 'OAXACA' },
+  // 4.19.37: más ciudades con tiendas (antes «Fresnillo», «Lagos de Moreno», «Cd. Guzmán», «Guasave», «Cd. Acuña», «Matehuala»
+  // o «Cozumel» no caían en ninguna ciudad). Al final, por `CIUDAD_POR_ESTADO`. «San Miguel de Allende» no: «San Miguel» o «Allende»
+  // solos (colonias, municipio de N.L.) caerían ahí por nombre parcial; «San Luis Río Colorado» tampoco (21 letras, pasa el tope de etiqueta).
+  FRESNILLO: { lat: 23.17, lon: -102.87, estado: 'ZACATECAS' },
+  'LAGOS DE MORENO': { lat: 21.36, lon: -101.93, estado: 'JALISCO' },
+  'CIUDAD GUZMAN': { lat: 19.7, lon: -103.46, estado: 'JALISCO' },
+  GUASAVE: { lat: 25.57, lon: -108.47, estado: 'SINALOA' },
+  'CIUDAD ACUNA': { lat: 29.32, lon: -100.93, estado: 'COAHUILA' },
+  MATEHUALA: { lat: 23.65, lon: -100.64, estado: 'SAN LUIS POTOSI' },
+  COZUMEL: { lat: 20.51, lon: -86.95, estado: 'QUINTANA ROO' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2192,6 +2202,9 @@ const ALIAS = {
   // 4.19.36: abreviaturas y nombres largos de las ciudades nuevas. «Ixtapa» solo no (también es delegación de Puerto Vallarta).
   'HIDALGO DEL PARRAL': 'PARRAL', 'LA PIEDAD DE CABADAS': 'LA PIEDAD', 'CD MANTE': 'CIUDAD MANTE', 'EL MANTE': 'CIUDAD MANTE',
   'CD VALLES': 'CIUDAD VALLES', 'JUCHITAN DE ZARAGOZA': 'JUCHITAN', 'IXTAPA ZIHUATANEJO': 'ZIHUATANEJO', 'TECATE BC': 'TECATE',
+  // 4.19.37: abreviaturas y nombres largos; «Matehuala» como alias para ganarle a «SLP» (→ San Luis Potosí) en «Matehuala SLP».
+  'CD GUZMAN': 'CIUDAD GUZMAN', 'ZAPOTLAN EL GRANDE': 'CIUDAD GUZMAN', 'CD ACUNA': 'CIUDAD ACUNA',
+  MATEHUALA: 'MATEHUALA', 'LAGOS DE MORENO JAL': 'LAGOS DE MORENO', 'FRESNILLO ZAC': 'FRESNILLO',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
