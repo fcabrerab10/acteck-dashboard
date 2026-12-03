@@ -3672,3 +3672,10 @@ test('ciudadDeSucursal(): Nogales, Salamanca, San Juan del Río, Zamora, Córdob
   assert.equal(nombreCiudad('SAN JUAN DEL RIO'), 'San Juan del Río'); assert.equal(nombreCiudad('CORDOBA'), 'Córdoba');
   for (const [e, c] of [['SONORA', 'HERMOSILLO'], ['GUANAJUATO', 'LEON'], ['QUERETARO', 'QUERETARO'], ['MICHOACAN', 'MORELIA'], ['VERACRUZ', 'VERACRUZ'], ['COAHUILA', 'SALTILLO'], ['GUERRERO', 'ACAPULCO']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Navojoa, Guaymas, Tehuacán, Orizaba, Tulancingo, Cuautla, Iguala y Comitán (4.19.35)', () => {
+  for (const [n, c] of [['COPPEL NAVOJOA', 'NAVOJOA'], ['Heroica Guaymas', 'GUAYMAS'], ['TEHUACAN PUE', 'TEHUACAN'], ['WALMART ORIZABA', 'ORIZABA'], ['TULANCINGO DE BRAVO HGO', 'TULANCINGO'],
+    ['CUAUTLA MOR', 'CUAUTLA'], ['Iguala de la Independencia', 'IGUALA'], ['COMITAN DE DOMINGUEZ', 'COMITAN']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('CUAUTLANCINGO').ciudad, 'PUEBLA', 'Cuautlancingo sigue en Puebla');
+  assert.equal(nombreCiudad('TEHUACAN'), 'Tehuacán'); assert.equal(nombreCiudad('COMITAN'), 'Comitán');
+  for (const [e, c] of [['SONORA', 'HERMOSILLO'], ['PUEBLA', 'PUEBLA'], ['VERACRUZ', 'VERACRUZ'], ['HIDALGO', 'PACHUCA'], ['MORELOS', 'CUERNAVACA'], ['GUERRERO', 'ACAPULCO'], ['CHIAPAS', 'TUXTLA GUTIERREZ']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});

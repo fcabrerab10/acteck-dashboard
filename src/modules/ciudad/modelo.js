@@ -166,6 +166,16 @@ export const CIUDADES = {
   'POZA RICA': { lat: 20.53, lon: -97.46, estado: 'VERACRUZ' },
   'PIEDRAS NEGRAS': { lat: 28.7, lon: -100.52, estado: 'COAHUILA' },
   CHILPANCINGO: { lat: 17.55, lon: -99.5, estado: 'GUERRERO' },
+  // 4.19.35: más ciudades con tiendas (antes «Navojoa», «Guaymas», «Tehuacán», «Orizaba», «Tulancingo», «Cuautla», «Iguala» o
+  // «Comitán» no caían en ninguna ciudad y la tienda no salía en el mapa). Al final, por `CIUDAD_POR_ESTADO`.
+  NAVOJOA: { lat: 27.07, lon: -109.44, estado: 'SONORA' },
+  GUAYMAS: { lat: 27.92, lon: -110.9, estado: 'SONORA' },
+  TEHUACAN: { lat: 18.46, lon: -97.39, estado: 'PUEBLA' },
+  ORIZABA: { lat: 18.85, lon: -97.1, estado: 'VERACRUZ' },
+  TULANCINGO: { lat: 20.08, lon: -98.37, estado: 'HIDALGO' },
+  CUAUTLA: { lat: 18.81, lon: -98.95, estado: 'MORELOS' },
+  IGUALA: { lat: 18.34, lon: -99.54, estado: 'GUERRERO' },
+  COMITAN: { lat: 16.25, lon: -92.13, estado: 'CHIAPAS' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2167,6 +2177,8 @@ const ALIAS = {
   // 4.19.34: abreviaturas y nombres largos de las ciudades nuevas.
   'SN JUAN DEL RIO': 'SAN JUAN DEL RIO', SJR: 'SAN JUAN DEL RIO', 'ZAMORA DE HIDALGO': 'ZAMORA', 'POZA RICA DE HIDALGO': 'POZA RICA',
   'CHILPANCINGO DE LOS BRAVO': 'CHILPANCINGO', 'NOGALES SONORA': 'NOGALES', 'NOGALES SON': 'NOGALES',
+  // 4.19.35: nombres largos de las ciudades nuevas. «San Cristóbal» no (también hay en Ecatepec) ni «Delicias» (colonias).
+  'IGUALA DE LA INDEPENDENCIA': 'IGUALA', 'COMITAN DE DOMINGUEZ': 'COMITAN', 'TULANCINGO DE BRAVO': 'TULANCINGO', 'HEROICA GUAYMAS': 'GUAYMAS',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
