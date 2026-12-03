@@ -3736,6 +3736,15 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): La Barca, Jocotepec, Zapotiltic, Tecalitlán, Pochutla, Nochixtlán, Teloloapan, Cotija y Tepalcatepec (4.19.59)', () => {
+  for (const [n, c] of [['LA BARCA', 'LA BARCA'], ['La Barca Jal.', 'LA BARCA'], ['COPPEL LA BARCA', 'LA BARCA'], ['Jocotepec Jal.', 'JOCOTEPEC'], ['AURRERA JOCOTEPEC', 'JOCOTEPEC'],
+    ['Zapotiltic Jal.', 'ZAPOTILTIC'], ['Tecalitlán Jal.', 'TECALITLAN'], ['San Pedro Pochutla', 'POCHUTLA'], ['POCHUTLA OAX', 'POCHUTLA'], ['Asunción Nochixtlán', 'NOCHIXTLAN'],
+    ['Nochixtlán Oax.', 'NOCHIXTLAN'], ['Teloloapan Gro.', 'TELOLOAPAN'], ['Cotija de la Paz', 'COTIJA'], ['COTIJA MICH', 'COTIJA'], ['Tepalcatepec Mich.', 'TEPALCATEPEC']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('GUADALAJARA CENTRO').ciudad, 'GUADALAJARA'); assert.equal(ciudadDeSucursal('OAXACA CENTRO').ciudad, 'OAXACA');
+  assert.equal(nombreCiudad('LA BARCA'), 'La Barca'); assert.equal(nombreCiudad('NOCHIXTLAN'), 'Nochixtlán'); assert.equal(nombreCiudad('TECALITLAN'), 'Tecalitlán');
+  for (const [e, c] of [['JALISCO', 'GUADALAJARA'], ['OAXACA', CIUDAD_POR_ESTADO.OAXACA], ['GUERRERO', CIUDAD_POR_ESTADO.GUERRERO], ['MICHOACAN', 'MORELIA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+  for (const [e, c] of [['OAXACA', 'POCHUTLA'], ['OAXACA', 'NOCHIXTLAN'], ['GUERRERO', 'TELOLOAPAN']]) assert.notEqual(CIUDAD_POR_ESTADO[e], c);
+});
 test('ciudadDeSucursal(): Isla Mujeres, Santa Rosalía, Zapotlanejo, Armería, Etzatlán, Hopelchén, Talpa y El Grullo (4.19.58)', () => {
   for (const [n, c] of [['ISLA MUJERES', 'ISLA MUJERES'], ['Isla Mujeres Q. Roo', 'ISLA MUJERES'], ['OXXO ISLA MUJERES', 'ISLA MUJERES'], ['Santa Rosalía BCS', 'SANTA ROSALIA'],
     ['STA. ROSALIA', 'SANTA ROSALIA'], ['Zapotlanejo Jal.', 'ZAPOTLANEJO'], ['COPPEL ZAPOTLANEJO', 'ZAPOTLANEJO'], ['Armería Col.', 'ARMERIA'], ['Cd. de Armería', 'ARMERIA'],

@@ -410,6 +410,16 @@ export const CIUDADES = {
   HOPELCHEN: { lat: 19.75, lon: -89.85, estado: 'CAMPECHE' },
   TALPA: { lat: 20.38, lon: -104.82, estado: 'JALISCO' },
   'EL GRULLO': { lat: 19.81, lon: -104.21, estado: 'JALISCO' },
+  // 4.19.59: municipios con tiendas que no caían en ninguna ciudad (Jalisco, Oaxaca, Guerrero, Michoacán). Al final, por `CIUDAD_POR_ESTADO`.
+  'LA BARCA': { lat: 20.28, lon: -102.55, estado: 'JALISCO' },
+  JOCOTEPEC: { lat: 20.29, lon: -103.43, estado: 'JALISCO' },
+  ZAPOTILTIC: { lat: 19.63, lon: -103.42, estado: 'JALISCO' },
+  TECALITLAN: { lat: 19.47, lon: -103.31, estado: 'JALISCO' },
+  POCHUTLA: { lat: 15.74, lon: -96.47, estado: 'OAXACA' },
+  NOCHIXTLAN: { lat: 17.46, lon: -97.22, estado: 'OAXACA' },
+  TELOLOAPAN: { lat: 18.35, lon: -99.87, estado: 'GUERRERO' },
+  COTIJA: { lat: 19.81, lon: -102.70, estado: 'MICHOACAN' },
+  TEPALCATEPEC: { lat: 19.19, lon: -102.85, estado: 'MICHOACAN' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -575,7 +585,7 @@ const ACENTOS = { MERIDA: 'Mérida', ENRIQUEZ: 'Enríquez', JUAREZ: 'Juárez', C
   // 4.12.105: más municipios con acento (antes «El Marques», «Paraiso», «Moroleon», «Tizimin», «Cuatro Cienegas», «Villa de Alvarez»).
   MARQUES: 'Marqués', PARAISO: 'Paraíso', MOROLEON: 'Moroleón', TIZIMIN: 'Tizimín', TACAMBARO: 'Tacámbaro', MULEGE: 'Mulegé', COMONDU: 'Comondú', MUZQUIZ: 'Múzquiz', CIENEGAS: 'Ciénegas', CIENEGA: 'Ciénega', BALANCAN: 'Balancán', CHAMPOTON: 'Champotón', ESCARCEGA: 'Escárcega', CALKINI: 'Calkiní', HECELCHAKAN: 'Hecelchakán', UMAN: 'Umán', KANASIN: 'Kanasín', TAMUIN: 'Tamuín', EBANO: 'Ébano', NOCHISTLAN: 'Nochistlán', CUENCAME: 'Cuencamé', CANATLAN: 'Canatlán', MAPIMI: 'Mapimí', ARMERIA: 'Armería', ALVAREZ: 'Álvarez', PURUANDIRO: 'Puruándiro', YURECUARO: 'Yurécuaro', TANGANCICUARO: 'Tangancícuaro', MARAVATIO: 'Maravatío', ZACUALTIPAN: 'Zacualtipán', IZUCAR: 'Izúcar', PESQUERIA: 'Pesquería', ANAHUAC: 'Anáhuac',
   // 4.12.157: más municipios y plazas con acento (antes «Colon, Qro.», «Villagran», «Pabellon de Arteaga», «Ciudad Constitucion», «Cihuatlan»).
-  COLON: 'Colón', VILLAGRAN: 'Villagrán', HUANIMARO: 'Huanímaro', CUERAMARO: 'Cuerámaro', FORTIN: 'Fortín', PABELLON: 'Pabellón', TEPEZALA: 'Tepezalá', CONSTITUCION: 'Constitución', ZIMAPAN: 'Zimapán', PERIFERICO: 'Periférico', PANTITLAN: 'Pantitlán', TECALITLAN: 'Tecalitlán', COLOTLAN: 'Colotlán', CIHUATLAN: 'Cihuatlán', TOMATLAN: 'Tomatlán', IXTLAHUACAN: 'Ixtlahuacán', JUANACATLAN: 'Juanacatlán', CUQUIO: 'Cuquío', ETZATLAN: 'Etzatlán', HOPELCHEN: 'Hopelchén',CHERAN: 'Cherán', MATIAS: 'Matías', ALAMO: 'Álamo',
+  COLON: 'Colón', VILLAGRAN: 'Villagrán', HUANIMARO: 'Huanímaro', CUERAMARO: 'Cuerámaro', FORTIN: 'Fortín', PABELLON: 'Pabellón', TEPEZALA: 'Tepezalá', CONSTITUCION: 'Constitución', ZIMAPAN: 'Zimapán', PERIFERICO: 'Periférico', PANTITLAN: 'Pantitlán', TECALITLAN: 'Tecalitlán', COLOTLAN: 'Colotlán', CIHUATLAN: 'Cihuatlán', TOMATLAN: 'Tomatlán', IXTLAHUACAN: 'Ixtlahuacán', JUANACATLAN: 'Juanacatlán', CUQUIO: 'Cuquío', ETZATLAN: 'Etzatlán', HOPELCHEN: 'Hopelchén', NOCHIXTLAN: 'Nochixtlán', CHERAN: 'Cherán', MATIAS: 'Matías', ALAMO: 'Álamo',
   // 4.12.158: más municipios de Jalisco y el Bajío (antes «Poncitlan», «Tototlan», «Cortazar», «Union de Tula», «Purificacion»).
   CORTAZAR: 'Cortázar', PETATLAN: 'Petatlán', PONCITLAN: 'Poncitlán', JILOTLAN: 'Jilotlán', COQUIMATLAN: 'Coquimatlán', TECOLOTLAN: 'Tecolotlán', ZAPOTITLAN: 'Zapotitlán', TOTOTLAN: 'Tototlán', TEOCUITATLAN: 'Teocuitatlán', AMATITAN: 'Amatitán', TENAMAXTLAN: 'Tenamaxtlán', UNION: 'Unión', TLALTIZAPAN: 'Tlaltizapán', TEPOZTLAN: 'Tepoztlán', HUEJUCAR: 'Huejúcar', CHIMALTITAN: 'Chimaltitán', FARIAS: 'Farías', TOLIMAN: 'Tolimán', LIMON: 'Limón', ALEJANDRIA: 'Alejandría', JULIAN: 'Julián', MEXTICACAN: 'Mexticacán', AYOTLAN: 'Ayotlán', TEUCHITLAN: 'Teuchitlán', SEBASTIAN: 'Sebastián', BARRAGAN: 'Barragán', PURIFICACION: 'Purificación',
   // 4.12.159: municipios del norte, sureste y Edomex (antes «Jalpa de Mendez», «General Teran», «Villa del Carbon», «Hunucma», «Cosala»).
@@ -2503,6 +2513,10 @@ const ALIAS = {
   'STA ROSALIA BCS': 'SANTA ROSALIA', 'ZAPOTLANEJO JAL': 'ZAPOTLANEJO', 'ARMERIA COL': 'ARMERIA', 'CD DE ARMERIA': 'ARMERIA',
   'CIUDAD DE ARMERIA': 'ARMERIA', 'ETZATLAN JAL': 'ETZATLAN', 'HOPELCHEN CAMP': 'HOPELCHEN', 'TALPA DE ALLENDE': 'TALPA', 'TALPA JAL': 'TALPA',
   'TALPA DE ALLENDE JAL': 'TALPA', 'EL GRULLO JAL': 'EL GRULLO',
+  // 4.19.59: abreviaturas con estado (para ganarle a «JAL», «OAX», «GRO», «MICH») y nombres largos.
+  'LA BARCA JAL': 'LA BARCA', 'JOCOTEPEC JAL': 'JOCOTEPEC', 'ZAPOTILTIC JAL': 'ZAPOTILTIC', 'TECALITLAN JAL': 'TECALITLAN',
+  'SAN PEDRO POCHUTLA': 'POCHUTLA', 'POCHUTLA OAX': 'POCHUTLA', 'ASUNCION NOCHIXTLAN': 'NOCHIXTLAN', 'NOCHIXTLAN OAX': 'NOCHIXTLAN',
+  'TELOLOAPAN GRO': 'TELOLOAPAN', 'COTIJA DE LA PAZ': 'COTIJA', 'COTIJA MICH': 'COTIJA', 'TEPALCATEPEC MICH': 'TEPALCATEPEC',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
