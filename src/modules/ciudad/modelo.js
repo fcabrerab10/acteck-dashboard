@@ -349,6 +349,14 @@ export const CIUDADES = {
   HUICHAPAN: { lat: 20.38, lon: -99.65, estado: 'HIDALGO' },
   ZACATEPEC: { lat: 18.65, lon: -99.19, estado: 'MORELOS' },
   TLAPACOYAN: { lat: 19.96, lon: -97.21, estado: 'VERACRUZ' },
+  // 4.19.53: municipios de Oaxaca y Guerrero con tiendas (antes «Pinotepa», «Miahuatlán», «Tlacolula» —que caía en Matamoros por
+  // «Tlacolula de Matamoros»—, «Ometepec», «Petatlán» o «Tecpan» no caían en su ciudad). Al final, por `CIUDAD_POR_ESTADO`.
+  PINOTEPA: { lat: 16.34, lon: -98.05, estado: 'OAXACA' },
+  MIAHUATLAN: { lat: 16.33, lon: -96.60, estado: 'OAXACA' },
+  TLACOLULA: { lat: 16.95, lon: -96.48, estado: 'OAXACA' },
+  OMETEPEC: { lat: 16.69, lon: -98.41, estado: 'GUERRERO' },
+  PETATLAN: { lat: 17.54, lon: -101.27, estado: 'GUERRERO' },
+  TECPAN: { lat: 17.22, lon: -100.63, estado: 'GUERRERO' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -516,7 +524,7 @@ const ACENTOS = { MERIDA: 'Mérida', ENRIQUEZ: 'Enríquez', JUAREZ: 'Juárez', C
   // 4.12.157: más municipios y plazas con acento (antes «Colon, Qro.», «Villagran», «Pabellon de Arteaga», «Ciudad Constitucion», «Cihuatlan»).
   COLON: 'Colón', VILLAGRAN: 'Villagrán', HUANIMARO: 'Huanímaro', CUERAMARO: 'Cuerámaro', FORTIN: 'Fortín', PABELLON: 'Pabellón', TEPEZALA: 'Tepezalá', CONSTITUCION: 'Constitución', ZIMAPAN: 'Zimapán', PERIFERICO: 'Periférico', PANTITLAN: 'Pantitlán', TECALITLAN: 'Tecalitlán', COLOTLAN: 'Colotlán', CIHUATLAN: 'Cihuatlán', TOMATLAN: 'Tomatlán', IXTLAHUACAN: 'Ixtlahuacán', JUANACATLAN: 'Juanacatlán', CUQUIO: 'Cuquío', ETZATLAN: 'Etzatlán', CHERAN: 'Cherán', MATIAS: 'Matías', ALAMO: 'Álamo',
   // 4.12.158: más municipios de Jalisco y el Bajío (antes «Poncitlan», «Tototlan», «Cortazar», «Union de Tula», «Purificacion»).
-  CORTAZAR: 'Cortázar', PONCITLAN: 'Poncitlán', JILOTLAN: 'Jilotlán', COQUIMATLAN: 'Coquimatlán', TECOLOTLAN: 'Tecolotlán', ZAPOTITLAN: 'Zapotitlán', TOTOTLAN: 'Tototlán', TEOCUITATLAN: 'Teocuitatlán', AMATITAN: 'Amatitán', TENAMAXTLAN: 'Tenamaxtlán', UNION: 'Unión', TLALTIZAPAN: 'Tlaltizapán', TEPOZTLAN: 'Tepoztlán', HUEJUCAR: 'Huejúcar', CHIMALTITAN: 'Chimaltitán', FARIAS: 'Farías', TOLIMAN: 'Tolimán', LIMON: 'Limón', ALEJANDRIA: 'Alejandría', JULIAN: 'Julián', MEXTICACAN: 'Mexticacán', AYOTLAN: 'Ayotlán', TEUCHITLAN: 'Teuchitlán', SEBASTIAN: 'Sebastián', BARRAGAN: 'Barragán', PURIFICACION: 'Purificación',
+  CORTAZAR: 'Cortázar', PETATLAN: 'Petatlán', PONCITLAN: 'Poncitlán', JILOTLAN: 'Jilotlán', COQUIMATLAN: 'Coquimatlán', TECOLOTLAN: 'Tecolotlán', ZAPOTITLAN: 'Zapotitlán', TOTOTLAN: 'Tototlán', TEOCUITATLAN: 'Teocuitatlán', AMATITAN: 'Amatitán', TENAMAXTLAN: 'Tenamaxtlán', UNION: 'Unión', TLALTIZAPAN: 'Tlaltizapán', TEPOZTLAN: 'Tepoztlán', HUEJUCAR: 'Huejúcar', CHIMALTITAN: 'Chimaltitán', FARIAS: 'Farías', TOLIMAN: 'Tolimán', LIMON: 'Limón', ALEJANDRIA: 'Alejandría', JULIAN: 'Julián', MEXTICACAN: 'Mexticacán', AYOTLAN: 'Ayotlán', TEUCHITLAN: 'Teuchitlán', SEBASTIAN: 'Sebastián', BARRAGAN: 'Barragán', PURIFICACION: 'Purificación',
   // 4.12.159: municipios del norte, sureste y Edomex (antes «Jalpa de Mendez», «General Teran», «Villa del Carbon», «Hunucma», «Cosala»).
   MENDEZ: 'Méndez', CUNDUACAN: 'Cunduacán', PANUCO: 'Pánuco', NUNEZ: 'Núñez', HUNUCMA: 'Hunucmá', HALACHO: 'Halachó', MAXCANU: 'Maxcanú', ZIMATLAN: 'Zimatlán', TARIMBARO: 'Tarímbaro', PERIBAN: 'Peribán',
   JERECUARO: 'Jerécuaro', XICHU: 'Xichú', PENAMILLER: 'Peñamiller', SERDAN: 'Serdán', XONACATLAN: 'Xonacatlán', ZUMPAHUACAN: 'Zumpahuacán', TOMAS: 'Tomás', SIMON: 'Simón',
@@ -2414,6 +2422,10 @@ const ALIAS = {
   'SALVATIERRA GTO': 'SALVATIERRA', 'CORTAZAR GTO': 'CORTAZAR', 'PURUANDIRO MICH': 'PURUANDIRO', 'PURUANDIRO DE CALDERON': 'PURUANDIRO',
   'PARRAS DE LA FUENTE': 'PARRAS', 'PARRAS COAH': 'PARRAS', 'HUICHAPAN HGO': 'HUICHAPAN', 'ZACATEPEC MOR': 'ZACATEPEC',
   'ZACATEPEC DE HIDALGO': 'ZACATEPEC', 'TLAPACOYAN VER': 'TLAPACOYAN',
+  // 4.19.53: nombres largos («Tlacolula de Matamoros» para no caer en Matamoros, «Tecpan de Galeana») y abreviaturas con estado.
+  'PINOTEPA NACIONAL': 'PINOTEPA', 'SANTIAGO PINOTEPA NACIONAL': 'PINOTEPA', 'PINOTEPA OAX': 'PINOTEPA', 'MIAHUATLAN DE PORFIRIO DIAZ': 'MIAHUATLAN',
+  'MIAHUATLAN OAX': 'MIAHUATLAN', 'TLACOLULA DE MATAMOROS': 'TLACOLULA', 'TLACOLULA OAX': 'TLACOLULA', 'OMETEPEC GRO': 'OMETEPEC',
+  'PETATLAN GRO': 'PETATLAN', 'TECPAN DE GALEANA': 'TECPAN', 'TECPAN GRO': 'TECPAN',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();

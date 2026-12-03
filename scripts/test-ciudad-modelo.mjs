@@ -3736,6 +3736,14 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Pinotepa, Miahuatlán, Tlacolula, Ometepec, Petatlán y Tecpan (4.19.53)', () => {
+  for (const [n, c] of [['Pinotepa Nacional', 'PINOTEPA'], ['Santiago Pinotepa Nacional', 'PINOTEPA'], ['COPPEL PINOTEPA', 'PINOTEPA'],
+    ['Miahuatlán de Porfirio Díaz', 'MIAHUATLAN'], ['Tlacolula de Matamoros', 'TLACOLULA'], ['TLACOLULA OAX', 'TLACOLULA'], ['Ometepec Gro.', 'OMETEPEC'],
+    ['Petatlán Gro.', 'PETATLAN'], ['Tecpan de Galeana', 'TECPAN'], ['AURRERA TECPAN', 'TECPAN']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('MATAMOROS TAMPS').ciudad, 'MATAMOROS'); assert.equal(ciudadDeSucursal('OAXACA CENTRO').ciudad, 'OAXACA');
+  assert.equal(nombreCiudad('PETATLAN'), 'Petatlán'); assert.equal(nombreCiudad('MIAHUATLAN'), 'Miahuatlán'); assert.equal(nombreCiudad('PINOTEPA'), 'Pinotepa');
+  assert.equal(CIUDAD_POR_ESTADO.OAXACA, 'OAXACA'); assert.ok(!['OMETEPEC', 'PETATLAN', 'TECPAN'].includes(CIUDAD_POR_ESTADO.GUERRERO), 'GUERRERO no cambia');
+});
 test('ciudadDeSucursal(): Salvatierra, Cortázar, Puruándiro, Parras, Huichapan, Zacatepec y Tlapacoyan (4.19.52)', () => {
   for (const [n, c] of [['Salvatierra Gto.', 'SALVATIERRA'], ['SALVATIERRA', 'SALVATIERRA'], ['Cortázar Gto.', 'CORTAZAR'], ['COPPEL CORTAZAR', 'CORTAZAR'],
     ['Puruándiro Mich.', 'PURUANDIRO'], ['Puruándiro de Calderón', 'PURUANDIRO'], ['Parras de la Fuente', 'PARRAS'], ['PARRAS COAH', 'PARRAS'],
