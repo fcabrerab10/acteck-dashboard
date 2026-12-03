@@ -3736,6 +3736,16 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Huimanguillo, Catemaco, Bacalar, Calpulalpan, Yautepec, Zimapán, Pijijiapan, Zinapécuaro; Chiautempan y Umán conurbadas (4.19.57)', () => {
+  for (const [n, c] of [['HUIMANGUILLO', 'HUIMANGUILLO'], ['Huimanguillo Tab.', 'HUIMANGUILLO'], ['COPPEL CATEMACO', 'CATEMACO'], ['Catemaco Ver.', 'CATEMACO'],
+    ['Bacalar Q. Roo', 'BACALAR'], ['AURRERA BACALAR', 'BACALAR'], ['Calpulalpan Tlax.', 'CALPULALPAN'], ['Yautepec de Zaragoza', 'YAUTEPEC'], ['YAUTEPEC MOR', 'YAUTEPEC'],
+    ['Zimapán Hgo.', 'ZIMAPAN'], ['Pijijiapan Chis.', 'PIJIJIAPAN'], ['Zinapécuaro de Figueroa', 'ZINAPECUARO'], ['ZINAPECUARO MICH', 'ZINAPECUARO'],
+    ['Santa Ana Chiautempan', 'TLAXCALA'], ['CHIAUTEMPAN', 'TLAXCALA'], ['Umán Yuc.', 'MERIDA'], ['BODEGA UMAN', 'MERIDA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('VILLAHERMOSA CENTRO').ciudad, 'VILLAHERMOSA'); assert.equal(ciudadDeSucursal('CHETUMAL').ciudad, 'CHETUMAL');
+  assert.equal(ciudadDeSucursal('HUMANO').ciudad, null);
+  assert.equal(nombreCiudad('ZIMAPAN'), 'Zimapán'); assert.equal(nombreCiudad('ZINAPECUARO'), 'Zinapécuaro'); assert.equal(nombreCiudad('HUIMANGUILLO'), 'Huimanguillo');
+  for (const [e, c] of [['TABASCO', 'VILLAHERMOSA'], ['VERACRUZ', 'VERACRUZ'], ['QUINTANA ROO', 'CANCUN'], ['TLAXCALA', 'TLAXCALA'], ['MORELOS', 'CUERNAVACA'], ['HIDALGO', 'PACHUCA'], ['CHIAPAS', 'TUXTLA GUTIERREZ'], ['MICHOACAN', 'MORELIA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
 test('ciudadDeSucursal(): Valle de Bravo, Tenancingo, Tejupilco, Ixtapan de la Sal, Tequisquiapan, Dolores Hidalgo, San José Iturbide, Valle de Santiago y Yuriria (4.19.56)', () => {
   for (const [n, c] of [['VALLE DE BRAVO', 'VALLE DE BRAVO'], ['Valle de Bravo Méx.', 'VALLE DE BRAVO'], ['Tenancingo de Degollado', 'TENANCINGO'],
     ['COPPEL TEJUPILCO', 'TEJUPILCO'], ['Ixtapan de la Sal', 'IXTAPAN DE LA SAL'], ['IXTAPAN MEX', 'IXTAPAN DE LA SAL'], ['Tequisquiapan Qro.', 'TEQUISQUIAPAN'],

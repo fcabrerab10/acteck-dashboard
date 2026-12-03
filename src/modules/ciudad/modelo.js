@@ -390,6 +390,16 @@ export const CIUDADES = {
   'SAN JOSE ITURBIDE': { lat: 21.00, lon: -100.39, estado: 'GUANAJUATO' },
   'VALLE DE SANTIAGO': { lat: 20.39, lon: -101.19, estado: 'GUANAJUATO' },
   YURIRIA: { lat: 20.21, lon: -101.13, estado: 'GUANAJUATO' },
+  // 4.19.57: municipios con tiendas que no caían en ninguna ciudad (Tabasco, Veracruz, Q. Roo, Tlaxcala, Morelos, Hidalgo, Chiapas,
+  // Michoacán). Al final, por `CIUDAD_POR_ESTADO`. «Chiautempan» y «Umán» son alias de Tlaxcala y Mérida (conurbadas).
+  HUIMANGUILLO: { lat: 17.83, lon: -93.39, estado: 'TABASCO' },
+  CATEMACO: { lat: 18.42, lon: -95.11, estado: 'VERACRUZ' },
+  BACALAR: { lat: 18.68, lon: -88.39, estado: 'QUINTANA ROO' },
+  CALPULALPAN: { lat: 19.59, lon: -98.57, estado: 'TLAXCALA' },
+  YAUTEPEC: { lat: 18.88, lon: -99.07, estado: 'MORELOS' },
+  ZIMAPAN: { lat: 20.74, lon: -99.38, estado: 'HIDALGO' },
+  PIJIJIAPAN: { lat: 15.69, lon: -93.21, estado: 'CHIAPAS' },
+  ZINAPECUARO: { lat: 19.86, lon: -100.83, estado: 'MICHOACAN' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2473,6 +2483,11 @@ const ALIAS = {
   'TEQUISQUIAPAN QRO': 'TEQUISQUIAPAN', 'DOLORES HIDALGO': 'DOLORES HIDALGO', 'DOLORES HIDALGO CUNA DE LA INDEPENDENCIA NACIONAL': 'DOLORES HIDALGO',
   'DOLORES HGO': 'DOLORES HIDALGO', 'DOLORES HIDALGO GTO': 'DOLORES HIDALGO', 'SAN JOSE ITURBIDE GTO': 'SAN JOSE ITURBIDE',
   'SN JOSE ITURBIDE': 'SAN JOSE ITURBIDE', 'VALLE DE SANTIAGO GTO': 'VALLE DE SANTIAGO', 'YURIRIA GTO': 'YURIRIA', IXTAPA: 'ZIHUATANEJO',
+  // 4.19.57: nombres largos y abreviaturas con estado (para ganarle a «TAB», «VER», «TLAX», «MOR», «HGO», «CHIS», «MICH») y conurbadas.
+  'HUIMANGUILLO TAB': 'HUIMANGUILLO', 'CATEMACO VER': 'CATEMACO', 'BACALAR Q ROO': 'BACALAR', 'BACALAR QROO': 'BACALAR',
+  'CALPULALPAN TLAX': 'CALPULALPAN', 'YAUTEPEC DE ZARAGOZA': 'YAUTEPEC', 'YAUTEPEC MOR': 'YAUTEPEC', 'ZIMAPAN HGO': 'ZIMAPAN',
+  'ZIMAPAN DE ZAVALA': 'ZIMAPAN', 'PIJIJIAPAN CHIS': 'PIJIJIAPAN', 'ZINAPECUARO DE FIGUEROA': 'ZINAPECUARO', 'ZINAPECUARO MICH': 'ZINAPECUARO',
+  CHIAUTEMPAN: 'TLAXCALA', 'SANTA ANA CHIAUTEMPAN': 'TLAXCALA', UMAN: 'MERIDA', 'UMAN YUC': 'MERIDA',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
