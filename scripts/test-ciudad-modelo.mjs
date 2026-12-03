@@ -3736,6 +3736,14 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Cintalapa, Villaflores, Pichucalco, Motozintla, Ocozocoautla y Chiapa de Corzo (4.19.54)', () => {
+  for (const [n, c] of [['Cintalapa de Figueroa', 'CINTALAPA'], ['CINTALAPA CHIS', 'CINTALAPA'], ['Villaflores Chiapas', 'VILLAFLORES'],
+    ['COPPEL PICHUCALCO', 'PICHUCALCO'], ['Motozintla de Mendoza', 'MOTOZINTLA'], ['Ocozocoautla de Espinosa', 'OCOZOCOAUTLA'],
+    ['Chiapa de Corzo', 'CHIAPA DE CORZO'], ['AURRERA CHIAPA DE CORZO', 'CHIAPA DE CORZO']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('TONALA').ciudad, 'GUADALAJARA'); assert.equal(ciudadDeSucursal('TUXTLA GUTIERREZ').ciudad, 'TUXTLA GUTIERREZ');
+  assert.equal(nombreCiudad('CHIAPA DE CORZO'), 'Chiapa de Corzo'); assert.equal(nombreCiudad('OCOZOCOAUTLA'), 'Ocozocoautla');
+  assert.equal(CIUDAD_POR_ESTADO.CHIAPAS, 'TUXTLA GUTIERREZ', 'CHIAPAS no cambia');
+});
 test('ciudadDeSucursal(): Pinotepa, Miahuatlán, Tlacolula, Ometepec, Petatlán y Tecpan (4.19.53)', () => {
   for (const [n, c] of [['Pinotepa Nacional', 'PINOTEPA'], ['Santiago Pinotepa Nacional', 'PINOTEPA'], ['COPPEL PINOTEPA', 'PINOTEPA'],
     ['Miahuatlán de Porfirio Díaz', 'MIAHUATLAN'], ['Tlacolula de Matamoros', 'TLACOLULA'], ['TLACOLULA OAX', 'TLACOLULA'], ['Ometepec Gro.', 'OMETEPEC'],

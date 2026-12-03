@@ -357,6 +357,15 @@ export const CIUDADES = {
   OMETEPEC: { lat: 16.69, lon: -98.41, estado: 'GUERRERO' },
   PETATLAN: { lat: 17.54, lon: -101.27, estado: 'GUERRERO' },
   TECPAN: { lat: 17.22, lon: -100.63, estado: 'GUERRERO' },
+  // 4.19.54: municipios de Chiapas con tiendas (antes «Cintalapa», «Villaflores», «Pichucalco», «Motozintla», «Ocozocoautla» o
+  // «Chiapa de Corzo» no caían en ninguna ciudad). Al final, por `CIUDAD_POR_ESTADO`. «San Cristóbal» sigue fuera (también Ecatepec)
+  // y «Tonalá Chis.» también (el alias «TONALA» es de Guadalajara).
+  CINTALAPA: { lat: 16.69, lon: -93.72, estado: 'CHIAPAS' },
+  VILLAFLORES: { lat: 16.23, lon: -93.27, estado: 'CHIAPAS' },
+  PICHUCALCO: { lat: 17.51, lon: -93.12, estado: 'CHIAPAS' },
+  MOTOZINTLA: { lat: 15.37, lon: -92.25, estado: 'CHIAPAS' },
+  OCOZOCOAUTLA: { lat: 16.76, lon: -93.37, estado: 'CHIAPAS' },
+  'CHIAPA DE CORZO': { lat: 16.71, lon: -93.01, estado: 'CHIAPAS' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2426,6 +2435,8 @@ const ALIAS = {
   'PINOTEPA NACIONAL': 'PINOTEPA', 'SANTIAGO PINOTEPA NACIONAL': 'PINOTEPA', 'PINOTEPA OAX': 'PINOTEPA', 'MIAHUATLAN DE PORFIRIO DIAZ': 'MIAHUATLAN',
   'MIAHUATLAN OAX': 'MIAHUATLAN', 'TLACOLULA DE MATAMOROS': 'TLACOLULA', 'TLACOLULA OAX': 'TLACOLULA', 'OMETEPEC GRO': 'OMETEPEC',
   'PETATLAN GRO': 'PETATLAN', 'TECPAN DE GALEANA': 'TECPAN', 'TECPAN GRO': 'TECPAN',
+  // 4.19.54: nombres largos de Chiapas («Cintalapa de Figueroa», «Motozintla de Mendoza», «Ocozocoautla de Espinosa»).
+  'CINTALAPA DE FIGUEROA': 'CINTALAPA', 'MOTOZINTLA DE MENDOZA': 'MOTOZINTLA', 'OCOZOCOAUTLA DE ESPINOSA': 'OCOZOCOAUTLA',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
