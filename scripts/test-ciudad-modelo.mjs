@@ -3665,3 +3665,10 @@ test('ciudadDeSucursal(): Puerto Vallarta, Los Mochis, Tapachula, Uruapan, Cd. V
   assert.equal(nombreCiudad('PUERTO VALLARTA'), 'Puerto Vallarta'); assert.equal(nombreCiudad('CIUDAD VICTORIA'), 'Ciudad Victoria');
   for (const [e, c] of [['JALISCO', 'GUADALAJARA'], ['SINALOA', 'CULIACAN'], ['CHIAPAS', 'TUXTLA GUTIERREZ'], ['MICHOACAN', 'MORELIA'], ['VERACRUZ', 'VERACRUZ'], ['TAMAULIPAS', 'TAMPICO']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Nogales, Salamanca, San Juan del Río, Zamora, Córdoba, Poza Rica, Piedras Negras y Chilpancingo (4.19.34)', () => {
+  for (const [n, c] of [['WALMART NOGALES', 'NOGALES'], ['Nogales, Son.', 'NOGALES'], ['SALAMANCA', 'SALAMANCA'], ['SJR CENTRO', 'SAN JUAN DEL RIO'], ['SN. JUAN DEL RIO', 'SAN JUAN DEL RIO'],
+    ['ZAMORA DE HIDALGO MICH', 'ZAMORA'], ['HEB CORDOBA', 'CORDOBA'], ['Poza Rica de Hidalgo', 'POZA RICA'], ['PIEDRAS NEGRAS COAH', 'PIEDRAS NEGRAS'], ['CHILPANCINGO', 'CHILPANCINGO']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('LOS NOGALES ZAPOPAN').ciudad, 'GUADALAJARA', 'el alias más largo gana');
+  assert.equal(nombreCiudad('SAN JUAN DEL RIO'), 'San Juan del Río'); assert.equal(nombreCiudad('CORDOBA'), 'Córdoba');
+  for (const [e, c] of [['SONORA', 'HERMOSILLO'], ['GUANAJUATO', 'LEON'], ['QUERETARO', 'QUERETARO'], ['MICHOACAN', 'MORELIA'], ['VERACRUZ', 'VERACRUZ'], ['COAHUILA', 'SALTILLO'], ['GUERRERO', 'ACAPULCO']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});

@@ -156,6 +156,16 @@ export const CIUDADES = {
   URUAPAN: { lat: 19.42, lon: -102.06, estado: 'MICHOACAN' },
   'CIUDAD VICTORIA': { lat: 23.74, lon: -99.15, estado: 'TAMAULIPAS' },
   COATZACOALCOS: { lat: 18.13, lon: -94.46, estado: 'VERACRUZ' },
+  // 4.19.34: más ciudades con tiendas (antes «Nogales», «Salamanca», «San Juan del Río», «Zamora», «Córdoba», «Poza Rica»,
+  // «Piedras Negras» o «Chilpancingo» no caían en ninguna ciudad y la tienda no salía en el mapa). Al final, por `CIUDAD_POR_ESTADO`.
+  NOGALES: { lat: 31.31, lon: -110.94, estado: 'SONORA' },
+  SALAMANCA: { lat: 20.57, lon: -101.19, estado: 'GUANAJUATO' },
+  'SAN JUAN DEL RIO': { lat: 20.39, lon: -99.99, estado: 'QUERETARO' },
+  ZAMORA: { lat: 19.98, lon: -102.28, estado: 'MICHOACAN' },
+  CORDOBA: { lat: 18.88, lon: -96.93, estado: 'VERACRUZ' },
+  'POZA RICA': { lat: 20.53, lon: -97.46, estado: 'VERACRUZ' },
+  'PIEDRAS NEGRAS': { lat: 28.7, lon: -100.52, estado: 'COAHUILA' },
+  CHILPANCINGO: { lat: 17.55, lon: -99.5, estado: 'GUERRERO' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2154,6 +2164,9 @@ const ALIAS = {
   TEMIXCO: 'CUERNAVACA', KANASIN: 'MERIDA', TARIMBARO: 'MORELIA',
   // 4.19.33: abreviaturas de las ciudades nuevas; «Vallarta» solo no (es avenida de Guadalajara: «Walmart Vallarta»).
   'PTO VALLARTA': 'PUERTO VALLARTA', 'NUEVO VALLARTA': 'PUERTO VALLARTA', 'CD VICTORIA': 'CIUDAD VICTORIA', COATZA: 'COATZACOALCOS', AHOME: 'LOS MOCHIS',
+  // 4.19.34: abreviaturas y nombres largos de las ciudades nuevas.
+  'SN JUAN DEL RIO': 'SAN JUAN DEL RIO', SJR: 'SAN JUAN DEL RIO', 'ZAMORA DE HIDALGO': 'ZAMORA', 'POZA RICA DE HIDALGO': 'POZA RICA',
+  'CHILPANCINGO DE LOS BRAVO': 'CHILPANCINGO', 'NOGALES SONORA': 'NOGALES', 'NOGALES SON': 'NOGALES',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
