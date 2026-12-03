@@ -3736,6 +3736,16 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Tekax, Oxkutzcab, Izamal, Hecelchakán, Tamuín, Tlaltenango y Nochistlán (4.19.50)', () => {
+  for (const [n, c] of [['Tekax Yuc.', 'TEKAX'], ['TEKAX', 'TEKAX'], ['Tekax de Álvaro Obregón', 'TEKAX'], ['Oxkutzcab Yuc.', 'OXKUTZCAB'],
+    ['AURRERA OXKUTZCAB', 'OXKUTZCAB'], ['Izamal Yuc.', 'IZAMAL'], ['Hecelchakán Camp.', 'HECELCHAKAN'], ['COPPEL HECELCHAKAN', 'HECELCHAKAN'],
+    ['Tamuín SLP', 'TAMUIN'], ['TAMUIN', 'TAMUIN'], ['Tlaltenango de Sánchez Román', 'TLALTENANGO'], ['TLALTENANGO ZAC', 'TLALTENANGO'],
+    ['Nochistlán de Mejía', 'NOCHISTLAN'], ['NOCHISTLAN ZAC', 'NOCHISTLAN']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('MERIDA NORTE').ciudad, 'MERIDA'); assert.equal(ciudadDeSucursal('SLP CENTRO').ciudad, 'SAN LUIS POTOSI');
+  assert.equal(ciudadDeSucursal('CAMPECHE CENTRO').ciudad, 'CAMPECHE'); assert.equal(ciudadDeSucursal('ZACATECAS CENTRO').ciudad, 'ZACATECAS');
+  assert.equal(nombreCiudad('HECELCHAKAN'), 'Hecelchakán'); assert.equal(nombreCiudad('TAMUIN'), 'Tamuín'); assert.equal(nombreCiudad('NOCHISTLAN'), 'Nochistlán');
+  for (const [e, c] of [['YUCATAN', 'MERIDA'], ['CAMPECHE', 'CAMPECHE'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ZACATECAS', 'ZACATECAS']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
 test('ciudadDeSucursal(): Teapa, Cunduacán, Pánuco, Tantoyuca, Motul, Ticul y Huetamo (4.19.48)', () => {
   for (const [n, c] of [['TEAPA', 'TEAPA'], ['Teapa Tab.', 'TEAPA'], ['COPPEL CUNDUACAN', 'CUNDUACAN'], ['Cunduacán Tab.', 'CUNDUACAN'],
     ['Pánuco Ver.', 'PANUCO'], ['PANUCO', 'PANUCO'], ['TANTOYUCA VER', 'TANTOYUCA'], ['Motul Yuc.', 'MOTUL'], ['Motul de Carrillo Puerto', 'MOTUL'],

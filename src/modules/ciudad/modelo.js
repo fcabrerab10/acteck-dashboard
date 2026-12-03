@@ -321,6 +321,16 @@ export const CIUDADES = {
   TAMAZUNCHALE: { lat: 21.26, lon: -98.79, estado: 'SAN LUIS POTOSI' },
   AMECAMECA: { lat: 19.12, lon: -98.77, estado: 'ESTADO DE MEXICO' },
   HUEJOTZINGO: { lat: 19.16, lon: -98.41, estado: 'PUEBLA' },
+  // 4.19.50: más ciudades con tiendas (antes «Tekax», «Oxkutzcab», «Izamal», «Hecelchakán», «Tamuín», «Tlaltenango» o «Nochistlán»
+  // no caían en ninguna ciudad). Al final, por `CIUDAD_POR_ESTADO`. «Felipe Carrillo Puerto» no («Puerto» solo es de Puerto
+  // Vallarta), ni «Progreso» (colonia común) o «Ébano»/«Cárdenas» (ambiguos).
+  TEKAX: { lat: 20.20, lon: -89.29, estado: 'YUCATAN' },
+  OXKUTZCAB: { lat: 20.30, lon: -89.42, estado: 'YUCATAN' },
+  IZAMAL: { lat: 20.93, lon: -89.02, estado: 'YUCATAN' },
+  HECELCHAKAN: { lat: 20.18, lon: -90.13, estado: 'CAMPECHE' },
+  TAMUIN: { lat: 22.00, lon: -98.78, estado: 'SAN LUIS POTOSI' },
+  TLALTENANGO: { lat: 21.78, lon: -103.31, estado: 'ZACATECAS' },
+  NOCHISTLAN: { lat: 21.36, lon: -102.85, estado: 'ZACATECAS' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2374,6 +2384,11 @@ const ALIAS = {
   'CHAMPOTON CAMP': 'CHAMPOTON', 'CALKINI CAMP': 'CALKINI', CHOAPAS: 'LAS CHOAPAS', 'LAS CHOAPAS VER': 'LAS CHOAPAS',
   'ACAPONETA NAY': 'ACAPONETA', 'TAMAZUNCHALE SLP': 'TAMAZUNCHALE', 'AMECAMECA DE JUAREZ': 'AMECAMECA', 'AMECAMECA MEX': 'AMECAMECA',
   'HUEJOTZINGO PUE': 'HUEJOTZINGO',
+  // 4.19.50: abreviaturas con estado y nombres largos («Tekax Yuc.», «Oxkutzcab Yuc.», «Izamal Yuc.» para ganarle a «YUC» → Mérida;
+  // «Tamuín SLP» a «SLP» → San Luis Potosí; «Hecelchakán Camp.» a Campeche; «Tlaltenango de Sánchez Román», «Nochistlán de Mejía»).
+  'TEKAX YUC': 'TEKAX', 'TEKAX DE ALVARO OBREGON': 'TEKAX', 'OXKUTZCAB YUC': 'OXKUTZCAB', 'IZAMAL YUC': 'IZAMAL',
+  'HECELCHAKAN CAMP': 'HECELCHAKAN', 'TAMUIN SLP': 'TAMUIN', 'TLALTENANGO DE SANCHEZ ROMAN': 'TLALTENANGO', 'TLALTENANGO ZAC': 'TLALTENANGO',
+  'NOCHISTLAN DE MEJIA': 'NOCHISTLAN', 'NOCHISTLAN ZAC': 'NOCHISTLAN',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
