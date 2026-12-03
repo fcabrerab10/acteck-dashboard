@@ -331,6 +331,14 @@ export const CIUDADES = {
   TAMUIN: { lat: 22.00, lon: -98.78, estado: 'SAN LUIS POTOSI' },
   TLALTENANGO: { lat: 21.78, lon: -103.31, estado: 'ZACATECAS' },
   NOCHISTLAN: { lat: 21.36, lon: -102.85, estado: 'ZACATECAS' },
+  // 4.19.51: municipios de Jalisco con tiendas (antes «Sayula», «Teocaltiche», «Yahualica», «Cihuatlán», «Mascota» o «Zacoalco» no
+  // caían en ninguna ciudad). Al final, por `CIUDAD_POR_ESTADO`. «Atotonilco» (Jal. e Hgo.) y «Tamazula» (Jal. y Dgo.) no, por ambiguos.
+  SAYULA: { lat: 19.88, lon: -103.60, estado: 'JALISCO' },
+  TEOCALTICHE: { lat: 21.43, lon: -102.57, estado: 'JALISCO' },
+  YAHUALICA: { lat: 21.18, lon: -102.89, estado: 'JALISCO' },
+  CIHUATLAN: { lat: 19.24, lon: -104.57, estado: 'JALISCO' },
+  MASCOTA: { lat: 20.52, lon: -104.79, estado: 'JALISCO' },
+  ZACOALCO: { lat: 20.23, lon: -103.57, estado: 'JALISCO' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2389,6 +2397,9 @@ const ALIAS = {
   'TEKAX YUC': 'TEKAX', 'TEKAX DE ALVARO OBREGON': 'TEKAX', 'OXKUTZCAB YUC': 'OXKUTZCAB', 'IZAMAL YUC': 'IZAMAL',
   'HECELCHAKAN CAMP': 'HECELCHAKAN', 'TAMUIN SLP': 'TAMUIN', 'TLALTENANGO DE SANCHEZ ROMAN': 'TLALTENANGO', 'TLALTENANGO ZAC': 'TLALTENANGO',
   'NOCHISTLAN DE MEJIA': 'NOCHISTLAN', 'NOCHISTLAN ZAC': 'NOCHISTLAN',
+  // 4.19.51: abreviaturas con «Jal.» y nombres largos («Yahualica de González Gallo», «Zacoalco de Torres», «Barra de Navidad» = Cihuatlán).
+  'SAYULA JAL': 'SAYULA', 'TEOCALTICHE JAL': 'TEOCALTICHE', 'YAHUALICA DE GONZALEZ GALLO': 'YAHUALICA', 'YAHUALICA JAL': 'YAHUALICA',
+  'CIHUATLAN JAL': 'CIHUATLAN', 'BARRA DE NAVIDAD': 'CIHUATLAN', 'MASCOTA JAL': 'MASCOTA', 'ZACOALCO DE TORRES': 'ZACOALCO', 'ZACOALCO JAL': 'ZACOALCO',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();

@@ -3736,6 +3736,14 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Sayula, Teocaltiche, Yahualica, Cihuatlán, Mascota y Zacoalco (4.19.51)', () => {
+  for (const [n, c] of [['Sayula Jal.', 'SAYULA'], ['SAYULA', 'SAYULA'], ['Teocaltiche Jal.', 'TEOCALTICHE'], ['Yahualica de González Gallo', 'YAHUALICA'],
+    ['YAHUALICA JAL', 'YAHUALICA'], ['Cihuatlán Jal.', 'CIHUATLAN'], ['Barra de Navidad', 'CIHUATLAN'], ['COPPEL MASCOTA', 'MASCOTA'],
+    ['Zacoalco de Torres', 'ZACOALCO'], ['ZACOALCO JAL', 'ZACOALCO']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('COATZACOALCOS').ciudad, 'COATZACOALCOS'); assert.equal(ciudadDeSucursal('GUADALAJARA CENTRO').ciudad, 'GUADALAJARA');
+  assert.equal(nombreCiudad('CIHUATLAN'), 'Cihuatlán'); assert.equal(nombreCiudad('TEOCALTICHE'), 'Teocaltiche');
+  assert.equal(CIUDAD_POR_ESTADO.JALISCO, 'GUADALAJARA', 'JALISCO no cambia');
+});
 test('ciudadDeSucursal(): Tekax, Oxkutzcab, Izamal, Hecelchakán, Tamuín, Tlaltenango y Nochistlán (4.19.50)', () => {
   for (const [n, c] of [['Tekax Yuc.', 'TEKAX'], ['TEKAX', 'TEKAX'], ['Tekax de Álvaro Obregón', 'TEKAX'], ['Oxkutzcab Yuc.', 'OXKUTZCAB'],
     ['AURRERA OXKUTZCAB', 'OXKUTZCAB'], ['Izamal Yuc.', 'IZAMAL'], ['Hecelchakán Camp.', 'HECELCHAKAN'], ['COPPEL HECELCHAKAN', 'HECELCHAKAN'],
