@@ -3725,6 +3725,17 @@ test('ciudadDeSucursal(): Delicias, Tulum, Ocotlán, Chapala, Jerez, Huatabampo 
   assert.equal(nombreCiudad('OCOTLAN'), 'Ocotlán'); assert.equal(nombreCiudad('HUATABAMPO'), 'Huatabampo'); assert.equal(nombreCiudad('TULA'), 'Tula');
   for (const [e, c] of [['CHIHUAHUA', 'CHIHUAHUA'], ['JALISCO', 'GUADALAJARA'], ['QUINTANA ROO', 'CANCUN'], ['ZACATECAS', 'ZACATECAS'], ['SONORA', 'HERMOSILLO'], ['HIDALGO', 'PACHUCA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunchale, Amecameca y Huejotzingo (4.19.49)', () => {
+  for (const [n, c] of [['Champotón Camp.', 'CHAMPOTON'], ['CHAMPOTON', 'CHAMPOTON'], ['Calkiní Camp.', 'CALKINI'], ['COPPEL CALKINI', 'CALKINI'],
+    ['Las Choapas Ver.', 'LAS CHOAPAS'], ['CHOAPAS', 'LAS CHOAPAS'], ['Acaponeta Nay.', 'ACAPONETA'], ['TAMAZUNCHALE SLP', 'TAMAZUNCHALE'],
+    ['Tamazunchale', 'TAMAZUNCHALE'], ['Amecameca de Juárez', 'AMECAMECA'], ['AMECAMECA MEX', 'AMECAMECA'], ['Huejotzingo Pue.', 'HUEJOTZINGO'],
+    ['AURRERA HUEJOTZINGO', 'HUEJOTZINGO']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('CAMPECHE CENTRO').ciudad, 'CAMPECHE'); assert.equal(ciudadDeSucursal('SLP CENTRO').ciudad, 'SAN LUIS POTOSI');
+  assert.equal(ciudadDeSucursal('CD JUAREZ').ciudad, 'CIUDAD JUAREZ'); assert.equal(ciudadDeSucursal('CHOLULA').ciudad, 'PUEBLA');
+  assert.equal(ciudadDeSucursal('VALLE').ciudad, null);
+  assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
+  for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
 test('ciudadDeSucursal(): Teapa, Cunduacán, Pánuco, Tantoyuca, Motul, Ticul y Huetamo (4.19.48)', () => {
   for (const [n, c] of [['TEAPA', 'TEAPA'], ['Teapa Tab.', 'TEAPA'], ['COPPEL CUNDUACAN', 'CUNDUACAN'], ['Cunduacán Tab.', 'CUNDUACAN'],
     ['Pánuco Ver.', 'PANUCO'], ['PANUCO', 'PANUCO'], ['TANTOYUCA VER', 'TANTOYUCA'], ['Motul Yuc.', 'MOTUL'], ['Motul de Carrillo Puerto', 'MOTUL'],

@@ -311,6 +311,16 @@ export const CIUDADES = {
   MOTUL: { lat: 21.10, lon: -89.28, estado: 'YUCATAN' },
   TICUL: { lat: 20.40, lon: -89.53, estado: 'YUCATAN' },
   HUETAMO: { lat: 18.63, lon: -100.90, estado: 'MICHOACAN' },
+  // 4.19.49: más ciudades con tiendas (antes «Champotón», «Calkiní», «Las Choapas», «Acaponeta», «Tamazunchale», «Amecameca» o
+  // «Huejotzingo» no caían en ninguna ciudad). Al final, por `CIUDAD_POR_ESTADO`. «Valle Hermoso» no («Valle» solo caería ahí por
+  // nombre parcial), ni «Río Bravo» («Bravo» solo) o «Agua Dulce» («Agua» ya es de Agua Prieta).
+  CHAMPOTON: { lat: 19.35, lon: -90.72, estado: 'CAMPECHE' },
+  CALKINI: { lat: 20.37, lon: -90.05, estado: 'CAMPECHE' },
+  'LAS CHOAPAS': { lat: 17.91, lon: -94.10, estado: 'VERACRUZ' },
+  ACAPONETA: { lat: 22.50, lon: -105.36, estado: 'NAYARIT' },
+  TAMAZUNCHALE: { lat: 21.26, lon: -98.79, estado: 'SAN LUIS POTOSI' },
+  AMECAMECA: { lat: 19.12, lon: -98.77, estado: 'ESTADO DE MEXICO' },
+  HUEJOTZINGO: { lat: 19.16, lon: -98.41, estado: 'PUEBLA' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2359,6 +2369,11 @@ const ALIAS = {
   // a «YUC» → Mérida; «Huetamo» a «MICH» → Morelia; «Teapa» y «Cunduacán» a «TAB» → Villahermosa).
   'TEAPA TAB': 'TEAPA', 'CUNDUACAN TAB': 'CUNDUACAN', 'PANUCO VER': 'PANUCO', 'TANTOYUCA VER': 'TANTOYUCA', 'MOTUL YUC': 'MOTUL',
   'MOTUL DE CARRILLO PUERTO': 'MOTUL', 'TICUL YUC': 'TICUL', 'HUETAMO MICH': 'HUETAMO', 'HUETAMO DE NUNEZ': 'HUETAMO',
+  // 4.19.49: abreviaturas con estado y nombres largos («Amecameca de Juárez» para no caer en Ciudad Juárez; «Tamazunchale SLP»
+  // para ganarle a «SLP» → San Luis Potosí; «Champotón Camp.» y «Calkiní Camp.» a Campeche).
+  'CHAMPOTON CAMP': 'CHAMPOTON', 'CALKINI CAMP': 'CALKINI', CHOAPAS: 'LAS CHOAPAS', 'LAS CHOAPAS VER': 'LAS CHOAPAS',
+  'ACAPONETA NAY': 'ACAPONETA', 'TAMAZUNCHALE SLP': 'TAMAZUNCHALE', 'AMECAMECA DE JUAREZ': 'AMECAMECA', 'AMECAMECA MEX': 'AMECAMECA',
+  'HUEJOTZINGO PUE': 'HUEJOTZINGO',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
