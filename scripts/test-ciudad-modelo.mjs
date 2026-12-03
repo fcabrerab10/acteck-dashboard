@@ -3629,3 +3629,12 @@ test('nombrePersona(): nombre que es un correo se lee como correo (4.19.29)', ()
   assert.equal(nombrePersona({ nombre: 'Juan Pérez' }), 'Juan Pérez');
   assert.equal(nombrePersona({ nombre: 'N/A', email: 'j.perez@acteck.com' }), 'J. Pérez');
 });
+
+test('nombreSucursal(): «EDO. MEX.» / «EDOMEX» es Estado de México (4.19.30)', () => {
+  for (const v of ['EDO. MEX. TOLUCA', 'EDO MEX TOLUCA', 'EDOMEX TOLUCA', 'EDO.MEX. TOLUCA', 'EDO. MEXICO TOLUCA'])
+    assert.equal(nombreSucursal(v), 'Estado de México Toluca', v);
+  assert.equal(nombreSucursal('TOLUCA, EDO DE MEX'), 'Toluca, Estado de México');
+  assert.equal(nombreSucursal('TOLUCA EDO. MEX.'), 'Toluca Estado de México');
+  assert.equal(nombreSucursal('MEXICALI'), 'Mexicali');
+  assert.equal(nombreSucursal('Edo. Mex. Toluca'), 'Edo. Mex. Toluca', 'en minúsculas se respeta');
+});

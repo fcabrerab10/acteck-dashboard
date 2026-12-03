@@ -1390,7 +1390,10 @@ export function nombreSucursal(s) {
   if (/^(CIUDAD|CD\.?) DE MEXICO$|^CDMX$/.test(norm(t))) return 'CDMX';
   // 4.12.85: abreviaturas del ERP como `nombreCiudad()` («PLAZA CD. JUAREZ» → «Plaza Ciudad Juárez», «PLAZA GRAL.ESCOBEDO» →
   // «Plaza General Escobedo», «SN PEDRO» → «San Pedro»); sólo si les sigue otra palabra (un «CD» suelto al final sigue como sigla).
-  const ws = t.replace(/(^|\s)(CD|GRAL|STA|STO|PTO|EDO|SUC|AV|COL|BLVD)\.(?=\p{L})/gu, '$1$2. ').split(/(\s+|[-_/])/);
+  // 4.19.30: «EDO. MEX.», «EDO MEX», «EDOMEX», «EDO. DE MEX.» como palabra = Estado de México (antes «Estado MEX. Toluca»,
+  // «Edomex Toluca»), como ya lo leía `nombreCiudad()`.
+  const ws = t.replace(/(^|[\s,])(?:EDO\.?\s*(?:DE\s+)?|EDO)MEX(?:ICO)?\.?(?=[\s,]|$)/g, '$1EDO. DE MEXICO')
+    .replace(/(^|\s)(CD|GRAL|STA|STO|PTO|EDO|SUC|AV|COL|BLVD)\.(?=\p{L})/gu, '$1$2. ').split(/(\s+|[-_/])/);
   return ws.map((w, i) => {
     const ab = ABREV_CIUDAD[w.replace(/\.$/, '')]; if (ab && /\p{L}/u.test(ws[i + 2] || '') && ws[i + 1] !== '-') return ab;
     // 4.12.88: abreviaturas de domicilio del ERP en minúscula («PCEL SUC. ZAPOPAN» → «Pcel Suc. Zapopan», «AV.», «BLVD», «COL.»,
