@@ -148,6 +148,14 @@ export const CIUDADES = {
   MONCLOVA: { lat: 26.9, lon: -101.42, estado: 'COAHUILA' },
   'CIUDAD OBREGON': { lat: 27.49, lon: -109.94, estado: 'SONORA' },
   'CIUDAD DEL CARMEN': { lat: 18.65, lon: -91.83, estado: 'CAMPECHE' },
+  // 4.19.33: más ciudades con tiendas (antes «Puerto Vallarta», «Los Mochis», «Tapachula», «Uruapan», «Cd. Victoria» o
+  // «Coatzacoalcos» no caían en ninguna ciudad y la tienda no salía en el mapa). Al final, por `CIUDAD_POR_ESTADO`.
+  'PUERTO VALLARTA': { lat: 20.65, lon: -105.23, estado: 'JALISCO' },
+  'LOS MOCHIS': { lat: 25.79, lon: -108.99, estado: 'SINALOA' },
+  TAPACHULA: { lat: 14.9, lon: -92.26, estado: 'CHIAPAS' },
+  URUAPAN: { lat: 19.42, lon: -102.06, estado: 'MICHOACAN' },
+  'CIUDAD VICTORIA': { lat: 23.74, lon: -99.15, estado: 'TAMAULIPAS' },
+  COATZACOALCOS: { lat: 18.13, lon: -94.46, estado: 'VERACRUZ' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2144,6 +2152,8 @@ const ALIAS = {
   'LOS REYES LA PAZ': 'CIUDAD DE MEXICO', NEZA: 'CIUDAD DE MEXICO', 'CIUDAD SATELITE': 'CIUDAD DE MEXICO', 'CD SATELITE': 'CIUDAD DE MEXICO',
   'PLAZA SATELITE': 'CIUDAD DE MEXICO', INTERLOMAS: 'CIUDAD DE MEXICO', 'SAN MATEO ATENCO': 'TOLUCA', CUAUTLANCINGO: 'PUEBLA',
   TEMIXCO: 'CUERNAVACA', KANASIN: 'MERIDA', TARIMBARO: 'MORELIA',
+  // 4.19.33: abreviaturas de las ciudades nuevas; «Vallarta» solo no (es avenida de Guadalajara: «Walmart Vallarta»).
+  'PTO VALLARTA': 'PUERTO VALLARTA', 'NUEVO VALLARTA': 'PUERTO VALLARTA', 'CD VICTORIA': 'CIUDAD VICTORIA', COATZA: 'COATZACOALCOS', AHOME: 'LOS MOCHIS',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();

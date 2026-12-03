@@ -3657,3 +3657,11 @@ test('nombreSucursal(): «EDO. MEX.» / «EDOMEX» es Estado de México (4.19.30
   assert.equal(nombreSucursal('MEXICALI'), 'Mexicali');
   assert.equal(nombreSucursal('Edo. Mex. Toluca'), 'Edo. Mex. Toluca', 'en minúsculas se respeta');
 });
+test('ciudadDeSucursal(): Puerto Vallarta, Los Mochis, Tapachula, Uruapan, Cd. Victoria y Coatzacoalcos (4.19.33)', () => {
+  for (const [n, c] of [['PUERTO VALLARTA', 'PUERTO VALLARTA'], ['SUC. PTO. VALLARTA', 'PUERTO VALLARTA'], ['Nuevo Vallarta', 'PUERTO VALLARTA'], ['LOS MOCHIS CENTRO', 'LOS MOCHIS'],
+    ['Tapachula', 'TAPACHULA'], ['URUAPAN', 'URUAPAN'], ['CD. VICTORIA', 'CIUDAD VICTORIA'], ['COATZA', 'COATZACOALCOS'], ['Coatzacoalcos Plaza Forum', 'COATZACOALCOS']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('WALMART VALLARTA').ciudad, null, 'Av. Vallarta es de Guadalajara');
+  assert.equal(ciudadDeSucursal('CIUDAD').ciudad, 'CIUDAD DE MEXICO', 'la primera, como antes');
+  assert.equal(nombreCiudad('PUERTO VALLARTA'), 'Puerto Vallarta'); assert.equal(nombreCiudad('CIUDAD VICTORIA'), 'Ciudad Victoria');
+  for (const [e, c] of [['JALISCO', 'GUADALAJARA'], ['SINALOA', 'CULIACAN'], ['CHIAPAS', 'TUXTLA GUTIERREZ'], ['MICHOACAN', 'MORELIA'], ['VERACRUZ', 'VERACRUZ'], ['TAMAULIPAS', 'TAMPICO']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
