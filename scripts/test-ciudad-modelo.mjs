@@ -3714,6 +3714,15 @@ test('ciudadDeSucursal(): Montemorelos, Cananea, Puerto Peñasco, Huejutla, Ixmi
   assert.equal(nombreCiudad('PUERTO PENASCO'), 'Puerto Peñasco'); assert.equal(nombreCiudad('TIZIMIN'), 'Tizimín'); assert.equal(nombreCiudad('IXMIQUILPAN'), 'Ixmiquilpan');
   for (const [e, c] of [['NUEVO LEON', 'MONTERREY'], ['SONORA', 'HERMOSILLO'], ['HIDALGO', 'PACHUCA'], ['YUCATAN', 'MERIDA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Navolato, Pátzcuaro, Zacapu, Huamantla, Apizaco, Cosamaloapan y Perote (4.19.43)', () => {
+  for (const [n, c] of [['SORIANA NAVOLATO', 'NAVOLATO'], ['Navolato Sin.', 'NAVOLATO'], ['PÁTZCUARO', 'PATZCUARO'], ['Pátzcuaro Mich.', 'PATZCUARO'],
+    ['ZACAPU MICH', 'ZACAPU'], ['Huamantla Tlax.', 'HUAMANTLA'], ['Cd. Apizaco', 'APIZACO'], ['APIZACO TLAX', 'APIZACO'],
+    ['Cosamaloapan de Carpio', 'COSAMALOAPAN'], ['AURRERA PEROTE VER', 'PEROTE'], ['Perote Ver.', 'PEROTE']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('TLAXCALA CENTRO').ciudad, 'TLAXCALA'); assert.equal(ciudadDeSucursal('VERACRUZ CENTRO').ciudad, 'VERACRUZ');
+  assert.equal(ciudadDeSucursal('SANTIAGO DE QUERETARO').ciudad, 'QUERETARO');
+  assert.equal(nombreCiudad('PATZCUARO'), 'Pátzcuaro'); assert.equal(nombreCiudad('COSAMALOAPAN'), 'Cosamaloapan'); assert.equal(nombreCiudad('APIZACO'), 'Apizaco');
+  for (const [e, c] of [['SINALOA', 'CULIACAN'], ['MICHOACAN', 'MORELIA'], ['TLAXCALA', 'TLAXCALA'], ['VERACRUZ', 'VERACRUZ']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
 test('ciudadDeSucursal(): Ojinaga, Nuevo Casas Grandes, Guamúchil, Escuinapa, Huauchinango, Palenque, Escárcega, Tenosique y Ameca (4.19.42)', () => {
   for (const [n, c] of [['OJINAGA CHIH', 'OJINAGA'], ['Ojinaga', 'OJINAGA'], ['NVO CASAS GRANDES', 'NUEVO CASAS GRANDES'], ['Nuevo Casas Grandes Chih.', 'NUEVO CASAS GRANDES'],
     ['GUAMÚCHIL SIN', 'GUAMUCHIL'], ['Salvador Alvarado', 'GUAMUCHIL'], ['ESCUINAPA', 'ESCUINAPA'], ['HUAUCHINANGO PUE', 'HUAUCHINANGO'],

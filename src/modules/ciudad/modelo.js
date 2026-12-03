@@ -250,6 +250,16 @@ export const CIUDADES = {
   ESCARCEGA: { lat: 18.61, lon: -90.74, estado: 'CAMPECHE' },
   TENOSIQUE: { lat: 17.47, lon: -91.42, estado: 'TABASCO' },
   AMECA: { lat: 20.55, lon: -104.05, estado: 'JALISCO' },
+  // 4.19.43: más ciudades con tiendas (antes «Navolato», «Pátzcuaro», «Zacapu», «Huamantla», «Apizaco», «Cosamaloapan» o «Perote»
+  // no caían en ninguna ciudad). Al final, por `CIUDAD_POR_ESTADO`. «Santiago Ixcuintla» no («Santiago» solo, como en «Santiago de
+  // Querétaro», caería ahí por nombre parcial) ni «Tierra Blanca» («Blanca» sola).
+  NAVOLATO: { lat: 24.77, lon: -107.70, estado: 'SINALOA' },
+  PATZCUARO: { lat: 19.52, lon: -101.61, estado: 'MICHOACAN' },
+  ZACAPU: { lat: 19.81, lon: -101.79, estado: 'MICHOACAN' },
+  HUAMANTLA: { lat: 19.31, lon: -97.92, estado: 'TLAXCALA' },
+  APIZACO: { lat: 19.42, lon: -98.14, estado: 'TLAXCALA' },
+  COSAMALOAPAN: { lat: 18.37, lon: -95.80, estado: 'VERACRUZ' },
+  PEROTE: { lat: 19.56, lon: -97.24, estado: 'VERACRUZ' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2274,6 +2284,9 @@ const ALIAS = {
   // 4.19.42: «Ojinaga» y «Nuevo Casas Grandes» como alias para ganarle a «CHIH» (→ Chihuahua) en «Ojinaga Chih.»; nombres largos.
   OJINAGA: 'OJINAGA', 'NUEVO CASAS GRANDES': 'NUEVO CASAS GRANDES', 'NVO CASAS GRANDES': 'NUEVO CASAS GRANDES', 'CASAS GRANDES': 'NUEVO CASAS GRANDES',
   'SALVADOR ALVARADO': 'GUAMUCHIL', 'TENOSIQUE DE PINO SUAREZ': 'TENOSIQUE', 'PALENQUE CHIS': 'PALENQUE', 'AMECA JAL': 'AMECA',
+  // 4.19.43: nombres largos y abreviaturas de las ciudades nuevas.
+  'COSAMALOAPAN DE CARPIO': 'COSAMALOAPAN', 'HUAMANTLA TLAX': 'HUAMANTLA', 'CD APIZACO': 'APIZACO', 'APIZACO TLAX': 'APIZACO',
+  'PATZCUARO MICH': 'PATZCUARO', 'ZACAPU MICH': 'ZACAPU', 'NAVOLATO SIN': 'NAVOLATO', 'PEROTE VER': 'PEROTE',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
