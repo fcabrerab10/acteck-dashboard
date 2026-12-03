@@ -1261,6 +1261,16 @@ export function contenedorCerrado(x) {
   const t = s.replace(/[_-]/g, ' ');
   const re = /(^|[^A-Z])(CONCLUID[OA]S?|CANCELAD[OA]S?|CERRAD[OA]S?|CANCELL?ED|CLOSED)(?=[^A-Z]|$)/g;
   for (let m; (m = re.exec(t));) { if (!/(^|[^A-Z])(NO|SIN|NOT|UN)\s*$/.test(t.slice(0, m.index + m[1].length))) return true; }
+  // 4.19.32: entregado/recibido (como `CONCLUIDOS` de `forecast/reuniones/cruce.js`) y «Delivered» / «Received» también cierran
+  // (antes un contenedor «ENTREGADO» sin fecha de arribo seguía como barco en el mar para siempre). No cuentan si es un
+  // tramo intermedio («Recibido en puerto», «Entregado a naviera», «Received at port», «Delivered to carrier»).
+  const re2 = /(^|[^A-Z])(ENTREGAD[OA]S?|RECIBID[OA]S?|DELIVERED|RECEIVED)(?=[^A-Z]|$)/g;
+  if (/PARCIAL|PARTIAL/.test(t)) return false; // entrega parcial: todavía falta mercancía
+  for (let m; (m = re2.exec(t));) {
+    if (/(^|[^A-Z])(NO|SIN|NOT|UN)\s*$/.test(t.slice(0, m.index + m[1].length))) continue;
+    if (/^\W*(?:(?:EN|A|AL|POR|DE|LA|EL|AT|TO|BY|IN|THE)\s+)*(?:PUERTO|NAVIERA|ADUANA|AGENTE|FORWARDER|BUQUE|BARCO|PORT|CARRIER|VESSEL|CUSTOMS|TERMINAL)(?=[^A-Z]|$)/.test(t.slice(m.index + m[0].length))) continue;
+    return true;
+  }
   return false;
 }
 export function estatusBarco(x) {

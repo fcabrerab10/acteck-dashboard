@@ -2757,6 +2757,9 @@ test('4.12.100: contenedorCerrado() reconoce concluido/cancelado/cerrado en feme
   // 4.15.15: negación y estatus en inglés.
   for (const s of ['Cancelled', 'CANCELED', 'closed', 'PO-CANCELADA', 'NO CERRADO; CANCELADO']) assert.equal(contenedorCerrado(s), true, s);
   for (const s of ['NO CERRADO', 'Sin cancelar', 'NOT CLOSED', 'no-concluido', 'Uncancelled', 'CLOSEDOWN']) assert.equal(contenedorCerrado(s), false, s);
+  // 4.19.32: entregado/recibido/delivered/received cierran; tramo intermedio, parcial o negado no.
+  for (const s of ['ENTREGADO', 'Entregada', 'RECIBIDO', 'recibidos', 'Delivered', 'RECEIVED', 'ENTREGADO EN CEDIS', 'Recibido en almacén', 'RECIBIDO_CEDIS']) assert.equal(contenedorCerrado(s), true, s);
+  for (const s of ['RECIBIDO EN PUERTO', 'Entregado a naviera', 'Received at port', 'Delivered to carrier', 'ENTREGADO PARCIAL', 'Parcialmente recibido', 'NO ENTREGADO', 'Sin recibir', 'Undelivered', 'PENDIENTE DE ENTREGA', 'POR RECIBIR', 'ENTREGADO AL AGENTE ADUANAL', 'RECIBIDO EN ADUANA']) assert.equal(contenedorCerrado(s), false, s);
   const m = construirModelo({ contenedores: [
     { contenedor: 'A1', estatus: 'Cancelada', eta_puerto: '2026-12-05' },
     { contenedor: 'B2', estatus: 'Concluida', eta_puerto: '2026-12-05' },
