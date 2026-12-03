@@ -3714,6 +3714,16 @@ test('ciudadDeSucursal(): Montemorelos, Cananea, Puerto Peñasco, Huejutla, Ixmi
   assert.equal(nombreCiudad('PUERTO PENASCO'), 'Puerto Peñasco'); assert.equal(nombreCiudad('TIZIMIN'), 'Tizimín'); assert.equal(nombreCiudad('IXMIQUILPAN'), 'Ixmiquilpan');
   for (const [e, c] of [['NUEVO LEON', 'MONTERREY'], ['SONORA', 'HERMOSILLO'], ['HIDALGO', 'PACHUCA'], ['YUCATAN', 'MERIDA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Jojutla, Atlacomulco, Ixtlahuaca, Tepeaca, Izúcar, Comalcalco, Macuspana y Huixtla (4.19.46)', () => {
+  for (const [n, c] of [['JOJUTLA', 'JOJUTLA'], ['Jojutla de Juárez', 'JOJUTLA'], ['JOJUTLA MOR', 'JOJUTLA'], ['Atlacomulco de Fabela', 'ATLACOMULCO'],
+    ['AURRERA ATLACOMULCO', 'ATLACOMULCO'], ['Ixtlahuaca de Rayón', 'IXTLAHUACA'], ['IXTLAHUACA', 'IXTLAHUACA'], ['Tepeaca Pue.', 'TEPEACA'],
+    ['Izúcar de Matamoros', 'IZUCAR'], ['IZUCAR PUE', 'IZUCAR'], ['COPPEL COMALCALCO', 'COMALCALCO'], ['Comalcalco Tab.', 'COMALCALCO'],
+    ['Macuspana Tab.', 'MACUSPANA'], ['HUIXTLA CHIS', 'HUIXTLA'], ['Huixtla', 'HUIXTLA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('MATAMOROS CENTRO').ciudad, 'MATAMOROS'); assert.equal(ciudadDeSucursal('CD JUAREZ').ciudad, 'CIUDAD JUAREZ');
+  assert.equal(ciudadDeSucursal('TOLUCA METEPEC').ciudad !== 'ATLACOMULCO', true); assert.equal(ciudadDeSucursal('VILLAHERMOSA CENTRO').ciudad, 'VILLAHERMOSA');
+  assert.equal(nombreCiudad('IZUCAR'), 'Izúcar'); assert.equal(nombreCiudad('JOJUTLA'), 'Jojutla'); assert.equal(nombreCiudad('IXTLAHUACA'), 'Ixtlahuaca');
+  for (const [e, c] of [['PUEBLA', 'PUEBLA'], ['ESTADO DE MEXICO', 'TOLUCA'], ['TABASCO', 'VILLAHERMOSA'], ['CHIAPAS', 'TUXTLA GUTIERREZ']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
 test('ciudadDeSucursal(): Zacatlán, Tecamachalco, Chilapa, Coatepec, Sombrerete, Compostela y Xicotepec (4.19.45)', () => {
   for (const [n, c] of [['ZACATLAN', 'ZACATLAN'], ['Zacatlán de las Manzanas', 'ZACATLAN'], ['Zacatlán Pue.', 'ZACATLAN'], ['AURRERA TECAMACHALCO', 'TECAMACHALCO'],
     ['Tecamachalco Pue.', 'TECAMACHALCO'], ['Chilapa de Álvarez', 'CHILAPA'], ['CHILAPA GRO', 'CHILAPA'], ['COATEPEC VER', 'COATEPEC'], ['Coatepec', 'COATEPEC'],

@@ -280,6 +280,17 @@ export const CIUDADES = {
   SOMBRERETE: { lat: 23.64, lon: -103.64, estado: 'ZACATECAS' },
   COMPOSTELA: { lat: 21.24, lon: -104.90, estado: 'NAYARIT' },
   XICOTEPEC: { lat: 20.27, lon: -97.96, estado: 'PUEBLA' },
+  // 4.19.46: más ciudades con tiendas (antes «Jojutla», «Atlacomulco», «Ixtlahuaca», «Tepeaca», «Izúcar», «Comalcalco», «Macuspana»
+  // o «Huixtla» no caían en ninguna ciudad). Al final, por `CIUDAD_POR_ESTADO`. «Tenancingo» no (hay en Edomex y en Tlaxcala) ni
+  // «Valle de Bravo» («VALLE» solo caería ahí por nombre parcial).
+  JOJUTLA: { lat: 18.61, lon: -99.18, estado: 'MORELOS' },
+  ATLACOMULCO: { lat: 19.80, lon: -99.88, estado: 'ESTADO DE MEXICO' },
+  IXTLAHUACA: { lat: 19.57, lon: -99.77, estado: 'ESTADO DE MEXICO' },
+  TEPEACA: { lat: 18.97, lon: -97.90, estado: 'PUEBLA' },
+  IZUCAR: { lat: 18.60, lon: -98.46, estado: 'PUEBLA' },
+  COMALCALCO: { lat: 18.26, lon: -93.22, estado: 'TABASCO' },
+  MACUSPANA: { lat: 17.76, lon: -92.60, estado: 'TABASCO' },
+  HUIXTLA: { lat: 15.14, lon: -92.47, estado: 'CHIAPAS' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2314,6 +2325,10 @@ const ALIAS = {
   'ZACATLAN DE LAS MANZANAS': 'ZACATLAN', 'ZACATLAN PUE': 'ZACATLAN', 'TECAMACHALCO PUE': 'TECAMACHALCO', 'CHILAPA DE ALVAREZ': 'CHILAPA',
   'CHILAPA GRO': 'CHILAPA', 'COATEPEC VER': 'COATEPEC', 'SOMBRERETE ZAC': 'SOMBRERETE', 'COMPOSTELA NAY': 'COMPOSTELA',
   'XICOTEPEC DE JUAREZ': 'XICOTEPEC', 'XICOTEPEC PUE': 'XICOTEPEC',
+  // 4.19.46: nombres largos y abreviaturas («Izúcar de Matamoros» para no caer en Matamoros; «Jojutla de Juárez» en Ciudad Juárez).
+  'IZUCAR DE MATAMOROS': 'IZUCAR', 'IZUCAR PUE': 'IZUCAR', 'JOJUTLA DE JUAREZ': 'JOJUTLA', 'JOJUTLA MOR': 'JOJUTLA',
+  'ATLACOMULCO DE FABELA': 'ATLACOMULCO', 'IXTLAHUACA DE RAYON': 'IXTLAHUACA', 'TEPEACA PUE': 'TEPEACA', 'COMALCALCO TAB': 'COMALCALCO',
+  'MACUSPANA TAB': 'MACUSPANA', 'HUIXTLA CHIS': 'HUIXTLA',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
