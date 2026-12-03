@@ -218,6 +218,17 @@ export const CIUDADES = {
   TECOMAN: { lat: 18.91, lon: -103.87, estado: 'COLIMA' },
   PAPANTLA: { lat: 20.45, lon: -97.32, estado: 'VERACRUZ' },
   HUAJUAPAN: { lat: 17.8, lon: -97.78, estado: 'OAXACA' },
+  // 4.19.40: más ciudades con tiendas (antes «Acámbaro», «Moroleón», «Sahuayo», «Rioverde», «Teziutlán», «Texmelucan» o «Acayucan»
+  // no caían en ninguna ciudad). Al final, por `CIUDAD_POR_ESTADO`. «Uriangato» va como alias de
+  // Moroleón (conurbados, se encimarían); «Texmelucan» corto (la etiqueta tiene tope de 20 letras); «San Luis Río Colorado» no cabe
+  // en 20 letras, «Tuxpan» (Ver./Jal./Nay./Mich.) y «Tula» (Hgo./Tamps.) son ambiguos: fuera.
+  ACAMBARO: { lat: 20.03, lon: -100.72, estado: 'GUANAJUATO' },
+  MOROLEON: { lat: 20.13, lon: -101.19, estado: 'GUANAJUATO' },
+  SAHUAYO: { lat: 20.06, lon: -102.72, estado: 'MICHOACAN' },
+  RIOVERDE: { lat: 21.93, lon: -99.99, estado: 'SAN LUIS POTOSI' },
+  TEZIUTLAN: { lat: 19.82, lon: -97.36, estado: 'PUEBLA' },
+  TEXMELUCAN: { lat: 19.28, lon: -98.43, estado: 'PUEBLA' },
+  ACAYUCAN: { lat: 17.95, lon: -94.91, estado: 'VERACRUZ' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2233,6 +2244,9 @@ const ALIAS = {
   // 4.19.39: nombres largos de las ciudades nuevas; «Huajuapan de León» como alias para que no caiga en León por «LEON».
   'HUAJUAPAN DE LEON': 'HUAJUAPAN', 'SAN JUAN BAUTISTA TUXTEPEC': 'TUXTEPEC', 'AUTLAN DE NAVARRO': 'AUTLAN', 'HEROICA ZITACUARO': 'ZITACUARO',
   'PAPANTLA DE OLARTE': 'PAPANTLA', 'MINATITLAN VER': 'MINATITLAN',
+  // 4.19.40: conurbado, abreviaturas y nombres largos; «Rioverde» como alias para ganarle a «SLP» en «Rioverde SLP».
+  URIANGATO: 'MOROLEON', 'SAN MARTIN TEXMELUCAN': 'TEXMELUCAN', 'SN MARTIN TEXMELUCAN': 'TEXMELUCAN', RIOVERDE: 'RIOVERDE',
+  'RIO VERDE SLP': 'RIOVERDE', 'TEZIUTLAN PUE': 'TEZIUTLAN',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();

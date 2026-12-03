@@ -3705,6 +3705,16 @@ test('ciudadDeSucursal(): Tepatitlán, Silao, Apatzingán, Atlixco, Huatulco, Ca
   assert.equal(nombreCiudad('TEPATITLAN'), 'Tepatitlán'); assert.equal(nombreCiudad('APATZINGAN'), 'Apatzingán'); assert.equal(nombreCiudad('AGUA PRIETA'), 'Agua Prieta');
   for (const [e, c] of [['JALISCO', 'GUADALAJARA'], ['GUANAJUATO', 'LEON'], ['MICHOACAN', 'MORELIA'], ['PUEBLA', 'PUEBLA'], ['OAXACA', 'OAXACA'], ['SONORA', 'HERMOSILLO']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Acámbaro, Moroleón/Uriangato, Sahuayo, Rioverde, Teziutlán, Texmelucan y Acayucan (4.19.40)', () => {
+  for (const [n, c] of [['ACÁMBARO GTO', 'ACAMBARO'], ['SORIANA MOROLEON', 'MOROLEON'], ['Uriangato', 'MOROLEON'], ['SAHUAYO MICH', 'SAHUAYO'],
+    ['Rioverde SLP', 'RIOVERDE'], ['RIO VERDE SLP', 'RIOVERDE'], ['TEZIUTLÁN', 'TEZIUTLAN'], ['San Martín Texmelucan', 'TEXMELUCAN'],
+    ['TEXMELUCAN PUE', 'TEXMELUCAN'], ['AURRERA ACAYUCAN', 'ACAYUCAN']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('SAN LUIS POTOSI CENTRO').ciudad, 'SAN LUIS POTOSI'); assert.equal(ciudadDeSucursal('SLP').ciudad, 'SAN LUIS POTOSI');
+  assert.equal(nombreCiudad('ACAMBARO'), 'Acámbaro'); assert.equal(nombreCiudad('MOROLEON'), 'Moroleón'); assert.equal(nombreCiudad('TEZIUTLAN'), 'Teziutlán');
+  assert.equal(nombreCiudad('TEXMELUCAN'), 'Texmelucan'); assert.equal(nombreCiudad('SAHUAYO'), 'Sahuayo');
+  for (const [e, c] of [['GUANAJUATO', 'LEON'], ['MICHOACAN', 'MORELIA'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['PUEBLA', 'PUEBLA'], ['VERACRUZ', 'VERACRUZ'], ['SONORA', 'HERMOSILLO']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
 test('ciudadDeSucursal(): Minatitlán, Tuxtepec, Autlán, Zitácuaro, Pénjamo, Tecomán, Papantla y Huajuapan (4.19.39)', () => {
   for (const [n, c] of [['SORIANA MINATITLAN', 'MINATITLAN'], ['Minatitlán Ver.', 'MINATITLAN'], ['TUXTEPEC OAX', 'TUXTEPEC'], ['San Juan Bautista Tuxtepec', 'TUXTEPEC'],
     ['Autlán de Navarro', 'AUTLAN'], ['H. ZITÁCUARO', 'ZITACUARO'], ['Heroica Zitácuaro', 'ZITACUARO'], ['PÉNJAMO GTO', 'PENJAMO'], ['AURRERA TECOMAN', 'TECOMAN'],
