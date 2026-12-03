@@ -3705,6 +3705,15 @@ test('ciudadDeSucursal(): Tepatitlán, Silao, Apatzingán, Atlixco, Huatulco, Ca
   assert.equal(nombreCiudad('TEPATITLAN'), 'Tepatitlán'); assert.equal(nombreCiudad('APATZINGAN'), 'Apatzingán'); assert.equal(nombreCiudad('AGUA PRIETA'), 'Agua Prieta');
   for (const [e, c] of [['JALISCO', 'GUADALAJARA'], ['GUANAJUATO', 'LEON'], ['MICHOACAN', 'MORELIA'], ['PUEBLA', 'PUEBLA'], ['OAXACA', 'OAXACA'], ['SONORA', 'HERMOSILLO']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Montemorelos, Cananea, Puerto Peñasco, Huejutla, Ixmiquilpan y Tizimín (4.19.41)', () => {
+  for (const [n, c] of [['SORIANA MONTEMORELOS', 'MONTEMORELOS'], ['Montemorelos N.L.', 'MONTEMORELOS'], ['Heroica Cananea', 'CANANEA'], ['CANANEA SON', 'CANANEA'],
+    ['PUERTO PEÑASCO', 'PUERTO PENASCO'], ['Pto. Peñasco', 'PUERTO PENASCO'], ['Huejutla de Reyes', 'HUEJUTLA'], ['IXMIQUILPAN HGO', 'IXMIQUILPAN'],
+    ['TIZIMÍN', 'TIZIMIN'], ['AURRERA TIZIMIN YUC', 'TIZIMIN']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('PUERTO VALLARTA').ciudad, 'PUERTO VALLARTA'); assert.equal(ciudadDeSucursal('PUERTO').ciudad, 'PUERTO VALLARTA', '«Puerto» solo no cambia');
+  assert.equal(ciudadDeSucursal('MONTERREY CENTRO').ciudad, 'MONTERREY'); assert.equal(ciudadDeSucursal('PLAZA LINARES').ciudad, null);
+  assert.equal(nombreCiudad('PUERTO PENASCO'), 'Puerto Peñasco'); assert.equal(nombreCiudad('TIZIMIN'), 'Tizimín'); assert.equal(nombreCiudad('IXMIQUILPAN'), 'Ixmiquilpan');
+  for (const [e, c] of [['NUEVO LEON', 'MONTERREY'], ['SONORA', 'HERMOSILLO'], ['HIDALGO', 'PACHUCA'], ['YUCATAN', 'MERIDA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
 test('ciudadDeSucursal(): Acámbaro, Moroleón/Uriangato, Sahuayo, Rioverde, Teziutlán, Texmelucan y Acayucan (4.19.40)', () => {
   for (const [n, c] of [['ACÁMBARO GTO', 'ACAMBARO'], ['SORIANA MOROLEON', 'MOROLEON'], ['Uriangato', 'MOROLEON'], ['SAHUAYO MICH', 'SAHUAYO'],
     ['Rioverde SLP', 'RIOVERDE'], ['RIO VERDE SLP', 'RIOVERDE'], ['TEZIUTLÁN', 'TEZIUTLAN'], ['San Martín Texmelucan', 'TEXMELUCAN'],

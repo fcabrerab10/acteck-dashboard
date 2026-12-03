@@ -229,6 +229,15 @@ export const CIUDADES = {
   TEZIUTLAN: { lat: 19.82, lon: -97.36, estado: 'PUEBLA' },
   TEXMELUCAN: { lat: 19.28, lon: -98.43, estado: 'PUEBLA' },
   ACAYUCAN: { lat: 17.95, lon: -94.91, estado: 'VERACRUZ' },
+  // 4.19.41: más ciudades con tiendas (antes «Montemorelos», «Cananea», «Puerto Peñasco», «Huejutla», «Ixmiquilpan» o «Tizimín» no
+  // caían en ninguna ciudad). Al final, por `CIUDAD_POR_ESTADO`. «Linares» no (apellido común: «Plaza Linares»), ni «Martínez de la
+  // Torre» («Torre»/«La Torre» solos caerían ahí por nombre parcial).
+  MONTEMORELOS: { lat: 25.19, lon: -99.83, estado: 'NUEVO LEON' },
+  CANANEA: { lat: 30.99, lon: -110.29, estado: 'SONORA' },
+  'PUERTO PENASCO': { lat: 31.32, lon: -113.54, estado: 'SONORA' },
+  HUEJUTLA: { lat: 21.14, lon: -98.42, estado: 'HIDALGO' },
+  IXMIQUILPAN: { lat: 20.48, lon: -99.22, estado: 'HIDALGO' },
+  TIZIMIN: { lat: 21.14, lon: -88.15, estado: 'YUCATAN' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2247,6 +2256,9 @@ const ALIAS = {
   // 4.19.40: conurbado, abreviaturas y nombres largos; «Rioverde» como alias para ganarle a «SLP» en «Rioverde SLP».
   URIANGATO: 'MOROLEON', 'SAN MARTIN TEXMELUCAN': 'TEXMELUCAN', 'SN MARTIN TEXMELUCAN': 'TEXMELUCAN', RIOVERDE: 'RIOVERDE',
   'RIO VERDE SLP': 'RIOVERDE', 'TEZIUTLAN PUE': 'TEZIUTLAN',
+  // 4.19.41: abreviaturas y nombres largos de las ciudades nuevas.
+  'PTO PENASCO': 'PUERTO PENASCO', 'HEROICA CANANEA': 'CANANEA', 'HUEJUTLA DE REYES': 'HUEJUTLA', 'IXMIQUILPAN HGO': 'IXMIQUILPAN',
+  'MONTEMORELOS NL': 'MONTEMORELOS', 'TIZIMIN YUC': 'TIZIMIN',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
