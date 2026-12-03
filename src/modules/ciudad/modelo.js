@@ -2281,9 +2281,18 @@ const dias = (a, b) => { const x = fechaIso(a), y = fechaIso(b); return x && y ?
 // 4.19.19: nombre corto del vendedor (nombre + primer apellido) sobre `nombrePersona()`: conserva/recupera acentos
 // («JOSE LOPEZ GARCIA» → «José López»; antes «Jose Lopez») y no parte partículas («JUAN PEREZ DE LA ROSA» → «Juan Pérez»,
 // «JUAN DE LA CRUZ» → «Juan de la Cruz»; antes «Juan La»).
+// 4.19.31: lo que el ERP/hoja pega al nombre ya no se cuenta como apellido: puesto o nota tras « - », «(», « | », « / »
+// («JUAN PEREZ - GERENTE» → «Juan Pérez»; antes «Juan -»; «JUAN PEREZ GARCIA (VENTAS)» antes «Juan García»), título al
+// frente («Lic. Juan Pérez García» → «Juan Pérez»; antes «Lic. Pérez»; «Ing. ANA LÓPEZ» → «Ana López») y Jr./Sr./II/III al
+// final. Si al quitarlo no queda nombre se deja como venía.
+const NOTA_NOMBRE = /\s*(?:\(.*|\s[-–—|/]\s.*|\s[-–—]+)$/u;
+const TITULO_NOMBRE = /^(?:(?:lic|licda|ing|dr|dra|mtro|mtra|arq|c\.\s?p|cp|sr|sra|srta|srita|prof|profa|don|doña)\.?\s+)+/iu;
+const SUFIJO_NOMBRE = /(?:\s+(?:jr|sr|ii|iii|iv)\.?)+$/iu;
 export function nombreCorto(s) {
   if (!sinRelleno(s)) return '';
-  const n = nombrePersona({ nombre: s });
+  let n = nombrePersona({ nombre: s });
+  const limpio = n.replace(NOTA_NOMBRE, '').replace(TITULO_NOMBRE, '').replace(SUFIJO_NOMBRE, '').trim();
+  if (limpio !== n && /\p{L}/u.test(limpio)) n = nombrePersona({ nombre: limpio });
   if (!/\p{L}/u.test(n)) return n;
   const t = []; let pend = [];
   for (const w of n.split(' ').filter(Boolean)) { if (CONECTORES.has(norm(w))) pend.push(w); else { t.push([...pend, w].join(' ')); pend = []; } }

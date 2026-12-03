@@ -178,6 +178,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (3.90.81) Pruebas de coherencia: proyección (GDL en el origen, rumbos de Monterrey/Mérida/Tijuana), coordenadas del catálogo dentro de México, cada cuenta con color y sede existente, `CIUDAD_POR_ESTADO` válido, `hexCss` y `norm`.
   - [x] (3.90.82) Legibilidad de nombres: `nombreCiudad()` puro y probado (acentos «San Luis Potosí», «Ciudad Juárez», conectores en minúscula «Lagos de Moreno», CDMX) en etiquetas, pines, tarjetas de ciudad/camión/vendedor, buscador y minimapa.
   - [x] (4.12.1) Tarjeta de la oficina: pendientes/hechas/genéricos en texto o negativos ya no se concatenan ni restan.
+  - [x] (4.19.31) 2026-12-02 22:36 · `nombreCorto()`: puesto o nota tras « - », «(», « | », « / » («JUAN PEREZ - GERENTE» → «Juan Pérez»; antes «Juan -»; «JUAN PEREZ GARCIA (VENTAS)» antes «Juan García»), título al frente («Lic. Juan Pérez García» → «Juan Pérez»; antes «Lic. Pérez»; «Ing. ANA LÓPEZ» → «Ana López») y Jr./Sr./III al final ya no cuentan como apellido; +1 bloque de aserciones.
   - [x] (4.19.30) 2026-12-02 22:18 · `nombreSucursal()`: «EDO. MEX.», «EDO MEX», «EDOMEX», «EDO. DE MEX.» como palabra = «Estado de México» (antes «Estado MEX. Toluca» / «Edomex Toluca» en etiqueta, tarjeta y buscador), como ya lo leía `nombreCiudad()`; +1 bloque de aserciones.
   - [x] (4.19.29) 2026-12-02 22:15 · `nombrePersona()`: nombre del perfil que es un correo («juan.perez@acteck.com», como lo deja el alta por correo) se lee como correo («Juan Pérez»; antes «Juan.Pérez@acteck.Com» en el escritorio, el globo y la tarjeta) y «Ana López <ana@acteck.com>» deja sólo el nombre; +1 bloque de aserciones.
   - [x] (4.19.28) 2026-12-02 15:55 · `resumenTorre()`: propuesta de forecast con estatus «cerrada» (permitido por el CHECK de `forecast_propuestas`) y sin `cerrado_at` ya no cuenta como abierta en la torre de pronóstico (antes sólo la fecha la cerraba); +1 bloque de aserciones.
@@ -577,6 +578,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-12-02 22:36 · v4.19.31 · Vendedores: el nombre corto ya no toma el puesto, el título ni el sufijo como apellido («JUAN PEREZ - GERENTE» → «Juan Pérez», antes «Juan -»).
 - 2026-12-02 22:18 · v4.19.30 · Sucursales «EDO. MEX. TOLUCA» / «EDOMEX» salen «Estado de México Toluca».
 - 2026-12-02 22:15 · v4.19.29 · Personas: un nombre de perfil que es el correo ya sale como nombre («Juan Pérez»), no «Juan.Pérez@acteck.Com».
 - 2026-12-02 15:55 · v4.19.28 · Torre de pronóstico: una propuesta con estatus «cerrada» sin fecha de cierre ya no cuenta como abierta.

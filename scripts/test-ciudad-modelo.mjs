@@ -3547,6 +3547,22 @@ test('4.19.19 nombreCorto: acentos y partículas en el nombre corto del vendedor
   for (const v of ['', null, undefined, 'N/A', '  ']) assert.equal(nombreCorto(v), '', String(v));
 });
 
+test('4.19.31 nombreCorto: puesto, nota, título y sufijo no cuentan como apellido', () => {
+  assert.equal(nombreCorto('JUAN PEREZ - GERENTE'), 'Juan Pérez');
+  assert.equal(nombreCorto('JUAN PEREZ GARCIA (VENTAS)'), 'Juan Pérez');
+  assert.equal(nombreCorto('JUAN PEREZ / ZONA NORTE'), 'Juan Pérez');
+  assert.equal(nombreCorto('JUAN PEREZ | MAYOREO'), 'Juan Pérez');
+  assert.equal(nombreCorto('Lic. Juan Pérez García'), 'Juan Pérez');
+  assert.equal(nombreCorto('Ing. ANA LÓPEZ'), 'Ana López');
+  assert.equal(nombreCorto('Doña Ana Ruiz'), 'Ana Ruiz');
+  assert.equal(nombreCorto('JUAN PEREZ JR.'), 'Juan Pérez');
+  assert.equal(nombreCorto('Juan Pérez -'), 'Juan Pérez');
+  assert.equal(nombreCorto('ANA-MARIA LOPEZ'), 'Ana-María López');
+  assert.equal(nombreCorto('Donato Ruiz'), 'Donato Ruiz');
+  assert.equal(nombreCorto('Lic.'), 'Lic.');
+  assert.equal(nombreCorto('MARIA DEL CARMEN LOPEZ GARCIA'), 'María López');
+});
+
 test('4.19.20 numero/pesosCorto: marca de IVA al final', () => {
   for (const [v, n] of [['$500 + IVA', 500], ['$500+IVA', 500], ['1,200 más IVA', 1200], ['1,200 mas iva', 1200], ['$1,200 IVA incluido', 1200],
     ['$1,200 iva incl.', 1200], ['$1,200 c/IVA', 1200], ['$1,000 s/IVA', 1000], ['$1,000 sin IVA', 1000], ['$1,000 con IVA', 1000],
