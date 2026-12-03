@@ -366,6 +366,18 @@ export const CIUDADES = {
   MOTOZINTLA: { lat: 15.37, lon: -92.25, estado: 'CHIAPAS' },
   OCOZOCOAUTLA: { lat: 16.76, lon: -93.37, estado: 'CHIAPAS' },
   'CHIAPA DE CORZO': { lat: 16.71, lon: -93.01, estado: 'CHIAPAS' },
+  // 4.19.55: municipios de Michoacán, Hidalgo, Puebla y Veracruz con tiendas (antes «Tacámbaro», «Maravatío», «Yurécuaro», «Paracho»,
+  // «Apan», «Tizayuca», «Chignahuapan» o «Huatusco» no caían en ninguna ciudad y «Mixquiahuala de Juárez» caía en Ciudad Juárez).
+  // Al final, por `CIUDAD_POR_ESTADO`. «Jacona» es alias de Zamora (conurbada).
+  TACAMBARO: { lat: 19.24, lon: -101.46, estado: 'MICHOACAN' },
+  MARAVATIO: { lat: 19.89, lon: -100.44, estado: 'MICHOACAN' },
+  YURECUARO: { lat: 20.34, lon: -102.28, estado: 'MICHOACAN' },
+  PARACHO: { lat: 19.65, lon: -102.05, estado: 'MICHOACAN' },
+  APAN: { lat: 19.71, lon: -98.45, estado: 'HIDALGO' },
+  TIZAYUCA: { lat: 19.84, lon: -98.98, estado: 'HIDALGO' },
+  MIXQUIAHUALA: { lat: 20.23, lon: -99.21, estado: 'HIDALGO' },
+  CHIGNAHUAPAN: { lat: 19.84, lon: -98.03, estado: 'PUEBLA' },
+  HUATUSCO: { lat: 19.15, lon: -96.97, estado: 'VERACRUZ' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2437,6 +2449,12 @@ const ALIAS = {
   'PETATLAN GRO': 'PETATLAN', 'TECPAN DE GALEANA': 'TECPAN', 'TECPAN GRO': 'TECPAN',
   // 4.19.54: nombres largos de Chiapas («Cintalapa de Figueroa», «Motozintla de Mendoza», «Ocozocoautla de Espinosa»).
   'CINTALAPA DE FIGUEROA': 'CINTALAPA', 'MOTOZINTLA DE MENDOZA': 'MOTOZINTLA', 'OCOZOCOAUTLA DE ESPINOSA': 'OCOZOCOAUTLA',
+  // 4.19.55: nombres largos («Mixquiahuala de Juárez» para no caer en Ciudad Juárez), abreviaturas con estado (para ganarle a «MICH»,
+  // «HGO», «PUE», «VER») y Jacona, conurbada de Zamora.
+  'TACAMBARO DE CODALLOS': 'TACAMBARO', 'TACAMBARO MICH': 'TACAMBARO', 'MARAVATIO DE OCAMPO': 'MARAVATIO', 'MARAVATIO MICH': 'MARAVATIO',
+  'YURECUARO MICH': 'YURECUARO', 'PARACHO MICH': 'PARACHO', 'PARACHO DE VERDUZCO': 'PARACHO', 'APAN HGO': 'APAN', 'TIZAYUCA HGO': 'TIZAYUCA',
+  'MIXQUIAHUALA DE JUAREZ': 'MIXQUIAHUALA', 'MIXQUIAHUALA HGO': 'MIXQUIAHUALA', 'CHIGNAHUAPAN PUE': 'CHIGNAHUAPAN',
+  'HUATUSCO DE CHICUELLAR': 'HUATUSCO', 'HUATUSCO VER': 'HUATUSCO', JACONA: 'ZAMORA', 'JACONA DE PLANCARTE': 'ZAMORA',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();

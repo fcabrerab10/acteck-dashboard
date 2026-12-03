@@ -3736,6 +3736,16 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Tacámbaro, Maravatío, Yurécuaro, Paracho, Apan, Tizayuca, Mixquiahuala, Chignahuapan y Huatusco (4.19.55)', () => {
+  for (const [n, c] of [['Tacámbaro de Codallos', 'TACAMBARO'], ['TACAMBARO MICH', 'TACAMBARO'], ['Maravatío de Ocampo', 'MARAVATIO'],
+    ['COPPEL MARAVATIO', 'MARAVATIO'], ['Yurécuaro Mich.', 'YURECUARO'], ['Paracho Mich.', 'PARACHO'], ['Apan Hgo.', 'APAN'], ['AURRERA APAN', 'APAN'],
+    ['Tizayuca Hgo.', 'TIZAYUCA'], ['Mixquiahuala de Juárez', 'MIXQUIAHUALA'], ['Chignahuapan Pue.', 'CHIGNAHUAPAN'],
+    ['Huatusco de Chicuellar', 'HUATUSCO'], ['HUATUSCO VER', 'HUATUSCO'], ['Jacona Mich.', 'ZAMORA'], ['JACONA', 'ZAMORA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('CD JUAREZ').ciudad, 'CIUDAD JUAREZ'); assert.equal(ciudadDeSucursal('ZAMORA').ciudad, 'ZAMORA');
+  assert.equal(ciudadDeSucursal('PACHUCA CENTRO').ciudad, 'PACHUCA'); assert.equal(ciudadDeSucursal('PLAZA APANTLE').ciudad, null);
+  assert.equal(nombreCiudad('TACAMBARO'), 'Tacámbaro'); assert.equal(nombreCiudad('MARAVATIO'), 'Maravatío'); assert.equal(nombreCiudad('YURECUARO'), 'Yurécuaro');
+  for (const [e, c] of [['MICHOACAN', 'MORELIA'], ['HIDALGO', 'PACHUCA'], ['PUEBLA', 'PUEBLA'], ['VERACRUZ', 'VERACRUZ']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
 test('ciudadDeSucursal(): Cintalapa, Villaflores, Pichucalco, Motozintla, Ocozocoautla y Chiapa de Corzo (4.19.54)', () => {
   for (const [n, c] of [['Cintalapa de Figueroa', 'CINTALAPA'], ['CINTALAPA CHIS', 'CINTALAPA'], ['Villaflores Chiapas', 'VILLAFLORES'],
     ['COPPEL PICHUCALCO', 'PICHUCALCO'], ['Motozintla de Mendoza', 'MOTOZINTLA'], ['Ocozocoautla de Espinosa', 'OCOZOCOAUTLA'],
