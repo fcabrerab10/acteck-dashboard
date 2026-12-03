@@ -3714,6 +3714,17 @@ test('ciudadDeSucursal(): Montemorelos, Cananea, Puerto Peñasco, Huejutla, Ixmi
   assert.equal(nombreCiudad('PUERTO PENASCO'), 'Puerto Peñasco'); assert.equal(nombreCiudad('TIZIMIN'), 'Tizimín'); assert.equal(nombreCiudad('IXMIQUILPAN'), 'Ixmiquilpan');
   for (const [e, c] of [['NUEVO LEON', 'MONTERREY'], ['SONORA', 'HERMOSILLO'], ['HIDALGO', 'PACHUCA'], ['YUCATAN', 'MERIDA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Delicias, Tulum, Ocotlán, Chapala, Jerez, Huatabampo y Tula (4.19.47)', () => {
+  for (const [n, c] of [['DELICIAS', 'DELICIAS'], ['Delicias Chih.', 'DELICIAS'], ['Cd. Delicias', 'DELICIAS'], ['Tulum Q. Roo', 'TULUM'], ['TULUM', 'TULUM'],
+    ['COPPEL TULUM', 'TULUM'], ['Ocotlán Jal.', 'OCOTLAN'], ['SORIANA OCOTLAN', 'OCOTLAN'], ['Chapala', 'CHAPALA'], ['AJIJIC', 'CHAPALA'],
+    ['Jerez de García Salinas', 'JEREZ'], ['JEREZ ZAC', 'JEREZ'], ['Huatabampo Son.', 'HUATABAMPO'],
+    ['Tula de Allende', 'TULA'], ['TULA HGO', 'TULA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('PLAZA AV TULUM CANCUN').ciudad, 'CANCUN'); assert.equal(ciudadDeSucursal('CHIHUAHUA CENTRO').ciudad, 'CHIHUAHUA');
+  assert.equal(ciudadDeSucursal('LAGOS').ciudad, 'LAGOS DE MORENO'); assert.equal(ciudadDeSucursal('SAN JUAN').ciudad, 'SAN JUAN DEL RIO');
+  assert.equal(ciudadDeSucursal('TULANCINGO').ciudad, 'TULANCINGO'); assert.equal(ciudadDeSucursal('TONALA').ciudad, 'GUADALAJARA');
+  assert.equal(nombreCiudad('OCOTLAN'), 'Ocotlán'); assert.equal(nombreCiudad('HUATABAMPO'), 'Huatabampo'); assert.equal(nombreCiudad('TULA'), 'Tula');
+  for (const [e, c] of [['CHIHUAHUA', 'CHIHUAHUA'], ['JALISCO', 'GUADALAJARA'], ['QUINTANA ROO', 'CANCUN'], ['ZACATECAS', 'ZACATECAS'], ['SONORA', 'HERMOSILLO'], ['HIDALGO', 'PACHUCA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
 test('ciudadDeSucursal(): Jojutla, Atlacomulco, Ixtlahuaca, Tepeaca, Izúcar, Comalcalco, Macuspana y Huixtla (4.19.46)', () => {
   for (const [n, c] of [['JOJUTLA', 'JOJUTLA'], ['Jojutla de Juárez', 'JOJUTLA'], ['JOJUTLA MOR', 'JOJUTLA'], ['Atlacomulco de Fabela', 'ATLACOMULCO'],
     ['AURRERA ATLACOMULCO', 'ATLACOMULCO'], ['Ixtlahuaca de Rayón', 'IXTLAHUACA'], ['IXTLAHUACA', 'IXTLAHUACA'], ['Tepeaca Pue.', 'TEPEACA'],

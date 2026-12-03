@@ -291,6 +291,16 @@ export const CIUDADES = {
   COMALCALCO: { lat: 18.26, lon: -93.22, estado: 'TABASCO' },
   MACUSPANA: { lat: 17.76, lon: -92.60, estado: 'TABASCO' },
   HUIXTLA: { lat: 15.14, lon: -92.47, estado: 'CHIAPAS' },
+  // 4.19.47: más ciudades con tiendas (antes «Delicias», «Tulum», «Ocotlán», «Chapala», «Jerez», «Huatabampo» o «Tula» no caían
+  // en ninguna ciudad). Al final, por `CIUDAD_POR_ESTADO`. «Lázaro Cárdenas» no (avenida en casi toda ciudad), ni «Tuxpan»
+  // (Veracruz, Nayarit y Jalisco), «Sabinas» (Coahuila y Sabinas Hidalgo), «Lerdo» («Lerdo de Tejada») o «San Juan de los Lagos» (21 letras).
+  DELICIAS: { lat: 28.19, lon: -105.47, estado: 'CHIHUAHUA' },
+  TULUM: { lat: 20.21, lon: -87.46, estado: 'QUINTANA ROO' },
+  OCOTLAN: { lat: 20.35, lon: -102.77, estado: 'JALISCO' },
+  CHAPALA: { lat: 20.30, lon: -103.19, estado: 'JALISCO' },
+  JEREZ: { lat: 22.65, lon: -102.99, estado: 'ZACATECAS' },
+  HUATABAMPO: { lat: 26.83, lon: -109.64, estado: 'SONORA' },
+  TULA: { lat: 20.05, lon: -99.34, estado: 'HIDALGO' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2329,6 +2339,12 @@ const ALIAS = {
   'IZUCAR DE MATAMOROS': 'IZUCAR', 'IZUCAR PUE': 'IZUCAR', 'JOJUTLA DE JUAREZ': 'JOJUTLA', 'JOJUTLA MOR': 'JOJUTLA',
   'ATLACOMULCO DE FABELA': 'ATLACOMULCO', 'IXTLAHUACA DE RAYON': 'IXTLAHUACA', 'TEPEACA PUE': 'TEPEACA', 'COMALCALCO TAB': 'COMALCALCO',
   'MACUSPANA TAB': 'MACUSPANA', 'HUIXTLA CHIS': 'HUIXTLA',
+  // 4.19.47: «Delicias» como alias para ganarle a «CHIH» (→ Chihuahua) en «Delicias Chih.»; nombres largos y abreviaturas. «Tulum»
+  // solo no es alias (le ganaría a Cancún en «Plaza Av. Tulum Cancún»). «Ajijic» es del municipio de Chapala.
+  DELICIAS: 'DELICIAS', 'CD DELICIAS': 'DELICIAS', 'TULUM QROO': 'TULUM', 'TULUM Q ROO': 'TULUM', 'TULUM QUINTANA ROO': 'TULUM',
+  'OCOTLAN JAL': 'OCOTLAN', 'CHAPALA JAL': 'CHAPALA', AJIJIC: 'CHAPALA', 'JEREZ DE GARCIA SALINAS': 'JEREZ', 'JEREZ ZAC': 'JEREZ',
+  'HUATABAMPO SON': 'HUATABAMPO',
+  'TULA DE ALLENDE': 'TULA', 'TULA HGO': 'TULA',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
