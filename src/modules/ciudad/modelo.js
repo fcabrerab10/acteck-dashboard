@@ -207,6 +207,17 @@ export const CIUDADES = {
   CABORCA: { lat: 30.72, lon: -112.16, estado: 'SONORA' },
   'AGUA PRIETA': { lat: 31.33, lon: -109.55, estado: 'SONORA' },
   'PUERTO ESCONDIDO': { lat: 15.86, lon: -97.07, estado: 'OAXACA' },
+  // 4.19.39: más ciudades con tiendas (antes «Minatitlán», «Tuxtepec», «Autlán», «Zitácuaro», «Pénjamo», «Tecomán», «Papantla» o
+  // «Huajuapan» no caían en ninguna ciudad). Al final, por `CIUDAD_POR_ESTADO`. «Dolores Hidalgo» no («Hidalgo» solo caería ahí por
+  // nombre parcial), ni «San Andrés Tuxtla» («San Andrés» Cholula), «Ocotlán» (Jal./Oax./Tlax.) o «Lázaro Cárdenas» (avenidas).
+  MINATITLAN: { lat: 17.99, lon: -94.55, estado: 'VERACRUZ' },
+  TUXTEPEC: { lat: 18.09, lon: -96.12, estado: 'OAXACA' },
+  AUTLAN: { lat: 19.77, lon: -104.37, estado: 'JALISCO' },
+  ZITACUARO: { lat: 19.44, lon: -100.36, estado: 'MICHOACAN' },
+  PENJAMO: { lat: 20.43, lon: -101.72, estado: 'GUANAJUATO' },
+  TECOMAN: { lat: 18.91, lon: -103.87, estado: 'COLIMA' },
+  PAPANTLA: { lat: 20.45, lon: -97.32, estado: 'VERACRUZ' },
+  HUAJUAPAN: { lat: 17.8, lon: -97.78, estado: 'OAXACA' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2219,6 +2230,9 @@ const ALIAS = {
   // 4.19.38: nombres largos y abreviaturas de las ciudades nuevas.
   'TEPATITLAN DE MORELOS': 'TEPATITLAN', 'SILAO DE LA VICTORIA': 'SILAO', 'APATZINGAN DE LA CONSTITUCION': 'APATZINGAN',
   'HEROICA CABORCA': 'CABORCA', 'BAHIAS DE HUATULCO': 'HUATULCO', 'SANTA CRUZ HUATULCO': 'HUATULCO', 'PTO ESCONDIDO': 'PUERTO ESCONDIDO',
+  // 4.19.39: nombres largos de las ciudades nuevas; «Huajuapan de León» como alias para que no caiga en León por «LEON».
+  'HUAJUAPAN DE LEON': 'HUAJUAPAN', 'SAN JUAN BAUTISTA TUXTEPEC': 'TUXTEPEC', 'AUTLAN DE NAVARRO': 'AUTLAN', 'HEROICA ZITACUARO': 'ZITACUARO',
+  'PAPANTLA DE OLARTE': 'PAPANTLA', 'MINATITLAN VER': 'MINATITLAN',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();

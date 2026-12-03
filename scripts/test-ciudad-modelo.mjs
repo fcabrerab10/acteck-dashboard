@@ -3705,3 +3705,12 @@ test('ciudadDeSucursal(): Tepatitlán, Silao, Apatzingán, Atlixco, Huatulco, Ca
   assert.equal(nombreCiudad('TEPATITLAN'), 'Tepatitlán'); assert.equal(nombreCiudad('APATZINGAN'), 'Apatzingán'); assert.equal(nombreCiudad('AGUA PRIETA'), 'Agua Prieta');
   for (const [e, c] of [['JALISCO', 'GUADALAJARA'], ['GUANAJUATO', 'LEON'], ['MICHOACAN', 'MORELIA'], ['PUEBLA', 'PUEBLA'], ['OAXACA', 'OAXACA'], ['SONORA', 'HERMOSILLO']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Minatitlán, Tuxtepec, Autlán, Zitácuaro, Pénjamo, Tecomán, Papantla y Huajuapan (4.19.39)', () => {
+  for (const [n, c] of [['SORIANA MINATITLAN', 'MINATITLAN'], ['Minatitlán Ver.', 'MINATITLAN'], ['TUXTEPEC OAX', 'TUXTEPEC'], ['San Juan Bautista Tuxtepec', 'TUXTEPEC'],
+    ['Autlán de Navarro', 'AUTLAN'], ['H. ZITÁCUARO', 'ZITACUARO'], ['Heroica Zitácuaro', 'ZITACUARO'], ['PÉNJAMO GTO', 'PENJAMO'], ['AURRERA TECOMAN', 'TECOMAN'],
+    ['Papantla de Olarte', 'PAPANTLA'], ['HUAJUAPAN DE LEÓN', 'HUAJUAPAN'], ['Huajuapan', 'HUAJUAPAN']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('LEON CENTRO').ciudad, 'LEON'); assert.equal(ciudadDeSucursal('TUXTLA').ciudad, 'TUXTLA GUTIERREZ');
+  assert.equal(ciudadDeSucursal('HIDALGO').ciudad, null, '«Hidalgo» solo no cae en ninguna ciudad nueva');
+  assert.equal(nombreCiudad('ZITACUARO'), 'Zitácuaro'); assert.equal(nombreCiudad('PENJAMO'), 'Pénjamo'); assert.equal(nombreCiudad('TECOMAN'), 'Tecomán'); assert.equal(nombreCiudad('MINATITLAN'), 'Minatitlán');
+  for (const [e, c] of [['VERACRUZ', 'VERACRUZ'], ['OAXACA', 'OAXACA'], ['JALISCO', 'GUADALAJARA'], ['MICHOACAN', 'MORELIA'], ['GUANAJUATO', 'LEON'], ['COLIMA', 'COLIMA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
