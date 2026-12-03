@@ -378,6 +378,18 @@ export const CIUDADES = {
   MIXQUIAHUALA: { lat: 20.23, lon: -99.21, estado: 'HIDALGO' },
   CHIGNAHUAPAN: { lat: 19.84, lon: -98.03, estado: 'PUEBLA' },
   HUATUSCO: { lat: 19.15, lon: -96.97, estado: 'VERACRUZ' },
+  // 4.19.56: municipios del Estado de México, Querétaro y Guanajuato con tiendas (antes «Valle de Bravo», «Tenancingo», «Tejupilco»,
+  // «Ixtapan de la Sal», «Tequisquiapan», «San José Iturbide», «Valle de Santiago» o «Yuriria» no caían en ninguna ciudad y
+  // «Dolores Hidalgo» podía caer en el estado). Al final, por `CIUDAD_POR_ESTADO`.
+  'VALLE DE BRAVO': { lat: 19.19, lon: -100.13, estado: 'ESTADO DE MEXICO' },
+  TENANCINGO: { lat: 18.96, lon: -99.59, estado: 'ESTADO DE MEXICO' },
+  TEJUPILCO: { lat: 18.91, lon: -100.15, estado: 'ESTADO DE MEXICO' },
+  'IXTAPAN DE LA SAL': { lat: 18.84, lon: -99.68, estado: 'ESTADO DE MEXICO' },
+  TEQUISQUIAPAN: { lat: 20.52, lon: -99.89, estado: 'QUERETARO' },
+  'DOLORES HIDALGO': { lat: 21.16, lon: -100.93, estado: 'GUANAJUATO' },
+  'SAN JOSE ITURBIDE': { lat: 21.00, lon: -100.39, estado: 'GUANAJUATO' },
+  'VALLE DE SANTIAGO': { lat: 20.39, lon: -101.19, estado: 'GUANAJUATO' },
+  YURIRIA: { lat: 20.21, lon: -101.13, estado: 'GUANAJUATO' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2455,6 +2467,12 @@ const ALIAS = {
   'YURECUARO MICH': 'YURECUARO', 'PARACHO MICH': 'PARACHO', 'PARACHO DE VERDUZCO': 'PARACHO', 'APAN HGO': 'APAN', 'TIZAYUCA HGO': 'TIZAYUCA',
   'MIXQUIAHUALA DE JUAREZ': 'MIXQUIAHUALA', 'MIXQUIAHUALA HGO': 'MIXQUIAHUALA', 'CHIGNAHUAPAN PUE': 'CHIGNAHUAPAN',
   'HUATUSCO DE CHICUELLAR': 'HUATUSCO', 'HUATUSCO VER': 'HUATUSCO', JACONA: 'ZAMORA', 'JACONA DE PLANCARTE': 'ZAMORA',
+  // 4.19.56: nombres largos y abreviaturas con estado (para ganarle a «MEX», «QRO», «GTO», «HIDALGO»).
+  'VALLE DE BRAVO MEX': 'VALLE DE BRAVO', 'TENANCINGO DE DEGOLLADO': 'TENANCINGO', 'TENANCINGO MEX': 'TENANCINGO',
+  'TEJUPILCO DE HIDALGO': 'TEJUPILCO', 'TEJUPILCO MEX': 'TEJUPILCO', IXTAPAN: 'IXTAPAN DE LA SAL', 'IXTAPAN MEX': 'IXTAPAN DE LA SAL',
+  'TEQUISQUIAPAN QRO': 'TEQUISQUIAPAN', 'DOLORES HIDALGO': 'DOLORES HIDALGO', 'DOLORES HIDALGO CUNA DE LA INDEPENDENCIA NACIONAL': 'DOLORES HIDALGO',
+  'DOLORES HGO': 'DOLORES HIDALGO', 'DOLORES HIDALGO GTO': 'DOLORES HIDALGO', 'SAN JOSE ITURBIDE GTO': 'SAN JOSE ITURBIDE',
+  'SN JOSE ITURBIDE': 'SAN JOSE ITURBIDE', 'VALLE DE SANTIAGO GTO': 'VALLE DE SANTIAGO', 'YURIRIA GTO': 'YURIRIA', IXTAPA: 'ZIHUATANEJO',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
@@ -2474,9 +2492,11 @@ export function ciudadDeSucursal(nombre) {
   for (const [k, v] of ALIAS_LARGOS) if (t.includes(` ${k} `)) return { ciudad: v, virtual: false };
   for (const k of CIUDADES_LARGAS) if (t.includes(` ${k} `)) return { ciudad: k, virtual: false };
   // nombre parcial: palabra completa de la ciudad («CIUDAD» → la primera) o una palabra cortada de ≥ 6 letras («AGUASCAL»)
-  if (w.length >= 4) for (const k of Object.keys(CIUDADES)) if (k.length > 5 && (` ${k} `.includes(` ${w} `) || (w.length >= 6 && !w.includes(' ') && k.split(' ').some((p) => p.startsWith(w))))) return { ciudad: k, virtual: false };
+  // 4.19.56: palabras sueltas genéricas («HIDALGO», «VALLE», «SANTIAGO», «SAN JOSE»…) no caen por nombre parcial en una ciudad que las lleva.
+  if (w.length >= 4 && !PARCIAL_GENERICO.has(w)) for (const k of Object.keys(CIUDADES)) if (k.length > 5 && (` ${k} `.includes(` ${w} `) || (w.length >= 6 && !w.includes(' ') && k.split(' ').some((p) => p.startsWith(w))))) return { ciudad: k, virtual: false };
   return { ciudad: null, virtual: false };
 }
+const PARCIAL_GENERICO = new Set(['HIDALGO', 'VALLE', 'VALLE DE', 'SANTIAGO', 'BRAVO', 'DOLORES', 'SAN JOSE', 'JOSE', 'DE LA SAL', 'LA SAL']);
 const ALIAS_LARGOS = Object.entries(ALIAS).sort((a, b) => b[0].length - a[0].length);
 const CIUDADES_LARGAS = Object.keys(CIUDADES).sort((a, b) => b.length - a.length);
 

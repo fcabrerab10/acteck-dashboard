@@ -3736,6 +3736,18 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Valle de Bravo, Tenancingo, Tejupilco, Ixtapan de la Sal, Tequisquiapan, Dolores Hidalgo, San José Iturbide, Valle de Santiago y Yuriria (4.19.56)', () => {
+  for (const [n, c] of [['VALLE DE BRAVO', 'VALLE DE BRAVO'], ['Valle de Bravo Méx.', 'VALLE DE BRAVO'], ['Tenancingo de Degollado', 'TENANCINGO'],
+    ['COPPEL TEJUPILCO', 'TEJUPILCO'], ['Ixtapan de la Sal', 'IXTAPAN DE LA SAL'], ['IXTAPAN MEX', 'IXTAPAN DE LA SAL'], ['Tequisquiapan Qro.', 'TEQUISQUIAPAN'],
+    ['Dolores Hidalgo Gto.', 'DOLORES HIDALGO'], ['DOLORES HIDALGO', 'DOLORES HIDALGO'], ['San José Iturbide Gto.', 'SAN JOSE ITURBIDE'],
+    ['AURRERA VALLE DE SANTIAGO', 'VALLE DE SANTIAGO'], ['Valle de Santiago Gto.', 'VALLE DE SANTIAGO'], ['YURIRIA GTO', 'YURIRIA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('TOLUCA CENTRO').ciudad, 'TOLUCA'); assert.equal(ciudadDeSucursal('QRO').ciudad, 'QUERETARO');
+  assert.equal(ciudadDeSucursal('ZIHUATANEJO').ciudad, 'ZIHUATANEJO');
+  for (const w of ['HIDALGO', 'VALLE', 'SANTIAGO', 'BRAVO', 'DOLORES', 'SAN JOSE', 'JOSE', 'VALLE DE', 'DE LA SAL']) assert.equal(ciudadDeSucursal(w).ciudad, null, `${w} solo`);
+  assert.equal(ciudadDeSucursal('IXTAPA').ciudad, 'ZIHUATANEJO'); assert.equal(ciudadDeSucursal('TENANCI').ciudad, 'TENANCINGO');
+  assert.equal(nombreCiudad('SAN JOSE ITURBIDE'), 'San José Iturbide'); assert.equal(nombreCiudad('IXTAPAN DE LA SAL'), 'Ixtapan de la Sal');
+  for (const [e, c] of [['ESTADO DE MEXICO', 'TOLUCA'], ['QUERETARO', 'QUERETARO'], ['GUANAJUATO', 'LEON']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
 test('ciudadDeSucursal(): Tacámbaro, Maravatío, Yurécuaro, Paracho, Apan, Tizayuca, Mixquiahuala, Chignahuapan y Huatusco (4.19.55)', () => {
   for (const [n, c] of [['Tacámbaro de Codallos', 'TACAMBARO'], ['TACAMBARO MICH', 'TACAMBARO'], ['Maravatío de Ocampo', 'MARAVATIO'],
     ['COPPEL MARAVATIO', 'MARAVATIO'], ['Yurécuaro Mich.', 'YURECUARO'], ['Paracho Mich.', 'PARACHO'], ['Apan Hgo.', 'APAN'], ['AURRERA APAN', 'APAN'],
