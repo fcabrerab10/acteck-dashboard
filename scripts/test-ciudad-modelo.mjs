@@ -3714,6 +3714,15 @@ test('ciudadDeSucursal(): Montemorelos, Cananea, Puerto Peñasco, Huejutla, Ixmi
   assert.equal(nombreCiudad('PUERTO PENASCO'), 'Puerto Peñasco'); assert.equal(nombreCiudad('TIZIMIN'), 'Tizimín'); assert.equal(nombreCiudad('IXMIQUILPAN'), 'Ixmiquilpan');
   for (const [e, c] of [['NUEVO LEON', 'MONTERREY'], ['SONORA', 'HERMOSILLO'], ['HIDALGO', 'PACHUCA'], ['YUCATAN', 'MERIDA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Ojinaga, Nuevo Casas Grandes, Guamúchil, Escuinapa, Huauchinango, Palenque, Escárcega, Tenosique y Ameca (4.19.42)', () => {
+  for (const [n, c] of [['OJINAGA CHIH', 'OJINAGA'], ['Ojinaga', 'OJINAGA'], ['NVO CASAS GRANDES', 'NUEVO CASAS GRANDES'], ['Nuevo Casas Grandes Chih.', 'NUEVO CASAS GRANDES'],
+    ['GUAMÚCHIL SIN', 'GUAMUCHIL'], ['Salvador Alvarado', 'GUAMUCHIL'], ['ESCUINAPA', 'ESCUINAPA'], ['HUAUCHINANGO PUE', 'HUAUCHINANGO'],
+    ['AURRERA PALENQUE', 'PALENQUE'], ['ESCÁRCEGA CAMP', 'ESCARCEGA'], ['Tenosique de Pino Suárez', 'TENOSIQUE'], ['AMECA JAL', 'AMECA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('CHIHUAHUA CENTRO').ciudad, 'CHIHUAHUA'); assert.equal(ciudadDeSucursal('CHIH').ciudad, 'CHIHUAHUA');
+  assert.equal(ciudadDeSucursal('NUEVO LAREDO').ciudad, 'NUEVO LAREDO'); assert.equal(ciudadDeSucursal('CONSTITUCION').ciudad, null);
+  assert.equal(nombreCiudad('GUAMUCHIL'), 'Guamúchil'); assert.equal(nombreCiudad('ESCARCEGA'), 'Escárcega'); assert.equal(nombreCiudad('NUEVO CASAS GRANDES'), 'Nuevo Casas Grandes');
+  for (const [e, c] of [['CHIHUAHUA', 'CHIHUAHUA'], ['SINALOA', 'CULIACAN'], ['PUEBLA', 'PUEBLA'], ['CHIAPAS', 'TUXTLA GUTIERREZ'], ['CAMPECHE', 'CAMPECHE'], ['TABASCO', 'VILLAHERMOSA'], ['JALISCO', 'GUADALAJARA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
 test('ciudadDeSucursal(): Acámbaro, Moroleón/Uriangato, Sahuayo, Rioverde, Teziutlán, Texmelucan y Acayucan (4.19.40)', () => {
   for (const [n, c] of [['ACÁMBARO GTO', 'ACAMBARO'], ['SORIANA MOROLEON', 'MOROLEON'], ['Uriangato', 'MOROLEON'], ['SAHUAYO MICH', 'SAHUAYO'],
     ['Rioverde SLP', 'RIOVERDE'], ['RIO VERDE SLP', 'RIOVERDE'], ['TEZIUTLÁN', 'TEZIUTLAN'], ['San Martín Texmelucan', 'TEXMELUCAN'],

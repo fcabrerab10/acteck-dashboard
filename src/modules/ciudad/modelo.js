@@ -238,6 +238,18 @@ export const CIUDADES = {
   HUEJUTLA: { lat: 21.14, lon: -98.42, estado: 'HIDALGO' },
   IXMIQUILPAN: { lat: 20.48, lon: -99.22, estado: 'HIDALGO' },
   TIZIMIN: { lat: 21.14, lon: -88.15, estado: 'YUCATAN' },
+  // 4.19.42: más ciudades con tiendas (antes «Ojinaga», «Nuevo Casas Grandes», «Guamúchil», «Escuinapa», «Huauchinango»,
+  // «Palenque», «Escárcega», «Tenosique» o «Ameca» no caían en ninguna ciudad). Al final, por `CIUDAD_POR_ESTADO`.
+  // «Ciudad Constitución» no («Constitución» sola, calle común, caería ahí por nombre parcial) ni «Valle de Bravo» («Valle» solo).
+  OJINAGA: { lat: 29.56, lon: -104.41, estado: 'CHIHUAHUA' },
+  'NUEVO CASAS GRANDES': { lat: 30.42, lon: -107.91, estado: 'CHIHUAHUA' },
+  GUAMUCHIL: { lat: 25.46, lon: -108.08, estado: 'SINALOA' },
+  ESCUINAPA: { lat: 22.83, lon: -105.78, estado: 'SINALOA' },
+  HUAUCHINANGO: { lat: 20.18, lon: -98.05, estado: 'PUEBLA' },
+  PALENQUE: { lat: 17.51, lon: -91.98, estado: 'CHIAPAS' },
+  ESCARCEGA: { lat: 18.61, lon: -90.74, estado: 'CAMPECHE' },
+  TENOSIQUE: { lat: 17.47, lon: -91.42, estado: 'TABASCO' },
+  AMECA: { lat: 20.55, lon: -104.05, estado: 'JALISCO' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2259,6 +2271,9 @@ const ALIAS = {
   // 4.19.41: abreviaturas y nombres largos de las ciudades nuevas.
   'PTO PENASCO': 'PUERTO PENASCO', 'HEROICA CANANEA': 'CANANEA', 'HUEJUTLA DE REYES': 'HUEJUTLA', 'IXMIQUILPAN HGO': 'IXMIQUILPAN',
   'MONTEMORELOS NL': 'MONTEMORELOS', 'TIZIMIN YUC': 'TIZIMIN',
+  // 4.19.42: «Ojinaga» y «Nuevo Casas Grandes» como alias para ganarle a «CHIH» (→ Chihuahua) en «Ojinaga Chih.»; nombres largos.
+  OJINAGA: 'OJINAGA', 'NUEVO CASAS GRANDES': 'NUEVO CASAS GRANDES', 'NVO CASAS GRANDES': 'NUEVO CASAS GRANDES', 'CASAS GRANDES': 'NUEVO CASAS GRANDES',
+  'SALVADOR ALVARADO': 'GUAMUCHIL', 'TENOSIQUE DE PINO SUAREZ': 'TENOSIQUE', 'PALENQUE CHIS': 'PALENQUE', 'AMECA JAL': 'AMECA',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
