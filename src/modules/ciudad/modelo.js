@@ -176,6 +176,16 @@ export const CIUDADES = {
   CUAUTLA: { lat: 18.81, lon: -98.95, estado: 'MORELOS' },
   IGUALA: { lat: 18.34, lon: -99.54, estado: 'GUERRERO' },
   COMITAN: { lat: 16.25, lon: -92.13, estado: 'CHIAPAS' },
+  // 4.19.36: más ciudades con tiendas (antes «Tecate», «Parral», «La Piedad», «Zihuatanejo», «Cd. Mante», «Cd. Valles», «Salina
+  // Cruz» o «Juchitán» no caían en ninguna ciudad). Al final, por `CIUDAD_POR_ESTADO`. «Tuxpan» no: hay en Veracruz, Jalisco y Nayarit.
+  TECATE: { lat: 32.57, lon: -116.63, estado: 'BAJA CALIFORNIA' },
+  PARRAL: { lat: 26.93, lon: -105.66, estado: 'CHIHUAHUA' },
+  'LA PIEDAD': { lat: 20.35, lon: -102.03, estado: 'MICHOACAN' },
+  ZIHUATANEJO: { lat: 17.64, lon: -101.55, estado: 'GUERRERO' },
+  'CIUDAD MANTE': { lat: 22.74, lon: -98.97, estado: 'TAMAULIPAS' },
+  'CIUDAD VALLES': { lat: 21.99, lon: -99.01, estado: 'SAN LUIS POTOSI' },
+  'SALINA CRUZ': { lat: 16.17, lon: -95.2, estado: 'OAXACA' },
+  JUCHITAN: { lat: 16.43, lon: -95.02, estado: 'OAXACA' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2179,6 +2189,9 @@ const ALIAS = {
   'CHILPANCINGO DE LOS BRAVO': 'CHILPANCINGO', 'NOGALES SONORA': 'NOGALES', 'NOGALES SON': 'NOGALES',
   // 4.19.35: nombres largos de las ciudades nuevas. «San Cristóbal» no (también hay en Ecatepec) ni «Delicias» (colonias).
   'IGUALA DE LA INDEPENDENCIA': 'IGUALA', 'COMITAN DE DOMINGUEZ': 'COMITAN', 'TULANCINGO DE BRAVO': 'TULANCINGO', 'HEROICA GUAYMAS': 'GUAYMAS',
+  // 4.19.36: abreviaturas y nombres largos de las ciudades nuevas. «Ixtapa» solo no (también es delegación de Puerto Vallarta).
+  'HIDALGO DEL PARRAL': 'PARRAL', 'LA PIEDAD DE CABADAS': 'LA PIEDAD', 'CD MANTE': 'CIUDAD MANTE', 'EL MANTE': 'CIUDAD MANTE',
+  'CD VALLES': 'CIUDAD VALLES', 'JUCHITAN DE ZARAGOZA': 'JUCHITAN', 'IXTAPA ZIHUATANEJO': 'ZIHUATANEJO', 'TECATE BC': 'TECATE',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();

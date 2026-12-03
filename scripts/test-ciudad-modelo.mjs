@@ -3679,3 +3679,11 @@ test('ciudadDeSucursal(): Navojoa, Guaymas, Tehuacán, Orizaba, Tulancingo, Cuau
   assert.equal(nombreCiudad('TEHUACAN'), 'Tehuacán'); assert.equal(nombreCiudad('COMITAN'), 'Comitán');
   for (const [e, c] of [['SONORA', 'HERMOSILLO'], ['PUEBLA', 'PUEBLA'], ['VERACRUZ', 'VERACRUZ'], ['HIDALGO', 'PACHUCA'], ['MORELOS', 'CUERNAVACA'], ['GUERRERO', 'ACAPULCO'], ['CHIAPAS', 'TUXTLA GUTIERREZ']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Tecate, Parral, La Piedad, Zihuatanejo, Cd. Mante, Cd. Valles, Salina Cruz y Juchitán (4.19.36)', () => {
+  for (const [n, c] of [['CALIMAX TECATE', 'TECATE'], ['Hidalgo del Parral', 'PARRAL'], ['LA PIEDAD DE CABADAS MICH', 'LA PIEDAD'], ['Ixtapa Zihuatanejo', 'ZIHUATANEJO'],
+    ['CD. MANTE', 'CIUDAD MANTE'], ['El Mante', 'CIUDAD MANTE'], ['CD VALLES SLP', 'CIUDAD VALLES'], ['SALINA CRUZ OAX', 'SALINA CRUZ'], ['Juchitán de Zaragoza', 'JUCHITAN']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('IXTAPALUCA').ciudad === 'ZIHUATANEJO', false, 'Ixtapaluca no es Zihuatanejo');
+  assert.equal(ciudadDeSucursal('HIDALGO').ciudad === 'PARRAL', false, 'Hidalgo solo no es Parral');
+  assert.equal(nombreCiudad('JUCHITAN'), 'Juchitán'); assert.equal(nombreCiudad('LA PIEDAD'), 'La Piedad');
+  for (const [e, c] of [['BAJA CALIFORNIA', 'TIJUANA'], ['CHIHUAHUA', 'CHIHUAHUA'], ['MICHOACAN', 'MORELIA'], ['GUERRERO', 'ACAPULCO'], ['TAMAULIPAS', 'TAMPICO'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['OAXACA', 'OAXACA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
