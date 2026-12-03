@@ -581,6 +581,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-12-02 23:36 · v4.19.34 · Mapa: tiendas de Nogales, Salamanca, San Juan del Río, Zamora, Córdoba, Poza Rica, Piedras Negras y Chilpancingo ya salen en su ciudad (antes no caían en ninguna).
 - 2026-12-02 23:16 · v4.19.33 · Mapa: tiendas de Puerto Vallarta, Los Mochis, Tapachula, Uruapan, Ciudad Victoria y Coatzacoalcos ya salen en su ciudad (antes no caían en ninguna).
 - 2026-12-02 22:36 · v4.19.31 · Vendedores: el nombre corto ya no toma el puesto, el título ni el sufijo como apellido («JUAN PEREZ - GERENTE» → «Juan Pérez», antes «Juan -»).
 - 2026-12-02 22:18 · v4.19.30 · Sucursales «EDO. MEX. TOLUCA» / «EDOMEX» salen «Estado de México Toluca».
