@@ -3714,6 +3714,15 @@ test('ciudadDeSucursal(): Montemorelos, Cananea, Puerto Peñasco, Huejutla, Ixmi
   assert.equal(nombreCiudad('PUERTO PENASCO'), 'Puerto Peñasco'); assert.equal(nombreCiudad('TIZIMIN'), 'Tizimín'); assert.equal(nombreCiudad('IXMIQUILPAN'), 'Ixmiquilpan');
   for (const [e, c] of [['NUEVO LEON', 'MONTERREY'], ['SONORA', 'HERMOSILLO'], ['HIDALGO', 'PACHUCA'], ['YUCATAN', 'MERIDA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Tehuantepec, Taxco, Tlapa, Tlaxiaco, Ocosingo, Jiquilpan y Tepeji (4.19.44)', () => {
+  for (const [n, c] of [['TEHUANTEPEC OAX', 'TEHUANTEPEC'], ['Santo Domingo Tehuantepec', 'TEHUANTEPEC'], ['TAXCO', 'TAXCO'], ['Taxco de Alarcón', 'TAXCO'],
+    ['Taxco Gro.', 'TAXCO'], ['TLAPA DE COMONFORT', 'TLAPA'], ['Tlaxiaco Oax.', 'TLAXIACO'], ['Heroica Ciudad de Tlaxiaco', 'TLAXIACO'],
+    ['AURRERA OCOSINGO', 'OCOSINGO'], ['Jiquilpan de Juárez', 'JIQUILPAN'], ['JIQUILPAN MICH', 'JIQUILPAN'], ['Tepeji del Río', 'TEPEJI'], ['TEPEJI HGO', 'TEPEJI']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('CD JUAREZ').ciudad, 'CIUDAD JUAREZ'); assert.equal(ciudadDeSucursal('PLAZA ARANDA').ciudad, null);
+  assert.equal(ciudadDeSucursal('OAXACA CENTRO').ciudad, 'OAXACA'); assert.equal(ciudadDeSucursal('ACAPULCO DIAMANTE').ciudad, 'ACAPULCO');
+  assert.equal(nombreCiudad('TEHUANTEPEC'), 'Tehuantepec'); assert.equal(nombreCiudad('TAXCO'), 'Taxco'); assert.equal(nombreCiudad('JIQUILPAN'), 'Jiquilpan');
+  for (const [e, c] of [['OAXACA', 'OAXACA'], ['GUERRERO', 'ACAPULCO'], ['CHIAPAS', 'TUXTLA GUTIERREZ'], ['MICHOACAN', 'MORELIA'], ['HIDALGO', 'PACHUCA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
 test('ciudadDeSucursal(): Navolato, Pátzcuaro, Zacapu, Huamantla, Apizaco, Cosamaloapan y Perote (4.19.43)', () => {
   for (const [n, c] of [['SORIANA NAVOLATO', 'NAVOLATO'], ['Navolato Sin.', 'NAVOLATO'], ['PÁTZCUARO', 'PATZCUARO'], ['Pátzcuaro Mich.', 'PATZCUARO'],
     ['ZACAPU MICH', 'ZACAPU'], ['Huamantla Tlax.', 'HUAMANTLA'], ['Cd. Apizaco', 'APIZACO'], ['APIZACO TLAX', 'APIZACO'],

@@ -260,6 +260,16 @@ export const CIUDADES = {
   APIZACO: { lat: 19.42, lon: -98.14, estado: 'TLAXCALA' },
   COSAMALOAPAN: { lat: 18.37, lon: -95.80, estado: 'VERACRUZ' },
   PEROTE: { lat: 19.56, lon: -97.24, estado: 'VERACRUZ' },
+  // 4.19.44: más ciudades con tiendas (antes «Tehuantepec», «Taxco», «Tlapa», «Tlaxiaco», «Ocosingo», «Jiquilpan» o «Tepeji»
+  // no caían en ninguna ciudad). Al final, por `CIUDAD_POR_ESTADO`. «Arandas» no («ARANDA» solo, apellido común, caería ahí por
+  // nombre parcial) ni «Ciudad Hidalgo» («Hidalgo» solo).
+  TEHUANTEPEC: { lat: 16.32, lon: -95.24, estado: 'OAXACA' },
+  TAXCO: { lat: 18.56, lon: -99.60, estado: 'GUERRERO' },
+  TLAPA: { lat: 17.55, lon: -98.58, estado: 'GUERRERO' },
+  TLAXIACO: { lat: 17.27, lon: -97.68, estado: 'OAXACA' },
+  OCOSINGO: { lat: 16.91, lon: -92.10, estado: 'CHIAPAS' },
+  JIQUILPAN: { lat: 19.99, lon: -102.72, estado: 'MICHOACAN' },
+  TEPEJI: { lat: 19.90, lon: -99.34, estado: 'HIDALGO' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2287,6 +2297,9 @@ const ALIAS = {
   // 4.19.43: nombres largos y abreviaturas de las ciudades nuevas.
   'COSAMALOAPAN DE CARPIO': 'COSAMALOAPAN', 'HUAMANTLA TLAX': 'HUAMANTLA', 'CD APIZACO': 'APIZACO', 'APIZACO TLAX': 'APIZACO',
   'PATZCUARO MICH': 'PATZCUARO', 'ZACAPU MICH': 'ZACAPU', 'NAVOLATO SIN': 'NAVOLATO', 'PEROTE VER': 'PEROTE',
+  // 4.19.44: nombres largos de las ciudades nuevas («Jiquilpan de Juárez» para no caer en Ciudad Juárez por «JUAREZ»).
+  'SANTO DOMINGO TEHUANTEPEC': 'TEHUANTEPEC', 'TAXCO DE ALARCON': 'TAXCO', 'TLAPA DE COMONFORT': 'TLAPA', 'HEROICA CIUDAD DE TLAXIACO': 'TLAXIACO',
+  'OCOSINGO CHIS': 'OCOSINGO', 'JIQUILPAN DE JUAREZ': 'JIQUILPAN', 'TEPEJI DEL RIO': 'TEPEJI', 'TEPEJI DEL RIO DE OCAMPO': 'TEPEJI', 'TAXCO GRO': 'TAXCO',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
