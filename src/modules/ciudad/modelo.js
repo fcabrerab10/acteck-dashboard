@@ -196,6 +196,17 @@ export const CIUDADES = {
   'CIUDAD ACUNA': { lat: 29.32, lon: -100.93, estado: 'COAHUILA' },
   MATEHUALA: { lat: 23.65, lon: -100.64, estado: 'SAN LUIS POTOSI' },
   COZUMEL: { lat: 20.51, lon: -86.95, estado: 'QUINTANA ROO' },
+  // 4.19.38: más ciudades con tiendas (antes «Tepatitlán», «Silao», «Apatzingán», «Atlixco», «Huatulco», «Caborca», «Agua Prieta» o
+  // «Puerto Escondido» no caían en ninguna ciudad). Al final, por `CIUDAD_POR_ESTADO`. «Valladolid» no (antiguo nombre de Morelia,
+  // calles y colonias), ni «Tulum» (avenida de Cancún: «Plaza Av. Tulum»), ni «Delicias» o «Cuauhtémoc» (colonia / alcaldía de CDMX).
+  TEPATITLAN: { lat: 20.82, lon: -102.76, estado: 'JALISCO' },
+  SILAO: { lat: 20.95, lon: -101.43, estado: 'GUANAJUATO' },
+  APATZINGAN: { lat: 19.09, lon: -102.35, estado: 'MICHOACAN' },
+  ATLIXCO: { lat: 18.91, lon: -98.44, estado: 'PUEBLA' },
+  HUATULCO: { lat: 15.77, lon: -96.13, estado: 'OAXACA' },
+  CABORCA: { lat: 30.72, lon: -112.16, estado: 'SONORA' },
+  'AGUA PRIETA': { lat: 31.33, lon: -109.55, estado: 'SONORA' },
+  'PUERTO ESCONDIDO': { lat: 15.86, lon: -97.07, estado: 'OAXACA' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2205,6 +2216,9 @@ const ALIAS = {
   // 4.19.37: abreviaturas y nombres largos; «Matehuala» como alias para ganarle a «SLP» (→ San Luis Potosí) en «Matehuala SLP».
   'CD GUZMAN': 'CIUDAD GUZMAN', 'ZAPOTLAN EL GRANDE': 'CIUDAD GUZMAN', 'CD ACUNA': 'CIUDAD ACUNA',
   MATEHUALA: 'MATEHUALA', 'LAGOS DE MORENO JAL': 'LAGOS DE MORENO', 'FRESNILLO ZAC': 'FRESNILLO',
+  // 4.19.38: nombres largos y abreviaturas de las ciudades nuevas.
+  'TEPATITLAN DE MORELOS': 'TEPATITLAN', 'SILAO DE LA VICTORIA': 'SILAO', 'APATZINGAN DE LA CONSTITUCION': 'APATZINGAN',
+  'HEROICA CABORCA': 'CABORCA', 'BAHIAS DE HUATULCO': 'HUATULCO', 'SANTA CRUZ HUATULCO': 'HUATULCO', 'PTO ESCONDIDO': 'PUERTO ESCONDIDO',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();

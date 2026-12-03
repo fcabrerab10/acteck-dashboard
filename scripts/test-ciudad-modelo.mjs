@@ -3696,3 +3696,12 @@ test('ciudadDeSucursal(): Fresnillo, Lagos de Moreno, Cd. Guzmán, Guasave, Cd. 
   assert.equal(nombreCiudad('CIUDAD GUZMAN'), 'Ciudad Guzmán'); assert.equal(nombreCiudad('CIUDAD ACUNA'), 'Ciudad Acuña'); assert.equal(nombreCiudad('LAGOS DE MORENO'), 'Lagos de Moreno');
   for (const [e, c] of [['ZACATECAS', 'ZACATECAS'], ['JALISCO', 'GUADALAJARA'], ['SINALOA', 'CULIACAN'], ['COAHUILA', 'SALTILLO'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['QUINTANA ROO', 'CANCUN'], ['SONORA', 'HERMOSILLO']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Tepatitlán, Silao, Apatzingán, Atlixco, Huatulco, Caborca, Agua Prieta y Puerto Escondido (4.19.38)', () => {
+  for (const [n, c] of [['SORIANA TEPATITLAN', 'TEPATITLAN'], ['Tepatitlán de Morelos', 'TEPATITLAN'], ['SILAO GTO', 'SILAO'], ['Silao de la Victoria', 'SILAO'],
+    ['APATZINGÁN', 'APATZINGAN'], ['ATLIXCO PUE', 'ATLIXCO'], ['Bahías de Huatulco', 'HUATULCO'], ['HEROICA CABORCA', 'CABORCA'],
+    ['AGUA PRIETA SON', 'AGUA PRIETA'], ['Pto. Escondido', 'PUERTO ESCONDIDO'], ['PUERTO ESCONDIDO OAX', 'PUERTO ESCONDIDO']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('PUERTO VALLARTA').ciudad, 'PUERTO VALLARTA'); assert.equal(ciudadDeSucursal('AGUASCALIENTES NORTE').ciudad, 'AGUASCALIENTES');
+  assert.equal(ciudadDeSucursal('PLAZA AV TULUM CANCUN').ciudad, 'CANCUN'); assert.equal(ciudadDeSucursal('LEON SILAO').ciudad === 'SILAO' || ciudadDeSucursal('LEON SILAO').ciudad === 'LEON', true);
+  assert.equal(nombreCiudad('TEPATITLAN'), 'Tepatitlán'); assert.equal(nombreCiudad('APATZINGAN'), 'Apatzingán'); assert.equal(nombreCiudad('AGUA PRIETA'), 'Agua Prieta');
+  for (const [e, c] of [['JALISCO', 'GUADALAJARA'], ['GUANAJUATO', 'LEON'], ['MICHOACAN', 'MORELIA'], ['PUEBLA', 'PUEBLA'], ['OAXACA', 'OAXACA'], ['SONORA', 'HERMOSILLO']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
