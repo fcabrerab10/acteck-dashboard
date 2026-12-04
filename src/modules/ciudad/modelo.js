@@ -471,6 +471,17 @@ export const CIUDADES = {
   ARANDAS: { lat: 20.71, lon: -102.35, estado: 'JALISCO' },
   COLOTLAN: { lat: 22.11, lon: -103.27, estado: 'JALISCO' },
   CUENCAME: { lat: 24.87, lon: -103.70, estado: 'DURANGO' },
+  // 4.19.65: municipios con tiendas que no caían en ninguna ciudad (Puebla, Jalisco, Edomex, Chihuahua, Chiapas). Al final, por `CIUDAD_POR_ESTADO`.
+  // «Ciudad Hidalgo» (Mich./Chis.), «Loreto» (BCS/Zac.), «Lerma» (Edomex/Camp.) y «Cuauhtémoc» (Chih./CDMX) no, por ambiguos.
+  ZACAPOAXTLA: { lat: 19.88, lon: -97.59, estado: 'PUEBLA' },
+  TLATLAUQUITEPEC: { lat: 19.85, lon: -97.50, estado: 'PUEBLA' },
+  TOTOTLAN: { lat: 20.54, lon: -102.79, estado: 'JALISCO' },
+  'SAN MIGUEL EL ALTO': { lat: 21.03, lon: -102.40, estado: 'JALISCO' },
+  OJUELOS: { lat: 21.86, lon: -101.59, estado: 'JALISCO' },
+  JOCOTITLAN: { lat: 19.71, lon: -99.79, estado: 'ESTADO DE MEXICO' },
+  TEMOAYA: { lat: 19.47, lon: -99.59, estado: 'ESTADO DE MEXICO' },
+  GUACHOCHI: { lat: 26.82, lon: -107.07, estado: 'CHIHUAHUA' },
+  ARRIAGA: { lat: 16.24, lon: -93.90, estado: 'CHIAPAS' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -634,7 +645,7 @@ const ACENTOS = { MERIDA: 'Mérida', ENRIQUEZ: 'Enríquez', JUAREZ: 'Juárez', C
   // 4.12.103: palabras comunes de plazas y sucursales del ERP (antes «Galerias», «Aragon», «Malecon», «Almacen», «Satelite»).
   GALERIAS: 'Galerías', ARAGON: 'Aragón', MALECON: 'Malecón', ALMACEN: 'Almacén', SATELITE: 'Satélite', JARDIN: 'Jardín',
   // 4.12.105: más municipios con acento (antes «El Marques», «Paraiso», «Moroleon», «Tizimin», «Cuatro Cienegas», «Villa de Alvarez»).
-  MARQUES: 'Marqués', PARAISO: 'Paraíso', MOROLEON: 'Moroleón', TIZIMIN: 'Tizimín', TACAMBARO: 'Tacámbaro', MULEGE: 'Mulegé', COMONDU: 'Comondú', MUZQUIZ: 'Múzquiz', CIENEGAS: 'Ciénegas', CIENEGA: 'Ciénega', BALANCAN: 'Balancán', CHAMPOTON: 'Champotón', ESCARCEGA: 'Escárcega', CALKINI: 'Calkiní', HECELCHAKAN: 'Hecelchakán', UMAN: 'Umán', KANASIN: 'Kanasín', TAMUIN: 'Tamuín', EBANO: 'Ébano', NOCHISTLAN: 'Nochistlán', CUENCAME: 'Cuencamé', CANATLAN: 'Canatlán', MAPIMI: 'Mapimí', ARMERIA: 'Armería', ALVAREZ: 'Álvarez', PURUANDIRO: 'Puruándiro', YURECUARO: 'Yurécuaro', TANGANCICUARO: 'Tangancícuaro', MARAVATIO: 'Maravatío', ZACUALTIPAN: 'Zacualtipán', IZUCAR: 'Izúcar', PESQUERIA: 'Pesquería', ANAHUAC: 'Anáhuac',
+  MARQUES: 'Marqués', PARAISO: 'Paraíso', MOROLEON: 'Moroleón', TIZIMIN: 'Tizimín', TACAMBARO: 'Tacámbaro', MULEGE: 'Mulegé', COMONDU: 'Comondú', MUZQUIZ: 'Múzquiz', CIENEGAS: 'Ciénegas', CIENEGA: 'Ciénega', BALANCAN: 'Balancán', CHAMPOTON: 'Champotón', ESCARCEGA: 'Escárcega', CALKINI: 'Calkiní', HECELCHAKAN: 'Hecelchakán', UMAN: 'Umán', KANASIN: 'Kanasín', TAMUIN: 'Tamuín', EBANO: 'Ébano', NOCHISTLAN: 'Nochistlán', CUENCAME: 'Cuencamé', JOCOTITLAN: 'Jocotitlán', CANATLAN: 'Canatlán', MAPIMI: 'Mapimí', ARMERIA: 'Armería', ALVAREZ: 'Álvarez', PURUANDIRO: 'Puruándiro', YURECUARO: 'Yurécuaro', TANGANCICUARO: 'Tangancícuaro', MARAVATIO: 'Maravatío', ZACUALTIPAN: 'Zacualtipán', IZUCAR: 'Izúcar', PESQUERIA: 'Pesquería', ANAHUAC: 'Anáhuac',
   // 4.12.157: más municipios y plazas con acento (antes «Colon, Qro.», «Villagran», «Pabellon de Arteaga», «Ciudad Constitucion», «Cihuatlan»).
   COLON: 'Colón', VILLAGRAN: 'Villagrán', HUANIMARO: 'Huanímaro', CUERAMARO: 'Cuerámaro', FORTIN: 'Fortín', PABELLON: 'Pabellón', TEPEZALA: 'Tepezalá', JALTIPAN: 'Jáltipan', CONSTITUCION: 'Constitución', ZIMAPAN: 'Zimapán', PERIFERICO: 'Periférico', PANTITLAN: 'Pantitlán', TECALITLAN: 'Tecalitlán', COLOTLAN: 'Colotlán', CIHUATLAN: 'Cihuatlán', TOMATLAN: 'Tomatlán', IXTLAHUACAN: 'Ixtlahuacán', JUANACATLAN: 'Juanacatlán', CUQUIO: 'Cuquío', ETZATLAN: 'Etzatlán', HOPELCHEN: 'Hopelchén', NOCHIXTLAN: 'Nochixtlán', CHERAN: 'Cherán', MATIAS: 'Matías', ALAMO: 'Álamo',
   // 4.12.158: más municipios de Jalisco y el Bajío (antes «Poncitlan», «Tototlan», «Cortazar», «Union de Tula», «Purificacion»).
@@ -2588,6 +2599,10 @@ const ALIAS = {
   'NUEVA ROSITA COAH': 'NUEVA ROSITA', 'SAN JUAN DE SABINAS': 'NUEVA ROSITA', 'CUATROCIENEGAS': 'CUATRO CIENEGAS', 'CUATRO CIENEGAS DE CARRANZA': 'CUATRO CIENEGAS', 'CUATRO CIENEGAS COAH': 'CUATRO CIENEGAS',
   'EL FUERTE SIN': 'EL FUERTE',
   'ARANDAS JAL': 'ARANDAS', 'COLOTLAN JAL': 'COLOTLAN', 'CUENCAME DGO': 'CUENCAME', 'CUENCAME DE CENICEROS': 'CUENCAME',
+  // 4.19.65: abreviaturas con estado (para ganarle a «PUE», «JAL», «MEX», «CHIH», «CHIS») y nombres largos.
+  'ZACAPOAXTLA PUE': 'ZACAPOAXTLA', 'TLATLAUQUITEPEC PUE': 'TLATLAUQUITEPEC', 'TOTOTLAN JAL': 'TOTOTLAN', 'SAN MIGUEL EL ALTO JAL': 'SAN MIGUEL EL ALTO',
+  'OJUELOS DE JALISCO': 'OJUELOS', 'OJUELOS JAL': 'OJUELOS', 'JOCOTITLAN MEX': 'JOCOTITLAN', 'JOCOTITLAN EDO MEX': 'JOCOTITLAN', 'TEMOAYA MEX': 'TEMOAYA', 'TEMOAYA EDO MEX': 'TEMOAYA',
+  'GUACHOCHI CHIH': 'GUACHOCHI', 'ARRIAGA CHIS': 'ARRIAGA',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
@@ -2611,7 +2626,7 @@ export function ciudadDeSucursal(nombre) {
   if (w.length >= 4 && !PARCIAL_GENERICO.has(w)) for (const k of Object.keys(CIUDADES)) if (k.length > 5 && (` ${k} `.includes(` ${w} `) || (w.length >= 6 && !w.includes(' ') && k.split(' ').some((p) => p.startsWith(w))))) return { ciudad: k, virtual: false };
   return { ciudad: null, virtual: false };
 }
-const PARCIAL_GENERICO = new Set(['HIDALGO', 'VALLE', 'VALLE DE', 'SANTIAGO', 'BRAVO', 'DOLORES', 'SAN JOSE', 'JOSE', 'DE LA SAL', 'LA SAL', 'ISLA', 'SANTA', 'ZAPOTLAN', 'RINCON', 'PABELLON', 'ARTEAGA', 'IXTLAN', 'DEL RIO', 'CERRO', 'AZUL']);
+const PARCIAL_GENERICO = new Set(['HIDALGO', 'VALLE', 'VALLE DE', 'SANTIAGO', 'BRAVO', 'DOLORES', 'SAN JOSE', 'JOSE', 'DE LA SAL', 'LA SAL', 'ISLA', 'SANTA', 'ZAPOTLAN', 'RINCON', 'PABELLON', 'ARTEAGA', 'IXTLAN', 'DEL RIO', 'CERRO', 'AZUL', 'SAN MIGUEL', 'MIGUEL', 'ALTO', 'EL ALTO', 'MIGUEL EL ALTO']);
 const ALIAS_LARGOS = Object.entries(ALIAS).sort((a, b) => b[0].length - a[0].length);
 const CIUDADES_LARGAS = Object.keys(CIUDADES).sort((a, b) => b.length - a.length);
 

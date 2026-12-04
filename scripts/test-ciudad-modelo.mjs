@@ -3736,6 +3736,16 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Zacapoaxtla, Tlatlauquitepec, Tototlán, San Miguel el Alto, Ojuelos, Jocotitlán, Temoaya, Guachochi y Arriaga (4.19.65)', () => {
+  for (const [n, c] of [['Zacapoaxtla Pue.', 'ZACAPOAXTLA'], ['COPPEL ZACAPOAXTLA', 'ZACAPOAXTLA'], ['Tlatlauquitepec Pue.', 'TLATLAUQUITEPEC'], ['Tototlán Jal.', 'TOTOTLAN'],
+    ['San Miguel el Alto Jal.', 'SAN MIGUEL EL ALTO'], ['AURRERA SAN MIGUEL EL ALTO', 'SAN MIGUEL EL ALTO'], ['Ojuelos de Jalisco', 'OJUELOS'], ['Jocotitlán Edo. Mex.', 'JOCOTITLAN'],
+    ['Temoaya Edo. Mex.', 'TEMOAYA'], ['Guachochi Chih.', 'GUACHOCHI'], ['Arriaga Chis.', 'ARRIAGA'], ['COPPEL ARRIAGA', 'ARRIAGA'],
+    ['GUADALAJARA CENTRO', 'GUADALAJARA'], ['TOLUCA CENTRO', 'TOLUCA'], ['PUEBLA CENTRO', 'PUEBLA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['SAN MIGUEL', 'ALTO', 'EL ALTO', 'MIGUEL', 'CIUDAD HIDALGO', 'LORETO']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('TOTOTLAN'), 'Tototlán'); assert.equal(nombreCiudad('JOCOTITLAN'), 'Jocotitlán'); assert.equal(nombreCiudad('SAN MIGUEL EL ALTO'), 'San Miguel el Alto');
+  for (const [e, c] of [['PUEBLA', 'PUEBLA'], ['JALISCO', 'GUADALAJARA'], ['ESTADO DE MEXICO', 'TOLUCA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+  for (const [e, c] of [['CHIHUAHUA', 'GUACHOCHI'], ['CHIAPAS', 'ARRIAGA']]) assert.notEqual(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
 test('ciudadDeSucursal(): Sabinas Hidalgo, Sabinas, Nueva Rosita, Cuatro Ciénegas, El Fuerte, Arandas, Colotlán y Cuencamé (4.19.64)', () => {
   for (const [n, c] of [['Sabinas Hidalgo N.L.', 'SABINAS HIDALGO'], ['COPPEL SABINAS HIDALGO', 'SABINAS HIDALGO'], ['Sabinas Coah.', 'SABINAS'], ['AURRERA SABINAS', 'SABINAS'],
     ['Nueva Rosita Coah.', 'NUEVA ROSITA'], ['San Juan de Sabinas', 'NUEVA ROSITA'], ['Cuatro Ciénegas de Carranza', 'CUATRO CIENEGAS'], ['Cuatrociénegas', 'CUATRO CIENEGAS'],
