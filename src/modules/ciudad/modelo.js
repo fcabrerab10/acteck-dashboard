@@ -461,6 +461,16 @@ export const CIUDADES = {
   CHARCAS: { lat: 23.13, lon: -101.11, estado: 'SAN LUIS POTOSI' },
   CEDRAL: { lat: 23.82, lon: -100.73, estado: 'SAN LUIS POTOSI' },
   ELOTA: { lat: 23.92, lon: -106.89, estado: 'SINALOA' },
+  // 4.19.64: municipios del norte con tiendas que no caían en ninguna ciudad (NL, Coahuila, Sinaloa, Jalisco, Durango). Al final, por `CIUDAD_POR_ESTADO`.
+  // «Frontera» (Coah./Tab.), «Empalme» («Empalme Escobedo», Gto.) y «Cadereyta» (NL/Qro.) no, por ambiguos; «San Luis Río Colorado» tampoco (pasa de 20 letras en la etiqueta); «Linares» sigue fuera (4.19.41).
+  'SABINAS HIDALGO': { lat: 26.51, lon: -100.18, estado: 'NUEVO LEON' },
+  SABINAS: { lat: 27.85, lon: -101.12, estado: 'COAHUILA' },
+  'NUEVA ROSITA': { lat: 27.94, lon: -101.22, estado: 'COAHUILA' },
+  'CUATRO CIENEGAS': { lat: 26.99, lon: -102.07, estado: 'COAHUILA' },
+  'EL FUERTE': { lat: 26.42, lon: -108.62, estado: 'SINALOA' },
+  ARANDAS: { lat: 20.71, lon: -102.35, estado: 'JALISCO' },
+  COLOTLAN: { lat: 22.11, lon: -103.27, estado: 'JALISCO' },
+  CUENCAME: { lat: 24.87, lon: -103.70, estado: 'DURANGO' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2573,6 +2583,11 @@ const ALIAS = {
   'TEPOTZOTLAN MEX': 'TEPOTZOTLAN', 'TEPOTZOTLAN EDO MEX': 'TEPOTZOTLAN', 'ACAMBAY MEX': 'ACAMBAY', 'ACAMBAY DE RUIZ CASTANEDA': 'ACAMBAY', 'TEMASCALCINGO MEX': 'TEMASCALCINGO',
   'TANGANCICUARO MICH': 'TANGANCICUARO', 'TANGANCICUARO DE ARISTA': 'TANGANCICUARO', 'TLAHUALILO DGO': 'TLAHUALILO', 'TLAHUALILO DE ZARAGOZA': 'TLAHUALILO', 'MAPIMI DGO': 'MAPIMI',
   'CHARCAS SLP': 'CHARCAS', 'CEDRAL SLP': 'CEDRAL', 'ELOTA SIN': 'ELOTA', 'LA CRUZ DE ELOTA': 'ELOTA',
+  // 4.19.64: abreviaturas con estado (para ganarle a «NL», «COAH», «SIN», «JAL», «DGO») y nombres largos.
+  'SABINAS HIDALGO NL': 'SABINAS HIDALGO', 'SABINAS HGO NL': 'SABINAS HIDALGO', 'SABINAS COAH': 'SABINAS',
+  'NUEVA ROSITA COAH': 'NUEVA ROSITA', 'SAN JUAN DE SABINAS': 'NUEVA ROSITA', 'CUATROCIENEGAS': 'CUATRO CIENEGAS', 'CUATRO CIENEGAS DE CARRANZA': 'CUATRO CIENEGAS', 'CUATRO CIENEGAS COAH': 'CUATRO CIENEGAS',
+  'EL FUERTE SIN': 'EL FUERTE',
+  'ARANDAS JAL': 'ARANDAS', 'COLOTLAN JAL': 'COLOTLAN', 'CUENCAME DGO': 'CUENCAME', 'CUENCAME DE CENICEROS': 'CUENCAME',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();

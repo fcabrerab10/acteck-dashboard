@@ -3736,6 +3736,17 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Sabinas Hidalgo, Sabinas, Nueva Rosita, Cuatro Ciénegas, El Fuerte, Arandas, Colotlán y Cuencamé (4.19.64)', () => {
+  for (const [n, c] of [['Sabinas Hidalgo N.L.', 'SABINAS HIDALGO'], ['COPPEL SABINAS HIDALGO', 'SABINAS HIDALGO'], ['Sabinas Coah.', 'SABINAS'], ['AURRERA SABINAS', 'SABINAS'],
+    ['Nueva Rosita Coah.', 'NUEVA ROSITA'], ['San Juan de Sabinas', 'NUEVA ROSITA'], ['Cuatro Ciénegas de Carranza', 'CUATRO CIENEGAS'], ['Cuatrociénegas', 'CUATRO CIENEGAS'],
+    ['El Fuerte Sin.', 'EL FUERTE'],
+    ['Arandas Jal.', 'ARANDAS'], ['COPPEL ARANDAS', 'ARANDAS'], ['Colotlán Jal.', 'COLOTLAN'], ['Cuencamé de Ceniceros', 'CUENCAME'], ['Cuencamé Dgo.', 'CUENCAME'],
+    ['SAN LUIS POTOSI CENTRO', 'SAN LUIS POTOSI'], ['MONTERREY CUMBRES', 'MONTERREY']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['FRONTERA', 'EMPALME', 'CADEREYTA', 'TECOLOTLAN', 'LINARES']) assert.notEqual(ciudadDeSucursal(n).ciudad, n === 'TECOLOTLAN' ? 'COLOTLAN' : n, n);
+  assert.equal(nombreCiudad('CUATRO CIENEGAS'), 'Cuatro Ciénegas'); assert.equal(nombreCiudad('CUENCAME'), 'Cuencamé'); assert.equal(nombreCiudad('COLOTLAN'), 'Colotlán');
+  for (const [e, c] of [['NUEVO LEON', 'MONTERREY'], ['COAHUILA', 'SALTILLO'], ['SONORA', 'HERMOSILLO'], ['SINALOA', 'CULIACAN'], ['JALISCO', 'GUADALAJARA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+  assert.notEqual(CIUDAD_POR_ESTADO.DURANGO, 'CUENCAME', 'DURANGO no cambia');
+});
 test('ciudadDeSucursal(): Tepotzotlán, Acambay, Temascalcingo, Tangancícuaro, Tlahualilo, Mapimí, Charcas, Cedral y Elota (4.19.63)', () => {
   for (const [n, c] of [['TEPOTZOTLAN', 'TEPOTZOTLAN'], ['Tepotzotlán Edo. Mex.', 'TEPOTZOTLAN'], ['Acambay de Ruiz Castañeda', 'ACAMBAY'], ['COPPEL ACAMBAY', 'ACAMBAY'], ['Temascalcingo Mex.', 'TEMASCALCINGO'],
     ['Tangancícuaro de Arista', 'TANGANCICUARO'], ['Tangancícuaro Mich.', 'TANGANCICUARO'], ['Tlahualilo de Zaragoza', 'TLAHUALILO'], ['Mapimí Dgo.', 'MAPIMI'], ['Charcas SLP', 'CHARCAS'], ['CEDRAL SLP', 'CEDRAL'],
