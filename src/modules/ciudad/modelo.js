@@ -610,6 +610,17 @@ export const CIUDADES = {
   QUITUPAN: { lat: 19.92, lon: -102.87, estado: 'JALISCO' },
   'VALLE DE JUAREZ': { lat: 19.81, lon: -102.94, estado: 'JALISCO' },
   JILOTLAN: { lat: 19.37, lon: -103.02, estado: 'JALISCO' },
+  // 4.19.78: Jalisco (Costa Sur, Sierra de Amula, Altos). «Tolimán», «Zapotitlán», «Ahualulco», «Villa Hidalgo», «Jesús María» y «El Arenal»
+  // no (homónimos en Qro., Pue., SLP, Nay., Ags., Hgo.); «Ixtlahuacán del Río» no (choca con el alias de Ixtlahuacán de los Membrillos).
+  TONAYA: { lat: 19.79, lon: -103.97, estado: 'JALISCO' },
+  TUXCACUESCO: { lat: 19.70, lon: -103.98, estado: 'JALISCO' },
+  ATENGUILLO: { lat: 20.42, lon: -104.49, estado: 'JALISCO' },
+  'ZAPOTLAN DEL REY': { lat: 20.47, lon: -102.92, estado: 'JALISCO' },
+  'UNION DE SAN ANTONIO': { lat: 21.13, lon: -102.00, estado: 'JALISCO' },
+  'CANADAS DE OBREGON': { lat: 21.15, lon: -102.69, estado: 'JALISCO' },
+  'VALLE DE GUADALUPE': { lat: 21.00, lon: -102.62, estado: 'JALISCO' },
+  'CASIMIRO CASTILLO': { lat: 19.60, lon: -104.43, estado: 'JALISCO' },
+  'VILLA PURIFICACION': { lat: 19.72, lon: -104.60, estado: 'JALISCO' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -797,7 +808,9 @@ const ACENTOS = { MERIDA: 'Mérida', ENRIQUEZ: 'Enríquez', JUAREZ: 'Juárez', C
   // 4.19.72
   METZTITLAN: 'Metztitlán', KANTUNILKIN: 'Kantunilkín',
   // 4.19.77
-  MEXTICACAN: 'Mexticacán', CHIQUILISTLAN: 'Chiquilistlán' };
+  MEXTICACAN: 'Mexticacán', CHIQUILISTLAN: 'Chiquilistlán',
+  // 4.19.78
+  CANADAS: 'Cañadas' };
 const CONECTORES = new Set(['DE', 'DEL', 'LA', 'LAS', 'LOS', 'Y', 'EL']);
 const EDO_SIGLA = Object.fromEntries(['AGS', 'CAMP', 'CHIS', 'CHIH', 'COAH', 'COL', 'DGO', 'GTO', 'GRO', 'HGO', 'JAL', 'MEX', 'MICH', 'MOR', 'NAY', 'OAX', 'PUE', 'QRO', 'SIN', 'SON', 'TAB', 'TAMPS', 'TLAX', 'VER', 'YUC', 'ZAC']
   .map((s) => [s, `${s}.`]).concat([['NL', 'N.L.'], ['SLP', 'S.L.P.'], ['BC', 'B.C.'], ['BCS', 'B.C.S.'], ['QROO', 'Q. ROO']]));
@@ -2797,6 +2810,11 @@ const ALIAS = {
   'CHIQUILISTLAN JAL': 'CHIQUILISTLAN', 'MEZQUITIC JAL': 'MEZQUITIC', 'TOTATICHE JAL': 'TOTATICHE', 'QUITUPAN JAL': 'QUITUPAN',
   'VALLE DE JUAREZ': 'VALLE DE JUAREZ', 'VALLE DE JUAREZ JAL': 'VALLE DE JUAREZ','JILOTLAN JAL': 'JILOTLAN', 'JILOTLAN DE LOS DOLORES': 'JILOTLAN',
   'EL SALTO JAL': 'GUADALAJARA', 'EL SALTO JALISCO': 'GUADALAJARA',
+  // 4.19.78: con estado (para ganarle a «JAL») y nombres cortos o largos; «Valle de Guadalupe» como alias para ganarle a «GUADALUPE» → Monterrey.
+  'TONAYA JAL': 'TONAYA', 'TUXCACUESCO JAL': 'TUXCACUESCO', 'ATENGUILLO JAL': 'ATENGUILLO', 'ZAPOTLAN DEL REY JAL': 'ZAPOTLAN DEL REY',
+  'UNION DE SAN ANTONIO JAL': 'UNION DE SAN ANTONIO', 'CANADAS DE OBREGON JAL': 'CANADAS DE OBREGON', 'CANADAS JAL': 'CANADAS DE OBREGON',
+  'VALLE DE GUADALUPE': 'VALLE DE GUADALUPE', 'VALLE DE GUADALUPE JAL': 'VALLE DE GUADALUPE', 'CASIMIRO CASTILLO JAL': 'CASIMIRO CASTILLO', 'LA RESOLANA': 'CASIMIRO CASTILLO',
+  'VILLA PURIFICACION JAL': 'VILLA PURIFICACION', 'PURIFICACION JAL': 'VILLA PURIFICACION',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
@@ -2820,7 +2838,8 @@ export function ciudadDeSucursal(nombre) {
   if (w.length >= 4 && !PARCIAL_GENERICO.has(w)) for (const k of Object.keys(CIUDADES)) if (k.length > 5 && (` ${k} `.includes(` ${w} `) || (w.length >= 6 && !w.includes(' ') && k.split(' ').some((p) => p.startsWith(w))))) return { ciudad: k, virtual: false };
   return { ciudad: null, virtual: false };
 }
-const PARCIAL_GENERICO = new Set(['HIDALGO', 'VALLE', 'VALLE DE', 'SANTIAGO', 'BRAVO', 'DOLORES', 'SAN JOSE', 'JOSE', 'DE LA SAL', 'LA SAL', 'ISLA', 'SANTA', 'ZAPOTLAN', 'RINCON', 'PABELLON', 'ARTEAGA', 'IXTLAN', 'DEL RIO', 'CERRO', 'AZUL', 'SAN MIGUEL', 'MIGUEL', 'ALTO', 'EL ALTO', 'MIGUEL EL ALTO', 'TIERRA', 'BLANCA', 'LOMA', 'BONITA', 'MATIAS', 'ROMERO', 'SAN ANDRES', 'ANDRES', 'FRONTERA', 'PUENTE', 'PUENTE DE', 'ATOYAC', 'COYUCA', 'ALTAMIRANO', 'BENITEZ', 'ALVAREZ', 'DE ALVAREZ', 'DE BENITEZ', 'GRANDE', 'EL GRANDE', 'JULIAN', 'SAN JULIAN', 'ATOTONILCO', 'TIZAPAN', 'DIAZ', 'DE DIAZ', 'MANUEL', 'ROSAS', 'REYES', 'DE REYES', 'VILLA', 'VILLA DE', 'DEL RINCON', 'SANTA CRUZ', 'TIZAPAN EL', 'ACATLAN', 'DE JUAREZ', 'UNION', 'UNION DE', 'MARTIN', 'SAN MARTIN', 'MARTIN HIDALGO', 'CORONA', 'VILLA CORONA DE', 'DE LOS', 'MEMBRILLOS', 'LOS MEMBRILLOS']);
+const PARCIAL_GENERICO = new Set(['HIDALGO', 'VALLE', 'VALLE DE', 'SANTIAGO', 'BRAVO', 'DOLORES', 'SAN JOSE', 'JOSE', 'DE LA SAL', 'LA SAL', 'ISLA', 'SANTA', 'ZAPOTLAN', 'RINCON', 'PABELLON', 'ARTEAGA', 'IXTLAN', 'DEL RIO', 'CERRO', 'AZUL', 'SAN MIGUEL', 'MIGUEL', 'ALTO', 'EL ALTO', 'MIGUEL EL ALTO', 'TIERRA', 'BLANCA', 'LOMA', 'BONITA', 'MATIAS', 'ROMERO', 'SAN ANDRES', 'ANDRES', 'FRONTERA', 'PUENTE', 'PUENTE DE', 'ATOYAC', 'COYUCA', 'ALTAMIRANO', 'BENITEZ', 'ALVAREZ', 'DE ALVAREZ', 'DE BENITEZ', 'GRANDE', 'EL GRANDE', 'JULIAN', 'SAN JULIAN', 'ATOTONILCO', 'TIZAPAN', 'DIAZ', 'DE DIAZ', 'MANUEL', 'ROSAS', 'REYES', 'DE REYES', 'VILLA', 'VILLA DE', 'DEL RINCON', 'SANTA CRUZ', 'TIZAPAN EL', 'ACATLAN', 'DE JUAREZ', 'UNION', 'UNION DE', 'MARTIN', 'SAN MARTIN', 'MARTIN HIDALGO', 'CORONA', 'VILLA CORONA DE', 'DE LOS', 'MEMBRILLOS', 'LOS MEMBRILLOS',
+  'SAN ANTONIO', 'DE SAN ANTONIO', 'ANTONIO', 'DEL REY', 'DE OBREGON', 'CASIMIRO', 'CASTILLO', 'PURIFICACION', 'VILLA PURIFICACION DE']);
 const ALIAS_LARGOS = Object.entries(ALIAS).sort((a, b) => b[0].length - a[0].length);
 const CIUDADES_LARGAS = Object.keys(CIUDADES).sort((a, b) => b.length - a.length);
 

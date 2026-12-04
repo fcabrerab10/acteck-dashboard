@@ -3736,6 +3736,17 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Tonaya, Tuxcacuesco, Atenguillo, Zapotlán del Rey, Unión de San Antonio, Cañadas de Obregón, Valle de Guadalupe, Casimiro Castillo y Villa Purificación (4.19.78)', () => {
+  for (const [n, c] of [['Tonaya Jal.', 'TONAYA'], ['TUXCACUESCO', 'TUXCACUESCO'], ['Atenguillo', 'ATENGUILLO'], ['Zapotlán del Rey', 'ZAPOTLAN DEL REY'], ['ZAPOTLAN DEL REY JAL', 'ZAPOTLAN DEL REY'],
+    ['Unión de San Antonio', 'UNION DE SAN ANTONIO'], ['Cañadas de Obregón', 'CANADAS DE OBREGON'], ['Cañadas Jal.', 'CANADAS DE OBREGON'], ['SUC VALLE DE GUADALUPE', 'VALLE DE GUADALUPE'],
+    ['Casimiro Castillo Jal.', 'CASIMIRO CASTILLO'], ['La Resolana', 'CASIMIRO CASTILLO'], ['Villa Purificación', 'VILLA PURIFICACION'], ['Purificación Jal.', 'VILLA PURIFICACION'],
+    ['CIUDAD OBREGON', 'CIUDAD OBREGON'], ['OBREGON', 'CIUDAD OBREGON'], ['ZAPOTLANEJO', 'ZAPOTLANEJO'], ['CD GUZMAN', 'CIUDAD GUZMAN'], ['VALLE DE JUAREZ', 'VALLE DE JUAREZ'], ['GUADALAJARA', 'GUADALAJARA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('GUADALUPE').ciudad, 'MONTERREY');
+  for (const n of ['SAN ANTONIO', 'ANTONIO', 'DEL REY', 'CASTILLO', 'CASIMIRO', 'PURIFICACION', 'DE OBREGON']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('CANADAS DE OBREGON'), 'Cañadas de Obregón'); assert.equal(nombreCiudad('ZAPOTLAN DEL REY'), 'Zapotlán del Rey');
+  assert.equal(nombreCiudad('UNION DE SAN ANTONIO'), 'Unión de San Antonio'); assert.equal(nombreCiudad('VILLA PURIFICACION'), 'Villa Purificación');
+  assert.equal(CIUDAD_POR_ESTADO.JALISCO, 'GUADALAJARA');
+});
 test('ciudadDeSucursal(): Mexticacán, Techaluta, Amacueca, Chiquilistlán, Mezquitic, Totatiche, Quitupan, Valle de Juárez, Jilotlán y El Salto (4.19.77)', () => {
   for (const [n, c] of [['Mexticacán Jal.', 'MEXTICACAN'], ['Techaluta de Montenegro', 'TECHALUTA'], ['AMACUECA', 'AMACUECA'], ['Chiquilistlán Jal.', 'CHIQUILISTLAN'],
     ['Mezquitic', 'MEZQUITIC'], ['COPPEL TOTATICHE', 'TOTATICHE'], ['Quitupan Jal.', 'QUITUPAN'], ['Valle de Juárez', 'VALLE DE JUAREZ'], ['SUC VALLE DE JUAREZ', 'VALLE DE JUAREZ'],
