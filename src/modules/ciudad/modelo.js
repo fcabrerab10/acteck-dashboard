@@ -599,6 +599,17 @@ export const CIUDADES = {
   AYOTLAN: { lat: 20.53, lon: -102.33, estado: 'JALISCO' },
   OJOCALIENTE: { lat: 22.57, lon: -102.26, estado: 'ZACATECAS' },
   MOYAHUA: { lat: 21.27, lon: -103.16, estado: 'ZACATECAS' },
+  // 4.19.77: Jalisco (Altos, Sur, Norte y Sureste). «Atemajac» no (colonia de Zapopan), «Bolaños» y «Villa Guerrero» no (calles
+  // comunes), «Valle» y «Dolores» sueltos siguen genéricos; «El Salto» sólo con «Jal.» (también hay uno en Durango) y es conurbado de GDL.
+  MEXTICACAN: { lat: 21.27, lon: -102.78, estado: 'JALISCO' },
+  TECHALUTA: { lat: 20.08, lon: -103.54, estado: 'JALISCO' },
+  AMACUECA: { lat: 20.01, lon: -103.60, estado: 'JALISCO' },
+  CHIQUILISTLAN: { lat: 20.09, lon: -103.86, estado: 'JALISCO' },
+  MEZQUITIC: { lat: 22.39, lon: -103.72, estado: 'JALISCO' },
+  TOTATICHE: { lat: 21.93, lon: -103.44, estado: 'JALISCO' },
+  QUITUPAN: { lat: 19.92, lon: -102.87, estado: 'JALISCO' },
+  'VALLE DE JUAREZ': { lat: 19.81, lon: -102.94, estado: 'JALISCO' },
+  JILOTLAN: { lat: 19.37, lon: -103.02, estado: 'JALISCO' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -784,7 +795,9 @@ const ACENTOS = { MERIDA: 'Mérida', ENRIQUEZ: 'Enríquez', JUAREZ: 'Juárez', C
   // 4.19.71
   TANCITARO: 'Tancítaro',
   // 4.19.72
-  METZTITLAN: 'Metztitlán', KANTUNILKIN: 'Kantunilkín' };
+  METZTITLAN: 'Metztitlán', KANTUNILKIN: 'Kantunilkín',
+  // 4.19.77
+  MEXTICACAN: 'Mexticacán', CHIQUILISTLAN: 'Chiquilistlán' };
 const CONECTORES = new Set(['DE', 'DEL', 'LA', 'LAS', 'LOS', 'Y', 'EL']);
 const EDO_SIGLA = Object.fromEntries(['AGS', 'CAMP', 'CHIS', 'CHIH', 'COAH', 'COL', 'DGO', 'GTO', 'GRO', 'HGO', 'JAL', 'MEX', 'MICH', 'MOR', 'NAY', 'OAX', 'PUE', 'QRO', 'SIN', 'SON', 'TAB', 'TAMPS', 'TLAX', 'VER', 'YUC', 'ZAC']
   .map((s) => [s, `${s}.`]).concat([['NL', 'N.L.'], ['SLP', 'S.L.P.'], ['BC', 'B.C.'], ['BCS', 'B.C.S.'], ['QROO', 'Q. ROO']]));
@@ -2779,6 +2792,11 @@ const ALIAS = {
   'TENAMAXTLAN JAL': 'TENAMAXTLAN', 'IXTLAHUACAN JAL': 'IXTLAHUACAN', 'IXTLAHUACAN DE LOS MEMBRILLOS': 'IXTLAHUACAN', 'IXTLAHUACAN DE LOS MEMBRILLOS JAL': 'IXTLAHUACAN',
   'JUANACATLAN JAL': 'JUANACATLAN', 'AYOTLAN JAL': 'AYOTLAN', 'OJOCALIENTE ZAC': 'OJOCALIENTE', 'MOYAHUA ZAC': 'MOYAHUA',
   'MOYAHUA DE ESTRADA': 'MOYAHUA',
+  // 4.19.77: con estado (para ganarle a «JAL» y a «JUAREZ» → Cd. Juárez) y nombres largos; «El Salto Jal.» = Guadalajara (conurbado).
+  'MEXTICACAN JAL': 'MEXTICACAN', 'TECHALUTA JAL': 'TECHALUTA', 'TECHALUTA DE MONTENEGRO': 'TECHALUTA', 'AMACUECA JAL': 'AMACUECA',
+  'CHIQUILISTLAN JAL': 'CHIQUILISTLAN', 'MEZQUITIC JAL': 'MEZQUITIC', 'TOTATICHE JAL': 'TOTATICHE', 'QUITUPAN JAL': 'QUITUPAN',
+  'VALLE DE JUAREZ': 'VALLE DE JUAREZ', 'VALLE DE JUAREZ JAL': 'VALLE DE JUAREZ','JILOTLAN JAL': 'JILOTLAN', 'JILOTLAN DE LOS DOLORES': 'JILOTLAN',
+  'EL SALTO JAL': 'GUADALAJARA', 'EL SALTO JALISCO': 'GUADALAJARA',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();

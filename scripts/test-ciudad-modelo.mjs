@@ -3736,6 +3736,17 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Mexticacán, Techaluta, Amacueca, Chiquilistlán, Mezquitic, Totatiche, Quitupan, Valle de Juárez, Jilotlán y El Salto (4.19.77)', () => {
+  for (const [n, c] of [['Mexticacán Jal.', 'MEXTICACAN'], ['Techaluta de Montenegro', 'TECHALUTA'], ['AMACUECA', 'AMACUECA'], ['Chiquilistlán Jal.', 'CHIQUILISTLAN'],
+    ['Mezquitic', 'MEZQUITIC'], ['COPPEL TOTATICHE', 'TOTATICHE'], ['Quitupan Jal.', 'QUITUPAN'], ['Valle de Juárez', 'VALLE DE JUAREZ'], ['SUC VALLE DE JUAREZ', 'VALLE DE JUAREZ'],
+    ['Valle de Juárez Jal.', 'VALLE DE JUAREZ'], ['Jilotlán de los Dolores', 'JILOTLAN'], ['JILOTLAN JAL', 'JILOTLAN'], ['El Salto Jal.', 'GUADALAJARA'],
+    ['CD JUAREZ', 'CIUDAD JUAREZ'], ['JUAREZ', 'CIUDAD JUAREZ'], ['SUC JUAREZ', 'CIUDAD JUAREZ'], ['VALLE DE BRAVO', 'VALLE DE BRAVO'], ['TLAJOMULCO', 'GUADALAJARA'], ['GUADALAJARA', 'GUADALAJARA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['VALLE', 'VALLE DE', 'DOLORES', 'EL SALTO', 'ATEMAJAC']) assert.notEqual(ciudadDeSucursal(n).ciudad, 'VALLE DE JUAREZ', n);
+  assert.equal(ciudadDeSucursal('EL SALTO').ciudad, null); assert.equal(ciudadDeSucursal('ATEMAJAC').ciudad, null);
+  assert.equal(nombreCiudad('MEXTICACAN'), 'Mexticacán'); assert.equal(nombreCiudad('CHIQUILISTLAN'), 'Chiquilistlán');
+  assert.equal(nombreCiudad('VALLE DE JUAREZ'), 'Valle de Juárez'); assert.equal(nombreCiudad('JILOTLAN'), 'Jilotlán');
+  assert.equal(CIUDAD_POR_ESTADO.JALISCO, 'GUADALAJARA');
+});
 test('ciudadDeSucursal(): Amatitán, Hostotipaquillo, Acatlán de Juárez, Villa Corona, San Martín Hidalgo, Unión de Tula, Tenamaxtlán, Ixtlahuacán de los Membrillos, Juanacatlán, Ayotlán, Ojocaliente y Moyahua (4.19.76)', () => {
   for (const [n, c] of [['Amatitán Jal.', 'AMATITAN'], ['Hostotipaquillo', 'HOSTOTIPAQUILLO'], ['Acatlán de Juárez', 'ACATLAN DE JUAREZ'], ['Acatlán Jal.', 'ACATLAN DE JUAREZ'],
     ['Villa Corona Jal.', 'VILLA CORONA'], ['San Martín Hidalgo', 'SAN MARTIN HIDALGO'], ['Unión de Tula', 'UNION DE TULA'], ['Tenamaxtlán Jal.', 'TENAMAXTLAN'],
