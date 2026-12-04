@@ -2968,11 +2968,24 @@ const ALIAS = {
     for (const [k, v] of Object.entries(vecina)) for (const e of ['DGO', 'DURANGO']) m[`${k} ${e}`] = v;
     return m;
   })(),
+  // 4.19.92: Coahuila a la vecina más cercana del catálogo. Antes «Matamoros Coah.» caía en Matamoros (Tamps.), «Juárez Coah.» en
+  // Cd. Juárez y «Escobedo Coah.» en Monterrey; San Pedro de las Colonias, Arteaga, Castaños, Frontera y la mayoría no caían en ninguna.
+  // Homónimos sólo con estado («Coah.», «Coahuila»).
+  'SAN PEDRO DE LAS COLONIAS': 'TORREON', 'GENERAL CEPEDA': 'SALTILLO', 'GRAL CEPEDA': 'SALTILLO', CASTANOS: 'MONCLOVA', 'SAN BUENAVENTURA': 'MONCLOVA',
+  NADADORES: 'MONCLOVA', VIESCA: 'PARRAS', 'SIERRA MOJADA': 'TLAHUALILO', CANDELA: 'SABINAS HIDALGO', LAMADRID: 'CUATRO CIENEGAS', PALAU: 'MUZQUIZ',
+  ...(() => {
+    const m = {}, vecina = { 'SAN PEDRO': 'TORREON', MATAMOROS: 'TORREON', 'FRANCISCO I MADERO': 'TORREON', ARTEAGA: 'SALTILLO', FRONTERA: 'MONCLOVA',
+      ALLENDE: 'PIEDRAS NEGRAS', MORELOS: 'PIEDRAS NEGRAS', ZARAGOZA: 'PIEDRAS NEGRAS', NAVA: 'PIEDRAS NEGRAS', OCAMPO: 'CUATRO CIENEGAS',
+      PROGRESO: 'SABINAS', JUAREZ: 'SABINAS', ESCOBEDO: 'MONCLOVA', ABASOLO: 'MONCLOVA', SACRAMENTO: 'MONCLOVA', HIDALGO: 'NUEVO LAREDO',
+      GUERRERO: 'PIEDRAS NEGRAS', 'VILLA UNION': 'PIEDRAS NEGRAS', JIMENEZ: 'CIUDAD ACUNA' };
+    for (const [k, v] of Object.entries(vecina)) for (const e of ['COAH', 'COAHUILA']) m[`${k} ${e}`] = v;
+    return m;
+  })(),
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
-// 4.7.54: palabras completas (antes «WEBER PUEBLA» salía virtual) y «GENERAL ESCOBEDO» es municipio de Monterrey, no virtual (4.19.91: «General Simón Bolívar», Dgo., tampoco).
-const VIRTUAL = /(^|[^A-Z])(E-?COMMERCE|AMAZON|MERCADO ?LIBRE|ONLINE|EN LINEA|WEB|DIGITAL|CORPORATIVO|MATRIZ|GENERAL(?! ESCOBEDO| SIMON BOLIVAR)|CEDIS|SIN SUCURSAL)($|[^A-Z])/;
+// 4.7.54: palabras completas (antes «WEBER PUEBLA» salía virtual) y «GENERAL ESCOBEDO» es municipio de Monterrey, no virtual (4.19.91: «General Simón Bolívar», Dgo., ni 4.19.92: «General Cepeda», Coah.).
+const VIRTUAL = /(^|[^A-Z])(E-?COMMERCE|AMAZON|MERCADO ?LIBRE|ONLINE|EN LINEA|WEB|DIGITAL|CORPORATIVO|MATRIZ|GENERAL(?! ESCOBEDO| SIMON BOLIVAR| CEPEDA)|CEDIS|SIN SUCURSAL)($|[^A-Z])/;
 
 /** Ciudad de una sucursal por su nombre. `null` si es virtual (e-commerce) o no se reconoce. */
 export function ciudadDeSucursal(nombre) {

@@ -3753,6 +3753,14 @@ test('ciudadDeSucursal(): Zacatecas: Río Grande al catálogo; Guadalupe Zac. y 
   for (const n of ['Calera', 'Grande', 'Juan Aldama', 'Nieves', 'Loreto', 'Villanueva', 'Jalpa', 'Tabasco']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
   assert.equal(nombreCiudad('RIO GRANDE'), 'Río Grande'); assert.equal(CIUDAD_POR_ESTADO.ZACATECAS, 'ZACATECAS');
 });
+test('ciudadDeSucursal(): Coahuila a la vecina más cercana; Matamoros Coah. ya no en Tamaulipas ni Juárez Coah. en Chihuahua (4.19.92)', () => {
+  for (const [n, c] of [['Matamoros Coah.', 'TORREON'], ['San Pedro de las Colonias', 'TORREON'], ['San Pedro Coah.', 'TORREON'], ['Francisco I. Madero Coah.', 'TORREON'],
+    ['Arteaga Coah.', 'SALTILLO'], ['General Cepeda', 'SALTILLO'], ['Frontera Coah.', 'MONCLOVA'], ['Castaños', 'MONCLOVA'], ['Nadadores', 'MONCLOVA'],
+    ['Escobedo Coah.', 'MONCLOVA'], ['Juárez Coah.', 'SABINAS'], ['Allende Coahuila', 'PIEDRAS NEGRAS'], ['Viesca', 'PARRAS'], ['Lamadrid', 'CUATRO CIENEGAS'],
+    ['Palaú', 'MUZQUIZ'], ['Hidalgo Coah.', 'NUEVO LAREDO'], ['Jiménez Coah.', 'CIUDAD ACUNA'], ['Sierra Mojada', 'TLAHUALILO'],
+    ['Matamoros', 'MATAMOROS'], ['Juárez', 'CIUDAD JUAREZ'], ['Escobedo NL', 'MONTERREY'], ['Ramos Arizpe', 'SALTILLO'], ['Jiménez Chih.', 'CHIHUAHUA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Frontera', 'Allende', 'San Pedro', 'Arteaga', 'Nava', 'General']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
 test('ciudadDeSucursal(): Durango a la vecina más cercana; San Juan del Río Dgo. ya no en Querétaro ni Pánuco de Coronado en Veracruz (4.19.91)', () => {
   for (const [n, c] of [['Ciudad Lerdo', 'TORREON'], ['Lerdo Dgo.', 'TORREON'], ['San Juan del Río Dgo.', 'CANATLAN'], ['Pánuco de Coronado', 'CANATLAN'],
     ['San Luis del Cordero', 'MAPIMI'], ['Guadalupe Victoria Dgo.', 'CUENCAME'], ['Nombre de Dios', 'DURANGO'], ['El Salto Dgo.', 'DURANGO'],
