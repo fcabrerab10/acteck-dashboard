@@ -3736,6 +3736,12 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Cuautitlán de García Barragán y Ejutla (Jal.) ya no caen en CDMX / Oaxaca (4.19.81)', () => {
+  for (const [n, c] of [['Cuautitlán de García Barragán', 'CASIMIRO CASTILLO'], ['SUC CUAUTITLAN DE GARCIA BARRAGAN JAL', 'CASIMIRO CASTILLO'], ['Cuautitlán Jal.', 'CASIMIRO CASTILLO'],
+    ['Ejutla Jal.', 'EL GRULLO'], ['EJUTLA JALISCO', 'EL GRULLO'], ['Cuautitlán Izcalli', 'CIUDAD DE MEXICO'], ['CUAUTITLAN', 'CIUDAD DE MEXICO'],
+    ['Ejutla de Crespo', 'EJUTLA'], ['EJUTLA', 'EJUTLA'], ['Ejutla Oax.', 'EJUTLA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(CIUDAD_POR_ESTADO.JALISCO, 'GUADALAJARA');
+});
 test('ciudadDeSucursal(): Ixtlahuacán del Río, Ahualulco de Mercado, Bolaños y Teocuitatlán (4.19.80)', () => {
   for (const [n, c] of [['Ixtlahuacán del Río', 'IXTLAHUACAN DEL RIO'], ['IXTLAHUACAN DEL RIO JAL', 'IXTLAHUACAN DEL RIO'], ['Ixtlahuacán de los Membrillos', 'IXTLAHUACAN'],
     ['Ahualulco de Mercado', 'AHUALULCO DE MERCADO'], ['Ahualulco Jal.', 'AHUALULCO DE MERCADO'], ['Bolaños Jal.', 'BOLANOS'], ['BOLANOS', 'BOLANOS'],

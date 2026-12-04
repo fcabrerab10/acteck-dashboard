@@ -2838,6 +2838,12 @@ const ALIAS = {
   // 4.19.80: con estado y nombres largos; «Ahualulco» suelto no (también SLP).
   'IXTLAHUACAN DEL RIO JAL': 'IXTLAHUACAN DEL RIO', 'AHUALULCO DE MERCADO JAL': 'AHUALULCO DE MERCADO', 'AHUALULCO JAL': 'AHUALULCO DE MERCADO',
   'BOLANOS JAL': 'BOLANOS', 'TEOCUITATLAN JAL': 'TEOCUITATLAN', 'TEOCUITATLAN DE CORONA': 'TEOCUITATLAN', 'TEOCUITATLAN DE CORONA JAL': 'TEOCUITATLAN',
+  // 4.19.81: municipios de Jalisco que caían lejos por un homónimo: «Cuautitlán de García Barragán» caía en CDMX (alias «CUAUTITLAN»
+  // de Cuautitlán Izcalli) y «Ejutla Jal.» en Ejutla (Oax.). Su nombre no cabe o choca como ciudad propia: van a la vecina más cercana
+  // del catálogo (Casimiro Castillo, ~17 km; El Grullo, ~11 km). «Cuautitlán» y «Ejutla» sueltos no cambian.
+  'CUAUTITLAN DE GARCIA BARRAGAN': 'CASIMIRO CASTILLO', 'CUAUTITLAN DE GARCIA BARRAGAN JAL': 'CASIMIRO CASTILLO', 'CUAUTITLAN DE GARCIA BARRAGAN JALISCO': 'CASIMIRO CASTILLO',
+  'CUAUTITLAN JAL': 'CASIMIRO CASTILLO', 'CUAUTITLAN JALISCO': 'CASIMIRO CASTILLO', 'CUAUTITLAN DE GARCIA': 'CASIMIRO CASTILLO',
+  'EJUTLA JAL': 'EL GRULLO', 'EJUTLA JALISCO': 'EL GRULLO',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
