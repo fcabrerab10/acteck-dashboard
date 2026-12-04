@@ -3736,6 +3736,15 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Apaseo el Grande/el Alto, Coroneo, Santiago Ixcuintla, Tuxcueca, Tonila, Atotonilco el Alto y San Julián (4.19.74)', () => {
+  for (const [n, c] of [['Apaseo el Grande', 'APASEO EL GRANDE'], ['APASEO GTO', 'APASEO EL GRANDE'], ['Apaseo', 'APASEO EL GRANDE'], ['COPPEL APASEO EL ALTO', 'APASEO EL ALTO'],
+    ['Coroneo Gto.', 'CORONEO'], ['Santiago Ixcuintla Nay.', 'SANTIAGO IXCUINTLA'], ['Stgo. Ixcuintla', 'SANTIAGO IXCUINTLA'], ['Tuxcueca Jal.', 'TUXCUECA'],
+    ['Tonila', 'TONILA'], ['Atotonilco el Alto', 'ATOTONILCO EL ALTO'], ['Atotonilco Jal.', 'ATOTONILCO EL ALTO'], ['San Julián Jal.', 'SAN JULIAN'],
+    ['ZAPOTLAN EL GRANDE', 'CIUDAD GUZMAN'], ['SAN MIGUEL EL ALTO', 'SAN MIGUEL EL ALTO'], ['TULA HGO', 'TULA'], ['CELAYA', 'CELAYA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['GRANDE', 'EL GRANDE', 'JULIAN', 'ATOTONILCO']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('APASEO EL GRANDE'), 'Apaseo el Grande'); assert.equal(nombreCiudad('SAN JULIAN'), 'San Julián'); assert.equal(nombreCiudad('SANTIAGO IXCUINTLA'), 'Santiago Ixcuintla');
+  for (const [e, c] of [['JALISCO', 'GUADALAJARA'], ['GUANAJUATO', 'LEON'], ['NAYARIT', 'TEPIC']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
 test('ciudadDeSucursal(): Tecolotlán, Tomatlán, Pihuamo, Acatic, Teuchitlán, Tarimoro, Cuerámaro y Huanímaro (4.19.73)', () => {
   for (const [n, c] of [['Tecolotlán Jal.', 'TECOLOTLAN'], ['Tomatlán Jal.', 'TOMATLAN'], ['COPPEL TOMATLAN', 'TOMATLAN'], ['Pihuamo Jal.', 'PIHUAMO'],
     ['Acatic Jal.', 'ACATIC'], ['Teuchitlán', 'TEUCHITLAN'], ['Tarimoro Gto.', 'TARIMORO'], ['Cuerámaro Gto.', 'CUERAMARO'], ['Huanímaro', 'HUANIMARO'],

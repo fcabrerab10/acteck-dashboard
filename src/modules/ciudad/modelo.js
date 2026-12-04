@@ -563,6 +563,15 @@ export const CIUDADES = {
   TARIMORO: { lat: 20.29, lon: -100.76, estado: 'GUANAJUATO' },
   CUERAMARO: { lat: 20.63, lon: -101.67, estado: 'GUANAJUATO' },
   HUANIMARO: { lat: 20.37, lon: -101.50, estado: 'GUANAJUATO' },
+  // 4.19.74: Bajío y Jalisco/Nayarit. Sólo con nombre completo para «Atotonilco» (también Hgo.), y «Apaseo» suelto → el Grande.
+  'APASEO EL GRANDE': { lat: 20.55, lon: -100.69, estado: 'GUANAJUATO' },
+  'APASEO EL ALTO': { lat: 20.46, lon: -100.62, estado: 'GUANAJUATO' },
+  CORONEO: { lat: 20.20, lon: -100.37, estado: 'GUANAJUATO' },
+  'SANTIAGO IXCUINTLA': { lat: 21.81, lon: -105.21, estado: 'NAYARIT' },
+  TUXCUECA: { lat: 20.15, lon: -103.18, estado: 'JALISCO' },
+  TONILA: { lat: 19.43, lon: -103.53, estado: 'JALISCO' },
+  'ATOTONILCO EL ALTO': { lat: 20.55, lon: -102.51, estado: 'JALISCO' },
+  'SAN JULIAN': { lat: 21.01, lon: -102.17, estado: 'JALISCO' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2725,6 +2734,11 @@ const ALIAS = {
   // 4.19.73: abreviaturas con estado (para ganarle a «JAL» y «GTO»).
   'TECOLOTLAN JAL': 'TECOLOTLAN', 'TOMATLAN JAL': 'TOMATLAN', 'PIHUAMO JAL': 'PIHUAMO', 'ACATIC JAL': 'ACATIC',
   'TEUCHITLAN JAL': 'TEUCHITLAN', 'TARIMORO GTO': 'TARIMORO', 'CUERAMARO GTO': 'CUERAMARO', 'HUANIMARO GTO': 'HUANIMARO',
+  // 4.19.74: abreviaturas con estado (para ganarle a «GTO», «NAY», «JAL») y formas cortas.
+  APASEO: 'APASEO EL GRANDE', 'APASEO GTO': 'APASEO EL GRANDE', 'APASEO EL GDE': 'APASEO EL GRANDE', 'APASEO EL ALTO GTO': 'APASEO EL ALTO', 'APASEO EL ALTO': 'APASEO EL ALTO',
+  'CORONEO GTO': 'CORONEO', 'SANTIAGO IXCUINTLA NAY': 'SANTIAGO IXCUINTLA', 'STGO IXCUINTLA': 'SANTIAGO IXCUINTLA', IXCUINTLA: 'SANTIAGO IXCUINTLA',
+  'TUXCUECA JAL': 'TUXCUECA', 'TONILA JAL': 'TONILA', 'ATOTONILCO EL ALTO JAL': 'ATOTONILCO EL ALTO', 'ATOTONILCO JAL': 'ATOTONILCO EL ALTO',
+  'SAN JULIAN JAL': 'SAN JULIAN',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
@@ -2748,7 +2762,7 @@ export function ciudadDeSucursal(nombre) {
   if (w.length >= 4 && !PARCIAL_GENERICO.has(w)) for (const k of Object.keys(CIUDADES)) if (k.length > 5 && (` ${k} `.includes(` ${w} `) || (w.length >= 6 && !w.includes(' ') && k.split(' ').some((p) => p.startsWith(w))))) return { ciudad: k, virtual: false };
   return { ciudad: null, virtual: false };
 }
-const PARCIAL_GENERICO = new Set(['HIDALGO', 'VALLE', 'VALLE DE', 'SANTIAGO', 'BRAVO', 'DOLORES', 'SAN JOSE', 'JOSE', 'DE LA SAL', 'LA SAL', 'ISLA', 'SANTA', 'ZAPOTLAN', 'RINCON', 'PABELLON', 'ARTEAGA', 'IXTLAN', 'DEL RIO', 'CERRO', 'AZUL', 'SAN MIGUEL', 'MIGUEL', 'ALTO', 'EL ALTO', 'MIGUEL EL ALTO', 'TIERRA', 'BLANCA', 'LOMA', 'BONITA', 'MATIAS', 'ROMERO', 'SAN ANDRES', 'ANDRES', 'FRONTERA', 'PUENTE', 'PUENTE DE', 'ATOYAC', 'COYUCA', 'ALTAMIRANO', 'BENITEZ', 'ALVAREZ', 'DE ALVAREZ', 'DE BENITEZ']);
+const PARCIAL_GENERICO = new Set(['HIDALGO', 'VALLE', 'VALLE DE', 'SANTIAGO', 'BRAVO', 'DOLORES', 'SAN JOSE', 'JOSE', 'DE LA SAL', 'LA SAL', 'ISLA', 'SANTA', 'ZAPOTLAN', 'RINCON', 'PABELLON', 'ARTEAGA', 'IXTLAN', 'DEL RIO', 'CERRO', 'AZUL', 'SAN MIGUEL', 'MIGUEL', 'ALTO', 'EL ALTO', 'MIGUEL EL ALTO', 'TIERRA', 'BLANCA', 'LOMA', 'BONITA', 'MATIAS', 'ROMERO', 'SAN ANDRES', 'ANDRES', 'FRONTERA', 'PUENTE', 'PUENTE DE', 'ATOYAC', 'COYUCA', 'ALTAMIRANO', 'BENITEZ', 'ALVAREZ', 'DE ALVAREZ', 'DE BENITEZ', 'GRANDE', 'EL GRANDE', 'JULIAN', 'SAN JULIAN', 'ATOTONILCO']);
 const ALIAS_LARGOS = Object.entries(ALIAS).sort((a, b) => b[0].length - a[0].length);
 const CIUDADES_LARGAS = Object.keys(CIUDADES).sort((a, b) => b.length - a.length);
 
