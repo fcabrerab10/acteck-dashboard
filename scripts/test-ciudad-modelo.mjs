@@ -3736,6 +3736,15 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Misantla, Tierra Blanca, San Andrés Tuxtla, Loma Bonita, Matías Romero, Zaachila, Ejutla, Putla y Metepec (4.19.68)', () => {
+  for (const [n, c] of [['Misantla Ver.', 'MISANTLA'], ['COPPEL MISANTLA', 'MISANTLA'], ['Tierra Blanca Ver.', 'TIERRA BLANCA'], ['San Andrés Tuxtla', 'SAN ANDRES TUXTLA'],
+    ['SAN ANDRES TUXTLA CENTRO', 'SAN ANDRES TUXTLA'], ['Sn. Andrés Tuxtla', 'SAN ANDRES TUXTLA'], ['Loma Bonita Oax.', 'LOMA BONITA'], ['Cd. Matías Romero', 'MATIAS ROMERO'],
+    ['Matías Romero Avendaño', 'MATIAS ROMERO'], ['Villa de Zaachila', 'ZAACHILA'], ['Ejutla de Crespo', 'EJUTLA'], ['Putla Villa de Guerrero', 'PUTLA'], ['Metepec', 'TOLUCA'],
+    ['GALERIAS METEPEC', 'TOLUCA'], ['TUXTLA', 'TUXTLA GUTIERREZ'], ['TUXTLA GTZ', 'TUXTLA GUTIERREZ'], ['NICOLAS ROMERO', 'CIUDAD DE MEXICO'], ['OAXACA CENTRO', 'OAXACA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['TIERRA', 'BLANCA', 'LOMA', 'BONITA', 'ROMERO', 'MATIAS', 'SAN ANDRES', 'ANDRES']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('SAN ANDRES TUXTLA'), 'San Andrés Tuxtla'); assert.equal(nombreCiudad('MATIAS ROMERO'), 'Matías Romero'); assert.equal(nombreCiudad('TIERRA BLANCA'), 'Tierra Blanca');
+  for (const [e, c] of [['VERACRUZ', 'VERACRUZ'], ['OAXACA', 'OAXACA'], ['ESTADO DE MEXICO', 'TOLUCA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
 test('ciudadDeSucursal(): Jamay, Chalchihuites, Tecozautla, Altotonga, Naolinco, Zongolica y Cuetzalan (4.19.67)', () => {
   for (const [n, c] of [['Jamay Jal.', 'JAMAY'], ['COPPEL JAMAY', 'JAMAY'], ['Chalchihuites Zac.', 'CHALCHIHUITES'], ['Tecozautla Hgo.', 'TECOZAUTLA'], ['Altotonga Ver.', 'ALTOTONGA'],
     ['Naolinco de Victoria', 'NAOLINCO'], ['Zongolica Ver.', 'ZONGOLICA'], ['Cuetzalan del Progreso', 'CUETZALAN'], ['Cuetzalan Pue.', 'CUETZALAN'],

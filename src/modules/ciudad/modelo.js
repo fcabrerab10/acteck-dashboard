@@ -500,6 +500,15 @@ export const CIUDADES = {
   NAOLINCO: { lat: 19.65, lon: -96.87, estado: 'VERACRUZ' },
   ZONGOLICA: { lat: 18.66, lon: -97.00, estado: 'VERACRUZ' },
   CUETZALAN: { lat: 20.02, lon: -97.52, estado: 'PUEBLA' },
+  // 4.19.68: más municipios sin ciudad (Veracruz y Oaxaca). «Acatlán» no (Pue./Jal./Ver., ambiguo); «Metepec» = Toluca (conurbada).
+  MISANTLA: { lat: 19.93, lon: -96.85, estado: 'VERACRUZ' },
+  'TIERRA BLANCA': { lat: 18.45, lon: -96.35, estado: 'VERACRUZ' },
+  'SAN ANDRES TUXTLA': { lat: 18.45, lon: -95.21, estado: 'VERACRUZ' },
+  'LOMA BONITA': { lat: 18.11, lon: -95.88, estado: 'OAXACA' },
+  'MATIAS ROMERO': { lat: 16.88, lon: -95.04, estado: 'OAXACA' },
+  ZAACHILA: { lat: 16.95, lon: -96.75, estado: 'OAXACA' },
+  EJUTLA: { lat: 16.57, lon: -96.73, estado: 'OAXACA' },
+  PUTLA: { lat: 17.03, lon: -97.93, estado: 'OAXACA' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2628,6 +2637,11 @@ const ALIAS = {
   // 4.19.67: abreviaturas con estado (para ganarle a «JAL», «ZAC», «HGO», «VER», «PUE») y nombres largos.
   'JAMAY JAL': 'JAMAY', 'CHALCHIHUITES ZAC': 'CHALCHIHUITES', 'TECOZAUTLA HGO': 'TECOZAUTLA', 'ALTOTONGA VER': 'ALTOTONGA', 'NAOLINCO VER': 'NAOLINCO',
   'NAOLINCO DE VICTORIA': 'NAOLINCO', 'ZONGOLICA VER': 'ZONGOLICA', 'CUETZALAN PUE': 'CUETZALAN', 'CUETZALAN DEL PROGRESO': 'CUETZALAN',
+  // 4.19.68: abreviaturas con estado (para ganarle a «VER», «OAX» y al alias «TUXTLA» de Tuxtla Gutiérrez), nombres largos y Metepec (conurbada de Toluca).
+  'MISANTLA VER': 'MISANTLA', 'TIERRA BLANCA VER': 'TIERRA BLANCA', 'SAN ANDRES TUXTLA VER': 'SAN ANDRES TUXTLA', 'SAN ANDRES TUXTLA': 'SAN ANDRES TUXTLA',
+  'SN ANDRES TUXTLA': 'SAN ANDRES TUXTLA', 'LOMA BONITA OAX': 'LOMA BONITA', 'MATIAS ROMERO OAX': 'MATIAS ROMERO', 'MATIAS ROMERO AVENDANO': 'MATIAS ROMERO',
+  'CD MATIAS ROMERO': 'MATIAS ROMERO', 'CIUDAD MATIAS ROMERO': 'MATIAS ROMERO', 'VILLA DE ZAACHILA': 'ZAACHILA', 'ZAACHILA OAX': 'ZAACHILA',
+  'EJUTLA DE CRESPO': 'EJUTLA', 'EJUTLA OAX': 'EJUTLA', 'PUTLA VILLA DE GUERRERO': 'PUTLA', 'PUTLA OAX': 'PUTLA', METEPEC: 'TOLUCA', 'METEPEC EDO MEX': 'TOLUCA',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
@@ -2651,7 +2665,7 @@ export function ciudadDeSucursal(nombre) {
   if (w.length >= 4 && !PARCIAL_GENERICO.has(w)) for (const k of Object.keys(CIUDADES)) if (k.length > 5 && (` ${k} `.includes(` ${w} `) || (w.length >= 6 && !w.includes(' ') && k.split(' ').some((p) => p.startsWith(w))))) return { ciudad: k, virtual: false };
   return { ciudad: null, virtual: false };
 }
-const PARCIAL_GENERICO = new Set(['HIDALGO', 'VALLE', 'VALLE DE', 'SANTIAGO', 'BRAVO', 'DOLORES', 'SAN JOSE', 'JOSE', 'DE LA SAL', 'LA SAL', 'ISLA', 'SANTA', 'ZAPOTLAN', 'RINCON', 'PABELLON', 'ARTEAGA', 'IXTLAN', 'DEL RIO', 'CERRO', 'AZUL', 'SAN MIGUEL', 'MIGUEL', 'ALTO', 'EL ALTO', 'MIGUEL EL ALTO']);
+const PARCIAL_GENERICO = new Set(['HIDALGO', 'VALLE', 'VALLE DE', 'SANTIAGO', 'BRAVO', 'DOLORES', 'SAN JOSE', 'JOSE', 'DE LA SAL', 'LA SAL', 'ISLA', 'SANTA', 'ZAPOTLAN', 'RINCON', 'PABELLON', 'ARTEAGA', 'IXTLAN', 'DEL RIO', 'CERRO', 'AZUL', 'SAN MIGUEL', 'MIGUEL', 'ALTO', 'EL ALTO', 'MIGUEL EL ALTO', 'TIERRA', 'BLANCA', 'LOMA', 'BONITA', 'MATIAS', 'ROMERO', 'SAN ANDRES', 'ANDRES']);
 const ALIAS_LARGOS = Object.entries(ALIAS).sort((a, b) => b[0].length - a[0].length);
 const CIUDADES_LARGAS = Object.keys(CIUDADES).sort((a, b) => b.length - a.length);
 
