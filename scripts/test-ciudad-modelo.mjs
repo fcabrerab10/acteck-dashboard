@@ -3736,6 +3736,14 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Jamay, Chalchihuites, Tecozautla, Altotonga, Naolinco, Zongolica y Cuetzalan (4.19.67)', () => {
+  for (const [n, c] of [['Jamay Jal.', 'JAMAY'], ['COPPEL JAMAY', 'JAMAY'], ['Chalchihuites Zac.', 'CHALCHIHUITES'], ['Tecozautla Hgo.', 'TECOZAUTLA'], ['Altotonga Ver.', 'ALTOTONGA'],
+    ['Naolinco de Victoria', 'NAOLINCO'], ['Zongolica Ver.', 'ZONGOLICA'], ['Cuetzalan del Progreso', 'CUETZALAN'], ['Cuetzalan Pue.', 'CUETZALAN'],
+    ['GUADALAJARA CENTRO', 'GUADALAJARA'], ['XALAPA CENTRO', 'XALAPA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['PROGRESO', 'VICTORIA']) assert.notEqual(ciudadDeSucursal(n).ciudad, n === 'PROGRESO' ? 'CUETZALAN' : 'NAOLINCO', n);
+  for (const [e, c] of [['JALISCO', 'GUADALAJARA'], ['VERACRUZ', 'VERACRUZ'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+  for (const [e, c] of [['ZACATECAS', 'CHALCHIHUITES'], ['HIDALGO', 'TECOZAUTLA']]) assert.notEqual(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
 test('ciudadDeSucursal(): Tlacotalpan, Tezonapa, Ixtepec, Mocorito, Zacatelco, Acatzingo, Cuitzeo y Tlaxcoapan (4.19.66)', () => {
   for (const [n, c] of [['Tlacotalpan Ver.', 'TLACOTALPAN'], ['COPPEL TLACOTALPAN', 'TLACOTALPAN'], ['Tezonapa Ver.', 'TEZONAPA'], ['Ciudad Ixtepec', 'IXTEPEC'], ['Cd. Ixtepec Oax.', 'IXTEPEC'],
     ['Ixtepec Oax.', 'IXTEPEC'], ['Mocorito Sin.', 'MOCORITO'], ['Zacatelco Tlax.', 'ZACATELCO'], ['Acatzingo de Hidalgo', 'ACATZINGO'], ['Acatzingo Pue.', 'ACATZINGO'],

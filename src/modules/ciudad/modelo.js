@@ -492,6 +492,14 @@ export const CIUDADES = {
   ACATZINGO: { lat: 18.98, lon: -97.78, estado: 'PUEBLA' },
   CUITZEO: { lat: 19.97, lon: -101.14, estado: 'MICHOACAN' },
   TLAXCOAPAN: { lat: 20.09, lon: -99.22, estado: 'HIDALGO' },
+  // 4.19.67: más municipios sin ciudad (Jalisco, Zacatecas, Hidalgo, Veracruz, Puebla). «Xico» no (muy corto, cae dentro de otros nombres).
+  JAMAY: { lat: 20.29, lon: -102.71, estado: 'JALISCO' },
+  CHALCHIHUITES: { lat: 23.48, lon: -103.88, estado: 'ZACATECAS' },
+  TECOZAUTLA: { lat: 20.53, lon: -99.63, estado: 'HIDALGO' },
+  ALTOTONGA: { lat: 19.76, lon: -97.24, estado: 'VERACRUZ' },
+  NAOLINCO: { lat: 19.65, lon: -96.87, estado: 'VERACRUZ' },
+  ZONGOLICA: { lat: 18.66, lon: -97.00, estado: 'VERACRUZ' },
+  CUETZALAN: { lat: 20.02, lon: -97.52, estado: 'PUEBLA' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2617,6 +2625,9 @@ const ALIAS = {
   'TLACOTALPAN VER': 'TLACOTALPAN', 'TEZONAPA VER': 'TEZONAPA', 'CIUDAD IXTEPEC': 'IXTEPEC', 'CD IXTEPEC': 'IXTEPEC', 'IXTEPEC OAX': 'IXTEPEC',
   'MOCORITO SIN': 'MOCORITO', 'ZACATELCO TLAX': 'ZACATELCO', 'ACATZINGO PUE': 'ACATZINGO', 'ACATZINGO DE HIDALGO': 'ACATZINGO',
   'CUITZEO MICH': 'CUITZEO', 'CUITZEO DEL PORVENIR': 'CUITZEO', 'TLAXCOAPAN HGO': 'TLAXCOAPAN',
+  // 4.19.67: abreviaturas con estado (para ganarle a «JAL», «ZAC», «HGO», «VER», «PUE») y nombres largos.
+  'JAMAY JAL': 'JAMAY', 'CHALCHIHUITES ZAC': 'CHALCHIHUITES', 'TECOZAUTLA HGO': 'TECOZAUTLA', 'ALTOTONGA VER': 'ALTOTONGA', 'NAOLINCO VER': 'NAOLINCO',
+  'NAOLINCO DE VICTORIA': 'NAOLINCO', 'ZONGOLICA VER': 'ZONGOLICA', 'CUETZALAN PUE': 'CUETZALAN', 'CUETZALAN DEL PROGRESO': 'CUETZALAN',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
