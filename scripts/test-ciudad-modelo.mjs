@@ -3736,6 +3736,15 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Axochiapan, Tlaltizapán, Puente de Ixtla, Tlaxco, Tepeapulco, Teocelo, Mapastepec, Escuintla, Frontera Comalapa, Olinalá y Chalco (4.19.69)', () => {
+  for (const [n, c] of [['Axochiapan Mor.', 'AXOCHIAPAN'], ['Tlaltizapán de Zapata', 'TLALTIZAPAN'], ['Puente de Ixtla', 'PUENTE DE IXTLA'], ['Puente de Ixtla Mor.', 'PUENTE DE IXTLA'],
+    ['Tlaxco', 'TLAXCO'], ['Tlaxco Tlax.', 'TLAXCO'], ['TLAXCOAPAN', 'TLAXCOAPAN'], ['Tlaxcoapan Hgo.', 'TLAXCOAPAN'], ['Tepeapulco Hgo.', 'TEPEAPULCO'], ['Teocelo Ver.', 'TEOCELO'],
+    ['Mapastepec Chis.', 'MAPASTEPEC'], ['Escuintla Chis.', 'ESCUINTLA'], ['Frontera Comalapa', 'FRONTERA COMALAPA'], ['Comalapa Chis.', 'FRONTERA COMALAPA'], ['Olinalá Gro.', 'OLINALA'],
+    ['Chalco', 'CIUDAD DE MEXICO'], ['Valle de Chalco', 'CIUDAD DE MEXICO'], ['TLAXCALA CENTRO', 'TLAXCALA'], ['CUERNAVACA', 'CUERNAVACA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['FRONTERA', 'PUENTE', 'PUENTE DE']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('OLINALA'), 'Olinalá'); assert.equal(nombreCiudad('TLALTIZAPAN'), 'Tlaltizapán'); assert.equal(nombreCiudad('PUENTE DE IXTLA'), 'Puente de Ixtla');
+  for (const [e, c] of [['MORELOS', 'CUERNAVACA'], ['TLAXCALA', 'TLAXCALA'], ['CHIAPAS', 'TUXTLA GUTIERREZ'], ['GUERRERO', 'ACAPULCO']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
 test('ciudadDeSucursal(): Misantla, Tierra Blanca, San Andrés Tuxtla, Loma Bonita, Matías Romero, Zaachila, Ejutla, Putla y Metepec (4.19.68)', () => {
   for (const [n, c] of [['Misantla Ver.', 'MISANTLA'], ['COPPEL MISANTLA', 'MISANTLA'], ['Tierra Blanca Ver.', 'TIERRA BLANCA'], ['San Andrés Tuxtla', 'SAN ANDRES TUXTLA'],
     ['SAN ANDRES TUXTLA CENTRO', 'SAN ANDRES TUXTLA'], ['Sn. Andrés Tuxtla', 'SAN ANDRES TUXTLA'], ['Loma Bonita Oax.', 'LOMA BONITA'], ['Cd. Matías Romero', 'MATIAS ROMERO'],
