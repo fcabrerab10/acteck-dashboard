@@ -2910,6 +2910,12 @@ const ALIAS = {
   'VILLANUEVA ZAC': 'JEREZ', 'VILLANUEVA ZACATECAS': 'JEREZ', 'LORETO ZAC': 'TEPEZALA', 'LORETO ZACATECAS': 'TEPEZALA', 'LUIS MOYA': 'OJOCALIENTE',
   'VILLA DE COS': 'FRESNILLO', 'RIO GRANDE ZAC': 'RIO GRANDE', 'SAIN ALTO': 'RIO GRANDE', 'MIGUEL AUZA': 'RIO GRANDE', 'JUAN ALDAMA ZAC': 'RIO GRANDE',
   'JUAN ALDAMA ZACATECAS': 'RIO GRANDE', 'NIEVES ZAC': 'RIO GRANDE', 'NIEVES ZACATECAS': 'RIO GRANDE',
+  // 4.19.88: municipios de Aguascalientes a la vecina más cercana del catálogo (antes con estado caían todos en la capital, y sin estado
+  // en ninguna). San Francisco de los Romo y Jesús María son conurbadas de Aguascalientes. Homónimos (Jesús María, Asientos, El Llano,
+  // San José de Gracia, Pabellón) sólo con estado.
+  'SAN FRANCISCO DE LOS ROMO': 'AGUASCALIENTES', 'SAN FCO DE LOS ROMO': 'AGUASCALIENTES', COSIO: 'RINCON DE ROMOS', 'COSIO AGS': 'RINCON DE ROMOS',
+  'ASIENTOS AGS': 'TEPEZALA', 'ASIENTOS AGUASCALIENTES': 'TEPEZALA', 'SAN JOSE DE GRACIA AGS': 'PABELLON DE ARTEAGA',
+  'SAN JOSE DE GRACIA AGUASCALIENTES': 'PABELLON DE ARTEAGA', 'PABELLON AGS': 'PABELLON DE ARTEAGA', 'JESUS MARIA AGS': 'AGUASCALIENTES',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();

@@ -3753,6 +3753,12 @@ test('ciudadDeSucursal(): Zacatecas: Río Grande al catálogo; Guadalupe Zac. y 
   for (const n of ['Calera', 'Grande', 'Juan Aldama', 'Nieves', 'Loreto', 'Villanueva', 'Jalpa', 'Tabasco']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
   assert.equal(nombreCiudad('RIO GRANDE'), 'Río Grande'); assert.equal(CIUDAD_POR_ESTADO.ZACATECAS, 'ZACATECAS');
 });
+test('ciudadDeSucursal(): municipios de Aguascalientes a la vecina más cercana (4.19.88)', () => {
+  for (const [n, c] of [['San Francisco de los Romo', 'AGUASCALIENTES'], ['San Fco. de los Romo', 'AGUASCALIENTES'], ['Cosío', 'RINCON DE ROMOS'], ['Cosío Ags.', 'RINCON DE ROMOS'],
+    ['Asientos Ags.', 'TEPEZALA'], ['Asientos Aguascalientes', 'TEPEZALA'], ['San José de Gracia Ags.', 'PABELLON DE ARTEAGA'], ['Pabellón Ags.', 'PABELLON DE ARTEAGA'],
+    ['Jesús María Ags.', 'AGUASCALIENTES'], ['El Llano Ags.', 'AGUASCALIENTES'], ['Rincón de Romos', 'RINCON DE ROMOS'], ['Calvillo', 'CALVILLO']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Jesús María', 'Asientos', 'El Llano', 'San José de Gracia', 'Pabellón', 'Romo']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
 test('ciudadDeSucursal(): municipios de Guanajuato a la vecina más cercana; San Luis de la Paz ya no en SLP (4.19.85)', () => {
   for (const [n, c] of [['San Luis de la Paz', 'SAN JOSE ITURBIDE'], ['SUC SAN LUIS DE LA PAZ GTO.', 'SAN JOSE ITURBIDE'], ['San Miguel de Allende Gto.', 'DOLORES HIDALGO'], ['Sn. Miguel de Allende', 'DOLORES HIDALGO'],
     ['San Diego de la Unión', 'DOLORES HIDALGO'], ['San Felipe Gto.', 'DOLORES HIDALGO'], ['San Francisco del Rincón', 'PURISIMA DEL RINCON'], ['San Fco. del Rincón', 'PURISIMA DEL RINCON'],
