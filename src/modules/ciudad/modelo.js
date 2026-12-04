@@ -2875,6 +2875,17 @@ const ALIAS = {
   // Guadalajara por el estado) y Nay. → Tepic (a ~30 km). Suelto y el de Durango siguen sin ciudad. «Manuel M. Diéguez» es su nombre anterior (Jal.).
   'SANTA MARIA DEL ORO JAL': 'QUITUPAN', 'SANTA MARIA DEL ORO JALISCO': 'QUITUPAN', 'STA MARIA DEL ORO JAL': 'QUITUPAN', 'MANUEL M DIEGUEZ': 'QUITUPAN',
   'SANTA MARIA DEL ORO NAY': 'TEPIC', 'SANTA MARIA DEL ORO NAYARIT': 'TEPIC', 'STA MARIA DEL ORO NAY': 'TEPIC',
+  // 4.19.85: municipios de Guanajuato a la vecina más cercana del catálogo. Antes «San Luis de la Paz» caía en San Luis Potosí,
+  // «Santa Catarina Gto.» en Monterrey y «Tierra Blanca Gto.» en Tierra Blanca (Ver.); el resto no caía en ninguna ciudad.
+  // «San Miguel de Allende» no cabe como ciudad propia (21 letras) → Dolores Hidalgo. Homónimos sólo con «Gto.»/«Guanajuato».
+  'SAN LUIS DE LA PAZ': 'SAN JOSE ITURBIDE', 'SAN MIGUEL DE ALLENDE': 'DOLORES HIDALGO', 'SAN MIGUEL ALLENDE': 'DOLORES HIDALGO', 'SN MIGUEL DE ALLENDE': 'DOLORES HIDALGO',
+  'SAN DIEGO DE LA UNION': 'DOLORES HIDALGO', 'SAN FELIPE TORRES MOCHAS': 'DOLORES HIDALGO', 'SAN FELIPE GTO': 'DOLORES HIDALGO', 'SAN FELIPE GUANAJUATO': 'DOLORES HIDALGO',
+  'SAN FRANCISCO DEL RINCON': 'PURISIMA DEL RINCON', 'SAN FCO DEL RINCON': 'PURISIMA DEL RINCON', 'SN FCO DEL RINCON': 'PURISIMA DEL RINCON',
+  'DOCTOR MORA': 'SAN JOSE ITURBIDE', 'DR MORA': 'SAN JOSE ITURBIDE', 'SANTA CATARINA GTO': 'SAN JOSE ITURBIDE', 'SANTA CATARINA GUANAJUATO': 'SAN JOSE ITURBIDE',
+  'TIERRA BLANCA GTO': 'SAN JOSE ITURBIDE', 'TIERRA BLANCA GUANAJUATO': 'SAN JOSE ITURBIDE', 'VICTORIA GTO': 'SAN JOSE ITURBIDE', 'VICTORIA GUANAJUATO': 'SAN JOSE ITURBIDE',
+  'ABASOLO GTO': 'HUANIMARO', 'ABASOLO GUANAJUATO': 'HUANIMARO', 'COMONFORT GTO': 'CELAYA', 'COMONFORT GUANAJUATO': 'CELAYA',
+  'VILLAGRAN GTO': 'CORTAZAR', 'VILLAGRAN GUANAJUATO': 'CORTAZAR', 'JARAL DEL PROGRESO': 'VALLE DE SANTIAGO',
+  'PUEBLO NUEVO GTO': 'IRAPUATO', 'PUEBLO NUEVO GUANAJUATO': 'IRAPUATO', 'GUANAJUATO CAPITAL': 'SILAO',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();

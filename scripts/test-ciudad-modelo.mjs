@@ -3736,6 +3736,15 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): municipios de Guanajuato a la vecina más cercana; San Luis de la Paz ya no en SLP (4.19.85)', () => {
+  for (const [n, c] of [['San Luis de la Paz', 'SAN JOSE ITURBIDE'], ['SUC SAN LUIS DE LA PAZ GTO.', 'SAN JOSE ITURBIDE'], ['San Miguel de Allende Gto.', 'DOLORES HIDALGO'], ['Sn. Miguel de Allende', 'DOLORES HIDALGO'],
+    ['San Diego de la Unión', 'DOLORES HIDALGO'], ['San Felipe Gto.', 'DOLORES HIDALGO'], ['San Francisco del Rincón', 'PURISIMA DEL RINCON'], ['San Fco. del Rincón', 'PURISIMA DEL RINCON'],
+    ['Doctor Mora', 'SAN JOSE ITURBIDE'], ['Santa Catarina Gto.', 'SAN JOSE ITURBIDE'], ['Tierra Blanca Gto.', 'SAN JOSE ITURBIDE'], ['Victoria Gto.', 'SAN JOSE ITURBIDE'],
+    ['Abasolo Gto.', 'HUANIMARO'], ['Comonfort Gto.', 'CELAYA'], ['Villagrán Gto.', 'CORTAZAR'], ['Jaral del Progreso', 'VALLE DE SANTIAGO'], ['Pueblo Nuevo Gto.', 'IRAPUATO'],
+    ['Guanajuato Capital', 'SILAO'], ['Santa Catarina', 'MONTERREY'], ['San Luis', 'SAN LUIS POTOSI'], ['Tierra Blanca', 'TIERRA BLANCA'], ['Victoria', 'CIUDAD VICTORIA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Comonfort', 'Abasolo', 'Allende', 'San Miguel', 'Villagrán', 'San Felipe', 'Pueblo Nuevo', 'San Francisco', 'Guanajuato', 'San Diego']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(CIUDAD_POR_ESTADO.GUANAJUATO, 'LEON');
+});
 test('ciudadDeSucursal(): Santa María del Oro sólo con estado (Jal. → Quitupan, Nay. → Tepic) (4.19.84)', () => {
   for (const [n, c] of [['Santa María del Oro Jal.', 'QUITUPAN'], ['SUC SANTA MARIA DEL ORO JALISCO', 'QUITUPAN'], ['Sta. María del Oro Jal.', 'QUITUPAN'], ['Manuel M. Diéguez', 'QUITUPAN'],
     ['Santa María del Oro Nay.', 'TEPIC'], ['Santa Maria del Oro Nayarit', 'TEPIC'], ['Quitupan', 'QUITUPAN'], ['Tepic', 'TEPIC']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
