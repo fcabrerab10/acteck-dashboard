@@ -3736,6 +3736,15 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Ixtlahuacán del Río, Ahualulco de Mercado, Bolaños y Teocuitatlán (4.19.80)', () => {
+  for (const [n, c] of [['Ixtlahuacán del Río', 'IXTLAHUACAN DEL RIO'], ['IXTLAHUACAN DEL RIO JAL', 'IXTLAHUACAN DEL RIO'], ['Ixtlahuacán de los Membrillos', 'IXTLAHUACAN'],
+    ['Ahualulco de Mercado', 'AHUALULCO DE MERCADO'], ['Ahualulco Jal.', 'AHUALULCO DE MERCADO'], ['Bolaños Jal.', 'BOLANOS'], ['BOLANOS', 'BOLANOS'],
+    ['Teocuitatlán de Corona', 'TEOCUITATLAN'], ['TEOCUITATLAN JAL', 'TEOCUITATLAN'], ['GUADALAJARA', 'GUADALAJARA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['AHUALULCO', 'MERCADO']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('IXTLAHUACAN DEL RIO'), 'Ixtlahuacán del Río'); assert.equal(nombreCiudad('BOLANOS'), 'Bolaños');
+  assert.equal(nombreCiudad('TEOCUITATLAN'), 'Teocuitatlán'); assert.equal(nombreCiudad('AHUALULCO DE MERCADO'), 'Ahualulco de Mercado');
+  assert.equal(CIUDAD_POR_ESTADO.JALISCO, 'GUADALAJARA');
+});
 test('ciudadDeSucursal(): Huejúcar, Chimaltitán, Mixtlán, Guachinango, Cabo Corrientes, Atemajac de Brizuela, Juchitlán y Atengo (4.19.79)', () => {
   for (const [n, c] of [['Huejúcar Jal.', 'HUEJUCAR'], ['CHIMALTITAN', 'CHIMALTITAN'], ['Mixtlán', 'MIXTLAN'], ['Guachinango Jal.', 'GUACHINANGO'], ['Cabo Corrientes', 'CABO CORRIENTES'],
     ['El Tuito', 'CABO CORRIENTES'], ['SUC EL TUITO JAL', 'CABO CORRIENTES'], ['Atemajac de Brizuela', 'ATEMAJAC DE BRIZUELA'], ['Atemajac Jal.', 'ATEMAJAC DE BRIZUELA'],
