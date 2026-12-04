@@ -3753,6 +3753,15 @@ test('ciudadDeSucursal(): Zacatecas: Río Grande al catálogo; Guadalupe Zac. y 
   for (const n of ['Calera', 'Grande', 'Juan Aldama', 'Nieves', 'Loreto', 'Villanueva', 'Jalpa', 'Tabasco']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
   assert.equal(nombreCiudad('RIO GRANDE'), 'Río Grande'); assert.equal(CIUDAD_POR_ESTADO.ZACATECAS, 'ZACATECAS');
 });
+test('ciudadDeSucursal(): Colima y Nayarit a la vecina más cercana; Comala ya no en Chiapas (4.19.89)', () => {
+  for (const [n, c] of [['Comala', 'COLIMA'], ['SUC COMALA COLIMA', 'COLIMA'], ['Coquimatlán', 'COLIMA'], ['Cuauhtémoc Col.', 'COLIMA'], ['Minatitlán Col.', 'COLIMA'],
+    ['Ixtlahuacán Col.', 'TECOMAN'], ['Xalisco', 'TEPIC'], ['Bahía de Banderas', 'PUERTO VALLARTA'], ['Bucerías', 'PUERTO VALLARTA'], ['Sayulita', 'PUERTO VALLARTA'],
+    ['San Blas Nay.', 'SANTIAGO IXCUINTLA'], ['Ahuacatlán Nay.', 'IXTLAN DEL RIO'], ['Amatlán de Cañas', 'IXTLAN DEL RIO'], ['Jala Nay.', 'IXTLAN DEL RIO'],
+    ['San Pedro Lagunillas', 'COMPOSTELA'], ['Las Varas Nay.', 'COMPOSTELA'], ['La Peñita de Jaltemba', 'COMPOSTELA'], ['Rincón de Guayabitos', 'COMPOSTELA'],
+    ['Rosamorada', 'SANTIAGO IXCUINTLA'], ['Ruiz Nay.', 'SANTIAGO IXCUINTLA'], ['Tuxpan Nay.', 'SANTIAGO IXCUINTLA'], ['Huajicori', 'ACAPONETA'], ['La Yesca', 'HOSTOTIPAQUILLO'],
+    ['Minatitlán', 'MINATITLAN'], ['Ixtlahuacán', 'IXTLAHUACAN'], ['Frontera Comalapa', 'FRONTERA COMALAPA'], ['Comalapa Chis.', 'FRONTERA COMALAPA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Cuauhtémoc', 'San Blas', 'Ahuacatlán', 'Jala', 'Tuxpan', 'Las Varas', 'Del Nayar']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
 test('ciudadDeSucursal(): municipios de Aguascalientes a la vecina más cercana (4.19.88)', () => {
   for (const [n, c] of [['San Francisco de los Romo', 'AGUASCALIENTES'], ['San Fco. de los Romo', 'AGUASCALIENTES'], ['Cosío', 'RINCON DE ROMOS'], ['Cosío Ags.', 'RINCON DE ROMOS'],
     ['Asientos Ags.', 'TEPEZALA'], ['Asientos Aguascalientes', 'TEPEZALA'], ['San José de Gracia Ags.', 'PABELLON DE ARTEAGA'], ['Pabellón Ags.', 'PABELLON DE ARTEAGA'],
