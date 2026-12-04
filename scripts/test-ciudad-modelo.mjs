@@ -3736,6 +3736,15 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Huejúcar, Chimaltitán, Mixtlán, Guachinango, Cabo Corrientes, Atemajac de Brizuela, Juchitlán y Atengo (4.19.79)', () => {
+  for (const [n, c] of [['Huejúcar Jal.', 'HUEJUCAR'], ['CHIMALTITAN', 'CHIMALTITAN'], ['Mixtlán', 'MIXTLAN'], ['Guachinango Jal.', 'GUACHINANGO'], ['Cabo Corrientes', 'CABO CORRIENTES'],
+    ['El Tuito', 'CABO CORRIENTES'], ['SUC EL TUITO JAL', 'CABO CORRIENTES'], ['Atemajac de Brizuela', 'ATEMAJAC DE BRIZUELA'], ['Atemajac Jal.', 'ATEMAJAC DE BRIZUELA'],
+    ['Juchitlán Jal.', 'JUCHITLAN'], ['ATENGO', 'ATENGO'], ['JUCHITAN', 'JUCHITAN'], ['Juchitán de Zaragoza', 'JUCHITAN'], ['AMECA', 'AMECA'], ['GUADALAJARA', 'GUADALAJARA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['CABO', 'CORRIENTES', 'ATEMAJAC', 'BRIZUELA']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('MIXTLAN'), 'Mixtlán'); assert.equal(nombreCiudad('JUCHITLAN'), 'Juchitlán'); assert.equal(nombreCiudad('HUEJUCAR'), 'Huejúcar');
+  assert.equal(nombreCiudad('CHIMALTITAN'), 'Chimaltitán'); assert.equal(nombreCiudad('ATEMAJAC DE BRIZUELA'), 'Atemajac de Brizuela');
+  assert.equal(CIUDAD_POR_ESTADO.JALISCO, 'GUADALAJARA');
+});
 test('ciudadDeSucursal(): Tonaya, Tuxcacuesco, Atenguillo, Zapotlán del Rey, Unión de San Antonio, Cañadas de Obregón, Valle de Guadalupe, Casimiro Castillo y Villa Purificación (4.19.78)', () => {
   for (const [n, c] of [['Tonaya Jal.', 'TONAYA'], ['TUXCACUESCO', 'TUXCACUESCO'], ['Atenguillo', 'ATENGUILLO'], ['Zapotlán del Rey', 'ZAPOTLAN DEL REY'], ['ZAPOTLAN DEL REY JAL', 'ZAPOTLAN DEL REY'],
     ['Unión de San Antonio', 'UNION DE SAN ANTONIO'], ['Cañadas de Obregón', 'CANADAS DE OBREGON'], ['Cañadas Jal.', 'CANADAS DE OBREGON'], ['SUC VALLE DE GUADALUPE', 'VALLE DE GUADALUPE'],
