@@ -642,6 +642,8 @@ export const CIUDADES = {
   // 4.19.86: Querétaro (Sierra Gorda y sur), sin cambiar `CIUDAD_POR_ESTADO`. «Jalpan» suelto no cae aquí (también hay uno en Puebla).
   'JALPAN DE SERRA': { lat: 21.22, lon: -99.47, estado: 'QUERETARO' },
   AMEALCO: { lat: 20.19, lon: -100.14, estado: 'QUERETARO' },
+  // 4.19.87: Zacatecas (norte), sin cambiar `CIUDAD_POR_ESTADO`.
+  'RIO GRANDE': { lat: 23.83, lon: -103.03, estado: 'ZACATECAS' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2898,6 +2900,16 @@ const ALIAS = {
   'SAN JOAQUIN QRO': 'ZIMAPAN', 'SAN JOAQUIN QUERETARO': 'ZIMAPAN', 'LANDA DE MATAMOROS': 'JALPAN DE SERRA', 'PINAL DE AMOLES': 'JALPAN DE SERRA',
   'ARROYO SECO QRO': 'JALPAN DE SERRA', 'ARROYO SECO QUERETARO': 'JALPAN DE SERRA', PENAMILLER: 'JALPAN DE SERRA', 'JALPAN QRO': 'JALPAN DE SERRA',
   'JALPAN QUERETARO': 'JALPAN DE SERRA', 'AMEALCO DE BONFIL': 'AMEALCO', 'AMEALCO QRO': 'AMEALCO',
+  // 4.19.87: municipios de Zacatecas a la vecina más cercana. Antes «Guadalupe Zac.» y «Monte Escobedo» caían en Monterrey, «Santa María de la
+  // Paz» en La Paz (BCS) y «Benito Juárez Zac.» en Ciudad Juárez. Guadalupe, Vetagrande y Calera son conurbadas de Zacatecas. Homónimos
+  // (Guadalupe, Calera, Villanueva, Loreto, Jalpa, Tabasco, Nieves, Juan Aldama, Benito Juárez) sólo con estado.
+  'GUADALUPE ZAC': 'ZACATECAS', 'GUADALUPE ZACATECAS': 'ZACATECAS', VETAGRANDE: 'ZACATECAS', 'CALERA ZAC': 'ZACATECAS', 'CALERA ZACATECAS': 'ZACATECAS',
+  'CALERA DE VICTOR ROSALES': 'ZACATECAS', 'VICTOR ROSALES': 'ZACATECAS', 'MONTE ESCOBEDO': 'VALPARAISO', 'SANTA MARIA DE LA PAZ': 'JUCHIPILA',
+  'BENITO JUAREZ ZAC': 'TLALTENANGO', 'BENITO JUAREZ ZACATECAS': 'TLALTENANGO', TEPECHITLAN: 'TLALTENANGO', MOMAX: 'TLALTENANGO', ATOLINGA: 'TLALTENANGO',
+  'JALPA ZAC': 'JUCHIPILA', 'JALPA ZACATECAS': 'JUCHIPILA', 'TABASCO ZAC': 'CALVILLO', 'TABASCO ZACATECAS': 'CALVILLO',
+  'VILLANUEVA ZAC': 'JEREZ', 'VILLANUEVA ZACATECAS': 'JEREZ', 'LORETO ZAC': 'TEPEZALA', 'LORETO ZACATECAS': 'TEPEZALA', 'LUIS MOYA': 'OJOCALIENTE',
+  'VILLA DE COS': 'FRESNILLO', 'RIO GRANDE ZAC': 'RIO GRANDE', 'SAIN ALTO': 'RIO GRANDE', 'MIGUEL AUZA': 'RIO GRANDE', 'JUAN ALDAMA ZAC': 'RIO GRANDE',
+  'JUAN ALDAMA ZACATECAS': 'RIO GRANDE', 'NIEVES ZAC': 'RIO GRANDE', 'NIEVES ZACATECAS': 'RIO GRANDE',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();

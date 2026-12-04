@@ -3744,6 +3744,15 @@ test('ciudadDeSucursal(): Querétaro: Jalpan de Serra y Amealco al catálogo, Pe
   for (const n of ['Corregidora', 'Jalpan', 'Jalpan Pue.', 'Serra', 'Tolimán', 'Cadereyta', 'Colón', 'Arroyo Seco', 'San Joaquín']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
   assert.equal(nombreCiudad('JALPAN DE SERRA'), 'Jalpan de Serra'); assert.equal(CIUDAD_POR_ESTADO.QUERETARO, 'QUERETARO');
 });
+test('ciudadDeSucursal(): Zacatecas: Río Grande al catálogo; Guadalupe Zac. y Monte Escobedo ya no en Monterrey (4.19.87)', () => {
+  for (const [n, c] of [['Guadalupe Zac.', 'ZACATECAS'], ['Guadalupe Zacatecas', 'ZACATECAS'], ['Vetagrande', 'ZACATECAS'], ['Calera de Víctor Rosales', 'ZACATECAS'], ['Calera Zac.', 'ZACATECAS'],
+    ['Monte Escobedo', 'VALPARAISO'], ['Santa María de la Paz', 'JUCHIPILA'], ['Benito Juárez Zac.', 'TLALTENANGO'], ['Tepechitlán', 'TLALTENANGO'], ['Momax', 'TLALTENANGO'], ['Atolinga', 'TLALTENANGO'],
+    ['Jalpa Zac.', 'JUCHIPILA'], ['Tabasco Zac.', 'CALVILLO'], ['Villanueva Zac.', 'JEREZ'], ['Loreto Zac.', 'TEPEZALA'], ['Luis Moya', 'OJOCALIENTE'], ['Villa de Cos', 'FRESNILLO'],
+    ['Río Grande', 'RIO GRANDE'], ['SUC RIO GRANDE ZAC', 'RIO GRANDE'], ['Sain Alto', 'RIO GRANDE'], ['Miguel Auza', 'RIO GRANDE'], ['Juan Aldama Zac.', 'RIO GRANDE'], ['Nieves Zac.', 'RIO GRANDE'],
+    ['Guadalupe', 'MONTERREY'], ['Escobedo', 'MONTERREY'], ['La Paz', 'LA PAZ'], ['Benito Juárez', 'CIUDAD JUAREZ'], ['Apaseo el Grande', 'APASEO EL GRANDE']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Calera', 'Grande', 'Juan Aldama', 'Nieves', 'Loreto', 'Villanueva', 'Jalpa', 'Tabasco']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('RIO GRANDE'), 'Río Grande'); assert.equal(CIUDAD_POR_ESTADO.ZACATECAS, 'ZACATECAS');
+});
 test('ciudadDeSucursal(): municipios de Guanajuato a la vecina más cercana; San Luis de la Paz ya no en SLP (4.19.85)', () => {
   for (const [n, c] of [['San Luis de la Paz', 'SAN JOSE ITURBIDE'], ['SUC SAN LUIS DE LA PAZ GTO.', 'SAN JOSE ITURBIDE'], ['San Miguel de Allende Gto.', 'DOLORES HIDALGO'], ['Sn. Miguel de Allende', 'DOLORES HIDALGO'],
     ['San Diego de la Unión', 'DOLORES HIDALGO'], ['San Felipe Gto.', 'DOLORES HIDALGO'], ['San Francisco del Rincón', 'PURISIMA DEL RINCON'], ['San Fco. del Rincón', 'PURISIMA DEL RINCON'],
