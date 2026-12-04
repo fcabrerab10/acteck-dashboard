@@ -482,6 +482,16 @@ export const CIUDADES = {
   TEMOAYA: { lat: 19.47, lon: -99.59, estado: 'ESTADO DE MEXICO' },
   GUACHOCHI: { lat: 26.82, lon: -107.07, estado: 'CHIHUAHUA' },
   ARRIAGA: { lat: 16.24, lon: -93.90, estado: 'CHIAPAS' },
+  // 4.19.66: municipios con tiendas que no caían en ninguna ciudad (Veracruz, Oaxaca, Sinaloa, Tlaxcala, Puebla, Michoacán, Hidalgo). Al final, por `CIUDAD_POR_ESTADO`.
+  // «Ciudad Serdán» no («Serdán» solo es calle común: Aquiles Serdán).
+  TLACOTALPAN: { lat: 18.61, lon: -95.66, estado: 'VERACRUZ' },
+  TEZONAPA: { lat: 18.61, lon: -96.69, estado: 'VERACRUZ' },
+  IXTEPEC: { lat: 16.56, lon: -95.10, estado: 'OAXACA' },
+  MOCORITO: { lat: 25.48, lon: -107.92, estado: 'SINALOA' },
+  ZACATELCO: { lat: 19.22, lon: -98.24, estado: 'TLAXCALA' },
+  ACATZINGO: { lat: 18.98, lon: -97.78, estado: 'PUEBLA' },
+  CUITZEO: { lat: 19.97, lon: -101.14, estado: 'MICHOACAN' },
+  TLAXCOAPAN: { lat: 20.09, lon: -99.22, estado: 'HIDALGO' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2603,6 +2613,10 @@ const ALIAS = {
   'ZACAPOAXTLA PUE': 'ZACAPOAXTLA', 'TLATLAUQUITEPEC PUE': 'TLATLAUQUITEPEC', 'TOTOTLAN JAL': 'TOTOTLAN', 'SAN MIGUEL EL ALTO JAL': 'SAN MIGUEL EL ALTO',
   'OJUELOS DE JALISCO': 'OJUELOS', 'OJUELOS JAL': 'OJUELOS', 'JOCOTITLAN MEX': 'JOCOTITLAN', 'JOCOTITLAN EDO MEX': 'JOCOTITLAN', 'TEMOAYA MEX': 'TEMOAYA', 'TEMOAYA EDO MEX': 'TEMOAYA',
   'GUACHOCHI CHIH': 'GUACHOCHI', 'ARRIAGA CHIS': 'ARRIAGA',
+  // 4.19.66: abreviaturas con estado (para ganarle a «VER», «OAX», «SIN», «TLAX», «PUE», «MICH», «HGO») y nombres largos.
+  'TLACOTALPAN VER': 'TLACOTALPAN', 'TEZONAPA VER': 'TEZONAPA', 'CIUDAD IXTEPEC': 'IXTEPEC', 'CD IXTEPEC': 'IXTEPEC', 'IXTEPEC OAX': 'IXTEPEC',
+  'MOCORITO SIN': 'MOCORITO', 'ZACATELCO TLAX': 'ZACATELCO', 'ACATZINGO PUE': 'ACATZINGO', 'ACATZINGO DE HIDALGO': 'ACATZINGO',
+  'CUITZEO MICH': 'CUITZEO', 'CUITZEO DEL PORVENIR': 'CUITZEO', 'TLAXCOAPAN HGO': 'TLAXCOAPAN',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();

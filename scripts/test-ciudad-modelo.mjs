@@ -3736,6 +3736,15 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Tlacotalpan, Tezonapa, Ixtepec, Mocorito, Zacatelco, Acatzingo, Cuitzeo y Tlaxcoapan (4.19.66)', () => {
+  for (const [n, c] of [['Tlacotalpan Ver.', 'TLACOTALPAN'], ['COPPEL TLACOTALPAN', 'TLACOTALPAN'], ['Tezonapa Ver.', 'TEZONAPA'], ['Ciudad Ixtepec', 'IXTEPEC'], ['Cd. Ixtepec Oax.', 'IXTEPEC'],
+    ['Ixtepec Oax.', 'IXTEPEC'], ['Mocorito Sin.', 'MOCORITO'], ['Zacatelco Tlax.', 'ZACATELCO'], ['Acatzingo de Hidalgo', 'ACATZINGO'], ['Acatzingo Pue.', 'ACATZINGO'],
+    ['Cuitzeo del Porvenir', 'CUITZEO'], ['Cuitzeo Mich.', 'CUITZEO'], ['Tlaxcoapan Hgo.', 'TLAXCOAPAN'],
+    ['VERACRUZ CENTRO', 'VERACRUZ'], ['OAXACA CENTRO', 'OAXACA'], ['PUEBLA CENTRO', 'PUEBLA'], ['CIUDAD ACUNA', 'CIUDAD ACUNA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['SERDAN', 'AQUILES SERDAN', 'PORVENIR']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  for (const [e, c] of [['VERACRUZ', 'VERACRUZ'], ['PUEBLA', 'PUEBLA'], ['SINALOA', 'CULIACAN']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+  for (const [e, c] of [['OAXACA', 'IXTEPEC'], ['TLAXCALA', 'ZACATELCO'], ['MICHOACAN', 'CUITZEO'], ['HIDALGO', 'TLAXCOAPAN']]) assert.notEqual(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
 test('ciudadDeSucursal(): Zacapoaxtla, Tlatlauquitepec, Tototlán, San Miguel el Alto, Ojuelos, Jocotitlán, Temoaya, Guachochi y Arriaga (4.19.65)', () => {
   for (const [n, c] of [['Zacapoaxtla Pue.', 'ZACAPOAXTLA'], ['COPPEL ZACAPOAXTLA', 'ZACAPOAXTLA'], ['Tlatlauquitepec Pue.', 'TLATLAUQUITEPEC'], ['Tototlán Jal.', 'TOTOTLAN'],
     ['San Miguel el Alto Jal.', 'SAN MIGUEL EL ALTO'], ['AURRERA SAN MIGUEL EL ALTO', 'SAN MIGUEL EL ALTO'], ['Ojuelos de Jalisco', 'OJUELOS'], ['Jocotitlán Edo. Mex.', 'JOCOTITLAN'],
