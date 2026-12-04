@@ -3736,6 +3736,12 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): San Sebastián del Oeste, Concepción de Buenos Aires, La Manzanilla de la Paz y San Diego de Alejandría (4.19.82)', () => {
+  for (const [n, c] of [['San Sebastián del Oeste', 'MASCOTA'], ['SAN SEBASTIAN DEL OESTE JAL.', 'MASCOTA'], ['Concepción de Buenos Aires', 'MAZAMITLA'],
+    ['Concepcion de Buenos Aires Jal', 'MAZAMITLA'], ['La Manzanilla de la Paz', 'MAZAMITLA'], ['La Manzanilla Jal.', 'MAZAMITLA'],
+    ['San Diego de Alejandría', 'SAN JULIAN'], ['San Diego de Alejandria Jal.', 'SAN JULIAN'], ['La Paz', 'LA PAZ'], ['Manzanillo', 'MANZANILLO']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['San Sebastián', 'Buenos Aires', 'San Diego', 'Alejandría', 'Concepción', 'Oeste', 'La Manzanilla']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
 test('ciudadDeSucursal(): Cuautitlán de García Barragán y Ejutla (Jal.) ya no caen en CDMX / Oaxaca (4.19.81)', () => {
   for (const [n, c] of [['Cuautitlán de García Barragán', 'CASIMIRO CASTILLO'], ['SUC CUAUTITLAN DE GARCIA BARRAGAN JAL', 'CASIMIRO CASTILLO'], ['Cuautitlán Jal.', 'CASIMIRO CASTILLO'],
     ['Ejutla Jal.', 'EL GRULLO'], ['EJUTLA JALISCO', 'EL GRULLO'], ['Cuautitlán Izcalli', 'CIUDAD DE MEXICO'], ['CUAUTITLAN', 'CIUDAD DE MEXICO'],
