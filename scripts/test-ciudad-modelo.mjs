@@ -3753,6 +3753,15 @@ test('ciudadDeSucursal(): Zacatecas: Río Grande al catálogo; Guadalupe Zac. y 
   for (const n of ['Calera', 'Grande', 'Juan Aldama', 'Nieves', 'Loreto', 'Villanueva', 'Jalpa', 'Tabasco']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
   assert.equal(nombreCiudad('RIO GRANDE'), 'Río Grande'); assert.equal(CIUDAD_POR_ESTADO.ZACATECAS, 'ZACATECAS');
 });
+test('ciudadDeSucursal(): San Luis Potosí a la vecina más cercana; Villa de Arriaga ya no en Chiapas ni Tolentino en Monterrey (4.19.90)', () => {
+  for (const [n, c] of [['Villa de Arriaga', 'OJUELOS'], ['Villa Juárez SLP', 'RIOVERDE'], ['Villa de Guadalupe S.L.P.', 'MATEHUALA'], ['San Nicolás Tolentino', 'SAN LUIS POTOSI'],
+    ['Santa Catarina SLP', 'CIUDAD VALLES'], ['Tanquián de Escobedo', 'TEMPOAL'], ['Huehuetlán SLP', 'XILITLA'], ['Lagunillas S.L.P.', 'JALPAN DE SERRA'], ['Ébano', 'PANUCO'],
+    ['Venado SLP', 'CHARCAS'], ['Real de Catorce', 'CEDRAL'], ['Moctezuma San Luis Potosí', 'CHARCAS'], ['Cd. del Maíz', 'RIOVERDE'], ['Ciudad Fernández', 'RIOVERDE'],
+    ['Mexquitic de Carmona', 'SAN LUIS POTOSI'], ['Cerro de San Pedro', 'SAN LUIS POTOSI'], ['Santa María del Río', 'VILLA DE REYES'], ['Tamasopo', 'CIUDAD VALLES'],
+    ['Aquismón', 'XILITLA'], ['Matlapa', 'TAMAZUNCHALE'], ['El Naranjo SLP', 'CIUDAD MANTE'], ['Zaragoza SLP', 'SAN LUIS POTOSI'],
+    ['Arriaga', 'ARRIAGA'], ['Ciudad Juárez', 'CIUDAD JUAREZ'], ['Santa Catarina', 'MONTERREY'], ['Villa de Reyes', 'VILLA DE REYES'], ['Tamuín', 'TAMUIN']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Catorce', 'Venado', 'Cárdenas', 'Rayón', 'San Antonio', 'Lagunillas']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
 test('ciudadDeSucursal(): Colima y Nayarit a la vecina más cercana; Comala ya no en Chiapas (4.19.89)', () => {
   for (const [n, c] of [['Comala', 'COLIMA'], ['SUC COMALA COLIMA', 'COLIMA'], ['Coquimatlán', 'COLIMA'], ['Cuauhtémoc Col.', 'COLIMA'], ['Minatitlán Col.', 'COLIMA'],
     ['Ixtlahuacán Col.', 'TECOMAN'], ['Xalisco', 'TEPIC'], ['Bahía de Banderas', 'PUERTO VALLARTA'], ['Bucerías', 'PUERTO VALLARTA'], ['Sayulita', 'PUERTO VALLARTA'],
