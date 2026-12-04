@@ -3736,6 +3736,18 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Tala, Encarnación de Díaz, Tizapán el Alto, Huejuquilla, Cuquío, Jerécuaro, Tarandacuao, Manuel Doblado, Purísima del Rincón, Juventino Rosas y Villa de Reyes (4.19.75)', () => {
+  for (const [n, c] of [['Tala Jal.', 'TALA'], ['COPPEL TALA', 'TALA'], ['Encarnación de Díaz', 'ENCARNACION DE DIAZ'], ['Encarnación Jal.', 'ENCARNACION DE DIAZ'],
+    ['Tizapán el Alto', 'TIZAPAN EL ALTO'], ['Tizapán Jal.', 'TIZAPAN EL ALTO'], ['Huejuquilla', 'HUEJUQUILLA EL ALTO'], ['Cuquío Jal.', 'CUQUIO'],
+    ['Jerécuaro Gto.', 'JERECUARO'], ['Tarandacuao', 'TARANDACUAO'], ['Cd. Manuel Doblado', 'MANUEL DOBLADO'], ['Purísima del Rincón', 'PURISIMA DEL RINCON'],
+    ['Purísima Gto.', 'PURISIMA DEL RINCON'], ['Santa Cruz de Juventino Rosas', 'JUVENTINO ROSAS'], ['Villa de Reyes SLP', 'VILLA DE REYES'],
+    ['TIZAPAN EL ALTO JAL', 'TIZAPAN EL ALTO'], ['ATIZAPAN', 'CIUDAD DE MEXICO'], ['SALINA CRUZ', 'SALINA CRUZ'], ['GUADALAJARA', 'GUADALAJARA'], ['CELAYA', 'CELAYA'],
+    ['SAN LUIS POTOSI', 'SAN LUIS POTOSI']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['TIZAPAN', 'DIAZ', 'MANUEL', 'ROSAS', 'REYES', 'VILLA', 'VILLA DE', 'DEL RINCON', 'SANTA CRUZ']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('ENCARNACION DE DIAZ'), 'Encarnación de Díaz'); assert.equal(nombreCiudad('PURISIMA DEL RINCON'), 'Purísima del Rincón');
+  assert.equal(nombreCiudad('TIZAPAN EL ALTO'), 'Tizapán el Alto'); assert.equal(nombreCiudad('CUQUIO'), 'Cuquío'); assert.equal(nombreCiudad('JERECUARO'), 'Jerécuaro');
+  for (const [e, c] of [['JALISCO', 'GUADALAJARA'], ['GUANAJUATO', 'LEON'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
 test('ciudadDeSucursal(): Apaseo el Grande/el Alto, Coroneo, Santiago Ixcuintla, Tuxcueca, Tonila, Atotonilco el Alto y San Julián (4.19.74)', () => {
   for (const [n, c] of [['Apaseo el Grande', 'APASEO EL GRANDE'], ['APASEO GTO', 'APASEO EL GRANDE'], ['Apaseo', 'APASEO EL GRANDE'], ['COPPEL APASEO EL ALTO', 'APASEO EL ALTO'],
     ['Coroneo Gto.', 'CORONEO'], ['Santiago Ixcuintla Nay.', 'SANTIAGO IXCUINTLA'], ['Stgo. Ixcuintla', 'SANTIAGO IXCUINTLA'], ['Tuxcueca Jal.', 'TUXCUECA'],
