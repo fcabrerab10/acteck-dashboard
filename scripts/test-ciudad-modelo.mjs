@@ -3736,6 +3736,18 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): municipios de Jalisco que faltaban, San Juanito de Escobedo ya no en Monterrey (4.19.83)', () => {
+  for (const [n, c] of [['San Juan de los Lagos', 'JALOSTOTITLAN'], ['SUC SAN JUAN DE LOS LAGOS JAL.', 'JALOSTOTITLAN'], ['San Juanito de Escobedo', 'AHUALULCO DE MERCADO'],
+    ['Tamazula de Gordiano', 'TAMAZULA DE GORDIANO'], ['Tamazula Jal.', 'TAMAZULA DE GORDIANO'], ['Zapotitlán de Vadillo', 'TUXCACUESCO'], ['San Ignacio Cerro Gordo', 'ARANDAS'],
+    ['San Cristóbal de la Barranca', 'IXTLAHUACAN DEL RIO'], ['Santa María de los Ángeles', 'COLOTLAN'], ['Cocula Jal.', 'VILLA CORONA'], ['Atoyac Jalisco', 'SAYULA'],
+    ['Degollado Jal.', 'AYOTLAN'], ['El Arenal Jal.', 'AMATITAN'], ['Gómez Farías Jal.', 'CIUDAD GUZMAN'], ['Jesús María Jal.', 'ARANDAS'], ['La Huerta Jal.', 'CASIMIRO CASTILLO'],
+    ['Magdalena Jal.', 'TEQUILA'], ['San Gabriel Jal.', 'TUXCACUESCO'], ['Tuxpan Jal.', 'CIUDAD GUZMAN'], ['Tolimán Jal.', 'TUXCACUESCO'], ['Villa Guerrero Jal.', 'TOTATICHE'],
+    ['Villa Hidalgo Jal.', 'TEOCALTICHE'], ['Cuautla Jal.', 'ATENGO'], ['Ayutla Jal.', 'ATENGO'], ['San Marcos Jal.', 'ETZATLAN'], ['El Limón Jal.', 'EL GRULLO'],
+    ['Escobedo', 'MONTERREY'], ['Lagos de Moreno', 'LAGOS DE MORENO'], ['Cuautla', 'CUAUTLA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Tamazula', 'Gordiano', 'Cocula', 'Atoyac', 'Magdalena', 'Jesús María', 'Tuxpan', 'Villa Guerrero', 'San Gabriel', 'San Marcos', 'Cerro Gordo']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(CIUDADES['TAMAZULA DE GORDIANO'].estado, 'JALISCO'); assert.equal(nombreCiudad('TAMAZULA DE GORDIANO'), 'Tamazula de Gordiano');
+  assert.equal(CIUDAD_POR_ESTADO.JALISCO, 'GUADALAJARA');
+});
 test('ciudadDeSucursal(): San Sebastián del Oeste, Concepción de Buenos Aires, La Manzanilla de la Paz y San Diego de Alejandría (4.19.82)', () => {
   for (const [n, c] of [['San Sebastián del Oeste', 'MASCOTA'], ['SAN SEBASTIAN DEL OESTE JAL.', 'MASCOTA'], ['Concepción de Buenos Aires', 'MAZAMITLA'],
     ['Concepcion de Buenos Aires Jal', 'MAZAMITLA'], ['La Manzanilla de la Paz', 'MAZAMITLA'], ['La Manzanilla Jal.', 'MAZAMITLA'],
