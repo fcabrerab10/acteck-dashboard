@@ -3736,6 +3736,15 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Huamuxtitlán, Coyuca de Benítez, Atoyac de Álvarez, Tixtla, Cd. Altamirano, Chietla, Ajalpan, Coalcomán y Tlalpujahua (4.19.70)', () => {
+  for (const [n, c] of [['Huamuxtitlán Gro.', 'HUAMUXTITLAN'], ['Coyuca de Benítez', 'COYUCA DE BENITEZ'], ['Atoyac de Álvarez', 'ATOYAC DE ALVAREZ'], ['Atoyac Gro.', 'ATOYAC DE ALVAREZ'],
+    ['Tixtla de Guerrero', 'TIXTLA'], ['COPPEL TIXTLA', 'TIXTLA'], ['Cd. Altamirano', 'CIUDAD ALTAMIRANO'], ['Pungarabato', 'CIUDAD ALTAMIRANO'], ['Chietla Pue.', 'CHIETLA'],
+    ['Ajalpan', 'AJALPAN'], ['Coalcomán de Vázquez Pallares', 'COALCOMAN'], ['Tlalpujahua de Rayón', 'TLALPUJAHUA'], ['Villa de Álvarez', 'COLIMA'], ['ALTAMIRA', 'TAMPICO'],
+    ['ACAPULCO', 'ACAPULCO'], ['CIUDAD', 'CIUDAD DE MEXICO']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['ATOYAC', 'COYUCA', 'ALTAMIRANO', 'ALVAREZ', 'BENITEZ', 'Coyuca de Catalán']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('COYUCA DE BENITEZ'), 'Coyuca de Benítez'); assert.equal(nombreCiudad('HUAMUXTITLAN'), 'Huamuxtitlán'); assert.equal(nombreCiudad('COALCOMAN'), 'Coalcomán');
+  for (const [e, c] of [['GUERRERO', 'ACAPULCO'], ['PUEBLA', 'PUEBLA'], ['MICHOACAN', 'MORELIA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
 test('ciudadDeSucursal(): Axochiapan, Tlaltizapán, Puente de Ixtla, Tlaxco, Tepeapulco, Teocelo, Mapastepec, Escuintla, Frontera Comalapa, Olinalá y Chalco (4.19.69)', () => {
   for (const [n, c] of [['Axochiapan Mor.', 'AXOCHIAPAN'], ['Tlaltizapán de Zapata', 'TLALTIZAPAN'], ['Puente de Ixtla', 'PUENTE DE IXTLA'], ['Puente de Ixtla Mor.', 'PUENTE DE IXTLA'],
     ['Tlaxco', 'TLAXCO'], ['Tlaxco Tlax.', 'TLAXCO'], ['TLAXCOAPAN', 'TLAXCOAPAN'], ['Tlaxcoapan Hgo.', 'TLAXCOAPAN'], ['Tepeapulco Hgo.', 'TEPEAPULCO'], ['Teocelo Ver.', 'TEOCELO'],

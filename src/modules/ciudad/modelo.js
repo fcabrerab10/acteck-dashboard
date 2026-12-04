@@ -521,6 +521,17 @@ export const CIUDADES = {
   ESCUINTLA: { lat: 15.32, lon: -92.66, estado: 'CHIAPAS' },
   'FRONTERA COMALAPA': { lat: 15.66, lon: -92.14, estado: 'CHIAPAS' },
   OLINALA: { lat: 17.78, lon: -98.74, estado: 'GUERRERO' },
+  // 4.19.70: más municipios sin ciudad (Guerrero, Puebla, Michoacán). «Atoyac», «Coyuca» y «Altamirano» sueltos no (hay varios:
+  // Atoyac Jal./Ver., Coyuca de Catalán, Altamirano Chis.); «San Juan de los Lagos» no (pasa de 20 letras en la etiqueta).
+  HUAMUXTITLAN: { lat: 17.81, lon: -98.56, estado: 'GUERRERO' },
+  'COYUCA DE BENITEZ': { lat: 17.01, lon: -100.09, estado: 'GUERRERO' },
+  'ATOYAC DE ALVAREZ': { lat: 17.21, lon: -100.43, estado: 'GUERRERO' },
+  TIXTLA: { lat: 17.57, lon: -99.40, estado: 'GUERRERO' },
+  'CIUDAD ALTAMIRANO': { lat: 18.36, lon: -100.67, estado: 'GUERRERO' },
+  CHIETLA: { lat: 18.52, lon: -98.58, estado: 'PUEBLA' },
+  AJALPAN: { lat: 18.37, lon: -97.26, estado: 'PUEBLA' },
+  COALCOMAN: { lat: 18.78, lon: -103.16, estado: 'MICHOACAN' },
+  TLALPUJAHUA: { lat: 19.80, lon: -100.17, estado: 'MICHOACAN' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -700,7 +711,9 @@ const ACENTOS = { MERIDA: 'Mérida', ENRIQUEZ: 'Enríquez', JUAREZ: 'Juárez', C
   PUBLICA: 'Pública', AVIACION: 'Aviación', REPUBLICA: 'República', REVOLUCION: 'Revolución', MARTIRES: 'Mártires', HEROES: 'Héroes',
   MINERIA: 'Minería', TECNOLOGICO: 'Tecnológico', POLITECNICO: 'Politécnico', AUTONOMA: 'Autónoma', ANGEL: 'Ángel', JERONIMO: 'Jerónimo',
   LINEA: 'Línea', ELECTRONICA: 'Electrónica', COMPUTACION: 'Computación', PAPELERIA: 'Papelería', TELEFONIA: 'Telefonía', OPTICA: 'Óptica',
-  MUSICA: 'Música', CAFETERIA: 'Cafetería' };
+  MUSICA: 'Música', CAFETERIA: 'Cafetería',
+  // 4.19.70: municipios del catálogo nuevo.
+  BENITEZ: 'Benítez', HUAMUXTITLAN: 'Huamuxtitlán', COALCOMAN: 'Coalcomán' };
 const CONECTORES = new Set(['DE', 'DEL', 'LA', 'LAS', 'LOS', 'Y', 'EL']);
 const EDO_SIGLA = Object.fromEntries(['AGS', 'CAMP', 'CHIS', 'CHIH', 'COAH', 'COL', 'DGO', 'GTO', 'GRO', 'HGO', 'JAL', 'MEX', 'MICH', 'MOR', 'NAY', 'OAX', 'PUE', 'QRO', 'SIN', 'SON', 'TAB', 'TAMPS', 'TLAX', 'VER', 'YUC', 'ZAC']
   .map((s) => [s, `${s}.`]).concat([['NL', 'N.L.'], ['SLP', 'S.L.P.'], ['BC', 'B.C.'], ['BCS', 'B.C.S.'], ['QROO', 'Q. ROO']]));
@@ -2659,6 +2672,11 @@ const ALIAS = {
   'TLAXCO TLAX': 'TLAXCO', 'TLAXCO DE MORELOS': 'TLAXCO', 'TEPEAPULCO HGO': 'TEPEAPULCO', 'TEOCELO VER': 'TEOCELO', 'MAPASTEPEC CHIS': 'MAPASTEPEC',
   'ESCUINTLA CHIS': 'ESCUINTLA', 'FRONTERA COMALAPA CHIS': 'FRONTERA COMALAPA', 'COMALAPA CHIS': 'FRONTERA COMALAPA', 'OLINALA GRO': 'OLINALA',
   CHALCO: 'CIUDAD DE MEXICO', 'CHALCO DE DIAZ COVARRUBIAS': 'CIUDAD DE MEXICO', 'CHALCO EDO MEX': 'CIUDAD DE MEXICO',
+  // 4.19.70: abreviaturas con estado (para ganarle a «GRO», «PUE», «MICH») y nombres largos.
+  'HUAMUXTITLAN GRO': 'HUAMUXTITLAN', 'COYUCA DE BENITEZ GRO': 'COYUCA DE BENITEZ', 'ATOYAC DE ALVAREZ GRO': 'ATOYAC DE ALVAREZ', 'ATOYAC GRO': 'ATOYAC DE ALVAREZ',
+  'TIXTLA GRO': 'TIXTLA', 'TIXTLA DE GUERRERO': 'TIXTLA', 'CD ALTAMIRANO': 'CIUDAD ALTAMIRANO', 'ALTAMIRANO GRO': 'CIUDAD ALTAMIRANO',
+  'PUNGARABATO': 'CIUDAD ALTAMIRANO', 'CHIETLA PUE': 'CHIETLA', 'AJALPAN PUE': 'AJALPAN', 'COALCOMAN MICH': 'COALCOMAN',
+  'COALCOMAN DE VAZQUEZ PALLARES': 'COALCOMAN', 'TLALPUJAHUA MICH': 'TLALPUJAHUA', 'TLALPUJAHUA DE RAYON': 'TLALPUJAHUA',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
@@ -2682,7 +2700,7 @@ export function ciudadDeSucursal(nombre) {
   if (w.length >= 4 && !PARCIAL_GENERICO.has(w)) for (const k of Object.keys(CIUDADES)) if (k.length > 5 && (` ${k} `.includes(` ${w} `) || (w.length >= 6 && !w.includes(' ') && k.split(' ').some((p) => p.startsWith(w))))) return { ciudad: k, virtual: false };
   return { ciudad: null, virtual: false };
 }
-const PARCIAL_GENERICO = new Set(['HIDALGO', 'VALLE', 'VALLE DE', 'SANTIAGO', 'BRAVO', 'DOLORES', 'SAN JOSE', 'JOSE', 'DE LA SAL', 'LA SAL', 'ISLA', 'SANTA', 'ZAPOTLAN', 'RINCON', 'PABELLON', 'ARTEAGA', 'IXTLAN', 'DEL RIO', 'CERRO', 'AZUL', 'SAN MIGUEL', 'MIGUEL', 'ALTO', 'EL ALTO', 'MIGUEL EL ALTO', 'TIERRA', 'BLANCA', 'LOMA', 'BONITA', 'MATIAS', 'ROMERO', 'SAN ANDRES', 'ANDRES', 'FRONTERA', 'PUENTE', 'PUENTE DE']);
+const PARCIAL_GENERICO = new Set(['HIDALGO', 'VALLE', 'VALLE DE', 'SANTIAGO', 'BRAVO', 'DOLORES', 'SAN JOSE', 'JOSE', 'DE LA SAL', 'LA SAL', 'ISLA', 'SANTA', 'ZAPOTLAN', 'RINCON', 'PABELLON', 'ARTEAGA', 'IXTLAN', 'DEL RIO', 'CERRO', 'AZUL', 'SAN MIGUEL', 'MIGUEL', 'ALTO', 'EL ALTO', 'MIGUEL EL ALTO', 'TIERRA', 'BLANCA', 'LOMA', 'BONITA', 'MATIAS', 'ROMERO', 'SAN ANDRES', 'ANDRES', 'FRONTERA', 'PUENTE', 'PUENTE DE', 'ATOYAC', 'COYUCA', 'ALTAMIRANO', 'BENITEZ', 'ALVAREZ', 'DE ALVAREZ', 'DE BENITEZ']);
 const ALIAS_LARGOS = Object.entries(ALIAS).sort((a, b) => b[0].length - a[0].length);
 const CIUDADES_LARGAS = Object.keys(CIUDADES).sort((a, b) => b.length - a.length);
 
