@@ -3736,6 +3736,16 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Actopan, Zacualtipán, Jáltipan, Cerro Azul, Tepoztlán, Xochitepec, Múzquiz, Jilotepec, Santiago Papasquiaro y Canatlán (4.19.62)', () => {
+  for (const [n, c] of [['ACTOPAN', 'ACTOPAN'], ['Actopan Hgo.', 'ACTOPAN'], ['Zacualtipán de Ángeles', 'ZACUALTIPAN'], ['COPPEL ZACUALTIPAN', 'ZACUALTIPAN'], ['Jáltipan de Morelos', 'JALTIPAN'], ['Jáltipan Ver.', 'JALTIPAN'],
+    ['Cerro Azul Ver.', 'CERRO AZUL'], ['AURRERA CERRO AZUL', 'CERRO AZUL'], ['Tepoztlán Mor.', 'TEPOZTLAN'], ['Xochitepec Mor.', 'XOCHITEPEC'], ['Cd. Melchor Múzquiz', 'MUZQUIZ'], ['Múzquiz Coah.', 'MUZQUIZ'],
+    ['Jilotepec Edo. Mex.', 'JILOTEPEC'], ['Jilotepec de Molina Enríquez', 'JILOTEPEC'], ['Santiago Papasquiaro', 'SANTIAGO PAPASQUIARO'], ['Stgo. Papasquiaro Dgo.', 'SANTIAGO PAPASQUIARO'], ['Canatlán Dgo.', 'CANATLAN'],
+    ['PACHUCA CENTRO', 'PACHUCA'], ['DURANGO NORTE', 'DURANGO']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['CERRO', 'AZUL', 'SANTIAGO', 'MELCHOR']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('JALTIPAN'), 'Jáltipan'); assert.equal(nombreCiudad('SANTIAGO PAPASQUIARO'), 'Santiago Papasquiaro'); assert.equal(nombreCiudad('CANATLAN'), 'Canatlán'); assert.equal(nombreCiudad('MUZQUIZ'), 'Múzquiz');
+  for (const [e, c] of [['HIDALGO', CIUDAD_POR_ESTADO.HIDALGO], ['VERACRUZ', 'VERACRUZ'], ['ESTADO DE MEXICO', 'TOLUCA'], ['COAHUILA', 'SALTILLO']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+  assert.notEqual(CIUDAD_POR_ESTADO.HIDALGO, 'ACTOPAN'); assert.notEqual(CIUDAD_POR_ESTADO.DURANGO, 'CANATLAN'); assert.notEqual(CIUDAD_POR_ESTADO.MORELOS, 'TEPOZTLAN');
+});
 test('ciudadDeSucursal(): Calvillo, Rincón de Romos, Pabellón, Tepezalá, Juchipila, Valparaíso, Xilitla e Ixtlán del Río (4.19.61)', () => {
   for (const [n, c] of [['CALVILLO', 'CALVILLO'], ['Calvillo Ags.', 'CALVILLO'], ['COPPEL CALVILLO', 'CALVILLO'], ['Rincón de Romos', 'RINCON DE ROMOS'], ['RINCON DE ROMOS AGS', 'RINCON DE ROMOS'],
     ['Pabellón de Arteaga', 'PABELLON DE ARTEAGA'], ['PABELLON AGS', 'PABELLON DE ARTEAGA'], ['Tepezalá Ags.', 'TEPEZALA'], ['Juchipila Zac.', 'JUCHIPILA'], ['VALPARAISO ZAC', 'VALPARAISO'],
