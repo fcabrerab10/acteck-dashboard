@@ -542,6 +542,17 @@ export const CIUDADES = {
   CHOIX: { lat: 26.71, lon: -108.32, estado: 'SINALOA' },
   ETCHOJOA: { lat: 26.91, lon: -109.63, estado: 'SONORA' },
   TANCITARO: { lat: 19.34, lon: -102.36, estado: 'MICHOACAN' },
+  // 4.19.72: más municipios sin ciudad (Michoacán, Morelos, Guerrero, Edomex, Hidalgo y Quintana Roo). «Tingüindín» no
+  // (a 6 km de Tocumbo), «Axapusco» no (pegado a Otumba).
+  PERIBAN: { lat: 19.52, lon: -102.42, estado: 'MICHOACAN' },
+  TOCUMBO: { lat: 19.70, lon: -102.53, estado: 'MICHOACAN' },
+  TEPALCINGO: { lat: 18.60, lon: -98.85, estado: 'MORELOS' },
+  JONACATEPEC: { lat: 18.68, lon: -98.80, estado: 'MORELOS' },
+  HUITZUCO: { lat: 18.30, lon: -99.34, estado: 'GUERRERO' },
+  OTUMBA: { lat: 19.70, lon: -98.76, estado: 'ESTADO DE MEXICO' },
+  METZTITLAN: { lat: 20.60, lon: -98.76, estado: 'HIDALGO' },
+  MOLANGO: { lat: 20.79, lon: -98.73, estado: 'HIDALGO' },
+  KANTUNILKIN: { lat: 21.10, lon: -87.49, estado: 'QUINTANA ROO' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -725,7 +736,9 @@ const ACENTOS = { MERIDA: 'Mérida', ENRIQUEZ: 'Enríquez', JUAREZ: 'Juárez', C
   // 4.19.70: municipios del catálogo nuevo.
   BENITEZ: 'Benítez', HUAMUXTITLAN: 'Huamuxtitlán', COALCOMAN: 'Coalcomán',
   // 4.19.71
-  TANCITARO: 'Tancítaro' };
+  TANCITARO: 'Tancítaro',
+  // 4.19.72
+  METZTITLAN: 'Metztitlán', KANTUNILKIN: 'Kantunilkín' };
 const CONECTORES = new Set(['DE', 'DEL', 'LA', 'LAS', 'LOS', 'Y', 'EL']);
 const EDO_SIGLA = Object.fromEntries(['AGS', 'CAMP', 'CHIS', 'CHIH', 'COAH', 'COL', 'DGO', 'GTO', 'GRO', 'HGO', 'JAL', 'MEX', 'MICH', 'MOR', 'NAY', 'OAX', 'PUE', 'QRO', 'SIN', 'SON', 'TAB', 'TAMPS', 'TLAX', 'VER', 'YUC', 'ZAC']
   .map((s) => [s, `${s}.`]).concat([['NL', 'N.L.'], ['SLP', 'S.L.P.'], ['BC', 'B.C.'], ['BCS', 'B.C.S.'], ['QROO', 'Q. ROO']]));
@@ -2693,6 +2706,12 @@ const ALIAS = {
   'OZULUAMA VER': 'OZULUAMA', 'OZULUAMA DE MASCARENAS': 'OZULUAMA', 'TAMIAHUA VER': 'TAMIAHUA', 'TEMPOAL VER': 'TEMPOAL',
   'TEMPOAL DE SANCHEZ': 'TEMPOAL', 'CHICONTEPEC VER': 'CHICONTEPEC', 'CHICONTEPEC DE TEJEDA': 'CHICONTEPEC', 'TLALIXCOYAN VER': 'TLALIXCOYAN',
   'BADIRAGUATO SIN': 'BADIRAGUATO', 'CHOIX SIN': 'CHOIX', 'ETCHOJOA SON': 'ETCHOJOA', 'TANCITARO MICH': 'TANCITARO',
+  // 4.19.72: abreviaturas con estado (para ganarle a «MICH», «MOR», «GRO», «MEX», «HGO») y nombres largos.
+  'PERIBAN MICH': 'PERIBAN', 'PERIBAN DE RAMOS': 'PERIBAN', 'TOCUMBO MICH': 'TOCUMBO', 'TEPALCINGO MOR': 'TEPALCINGO',
+  'JONACATEPEC MOR': 'JONACATEPEC', 'JONACATEPEC DE LEANDRO VALLE': 'JONACATEPEC', 'HUITZUCO GRO': 'HUITZUCO',
+  'HUITZUCO DE LOS FIGUEROA': 'HUITZUCO', 'OTUMBA EDO MEX': 'OTUMBA', 'OTUMBA MEX': 'OTUMBA', 'OTUMBA DE GOMEZ FARIAS': 'OTUMBA',
+  'METZTITLAN HGO': 'METZTITLAN', 'MOLANGO HGO': 'MOLANGO', 'MOLANGO DE ESCAMILLA': 'MOLANGO', 'KANTUNILKIN Q ROO': 'KANTUNILKIN',
+  'KANTUNILKIN QROO': 'KANTUNILKIN',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();

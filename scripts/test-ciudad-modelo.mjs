@@ -3736,6 +3736,14 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Peribán, Tocumbo, Tepalcingo, Jonacatepec, Huitzuco, Otumba, Metztitlán, Molango y Kantunilkín (4.19.72)', () => {
+  for (const [n, c] of [['Peribán Mich.', 'PERIBAN'], ['Peribán de Ramos', 'PERIBAN'], ['Tocumbo Mich.', 'TOCUMBO'], ['Tepalcingo Mor.', 'TEPALCINGO'],
+    ['Jonacatepec de Leandro Valle', 'JONACATEPEC'], ['Huitzuco de los Figueroa', 'HUITZUCO'], ['Huitzuco Gro.', 'HUITZUCO'], ['Otumba Edo. Mex.', 'OTUMBA'],
+    ['Otumba de Gómez Farías', 'OTUMBA'], ['Metztitlán Hgo.', 'METZTITLAN'], ['Molango de Escamilla', 'MOLANGO'], ['Kantunilkín Q. Roo', 'KANTUNILKIN'],
+    ['COPPEL MOLANGO', 'MOLANGO'], ['CUERNAVACA', 'CUERNAVACA'], ['CANCUN', 'CANCUN']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(nombreCiudad('METZTITLAN'), 'Metztitlán'); assert.equal(nombreCiudad('KANTUNILKIN'), 'Kantunilkín'); assert.equal(nombreCiudad('PERIBAN'), 'Peribán');
+  for (const [e, c] of [['MICHOACAN', 'MORELIA'], ['ESTADO DE MEXICO', 'TOLUCA'], ['GUERRERO', 'ACAPULCO']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
 test('ciudadDeSucursal(): Ozuluama, Tamiahua, Tempoal, Chicontepec, Tlalixcoyan, Badiraguato, Choix, Etchojoa y Tancítaro (4.19.71)', () => {
   for (const [n, c] of [['Ozuluama Ver.', 'OZULUAMA'], ['Ozuluama de Mascareñas', 'OZULUAMA'], ['Tamiahua Ver.', 'TAMIAHUA'], ['COPPEL TAMIAHUA', 'TAMIAHUA'],
     ['Tempoal de Sánchez', 'TEMPOAL'], ['Chicontepec de Tejeda', 'CHICONTEPEC'], ['Chicontepec Ver.', 'CHICONTEPEC'], ['Tlalixcoyan Ver.', 'TLALIXCOYAN'],
