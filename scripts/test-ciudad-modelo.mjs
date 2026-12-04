@@ -3736,6 +3736,13 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Tecolotlán, Tomatlán, Pihuamo, Acatic, Teuchitlán, Tarimoro, Cuerámaro y Huanímaro (4.19.73)', () => {
+  for (const [n, c] of [['Tecolotlán Jal.', 'TECOLOTLAN'], ['Tomatlán Jal.', 'TOMATLAN'], ['COPPEL TOMATLAN', 'TOMATLAN'], ['Pihuamo Jal.', 'PIHUAMO'],
+    ['Acatic Jal.', 'ACATIC'], ['Teuchitlán', 'TEUCHITLAN'], ['Tarimoro Gto.', 'TARIMORO'], ['Cuerámaro Gto.', 'CUERAMARO'], ['Huanímaro', 'HUANIMARO'],
+    ['GUADALAJARA', 'GUADALAJARA'], ['CELAYA', 'CELAYA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(nombreCiudad('TECOLOTLAN'), 'Tecolotlán'); assert.equal(nombreCiudad('CUERAMARO'), 'Cuerámaro'); assert.equal(nombreCiudad('HUANIMARO'), 'Huanímaro');
+  for (const [e, c] of [['JALISCO', 'GUADALAJARA'], ['GUANAJUATO', 'LEON']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
 test('ciudadDeSucursal(): Peribán, Tocumbo, Tepalcingo, Jonacatepec, Huitzuco, Otumba, Metztitlán, Molango y Kantunilkín (4.19.72)', () => {
   for (const [n, c] of [['Peribán Mich.', 'PERIBAN'], ['Peribán de Ramos', 'PERIBAN'], ['Tocumbo Mich.', 'TOCUMBO'], ['Tepalcingo Mor.', 'TEPALCINGO'],
     ['Jonacatepec de Leandro Valle', 'JONACATEPEC'], ['Huitzuco de los Figueroa', 'HUITZUCO'], ['Huitzuco Gro.', 'HUITZUCO'], ['Otumba Edo. Mex.', 'OTUMBA'],

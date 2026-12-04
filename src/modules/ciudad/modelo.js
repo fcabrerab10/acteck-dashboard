@@ -553,6 +553,16 @@ export const CIUDADES = {
   METZTITLAN: { lat: 20.60, lon: -98.76, estado: 'HIDALGO' },
   MOLANGO: { lat: 20.79, lon: -98.73, estado: 'HIDALGO' },
   KANTUNILKIN: { lat: 21.10, lon: -87.49, estado: 'QUINTANA ROO' },
+  // 4.19.73: municipios de Jalisco y Guanajuato sin ciudad (los acentos ya estaban en ACENTOS). «Cocula», «Tamazula» y «Abasolo»
+  // no (hay homónimos en otros estados), «Comonfort» no (calle común).
+  TECOLOTLAN: { lat: 20.20, lon: -104.05, estado: 'JALISCO' },
+  TOMATLAN: { lat: 19.93, lon: -105.25, estado: 'JALISCO' },
+  PIHUAMO: { lat: 19.25, lon: -103.38, estado: 'JALISCO' },
+  ACATIC: { lat: 20.78, lon: -102.91, estado: 'JALISCO' },
+  TEUCHITLAN: { lat: 20.68, lon: -103.85, estado: 'JALISCO' },
+  TARIMORO: { lat: 20.29, lon: -100.76, estado: 'GUANAJUATO' },
+  CUERAMARO: { lat: 20.63, lon: -101.67, estado: 'GUANAJUATO' },
+  HUANIMARO: { lat: 20.37, lon: -101.50, estado: 'GUANAJUATO' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2712,6 +2722,9 @@ const ALIAS = {
   'HUITZUCO DE LOS FIGUEROA': 'HUITZUCO', 'OTUMBA EDO MEX': 'OTUMBA', 'OTUMBA MEX': 'OTUMBA', 'OTUMBA DE GOMEZ FARIAS': 'OTUMBA',
   'METZTITLAN HGO': 'METZTITLAN', 'MOLANGO HGO': 'MOLANGO', 'MOLANGO DE ESCAMILLA': 'MOLANGO', 'KANTUNILKIN Q ROO': 'KANTUNILKIN',
   'KANTUNILKIN QROO': 'KANTUNILKIN',
+  // 4.19.73: abreviaturas con estado (para ganarle a «JAL» y «GTO»).
+  'TECOLOTLAN JAL': 'TECOLOTLAN', 'TOMATLAN JAL': 'TOMATLAN', 'PIHUAMO JAL': 'PIHUAMO', 'ACATIC JAL': 'ACATIC',
+  'TEUCHITLAN JAL': 'TEUCHITLAN', 'TARIMORO GTO': 'TARIMORO', 'CUERAMARO GTO': 'CUERAMARO', 'HUANIMARO GTO': 'HUANIMARO',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
