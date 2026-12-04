@@ -420,6 +420,15 @@ export const CIUDADES = {
   TELOLOAPAN: { lat: 18.35, lon: -99.87, estado: 'GUERRERO' },
   COTIJA: { lat: 19.81, lon: -102.70, estado: 'MICHOACAN' },
   TEPALCATEPEC: { lat: 19.19, lon: -102.85, estado: 'MICHOACAN' },
+  // 4.19.60: municipios con tiendas que no caían en ninguna ciudad (Jalisco, Guanajuato, Guerrero, Nayarit). Al final, por `CIUDAD_POR_ESTADO`.
+  TEQUILA: { lat: 20.88, lon: -103.84, estado: 'JALISCO' },
+  JALOSTOTITLAN: { lat: 21.17, lon: -102.46, estado: 'JALISCO' },
+  PONCITLAN: { lat: 20.38, lon: -102.92, estado: 'JALISCO' },
+  TAPALPA: { lat: 19.95, lon: -103.76, estado: 'JALISCO' },
+  MAZAMITLA: { lat: 19.92, lon: -103.02, estado: 'JALISCO' },
+  ROMITA: { lat: 20.87, lon: -101.52, estado: 'GUANAJUATO' },
+  ARCELIA: { lat: 18.32, lon: -100.28, estado: 'GUERRERO' },
+  TECUALA: { lat: 22.40, lon: -105.46, estado: 'NAYARIT' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2517,6 +2526,9 @@ const ALIAS = {
   'LA BARCA JAL': 'LA BARCA', 'JOCOTEPEC JAL': 'JOCOTEPEC', 'ZAPOTILTIC JAL': 'ZAPOTILTIC', 'TECALITLAN JAL': 'TECALITLAN',
   'SAN PEDRO POCHUTLA': 'POCHUTLA', 'POCHUTLA OAX': 'POCHUTLA', 'ASUNCION NOCHIXTLAN': 'NOCHIXTLAN', 'NOCHIXTLAN OAX': 'NOCHIXTLAN',
   'TELOLOAPAN GRO': 'TELOLOAPAN', 'COTIJA DE LA PAZ': 'COTIJA', 'COTIJA MICH': 'COTIJA', 'TEPALCATEPEC MICH': 'TEPALCATEPEC',
+  // 4.19.60: abreviaturas con estado (para ganarle a «JAL», «GTO», «GRO», «NAY») y nombres largos.
+  'TEQUILA JAL': 'TEQUILA', 'SANTIAGO DE TEQUILA': 'TEQUILA', 'JALOSTOTITLAN JAL': 'JALOSTOTITLAN', 'PONCITLAN JAL': 'PONCITLAN',
+  'TAPALPA JAL': 'TAPALPA', 'MAZAMITLA JAL': 'MAZAMITLA', 'ROMITA GTO': 'ROMITA', 'ARCELIA GRO': 'ARCELIA', 'TECUALA NAY': 'TECUALA',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();

@@ -3736,6 +3736,15 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Tequila, Jalostotitlán, Poncitlán, Tapalpa, Mazamitla, Romita, Arcelia y Tecuala (4.19.60)', () => {
+  for (const [n, c] of [['TEQUILA', 'TEQUILA'], ['Tequila Jal.', 'TEQUILA'], ['Santiago de Tequila', 'TEQUILA'], ['Jalostotitlán Jal.', 'JALOSTOTITLAN'], ['COPPEL JALOSTOTITLAN', 'JALOSTOTITLAN'],
+    ['Poncitlán Jal.', 'PONCITLAN'], ['Tapalpa Jal.', 'TAPALPA'], ['AURRERA MAZAMITLA', 'MAZAMITLA'], ['Mazamitla Jal.', 'MAZAMITLA'], ['Romita Gto.', 'ROMITA'], ['COPPEL ROMITA', 'ROMITA'],
+    ['Arcelia Gro.', 'ARCELIA'], ['Tecuala Nay.', 'TECUALA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('GUADALAJARA CENTRO').ciudad, 'GUADALAJARA'); assert.equal(ciudadDeSucursal('SANTIAGO').ciudad, null);
+  assert.equal(nombreCiudad('JALOSTOTITLAN'), 'Jalostotitlán'); assert.equal(nombreCiudad('PONCITLAN'), 'Poncitlán'); assert.equal(nombreCiudad('TECUALA'), 'Tecuala');
+  for (const [e, c] of [['JALISCO', 'GUADALAJARA'], ['GUANAJUATO', 'LEON'], ['NAYARIT', 'TEPIC'], ['GUERRERO', CIUDAD_POR_ESTADO.GUERRERO]]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+  assert.notEqual(CIUDAD_POR_ESTADO.GUERRERO, 'ARCELIA');
+});
 test('ciudadDeSucursal(): La Barca, Jocotepec, Zapotiltic, Tecalitlán, Pochutla, Nochixtlán, Teloloapan, Cotija y Tepalcatepec (4.19.59)', () => {
   for (const [n, c] of [['LA BARCA', 'LA BARCA'], ['La Barca Jal.', 'LA BARCA'], ['COPPEL LA BARCA', 'LA BARCA'], ['Jocotepec Jal.', 'JOCOTEPEC'], ['AURRERA JOCOTEPEC', 'JOCOTEPEC'],
     ['Zapotiltic Jal.', 'ZAPOTILTIC'], ['Tecalitlán Jal.', 'TECALITLAN'], ['San Pedro Pochutla', 'POCHUTLA'], ['POCHUTLA OAX', 'POCHUTLA'], ['Asunción Nochixtlán', 'NOCHIXTLAN'],
