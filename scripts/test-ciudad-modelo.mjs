@@ -3736,6 +3736,14 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Querétaro: Jalpan de Serra y Amealco al catálogo, Pedro Escobedo ya no en Monterrey (4.19.86)', () => {
+  for (const [n, c] of [['Amealco de Bonfil', 'AMEALCO'], ['Jalpan de Serra', 'JALPAN DE SERRA'], ['Jalpan Qro.', 'JALPAN DE SERRA'], ['Landa de Matamoros', 'JALPAN DE SERRA'], ['Pinal de Amoles', 'JALPAN DE SERRA'],
+    ['Peñamiller', 'JALPAN DE SERRA'], ['Arroyo Seco Qro.', 'JALPAN DE SERRA'], ['Pedro Escobedo', 'SAN JUAN DEL RIO'], ['Corregidora Qro.', 'QUERETARO'], ['El Pueblito', 'QUERETARO'], ['Huimilpan', 'QUERETARO'],
+    ['Ezequiel Montes', 'TEQUISQUIAPAN'], ['Cadereyta Qro.', 'TEQUISQUIAPAN'], ['Cadereyta de Montes', 'TEQUISQUIAPAN'], ['Colón Qro.', 'TEQUISQUIAPAN'], ['Tolimán Qro.', 'TEQUISQUIAPAN'], ['Tolimán Jal.', 'TUXCACUESCO'],
+    ['San Joaquín Qro.', 'ZIMAPAN'], ['Escobedo', 'MONTERREY'], ['Matamoros', 'MATAMOROS'], ['Querétaro', 'QUERETARO']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Corregidora', 'Jalpan', 'Jalpan Pue.', 'Serra', 'Tolimán', 'Cadereyta', 'Colón', 'Arroyo Seco', 'San Joaquín']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('JALPAN DE SERRA'), 'Jalpan de Serra'); assert.equal(CIUDAD_POR_ESTADO.QUERETARO, 'QUERETARO');
+});
 test('ciudadDeSucursal(): municipios de Guanajuato a la vecina más cercana; San Luis de la Paz ya no en SLP (4.19.85)', () => {
   for (const [n, c] of [['San Luis de la Paz', 'SAN JOSE ITURBIDE'], ['SUC SAN LUIS DE LA PAZ GTO.', 'SAN JOSE ITURBIDE'], ['San Miguel de Allende Gto.', 'DOLORES HIDALGO'], ['Sn. Miguel de Allende', 'DOLORES HIDALGO'],
     ['San Diego de la Unión', 'DOLORES HIDALGO'], ['San Felipe Gto.', 'DOLORES HIDALGO'], ['San Francisco del Rincón', 'PURISIMA DEL RINCON'], ['San Fco. del Rincón', 'PURISIMA DEL RINCON'],

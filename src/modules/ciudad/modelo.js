@@ -639,6 +639,9 @@ export const CIUDADES = {
   TEOCUITATLAN: { lat: 20.09, lon: -103.38, estado: 'JALISCO' },
   // 4.19.83: Tamazula de Gordiano (Jal., cabe justo en 20 letras); «Tamazula» suelto no cae aquí (también hay uno en Durango).
   'TAMAZULA DE GORDIANO': { lat: 19.68, lon: -103.25, estado: 'JALISCO' },
+  // 4.19.86: Querétaro (Sierra Gorda y sur), sin cambiar `CIUDAD_POR_ESTADO`. «Jalpan» suelto no cae aquí (también hay uno en Puebla).
+  'JALPAN DE SERRA': { lat: 21.22, lon: -99.47, estado: 'QUERETARO' },
+  AMEALCO: { lat: 20.19, lon: -100.14, estado: 'QUERETARO' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2886,6 +2889,15 @@ const ALIAS = {
   'ABASOLO GTO': 'HUANIMARO', 'ABASOLO GUANAJUATO': 'HUANIMARO', 'COMONFORT GTO': 'CELAYA', 'COMONFORT GUANAJUATO': 'CELAYA',
   'VILLAGRAN GTO': 'CORTAZAR', 'VILLAGRAN GUANAJUATO': 'CORTAZAR', 'JARAL DEL PROGRESO': 'VALLE DE SANTIAGO',
   'PUEBLO NUEVO GTO': 'IRAPUATO', 'PUEBLO NUEVO GUANAJUATO': 'IRAPUATO', 'GUANAJUATO CAPITAL': 'SILAO',
+  // 4.19.86: municipios de Querétaro a la vecina más cercana. Antes «Pedro Escobedo» caía en Monterrey (alias «ESCOBEDO») y «Landa de
+  // Matamoros» en Matamoros (Tamps.); «Cadereyta Qro.», «Colón Qro.» y «San Joaquín Qro.» en la capital por el estado. Corregidora es conurbada
+  // (sólo con estado: «Corregidora» suelto es calle común).
+  'CORREGIDORA QRO': 'QUERETARO', 'CORREGIDORA QUERETARO': 'QUERETARO', 'EL PUEBLITO': 'QUERETARO', HUIMILPAN: 'QUERETARO', 'PEDRO ESCOBEDO': 'SAN JUAN DEL RIO',
+  'EZEQUIEL MONTES': 'TEQUISQUIAPAN', 'CADEREYTA QRO': 'TEQUISQUIAPAN', 'CADEREYTA QUERETARO': 'TEQUISQUIAPAN', 'CADEREYTA DE MONTES': 'TEQUISQUIAPAN',
+  'COLON QRO': 'TEQUISQUIAPAN', 'COLON QUERETARO': 'TEQUISQUIAPAN', 'TOLIMAN QRO': 'TEQUISQUIAPAN', 'TOLIMAN QUERETARO': 'TEQUISQUIAPAN', /* «Tolimán» suelto no: también hay uno en Jal. */
+  'SAN JOAQUIN QRO': 'ZIMAPAN', 'SAN JOAQUIN QUERETARO': 'ZIMAPAN', 'LANDA DE MATAMOROS': 'JALPAN DE SERRA', 'PINAL DE AMOLES': 'JALPAN DE SERRA',
+  'ARROYO SECO QRO': 'JALPAN DE SERRA', 'ARROYO SECO QUERETARO': 'JALPAN DE SERRA', PENAMILLER: 'JALPAN DE SERRA', 'JALPAN QRO': 'JALPAN DE SERRA',
+  'JALPAN QUERETARO': 'JALPAN DE SERRA', 'AMEALCO DE BONFIL': 'AMEALCO', 'AMEALCO QRO': 'AMEALCO',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
@@ -2913,7 +2925,8 @@ const PARCIAL_GENERICO = new Set(['HIDALGO', 'VALLE', 'VALLE DE', 'SANTIAGO', 'B
   'SAN ANTONIO', 'DE SAN ANTONIO', 'ANTONIO', 'DEL REY', 'DE OBREGON', 'CASIMIRO', 'CASTILLO', 'PURIFICACION', 'VILLA PURIFICACION DE',
   'CABO', 'CORRIENTES', 'ATEMAJAC', 'BRIZUELA', 'DE BRIZUELA', 'ATEMAJAC DE',
   'AHUALULCO', 'MERCADO', 'DE MERCADO', 'AHUALULCO DE', 'IXTLAHUACAN DEL', 'DEL RIO',
-  'TAMAZULA', 'GORDIANO', 'DE GORDIANO', 'TAMAZULA DE']);
+  'TAMAZULA', 'GORDIANO', 'DE GORDIANO', 'TAMAZULA DE',
+  'JALPAN', 'SERRA', 'DE SERRA', 'JALPAN DE']);
 const ALIAS_LARGOS = Object.entries(ALIAS).sort((a, b) => b[0].length - a[0].length);
 const CIUDADES_LARGAS = Object.keys(CIUDADES).sort((a, b) => b.length - a.length);
 
