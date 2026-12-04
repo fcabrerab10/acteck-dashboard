@@ -3736,6 +3736,14 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Calvillo, Rincón de Romos, Pabellón, Tepezalá, Juchipila, Valparaíso, Xilitla e Ixtlán del Río (4.19.61)', () => {
+  for (const [n, c] of [['CALVILLO', 'CALVILLO'], ['Calvillo Ags.', 'CALVILLO'], ['COPPEL CALVILLO', 'CALVILLO'], ['Rincón de Romos', 'RINCON DE ROMOS'], ['RINCON DE ROMOS AGS', 'RINCON DE ROMOS'],
+    ['Pabellón de Arteaga', 'PABELLON DE ARTEAGA'], ['PABELLON AGS', 'PABELLON DE ARTEAGA'], ['Tepezalá Ags.', 'TEPEZALA'], ['Juchipila Zac.', 'JUCHIPILA'], ['VALPARAISO ZAC', 'VALPARAISO'],
+    ['Xilitla SLP', 'XILITLA'], ['IXTLAN DEL RIO', 'IXTLAN DEL RIO'], ['Ixtlán Nay.', 'IXTLAN DEL RIO'], ['AGUASCALIENTES NORTE', 'AGUASCALIENTES']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['RINCON', 'PABELLON', 'PABELLON POLANCO', 'ARTEAGA', 'DEL RIO', 'IXTLAN']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('PABELLON DE ARTEAGA'), 'Pabellón de Arteaga'); assert.equal(nombreCiudad('IXTLAN DEL RIO'), 'Ixtlán del Río'); assert.equal(nombreCiudad('TEPEZALA'), 'Tepezalá');
+  for (const [e, c] of [['AGUASCALIENTES', 'AGUASCALIENTES'], ['ZACATECAS', 'ZACATECAS'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['NAYARIT', 'TEPIC']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
 test('ciudadDeSucursal(): Tequila, Jalostotitlán, Poncitlán, Tapalpa, Mazamitla, Romita, Arcelia y Tecuala (4.19.60)', () => {
   for (const [n, c] of [['TEQUILA', 'TEQUILA'], ['Tequila Jal.', 'TEQUILA'], ['Santiago de Tequila', 'TEQUILA'], ['Jalostotitlán Jal.', 'JALOSTOTITLAN'], ['COPPEL JALOSTOTITLAN', 'JALOSTOTITLAN'],
     ['Poncitlán Jal.', 'PONCITLAN'], ['Tapalpa Jal.', 'TAPALPA'], ['AURRERA MAZAMITLA', 'MAZAMITLA'], ['Mazamitla Jal.', 'MAZAMITLA'], ['Romita Gto.', 'ROMITA'], ['COPPEL ROMITA', 'ROMITA'],

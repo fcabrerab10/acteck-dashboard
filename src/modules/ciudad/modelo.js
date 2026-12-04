@@ -429,6 +429,16 @@ export const CIUDADES = {
   ROMITA: { lat: 20.87, lon: -101.52, estado: 'GUANAJUATO' },
   ARCELIA: { lat: 18.32, lon: -100.28, estado: 'GUERRERO' },
   TECUALA: { lat: 22.40, lon: -105.46, estado: 'NAYARIT' },
+  // 4.19.61: municipios con tiendas que no caían en ninguna ciudad (Aguascalientes, Zacatecas, SLP, Nayarit). Al final, por `CIUDAD_POR_ESTADO`.
+  // «San Francisco del Rincón» no (24 letras, el tope es 20).
+  CALVILLO: { lat: 21.85, lon: -102.72, estado: 'AGUASCALIENTES' },
+  'RINCON DE ROMOS': { lat: 22.23, lon: -102.32, estado: 'AGUASCALIENTES' },
+  'PABELLON DE ARTEAGA': { lat: 22.15, lon: -102.28, estado: 'AGUASCALIENTES' },
+  TEPEZALA: { lat: 22.22, lon: -102.17, estado: 'AGUASCALIENTES' },
+  JUCHIPILA: { lat: 21.41, lon: -103.12, estado: 'ZACATECAS' },
+  VALPARAISO: { lat: 22.77, lon: -103.57, estado: 'ZACATECAS' },
+  XILITLA: { lat: 21.39, lon: -98.99, estado: 'SAN LUIS POTOSI' },
+  'IXTLAN DEL RIO': { lat: 21.04, lon: -104.37, estado: 'NAYARIT' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2529,6 +2539,9 @@ const ALIAS = {
   // 4.19.60: abreviaturas con estado (para ganarle a «JAL», «GTO», «GRO», «NAY») y nombres largos.
   'TEQUILA JAL': 'TEQUILA', 'SANTIAGO DE TEQUILA': 'TEQUILA', 'JALOSTOTITLAN JAL': 'JALOSTOTITLAN', 'PONCITLAN JAL': 'PONCITLAN',
   'TAPALPA JAL': 'TAPALPA', 'MAZAMITLA JAL': 'MAZAMITLA', 'ROMITA GTO': 'ROMITA', 'ARCELIA GRO': 'ARCELIA', 'TECUALA NAY': 'TECUALA',
+  // 4.19.61: abreviaturas con estado (para ganarle a «AGS», «ZAC», «SLP», «NAY») y nombres cortos.
+  'CALVILLO AGS': 'CALVILLO', 'RINCON DE ROMOS AGS': 'RINCON DE ROMOS', 'PABELLON AGS': 'PABELLON DE ARTEAGA', 'PABELLON DE ARTEAGA AGS': 'PABELLON DE ARTEAGA',
+  'TEPEZALA AGS': 'TEPEZALA', 'JUCHIPILA ZAC': 'JUCHIPILA', 'VALPARAISO ZAC': 'VALPARAISO', 'XILITLA SLP': 'XILITLA', 'IXTLAN NAY': 'IXTLAN DEL RIO', 'IXTLAN DEL RIO NAY': 'IXTLAN DEL RIO',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
@@ -2552,7 +2565,7 @@ export function ciudadDeSucursal(nombre) {
   if (w.length >= 4 && !PARCIAL_GENERICO.has(w)) for (const k of Object.keys(CIUDADES)) if (k.length > 5 && (` ${k} `.includes(` ${w} `) || (w.length >= 6 && !w.includes(' ') && k.split(' ').some((p) => p.startsWith(w))))) return { ciudad: k, virtual: false };
   return { ciudad: null, virtual: false };
 }
-const PARCIAL_GENERICO = new Set(['HIDALGO', 'VALLE', 'VALLE DE', 'SANTIAGO', 'BRAVO', 'DOLORES', 'SAN JOSE', 'JOSE', 'DE LA SAL', 'LA SAL', 'ISLA', 'SANTA', 'ZAPOTLAN']);
+const PARCIAL_GENERICO = new Set(['HIDALGO', 'VALLE', 'VALLE DE', 'SANTIAGO', 'BRAVO', 'DOLORES', 'SAN JOSE', 'JOSE', 'DE LA SAL', 'LA SAL', 'ISLA', 'SANTA', 'ZAPOTLAN', 'RINCON', 'PABELLON', 'ARTEAGA', 'IXTLAN', 'DEL RIO']);
 const ALIAS_LARGOS = Object.entries(ALIAS).sort((a, b) => b[0].length - a[0].length);
 const CIUDADES_LARGAS = Object.keys(CIUDADES).sort((a, b) => b.length - a.length);
 
