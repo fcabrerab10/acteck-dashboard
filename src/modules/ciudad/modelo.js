@@ -450,6 +450,17 @@ export const CIUDADES = {
   JILOTEPEC: { lat: 19.95, lon: -99.53, estado: 'ESTADO DE MEXICO' },
   'SANTIAGO PAPASQUIARO': { lat: 25.04, lon: -105.42, estado: 'DURANGO' },
   CANATLAN: { lat: 24.52, lon: -104.78, estado: 'DURANGO' },
+  // 4.19.63: municipios con tiendas que no caían en ninguna ciudad (Edomex, Michoacán, Durango, SLP, Sinaloa). Al final, por `CIUDAD_POR_ESTADO`.
+  // «Xicoténcatl» no (también avenida común en Tlaxcala).
+  TEPOTZOTLAN: { lat: 19.71, lon: -99.22, estado: 'ESTADO DE MEXICO' },
+  ACAMBAY: { lat: 19.95, lon: -99.84, estado: 'ESTADO DE MEXICO' },
+  TEMASCALCINGO: { lat: 19.92, lon: -100.00, estado: 'ESTADO DE MEXICO' },
+  TANGANCICUARO: { lat: 19.89, lon: -102.20, estado: 'MICHOACAN' },
+  TLAHUALILO: { lat: 26.11, lon: -103.44, estado: 'DURANGO' },
+  MAPIMI: { lat: 25.83, lon: -103.85, estado: 'DURANGO' },
+  CHARCAS: { lat: 23.13, lon: -101.11, estado: 'SAN LUIS POTOSI' },
+  CEDRAL: { lat: 23.82, lon: -100.73, estado: 'SAN LUIS POTOSI' },
+  ELOTA: { lat: 23.92, lon: -106.89, estado: 'SINALOA' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2558,6 +2569,10 @@ const ALIAS = {
   'CERRO AZUL VER': 'CERRO AZUL', 'TEPOZTLAN MOR': 'TEPOZTLAN', 'XOCHITEPEC MOR': 'XOCHITEPEC', 'MUZQUIZ COAH': 'MUZQUIZ', 'MELCHOR MUZQUIZ': 'MUZQUIZ',
   'JILOTEPEC MEX': 'JILOTEPEC', 'JILOTEPEC EDO MEX': 'JILOTEPEC', 'JILOTEPEC DE MOLINA ENRIQUEZ': 'JILOTEPEC', 'STGO PAPASQUIARO': 'SANTIAGO PAPASQUIARO', 'PAPASQUIARO': 'SANTIAGO PAPASQUIARO',
   'SANTIAGO PAPASQUIARO DGO': 'SANTIAGO PAPASQUIARO', 'CANATLAN DGO': 'CANATLAN',
+  // 4.19.63: abreviaturas con estado (para ganarle a «MEX», «MICH», «DGO», «SLP», «SIN») y nombres largos.
+  'TEPOTZOTLAN MEX': 'TEPOTZOTLAN', 'TEPOTZOTLAN EDO MEX': 'TEPOTZOTLAN', 'ACAMBAY MEX': 'ACAMBAY', 'ACAMBAY DE RUIZ CASTANEDA': 'ACAMBAY', 'TEMASCALCINGO MEX': 'TEMASCALCINGO',
+  'TANGANCICUARO MICH': 'TANGANCICUARO', 'TANGANCICUARO DE ARISTA': 'TANGANCICUARO', 'TLAHUALILO DGO': 'TLAHUALILO', 'TLAHUALILO DE ZARAGOZA': 'TLAHUALILO', 'MAPIMI DGO': 'MAPIMI',
+  'CHARCAS SLP': 'CHARCAS', 'CEDRAL SLP': 'CEDRAL', 'ELOTA SIN': 'ELOTA', 'LA CRUZ DE ELOTA': 'ELOTA',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();

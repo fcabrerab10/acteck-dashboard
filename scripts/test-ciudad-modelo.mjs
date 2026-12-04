@@ -3736,6 +3736,15 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Tepotzotlán, Acambay, Temascalcingo, Tangancícuaro, Tlahualilo, Mapimí, Charcas, Cedral y Elota (4.19.63)', () => {
+  for (const [n, c] of [['TEPOTZOTLAN', 'TEPOTZOTLAN'], ['Tepotzotlán Edo. Mex.', 'TEPOTZOTLAN'], ['Acambay de Ruiz Castañeda', 'ACAMBAY'], ['COPPEL ACAMBAY', 'ACAMBAY'], ['Temascalcingo Mex.', 'TEMASCALCINGO'],
+    ['Tangancícuaro de Arista', 'TANGANCICUARO'], ['Tangancícuaro Mich.', 'TANGANCICUARO'], ['Tlahualilo de Zaragoza', 'TLAHUALILO'], ['Mapimí Dgo.', 'MAPIMI'], ['Charcas SLP', 'CHARCAS'], ['CEDRAL SLP', 'CEDRAL'],
+    ['La Cruz de Elota', 'ELOTA'], ['Elota Sin.', 'ELOTA'], ['TOLUCA CENTRO', 'TOLUCA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['XICOTENCATL', 'LA CRUZ']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('TEPOTZOTLAN'), 'Tepotzotlán'); assert.equal(nombreCiudad('TANGANCICUARO'), 'Tangancícuaro'); assert.equal(nombreCiudad('MAPIMI'), 'Mapimí');
+  for (const [e, c] of [['ESTADO DE MEXICO', 'TOLUCA'], ['SINALOA', 'CULIACAN']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+  for (const [e, c] of [['MICHOACAN', 'TANGANCICUARO'], ['DURANGO', 'MAPIMI'], ['SAN LUIS POTOSI', 'CHARCAS']]) assert.notEqual(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
 test('ciudadDeSucursal(): Actopan, Zacualtipán, Jáltipan, Cerro Azul, Tepoztlán, Xochitepec, Múzquiz, Jilotepec, Santiago Papasquiaro y Canatlán (4.19.62)', () => {
   for (const [n, c] of [['ACTOPAN', 'ACTOPAN'], ['Actopan Hgo.', 'ACTOPAN'], ['Zacualtipán de Ángeles', 'ZACUALTIPAN'], ['COPPEL ZACUALTIPAN', 'ZACUALTIPAN'], ['Jáltipan de Morelos', 'JALTIPAN'], ['Jáltipan Ver.', 'JALTIPAN'],
     ['Cerro Azul Ver.', 'CERRO AZUL'], ['AURRERA CERRO AZUL', 'CERRO AZUL'], ['Tepoztlán Mor.', 'TEPOZTLAN'], ['Xochitepec Mor.', 'XOCHITEPEC'], ['Cd. Melchor Múzquiz', 'MUZQUIZ'], ['Múzquiz Coah.', 'MUZQUIZ'],
