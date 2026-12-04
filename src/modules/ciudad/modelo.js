@@ -2951,11 +2951,28 @@ const ALIAS = {
     for (const [k, v] of Object.entries(vecina)) for (const e of ['SLP', 'S L P', 'SAN LUIS POTOSI', 'SAN LUIS']) m[`${k} ${e}`] = v;
     return m;
   })(),
+  // 4.19.91: Durango a la vecina más cercana del catálogo. Antes «San Juan del Río Dgo.» caía en San Juan del Río (Qro.), «Pánuco de
+  // Coronado» en Pánuco (Ver.), «San Luis del Cordero» en San Luis Potosí y «Guadalupe Victoria Dgo.» en Monterrey; Lerdo (conurbada
+  // con Torreón) y la mayoría de los municipios no caían en ninguna. Homónimos sólo con estado («Dgo.», «Durango»).
+  'CIUDAD LERDO': 'TORREON', 'CD LERDO': 'TORREON', 'NOMBRE DE DIOS': 'DURANGO', TEPEHUANES: 'SANTIAGO PAPASQUIARO', 'SANTIAGO PAPASQUIARO DURANGO': 'SANTIAGO PAPASQUIARO',
+  'PENON BLANCO': 'CUENCAME', NAZAS: 'CUENCAME', POANAS: 'SOMBRERETE', SUCHIL: 'CHALCHIHUITES', TOPIA: 'CULIACAN', GUANACEVI: 'SANTIAGO PAPASQUIARO',
+  'CONETO DE COMONFORT': 'CANATLAN', CONETO: 'CANATLAN', OTAEZ: 'SANTIAGO PAPASQUIARO', TAYOLTITA: 'ELOTA', BERMEJILLO: 'MAPIMI', 'NUEVO IDEAL': 'SANTIAGO PAPASQUIARO',
+  'SAN PEDRO DEL GALLO': 'MAPIMI', 'SAN LUIS DEL CORDERO': 'MAPIMI', 'PANUCO DE CORONADO': 'CANATLAN', 'GENERAL SIMON BOLIVAR': 'CUENCAME',
+  'GRAL SIMON BOLIVAR': 'CUENCAME', 'SAN JUAN DE GUADALUPE': 'RIO GRANDE', 'VILLA OCAMPO': 'PARRAL', 'VILLA HIDALGO DGO': 'PARRAL',
+  ...(() => {
+    const m = {}, vecina = { LERDO: 'TORREON', 'GUADALUPE VICTORIA': 'CUENCAME', 'VICENTE GUERRERO': 'CHALCHIHUITES', 'PUEBLO NUEVO': 'DURANGO', 'EL SALTO': 'DURANGO',
+      TAMAZULA: 'CULIACAN', 'SANTA MARIA DEL ORO': 'SANTIAGO PAPASQUIARO', 'EL ORO': 'SANTIAGO PAPASQUIARO', RODEO: 'CANATLAN', MEZQUITAL: 'CHALCHIHUITES',
+      'VILLA UNION': 'SOMBRERETE', HIDALGO: 'PARRAL', OCAMPO: 'PARRAL', INDE: 'SANTIAGO PAPASQUIARO', 'SIMON BOLIVAR': 'CUENCAME', CANELAS: 'CULIACAN',
+      'SAN DIMAS': 'ELOTA', CEBALLOS: 'MAPIMI', 'FRANCISCO I MADERO': 'CANATLAN', 'SANTA CLARA': 'CUENCAME', 'SAN BERNARDO': 'PARRAL',
+      'SAN JUAN DEL RIO': 'CANATLAN', 'SAN JUAN DE GUADALUPE': 'RIO GRANDE' };
+    for (const [k, v] of Object.entries(vecina)) for (const e of ['DGO', 'DURANGO']) m[`${k} ${e}`] = v;
+    return m;
+  })(),
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
-// 4.7.54: palabras completas (antes «WEBER PUEBLA» salía virtual) y «GENERAL ESCOBEDO» es municipio de Monterrey, no virtual.
-const VIRTUAL = /(^|[^A-Z])(E-?COMMERCE|AMAZON|MERCADO ?LIBRE|ONLINE|EN LINEA|WEB|DIGITAL|CORPORATIVO|MATRIZ|GENERAL(?! ESCOBEDO)|CEDIS|SIN SUCURSAL)($|[^A-Z])/;
+// 4.7.54: palabras completas (antes «WEBER PUEBLA» salía virtual) y «GENERAL ESCOBEDO» es municipio de Monterrey, no virtual (4.19.91: «General Simón Bolívar», Dgo., tampoco).
+const VIRTUAL = /(^|[^A-Z])(E-?COMMERCE|AMAZON|MERCADO ?LIBRE|ONLINE|EN LINEA|WEB|DIGITAL|CORPORATIVO|MATRIZ|GENERAL(?! ESCOBEDO| SIMON BOLIVAR)|CEDIS|SIN SUCURSAL)($|[^A-Z])/;
 
 /** Ciudad de una sucursal por su nombre. `null` si es virtual (e-commerce) o no se reconoce. */
 export function ciudadDeSucursal(nombre) {

@@ -3753,6 +3753,15 @@ test('ciudadDeSucursal(): Zacatecas: Río Grande al catálogo; Guadalupe Zac. y 
   for (const n of ['Calera', 'Grande', 'Juan Aldama', 'Nieves', 'Loreto', 'Villanueva', 'Jalpa', 'Tabasco']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
   assert.equal(nombreCiudad('RIO GRANDE'), 'Río Grande'); assert.equal(CIUDAD_POR_ESTADO.ZACATECAS, 'ZACATECAS');
 });
+test('ciudadDeSucursal(): Durango a la vecina más cercana; San Juan del Río Dgo. ya no en Querétaro ni Pánuco de Coronado en Veracruz (4.19.91)', () => {
+  for (const [n, c] of [['Ciudad Lerdo', 'TORREON'], ['Lerdo Dgo.', 'TORREON'], ['San Juan del Río Dgo.', 'CANATLAN'], ['Pánuco de Coronado', 'CANATLAN'],
+    ['San Luis del Cordero', 'MAPIMI'], ['Guadalupe Victoria Dgo.', 'CUENCAME'], ['Nombre de Dios', 'DURANGO'], ['El Salto Dgo.', 'DURANGO'],
+    ['Tepehuanes', 'SANTIAGO PAPASQUIARO'], ['Santa María del Oro Dgo.', 'SANTIAGO PAPASQUIARO'], ['Peñón Blanco', 'CUENCAME'], ['Nazas', 'CUENCAME'],
+    ['Poanas', 'SOMBRERETE'], ['Súchil', 'CHALCHIHUITES'], ['Mezquital Dgo.', 'CHALCHIHUITES'], ['Tamazula Dgo.', 'CULIACAN'], ['Bermejillo', 'MAPIMI'],
+    ['General Simón Bolívar', 'CUENCAME'], ['Gral. Simón Bolívar', 'CUENCAME'], ['Hidalgo Dgo.', 'PARRAL'], ['Tayoltita', 'ELOTA'], ['Nuevo Ideal', 'SANTIAGO PAPASQUIARO'],
+    ['San Juan del Río', 'SAN JUAN DEL RIO'], ['El Salto Jal.', 'GUADALAJARA'], ['Pánuco', 'PANUCO'], ['Gómez Palacio', 'TORREON'], ['General Escobedo', 'MONTERREY']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Lerdo', 'El Oro', 'Mezquital', 'Hidalgo', 'Rodeo', 'Tamazula', 'Ceballos', 'San Dimas', 'General']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
 test('ciudadDeSucursal(): San Luis Potosí a la vecina más cercana; Villa de Arriaga ya no en Chiapas ni Tolentino en Monterrey (4.19.90)', () => {
   for (const [n, c] of [['Villa de Arriaga', 'OJUELOS'], ['Villa Juárez SLP', 'RIOVERDE'], ['Villa de Guadalupe S.L.P.', 'MATEHUALA'], ['San Nicolás Tolentino', 'SAN LUIS POTOSI'],
     ['Santa Catarina SLP', 'CIUDAD VALLES'], ['Tanquián de Escobedo', 'TEMPOAL'], ['Huehuetlán SLP', 'XILITLA'], ['Lagunillas S.L.P.', 'JALPAN DE SERRA'], ['Ébano', 'PANUCO'],
@@ -3789,7 +3798,7 @@ test('ciudadDeSucursal(): municipios de Guanajuato a la vecina más cercana; San
 test('ciudadDeSucursal(): Santa María del Oro sólo con estado (Jal. → Quitupan, Nay. → Tepic) (4.19.84)', () => {
   for (const [n, c] of [['Santa María del Oro Jal.', 'QUITUPAN'], ['SUC SANTA MARIA DEL ORO JALISCO', 'QUITUPAN'], ['Sta. María del Oro Jal.', 'QUITUPAN'], ['Manuel M. Diéguez', 'QUITUPAN'],
     ['Santa María del Oro Nay.', 'TEPIC'], ['Santa Maria del Oro Nayarit', 'TEPIC'], ['Quitupan', 'QUITUPAN'], ['Tepic', 'TEPIC']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
-  for (const n of ['Santa María del Oro', 'Santa María del Oro Dgo.', 'Del Oro', 'Santa María', 'El Oro']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  for (const n of ['Santa María del Oro', 'Del Oro', 'Santa María', 'El Oro']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
 });
 test('ciudadDeSucursal(): municipios de Jalisco que faltaban, San Juanito de Escobedo ya no en Monterrey (4.19.83)', () => {
   for (const [n, c] of [['San Juan de los Lagos', 'JALOSTOTITLAN'], ['SUC SAN JUAN DE LOS LAGOS JAL.', 'JALOSTOTITLAN'], ['San Juanito de Escobedo', 'AHUALULCO DE MERCADO'],
