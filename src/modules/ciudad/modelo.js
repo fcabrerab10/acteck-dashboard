@@ -585,6 +585,20 @@ export const CIUDADES = {
   'PURISIMA DEL RINCON': { lat: 21.03, lon: -101.88, estado: 'GUANAJUATO' },
   'JUVENTINO ROSAS': { lat: 20.64, lon: -100.99, estado: 'GUANAJUATO' },
   'VILLA DE REYES': { lat: 21.80, lon: -100.93, estado: 'SAN LUIS POTOSI' },
+  // 4.19.76: Jalisco (Valles, Ciénega, Sierra de Amula) y sur de Zacatecas. «Acatlán», «Unión», «San Martín» y «Corona» sueltos
+  // no (homónimo en Puebla o genéricos); Ixtlahuacán de los Membrillos va corto (≤ 20 letras; el de Colima es mucho menor); «Degollado» no (calle común), «Magdalena» y «Jalpa» no (Sonora, Tabasco).
+  AMATITAN: { lat: 20.84, lon: -103.72, estado: 'JALISCO' },
+  HOSTOTIPAQUILLO: { lat: 21.06, lon: -104.05, estado: 'JALISCO' },
+  'ACATLAN DE JUAREZ': { lat: 20.42, lon: -103.59, estado: 'JALISCO' },
+  'VILLA CORONA': { lat: 20.40, lon: -103.69, estado: 'JALISCO' },
+  'SAN MARTIN HIDALGO': { lat: 20.43, lon: -103.93, estado: 'JALISCO' },
+  'UNION DE TULA': { lat: 19.96, lon: -104.27, estado: 'JALISCO' },
+  TENAMAXTLAN: { lat: 20.21, lon: -104.17, estado: 'JALISCO' },
+  IXTLAHUACAN: { lat: 20.35, lon: -103.19, estado: 'JALISCO' },
+  JUANACATLAN: { lat: 20.51, lon: -103.17, estado: 'JALISCO' },
+  AYOTLAN: { lat: 20.53, lon: -102.33, estado: 'JALISCO' },
+  OJOCALIENTE: { lat: 22.57, lon: -102.26, estado: 'ZACATECAS' },
+  MOYAHUA: { lat: 21.27, lon: -103.16, estado: 'ZACATECAS' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -2759,6 +2773,12 @@ const ALIAS = {
   'CD MANUEL DOBLADO': 'MANUEL DOBLADO', 'CIUDAD MANUEL DOBLADO': 'MANUEL DOBLADO', 'PURISIMA DEL RINCON GTO': 'PURISIMA DEL RINCON',
   'PURISIMA GTO': 'PURISIMA DEL RINCON', 'SANTA CRUZ DE JUVENTINO ROSAS': 'JUVENTINO ROSAS', 'STA CRUZ DE JUVENTINO ROSAS': 'JUVENTINO ROSAS',
   'JUVENTINO ROSAS GTO': 'JUVENTINO ROSAS', 'VILLA DE REYES SLP': 'VILLA DE REYES',
+  // 4.19.76: abreviaturas con estado (para ganarle a «JAL» y «ZAC») y nombres cortos («Acatlán Jal.», «Ixtlahuacán Jal.»).
+  'AMATITAN JAL': 'AMATITAN', 'HOSTOTIPAQUILLO JAL': 'HOSTOTIPAQUILLO', 'ACATLAN JAL': 'ACATLAN DE JUAREZ', 'ACATLAN DE JUAREZ JAL': 'ACATLAN DE JUAREZ',
+  'VILLA CORONA JAL': 'VILLA CORONA', 'SAN MARTIN HIDALGO JAL': 'SAN MARTIN HIDALGO', 'UNION DE TULA JAL': 'UNION DE TULA',
+  'TENAMAXTLAN JAL': 'TENAMAXTLAN', 'IXTLAHUACAN JAL': 'IXTLAHUACAN', 'IXTLAHUACAN DE LOS MEMBRILLOS': 'IXTLAHUACAN', 'IXTLAHUACAN DE LOS MEMBRILLOS JAL': 'IXTLAHUACAN',
+  'JUANACATLAN JAL': 'JUANACATLAN', 'AYOTLAN JAL': 'AYOTLAN', 'OJOCALIENTE ZAC': 'OJOCALIENTE', 'MOYAHUA ZAC': 'MOYAHUA',
+  'MOYAHUA DE ESTRADA': 'MOYAHUA',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
@@ -2782,7 +2802,7 @@ export function ciudadDeSucursal(nombre) {
   if (w.length >= 4 && !PARCIAL_GENERICO.has(w)) for (const k of Object.keys(CIUDADES)) if (k.length > 5 && (` ${k} `.includes(` ${w} `) || (w.length >= 6 && !w.includes(' ') && k.split(' ').some((p) => p.startsWith(w))))) return { ciudad: k, virtual: false };
   return { ciudad: null, virtual: false };
 }
-const PARCIAL_GENERICO = new Set(['HIDALGO', 'VALLE', 'VALLE DE', 'SANTIAGO', 'BRAVO', 'DOLORES', 'SAN JOSE', 'JOSE', 'DE LA SAL', 'LA SAL', 'ISLA', 'SANTA', 'ZAPOTLAN', 'RINCON', 'PABELLON', 'ARTEAGA', 'IXTLAN', 'DEL RIO', 'CERRO', 'AZUL', 'SAN MIGUEL', 'MIGUEL', 'ALTO', 'EL ALTO', 'MIGUEL EL ALTO', 'TIERRA', 'BLANCA', 'LOMA', 'BONITA', 'MATIAS', 'ROMERO', 'SAN ANDRES', 'ANDRES', 'FRONTERA', 'PUENTE', 'PUENTE DE', 'ATOYAC', 'COYUCA', 'ALTAMIRANO', 'BENITEZ', 'ALVAREZ', 'DE ALVAREZ', 'DE BENITEZ', 'GRANDE', 'EL GRANDE', 'JULIAN', 'SAN JULIAN', 'ATOTONILCO', 'TIZAPAN', 'DIAZ', 'DE DIAZ', 'MANUEL', 'ROSAS', 'REYES', 'DE REYES', 'VILLA', 'VILLA DE', 'DEL RINCON', 'SANTA CRUZ', 'TIZAPAN EL']);
+const PARCIAL_GENERICO = new Set(['HIDALGO', 'VALLE', 'VALLE DE', 'SANTIAGO', 'BRAVO', 'DOLORES', 'SAN JOSE', 'JOSE', 'DE LA SAL', 'LA SAL', 'ISLA', 'SANTA', 'ZAPOTLAN', 'RINCON', 'PABELLON', 'ARTEAGA', 'IXTLAN', 'DEL RIO', 'CERRO', 'AZUL', 'SAN MIGUEL', 'MIGUEL', 'ALTO', 'EL ALTO', 'MIGUEL EL ALTO', 'TIERRA', 'BLANCA', 'LOMA', 'BONITA', 'MATIAS', 'ROMERO', 'SAN ANDRES', 'ANDRES', 'FRONTERA', 'PUENTE', 'PUENTE DE', 'ATOYAC', 'COYUCA', 'ALTAMIRANO', 'BENITEZ', 'ALVAREZ', 'DE ALVAREZ', 'DE BENITEZ', 'GRANDE', 'EL GRANDE', 'JULIAN', 'SAN JULIAN', 'ATOTONILCO', 'TIZAPAN', 'DIAZ', 'DE DIAZ', 'MANUEL', 'ROSAS', 'REYES', 'DE REYES', 'VILLA', 'VILLA DE', 'DEL RINCON', 'SANTA CRUZ', 'TIZAPAN EL', 'ACATLAN', 'DE JUAREZ', 'UNION', 'UNION DE', 'MARTIN', 'SAN MARTIN', 'MARTIN HIDALGO', 'CORONA', 'VILLA CORONA DE', 'DE LOS', 'MEMBRILLOS', 'LOS MEMBRILLOS']);
 const ALIAS_LARGOS = Object.entries(ALIAS).sort((a, b) => b[0].length - a[0].length);
 const CIUDADES_LARGAS = Object.keys(CIUDADES).sort((a, b) => b.length - a.length);
 

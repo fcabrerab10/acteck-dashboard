@@ -3736,6 +3736,18 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Amatitán, Hostotipaquillo, Acatlán de Juárez, Villa Corona, San Martín Hidalgo, Unión de Tula, Tenamaxtlán, Ixtlahuacán de los Membrillos, Juanacatlán, Ayotlán, Ojocaliente y Moyahua (4.19.76)', () => {
+  for (const [n, c] of [['Amatitán Jal.', 'AMATITAN'], ['Hostotipaquillo', 'HOSTOTIPAQUILLO'], ['Acatlán de Juárez', 'ACATLAN DE JUAREZ'], ['Acatlán Jal.', 'ACATLAN DE JUAREZ'],
+    ['Villa Corona Jal.', 'VILLA CORONA'], ['San Martín Hidalgo', 'SAN MARTIN HIDALGO'], ['Unión de Tula', 'UNION DE TULA'], ['Tenamaxtlán Jal.', 'TENAMAXTLAN'],
+    ['Ixtlahuacán de los Membrillos', 'IXTLAHUACAN'], ['Ixtlahuacán Jal.', 'IXTLAHUACAN'], ['IXTLAHUACAN', 'IXTLAHUACAN'], ['COPPEL JUANACATLAN', 'JUANACATLAN'],
+    ['Ayotlán Jal.', 'AYOTLAN'], ['Ojocaliente Zac.', 'OJOCALIENTE'], ['Moyahua de Estrada', 'MOYAHUA'],
+    ['TULA', 'TULA'], ['TULA HGO', 'TULA'], ['CD JUAREZ', 'CIUDAD JUAREZ'], ['SAN MARTIN TEXMELUCAN', 'TEXMELUCAN'], ['IXTLAHUACA', 'IXTLAHUACA'],
+    ['GUADALAJARA', 'GUADALAJARA'], ['ZACATECAS', 'ZACATECAS']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['ACATLAN', 'ACATLAN PUE', 'ACATLAN DE OSORIO', 'MEMBRILLOS', 'UNION', 'SAN MARTIN', 'CORONA']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('ACATLAN DE JUAREZ'), 'Acatlán de Juárez'); assert.equal(nombreCiudad('UNION DE TULA'), 'Unión de Tula');
+  assert.equal(nombreCiudad('IXTLAHUACAN'), 'Ixtlahuacán'); assert.equal(nombreCiudad('SAN MARTIN HIDALGO'), 'San Martín Hidalgo');
+  for (const [e, c] of [['JALISCO', 'GUADALAJARA'], ['ZACATECAS', 'ZACATECAS']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
 test('ciudadDeSucursal(): Tala, Encarnación de Díaz, Tizapán el Alto, Huejuquilla, Cuquío, Jerécuaro, Tarandacuao, Manuel Doblado, Purísima del Rincón, Juventino Rosas y Villa de Reyes (4.19.75)', () => {
   for (const [n, c] of [['Tala Jal.', 'TALA'], ['COPPEL TALA', 'TALA'], ['Encarnación de Díaz', 'ENCARNACION DE DIAZ'], ['Encarnación Jal.', 'ENCARNACION DE DIAZ'],
     ['Tizapán el Alto', 'TIZAPAN EL ALTO'], ['Tizapán Jal.', 'TIZAPAN EL ALTO'], ['Huejuquilla', 'HUEJUQUILLA EL ALTO'], ['Cuquío Jal.', 'CUQUIO'],
