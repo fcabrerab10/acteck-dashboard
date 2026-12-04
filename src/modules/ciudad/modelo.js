@@ -2871,6 +2871,10 @@ const ALIAS = {
   'VILLA HIDALGO JAL': 'TEOCALTICHE', 'VILLA HIDALGO JALISCO': 'TEOCALTICHE', 'CUAUTLA JAL': 'ATENGO', 'CUAUTLA JALISCO': 'ATENGO',
   'AYUTLA JAL': 'ATENGO', 'AYUTLA JALISCO': 'ATENGO', 'SAN MARCOS JAL': 'ETZATLAN', 'SAN MARCOS JALISCO': 'ETZATLAN',
   'EL LIMON JAL': 'EL GRULLO', 'EL LIMON JALISCO': 'EL GRULLO',
+  // 4.19.84: «Santa María del Oro» (homónimo en Jal., Nay. y Dgo.) sólo con estado: Jal. → Quitupan (vecina más cercana; antes «… Jalisco» caía en
+  // Guadalajara por el estado) y Nay. → Tepic (a ~30 km). Suelto y el de Durango siguen sin ciudad. «Manuel M. Diéguez» es su nombre anterior (Jal.).
+  'SANTA MARIA DEL ORO JAL': 'QUITUPAN', 'SANTA MARIA DEL ORO JALISCO': 'QUITUPAN', 'STA MARIA DEL ORO JAL': 'QUITUPAN', 'MANUEL M DIEGUEZ': 'QUITUPAN',
+  'SANTA MARIA DEL ORO NAY': 'TEPIC', 'SANTA MARIA DEL ORO NAYARIT': 'TEPIC', 'STA MARIA DEL ORO NAY': 'TEPIC',
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();

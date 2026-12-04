@@ -3736,6 +3736,11 @@ test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunc
   assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
   for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+test('ciudadDeSucursal(): Santa María del Oro sólo con estado (Jal. → Quitupan, Nay. → Tepic) (4.19.84)', () => {
+  for (const [n, c] of [['Santa María del Oro Jal.', 'QUITUPAN'], ['SUC SANTA MARIA DEL ORO JALISCO', 'QUITUPAN'], ['Sta. María del Oro Jal.', 'QUITUPAN'], ['Manuel M. Diéguez', 'QUITUPAN'],
+    ['Santa María del Oro Nay.', 'TEPIC'], ['Santa Maria del Oro Nayarit', 'TEPIC'], ['Quitupan', 'QUITUPAN'], ['Tepic', 'TEPIC']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Santa María del Oro', 'Santa María del Oro Dgo.', 'Del Oro', 'Santa María', 'El Oro']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
 test('ciudadDeSucursal(): municipios de Jalisco que faltaban, San Juanito de Escobedo ya no en Monterrey (4.19.83)', () => {
   for (const [n, c] of [['San Juan de los Lagos', 'JALOSTOTITLAN'], ['SUC SAN JUAN DE LOS LAGOS JAL.', 'JALOSTOTITLAN'], ['San Juanito de Escobedo', 'AHUALULCO DE MERCADO'],
     ['Tamazula de Gordiano', 'TAMAZULA DE GORDIANO'], ['Tamazula Jal.', 'TAMAZULA DE GORDIANO'], ['Zapotitlán de Vadillo', 'TUXCACUESCO'], ['San Ignacio Cerro Gordo', 'ARANDAS'],
