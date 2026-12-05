@@ -3812,6 +3812,17 @@ test('ciudadDeSucursal(): Estado de México a la vecina más cercana; La Paz, Co
     assert.equal(ciudadDeSucursal(n).ciudad, c, n);
   for (const n of ['El Oro', 'Ojo de Agua', 'Tenango', 'Satélite']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
 });
+test('ciudadDeSucursal(): CDMX — alcaldías y colonias; «Benito Juárez CDMX» y «Juárez CDMX» ya no en Cd. Juárez (4.19.111)', () => {
+  for (const [n, c] of [['Benito Juárez CDMX', 'CIUDAD DE MEXICO'], ['Del. Benito Juárez', 'CIUDAD DE MEXICO'], ['Alcaldía Benito Juárez', 'CIUDAD DE MEXICO'],
+    ['Juárez CDMX', 'CIUDAD DE MEXICO'], ['Col. Juárez CDMX', 'CIUDAD DE MEXICO'], ['Alcaldía Cuauhtémoc', 'CIUDAD DE MEXICO'], ['Miguel Hidalgo CDMX', 'CIUDAD DE MEXICO'],
+    ['Delegación Miguel Hidalgo', 'CIUDAD DE MEXICO'], ['Venustiano Carranza D.F.', 'CIUDAD DE MEXICO'], ['Magdalena Contreras', 'CIUDAD DE MEXICO'],
+    ['La Magdalena Contreras', 'CIUDAD DE MEXICO'], ['Milpa Alta', 'CIUDAD DE MEXICO'], ['D.F.', 'CIUDAD DE MEXICO'], ['Distrito Federal', 'CIUDAD DE MEXICO'],
+    ['Polanco', 'CIUDAD DE MEXICO'], ['Roma Norte', 'CIUDAD DE MEXICO'], ['Condesa', 'CIUDAD DE MEXICO'], ['San Ángel', 'CIUDAD DE MEXICO'], ['Tlatelolco', 'CIUDAD DE MEXICO'],
+    ['Coyoacán', 'CIUDAD DE MEXICO'], ['Juárez', 'CIUDAD JUAREZ'], ['Cd. Juárez', 'CIUDAD JUAREZ'], ['Juárez NL', 'MONTERREY'], ['Benito Juárez Q. Roo', 'CANCUN'],
+    ['Ciudad Cuauhtémoc Chih.', 'CIUDAD CUAUHTEMOC'], ['Toluca', 'TOLUCA']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Cuauhtémoc', 'Miguel Hidalgo', 'Venustiano Carranza', 'Guerrero', 'Morelos', 'Santa Fe', 'Centro Histórico']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
 test('ciudadDeSucursal(): Veracruz a la vecina más cercana; Tuxpan y Martínez de la Torre al catálogo (4.19.109)', () => {
   for (const [n, c] of [['Tuxpan Ver.', 'TUXPAN'], ['Tuxpan Veracruz', 'TUXPAN'], ['Tuxpan de Rodríguez Cano', 'TUXPAN'], ['Suc. Tuxpan Ver', 'TUXPAN'],
     ['Tuxpan Jal.', 'CIUDAD GUZMAN'], ['Tuxpan Nay.', 'SANTIAGO IXCUINTLA'], ['Tuxpan Mich.', 'ZITACUARO'], ['Martínez de la Torre', 'MARTINEZ DE LA TORRE'],
@@ -4232,7 +4243,8 @@ test('ciudadDeSucursal(): Calvillo, Rincón de Romos, Pabellón, Tepezalá, Juch
   for (const [n, c] of [['CALVILLO', 'CALVILLO'], ['Calvillo Ags.', 'CALVILLO'], ['COPPEL CALVILLO', 'CALVILLO'], ['Rincón de Romos', 'RINCON DE ROMOS'], ['RINCON DE ROMOS AGS', 'RINCON DE ROMOS'],
     ['Pabellón de Arteaga', 'PABELLON DE ARTEAGA'], ['PABELLON AGS', 'PABELLON DE ARTEAGA'], ['Tepezalá Ags.', 'TEPEZALA'], ['Juchipila Zac.', 'JUCHIPILA'], ['VALPARAISO ZAC', 'VALPARAISO'],
     ['Xilitla SLP', 'XILITLA'], ['IXTLAN DEL RIO', 'IXTLAN DEL RIO'], ['Ixtlán Nay.', 'IXTLAN DEL RIO'], ['AGUASCALIENTES NORTE', 'AGUASCALIENTES']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
-  for (const n of ['RINCON', 'PABELLON', 'PABELLON POLANCO', 'ARTEAGA', 'DEL RIO', 'IXTLAN']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  for (const n of ['RINCON', 'PABELLON', 'ARTEAGA', 'DEL RIO', 'IXTLAN']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(ciudadDeSucursal('PABELLON POLANCO').ciudad, 'CIUDAD DE MEXICO'); // 4.19.111: centro comercial de CDMX, no Pabellón de Arteaga
   assert.equal(nombreCiudad('PABELLON DE ARTEAGA'), 'Pabellón de Arteaga'); assert.equal(nombreCiudad('IXTLAN DEL RIO'), 'Ixtlán del Río'); assert.equal(nombreCiudad('TEPEZALA'), 'Tepezalá');
   for (const [e, c] of [['AGUASCALIENTES', 'AGUASCALIENTES'], ['ZACATECAS', 'ZACATECAS'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['NAYARIT', 'TEPIC']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
