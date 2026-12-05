@@ -3448,15 +3448,22 @@ const GENERAL_MUNICIPIO = ['ESCOBEDO', ...Object.keys(ALIAS).filter((k) => k.sta
 const VIRTUAL = new RegExp(`(^|[^A-Z])(E-?COMMERCE|AMAZON|MERCADO ?LIBRE|ONLINE|EN LINEA|WEB|DIGITAL|CORPORATIVO|MATRIZ|GENERAL(?! (?:${[...new Set(GENERAL_MUNICIPIO)].join('|')})(?![A-Z]))|CEDIS|SIN SUCURSAL)($|[^A-Z])`);
 
 /** Ciudad de una sucursal por su nombre. `null` si es virtual (e-commerce) o no se reconoce. */
+// 4.19.115: memo por texto normalizado (~25 µs por búsqueda con ~3 000 alias; el modelo se rearma en cada recarga con las
+// mismas sucursales y vendedores). Se devuelve una copia para que nadie ensucie el memo; tope de 5 000 entradas.
+const MEMO_SUCURSAL = new Map();
 export function ciudadDeSucursal(nombre) {
   const s = norm(nombre);
   if (!s) return null;
-  const r = buscarCiudad(s);
-  if (r.ciudad || r.virtual) return r;
-  // 4.19.114: segunda pasada sólo si no cayó en ninguna (lo que ya caía no cambia): siglas con puntos o espacios juntas
-  // («S.L.P.» → «SLP», «N.L.» → «NL») y abreviaturas sueltas expandidas («SN PEDRO NL», «SN NICOLAS», «EDOMEX»).
-  const x = expandirAbrev(s);
-  return x !== s ? buscarCiudad(x) : r;
+  let r = MEMO_SUCURSAL.get(s);
+  if (!r) {
+    r = buscarCiudad(s);
+    // 4.19.114: segunda pasada sólo si no cayó en ninguna (lo que ya caía no cambia): siglas con puntos o espacios juntas
+    // («S.L.P.» → «SLP», «N.L.» → «NL») y abreviaturas sueltas expandidas («SN PEDRO NL», «SN NICOLAS», «EDOMEX»).
+    if (!r.ciudad && !r.virtual) { const x = expandirAbrev(s); if (x !== s) r = buscarCiudad(x); }
+    if (MEMO_SUCURSAL.size >= 5000) MEMO_SUCURSAL.clear();
+    MEMO_SUCURSAL.set(s, r);
+  }
+  return { ...r };
 }
 const ABREV_BUSCA = { SN: 'SAN', STA: 'SANTA', STO: 'SANTO', GPE: 'GUADALUPE', GRAL: 'GENERAL', NVO: 'NUEVO', NVA: 'NUEVA', PTO: 'PUERTO', CD: 'CIUDAD', EDOMEX: 'EDO MEX' };
 export function expandirAbrev(s) {

@@ -4462,3 +4462,17 @@ test('ciudadDeSucursal(): siglas con puntos y abreviaturas sueltas caen en su ci
   assert.equal(ciudadDeSucursal('SUC TUXPAN').ciudad, null); assert.equal(ciudadDeSucursal('STO DOMINGO').ciudad, null, 'homónimo sin estado sigue sin ciudad');
   assert.equal(ciudadDeSucursal('AMAZON S.A. DE C.V.')?.virtual, true);
 });
+
+test('ciudadDeSucursal(): memo da lo mismo que la primera vez, devuelve copias y no se ensucia (4.19.115)', () => {
+  for (const s of ['SUC ZAPOPAN 3', 'S.L.P.', 'AMAZON', 'SUC TUXPAN', '  suc  zapopan 3 ']) {
+    const a = ciudadDeSucursal(s), b = ciudadDeSucursal(s);
+    assert.deepEqual(a, b, s); assert.notEqual(a, b, `${s}: copia, no el mismo objeto`);
+  }
+  const a = ciudadDeSucursal('SUC ZAPOPAN 3'); a.ciudad = 'X'; a.virtual = true;
+  assert.deepEqual(ciudadDeSucursal('SUC ZAPOPAN 3'), { ciudad: 'GUADALAJARA', virtual: false }, 'mutar la copia no cambia el memo');
+  assert.equal(ciudadDeSucursal(''), null); assert.equal(ciudadDeSucursal(null), null);
+  for (let i = 0; i < 5200; i++) ciudadDeSucursal(`SUC ZAPOPAN ${i}`); // pasa el tope: se vacía y sigue respondiendo
+  assert.equal(ciudadDeSucursal('S.L.P.').ciudad, 'SAN LUIS POTOSI');
+  const ks = Object.keys(ALIAS).slice(0, 1500).map((k) => `SUC ${k} 12`); ks.forEach((k) => ciudadDeSucursal(k));
+  const t0 = performance.now(); ks.forEach((k) => ciudadDeSucursal(k)); assert.ok(performance.now() - t0 < 30, 'repetidas salen del memo');
+});
