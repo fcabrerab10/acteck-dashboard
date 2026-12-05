@@ -654,6 +654,11 @@ export const CIUDADES = {
   // 4.19.104: Heroica Cárdenas, Tab. (~100 mil hab., antes no caía en ninguna), sin cambiar `CIUDAD_POR_ESTADO`. «Cárdenas» suelto
   // no entra (homónimo en SLP y Lázaro Cárdenas en varios estados): sólo con «Tab.»/«Tabasco» o «Heroica»/«H.».
   'HEROICA CARDENAS': { lat: 17.99, lon: -93.37, estado: 'TABASCO' },
+  // 4.19.105: Valladolid, Yuc. (~55 mil hab.; el oriente de Yucatán sólo tenía Tizimín) y Felipe Carrillo Puerto, Q. Roo (entre Tulum
+  // y Bacalar, ~200 km sin ninguna), sin cambiar `CIUDAD_POR_ESTADO`. Va como «Carrillo Puerto» (así le dicen allá; el nombre
+  // completo pasa de 20 letras) y el completo entra por alias.
+  VALLADOLID: { lat: 20.69, lon: -88.20, estado: 'YUCATAN' },
+  'CARRILLO PUERTO': { lat: 19.58, lon: -88.05, estado: 'QUINTANA ROO' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -3247,6 +3252,26 @@ const ALIAS = {
     for (const [k, v] of Object.entries(camp)) for (const e of ['CAMP', 'CAMPECHE']) m[`${k} ${e}`] = v;
     return m;
   })(),
+  // 4.19.105: Yucatán y Quintana Roo a la vecina más cercana del catálogo. Antes Progreso, Hunucmá, Peto, Muna, Espita, Chemax,
+  // Puerto Morelos, Holbox, Mahahual, José María Morelos… no caían en ninguna, «Benito Juárez Q. Roo» caía en Cd. Juárez y
+  // «Álvaro Obregón Q. Roo» en CDMX. Algunas vecinas cruzan la línea (Calkiní, Camp., para Maxcanú y Halachó). Homónimos (Progreso,
+  // San Felipe, Benito Juárez, Lázaro Cárdenas, Morelos…) sólo con «Yuc.»/«Yucatán» o «Q. Roo»/«Quintana Roo».
+  CAUCEL: 'MERIDA', CONKAL: 'MERIDA', CHICXULUB: 'MERIDA', 'CHICXULUB PUERTO': 'MERIDA', 'CHICXULUB PUEBLO': 'MERIDA', HUNUCMA: 'MERIDA',
+  CELESTUN: 'MERIDA', ACANCEH: 'MERIDA', TECOH: 'MERIDA', TIXKOKOB: 'MOTUL', DZIDZANTUN: 'MOTUL', MAXCANU: 'CALKINI', HALACHO: 'CALKINI',
+  MUNA: 'TICUL', PETO: 'TEKAX', TZUCACAB: 'TEKAX', TEABO: 'OXKUTZCAB', AKIL: 'OXKUTZCAB', SOTUTA: 'IZAMAL', TEMAX: 'IZAMAL', BUCTZOTZ: 'IZAMAL',
+  CENOTILLO: 'IZAMAL', ESPITA: 'TIZIMIN', 'RIO LAGARTOS': 'TIZIMIN', CHEMAX: 'VALLADOLID', PISTE: 'VALLADOLID', 'CHICHEN ITZA': 'VALLADOLID',
+  TINUM: 'VALLADOLID', TIHOSUCO: 'VALLADOLID', 'PUERTO MORELOS': 'CANCUN', 'PUERTO AVENTURAS': 'PLAYA DEL CARMEN', AKUMAL: 'TULUM',
+  HOLBOX: 'KANTUNILKIN', CHIQUILA: 'KANTUNILKIN', 'LEONA VICARIO': 'KANTUNILKIN', CALDERITAS: 'CHETUMAL', 'SUBTENIENTE LOPEZ': 'CHETUMAL',
+  'OTHON P BLANCO': 'CHETUMAL', MAHAHUAL: 'BACALAR', XCALAK: 'BACALAR', 'NICOLAS BRAVO': 'BACALAR', 'JOSE MARIA MORELOS': 'CARRILLO PUERTO',
+  DZIUCHE: 'CARRILLO PUERTO', 'F CARRILLO PUERTO': 'CARRILLO PUERTO', 'FELIPE CARRILLO PUERTO': 'CARRILLO PUERTO',
+  ...(() => {
+    const m = {}, yuc = { PROGRESO: 'MERIDA', 'SAN FELIPE': 'TIZIMIN', UMAN: 'MERIDA', KANASIN: 'MERIDA', VALLADOLID: 'VALLADOLID' };
+    for (const [k, v] of Object.entries(yuc)) for (const e of ['YUC', 'YUCATAN']) m[`${k} ${e}`] = v;
+    const qroo = { 'BENITO JUAREZ': 'CANCUN', SOLIDARIDAD: 'PLAYA DEL CARMEN', 'LAZARO CARDENAS': 'KANTUNILKIN', 
+      'ALVARO OBREGON': 'CHETUMAL', 'JOSE MA MORELOS': 'CARRILLO PUERTO', MORELOS: 'CARRILLO PUERTO' };
+    for (const [k, v] of Object.entries(qroo)) for (const e of ['QROO', 'Q ROO', 'QUINTANA ROO']) m[`${k} ${e}`] = v;
+    return m;
+  })(),
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
@@ -3275,7 +3300,7 @@ export function ciudadDeSucursal(nombre) {
   if (w.length >= 4 && !PARCIAL_GENERICO.has(w)) for (const k of Object.keys(CIUDADES)) if (k.length > 5 && (` ${k} `.includes(` ${w} `) || (w.length >= 6 && !w.includes(' ') && k.split(' ').some((p) => p.startsWith(w))))) return { ciudad: k, virtual: false };
   return { ciudad: null, virtual: false };
 }
-const PARCIAL_GENERICO = new Set(['CARDENAS', 'HEROICA', 'HIDALGO', 'VALLE', 'VALLE DE', 'SANTIAGO', 'BRAVO', 'DOLORES', 'SAN JOSE', 'JOSE', 'DE LA SAL', 'LA SAL', 'ISLA', 'SANTA', 'ZAPOTLAN', 'RINCON', 'PABELLON', 'ARTEAGA', 'IXTLAN', 'DEL RIO', 'CERRO', 'AZUL', 'SAN MIGUEL', 'MIGUEL', 'ALTO', 'EL ALTO', 'MIGUEL EL ALTO', 'TIERRA', 'BLANCA', 'LOMA', 'BONITA', 'MATIAS', 'ROMERO', 'SAN ANDRES', 'ANDRES', 'FRONTERA', 'PUENTE', 'PUENTE DE', 'ATOYAC', 'COYUCA', 'ALTAMIRANO', 'BENITEZ', 'ALVAREZ', 'DE ALVAREZ', 'DE BENITEZ', 'GRANDE', 'EL GRANDE', 'JULIAN', 'SAN JULIAN', 'ATOTONILCO', 'TIZAPAN', 'DIAZ', 'DE DIAZ', 'MANUEL', 'ROSAS', 'REYES', 'DE REYES', 'VILLA', 'VILLA DE', 'DEL RINCON', 'SANTA CRUZ', 'TIZAPAN EL', 'ACATLAN', 'DE JUAREZ', 'UNION', 'UNION DE', 'MARTIN', 'SAN MARTIN', 'MARTIN HIDALGO', 'CORONA', 'VILLA CORONA DE', 'DE LOS', 'MEMBRILLOS', 'LOS MEMBRILLOS',
+const PARCIAL_GENERICO = new Set(['CARRILLO', 'FELIPE', 'CARDENAS', 'HEROICA', 'HIDALGO', 'VALLE', 'VALLE DE', 'SANTIAGO', 'BRAVO', 'DOLORES', 'SAN JOSE', 'JOSE', 'DE LA SAL', 'LA SAL', 'ISLA', 'SANTA', 'ZAPOTLAN', 'RINCON', 'PABELLON', 'ARTEAGA', 'IXTLAN', 'DEL RIO', 'CERRO', 'AZUL', 'SAN MIGUEL', 'MIGUEL', 'ALTO', 'EL ALTO', 'MIGUEL EL ALTO', 'TIERRA', 'BLANCA', 'LOMA', 'BONITA', 'MATIAS', 'ROMERO', 'SAN ANDRES', 'ANDRES', 'FRONTERA', 'PUENTE', 'PUENTE DE', 'ATOYAC', 'COYUCA', 'ALTAMIRANO', 'BENITEZ', 'ALVAREZ', 'DE ALVAREZ', 'DE BENITEZ', 'GRANDE', 'EL GRANDE', 'JULIAN', 'SAN JULIAN', 'ATOTONILCO', 'TIZAPAN', 'DIAZ', 'DE DIAZ', 'MANUEL', 'ROSAS', 'REYES', 'DE REYES', 'VILLA', 'VILLA DE', 'DEL RINCON', 'SANTA CRUZ', 'TIZAPAN EL', 'ACATLAN', 'DE JUAREZ', 'UNION', 'UNION DE', 'MARTIN', 'SAN MARTIN', 'MARTIN HIDALGO', 'CORONA', 'VILLA CORONA DE', 'DE LOS', 'MEMBRILLOS', 'LOS MEMBRILLOS',
   'SAN ANTONIO', 'DE SAN ANTONIO', 'ANTONIO', 'DEL REY', 'DE OBREGON', 'CASIMIRO', 'CASTILLO', 'PURIFICACION', 'VILLA PURIFICACION DE',
   'CABO', 'CORRIENTES', 'ATEMAJAC', 'BRIZUELA', 'DE BRIZUELA', 'ATEMAJAC DE',
   'AHUALULCO', 'MERCADO', 'DE MERCADO', 'AHUALULCO DE', 'IXTLAHUACAN DEL', 'DEL RIO',

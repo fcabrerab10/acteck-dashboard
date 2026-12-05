@@ -3799,6 +3799,19 @@ test('ciudadDeSucursal(): Tlaxcala a la vecina más cercana; Tenancingo Tlax. ya
     assert.equal(ciudadDeSucursal(n).ciudad, c, n);
   for (const n of ['Papalotla', 'Nativitas', 'Xaltocan', 'Zitlaltepec', 'Lázaro Cárdenas']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
 });
+test('ciudadDeSucursal(): Yucatán y Quintana Roo a la vecina más cercana; Valladolid y Carrillo Puerto al catálogo (4.19.105)', () => {
+  for (const [n, c] of [['Valladolid', 'VALLADOLID'], ['Valladolid Yuc.', 'VALLADOLID'], ['Progreso Yuc.', 'MERIDA'], ['Progreso Yucatán', 'MERIDA'],
+    ['Hunucmá', 'MERIDA'], ['Chicxulub Puerto', 'MERIDA'], ['Tixkokob', 'MOTUL'], ['Maxcanú', 'CALKINI'], ['Muna', 'TICUL'], ['Peto', 'TEKAX'],
+    ['Teabo', 'OXKUTZCAB'], ['Sotuta', 'IZAMAL'], ['Espita', 'TIZIMIN'], ['San Felipe Yuc.', 'TIZIMIN'], ['Chemax', 'VALLADOLID'], ['Tihosuco', 'VALLADOLID'],
+    ['Felipe Carrillo Puerto', 'CARRILLO PUERTO'], ['Carrillo Puerto', 'CARRILLO PUERTO'], ['F. Carrillo Puerto', 'CARRILLO PUERTO'], ['Carrillo Puerto Q. Roo', 'CARRILLO PUERTO'],
+    ['José María Morelos', 'CARRILLO PUERTO'], ['Morelos Q. Roo', 'CARRILLO PUERTO'], ['Puerto Morelos', 'CANCUN'], ['Benito Juárez Q. Roo', 'CANCUN'],
+    ['Álvaro Obregón QRoo', 'CHETUMAL'], ['Lázaro Cárdenas Quintana Roo', 'KANTUNILKIN'], ['Holbox', 'KANTUNILKIN'], ['Solidaridad Q. Roo', 'PLAYA DEL CARMEN'],
+    ['Puerto Aventuras', 'PLAYA DEL CARMEN'], ['Akumal', 'TULUM'], ['Mahahual', 'BACALAR'], ['Othón P. Blanco', 'CHETUMAL'], ['Mérida', 'MERIDA'],
+    ['Cancún Q. Roo', 'CANCUN'], ['Álvaro Obregón', 'CIUDAD DE MEXICO'], ['San Felipe Gto.', 'DOLORES HIDALGO']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Progreso', 'Felipe', 'Morelos', 'San Felipe', 'Solidaridad']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('CARRILLO PUERTO'), 'Carrillo Puerto');
+});
 test('ciudadDeSucursal(): Tabasco y Campeche a la vecina más cercana; Heroica Cárdenas al catálogo (4.19.104)', () => {
   for (const [n, c] of [['Cárdenas Tab.', 'HEROICA CARDENAS'], ['Cárdenas Tabasco', 'HEROICA CARDENAS'], ['H. Cárdenas', 'HEROICA CARDENAS'],
     ['Heroica Cárdenas', 'HEROICA CARDENAS'], ['Sucursal Cárdenas Tabasco', 'HEROICA CARDENAS'], ['Cárdenas SLP', 'RIOVERDE'], ['Lázaro Cárdenas Mich.', 'ZIHUATANEJO'],
