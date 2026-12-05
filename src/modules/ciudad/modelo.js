@@ -659,6 +659,10 @@ export const CIUDADES = {
   // completo pasa de 20 letras) y el completo entra por alias.
   VALLADOLID: { lat: 20.69, lon: -88.20, estado: 'YUCATAN' },
   'CARRILLO PUERTO': { lat: 19.58, lon: -88.05, estado: 'QUINTANA ROO' },
+  // 4.19.106: San Cristóbal de las Casas, Chis. (~215 mil hab., la tercera del estado; antes no caía en ninguna), sin cambiar
+  // `CIUDAD_POR_ESTADO`. Va como «San Cristóbal» (el nombre completo pasa de 20 letras y entra por alias); «San Cristóbal Ecatepec»
+  // sigue en CDMX (el alias «ECATEPEC» es más largo) y «San Cristóbal de la Barranca» en Jalisco.
+  'SAN CRISTOBAL': { lat: 16.74, lon: -92.64, estado: 'CHIAPAS' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -3272,6 +3276,31 @@ const ALIAS = {
     for (const [k, v] of Object.entries(qroo)) for (const e of ['QROO', 'Q ROO', 'QUINTANA ROO']) m[`${k} ${e}`] = v;
     return m;
   })(),
+  // 4.19.106: Chiapas a la vecina más cercana del catálogo. Antes Berriozábal, Zinacantán, Chamula, Teopisca, Las Margaritas,
+  // La Trinitaria, Cacahoatán, Tuxtla Chico, Jiquipilas, Yajalón, Villa Corzo… no caían en ninguna. Conurbadas a su ciudad
+  // (Berriozábal → Tuxtla, Reforma → Villahermosa). Homónimos (Tonalá, Reforma, Juárez, Altamirano, Mazatán, Ciudad Hidalgo,
+  // Venustiano Carranza, San Fernando, La Independencia, Las Rosas…) sólo con «Chis.»/«Chiapas».
+  'SAN CRISTOBAL DE LAS CASAS': 'SAN CRISTOBAL', 'SAN CRISTOBAL DE LAS C': 'SAN CRISTOBAL', SCLC: 'SAN CRISTOBAL', 'SAN CRISTOBAL EDOMEX': 'CIUDAD DE MEXICO',
+  'SAN CRISTOBAL EDO MEX': 'CIUDAD DE MEXICO', 'SAN CRISTOBAL MEX': 'CIUDAD DE MEXICO', ZINACANTAN: 'SAN CRISTOBAL', CHAMULA: 'SAN CRISTOBAL',
+  'SAN JUAN CHAMULA': 'SAN CRISTOBAL', TEOPISCA: 'SAN CRISTOBAL', HUIXTAN: 'SAN CRISTOBAL', TENEJAPA: 'SAN CRISTOBAL', CHENALHO: 'SAN CRISTOBAL',
+  LARRAINZAR: 'SAN CRISTOBAL', 'AMATENANGO DEL VALLE': 'SAN CRISTOBAL', SIMOJOVEL: 'SAN CRISTOBAL', BERRIOZABAL: 'TUXTLA GUTIERREZ',
+  SUCHIAPA: 'TUXTLA GUTIERREZ', CHICOASEN: 'TUXTLA GUTIERREZ', COPAINALA: 'TUXTLA GUTIERREZ', TECPATAN: 'OCOZOCOAUTLA', ACALA: 'CHIAPA DE CORZO',
+  CHIAPILLA: 'CHIAPA DE CORZO', OSUMACINTA: 'CHIAPA DE CORZO', SOYALO: 'CHIAPA DE CORZO', BOCHIL: 'CHIAPA DE CORZO', JIQUIPILAS: 'CINTALAPA',
+  'VILLA CORZO': 'VILLAFLORES', VILLACORZO: 'VILLAFLORES', 'PUERTO ARISTA': 'ARRIAGA', OXCHUC: 'OCOSINGO', CANCUC: 'OCOSINGO', CHILON: 'OCOSINGO',
+  YAJALON: 'OCOSINGO', TILA: 'OCOSINGO', 'SALTO DE AGUA': 'PALENQUE', CATAZAJA: 'PALENQUE', 'PLAYAS DE CATAZAJA': 'PALENQUE',
+  'BENEMERITO DE LAS AMERICAS': 'PALENQUE', 'LAS MARGARITAS': 'COMITAN', 'LA TRINITARIA': 'COMITAN', TZIMOL: 'COMITAN', SOCOLTENANGO: 'COMITAN',
+  CHICOMUSELO: 'FRONTERA COMALAPA', 'AMATENANGO DE LA FRONTERA': 'MOTOZINTLA', 'MAZAPA DE MADERO': 'MOTOZINTLA', SILTEPEC: 'MOTOZINTLA',
+  'TUXTLA CHICO': 'TAPACHULA', CACAHOATAN: 'TAPACHULA', 'UNION JUAREZ': 'TAPACHULA', METAPA: 'TAPACHULA', 'FRONTERA HIDALGO': 'TAPACHULA',
+  SUCHIATE: 'TAPACHULA', 'PUERTO MADERO': 'TAPACHULA', 'PUERTO CHIAPAS': 'TAPACHULA', HUEHUETAN: 'HUIXTLA', TUZANTAN: 'HUIXTLA',
+  'VILLA COMALTITLAN': 'ESCUINTLA', ACAPETAHUA: 'ESCUINTLA', ACACOYAGUA: 'ESCUINTLA', OSTUACAN: 'PICHUCALCO', SUNUAPA: 'PICHUCALCO',
+  IXTACOMITAN: 'PICHUCALCO', SOLOSUCHIAPA: 'PICHUCALCO', 'ESTACION JUAREZ': 'PICHUCALCO',
+  ...(() => {
+    const m = {}, chis = { TONALA: 'ARRIAGA', REFORMA: 'VILLAHERMOSA', JUAREZ: 'PICHUCALCO', ALTAMIRANO: 'OCOSINGO', MAZATAN: 'TAPACHULA',
+      'CIUDAD HIDALGO': 'TAPACHULA', 'CD HIDALGO': 'TAPACHULA', 'VENUSTIANO CARRANZA': 'SAN CRISTOBAL', 'SAN FERNANDO': 'TUXTLA GUTIERREZ',
+      'LA INDEPENDENCIA': 'COMITAN', 'LAS ROSAS': 'COMITAN', 'EL PORVENIR': 'MOTOZINTLA', 'BELLA VISTA': 'FRONTERA COMALAPA', 'SAN CRISTOBAL': 'SAN CRISTOBAL' };
+    for (const [k, v] of Object.entries(chis)) for (const e of ['CHIS', 'CHIAPAS']) m[`${k} ${e}`] = v;
+    return m;
+  })(),
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
@@ -3300,7 +3329,7 @@ export function ciudadDeSucursal(nombre) {
   if (w.length >= 4 && !PARCIAL_GENERICO.has(w)) for (const k of Object.keys(CIUDADES)) if (k.length > 5 && (` ${k} `.includes(` ${w} `) || (w.length >= 6 && !w.includes(' ') && k.split(' ').some((p) => p.startsWith(w))))) return { ciudad: k, virtual: false };
   return { ciudad: null, virtual: false };
 }
-const PARCIAL_GENERICO = new Set(['CARRILLO', 'FELIPE', 'CARDENAS', 'HEROICA', 'HIDALGO', 'VALLE', 'VALLE DE', 'SANTIAGO', 'BRAVO', 'DOLORES', 'SAN JOSE', 'JOSE', 'DE LA SAL', 'LA SAL', 'ISLA', 'SANTA', 'ZAPOTLAN', 'RINCON', 'PABELLON', 'ARTEAGA', 'IXTLAN', 'DEL RIO', 'CERRO', 'AZUL', 'SAN MIGUEL', 'MIGUEL', 'ALTO', 'EL ALTO', 'MIGUEL EL ALTO', 'TIERRA', 'BLANCA', 'LOMA', 'BONITA', 'MATIAS', 'ROMERO', 'SAN ANDRES', 'ANDRES', 'FRONTERA', 'PUENTE', 'PUENTE DE', 'ATOYAC', 'COYUCA', 'ALTAMIRANO', 'BENITEZ', 'ALVAREZ', 'DE ALVAREZ', 'DE BENITEZ', 'GRANDE', 'EL GRANDE', 'JULIAN', 'SAN JULIAN', 'ATOTONILCO', 'TIZAPAN', 'DIAZ', 'DE DIAZ', 'MANUEL', 'ROSAS', 'REYES', 'DE REYES', 'VILLA', 'VILLA DE', 'DEL RINCON', 'SANTA CRUZ', 'TIZAPAN EL', 'ACATLAN', 'DE JUAREZ', 'UNION', 'UNION DE', 'MARTIN', 'SAN MARTIN', 'MARTIN HIDALGO', 'CORONA', 'VILLA CORONA DE', 'DE LOS', 'MEMBRILLOS', 'LOS MEMBRILLOS',
+const PARCIAL_GENERICO = new Set(['CRISTOBAL', 'SAN CRISTOBAL', 'CARRILLO', 'FELIPE', 'CARDENAS', 'HEROICA', 'HIDALGO', 'VALLE', 'VALLE DE', 'SANTIAGO', 'BRAVO', 'DOLORES', 'SAN JOSE', 'JOSE', 'DE LA SAL', 'LA SAL', 'ISLA', 'SANTA', 'ZAPOTLAN', 'RINCON', 'PABELLON', 'ARTEAGA', 'IXTLAN', 'DEL RIO', 'CERRO', 'AZUL', 'SAN MIGUEL', 'MIGUEL', 'ALTO', 'EL ALTO', 'MIGUEL EL ALTO', 'TIERRA', 'BLANCA', 'LOMA', 'BONITA', 'MATIAS', 'ROMERO', 'SAN ANDRES', 'ANDRES', 'FRONTERA', 'PUENTE', 'PUENTE DE', 'ATOYAC', 'COYUCA', 'ALTAMIRANO', 'BENITEZ', 'ALVAREZ', 'DE ALVAREZ', 'DE BENITEZ', 'GRANDE', 'EL GRANDE', 'JULIAN', 'SAN JULIAN', 'ATOTONILCO', 'TIZAPAN', 'DIAZ', 'DE DIAZ', 'MANUEL', 'ROSAS', 'REYES', 'DE REYES', 'VILLA', 'VILLA DE', 'DEL RINCON', 'SANTA CRUZ', 'TIZAPAN EL', 'ACATLAN', 'DE JUAREZ', 'UNION', 'UNION DE', 'MARTIN', 'SAN MARTIN', 'MARTIN HIDALGO', 'CORONA', 'VILLA CORONA DE', 'DE LOS', 'MEMBRILLOS', 'LOS MEMBRILLOS',
   'SAN ANTONIO', 'DE SAN ANTONIO', 'ANTONIO', 'DEL REY', 'DE OBREGON', 'CASIMIRO', 'CASTILLO', 'PURIFICACION', 'VILLA PURIFICACION DE',
   'CABO', 'CORRIENTES', 'ATEMAJAC', 'BRIZUELA', 'DE BRIZUELA', 'ATEMAJAC DE',
   'AHUALULCO', 'MERCADO', 'DE MERCADO', 'AHUALULCO DE', 'IXTLAHUACAN DEL', 'DEL RIO',

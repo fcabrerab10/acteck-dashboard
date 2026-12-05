@@ -3799,6 +3799,20 @@ test('ciudadDeSucursal(): Tlaxcala a la vecina más cercana; Tenancingo Tlax. ya
     assert.equal(ciudadDeSucursal(n).ciudad, c, n);
   for (const n of ['Papalotla', 'Nativitas', 'Xaltocan', 'Zitlaltepec', 'Lázaro Cárdenas']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
 });
+test('ciudadDeSucursal(): Chiapas a la vecina más cercana; San Cristóbal de las Casas al catálogo (4.19.106)', () => {
+  for (const [n, c] of [['San Cristóbal de las Casas', 'SAN CRISTOBAL'], ['San Cristóbal', 'SAN CRISTOBAL'], ['San Cristóbal Chis.', 'SAN CRISTOBAL'],
+    ['Suc. San Cristóbal Chiapas', 'SAN CRISTOBAL'], ['SCLC', 'SAN CRISTOBAL'], ['San Cristóbal Ecatepec', 'CIUDAD DE MEXICO'], ['San Cristóbal Edomex', 'CIUDAD DE MEXICO'],
+    ['San Cristóbal de la Barranca', 'IXTLAHUACAN DEL RIO'], ['Zinacantán', 'SAN CRISTOBAL'], ['San Juan Chamula', 'SAN CRISTOBAL'], ['Teopisca', 'SAN CRISTOBAL'],
+    ['Berriozábal', 'TUXTLA GUTIERREZ'], ['Suchiapa', 'TUXTLA GUTIERREZ'], ['Tecpatán', 'OCOZOCOAUTLA'], ['Acala', 'CHIAPA DE CORZO'], ['Jiquipilas', 'CINTALAPA'],
+    ['Villa Corzo', 'VILLAFLORES'], ['Tonalá Chis.', 'ARRIAGA'], ['Tonalá Chiapas', 'ARRIAGA'], ['Puerto Arista', 'ARRIAGA'], ['Yajalón', 'OCOSINGO'],
+    ['Altamirano Chis.', 'OCOSINGO'], ['Salto de Agua', 'PALENQUE'], ['Las Margaritas', 'COMITAN'], ['La Trinitaria', 'COMITAN'], ['Chicomuselo', 'FRONTERA COMALAPA'],
+    ['Siltepec', 'MOTOZINTLA'], ['Tuxtla Chico', 'TAPACHULA'], ['Cacahoatán', 'TAPACHULA'], ['Ciudad Hidalgo Chis.', 'TAPACHULA'], ['Mazatán Chiapas', 'TAPACHULA'],
+    ['Puerto Madero', 'TAPACHULA'], ['Huehuetán', 'HUIXTLA'], ['Acapetahua', 'ESCUINTLA'], ['Reforma Chis.', 'VILLAHERMOSA'], ['Juárez Chis.', 'PICHUCALCO'],
+    ['Tuxtla Gutiérrez', 'TUXTLA GUTIERREZ'], ['Tonalá', 'GUADALAJARA'], ['Ecatepec', 'CIUDAD DE MEXICO'], ['Ciudad Hidalgo Mich.', 'MARAVATIO'], ['Altamirano Gro.', 'CIUDAD ALTAMIRANO']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Cristóbal', 'Reforma', 'Ciudad Hidalgo', 'Las Rosas']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('SAN CRISTOBAL'), 'San Cristóbal');
+});
 test('ciudadDeSucursal(): Yucatán y Quintana Roo a la vecina más cercana; Valladolid y Carrillo Puerto al catálogo (4.19.105)', () => {
   for (const [n, c] of [['Valladolid', 'VALLADOLID'], ['Valladolid Yuc.', 'VALLADOLID'], ['Progreso Yuc.', 'MERIDA'], ['Progreso Yucatán', 'MERIDA'],
     ['Hunucmá', 'MERIDA'], ['Chicxulub Puerto', 'MERIDA'], ['Tixkokob', 'MOTUL'], ['Maxcanú', 'CALKINI'], ['Muna', 'TICUL'], ['Peto', 'TEKAX'],
