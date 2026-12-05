@@ -663,6 +663,11 @@ export const CIUDADES = {
   // `CIUDAD_POR_ESTADO`. Va como «San Cristóbal» (el nombre completo pasa de 20 letras y entra por alias); «San Cristóbal Ecatepec»
   // sigue en CDMX (el alias «ECATEPEC» es más largo) y «San Cristóbal de la Barranca» en Jalisco.
   'SAN CRISTOBAL': { lat: 16.74, lon: -92.64, estado: 'CHIAPAS' },
+  // 4.19.109: Tuxpan, Ver. (~150 mil hab.) y Martínez de la Torre, Ver. (~100 mil, justo 20 letras), antes sin ciudad; al final,
+  // sin cambiar `CIUDAD_POR_ESTADO`. «Tuxpan» suelto sigue sin ciudad (también hay en Jal., Nay. y Mich.): sólo con «Ver.»/«Veracruz»
+  // o «de Rodríguez Cano» (ver `SOLO_CON_ESTADO`).
+  TUXPAN: { lat: 20.95, lon: -97.40, estado: 'VERACRUZ' },
+  'MARTINEZ DE LA TORRE': { lat: 20.07, lon: -97.06, estado: 'VERACRUZ' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -3350,6 +3355,36 @@ const ALIAS = {
     for (const [k, v] of Object.entries(gro)) for (const e of ['GRO', 'GUERRERO']) m[`${k} ${e}`] = v;
     return m;
   })(),
+  // 4.19.109: Veracruz a la vecina más cercana del catálogo. Antes «Nogales Ver.» caía en Nogales, Son., «Gutiérrez Zamora» en
+  // Zamora, Mich., «Santiago Tuxtla» en Tuxtla Gutiérrez, «Sayula de Alemán» en Sayula, Jal., «Actopan Ver.» y «Jilotepec Ver.» en
+  // Hgo./Edomex y «Mariano Escobedo Ver.» en Monterrey; Fortín, Río Blanco, Cardel, Alvarado, Álamo, Nanchital, Agua Dulce… no caían
+  // en ninguna. Conurbadas a su ciudad (Fortín → Córdoba, Río Blanco/Mendoza → Orizaba, Banderilla → Xalapa, Boca del Río/Medellín
+  // → Veracruz, Pueblo Viejo → Tampico, Nanchital → Coatzacoalcos). Homónimos sólo con «Ver.»/«Veracruz».
+  'TUXPAN DE RODRIGUEZ CANO': 'TUXPAN', TUXPAM: 'TUXPAN', 'MTZ DE LA TORRE': 'MARTINEZ DE LA TORRE', 'MARTINEZ DE LA TORRE VER': 'MARTINEZ DE LA TORRE',
+  'SAN RAFAEL VER': 'MARTINEZ DE LA TORRE', 'MEDELLIN DE BRAVO': 'VERACRUZ', CARDEL: 'VERACRUZ', 'JOSE CARDEL': 'VERACRUZ', 'CD CARDEL': 'VERACRUZ',
+  'LA ANTIGUA': 'VERACRUZ', 'URSULO GALVAN': 'VERACRUZ', 'PASO DE OVEJAS': 'VERACRUZ', 'SOLEDAD DE DOBLADO': 'VERACRUZ', ALVARADO: 'TLACOTALPAN',
+  'LERDO DE TEJADA': 'TLACOTALPAN', 'ANGEL R CABADA': 'TLACOTALPAN', COTAXTLA: 'TLALIXCOYAN', 'IGNACIO DE LA LLAVE': 'TLALIXCOYAN',
+  'ALTO LUCERO': 'NAOLINCO', BANDERILLA: 'XALAPA', TLALNELHUAYOCAN: 'XALAPA', 'RAFAEL LUCIO': 'XALAPA', 'DOS RIOS VER': 'XALAPA', TLACOLULAN: 'NAOLINCO',
+  'LAS VIGAS': 'PEROTE', 'LAS VIGAS DE RAMIREZ': 'PEROTE', XICO: 'COATEPEC', JALACINGO: 'ALTOTONGA', 'GUTIERREZ ZAMORA': 'PAPANTLA', TECOLUTLA: 'PAPANTLA',
+  CAZONES: 'POZA RICA', 'CAZONES DE HERRERA': 'POZA RICA', TIHUATLAN: 'POZA RICA', COATZINTLA: 'POZA RICA', 'CASTILLO DE TEAYO': 'POZA RICA',
+  'ALAMO TEMAPACHE': 'CERRO AZUL', TEMAPACHE: 'CERRO AZUL', NARANJOS: 'CERRO AZUL', 'NARANJOS AMATLAN': 'CERRO AZUL', TAMALIN: 'CERRO AZUL',
+  'CHINAMPA DE GOROSTIZA': 'CERRO AZUL', 'PLATON SANCHEZ': 'TANTOYUCA', 'IXHUATLAN DE MADERO': 'CHICONTEPEC', 'EL HIGO': 'TEMPOAL', NAUTLA: 'MISANTLA',
+  'VEGA DE ALATORRE': 'MISANTLA', COLIPA: 'MISANTLA', 'JUCHIQUE DE FERRER': 'MISANTLA', FORTIN: 'CORDOBA', 'FORTIN DE LAS FLORES': 'CORDOBA',
+  'AMATLAN DE LOS REYES': 'CORDOBA', YANGA: 'CORDOBA', CUITLAHUAC: 'CORDOBA', 'PASO DEL MACHO': 'CORDOBA', CHOCAMAN: 'CORDOBA', OMEALCA: 'TEZONAPA',
+  IXTACZOQUITLAN: 'ORIZABA', 'CAMERINO Z MENDOZA': 'ORIZABA', 'CIUDAD MENDOZA': 'ORIZABA', 'CD MENDOZA': 'ORIZABA', HUILOAPAN: 'ORIZABA',
+  'RAFAEL DELGADO': 'ORIZABA', MALTRATA: 'ORIZABA', ACULTZINGO: 'ORIZABA', COSCOMATEPEC: 'HUATUSCO', TOTUTLA: 'HUATUSCO',
+  'CARLOS A CARRILLO': 'COSAMALOAPAN', OTATITLAN: 'COSAMALOAPAN', TLACOJALPAN: 'COSAMALOAPAN', CHACALTIANGUIS: 'COSAMALOAPAN', 'TRES VALLES': 'TIERRA BLANCA',
+  'PLAYA VICENTE': 'TUXTEPEC', 'JUAN RODRIGUEZ CLARA': 'ACAYUCAN', 'SAYULA DE ALEMAN': 'ACAYUCAN', OLUTA: 'ACAYUCAN', 'VILLA OLUTA': 'ACAYUCAN',
+  SOCONUSCO: 'ACAYUCAN', TEXISTEPEC: 'ACAYUCAN', 'HUEYAPAN DE OCAMPO': 'CATEMACO', 'JUAN DIAZ COVARRUBIAS': 'CATEMACO', 'SANTIAGO TUXTLA': 'SAN ANDRES TUXTLA',
+  NANCHITAL: 'COATZACOALCOS', 'NANCHITAL DE LAZARO CARDENAS': 'COATZACOALCOS', 'AGUA DULCE': 'LAS CHOAPAS', 'IXHUATLAN DEL SURESTE': 'COATZACOALCOS',
+  MOLOACAN: 'COATZACOALCOS', 'VILLA ALLENDE VER': 'COATZACOALCOS', COSOLEACAQUE: 'MINATITLAN', HIDALGOTITLAN: 'JALTIPAN',
+  ...(() => {
+    const m = {}, ver = { TUXPAN: 'TUXPAN', MARTINEZ: 'MARTINEZ DE LA TORRE', MEDELLIN: 'VERACRUZ', ACTOPAN: 'NAOLINCO', JILOTEPEC: 'NAOLINCO',
+      'EMILIANO ZAPATA': 'XALAPA', ALAMO: 'CERRO AZUL', 'PUEBLO VIEJO': 'TAMPICO', NOGALES: 'ORIZABA', 'RIO BLANCO': 'ORIZABA', TOMATLAN: 'HUATUSCO',
+      'MARIANO ESCOBEDO': 'ORIZABA', 'BENITO JUAREZ': 'CHICONTEPEC', TEQUILA: 'ZONGOLICA', ISLA: 'COSAMALOAPAN', ALLENDE: 'COATZACOALCOS', ALVARADO: 'TLACOTALPAN' };
+    for (const [k, v] of Object.entries(ver)) for (const e of ['VER', 'VERACRUZ']) m[`${k} ${e}`] = v;
+    return m;
+  })(),
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
@@ -3362,7 +3397,7 @@ export function ciudadDeSucursal(nombre) {
   if (!s) return null;
   if (VIRTUAL.test(s)) return { ciudad: null, virtual: true };
   if (ALIAS[s]) return { ciudad: ALIAS[s], virtual: false };
-  if (CIUDADES[s]) return { ciudad: s, virtual: false };
+  if (CIUDADES[s] && !SOLO_CON_ESTADO.has(s)) return { ciudad: s, virtual: false };
   // 4.7.53: palabras completas (antes «NAPOLEON» → León y «MONTE» → Monterrey) y el alias/ciudad más largo primero (antes
   // «SUC ESTADO DE MEXICO» → CDMX por «MEXICO» y «BAJA CALIFORNIA SUR …» → Tijuana). Números y signos separan («GDL1», «MTY-SUR»).
   // 4.19.96: el nombre del estado («SINALOA», «COAHUILA», «ZACATECAS», «SAN LUIS POTOSI»…) sólo decide si no aparece otra ciudad:
@@ -3378,7 +3413,7 @@ export function ciudadDeSucursal(nombre) {
   if (w.length >= 4 && !PARCIAL_GENERICO.has(w)) for (const k of Object.keys(CIUDADES)) if (k.length > 5 && (` ${k} `.includes(` ${w} `) || (w.length >= 6 && !w.includes(' ') && k.split(' ').some((p) => p.startsWith(w))))) return { ciudad: k, virtual: false };
   return { ciudad: null, virtual: false };
 }
-const PARCIAL_GENERICO = new Set(['TEMASCAL', 'CRISTOBAL', 'SAN CRISTOBAL', 'CARRILLO', 'FELIPE', 'CARDENAS', 'HEROICA', 'HIDALGO', 'VALLE', 'VALLE DE', 'SANTIAGO', 'BRAVO', 'DOLORES', 'SAN JOSE', 'JOSE', 'DE LA SAL', 'LA SAL', 'ISLA', 'SANTA', 'ZAPOTLAN', 'RINCON', 'PABELLON', 'ARTEAGA', 'IXTLAN', 'DEL RIO', 'CERRO', 'AZUL', 'SAN MIGUEL', 'MIGUEL', 'ALTO', 'EL ALTO', 'MIGUEL EL ALTO', 'TIERRA', 'BLANCA', 'LOMA', 'BONITA', 'MATIAS', 'ROMERO', 'SAN ANDRES', 'ANDRES', 'FRONTERA', 'PUENTE', 'PUENTE DE', 'ATOYAC', 'COYUCA', 'ALTAMIRANO', 'BENITEZ', 'ALVAREZ', 'DE ALVAREZ', 'DE BENITEZ', 'GRANDE', 'EL GRANDE', 'JULIAN', 'SAN JULIAN', 'ATOTONILCO', 'TIZAPAN', 'DIAZ', 'DE DIAZ', 'MANUEL', 'ROSAS', 'REYES', 'DE REYES', 'VILLA', 'VILLA DE', 'DEL RINCON', 'SANTA CRUZ', 'TIZAPAN EL', 'ACATLAN', 'DE JUAREZ', 'UNION', 'UNION DE', 'MARTIN', 'SAN MARTIN', 'MARTIN HIDALGO', 'CORONA', 'VILLA CORONA DE', 'DE LOS', 'MEMBRILLOS', 'LOS MEMBRILLOS',
+const PARCIAL_GENERICO = new Set(['TUXPAN', 'MARTINEZ', 'TEMASCAL', 'CRISTOBAL', 'SAN CRISTOBAL', 'CARRILLO', 'FELIPE', 'CARDENAS', 'HEROICA', 'HIDALGO', 'VALLE', 'VALLE DE', 'SANTIAGO', 'BRAVO', 'DOLORES', 'SAN JOSE', 'JOSE', 'DE LA SAL', 'LA SAL', 'ISLA', 'SANTA', 'ZAPOTLAN', 'RINCON', 'PABELLON', 'ARTEAGA', 'IXTLAN', 'DEL RIO', 'CERRO', 'AZUL', 'SAN MIGUEL', 'MIGUEL', 'ALTO', 'EL ALTO', 'MIGUEL EL ALTO', 'TIERRA', 'BLANCA', 'LOMA', 'BONITA', 'MATIAS', 'ROMERO', 'SAN ANDRES', 'ANDRES', 'FRONTERA', 'PUENTE', 'PUENTE DE', 'ATOYAC', 'COYUCA', 'ALTAMIRANO', 'BENITEZ', 'ALVAREZ', 'DE ALVAREZ', 'DE BENITEZ', 'GRANDE', 'EL GRANDE', 'JULIAN', 'SAN JULIAN', 'ATOTONILCO', 'TIZAPAN', 'DIAZ', 'DE DIAZ', 'MANUEL', 'ROSAS', 'REYES', 'DE REYES', 'VILLA', 'VILLA DE', 'DEL RINCON', 'SANTA CRUZ', 'TIZAPAN EL', 'ACATLAN', 'DE JUAREZ', 'UNION', 'UNION DE', 'MARTIN', 'SAN MARTIN', 'MARTIN HIDALGO', 'CORONA', 'VILLA CORONA DE', 'DE LOS', 'MEMBRILLOS', 'LOS MEMBRILLOS',
   'SAN ANTONIO', 'DE SAN ANTONIO', 'ANTONIO', 'DEL REY', 'DE OBREGON', 'CASIMIRO', 'CASTILLO', 'PURIFICACION', 'VILLA PURIFICACION DE',
   'CABO', 'CORRIENTES', 'ATEMAJAC', 'BRIZUELA', 'DE BRIZUELA', 'ATEMAJAC DE',
   'AHUALULCO', 'MERCADO', 'DE MERCADO', 'AHUALULCO DE', 'IXTLAHUACAN DEL', 'DEL RIO',
@@ -3389,7 +3424,9 @@ const ESTADO_TEXTO = new Set([...ESTADO_NOMBRE, 'MEXICO', 'ESTADO DE MEXICO', 'E
 // 4.19.96: los estados que también son ciudad del catálogo («SAN LUIS POTOSI», «ZACATECAS») entran aquí para apartarse antes que
 // un alias más corto dentro de ellos («SAN LUIS» → SLP le ganaba a «CIUDAD VALLES SAN LUIS POTOSI»).
 const ALIAS_LARGOS = Object.entries(ALIAS).concat([...ESTADO_TEXTO].filter((e) => CIUDADES[e] && !ALIAS[e]).map((e) => [e, e])).sort((a, b) => b[0].length - a[0].length);
-const CIUDADES_LARGAS = Object.keys(CIUDADES).sort((a, b) => b.length - a.length);
+// 4.19.109: ciudades del catálogo cuyo nombre suelto es ambiguo (hay homónimos en otros estados): sólo entran por alias con estado.
+const SOLO_CON_ESTADO = new Set(['TUXPAN']);
+const CIUDADES_LARGAS = Object.keys(CIUDADES).filter((k) => !SOLO_CON_ESTADO.has(k)).sort((a, b) => b.length - a.length);
 
 // Fecha 'AAAA-MM-DD' de un valor de la base (texto ISO, con hora o no, o Date) si es una fecha real; si no (null, «pendiente»,
 // '2026-13-40', Date inválido) → null. Así una fecha mala cuenta como «sin fecha» y no da NaN en el puerto ni en los camiones.

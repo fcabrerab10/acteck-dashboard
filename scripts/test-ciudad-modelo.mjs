@@ -3799,6 +3799,20 @@ test('ciudadDeSucursal(): Tlaxcala a la vecina más cercana; Tenancingo Tlax. ya
     assert.equal(ciudadDeSucursal(n).ciudad, c, n);
   for (const n of ['Papalotla', 'Nativitas', 'Xaltocan', 'Zitlaltepec', 'Lázaro Cárdenas']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
 });
+test('ciudadDeSucursal(): Veracruz a la vecina más cercana; Tuxpan y Martínez de la Torre al catálogo (4.19.109)', () => {
+  for (const [n, c] of [['Tuxpan Ver.', 'TUXPAN'], ['Tuxpan Veracruz', 'TUXPAN'], ['Tuxpan de Rodríguez Cano', 'TUXPAN'], ['Suc. Tuxpan Ver', 'TUXPAN'],
+    ['Tuxpan Jal.', 'CIUDAD GUZMAN'], ['Tuxpan Nay.', 'SANTIAGO IXCUINTLA'], ['Tuxpan Mich.', 'ZITACUARO'], ['Martínez de la Torre', 'MARTINEZ DE LA TORRE'],
+    ['Mtz. de la Torre', 'MARTINEZ DE LA TORRE'], ['Nogales Ver.', 'ORIZABA'], ['Nogales', 'NOGALES'], ['Gutiérrez Zamora', 'PAPANTLA'], ['Zamora', 'ZAMORA'],
+    ['Santiago Tuxtla', 'SAN ANDRES TUXTLA'], ['Sayula de Alemán', 'ACAYUCAN'], ['Sayula', 'SAYULA'], ['Actopan Ver.', 'NAOLINCO'], ['Actopan', 'ACTOPAN'],
+    ['Jilotepec Ver.', 'NAOLINCO'], ['Mariano Escobedo Ver.', 'ORIZABA'], ['Benito Juárez Ver.', 'CHICONTEPEC'], ['Fortín de las Flores', 'CORDOBA'],
+    ['Río Blanco Ver.', 'ORIZABA'], ['Ciudad Mendoza', 'ORIZABA'], ['Ixtaczoquitlán', 'ORIZABA'], ['Banderilla', 'XALAPA'], ['Xico', 'COATEPEC'],
+    ['Boca del Río', 'VERACRUZ'], ['Medellín de Bravo', 'VERACRUZ'], ['José Cardel', 'VERACRUZ'], ['Alvarado', 'TLACOTALPAN'], ['Salvador Alvarado', 'GUAMUCHIL'],
+    ['Álamo Temapache', 'CERRO AZUL'], ['Naranjos', 'CERRO AZUL'], ['Tihuatlán', 'POZA RICA'], ['Pueblo Viejo Ver.', 'TAMPICO'], ['Nanchital', 'COATZACOALCOS'],
+    ['Agua Dulce', 'LAS CHOAPAS'], ['Cosoleacaque', 'MINATITLAN'], ['Tres Valles', 'TIERRA BLANCA'], ['Vega de Alatorre', 'MISANTLA'], ['Coscomatepec', 'HUATUSCO']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Tuxpan', 'Sucursal Tuxpan', 'Martínez', 'Río Blanco', 'Pueblo Viejo']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('MARTINEZ DE LA TORRE'), 'Martínez de la Torre');
+});
 test('ciudadDeSucursal(): Guerrero a la vecina más cercana; Zumpango del Río, San Luis Acatlán y Juchitán Gro. ya no en otros estados (4.19.108)', () => {
   for (const [n, c] of [['Zumpango del Río', 'CHILPANCINGO'], ['Zumpango Gro.', 'CHILPANCINGO'], ['Zumpango', 'CIUDAD DE MEXICO'], ['San Luis Acatlán', 'OMETEPEC'],
     ['San Miguel Totolapan', 'ARCELIA'], ['Totolapan', 'TEPOZTLAN'], ['Juchitán Gro.', 'OMETEPEC'], ['Juchitán', 'JUCHITAN'], ['Benito Juárez Gro.', 'ATOYAC DE ALVAREZ'],
