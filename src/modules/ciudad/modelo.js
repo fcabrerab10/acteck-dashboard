@@ -3025,6 +3025,23 @@ const ALIAS = {
     for (const [k, v] of Object.entries(vecina)) for (const e of ['NL', 'N L', 'NUEVO LEON']) m[`${k} ${e}`] = v;
     return m;
   })(),
+  // 4.19.95: Tamaulipas a la vecina más cercana del catálogo. Antes «Tula Tamps.» caía en Tula (Hgo.), «Mante Tamps.» y casi todo
+  // el resto (Río Bravo, Valle Hermoso, Miguel Alemán, Soto la Marina, Xicoténcatl…) no caían en ninguna. Homónimos y nombres de
+  // calle (Tula, Aldama, Hidalgo, Jiménez, Camargo, Padilla, Xicoténcatl, Gómez Farías…) sólo con estado («Tamps.», «Tamaulipas»).
+  'RIO BRAVO': 'REYNOSA', 'CIUDAD RIO BRAVO': 'REYNOSA', 'VALLE HERMOSO': 'MATAMOROS', 'CIUDAD MIGUEL ALEMAN': 'REYNOSA', 'CD MIGUEL ALEMAN': 'REYNOSA',
+  'GUSTAVO DIAZ ORDAZ': 'REYNOSA', 'CIUDAD GUSTAVO DIAZ ORDAZ': 'REYNOSA', 'NUEVO GUERRERO': 'NUEVO LAREDO', 'ESTACION MANUEL': 'CIUDAD MANTE',
+  'ANTIGUO MORELOS': 'CIUDAD MANTE', 'NUEVO MORELOS': 'CIUDAD MANTE', 'SOTO LA MARINA': 'CIUDAD VICTORIA', 'SANTANDER JIMENEZ': 'CIUDAD VICTORIA',
+  'NUEVA CIUDAD PADILLA': 'CIUDAD VICTORIA', LLERA: 'CIUDAD VICTORIA', JAUMAVE: 'CIUDAD VICTORIA', GUEMEZ: 'CIUDAD VICTORIA', 'VILLA DE CASAS': 'CIUDAD VICTORIA',
+  CRUILLAS: 'CIUDAD VICTORIA', MIQUIHUANA: 'CIUDAD VICTORIA', MAINERO: 'MONTEMORELOS',
+  ...(() => {
+    const m = {}, vecina = { MADERO: 'TAMPICO', ALDAMA: 'TAMPICO', 'SAN FERNANDO': 'MATAMOROS', 'MIGUEL ALEMAN': 'REYNOSA', CAMARGO: 'REYNOSA', 'DIAZ ORDAZ': 'REYNOSA',
+      MIER: 'REYNOSA', MENDEZ: 'REYNOSA', GUERRERO: 'NUEVO LAREDO', XICOTENCATL: 'CIUDAD MANTE', GONZALEZ: 'CIUDAD MANTE', TULA: 'CIUDAD MANTE', OCAMPO: 'CIUDAD MANTE',
+      'GOMEZ FARIAS': 'CIUDAD MANTE', MANTE: 'CIUDAD MANTE', 'EL MANTE': 'CIUDAD MANTE', ABASOLO: 'CIUDAD VICTORIA', JIMENEZ: 'CIUDAD VICTORIA', PADILLA: 'CIUDAD VICTORIA',
+      HIDALGO: 'CIUDAD VICTORIA', VILLAGRAN: 'CIUDAD VICTORIA', CASAS: 'CIUDAD VICTORIA', 'SAN CARLOS': 'CIUDAD VICTORIA', 'SAN NICOLAS': 'CIUDAD VICTORIA',
+      BUSTAMANTE: 'CIUDAD VICTORIA', PALMILLAS: 'CIUDAD VICTORIA', VICTORIA: 'CIUDAD VICTORIA', BURGOS: 'MONTEMORELOS' };
+    for (const [k, v] of Object.entries(vecina)) for (const e of ['TAMPS', 'TAMAULIPAS']) m[`${k} ${e}`] = v;
+    return m;
+  })(),
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();

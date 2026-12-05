@@ -3780,6 +3780,14 @@ test('ciudadDeSucursal(): Nuevo León a la vecina más cercana; Juárez NL ya no
   for (const n of ['García', 'Santiago', 'Linares', 'Plaza Linares', 'China', 'Anáhuac', 'Dr. González', 'Mina', 'CADEREYTA']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
   assert.equal(ciudadDeSucursal('General').virtual, true);
 });
+test('ciudadDeSucursal(): Tamaulipas a la vecina más cercana; Tula Tamps. ya no en Hidalgo (4.19.95)', () => {
+  for (const [n, c] of [['Tula Tamps.', 'CIUDAD MANTE'], ['Mante Tamps.', 'CIUDAD MANTE'], ['Río Bravo', 'REYNOSA'], ['Valle Hermoso Tamps.', 'MATAMOROS'],
+    ['San Fernando Tamps.', 'MATAMOROS'], ['Ciudad Miguel Alemán', 'REYNOSA'], ['Camargo Tamaulipas', 'REYNOSA'], ['Gustavo Díaz Ordaz', 'REYNOSA'], ['Nuevo Guerrero', 'NUEVO LAREDO'],
+    ['Xicoténcatl Tamps.', 'CIUDAD MANTE'], ['Estación Manuel', 'CIUDAD MANTE'], ['Antiguo Morelos', 'CIUDAD MANTE'], ['Aldama Tamps.', 'TAMPICO'], ['Madero Tamps.', 'TAMPICO'],
+    ['Soto la Marina', 'CIUDAD VICTORIA'], ['Llera', 'CIUDAD VICTORIA'], ['Jaumave', 'CIUDAD VICTORIA'], ['Hidalgo Tamps.', 'CIUDAD VICTORIA'], ['San Nicolás Tamps.', 'CIUDAD VICTORIA'],
+    ['Mainero', 'MONTEMORELOS'], ['Tula', 'TULA'], ['San Nicolás', 'MONTERREY'], ['Ciudad Madero', 'TAMPICO'], ['Matamoros Tamps.', 'MATAMOROS']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Madero', 'San Fernando', 'Camargo', 'Xicoténcatl', 'Padilla', 'Gómez Farías', 'Aldama', 'Jiménez', 'Mier', 'Palmillas']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
 test('ciudadDeSucursal(): Durango a la vecina más cercana; San Juan del Río Dgo. ya no en Querétaro ni Pánuco de Coronado en Veracruz (4.19.91)', () => {
   for (const [n, c] of [['Ciudad Lerdo', 'TORREON'], ['Lerdo Dgo.', 'TORREON'], ['San Juan del Río Dgo.', 'CANATLAN'], ['Pánuco de Coronado', 'CANATLAN'],
     ['San Luis del Cordero', 'MAPIMI'], ['Guadalupe Victoria Dgo.', 'CUENCAME'], ['Nombre de Dios', 'DURANGO'], ['El Salto Dgo.', 'DURANGO'],
