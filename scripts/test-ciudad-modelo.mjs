@@ -3799,6 +3799,18 @@ test('ciudadDeSucursal(): Tlaxcala a la vecina más cercana; Tenancingo Tlax. ya
     assert.equal(ciudadDeSucursal(n).ciudad, c, n);
   for (const n of ['Papalotla', 'Nativitas', 'Xaltocan', 'Zitlaltepec', 'Lázaro Cárdenas']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
 });
+test('ciudadDeSucursal(): Oaxaca a la vecina más cercana; Ocotlán, Ixtlán, Zacatepec y Río Grande Oax. ya no en otros estados (4.19.107)', () => {
+  for (const [n, c] of [['Ocotlán de Morelos', 'EJUTLA'], ['Ocotlán Oax.', 'EJUTLA'], ['Ocotlán Oaxaca', 'EJUTLA'], ['Ocotlán', 'OCOTLAN'], ['Ocotlán Jal.', 'OCOTLAN'],
+    ['Ixtlán de Juárez', 'OAXACA'], ['Zacatepec Oax.', 'PUTLA'], ['Zacatepec', 'ZACATEPEC'], ['Río Grande Oax.', 'PUERTO ESCONDIDO'], ['Río Grande', 'RIO GRANDE'],
+    ['Santa Cruz Xoxocotlán', 'OAXACA'], ['Santa Lucía del Camino', 'OAXACA'], ['Villa de Etla', 'OAXACA'], ['El Tule Oax.', 'OAXACA'], ['El Tule Chih.', 'PARRAL'],
+    ['Cuilápam de Guerrero', 'ZAACHILA'], ['Mitla', 'TLACOLULA'], ['Sola de Vega', 'EJUTLA'], ['Cuicatlán', 'NOCHIXTLAN'], ['Tamazulapan', 'HUAJUAPAN'],
+    ['Juxtlahuaca', 'PUTLA'], ['Huautla de Jiménez', 'TEHUACAN'], ['Cosolapa', 'TEZONAPA'], ['Valle Nacional', 'TUXTEPEC'], ['Temascal Oax.', 'TUXTEPEC'],
+    ['Unión Hidalgo', 'JUCHITAN'], ['Asunción Ixtaltepec', 'IXTEPEC'], ['San Blas Atempa', 'TEHUANTEPEC'], ['Zanatepec', 'ARRIAGA'], ['Chahuites', 'ARRIAGA'],
+    ['Barrio de la Soledad', 'MATIAS ROMERO'], ['Jamiltepec', 'PINOTEPA'], ['Juquila', 'PUERTO ESCONDIDO'], ['Mazunte', 'POCHUTLA'], ['Puerto Ángel', 'POCHUTLA'],
+    ['Oaxaca', 'OAXACA'], ['Juchitán de Zaragoza', 'JUCHITAN'], ['Temascalcingo', 'TEMASCALCINGO']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Temascal', 'Tule', 'San Blas', 'Espinal']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
 test('ciudadDeSucursal(): Chiapas a la vecina más cercana; San Cristóbal de las Casas al catálogo (4.19.106)', () => {
   for (const [n, c] of [['San Cristóbal de las Casas', 'SAN CRISTOBAL'], ['San Cristóbal', 'SAN CRISTOBAL'], ['San Cristóbal Chis.', 'SAN CRISTOBAL'],
     ['Suc. San Cristóbal Chiapas', 'SAN CRISTOBAL'], ['SCLC', 'SAN CRISTOBAL'], ['San Cristóbal Ecatepec', 'CIUDAD DE MEXICO'], ['San Cristóbal Edomex', 'CIUDAD DE MEXICO'],
