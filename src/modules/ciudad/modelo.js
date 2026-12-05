@@ -2550,6 +2550,11 @@ export function acomodoRacks(racks = [], op) {
 
 /** Tarjeta del edificio (una sola plantilla, estilo Hay Day): de un tag tocado → { titulo, sub, estado: 'verde'|'ambar'|'rojo'|null,
  *  numeros: [[etiqueta, valor]] (máx. 4), pagina }. Los números salen del mismo modelo (mismas vistas que el dashboard). */
+// 4.19.123: vendedores de la tienda para su tarjeta: los del mes si ya vende; si no, los del mes anterior (marcados). Conteos ≥ 0 enteros.
+export function vendedoresTienda(s) {
+  const o = s && typeof s === 'object' ? s : {}, c = (v) => Math.max(0, Math.round(numero(v)) || 0);
+  return numero(o.actual) > 0 ? { vendedores: c(o.vendMes), vendedoresPrevio: false } : { vendedores: c(o.vendPrev), vendedoresPrevio: c(o.vendPrev) > 0 };
+}
 export function tarjetaDe(tag, modelo) {
   if (!tag) return null;
   // 4.3.9: mismo formato que el resto (999 600 → «$1.0 M», no «$1000 K»; negativos «-$5 K») y listas sin nulos.
@@ -2626,7 +2631,7 @@ export function tarjetaDe(tag, modelo) {
     const s = sn(d?.tiendas).find((x) => x.cuenta === tag.cuenta && nombreTienda(x) === tag.titulo);
     if (s) {
       t.numeros = [['Este mes', pesos(s.importe)], ['Mes anterior', pesos(s.previo)]];
-      if (numero(s.vendedores) > 0) t.numeros.push(['Vendedores', num(s.vendedores)]);
+      if (numero(s.vendedores) > 0) t.numeros.push([s.vendedoresPrevio ? 'Vendedores (mes anterior)' : 'Vendedores', num(s.vendedores)]); // 4.19.123
       // 4.12.23: con el % del saldo de la cuenta y el semáforo de Inicio (`tonoCartera()`): vencido ≤ 15 % del saldo es ámbar, no rojo.
       const venc = numero(s.cartera?.vencido), sal = numero(s.cartera?.saldo), pv = venc > 0 && sal > 0 ? (venc / sal) * 100 : null;
       if (venc > 0) t.numeros.push(['Cartera vencida', pv == null ? pesos(venc) : `${pesos(venc)} · ${porcentaje(pv)} del saldo`]); // 4.7.23: «$5,000» en texto ya cuenta
@@ -3942,10 +3947,11 @@ export function construirModelo(d, hoy = new Date()) {
   // 4.7.47: la sucursal se junta por cuenta sin espacios y `norm()` del nombre (« hermosillo » = «HERMOSILLO»; antes salían dos tiendas encimadas con la venta partida).
   for (const r of d.sucursales || []) {
     const cu = typeof r.cuenta === 'string' ? r.cuenta.trim() : r.cuenta; const su = typeof r.sucursal === 'string' ? r.sucursal.trim().replace(/\s+/g, ' ') : r.sucursal;
-    const k = `${cu}|${norm(su).replace(/\s+/g, ' ')}`; const o = sucAgr.get(k) || { cuenta: cu, sucursal: su, actual: 0, previo: 0, estado: r.estado || null, vendedores: 0 };
-    if (N(r.anio) === anio && N(r.mes) === mes) o.actual += N(r.importe);
-    if (N(r.anio) === anioPrev && N(r.mes) === mesPrev) o.previo += N(r.importe);
-    o.vendedores = Math.max(o.vendedores, N(r.vendedores));
+    const k = `${cu}|${norm(su).replace(/\s+/g, ' ')}`; const o = sucAgr.get(k) || { cuenta: cu, sucursal: su, actual: 0, previo: 0, estado: r.estado || null, vendMes: 0, vendPrev: 0 };
+    // 4.19.123: vendedores del mes (o del anterior si este mes aún no vende), como la columna del Sell Out; antes era el máximo de
+    // todos los meses consultados (desde enero del año pasado): una sucursal con 9 vendedores hace un año decía 9 aunque hoy tenga 2.
+    if (N(r.anio) === anio && N(r.mes) === mes) { o.actual += N(r.importe); o.vendMes = Math.max(o.vendMes, N(r.vendedores)); }
+    if (N(r.anio) === anioPrev && N(r.mes) === mesPrev) { o.previo += N(r.importe); o.vendPrev = Math.max(o.vendPrev, N(r.vendedores)); }
     sucAgr.set(k, o);
   }
   const cuentasConSucursal = new Set();
@@ -3957,7 +3963,7 @@ export function construirModelo(d, hoy = new Date()) {
     const nombreCuenta = sinRelleno(cuentaDe(s.cuenta)?.nombre) || s.cuenta; // 4.12.11: nombre en objeto ya no sale «[object Object]»
     // Luz encendida = vendió este mes; los primeros 10 días del mes también cuenta el mes anterior (si no, la ciudad amanece apagada el día 1).
     const activa = s.actual > 0 || (hoy.getDate() <= 10 && s.previo > 0);
-    const t = { cuenta: s.cuenta, nombreCuenta, sucursal: s.sucursal, importe: s.actual, previo: s.previo, vendio: activa, vendioMes: s.actual > 0, virtual: !!c?.virtual, vendedores: s.vendedores };
+    const t = { cuenta: s.cuenta, nombreCuenta, sucursal: s.sucursal, importe: s.actual, previo: s.previo, vendio: activa, vendioMes: s.actual > 0, virtual: !!c?.virtual, ...vendedoresTienda(s) };
     cuentasConSucursal.add(unirTexto(s.cuenta).toLowerCase()); // 4.12.43: «PCEL» con sucursales = «pcel» del catálogo (sin Matriz duplicada)
     if (c?.virtual) { virtuales.push(t); tienda(sede, { ...t, sucursal: unirTexto(s.sucursal) ? `${unirTexto(s.sucursal)} (en línea)` : 'En línea' }); continue; }
     tienda(c?.ciudad || sede, t);

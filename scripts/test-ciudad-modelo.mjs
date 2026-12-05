@@ -4592,3 +4592,21 @@ test('Tarjeta de la ciudad: «Tiendas activas» sin el reparto, como los KPIs (4
   assert.deepEqual(t.numeros[0], ['Tiendas activas', '1 de 2']);
   assert.equal(t.estado, 'ambar');
 });
+test('4.19.123 · vendedores de la tienda: los del mes, no el máximo de todo el año', () => {
+  const dd = { ...d, sucursales: [
+    { cuenta: 'ct', anio: 2025, mes: 3, sucursal: 'HERMOSILLO', importe: 100, vendedores: 9 },
+    { cuenta: 'ct', anio: 2026, mes: 9, sucursal: 'HERMOSILLO', importe: 800000, vendedores: 3 },
+    { cuenta: 'ct', anio: 2026, mes: 10, sucursal: 'HERMOSILLO', importe: 500000, vendedores: 2 },
+    { cuenta: 'ct', anio: 2025, mes: 5, sucursal: 'CIUDAD JUAREZ', importe: 100, vendedores: 7 },
+    { cuenta: 'ct', anio: 2026, mes: 9, sucursal: 'CIUDAD JUAREZ', importe: 300000, vendedores: 4 },
+  ] };
+  const m = construirModelo(dd, hoy), ts = m.distritos.flatMap((x) => x.tiendas);
+  const he = ts.find((t) => t.sucursal === 'HERMOSILLO'), ju = ts.find((t) => t.sucursal === 'CIUDAD JUAREZ');
+  assert.equal(he.vendedores, 2); assert.equal(he.vendedoresPrevio, false);
+  assert.equal(ju.vendedores, 4); assert.equal(ju.vendedoresPrevio, true);
+  const dj = m.distritos.find((x) => x.tiendas.includes(ju));
+  const t = tarjetaDe({ tipo: 'tienda', ciudad: dj.ciudad, cuenta: 'ct', titulo: MODELO.nombreTienda(ju) }, m);
+  assert.ok(t.numeros.some((x) => x[0] === 'Vendedores (mes anterior)' && x[1] === '4'));
+  assert.deepEqual(MODELO.vendedoresTienda({ actual: 5, vendMes: -2 }), { vendedores: 0, vendedoresPrevio: false });
+  assert.deepEqual(MODELO.vendedoresTienda(null), { vendedores: 0, vendedoresPrevio: false });
+});
