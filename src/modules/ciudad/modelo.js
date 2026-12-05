@@ -2427,6 +2427,12 @@ const posTexto = (p) => { const n = leeNum(p); return n != null && Math.round(n)
 const COLA_INV = /\s+de\s+(?:inventario|inv\.?|cobertura|stock|existencias?)\.?\s*$/i;
 // 4.19.118: SKUs agotados con demanda (`v_vision_inventario_global.skus_agotados`, el renglón «Agotados con demanda» de Inicio).
 // null, vacío, ilegible o negativo → null (sin renglón en la tarjeta); texto «12 SKUs» se lee.
+// 4.19.122: «Tiendas activas» de la tarjeta de la ciudad sin los «Clientes en …» (reparto de clientes finales, 3.90.56), como los KPIs
+// y la cinta de la ciudad (`cintasCiudad`); la venta sí los suma (es venta real en esa ciudad). Si la ciudad sólo tiene reparto, cuenta ésos.
+export function tiendasCiudad(tiendas) {
+  const todas = comoLista(tiendas).filter((t) => t && typeof t === 'object'), reales = todas.filter((t) => !t.reparto), ts = reales.length ? reales : todas;
+  return { activas: ts.filter((t) => t.vendio).length, total: ts.length, venta: todas.reduce((s, t) => s + numero(t.importe), 0) };
+}
 export function agotadosCedis(v) { const k = leeNum(v); return k == null || !Number.isFinite(k) || k < 0 ? null : Math.round(k) + 0; }
 export function diasCedis(v) { const k = leeDias(typeof v === 'string' ? v.replace(COLA_INV, '') : v); return k == null || !Number.isFinite(k) || k < 0 ? null : Math.round(k) + 0; }
 export function diasTexto(v) { const d = diasCedis(v); return d == null ? 'sin medida de días' : plural(d, 'día'); }
@@ -2610,10 +2616,10 @@ export function tarjetaDe(tag, modelo) {
   } else if (tag.tipo === 'ciudad') {
     const d = sn(m.distritos).find((x) => x.ciudad === tag.ciudad) || tag.distrito;
     if (d) {
-      const ts = sn(d.tiendas), act = ts.filter((x) => x.vendio).length, venta = ts.reduce((s, x) => s + numero(x.importe), 0), r = ts.length ? act / ts.length : 0;
-      t.numeros = [['Tiendas activas', `${num(act)} de ${num(ts.length)}`], ['Venta del mes', pesos(venta)], ['Clientes', num(sn(d.cuentas).length || new Set(ts.map((x) => x.cuenta)).size)], ['Vendedores', num(sn(d.vendedores).length)]];
+      const ts = sn(d.tiendas), { activas: act, total: tot, venta } = tiendasCiudad(ts); // 4.19.122: sin el reparto en «activas»
+      t.numeros = [['Tiendas activas', `${num(act)} de ${num(tot)}`], ['Venta del mes', pesos(venta)], ['Clientes', num(sn(d.cuentas).length || new Set(ts.map((x) => x.cuenta)).size)], ['Vendedores', num(sn(d.vendedores).length)]];
       const cq = cuotaRitmo(m, ts.map((x) => x.cuenta)); if (cq) { t.numeros.splice(2, 0, ['Cuota del mes', `${porcentaje(cq.pct)} · ritmo ${porcentaje(cq.ritmo)}`]); t.cuota = cq.tono; } // 3.90.60
-      t.estado = tonoActivas(act, ts.length); // 4.12.19: mismo semáforo que la cadena y sus cintas (antes 60 % / 30 %)
+      t.estado = tonoActivas(act, tot); // 4.12.19: mismo semáforo que la cadena y sus cintas (antes 60 % / 30 %)
     }
   } else if (tag.tipo === 'tienda') {
     const d = sn(m.distritos).find((x) => x.ciudad === tag.ciudad);

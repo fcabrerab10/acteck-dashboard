@@ -4580,3 +4580,15 @@ test('4.19.121 · sala de juntas: la ventana de 4 reuniones incluye la que está
   assert.ok(filas.includes('14:00 · ahora'), filas.join(', '));
   assert.deepEqual(filas, ['13:00 · ✓', '14:00 · ahora', '15:00', '16:00']);
 });
+
+test('Tarjeta de la ciudad: «Tiendas activas» sin el reparto, como los KPIs (4.19.122)', () => {
+  const { tiendasCiudad } = MODELO;
+  const ts = [{ vendio: true, importe: 100 }, { vendio: false, importe: 0 }, { vendio: false, importe: 0, reparto: true }, { vendio: true, importe: 50, reparto: true }, null];
+  assert.deepEqual(tiendasCiudad(ts), { activas: 1, total: 2, venta: 150 });
+  assert.deepEqual(tiendasCiudad([{ vendio: true, importe: 5, reparto: true }, { vendio: false, reparto: true }]), { activas: 1, total: 2, venta: 5 });
+  for (const v of [null, undefined, [], {}, 'x']) assert.deepEqual(tiendasCiudad(v), { activas: 0, total: 0, venta: 0 });
+  const m = { distritos: [{ ciudad: 'LEON', tiendas: ts.filter(Boolean), cuentas: ['a'], vendedores: [] }] };
+  const t = tarjetaDe({ tipo: 'ciudad', ciudad: 'LEON' }, m);
+  assert.deepEqual(t.numeros[0], ['Tiendas activas', '1 de 2']);
+  assert.equal(t.estado, 'ambar');
+});
