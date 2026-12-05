@@ -2675,6 +2675,8 @@ export const ALIAS = {
   'PLAZA SATELITE': 'CIUDAD DE MEXICO', INTERLOMAS: 'CIUDAD DE MEXICO', 'SAN MATEO ATENCO': 'TOLUCA', CUAUTLANCINGO: 'PUEBLA',
   TEMIXCO: 'CUERNAVACA', KANASIN: 'MERIDA', TARIMBARO: 'MORELIA',
   // 4.19.33: abreviaturas de las ciudades nuevas; «Vallarta» solo no (es avenida de Guadalajara: «Walmart Vallarta»).
+  // 4.19.114: «DGO» y «ZAC» como «AGS»/«QRO» (siglas de la capital, se apartan si hay otra ciudad), «TIJ» y «Jalapa, Ver.» (antes sin ciudad).
+  DGO: 'DURANGO', ZAC: 'ZACATECAS', TIJ: 'TIJUANA', 'JALAPA VER': 'XALAPA', 'JALAPA VERACRUZ': 'XALAPA', 'JALAPA ENRIQUEZ': 'XALAPA', 'SAN PEDRO NL': 'MONTERREY',
   'PTO VALLARTA': 'PUERTO VALLARTA', 'NUEVO VALLARTA': 'PUERTO VALLARTA', 'CD VICTORIA': 'CIUDAD VICTORIA', COATZA: 'COATZACOALCOS', AHOME: 'LOS MOCHIS',
   // 4.19.34: abreviaturas y nombres largos de las ciudades nuevas.
   'SN JUAN DEL RIO': 'SAN JUAN DEL RIO', SJR: 'SAN JUAN DEL RIO', 'ZAMORA DE HIDALGO': 'ZAMORA', 'POZA RICA DE HIDALGO': 'POZA RICA',
@@ -3449,6 +3451,23 @@ const VIRTUAL = new RegExp(`(^|[^A-Z])(E-?COMMERCE|AMAZON|MERCADO ?LIBRE|ONLINE|
 export function ciudadDeSucursal(nombre) {
   const s = norm(nombre);
   if (!s) return null;
+  const r = buscarCiudad(s);
+  if (r.ciudad || r.virtual) return r;
+  // 4.19.114: segunda pasada sólo si no cayó en ninguna (lo que ya caía no cambia): siglas con puntos o espacios juntas
+  // («S.L.P.» → «SLP», «N.L.» → «NL») y abreviaturas sueltas expandidas («SN PEDRO NL», «SN NICOLAS», «EDOMEX»).
+  const x = expandirAbrev(s);
+  return x !== s ? buscarCiudad(x) : r;
+}
+const ABREV_BUSCA = { SN: 'SAN', STA: 'SANTA', STO: 'SANTO', GPE: 'GUADALUPE', GRAL: 'GENERAL', NVO: 'NUEVO', NVA: 'NUEVA', PTO: 'PUERTO', CD: 'CIUDAD', EDOMEX: 'EDO MEX' };
+export function expandirAbrev(s) {
+  const ws = String(s).replace(/[^A-Z]+/g, ' ').trim().split(' ').filter(Boolean), o = [];
+  for (let i = 0; i < ws.length; i++) {
+    if (ws[i].length === 1 && ws[i + 1]?.length === 1) { let j = i; while (ws[j + 1]?.length === 1) j++; o.push(ws.slice(i, j + 1).join('')); i = j; continue; }
+    o.push(ABREV_BUSCA[ws[i]] ?? ws[i]);
+  }
+  return o.join(' ');
+}
+function buscarCiudad(s) {
   if (VIRTUAL.test(s)) return { ciudad: null, virtual: true };
   if (ALIAS[s]) return { ciudad: ALIAS[s], virtual: false };
   if (CIUDADES[s] && !SOLO_CON_ESTADO.has(s)) return { ciudad: s, virtual: false };
@@ -3487,7 +3506,7 @@ const ESTADO_TEXTO = new Set([...ESTADO_NOMBRE, 'MEXICO', 'ESTADO DE MEXICO', 'E
 const ALIAS_LARGOS = Object.entries(ALIAS).concat([...ESTADO_TEXTO].filter((e) => CIUDADES[e] && !ALIAS[e]).map((e) => [e, e])).sort((a, b) => b[0].length - a[0].length);
 // 4.19.109: ciudades del catálogo cuyo nombre suelto es ambiguo (hay homónimos en otros estados): sólo entran por alias con estado.
 const SOLO_CON_ESTADO = new Set(['TUXPAN']);
-const SIGLA_CAPITAL = new Set(['AGS', 'CHIH', 'QRO', 'SLP']);
+const SIGLA_CAPITAL = new Set(['AGS', 'CHIH', 'QRO', 'SLP', 'DGO', 'ZAC']); // 4.19.114: + DGO, ZAC
 const CIUDADES_LARGAS = Object.keys(CIUDADES).filter((k) => !SOLO_CON_ESTADO.has(k)).sort((a, b) => b.length - a.length);
 
 // Fecha 'AAAA-MM-DD' de un valor de la base (texto ISO, con hora o no, o Date) si es una fecha real; si no (null, «pendiente»,
