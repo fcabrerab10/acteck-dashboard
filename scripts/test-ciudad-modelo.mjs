@@ -3743,7 +3743,7 @@ test('ciudadDeSucursal(): Querétaro: Jalpan de Serra y Amealco al catálogo, Pe
     ['Peñamiller', 'JALPAN DE SERRA'], ['Arroyo Seco Qro.', 'JALPAN DE SERRA'], ['Pedro Escobedo', 'SAN JUAN DEL RIO'], ['Corregidora Qro.', 'QUERETARO'], ['El Pueblito', 'QUERETARO'], ['Huimilpan', 'QUERETARO'],
     ['Ezequiel Montes', 'TEQUISQUIAPAN'], ['Cadereyta Qro.', 'TEQUISQUIAPAN'], ['Cadereyta de Montes', 'TEQUISQUIAPAN'], ['Colón Qro.', 'TEQUISQUIAPAN'], ['Tolimán Qro.', 'TEQUISQUIAPAN'], ['Tolimán Jal.', 'TUXCACUESCO'],
     ['San Joaquín Qro.', 'ZIMAPAN'], ['Escobedo', 'MONTERREY'], ['Matamoros', 'MATAMOROS'], ['Querétaro', 'QUERETARO']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
-  for (const n of ['Corregidora', 'Jalpan', 'Jalpan Pue.', 'Serra', 'Tolimán', 'Cadereyta', 'Colón', 'Arroyo Seco', 'San Joaquín']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  for (const n of ['Corregidora', 'Jalpan', 'Serra', 'Tolimán', 'Cadereyta', 'Colón', 'Arroyo Seco', 'San Joaquín']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
   assert.equal(nombreCiudad('JALPAN DE SERRA'), 'Jalpan de Serra'); assert.equal(CIUDAD_POR_ESTADO.QUERETARO, 'QUERETARO');
 });
 test('ciudadDeSucursal(): Zacatecas: Río Grande al catálogo; Guadalupe Zac. y Monte Escobedo ya no en Monterrey (4.19.87)', () => {
@@ -3798,6 +3798,17 @@ test('ciudadDeSucursal(): Tlaxcala a la vecina más cercana; Tenancingo Tlax. ya
     ['Santa Ana Chiautempan', 'TLAXCALA'], ['Apizaco Tlaxcala', 'APIZACO'], ['Tenancingo', 'TENANCINGO']])
     assert.equal(ciudadDeSucursal(n).ciudad, c, n);
   for (const n of ['Papalotla', 'Nativitas', 'Xaltocan', 'Zitlaltepec', 'Lázaro Cárdenas']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
+test('ciudadDeSucursal(): Puebla a la vecina más cercana; Tlaltenango y Tlaxco Pue. ya no en Zac./Tlax. (4.19.103)', () => {
+  for (const [n, c] of [['Tlaltenango Pue.', 'HUEJOTZINGO'], ['Tlaltenango Zac.', 'TLALTENANGO'], ['Tlaxco Pue.', 'XICOTEPEC'], ['Tlaxco Tlax.', 'TLAXCO'],
+    ['Santiago Miahuatlán', 'TEHUACAN'], ['Tlacotepec de Benito Juárez', 'TECAMACHALCO'], ['Guadalupe Victoria Pue.', 'PEROTE'], ['Guadalupe Santa Ana', 'TECAMACHALCO'],
+    ['Mixtla Pue.', 'TEPEACA'], ['Amozoc', 'PUEBLA'], ['Amozoc Puebla', 'PUEBLA'], ['Ciudad Serdán', 'TECAMACHALCO'], ['Libres Pue.', 'HUAMANTLA'],
+    ['Chignautla', 'TEZIUTLAN'], ['Nuevo Necaxa', 'HUAUCHINANGO'], ['Acatlán de Osorio', 'IZUCAR'], ['Altepexi', 'AJALPAN'], ['Hueytamalco', 'TLAPACOYAN'],
+    ['Esperanza Pue.', 'ORIZABA'], ['Esperanza Son.', 'CIUDAD OBREGON'], ['Tepexco', 'JONACATEPEC'], ['Tetela de Ocampo', 'ZACATLAN'], ['Tetela del Volcán', 'JONACATEPEC'],
+    ['Hueyapan Pue.', 'TEZIUTLAN'], ['Hueyapan Mor.', 'JONACATEPEC'], ['Coxcatlán Pue.', 'AJALPAN'], ['Coxcatlán SLP', 'XILITLA'], ['Calpan Pue.', 'HUEJOTZINGO'],
+    ['Aquiles Serdán Chih.', 'CHIHUAHUA'], ['Cholula', 'PUEBLA'], ['Jalpan Pue.', 'XICOTEPEC'], ['Acatlán Pue.', 'IZUCAR']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Libres', 'Oriental', 'Honey', 'Tetela', 'Pantepec', 'Tilapa', 'Xochitlán']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
 });
 test('ciudadDeSucursal(): Morelos a la vecina más cercana; Tlalnepantla Mor. ya no en CDMX (4.19.101)', () => {
   for (const [n, c] of [['Tlalnepantla Mor.', 'TEPOZTLAN'], ['Ayala Mor.', 'CUAUTLA'], ['Ciudad Ayala', 'CUAUTLA'], ['Yecapixtla', 'CUAUTLA'], ['Atlatlahucan', 'CUAUTLA'],
@@ -3993,7 +4004,7 @@ test('ciudadDeSucursal(): Amatitán, Hostotipaquillo, Acatlán de Juárez, Villa
     ['Ayotlán Jal.', 'AYOTLAN'], ['Ojocaliente Zac.', 'OJOCALIENTE'], ['Moyahua de Estrada', 'MOYAHUA'],
     ['TULA', 'TULA'], ['TULA HGO', 'TULA'], ['CD JUAREZ', 'CIUDAD JUAREZ'], ['SAN MARTIN TEXMELUCAN', 'TEXMELUCAN'], ['IXTLAHUACA', 'IXTLAHUACA'],
     ['GUADALAJARA', 'GUADALAJARA'], ['ZACATECAS', 'ZACATECAS']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
-  for (const n of ['ACATLAN', 'ACATLAN PUE', 'ACATLAN DE OSORIO', 'MEMBRILLOS', 'UNION', 'SAN MARTIN', 'CORONA']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  for (const n of ['ACATLAN', 'MEMBRILLOS', 'UNION', 'SAN MARTIN', 'CORONA']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
   assert.equal(nombreCiudad('ACATLAN DE JUAREZ'), 'Acatlán de Juárez'); assert.equal(nombreCiudad('UNION DE TULA'), 'Unión de Tula');
   assert.equal(nombreCiudad('IXTLAHUACAN'), 'Ixtlahuacán'); assert.equal(nombreCiudad('SAN MARTIN HIDALGO'), 'San Martín Hidalgo');
   for (const [e, c] of [['JALISCO', 'GUADALAJARA'], ['ZACATECAS', 'ZACATECAS']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
