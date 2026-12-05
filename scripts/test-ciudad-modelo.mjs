@@ -3799,6 +3799,19 @@ test('ciudadDeSucursal(): Tlaxcala a la vecina más cercana; Tenancingo Tlax. ya
     assert.equal(ciudadDeSucursal(n).ciudad, c, n);
   for (const n of ['Papalotla', 'Nativitas', 'Xaltocan', 'Zitlaltepec', 'Lázaro Cárdenas']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
 });
+test('ciudadDeSucursal(): Estado de México a la vecina más cercana; La Paz, Coatepec Harinas y Almoloya de Juárez ya no en otros estados (4.19.110)', () => {
+  for (const [n, c] of [['La Paz Edomex', 'CIUDAD DE MEXICO'], ['Los Reyes La Paz', 'CIUDAD DE MEXICO'], ['La Paz', 'LA PAZ'], ['La Paz BCS', 'LA PAZ'],
+    ['Coatepec Harinas', 'IXTAPAN DE LA SAL'], ['Coatepec', 'COATEPEC'], ['Almoloya de Juárez', 'TOLUCA'], ['Juchitepec de Mariano Riva Palacio', 'AMECAMECA'],
+    ['Riva Palacio', 'CIUDAD CUAUHTEMOC'], ['Ixtapan del Oro', 'VALLE DE BRAVO'], ['Lerma', 'TOLUCA'], ['Ocoyoacac', 'TOLUCA'], ['Santiago Tianguistenco', 'TOLUCA'],
+    ['Tenango del Valle', 'TENANCINGO'], ['Malinalco', 'TENANCINGO'], ['Tonatico', 'IXTAPAN DE LA SAL'], ['Temascaltepec', 'TEJUPILCO'], ['Amanalco', 'VALLE DE BRAVO'],
+    ['Villa Victoria', 'IXTLAHUACA'], ['San Felipe del Progreso', 'ATLACOMULCO'], ['El Oro Edomex', 'TEMASCALCINGO'], ['El Oro de Hidalgo', 'TEMASCALCINGO'],
+    ['Aculco', 'ACAMBAY'], ['Polotitlán', 'SAN JUAN DEL RIO'], ['Villa del Carbón', 'JILOTEPEC'], ['Teoloyucan', 'TEPOTZOTLAN'], ['Coyotepec Edo. Méx.', 'TEPOTZOTLAN'],
+    ['Hueypoxtla', 'TIZAYUCA'], ['Apaxco', 'TULA'], ['San Juan Teotihuacán', 'OTUMBA'], ['Ozumba', 'AMECAMECA'], ['Tlalmanalco', 'AMECAMECA'],
+    ['Plaza Satélite', 'CIUDAD DE MEXICO'], ['Interlomas', 'CIUDAD DE MEXICO'], ['Ojo de Agua Edomex', 'CIUDAD DE MEXICO'], ['Ecatepec', 'CIUDAD DE MEXICO'],
+    ['Toluca', 'TOLUCA'], ['Metepec', 'TOLUCA'], ['Villa Guerrero Edomex', 'TENANCINGO']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['El Oro', 'Ojo de Agua', 'Tenango', 'Satélite']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
 test('ciudadDeSucursal(): Veracruz a la vecina más cercana; Tuxpan y Martínez de la Torre al catálogo (4.19.109)', () => {
   for (const [n, c] of [['Tuxpan Ver.', 'TUXPAN'], ['Tuxpan Veracruz', 'TUXPAN'], ['Tuxpan de Rodríguez Cano', 'TUXPAN'], ['Suc. Tuxpan Ver', 'TUXPAN'],
     ['Tuxpan Jal.', 'CIUDAD GUZMAN'], ['Tuxpan Nay.', 'SANTIAGO IXCUINTLA'], ['Tuxpan Mich.', 'ZITACUARO'], ['Martínez de la Torre', 'MARTINEZ DE LA TORRE'],
@@ -3906,7 +3919,8 @@ test('ciudadDeSucursal(): Hidalgo a la vecina más cercana; Zapotlán de Juárez
     ['Metepec', 'TOLUCA'], ['La Misión', 'ENSENADA'], ['Yahualica', 'YAHUALICA'], ['Francisco I. Madero Coah.', 'TORREON'], ['Ciudad Juárez', 'CIUDAD JUAREZ'],
     ['Dolores Hidalgo', 'DOLORES HIDALGO'], ['Atotonilco el Alto', 'ATOTONILCO EL ALTO']])
     assert.equal(ciudadDeSucursal(n).ciudad, c, n);
-  for (const n of ['Hidalgo', 'Acatlán', 'Emiliano Zapata', 'Progreso', 'El Arenal', 'Huautla', 'Nopala', 'Cuautepec', 'Tenango del Valle']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  for (const n of ['Hidalgo', 'Acatlán', 'Emiliano Zapata', 'Progreso', 'El Arenal', 'Huautla', 'Nopala', 'Cuautepec']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(ciudadDeSucursal('Tenango del Valle').ciudad, 'TENANCINGO'); // 4.19.110: Edomex, no Tenango de Doria
 });
 test('ciudadDeSucursal(): Baja California y BCS: San Quintín y Ciudad Constitución al catálogo; Guadalupe BC ya no en Monterrey (4.19.99)', () => {
   for (const [n, c] of [['San Quintín', 'SAN QUINTIN'], ['San Quintín, B.C.', 'SAN QUINTIN'], ['Sucursal San Quintín', 'SAN QUINTIN'], ['Vicente Guerrero BC', 'SAN QUINTIN'],
