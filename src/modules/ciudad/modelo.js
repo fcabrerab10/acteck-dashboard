@@ -651,6 +651,9 @@ export const CIUDADES = {
   // `CIUDAD_POR_ESTADO`. Entre Ensenada y Santa Rosalía (~700 km) y entre Santa Rosalía y La Paz no había ninguna.
   'SAN QUINTIN': { lat: 30.56, lon: -115.94, estado: 'BAJA CALIFORNIA' },
   'CIUDAD CONSTITUCION': { lat: 25.03, lon: -111.66, estado: 'BAJA CALIFORNIA SUR' },
+  // 4.19.104: Heroica Cárdenas, Tab. (~100 mil hab., antes no caía en ninguna), sin cambiar `CIUDAD_POR_ESTADO`. «Cárdenas» suelto
+  // no entra (homónimo en SLP y Lázaro Cárdenas en varios estados): sólo con «Tab.»/«Tabasco» o «Heroica»/«H.».
+  'HEROICA CARDENAS': { lat: 17.99, lon: -93.37, estado: 'TABASCO' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -3227,6 +3230,23 @@ const ALIAS = {
     for (const [k, v] of Object.entries(pue)) for (const e of ['PUE', 'PUEBLA']) m[`${k} ${e}`] = v;
     return m;
   })(),
+  // 4.19.104: Tabasco y Campeche a la vecina más cercana del catálogo. Antes Cárdenas, Nacajuca, Paraíso, Frontera/Centla, Jalpa de
+  // Méndez, Balancán, Jonuta, Palizada, Xpujil, Seybaplaya, Sabancuy… no caían en ninguna, y «Carmen» suelto cae en Playa del Carmen.
+  // Nacajuca va a Villahermosa (conurbada) y Frontera también (por carretera; Comalcalco queda igual de lejos). Algunas vecinas cruzan
+  // la línea (Palenque, Chis.; Bacalar, Q. Roo, para Calakmul/Xpujil). Homónimos sólo con «Tab.»/«Tabasco» o «Camp.»/«Campeche».
+  'H CARDENAS': 'HEROICA CARDENAS', NACAJUCA: 'VILLAHERMOSA', 'BOSQUES DE SALOYA': 'VILLAHERMOSA', TAMULTE: 'VILLAHERMOSA',
+  'PLAYAS DEL ROSARIO': 'VILLAHERMOSA', CENTLA: 'VILLAHERMOSA', 'JALPA DE MENDEZ': 'CUNDUACAN', TACOTALPA: 'TEAPA', BALANCAN: 'TENOSIQUE',
+  JONUTA: 'MACUSPANA', 'CIUDAD PEMEX': 'MACUSPANA', 'CD PEMEX': 'MACUSPANA', PALIZADA: 'CIUDAD DEL CARMEN', 'ISLA AGUADA': 'CIUDAD DEL CARMEN',
+  XPUJIL: 'BACALAR', CALAKMUL: 'BACALAR', TENABO: 'HECELCHAKAN', POMUCH: 'HECELCHAKAN', SEYBAPLAYA: 'CAMPECHE', DZITBALCHE: 'CALKINI',
+  BECAL: 'CALKINI', SABANCUY: 'ESCARCEGA',
+  ...(() => {
+    const m = {}, tab = { CARDENAS: 'HEROICA CARDENAS', 'HEROICA CARDENAS': 'HEROICA CARDENAS', PARAISO: 'COMALCALCO', FRONTERA: 'VILLAHERMOSA',
+      CENTRO: 'VILLAHERMOSA', JALAPA: 'MACUSPANA', 'EMILIANO ZAPATA': 'PALENQUE', JALPA: 'CUNDUACAN' };
+    for (const [k, v] of Object.entries(tab)) for (const e of ['TAB', 'TABASCO']) m[`${k} ${e}`] = v;
+    const camp = { CANDELARIA: 'ESCARCEGA', CARMEN: 'CIUDAD DEL CARMEN', LERMA: 'CAMPECHE', CHINA: 'CAMPECHE' };
+    for (const [k, v] of Object.entries(camp)) for (const e of ['CAMP', 'CAMPECHE']) m[`${k} ${e}`] = v;
+    return m;
+  })(),
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
@@ -3255,7 +3275,7 @@ export function ciudadDeSucursal(nombre) {
   if (w.length >= 4 && !PARCIAL_GENERICO.has(w)) for (const k of Object.keys(CIUDADES)) if (k.length > 5 && (` ${k} `.includes(` ${w} `) || (w.length >= 6 && !w.includes(' ') && k.split(' ').some((p) => p.startsWith(w))))) return { ciudad: k, virtual: false };
   return { ciudad: null, virtual: false };
 }
-const PARCIAL_GENERICO = new Set(['HIDALGO', 'VALLE', 'VALLE DE', 'SANTIAGO', 'BRAVO', 'DOLORES', 'SAN JOSE', 'JOSE', 'DE LA SAL', 'LA SAL', 'ISLA', 'SANTA', 'ZAPOTLAN', 'RINCON', 'PABELLON', 'ARTEAGA', 'IXTLAN', 'DEL RIO', 'CERRO', 'AZUL', 'SAN MIGUEL', 'MIGUEL', 'ALTO', 'EL ALTO', 'MIGUEL EL ALTO', 'TIERRA', 'BLANCA', 'LOMA', 'BONITA', 'MATIAS', 'ROMERO', 'SAN ANDRES', 'ANDRES', 'FRONTERA', 'PUENTE', 'PUENTE DE', 'ATOYAC', 'COYUCA', 'ALTAMIRANO', 'BENITEZ', 'ALVAREZ', 'DE ALVAREZ', 'DE BENITEZ', 'GRANDE', 'EL GRANDE', 'JULIAN', 'SAN JULIAN', 'ATOTONILCO', 'TIZAPAN', 'DIAZ', 'DE DIAZ', 'MANUEL', 'ROSAS', 'REYES', 'DE REYES', 'VILLA', 'VILLA DE', 'DEL RINCON', 'SANTA CRUZ', 'TIZAPAN EL', 'ACATLAN', 'DE JUAREZ', 'UNION', 'UNION DE', 'MARTIN', 'SAN MARTIN', 'MARTIN HIDALGO', 'CORONA', 'VILLA CORONA DE', 'DE LOS', 'MEMBRILLOS', 'LOS MEMBRILLOS',
+const PARCIAL_GENERICO = new Set(['CARDENAS', 'HEROICA', 'HIDALGO', 'VALLE', 'VALLE DE', 'SANTIAGO', 'BRAVO', 'DOLORES', 'SAN JOSE', 'JOSE', 'DE LA SAL', 'LA SAL', 'ISLA', 'SANTA', 'ZAPOTLAN', 'RINCON', 'PABELLON', 'ARTEAGA', 'IXTLAN', 'DEL RIO', 'CERRO', 'AZUL', 'SAN MIGUEL', 'MIGUEL', 'ALTO', 'EL ALTO', 'MIGUEL EL ALTO', 'TIERRA', 'BLANCA', 'LOMA', 'BONITA', 'MATIAS', 'ROMERO', 'SAN ANDRES', 'ANDRES', 'FRONTERA', 'PUENTE', 'PUENTE DE', 'ATOYAC', 'COYUCA', 'ALTAMIRANO', 'BENITEZ', 'ALVAREZ', 'DE ALVAREZ', 'DE BENITEZ', 'GRANDE', 'EL GRANDE', 'JULIAN', 'SAN JULIAN', 'ATOTONILCO', 'TIZAPAN', 'DIAZ', 'DE DIAZ', 'MANUEL', 'ROSAS', 'REYES', 'DE REYES', 'VILLA', 'VILLA DE', 'DEL RINCON', 'SANTA CRUZ', 'TIZAPAN EL', 'ACATLAN', 'DE JUAREZ', 'UNION', 'UNION DE', 'MARTIN', 'SAN MARTIN', 'MARTIN HIDALGO', 'CORONA', 'VILLA CORONA DE', 'DE LOS', 'MEMBRILLOS', 'LOS MEMBRILLOS',
   'SAN ANTONIO', 'DE SAN ANTONIO', 'ANTONIO', 'DEL REY', 'DE OBREGON', 'CASIMIRO', 'CASTILLO', 'PURIFICACION', 'VILLA PURIFICACION DE',
   'CABO', 'CORRIENTES', 'ATEMAJAC', 'BRIZUELA', 'DE BRIZUELA', 'ATEMAJAC DE',
   'AHUALULCO', 'MERCADO', 'DE MERCADO', 'AHUALULCO DE', 'IXTLAHUACAN DEL', 'DEL RIO',

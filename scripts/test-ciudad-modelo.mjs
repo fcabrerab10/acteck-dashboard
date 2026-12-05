@@ -3799,6 +3799,18 @@ test('ciudadDeSucursal(): Tlaxcala a la vecina más cercana; Tenancingo Tlax. ya
     assert.equal(ciudadDeSucursal(n).ciudad, c, n);
   for (const n of ['Papalotla', 'Nativitas', 'Xaltocan', 'Zitlaltepec', 'Lázaro Cárdenas']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
 });
+test('ciudadDeSucursal(): Tabasco y Campeche a la vecina más cercana; Heroica Cárdenas al catálogo (4.19.104)', () => {
+  for (const [n, c] of [['Cárdenas Tab.', 'HEROICA CARDENAS'], ['Cárdenas Tabasco', 'HEROICA CARDENAS'], ['H. Cárdenas', 'HEROICA CARDENAS'],
+    ['Heroica Cárdenas', 'HEROICA CARDENAS'], ['Sucursal Cárdenas Tabasco', 'HEROICA CARDENAS'], ['Cárdenas SLP', 'RIOVERDE'], ['Lázaro Cárdenas Mich.', 'ZIHUATANEJO'],
+    ['Paraíso Tab.', 'COMALCALCO'], ['Nacajuca', 'VILLAHERMOSA'], ['Frontera Tab.', 'VILLAHERMOSA'], ['Frontera Coah.', 'MONCLOVA'], ['Centla', 'VILLAHERMOSA'],
+    ['Jalpa de Méndez', 'CUNDUACAN'], ['Jalpa Zac.', 'JUCHIPILA'], ['Jalapa Tab.', 'MACUSPANA'], ['Tacotalpa', 'TEAPA'], ['Emiliano Zapata Tab.', 'PALENQUE'],
+    ['Balancán', 'TENOSIQUE'], ['Jonuta', 'MACUSPANA'], ['Candelaria Camp.', 'ESCARCEGA'], ['Carmen Camp.', 'CIUDAD DEL CARMEN'], ['Playa del Carmen', 'PLAYA DEL CARMEN'],
+    ['Palizada', 'CIUDAD DEL CARMEN'], ['Isla Aguada', 'CIUDAD DEL CARMEN'], ['Xpujil', 'BACALAR'], ['Seybaplaya', 'CAMPECHE'], ['Tenabo', 'HECELCHAKAN'],
+    ['Dzitbalché', 'CALKINI'], ['Sabancuy', 'ESCARCEGA'], ['Lerma Camp.', 'CAMPECHE'], ['Villahermosa Tabasco', 'VILLAHERMOSA'], ['Tabasco Zac.', 'CALVILLO']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Cárdenas', 'Lázaro Cárdenas', 'Paraíso', 'Jalapa', 'Emiliano Zapata', 'Candelaria']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('HEROICA CARDENAS'), 'Heroica Cárdenas');
+});
 test('ciudadDeSucursal(): Puebla a la vecina más cercana; Tlaltenango y Tlaxco Pue. ya no en Zac./Tlax. (4.19.103)', () => {
   for (const [n, c] of [['Tlaltenango Pue.', 'HUEJOTZINGO'], ['Tlaltenango Zac.', 'TLALTENANGO'], ['Tlaxco Pue.', 'XICOTEPEC'], ['Tlaxco Tlax.', 'TLAXCO'],
     ['Santiago Miahuatlán', 'TEHUACAN'], ['Tlacotepec de Benito Juárez', 'TECAMACHALCO'], ['Guadalupe Victoria Pue.', 'PEROTE'], ['Guadalupe Santa Ana', 'TECAMACHALCO'],
