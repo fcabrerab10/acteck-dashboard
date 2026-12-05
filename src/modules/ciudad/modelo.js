@@ -3327,6 +3327,29 @@ const ALIAS = {
     for (const [k, v] of Object.entries(oax)) for (const e of ['OAX', 'OAXACA']) m[`${k} ${e}`] = v;
     return m;
   })(),
+  // 4.19.108: Guerrero a la vecina más cercana del catálogo. Antes «Zumpango del Río» caía en CDMX (alias de Zumpango, Edomex),
+  // «San Luis Acatlán» en San Luis Potosí, «San Miguel Totolapan» en Tepoztlán (alias de Totolapan, Mor.), «Juchitán Gro.» en
+  // Oaxaca y «Benito Juárez Gro.» en Cd. Juárez; Coyuca de Catalán, Tierra Colorada, Cuajinicuilapa, Marquelia, La Unión, Tlapehuala,
+  // Chichihualco… no caían en ninguna. Homónimos (Juchitán, Benito Juárez, Cocula, Copala, La Unión, San Marcos, Tlacotepec,
+  // Acatepec, Zumpango, San Jerónimo) sólo con «Gro.»/«Guerrero».
+  'COYUCA DE CATALAN': 'CIUDAD ALTAMIRANO', CUTZAMALA: 'CIUDAD ALTAMIRANO', 'CUTZAMALA DE PINZON': 'CIUDAD ALTAMIRANO', TLAPEHUALA: 'CIUDAD ALTAMIRANO',
+  ZIRANDARO: 'CIUDAD ALTAMIRANO', TLALCHAPA: 'ARCELIA', AJUCHITLAN: 'ARCELIA', 'AJUCHITLAN DEL PROGRESO': 'ARCELIA', 'SAN MIGUEL TOTOLAPAN': 'ARCELIA',
+  'LA UNION DE ISIDORO MONTES DE OCA': 'ZIHUATANEJO', COAHUAYUTLA: 'ZIHUATANEJO', 'SAN LUIS SAN PEDRO': 'TECPAN', 'SAN JERONIMO DE JUAREZ': 'ATOYAC DE ALVAREZ',
+  'PUERTO MARQUES': 'ACAPULCO', 'PIE DE LA CUESTA': 'ACAPULCO', 'CIUDAD RENACIMIENTO': 'ACAPULCO', XALTIANGUIS: 'ACAPULCO', 'TIERRA COLORADA': 'CHILPANCINGO',
+  'JUAN R ESCUDERO': 'CHILPANCINGO', 'ZUMPANGO DEL RIO': 'CHILPANCINGO', 'EDUARDO NERI': 'CHILPANCINGO', CHICHIHUALCO: 'CHILPANCINGO',
+  'LEONARDO BRAVO': 'CHILPANCINGO', 'HELIODORO CASTILLO': 'CHILPANCINGO', 'GENERAL HELIODORO CASTILLO': 'CHILPANCINGO', TECOANAPA: 'CHILPANCINGO',
+  MOCHITLAN: 'TIXTLA', 'MARTIR DE CUILAPAN': 'TIXTLA', APANGO: 'TIXTLA', QUECHULTENANGO: 'CHILAPA', 'AYUTLA DE LOS LIBRES': 'CHILAPA', ATLIXTAC: 'CHILAPA',
+  'CRUZ GRANDE': 'OMETEPEC', 'FLORENCIO VILLARREAL': 'OMETEPEC', MARQUELIA: 'OMETEPEC', CUAJINICUILAPA: 'OMETEPEC', 'SAN LUIS ACATLAN': 'OMETEPEC',
+  AZOYU: 'OMETEPEC', IGUALAPA: 'OMETEPEC', TLACOACHISTLAHUACA: 'OMETEPEC', XOCHISTLAHUACA: 'OMETEPEC', 'ZAPOTITLAN TABLAS': 'TLAPA',
+  MALINALTEPEC: 'TLAPA', METLATONOC: 'TLAPA', ALCOZAUCA: 'TLAPA', COCHOAPA: 'TLAPA', 'COCHOAPA EL GRANDE': 'TLAPA', 'BUENAVISTA DE CUELLAR': 'IGUALA',
+  TEPECOACUILCO: 'IGUALA', APAXTLA: 'TELOLOAPAN', 'APAXTLA DE CASTREJON': 'TELOLOAPAN', IXCATEOPAN: 'TELOLOAPAN', 'CUETZALA DEL PROGRESO': 'TELOLOAPAN',
+  TETIPAC: 'TAXCO', PILCAYA: 'TAXCO', JULIANTLA: 'TAXCO', 'ATENANGO DEL RIO': 'HUITZUCO', COPALILLO: 'HUITZUCO',
+  ...(() => {
+    const m = {}, gro = { JUCHITAN: 'OMETEPEC', 'BENITO JUAREZ': 'ATOYAC DE ALVAREZ', 'SAN JERONIMO': 'ATOYAC DE ALVAREZ', COCULA: 'IGUALA', COPALA: 'OMETEPEC',
+      'LA UNION': 'ZIHUATANEJO', 'SAN MARCOS': 'ACAPULCO', TLACOTEPEC: 'CHILPANCINGO', ACATEPEC: 'CHILAPA', ZUMPANGO: 'CHILPANCINGO' };
+    for (const [k, v] of Object.entries(gro)) for (const e of ['GRO', 'GUERRERO']) m[`${k} ${e}`] = v;
+    return m;
+  })(),
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();

@@ -3799,6 +3799,17 @@ test('ciudadDeSucursal(): Tlaxcala a la vecina más cercana; Tenancingo Tlax. ya
     assert.equal(ciudadDeSucursal(n).ciudad, c, n);
   for (const n of ['Papalotla', 'Nativitas', 'Xaltocan', 'Zitlaltepec', 'Lázaro Cárdenas']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
 });
+test('ciudadDeSucursal(): Guerrero a la vecina más cercana; Zumpango del Río, San Luis Acatlán y Juchitán Gro. ya no en otros estados (4.19.108)', () => {
+  for (const [n, c] of [['Zumpango del Río', 'CHILPANCINGO'], ['Zumpango Gro.', 'CHILPANCINGO'], ['Zumpango', 'CIUDAD DE MEXICO'], ['San Luis Acatlán', 'OMETEPEC'],
+    ['San Miguel Totolapan', 'ARCELIA'], ['Totolapan', 'TEPOZTLAN'], ['Juchitán Gro.', 'OMETEPEC'], ['Juchitán', 'JUCHITAN'], ['Benito Juárez Gro.', 'ATOYAC DE ALVAREZ'],
+    ['Coyuca de Catalán', 'CIUDAD ALTAMIRANO'], ['Coyuca de Benítez', 'COYUCA DE BENITEZ'], ['Tlapehuala', 'CIUDAD ALTAMIRANO'], ['Tlalchapa', 'ARCELIA'],
+    ['La Unión Gro.', 'ZIHUATANEJO'], ['Tierra Colorada', 'CHILPANCINGO'], ['Chichihualco', 'CHILPANCINGO'], ['Mochitlán', 'TIXTLA'], ['Ayutla de los Libres', 'CHILAPA'],
+    ['Cruz Grande', 'OMETEPEC'], ['Cuajinicuilapa', 'OMETEPEC'], ['Marquelia', 'OMETEPEC'], ['Malinaltepec', 'TLAPA'], ['Tepecoacuilco', 'IGUALA'],
+    ['Cocula Gro.', 'IGUALA'], ['Apaxtla', 'TELOLOAPAN'], ['Tetipac', 'TAXCO'], ['Copalillo', 'HUITZUCO'], ['Pie de la Cuesta', 'ACAPULCO'], ['San Marcos Guerrero', 'ACAPULCO'],
+    ['Acapulco Gro.', 'ACAPULCO'], ['Iguala de la Independencia', 'IGUALA']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['La Unión', 'San Marcos', 'Copala']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
 test('ciudadDeSucursal(): Oaxaca a la vecina más cercana; Ocotlán, Ixtlán, Zacatepec y Río Grande Oax. ya no en otros estados (4.19.107)', () => {
   for (const [n, c] of [['Ocotlán de Morelos', 'EJUTLA'], ['Ocotlán Oax.', 'EJUTLA'], ['Ocotlán Oaxaca', 'EJUTLA'], ['Ocotlán', 'OCOTLAN'], ['Ocotlán Jal.', 'OCOTLAN'],
     ['Ixtlán de Juárez', 'OAXACA'], ['Zacatepec Oax.', 'PUTLA'], ['Zacatepec', 'ZACATEPEC'], ['Río Grande Oax.', 'PUERTO ESCONDIDO'], ['Río Grande', 'RIO GRANDE'],
@@ -4109,7 +4120,8 @@ test('ciudadDeSucursal(): Huamuxtitlán, Coyuca de Benítez, Atoyac de Álvarez,
     ['Tixtla de Guerrero', 'TIXTLA'], ['COPPEL TIXTLA', 'TIXTLA'], ['Cd. Altamirano', 'CIUDAD ALTAMIRANO'], ['Pungarabato', 'CIUDAD ALTAMIRANO'], ['Chietla Pue.', 'CHIETLA'],
     ['Ajalpan', 'AJALPAN'], ['Coalcomán de Vázquez Pallares', 'COALCOMAN'], ['Tlalpujahua de Rayón', 'TLALPUJAHUA'], ['Villa de Álvarez', 'COLIMA'], ['ALTAMIRA', 'TAMPICO'],
     ['ACAPULCO', 'ACAPULCO'], ['CIUDAD', 'CIUDAD DE MEXICO']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
-  for (const n of ['ATOYAC', 'COYUCA', 'ALTAMIRANO', 'ALVAREZ', 'BENITEZ', 'Coyuca de Catalán']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  for (const n of ['ATOYAC', 'COYUCA', 'ALTAMIRANO', 'ALVAREZ', 'BENITEZ']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(ciudadDeSucursal('Coyuca de Catalán').ciudad, 'CIUDAD ALTAMIRANO'); // 4.19.108
   assert.equal(nombreCiudad('COYUCA DE BENITEZ'), 'Coyuca de Benítez'); assert.equal(nombreCiudad('HUAMUXTITLAN'), 'Huamuxtitlán'); assert.equal(nombreCiudad('COALCOMAN'), 'Coalcomán');
   for (const [e, c] of [['GUERRERO', 'ACAPULCO'], ['PUEBLA', 'PUEBLA'], ['MICHOACAN', 'MORELIA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
