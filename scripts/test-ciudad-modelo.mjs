@@ -3662,6 +3662,18 @@ test('resumenTorre(): estatus «cerrada» sin fecha de cierre ya no es abierta (
   assert.equal(resumenTorre([{ estatus: 'generada', cerrado_at: ' ' }], [], '2026-12-02').abiertas, 1, 'cierre en blanco sin estatus cerrada sigue abierta');
 });
 
+test('resumenTorre(): los dos avisos de una línea («3dias» y «dia») cuentan un arribo (4.19.126)', () => {
+  const av = [
+    { linea_id: 'L1', tipo: '3dias', fecha_arribo: '2026-12-08', piezas_a_reservar: 10 }, { linea_id: 'L1', tipo: 'dia', fecha_arribo: '2026-12-08', piezas_a_reservar: 10 },
+    { linea_id: 'L2', tipo: 'dia', fecha_arribo: '2026-12-04', piezas_a_reservar: 4 }, { linea_id: ' L2 ', tipo: '3dias', fecha_arribo: '2026-12-04', piezas_a_reservar: 4 },
+    { tipo: 'dia', fecha_arribo: '2026-12-06', piezas_a_reservar: 1 }, { linea_id: '', tipo: 'dia', fecha_arribo: '2026-12-06', piezas_a_reservar: 1 },
+  ];
+  const r = resumenTorre([], av, '2026-12-05');
+  assert.equal(r.arribos7, 3, 'L1 una vez + los dos sin id'); assert.equal(r.atrasados, 1, 'L2 una vez'); assert.equal(r.piezas7, 16);
+  const f = resumenTorre([], [{ linea_id: 'L3', tipo: '3dias', fecha_arribo: '2026-12-20' }, { linea_id: 'L3', tipo: 'dia', fecha_arribo: '2026-12-07' }], '2026-12-05');
+  assert.equal(f.arribos7, 1, 'gana el aviso «dia», como Forecast');
+});
+
 test('nombrePersona(): nombre que es un correo se lee como correo (4.19.29)', () => {
   assert.equal(nombrePersona({ nombre: 'juan.perez@acteck.com' }), 'Juan Pérez');
   assert.equal(nombrePersona({ nombre: ' JOSE.LOPEZ@ACTECK.COM ' }), 'José López');

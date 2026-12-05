@@ -49,7 +49,7 @@ export function useCiudadData(enabled = true) {
         seg(supabase.from('pagos').select('estado,monto,fecha_programada,fecha_compromiso').not('estado', 'in', '(pagado,cancelado,rechazado)').then((r) => { if (r.error) throw r.error; return r.data || []; }), 'pagos'),
         // Torre de pronóstico: propuestas (sin borradores) con sus líneas y avisos de arribo de ayer a 7 días (como Proyectos y forecast).
         seg(supabase.from('forecast_propuestas').select('id,estatus,cerrado_at,forecast_propuesta_lineas(confirmado,comprado_at)').neq('estatus', 'borrador').then((r) => { if (r.error) throw r.error; return r.data || []; }), 'forecast'),
-        seg(supabase.from('forecast_avisos').select('propuesta_id,tipo,fecha_arribo,piezas_a_reservar').gte('fecha_arribo', iso(new Date(hoy.getTime() - 86400000))).lte('fecha_arribo', iso(new Date(hoy.getTime() + 7 * 86400000))).then((r) => { if (r.error) throw r.error; return r.data || []; }), 'avisos forecast'),
+        seg(supabase.from('forecast_avisos').select('linea_id,propuesta_id,tipo,fecha_arribo,piezas_a_reservar').gte('fecha_arribo', iso(new Date(hoy.getTime() - 86400000))).lte('fecha_arribo', iso(new Date(hoy.getTime() + 7 * 86400000))).then((r) => { if (r.error) throw r.error; return r.data || []; }), 'avisos forecast'),
         // Interior del CEDIS: inventario por SKU (sólo [Inv Actual], como Inventario) y la marca de cada SKU (roadmap_sku) → racks por marca.
         seg(fetchAll('v_inventario_almacen_medida', 'articulo,inventario,costoinventario', (q) => q.eq('en_inv_actual', true).gt('inventario', 0)), 'inventario por SKU'),
         seg(fetchAll('roadmap_sku', 'sku,marca'), 'marcas'),
