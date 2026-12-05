@@ -4476,3 +4476,22 @@ test('ciudadDeSucursal(): memo da lo mismo que la primera vez, devuelve copias y
   const ks = Object.keys(ALIAS).slice(0, 1500).map((k) => `SUC ${k} 12`); ks.forEach((k) => ciudadDeSucursal(k));
   const t0 = performance.now(); ks.forEach((k) => ciudadDeSucursal(k)); assert.ok(performance.now() - t0 < 30, 'repetidas salen del memo');
 });
+
+test('etiquetasSinEncimar(): rejilla igual a todas contra todas; fuera de pantalla y medida 0 no compiten (4.19.116)', () => {
+  const fuerza = (cajas, m = 4) => { const pri = (c) => Number(c.prioridad) || 0; const ord = cajas.map((_, i) => i).sort((a, b) => pri(cajas[b]) - pri(cajas[a]) || a - b); const v = cajas.map(() => false), p = []; for (const i of ord) { const c = cajas[i]; if (!p.some((q) => Math.abs(q.x - c.x) * 2 < q.w + c.w + m * 2 && Math.abs(q.y - c.y) * 2 < q.h + c.h + m * 2)) { v[i] = true; p.push(c); } } return v; };
+  let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let k = 0; k < 40; k++) {
+    const cajas = Array.from({ length: 5 + Math.floor(r() * 120) }, () => ({ x: (r() - .5) * 1600, y: (r() - .5) * 900, w: 10 + r() * 240, h: 8 + r() * 40, prioridad: Math.floor(r() * 4) }));
+    for (const m of [0, 4, 20]) assert.deepEqual(etiquetasSinEncimar(cajas, m), fuerza(cajas, m), `caso ${k}, margen ${m}`);
+  }
+  const c = (x, y, prioridad = 0) => ({ x, y, w: 100, h: 20, prioridad });
+  const pant = { w: 800, h: 600 };
+  assert.deepEqual(etiquetasSinEncimar([c(470, 0, 9), c(380, 0)], 4, pant), [false, true], 'la de fuera de cuadro ya no tapa a la que se ve');
+  assert.deepEqual(etiquetasSinEncimar([c(440, 0, 9), c(340, 0)], 4, pant), [true, false], 'asomada a medias sí cuenta');
+  assert.deepEqual(etiquetasSinEncimar([c(0, -400), c(0, 400)], 4, pant), [false, false], 'arriba y abajo del cuadro');
+  assert.deepEqual(etiquetasSinEncimar([{ x: 0, y: 0, w: 0, h: 0, prioridad: 9 }, c(0, 0)]), [false, true], 'medida 0 no ocupa lugar');
+  assert.deepEqual(etiquetasSinEncimar([{ x: 0, y: 0, w: -50, h: 20 }, c(0, 0)]), [false, true], 'medida negativa tampoco');
+  for (const p of [null, {}, { w: 0, h: 600 }, { w: NaN, h: 1 }, 'x']) assert.deepEqual(etiquetasSinEncimar([c(5000, 0), c(0, 0)], 4, p), [true, true], `pantalla ${JSON.stringify(p)} → sin recorte`);
+  const muchas = Array.from({ length: 1500 }, (_, i) => c((i % 50) * 30 - 750, Math.floor(i / 50) * 12 - 180, i % 3));
+  const t0 = performance.now(); for (let i = 0; i < 20; i++) etiquetasSinEncimar(muchas, 4, { w: 1600, h: 900 }); assert.ok(performance.now() - t0 < 200, '1 500 etiquetas × 20 cuadros en < 200 ms');
+});

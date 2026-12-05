@@ -716,16 +716,29 @@ export function textoEtiqueta(texto, max = 24) {
   return corte.replace(/[\s.,;:·…\-–—/\\(\[{«“‘‹„¿¡'"]+$/u, '') + '…';
 }
 
-export function etiquetasSinEncimar(cajas, margen = 4) {
+// 4.19.116: `pantalla` opcional { w, h } (caja centrada en 0, como la manda escena/etiquetas.js): lo que queda entero fuera
+// de ella se esconde sin competir (antes una etiqueta fuera de cuadro podía tapar a otra que sí se veía) y las cajas de
+// medida ≤ 0 tampoco ocupan lugar. Los choques se buscan en una rejilla (antes todas contra todas en cada cuadro).
+export function etiquetasSinEncimar(cajas, margen = 4, pantalla = null) {
   cajas = Array.isArray(cajas) ? cajas : [];
   margen = Number(margen); if (!Number.isFinite(margen) || margen < 0) margen = 4; // margen inválido ya no deja todas encimadas
+  const pw = Number(pantalla?.w), ph = Number(pantalla?.h); const recorta = pw > 0 && ph > 0 && Number.isFinite(pw) && Number.isFinite(ph);
   const pri = (c) => { const n = Number(c?.prioridad); return Number.isFinite(n) ? n : 0; }; // «alta»/NaN no desordenan el sort
   const orden = cajas.map((c, i) => i).sort((a, b) => pri(cajas[b]) - pri(cajas[a]) || a - b);
-  const vis = cajas.map(() => false); const puestas = [];
+  const vis = cajas.map(() => false);
+  const ok = (c) => c && [c.x, c.y, c.w, c.h].every(Number.isFinite) && c.w > 0 && c.h > 0 && (!recorta || (Math.abs(c.x) * 2 < pw + c.w && Math.abs(c.y) * 2 < ph + c.h));
+  let celda = 0; for (const c of cajas) if (ok(c)) celda = Math.max(celda, c.w, c.h); celda = Math.max(16, celda + margen * 2);
+  const rejilla = new Map(); const clave = (i, j) => i * 100003 + j;
   for (const i of orden) {
-    const c = cajas[i]; if (!c || ![c.x, c.y, c.w, c.h].every(Number.isFinite)) continue;
-    const choca = puestas.some((p) => Math.abs(p.x - c.x) * 2 < p.w + c.w + margen * 2 && Math.abs(p.y - c.y) * 2 < p.h + c.h + margen * 2);
-    if (!choca) { vis[i] = true; puestas.push(c); }
+    const c = cajas[i]; if (!ok(c)) continue;
+    const i0 = Math.floor((c.x - c.w / 2 - margen) / celda), i1 = Math.floor((c.x + c.w / 2 + margen) / celda);
+    const j0 = Math.floor((c.y - c.h / 2 - margen) / celda), j1 = Math.floor((c.y + c.h / 2 + margen) / celda);
+    let choca = false;
+    for (let a = i0 - 1; a <= i1 + 1 && !choca; a++) for (let b = j0 - 1; b <= j1 + 1 && !choca; b++) {
+      const l = rejilla.get(clave(a, b)); if (l) choca = l.some((p) => Math.abs(p.x - c.x) * 2 < p.w + c.w + margen * 2 && Math.abs(p.y - c.y) * 2 < p.h + c.h + margen * 2);
+    }
+    if (choca) continue; vis[i] = true;
+    const k = clave(Math.floor(c.x / celda), Math.floor(c.y / celda)); const l = rejilla.get(k); if (l) l.push(c); else rejilla.set(k, [c]);
   }
   return vis;
 }

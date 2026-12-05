@@ -13,7 +13,7 @@ export function escalarEtiquetas(sprites, zoom, cam = null, ancho = 0, alto = 0)
   if (!cam || !(ancho > 0) || !(alto > 0) || cand.length < 2) return;
   const px = alto / (2 * zoom);
   for (const sp of cand) { sp.getWorldPosition(_v).project(cam); cajas.push({ x: _v.x * ancho / 2, y: -_v.y * alto / 2, w: sp.scale.x * px, h: sp.scale.y * px, prioridad: sp.userData.prioridad || 0 }); }
-  etiquetasSinEncimar(cajas).forEach((v, i) => { cand[i].visible = v; });
+  etiquetasSinEncimar(cajas, 4, { w: ancho, h: alto }).forEach((v, i) => { cand[i].visible = v; });
 }
 
 export function capital(s) { return String(s).toLowerCase().replace(/(^|\s)\S/g, (m) => m.toUpperCase()); }
