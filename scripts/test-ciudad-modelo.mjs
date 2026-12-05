@@ -3788,6 +3788,19 @@ test('ciudadDeSucursal(): el nombre del estado ya no le gana a la ciudad (Mazatl
     ['México', 'CIUDAD DE MEXICO'], ['Suc México', 'CIUDAD DE MEXICO'], ['Zacatecas Centro', 'ZACATECAS'], ['San Luis Potosí', 'SAN LUIS POTOSI'], ['Guadalajara Jalisco', 'GUADALAJARA']])
     assert.equal(ciudadDeSucursal(n).ciudad, c, n);
 });
+test('ciudadDeSucursal(): Sonora a la vecina más cercana; San Luis Río Colorado ya no en San Luis Potosí (4.19.97)', () => {
+  for (const [n, c] of [['San Luis Río Colorado', 'MEXICALI'], ['San Luis Río Colorado, Sonora', 'MEXICALI'], ['San Luis R.C.', 'MEXICALI'], ['SLRC', 'MEXICALI'],
+    ['Empalme', 'GUAYMAS'], ['Empalme Escobedo', 'CELAYA'], ['Cajeme', 'CIUDAD OBREGON'], ['Esperanza Son.', 'CIUDAD OBREGON'], ['Pueblo Yaqui', 'CIUDAD OBREGON'],
+    ['Villa Juárez Son.', 'ETCHOJOA'], ['Benito Juárez Sonora', 'ETCHOJOA'], ['Álamos Son.', 'NAVOJOA'], ['Magdalena de Kino', 'CANANEA'], ['Magdalena Son.', 'CANANEA'],
+    ['Santa Ana Son.', 'NOGALES'], ['Ímuris', 'NOGALES'], ['Altar Son.', 'CABORCA'], ['Sonoyta', 'PUERTO PENASCO'], ['General Plutarco Elías Calles Son.', 'PUERTO PENASCO'],
+    ['Ures', 'HERMOSILLO'], ['Bahía de Kino', 'HERMOSILLO'], ['Nacozari de García', 'CANANEA'], ['Naco Son.', 'AGUA PRIETA'], ['Bavispe', 'AGUA PRIETA'],
+    ['San Carlos Son.', 'GUAYMAS'], ['Magdalena Jal.', 'TEQUILA'], ['San Luis', 'SAN LUIS POTOSI'], ['Ramos Arizpe', 'SALTILLO'], ['Hermosillo Sonora', 'HERMOSILLO']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Esperanza', 'Álamos', 'Magdalena', 'Santa Ana', 'Altar', 'Moctezuma', 'Naco', 'Rayón', 'Arizpe', 'Plutarco Elías Calles', 'General Plutarco Elías Calles'])
+    assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(ciudadDeSucursal('General Plutarco Elías Calles').virtual, false);
+  assert.equal(CIUDAD_POR_ESTADO.SONORA, 'HERMOSILLO');
+});
 test('ciudadDeSucursal(): Sinaloa a la vecina más cercana; Sinaloa de Leyva ya no en Culiacán (4.19.96)', () => {
   for (const [n, c] of [['Sinaloa de Leyva', 'GUASAVE'], ['Rosario Sin.', 'ESCUINAPA'], ['Rosario Sinaloa', 'ESCUINAPA'], ['Concordia Sin.', 'MAZATLAN'], ['Cosalá', 'ELOTA'],
     ['Angostura Sin.', 'GUAMUCHIL'], ['San Ignacio Sinaloa', 'ELOTA'], ['Eldorado', 'CULIACAN'], ['Costa Rica Sin.', 'CULIACAN'], ['Juan José Ríos', 'LOS MOCHIS'],

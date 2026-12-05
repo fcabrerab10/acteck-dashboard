@@ -3054,11 +3054,36 @@ const ALIAS = {
     for (const [k, v] of Object.entries(vecina)) for (const e of ['SIN', 'SINALOA']) m[`${k} ${e}`] = v;
     return m;
   })(),
+  // 4.19.97: Sonora a la vecina más cercana del catálogo. Antes «San Luis Río Colorado» caía en San Luis Potosí (→ Mexicali, 66 km;
+  // su nombre no cabe en 20 letras), «Villa Juárez/Benito Juárez Son.» en Cd. Juárez (→ Etchojoa) y Empalme, Cajeme, Magdalena de
+  // Kino, Álamos, Ures, Sonoyta, Nacozari… no caían en ninguna. La sierra (Bavispe, Bacerac, Huachinera, Nácori Chico, Granados,
+  // Huásabas, Bacadéhuachi) va a la de Sonora aunque Nuevo Casas Grandes quede más cerca en línea recta: la Sierra Madre los separa.
+  // Homónimos, calles y palabras comunes (Esperanza, Álamos, Magdalena, Santa Ana, Altar, Moctezuma, Rayón, Santa Cruz, Plutarco
+  // Elías Calles, Arizpe —«Ramos Arizpe»—…) sólo con estado.
+  'SAN LUIS RIO COLORADO': 'MEXICALI', 'SAN LUIS R C': 'MEXICALI', SLRC: 'MEXICALI', 'GOLFO DE SANTA CLARA': 'PUERTO PENASCO', SONOYTA: 'PUERTO PENASCO',
+  EMPALME: 'GUAYMAS', 'EMPALME ESCOBEDO': 'CELAYA', CAJEME: 'CIUDAD OBREGON', BACUM: 'CIUDAD OBREGON', 'PUEBLO YAQUI': 'CIUDAD OBREGON', COCORIT: 'CIUDAD OBREGON',
+  'SAN IGNACIO RIO MUERTO': 'CIUDAD OBREGON', 'ROSARIO TESOPACO': 'CIUDAD OBREGON', TESOPACO: 'CIUDAD OBREGON', YECORA: 'CIUDAD OBREGON', ONAVAS: 'CIUDAD OBREGON',
+  'SUAQUI GRANDE': 'CIUDAD OBREGON', QUIRIEGO: 'NAVOJOA', URES: 'HERMOSILLO', 'BAHIA DE KINO': 'HERMOSILLO', 'SAN PEDRO DE LA CUEVA': 'HERMOSILLO',
+  'SAN MIGUEL DE HORCASITAS': 'HERMOSILLO', SAHUARIPA: 'HERMOSILLO', ACONCHI: 'HERMOSILLO', BAVIACORA: 'HERMOSILLO', OPODEPE: 'HERMOSILLO', SOYOPA: 'HERMOSILLO',
+  'VILLA PESQUEIRA': 'HERMOSILLO', ARIVECHI: 'HERMOSILLO', BACANORA: 'HERMOSILLO', HUEPAC: 'HERMOSILLO', IMURIS: 'NOGALES', SARIC: 'NOGALES',
+  'MAGDALENA DE KINO': 'CANANEA', 'BENJAMIN HILL': 'CABORCA', PITIQUITO: 'CABORCA', TUBUTAMA: 'CABORCA', OQUITOA: 'CABORCA', NACOZARI: 'CANANEA',
+  'NACOZARI DE GARCIA': 'CANANEA', CUMPAS: 'CANANEA', BACOACHI: 'CANANEA', BANAMICHI: 'CANANEA', BACADEHUACHI: 'CANANEA', HUASABAS: 'CANANEA',
+  BAVISPE: 'AGUA PRIETA', BACERAC: 'AGUA PRIETA', HUACHINERA: 'AGUA PRIETA', 'NACORI CHICO': 'AGUA PRIETA',
+  ...(() => {
+    const m = {}, vecina = { 'SAN LUIS RIO COLORADO': 'MEXICALI', 'SAN LUIS': 'MEXICALI', 'PLUTARCO ELIAS CALLES': 'PUERTO PENASCO', 'GENERAL PLUTARCO ELIAS CALLES': 'PUERTO PENASCO',
+      'GRAL PLUTARCO ELIAS CALLES': 'PUERTO PENASCO', EMPALME: 'GUAYMAS', 'SAN CARLOS': 'GUAYMAS', ESPERANZA: 'CIUDAD OBREGON', ALAMOS: 'NAVOJOA',
+      'VILLA JUAREZ': 'ETCHOJOA', 'BENITO JUAREZ': 'ETCHOJOA', 'SAN JAVIER': 'CIUDAD OBREGON', 'MIGUEL ALEMAN': 'HERMOSILLO',
+      CARBO: 'HERMOSILLO', MAZATAN: 'HERMOSILLO', RAYON: 'HERMOSILLO', 'LA COLORADA': 'HERMOSILLO', TEPACHE: 'HERMOSILLO', DIVISADEROS: 'HERMOSILLO',
+      'SAN FELIPE DE JESUS': 'HERMOSILLO', MOCTEZUMA: 'HERMOSILLO', MAGDALENA: 'CANANEA', ARIZPE: 'CANANEA', 'VILLA HIDALGO': 'CANANEA', GRANADOS: 'CANANEA',
+      'SANTA ANA': 'NOGALES', 'SANTA CRUZ': 'NOGALES', ALTAR: 'CABORCA', ATIL: 'CABORCA', TRINCHERAS: 'CABORCA', FRONTERAS: 'AGUA PRIETA', NACO: 'AGUA PRIETA' };
+    for (const [k, v] of Object.entries(vecina)) for (const e of ['SON', 'SONORA']) m[`${k} ${e}`] = v;
+    return m;
+  })(),
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
-// 4.7.54: palabras completas (antes «WEBER PUEBLA» salía virtual) y «GENERAL ESCOBEDO» es municipio de Monterrey, no virtual (4.19.91: «General Simón Bolívar», Dgo., ni 4.19.92: «General Cepeda», Coah.).
-const VIRTUAL = /(^|[^A-Z])(E-?COMMERCE|AMAZON|MERCADO ?LIBRE|ONLINE|EN LINEA|WEB|DIGITAL|CORPORATIVO|MATRIZ|GENERAL(?! ESCOBEDO| SIMON BOLIVAR| CEPEDA| TERAN| ZUAZUA| BRAVO)|CEDIS|SIN SUCURSAL)($|[^A-Z])/;
+// 4.7.54: palabras completas (antes «WEBER PUEBLA» salía virtual) y «GENERAL ESCOBEDO» es municipio de Monterrey, no virtual (4.19.91: «General Simón Bolívar», Dgo., ni 4.19.92: «General Cepeda», Coah., ni 4.19.97: «General Plutarco Elías Calles», Son.).
+const VIRTUAL = /(^|[^A-Z])(E-?COMMERCE|AMAZON|MERCADO ?LIBRE|ONLINE|EN LINEA|WEB|DIGITAL|CORPORATIVO|MATRIZ|GENERAL(?! ESCOBEDO| SIMON BOLIVAR| CEPEDA| TERAN| ZUAZUA| BRAVO| PLUTARCO)|CEDIS|SIN SUCURSAL)($|[^A-Z])/;
 
 /** Ciudad de una sucursal por su nombre. `null` si es virtual (e-commerce) o no se reconoce. */
 export function ciudadDeSucursal(nombre) {
