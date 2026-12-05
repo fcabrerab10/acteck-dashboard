@@ -4653,3 +4653,15 @@ test('4.19.124 · camión: la clave del envío/factura encuentra su cuenta sin i
   const c = m.camiones.find((x) => x.envio);
   assert.equal(c.ciudad, 'MONTERREY', 'sede de Pcel, no CDMX'); assert.equal(c.cliente, 'Pcel');
 });
+
+test('pensamientos: la cartera se empata sin mayúsculas y suma renglones, como la capa (4.19.128)', () => {
+  const T = (cuenta, sucursal) => ({ cuenta, sucursal, importe: 100, previo: 100 });
+  const m = { hoyIso: '2026-10-20', kpis: { cartera: [{ cuenta: 'pcel', vencido: 10, saldo: 100 }, { cuenta: ' PCEL ', vencido: 10, saldo: 100 }, { cuenta: 'poco', vencido: 5, saldo: 100 }] },
+    distritos: [{ ciudad: 'MTY', tiendas: [T('PCEL', 'Valle')] }, { ciudad: 'GDL', tiendas: [T('Poco', 'Centro')] }] };
+  const p = pensamientos(m, 10);
+  assert.deepEqual(p.map((x) => [x.ciudad, x.tono, x.texto]), [['MTY', 'ambar', 'Tengo algo de cartera vencida'], ['GDL', 'ambar', 'Tengo algo de cartera vencida']]);
+  const capa = capaCiudades(m, 'cartera');
+  if (capa) for (const c of ['MTY', 'GDL']) assert.equal(capa.porCiudad.get(c)?.tono, 'ambar', `capa ${c}`);
+  m.kpis.cartera[1].vencido = 50; // 60 de 200 = 30 % → rojo en ambos
+  assert.equal(pensamientos(m, 10)[0].texto, 'Tengo pagos vencidos');
+});

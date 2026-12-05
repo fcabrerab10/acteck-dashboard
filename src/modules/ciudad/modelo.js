@@ -1256,11 +1256,13 @@ export function pensamientos(m, max = 5) {
   // 4.7.71: cartera/distritos/tiendas que no son lista ya no lanzan error; la cuenta vencida empata con espacios (« pcel » = «pcel»)
   // 4.12.24: el tono sale del semáforo de cartera de Inicio (`tonoCartera()`): vencido ≤ 15 % del saldo de la cuenta es ámbar
   // (va tras «no he vendido nada»); más, o sin saldo legible, rojo. Antes cualquier peso vencido decía rojo, distinto de la tienda.
-  const venc = new Map();
+  // 4.19.128: la cuenta se empata sin mayúsculas y dos renglones de la misma cuenta suman, como la capa «Cartera» y la tarjeta
+  // de la tienda (antes «PCEL» en la tienda no encontraba la cartera «pcel»: la capa la pintaba y la tienda no lo pensaba).
+  const ck = (c) => unirTexto(c).toLowerCase(), sumas = new Map(), venc = new Map();
   for (const c of comoLista(m.kpis?.cartera)) {
-    const cta = unirTexto(c?.cuenta), v = numero(c?.vencido), sal = numero(c?.saldo); if (!cta || !(v > 0)) continue;
-    const tono = tonoCartera(v, sal > 0 ? (v / sal) * 100 : null); if (venc.get(cta) !== 'rojo') venc.set(cta, tono); // con dos renglones gana el peor
+    const k = c && ck(c.cuenta); if (!k) continue; const o = sumas.get(k) || { v: 0, s: 0 }; o.v += numero(c.vencido); o.s += Math.max(0, numero(c.saldo)); sumas.set(k, o);
   }
+  for (const [k, { v, s }] of sumas) if (v > 0) venc.set(k, tonoCartera(v, s > 0 ? (v / s) * 100 : null));
   const q = m.cuotas instanceof Map ? m.cuotas : new Map(); const h = fechaHoy(m.hoyIso);
   const ritmo = h.getDate() / new Date(h.getFullYear(), h.getMonth() + 1, 0).getDate();
   const out = [];
@@ -1272,7 +1274,7 @@ export function pensamientos(m, max = 5) {
       // mes); antes a principio de mes casi todas decían «Vendo 90 % menos» y el día 1 todas «no he vendido nada».
       // 4.19.125: los primeros 5 días el ritmo es muy chico (día 2 = 6 % del mes pasado) y una sola factura decía «¡Voy 2,225 %
       // arriba…!» o una semana floja «Voy 90 % abajo»; como `vendio` (10 días) se espera a que el mes tenga con qué comparar.
-      const act = numero(t.importe), prev = numero(t.previo), esperado = prev * ritmo, cambio = esperado > 0 && h.getDate() > 5 ? Math.round((act / esperado - 1) * 100) : null, cta = unirTexto(t.cuenta), cu = q.get(t.cuenta) ?? q.get(cta);
+      const act = numero(t.importe), prev = numero(t.previo), esperado = prev * ritmo, cambio = esperado > 0 && h.getDate() > 5 ? Math.round((act / esperado - 1) * 100) : null, cta = ck(t.cuenta), cu = q.get(t.cuenta) ?? q.get(unirTexto(t.cuenta));
       const quien = { ciudad: d.ciudad, cuenta: t.cuenta, sucursal: t.sucursal, nombre: nombreTienda(t) };
       let p = null;
       if (cta && venc.get(cta) === 'rojo') p = { tono: 'rojo', peso: 0, texto: 'Tengo pagos vencidos' };
