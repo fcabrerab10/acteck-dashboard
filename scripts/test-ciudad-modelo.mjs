@@ -3761,6 +3761,15 @@ test('ciudadDeSucursal(): Coahuila a la vecina más cercana; Matamoros Coah. ya 
     ['Matamoros', 'MATAMOROS'], ['Juárez', 'CIUDAD JUAREZ'], ['Escobedo NL', 'MONTERREY'], ['Ramos Arizpe', 'SALTILLO'], ['Jiménez Chih.', 'CHIHUAHUA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
   for (const n of ['Frontera', 'Allende', 'San Pedro', 'Arteaga', 'Nava', 'General']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
 });
+test('ciudadDeSucursal(): Michoacán a la vecina más cercana; Gabriel Zamora ya no en Zamora ni Juárez Mich. en Chihuahua (4.19.93)', () => {
+  for (const [n, c] of [['Gabriel Zamora', 'URUAPAN'], ['Álvaro Obregón Mich.', 'MORELIA'], ['Juárez Mich.', 'ZITACUARO'], ['Ciudad Hidalgo Mich.', 'MARAVATIO'],
+    ['Hidalgo Michoacán', 'MARAVATIO'], ['Lázaro Cárdenas Mich.', 'ZIHUATANEJO'], ['Quiroga Mich.', 'PATZCUARO'], ['Santa Clara del Cobre', 'PATZCUARO'],
+    ['Los Reyes de Salgado', 'PERIBAN'], ['Los Reyes Mich.', 'PERIBAN'], ['COPPEL NUEVA ITALIA', 'APATZINGAN'], ['Briseñas', 'LA BARCA'], ['Pastor Ortiz', 'HUANIMARO'],
+    ['San José de Gracia Mich.', 'MAZAMITLA'], ['Tuxpan Mich.', 'ZITACUARO'], ['Coahuayana', 'TECOMAN'], ['Epitacio Huerta', 'CORONEO'], ['Cherán', 'PARACHO'],
+    ['Purépero', 'TANGANCICUARO'], ['Arteaga Mich.', 'APATZINGAN'], ['Arteaga Coah.', 'SALTILLO'], ['San José de Gracia Ags.', 'PABELLON DE ARTEAGA'],
+    ['Tuxpan Jal.', 'CIUDAD GUZMAN'], ['Álvaro Obregón', 'CIUDAD DE MEXICO']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Lázaro Cárdenas', 'Ciudad Hidalgo', 'Quiroga', 'Vasco de Quiroga', 'Charo', 'Tuxpan', 'San José de Gracia']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
 test('ciudadDeSucursal(): Durango a la vecina más cercana; San Juan del Río Dgo. ya no en Querétaro ni Pánuco de Coronado en Veracruz (4.19.91)', () => {
   for (const [n, c] of [['Ciudad Lerdo', 'TORREON'], ['Lerdo Dgo.', 'TORREON'], ['San Juan del Río Dgo.', 'CANATLAN'], ['Pánuco de Coronado', 'CANATLAN'],
     ['San Luis del Cordero', 'MAPIMI'], ['Guadalupe Victoria Dgo.', 'CUENCAME'], ['Nombre de Dios', 'DURANGO'], ['El Salto Dgo.', 'DURANGO'],
