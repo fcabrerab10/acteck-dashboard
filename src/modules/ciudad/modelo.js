@@ -1057,7 +1057,11 @@ export function resumenBanco(cartera = [], pagos = [], hoyIso = diaLocal().iso, 
   // 4.12.27: cartera a más de 90 días (`aging_mas90`), como la frase de cartera de Inicio («$X con más de 90 días»).
   const mas90 = filasC.reduce((s, c) => s + Math.max(0, N(c.mas90)), 0);
   const dso = den > 0 ? Math.round(num / den) : null, pctVencido = saldo > 0 ? (vencTotal / saldo) * 100 : null;
-  return { saldo, pctVencido, dso, mas90, carteraVencida: conVencido.reduce((s, c) => s + N(c.vencido), 0), cuentasVencidas: conVencido.length, pagosSemana: semana.length, montoSemana: semana.reduce((s, p) => s + N(p.monto), 0), pagosVencidos: vencidos.length, montoVencido: vencidos.reduce((s, p) => s + N(p.monto), 0) };
+  // 4.19.127: fecha del corte más reciente, como el encabezado de la cartera de Inicio («Cartera · corte 30 nov»); centinelas
+  // de más de 20 años de hoy no cuentan.
+  const anioHoy = Number(hoyIso.slice(0, 4)); let corte = null;
+  for (const c of filasC) { const f = fechaIso(c.corte); if (f && Math.abs(Number(f.slice(0, 4)) - anioHoy) <= 20 && (!corte || f > corte)) corte = f; }
+  return { saldo, pctVencido, dso, mas90, corte, carteraVencida: conVencido.reduce((s, c) => s + N(c.vencido), 0), cuentasVencidas: conVencido.length, pagosSemana: semana.length, montoSemana: semana.reduce((s, p) => s + N(p.monto), 0), pagosVencidos: vencidos.length, montoVencido: vencidos.reduce((s, p) => s + N(p.monto), 0) };
 }
 
 /** Torre de pronóstico (3.90.29): propuestas de forecast no borrador (`forecast_propuestas` + líneas, como Proyectos y forecast)
@@ -2622,6 +2626,8 @@ export function tarjetaDe(tag, modelo) {
     t.numeros = [['Cartera vencida', unirTexto(pesos(b.carteraVencida), pct, m90)], ['Cuentas con vencido', unirTexto(num(b.cuentasVencidas), dsoTexto(b.dso))], ['Pagos 7 días', `${num(b.pagosSemana)} · ${pesos(b.montoSemana)}`], ['Pagos vencidos', `${num(b.pagosVencidos)} · ${pesos(b.montoVencido)}`]];
     // 4.12.17: pagos vencidos rojo; la cartera vencida con el semáforo de Inicio (> 15 % del saldo rojo, si no ámbar).
     const tc = tonoCartera(b.carteraVencida, b.pctVencido);
+    // 4.19.127: el subtítulo dice de qué corte es la cartera, como el encabezado de Inicio.
+    const fc = b.corte ? fechaCorta(b.corte, m.hoyIso) : ''; if (fc) t.sub = unirTexto(t.sub, `corte ${fc}`);
     t.estado = numero(b.pagosVencidos) > 0 || tc === 'rojo' ? 'rojo' : tc === 'ambar' || numero(b.pagosSemana) > 0 ? 'ambar' : 'verde';
   } else if (tag.tipo === 'torre' && m.torre) {
     const r = m.torre;

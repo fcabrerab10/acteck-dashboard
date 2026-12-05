@@ -333,14 +333,25 @@ test('banco: cartera vencida y pagos de la semana con las reglas de Pagos V3', a
   const pagos = [{ estado: 'autorizado', monto: 100, fecha_programada: '2026-10-09' }, { estado: 'solicitado', monto: 50, fecha_programada: '2026-10-01' }, { estado: 'pagado', monto: 999, fecha_programada: '2026-10-08' }, { estado: 'rechazado', monto: 7, fecha_programada: '2026-10-08' }, { estado: 'calculado', monto: 3, fecha_programada: '2026-11-30' }, { estado: 'calculado', monto: 1 }];
   const b = resumenBanco([{ cuenta: 'ct', vencido: 2e6 }, { cuenta: 'cva', vencido: 0 }], pagos, hoyIso, reglas);
   assert.equal(resumenBanco([], pagos, hoyIso).pagosSemana, 0, 'sin reglas no cuenta pagos');
-  assert.deepEqual(b, { saldo: 0, pctVencido: null, dso: null, mas90: 0, carteraVencida: 2e6, cuentasVencidas: 1, pagosSemana: 1, montoSemana: 100, pagosVencidos: 1, montoVencido: 50 });
-  assert.deepEqual(resumenBanco(null, null, hoyIso), { saldo: 0, pctVencido: null, dso: null, mas90: 0, carteraVencida: 0, cuentasVencidas: 0, pagosSemana: 0, montoSemana: 0, pagosVencidos: 0, montoVencido: 0 }, 'sin datos no rompe');
+  assert.deepEqual(b, { saldo: 0, pctVencido: null, dso: null, mas90: 0, corte: null, carteraVencida: 2e6, cuentasVencidas: 1, pagosSemana: 1, montoSemana: 100, pagosVencidos: 1, montoVencido: 50 });
+  assert.deepEqual(resumenBanco(null, null, hoyIso), { saldo: 0, pctVencido: null, dso: null, mas90: 0, corte: null, carteraVencida: 0, cuentasVencidas: 0, pagosSemana: 0, montoSemana: 0, pagosVencidos: 0, montoVencido: 0 }, 'sin datos no rompe');
   assert.equal(tarjetaDe({ tipo: 'banco' }, { banco: b }).estado, 'rojo');
   assert.equal(tarjetaDe({ tipo: 'banco' }, { banco: { ...resumenBanco([], [pagos[0]], hoyIso, reglas) } }).estado, 'ambar');
   const c = campus({ x: 0, z: 0 }); const bk = c.banco; const est = c.estacionamiento;
   assert.ok(bk.z + bk.largo / 2 <= est.z - est.largo / 2, 'el banco queda al norte del estacionamiento sin encimarse');
   assert.ok(bk.z - bk.largo / 2 >= c.caja.z0 && bk.x - bk.ancho / 2 >= c.caja.x0, 'el banco está dentro del terreno del campus');
   assert.ok(construirModelo(d, hoy).banco, 'el modelo trae el banco');
+});
+test('banco: fecha del corte más reciente en la tarjeta, como Inicio (4.19.127)', () => {
+  const filas = [{ vencido: 5, saldo: 10, corte: '2026-11-15' }, { vencido: 1, saldo: 4, corte: ' 2026-11-30' }, { vencido: 0, saldo: 2, corte: '9999-12-31' }, { vencido: 0, saldo: 1, corte: 'ayer' }];
+  const b = resumenBanco(filas, [], '2026-12-05');
+  assert.equal(b.corte, '2026-11-30', 'gana el más reciente; centinela e ilegible no cuentan');
+  assert.equal(resumenBanco([{ vencido: 1, corte: null }], [], '2026-12-05').corte, null);
+  const t = tarjetaDe({ tipo: 'banco', sub: 'cartera vencida $6' }, { banco: b, hoyIso: '2026-12-05' });
+  assert.match(t.sub, /^cartera vencida \$6 · corte 30 nov$/);
+  assert.equal(tarjetaDe({ tipo: 'banco', sub: 'x' }, { banco: { ...b, corte: null } }).sub, 'x', 'sin corte el subtítulo queda igual');
+  const m = construirModelo({ cartera: [{ cliente: 'PCEL', fecha_corte: '2026-11-30', saldo_actual: 10, saldo_vencido: 2 }] }, new Date(2026, 11, 5, 12));
+  assert.equal(m.banco.corte, '2026-11-30', 'el modelo lleva el corte desde la vista de cartera');
 });
 test('torre de pronóstico: propuestas, líneas y avisos de arribo', () => {
   const hoyIso = '2026-10-07';
@@ -1434,7 +1445,7 @@ test('banco (4.3.28): fechas y estados sucios en pagos, hoy inválido y reglas q
   const sinHoy = resumenBanco([], [{ estado: 'autorizado', monto: 1, fecha_programada: '2000-01-01' }], 'nunca', reglas);
   assert.equal(sinHoy.pagosVencidos, 1, 'hoy inválido usa hoy (antes NaN: no contaba)');
   const rotas = { venceEn: () => { throw new Error('x'); }, estaVencido: () => true };
-  assert.deepEqual(resumenBanco([], [{ estado: 'autorizado', monto: 3 }], hoyIso, rotas), { saldo: 0, pctVencido: null, dso: null, mas90: 0, carteraVencida: 0, cuentasVencidas: 0, pagosSemana: 0, montoSemana: 0, pagosVencidos: 1, montoVencido: 3 }, 'una regla que lanza no tira el banco');
+  assert.deepEqual(resumenBanco([], [{ estado: 'autorizado', monto: 3 }], hoyIso, rotas), { saldo: 0, pctVencido: null, dso: null, mas90: 0, corte: null, carteraVencida: 0, cuentasVencidas: 0, pagosSemana: 0, montoSemana: 0, pagosVencidos: 1, montoVencido: 3 }, 'una regla que lanza no tira el banco');
   assert.equal(resumenBanco([], pagos, hoyIso, { venceEn: 1, estaVencido: 'x' }).pagosSemana, 0, 'reglas que no son función no cuentan');
 });
 
