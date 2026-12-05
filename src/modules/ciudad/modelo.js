@@ -3456,7 +3456,14 @@ export function ciudadDeSucursal(nombre) {
   // aparta (y se quita del texto, para que «NUEVO LEON» no deje «LEON» ni «ESTADO DE MEXICO» deje «MEXICO») y se usa al final.
   let t = ` ${s.replace(/[^A-Z]+/g, ' ').trim()} `, estado = null; const w = t.trim();
   const apartar = (k, v) => { estado ??= v; t = t.replace(` ${k} `, ' '); };
-  for (const [k, v] of ALIAS_LARGOS) if (t.includes(` ${k} `)) { if (ESTADO_TEXTO.has(k)) { apartar(k, v); continue; } return { ciudad: v, virtual: false }; }
+  // 4.19.112: las siglas que también son alias de la capital («QRO», «SLP», «CHIH», «AGS») se apartan como el nombre del estado
+  // (antes «SAN JUAN DEL RIO QRO» caía en Querétaro, «PARRAL CHIH» en Chihuahua, «CIUDAD VALLES SLP» en SLP), y si una ciudad del
+  // catálogo más larga contiene al alias, gana la ciudad (antes «SUC ACATLAN DE JUAREZ» caía en Cd. Juárez por «JUAREZ»).
+  for (const [k, v] of ALIAS_LARGOS) if (t.includes(` ${k} `)) {
+    if (ESTADO_TEXTO.has(k) || SIGLA_CAPITAL.has(k)) { apartar(k, v); continue; }
+    const c = CIUDADES_LARGAS.find((x) => x.length > k.length && t.includes(` ${x} `) && ` ${x} `.includes(` ${k} `) && !ESTADO_TEXTO.has(x));
+    return { ciudad: c ?? v, virtual: false };
+  }
   for (const k of CIUDADES_LARGAS) if (t.includes(` ${k} `)) { if (ESTADO_TEXTO.has(k) && t.trim() !== k) { apartar(k, k); continue; } return { ciudad: k, virtual: false }; }
   if (estado) return { ciudad: estado, virtual: false };
   // nombre parcial: palabra completa de la ciudad («CIUDAD» → la primera) o una palabra cortada de ≥ 6 letras («AGUASCAL»)
@@ -3477,6 +3484,7 @@ const ESTADO_TEXTO = new Set([...ESTADO_NOMBRE, 'MEXICO', 'ESTADO DE MEXICO', 'E
 const ALIAS_LARGOS = Object.entries(ALIAS).concat([...ESTADO_TEXTO].filter((e) => CIUDADES[e] && !ALIAS[e]).map((e) => [e, e])).sort((a, b) => b[0].length - a[0].length);
 // 4.19.109: ciudades del catálogo cuyo nombre suelto es ambiguo (hay homónimos en otros estados): sólo entran por alias con estado.
 const SOLO_CON_ESTADO = new Set(['TUXPAN']);
+const SIGLA_CAPITAL = new Set(['AGS', 'CHIH', 'QRO', 'SLP']);
 const CIUDADES_LARGAS = Object.keys(CIUDADES).filter((k) => !SOLO_CON_ESTADO.has(k)).sort((a, b) => b.length - a.length);
 
 // Fecha 'AAAA-MM-DD' de un valor de la base (texto ISO, con hora o no, o Date) si es una fecha real; si no (null, «pendiente»,

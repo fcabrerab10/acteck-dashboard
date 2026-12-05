@@ -4427,3 +4427,17 @@ test('ciudadDeSucursal(): Minatitlán, Tuxtepec, Autlán, Zitácuaro, Pénjamo, 
   assert.equal(nombreCiudad('ZITACUARO'), 'Zitácuaro'); assert.equal(nombreCiudad('PENJAMO'), 'Pénjamo'); assert.equal(nombreCiudad('TECOMAN'), 'Tecomán'); assert.equal(nombreCiudad('MINATITLAN'), 'Minatitlán');
   for (const [e, c] of [['VERACRUZ', 'VERACRUZ'], ['OAXACA', 'OAXACA'], ['JALISCO', 'GUADALAJARA'], ['MICHOACAN', 'MORELIA'], ['GUANAJUATO', 'LEON'], ['COLIMA', 'COLIMA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
 });
+
+test('ciudadDeSucursal(): cada ciudad del catálogo cae en sí misma con su estado; las siglas QRO/SLP/CHIH/AGS no le ganan (4.19.112)', () => {
+  const SIG = { AGUASCALIENTES: 'AGS', 'BAJA CALIFORNIA': 'BC', 'BAJA CALIFORNIA SUR': 'BCS', CAMPECHE: 'CAMP', CHIAPAS: 'CHIS', CHIHUAHUA: 'CHIH', COAHUILA: 'COAH', COLIMA: 'COL', DURANGO: 'DGO', GUANAJUATO: 'GTO', GUERRERO: 'GRO', HIDALGO: 'HGO', JALISCO: 'JAL', MICHOACAN: 'MICH', MORELOS: 'MOR', NAYARIT: 'NAY', 'NUEVO LEON': 'NL', OAXACA: 'OAX', PUEBLA: 'PUE', QUERETARO: 'QRO', 'QUINTANA ROO': 'Q ROO', 'SAN LUIS POTOSI': 'SLP', SINALOA: 'SIN', SONORA: 'SON', TABASCO: 'TAB', TAMAULIPAS: 'TAMPS', TLAXCALA: 'TLAX', VERACRUZ: 'VER', YUCATAN: 'YUC', ZACATECAS: 'ZAC', 'ESTADO DE MEXICO': 'EDO MEX', 'CIUDAD DE MEXICO': 'CDMX' };
+  for (const [k, v] of Object.entries(CIUDADES)) {
+    for (const p of [`${k}, ${v.estado}`, `${k} ${SIG[v.estado] ?? ''}`.trim(), ...(k === 'TUXPAN' ? [] : [k, `SUC ${k}`])]) assert.equal(ciudadDeSucursal(p)?.ciudad, k, p);
+  }
+  assert.equal(ciudadDeSucursal('SAN JUAN DEL RIO QRO').ciudad, 'SAN JUAN DEL RIO'); // antes Querétaro
+  assert.equal(ciudadDeSucursal('PARRAL CHIH').ciudad, 'PARRAL'); // antes Chihuahua
+  assert.equal(ciudadDeSucursal('CIUDAD VALLES SLP').ciudad, 'CIUDAD VALLES'); // antes San Luis Potosí
+  assert.equal(ciudadDeSucursal('SUC ACATLAN DE JUAREZ').ciudad, 'ACATLAN DE JUAREZ'); // antes Cd. Juárez
+  for (const [s, c] of [['QRO', 'QUERETARO'], ['SLP', 'SAN LUIS POTOSI'], ['CHIH', 'CHIHUAHUA'], ['AGS', 'AGUASCALIENTES'], ['SUC QRO', 'QUERETARO'], ['PLAZA SLP 2', 'SAN LUIS POTOSI']]) assert.equal(ciudadDeSucursal(s).ciudad, c, `${s} sola sigue en la capital`);
+  assert.equal(ciudadDeSucursal('SUC TUXPAN').ciudad, null); // homónimos: sólo con estado
+  assert.equal(ciudadDeSucursal('JUAREZ').ciudad, 'CIUDAD JUAREZ'); assert.equal(ciudadDeSucursal('SAN ANDRES TUXTLA').ciudad, 'SAN ANDRES TUXTLA');
+});
