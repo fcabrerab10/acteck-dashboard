@@ -3162,6 +3162,20 @@ const ALIAS = {
     for (const [k, v] of Object.entries(hgo)) for (const e of ['HGO', 'HIDALGO']) m[`${k} ${e}`] = v;
     return m;
   })(),
+  // 4.19.101: Morelos a la vecina más cercana del catálogo. Antes «Tlalnepantla Mor.» caía en CDMX (alias de Tlalnepantla de Baz) y
+  // Yecapixtla, Ayala, Huitzilac, Tlaquiltenango, Oaxtepec, Cocoyoc, Miacatlán, Amacuzac… no caían en ninguna. Oaxtepec y Cocoyoc van
+  // a Yautepec (su municipio; Cuautla queda a la misma distancia). Homónimos (Tlalnepantla, Ayala, Emiliano Zapata, Hueyapan,
+  // Zacualpan) sólo con «Mor.»/«Morelos».
+  HUITZILAC: 'CUERNAVACA', TLAYACAPAN: 'YAUTEPEC', OAXTEPEC: 'YAUTEPEC', COCOYOC: 'YAUTEPEC', TOTOLAPAN: 'TEPOZTLAN', ATLATLAHUCAN: 'CUAUTLA',
+  YECAPIXTLA: 'CUAUTLA', OCUITUCO: 'CUAUTLA', 'CIUDAD AYALA': 'CUAUTLA', 'CD AYALA': 'CUAUTLA', 'VILLA DE AYALA': 'CUAUTLA',
+  'TETELA DEL VOLCAN': 'JONACATEPEC', 'ZACUALPAN DE AMILPAS': 'JONACATEPEC', TEMOAC: 'JONACATEPEC', JANTETELCO: 'JONACATEPEC',
+  TLAQUILTENANGO: 'JOJUTLA', AMACUZAC: 'PUENTE DE IXTLA', TETECALA: 'PUENTE DE IXTLA', 'COATLAN DEL RIO': 'PUENTE DE IXTLA',
+  MAZATEPEC: 'PUENTE DE IXTLA', MIACATLAN: 'XOCHITEPEC', COATETELCO: 'XOCHITEPEC', XOXOCOTLA: 'ZACATEPEC',
+  ...(() => {
+    const m = {}, mor = { TLALNEPANTLA: 'TEPOZTLAN', AYALA: 'CUAUTLA', 'EMILIANO ZAPATA': 'XOCHITEPEC', HUEYAPAN: 'JONACATEPEC', ZACUALPAN: 'JONACATEPEC' };
+    for (const [k, v] of Object.entries(mor)) for (const e of ['MOR', 'MORELOS']) m[`${k} ${e}`] = v;
+    return m;
+  })(),
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();

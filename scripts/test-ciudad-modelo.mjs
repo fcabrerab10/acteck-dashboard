@@ -3788,6 +3788,15 @@ test('ciudadDeSucursal(): el nombre del estado ya no le gana a la ciudad (Mazatl
     ['México', 'CIUDAD DE MEXICO'], ['Suc México', 'CIUDAD DE MEXICO'], ['Zacatecas Centro', 'ZACATECAS'], ['San Luis Potosí', 'SAN LUIS POTOSI'], ['Guadalajara Jalisco', 'GUADALAJARA']])
     assert.equal(ciudadDeSucursal(n).ciudad, c, n);
 });
+test('ciudadDeSucursal(): Morelos a la vecina más cercana; Tlalnepantla Mor. ya no en CDMX (4.19.101)', () => {
+  for (const [n, c] of [['Tlalnepantla Mor.', 'TEPOZTLAN'], ['Ayala Mor.', 'CUAUTLA'], ['Ciudad Ayala', 'CUAUTLA'], ['Yecapixtla', 'CUAUTLA'], ['Atlatlahucan', 'CUAUTLA'],
+    ['Oaxtepec', 'YAUTEPEC'], ['Cocoyoc', 'YAUTEPEC'], ['Tlayacapan', 'YAUTEPEC'], ['Huitzilac', 'CUERNAVACA'], ['Emiliano Zapata Morelos', 'XOCHITEPEC'],
+    ['Miacatlán', 'XOCHITEPEC'], ['Hueyapan Mor.', 'JONACATEPEC'], ['Zacualpan de Amilpas', 'JONACATEPEC'], ['Jantetelco', 'JONACATEPEC'], ['Tlaquiltenango', 'JOJUTLA'],
+    ['Amacuzac', 'PUENTE DE IXTLA'], ['Coatlán del Río', 'PUENTE DE IXTLA'], ['Xoxocotla', 'ZACATEPEC'], ['Cuernavaca Morelos', 'CUERNAVACA'],
+    ['Tlalnepantla', 'CIUDAD DE MEXICO'], ['Tlalnepantla de Baz', 'CIUDAD DE MEXICO'], ['Emiliano Zapata Hgo.', 'CALPULALPAN'], ['Morelia', 'MORELIA']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Ayala', 'Hueyapan', 'Zacualpan', 'Morelos', 'Emiliano Zapata']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
 test('ciudadDeSucursal(): Hidalgo a la vecina más cercana; Zapotlán de Juárez y Juárez Hgo. ya no en Cd. Juárez (4.19.100)', () => {
   for (const [n, c] of [['Real del Monte', 'PACHUCA'], ['Mineral del Chico', 'PACHUCA'], ['Huasca de Ocampo', 'PACHUCA'], ['Atotonilco el Grande', 'PACHUCA'],
     ['Ciudad Sahagún', 'TEPEAPULCO'], ['Cd. Sahagún', 'TEPEAPULCO'], ['Zempoala Hgo.', 'TEPEAPULCO'], ['Zapotlán de Juárez', 'TIZAYUCA'], ['Tolcayuca', 'TIZAYUCA'],
