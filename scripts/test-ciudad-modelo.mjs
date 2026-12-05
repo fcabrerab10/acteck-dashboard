@@ -1,6 +1,7 @@
 // Acteck Ciudad · modelo puro. node --test scripts/test-ciudad-modelo.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import * as MODELO from '../src/modules/ciudad/modelo.js';
 import { ALIAS, expandirAbrev, nombreCorto, idReunion, textoEtiqueta, conteoTareas, colorCuenta, sedeDeCuenta, nombreSucursal, estatusBarco, comoLista, diasCedis, diasTexto, tonoDias, estadoDias, motivoDias, cuantos, construirModelo, ciudadDeSucursal, CIUDADES, posDe, capasVisibles, DETALLE, esChico, etiquetasSinEncimar, encuadre, campus, encimaDelCampus, juntarCapas, capaVisible, vistaMapa, EXTREMOS_MEXICO, ZOOM_MAX, ZOOM_MIN, zoomEnRango, pinCiudad, enLaBase, vistaCiudad, nivelVista, ciudadesTop, planoMini, leerVista, claveVista, tarjetaDe, resumenBanco, resumenTorre, racksPorMarca, acomodoRacks, demanda3Meses, ponerPosEnPuerto, listaCorta, reunionesDelDia, acomodoEscritorios, presenciaPersonas, topSkus, pesosCorto, recursosBarra, burbujasAtencion, misionesDelDia, capaCiudades, CAPA_TONOS, cuotasPorCuenta, bitacoraEventos, pensamientos, circuitoVendedor, tramoActual, rumboBarcos, repartoPorEstado, CIUDAD_POR_ESTADO, cadenaSuministro, cintasCadena, cuotaRitmo, celebraciones, momentosTiempo, datosEnFecha, eventosCalendario, camionesTemporada, ventanasOficina, formaArbol, rebote, saltito, RECORRIDO, recorridoVisto, capasSonido, gestoDosDedos, paseantesDistrito, nombreCiudad, cifraCorta, norm, PX, K, aPx, PX_ORIGEN, pxAEscena, ORIGEN, COLOR_CUENTA, hexCss, SEDE_POR_CUENTA, RECORRIDO_CLAVE, fechaHoy, sinNulos, listasDatos, LISTAS_DATOS, fechaIso, plural, pluralEs, enMinutos, llegaBarco, numero, unirTexto, tituloCamion, vaA, nombrePersona, nombreTienda, leyendaCuentas, porcentaje, dsoTexto, temperaturaTexto, pendientesTexto, piezasTexto, haceDias, faltanDias, plazoEsp, diaLocal, piezasMes, fechaCorta, carteraPorCuenta, tonoCartera, tonoCarteraCuenta, tonoBanco, tonoCuota, tonoActivas, textoSync, fuenteSync, claveSku, claveTexto , siNo, esClase, piezasSiHay, contenedorCerrado, globoPersona, estadoPresencia, tituloContenedor, tituloReunion, tituloTarea, nombreVendedor } from '../src/modules/ciudad/modelo.js';
 
 const hoy = new Date(2026, 9, 5, 11, 0);
@@ -4494,4 +4495,22 @@ test('etiquetasSinEncimar(): rejilla igual a todas contra todas; fuera de pantal
   for (const p of [null, {}, { w: 0, h: 600 }, { w: NaN, h: 1 }, 'x']) assert.deepEqual(etiquetasSinEncimar([c(5000, 0), c(0, 0)], 4, p), [true, true], `pantalla ${JSON.stringify(p)} → sin recorte`);
   const muchas = Array.from({ length: 1500 }, (_, i) => c((i % 50) * 30 - 750, Math.floor(i / 50) * 12 - 180, i % 3));
   const t0 = performance.now(); for (let i = 0; i < 20; i++) etiquetasSinEncimar(muchas, 4, { w: 1600, h: 900 }); assert.ok(performance.now() - t0 < 200, '1 500 etiquetas × 20 cuadros en < 200 ms');
+});
+
+test('robustez: ninguna función exportada del modelo lanza error ni devuelve «NaN/undefined/[object Object]» con entradas raras (4.19.117)', () => {
+  const raros = [undefined, null, NaN, Infinity, -Infinity, -1, 0, 1e15, -0.4, '', 'abc', '  ', '12,5', '$1,000', {}, [], [null], [{}], true, '2026-13-45', new Date('x'), { x: NaN }, { nombre: { a: 1 } }, { titulo: {} }];
+  const opciones = [undefined, null, NaN, 'x', {}, []];
+  const feo = /NaN|undefined|\[object Object\]/;
+  const busca = (v, d = 0, vistos = new Set()) => { if (d > 4 || v == null) return null; if (typeof v === 'string') return feo.test(v) ? v : null; if (typeof v !== 'object' || vistos.has(v)) return null; vistos.add(v); for (const x of Object.values(v)) { const r = busca(x, d + 1, vistos); if (r) return r; } return null; };
+  const fallas = [];
+  for (const [k, f] of Object.entries(MODELO)) {
+    if (typeof f !== 'function') continue;
+    for (const a of raros) for (const b of opciones) {
+      let r; try { r = f(a, b); } catch (e) { fallas.push(`${k}(${String(a)}, ${String(b)}) lanzó: ${e.message}`); continue; }
+      const m = busca(r); if (m) fallas.push(`${k}(${String(a)}, ${String(b)}) → «${m.slice(0, 60)}»`);
+    }
+  }
+  assert.deepEqual(fallas.slice(0, 5), []);
+  assert.equal(globoPersona({ actividad: 'Cotizar' }, null), 'ahora: Cotizar'); assert.equal(globoPersona({ actividad: 'Cotizar' }, 'x'), 'ahora: Cotizar');
+  assert.equal(globoPersona({ actividad: 'Cotizar' }, { dentro: 1 }), 'pendiente principal: Cotizar');
 });

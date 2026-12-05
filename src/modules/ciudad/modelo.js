@@ -2172,8 +2172,9 @@ function textoGlobo(v) { const t = v == null ? '' : String(v).replace(/\s+/g, ' 
 export function estadoPresencia(p) {
   return norm(textoGlobo(p?.presencia?.estado)).toLowerCase(); // « Reunión » → 'reunion', 'VIAJE' → 'viaje'
 }
-export function globoPersona(p, { dentro = false } = {}) {
+export function globoPersona(p, op) { // 4.19.117: opciones null o que no son objeto → como sin opciones (antes lanzaba error)
   if (!p) return '';
+  const dentro = !!(op && typeof op === 'object' && op.dentro);
   const e = estadoPresencia(p), tit = textoGlobo(p.presencia?.titulo), act = tituloTarea(textoGlobo(p.actividad));
   const con = (pre) => (tit ? `${pre}: ${tit}` : pre);
   if (!dentro && p.generico) return 'equipo';
