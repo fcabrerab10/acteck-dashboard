@@ -3758,7 +3758,7 @@ test('ciudadDeSucursal(): Coahuila a la vecina más cercana; Matamoros Coah. ya 
     ['Arteaga Coah.', 'SALTILLO'], ['General Cepeda', 'SALTILLO'], ['Frontera Coah.', 'MONCLOVA'], ['Castaños', 'MONCLOVA'], ['Nadadores', 'MONCLOVA'],
     ['Escobedo Coah.', 'MONCLOVA'], ['Juárez Coah.', 'SABINAS'], ['Allende Coahuila', 'PIEDRAS NEGRAS'], ['Viesca', 'PARRAS'], ['Lamadrid', 'CUATRO CIENEGAS'],
     ['Palaú', 'MUZQUIZ'], ['Hidalgo Coah.', 'NUEVO LAREDO'], ['Jiménez Coah.', 'CIUDAD ACUNA'], ['Sierra Mojada', 'TLAHUALILO'],
-    ['Matamoros', 'MATAMOROS'], ['Juárez', 'CIUDAD JUAREZ'], ['Escobedo NL', 'MONTERREY'], ['Ramos Arizpe', 'SALTILLO'], ['Jiménez Chih.', 'CHIHUAHUA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+    ['Matamoros', 'MATAMOROS'], ['Juárez', 'CIUDAD JUAREZ'], ['Escobedo NL', 'MONTERREY'], ['Ramos Arizpe', 'SALTILLO'], ['Jiménez Chih.', 'PARRAL']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
   for (const n of ['Frontera', 'Allende', 'San Pedro', 'Arteaga', 'Nava', 'General']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
 });
 test('ciudadDeSucursal(): Michoacán a la vecina más cercana; Gabriel Zamora ya no en Zamora ni Juárez Mich. en Chihuahua (4.19.93)', () => {
@@ -3787,6 +3787,17 @@ test('ciudadDeSucursal(): el nombre del estado ya no le gana a la ciudad (Mazatl
     ['Toluca México', 'TOLUCA'], ['Sinaloa', 'CULIACAN'], ['Suc Sinaloa', 'CULIACAN'], ['Nuevo León', 'MONTERREY'], ['León Nuevo León', 'LEON'], ['SUC ESTADO DE MEXICO', 'TOLUCA'],
     ['México', 'CIUDAD DE MEXICO'], ['Suc México', 'CIUDAD DE MEXICO'], ['Zacatecas Centro', 'ZACATECAS'], ['San Luis Potosí', 'SAN LUIS POTOSI'], ['Guadalajara Jalisco', 'GUADALAJARA']])
     assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+});
+test('ciudadDeSucursal(): Chihuahua: Ciudad Cuauhtémoc al catálogo; Guadalupe y Calvo ya no en Monterrey (4.19.98)', () => {
+  for (const [n, c] of [['Ciudad Cuauhtémoc', 'CIUDAD CUAUHTEMOC'], ['Cd. Cuauhtémoc', 'CIUDAD CUAUHTEMOC'], ['Cuauhtémoc Chih.', 'CIUDAD CUAUHTEMOC'], ['Anáhuac Chihuahua', 'CIUDAD CUAUHTEMOC'],
+    ['Creel', 'CIUDAD CUAUHTEMOC'], ['Ciudad Cuauhtémoc Chis.', 'FRONTERA COMALAPA'], ['Cuauhtémoc Col.', 'COLIMA'], ['Camargo Chih.', 'DELICIAS'], ['Meoqui', 'DELICIAS'],
+    ['Ciudad Jiménez', 'PARRAL'], ['Jiménez Chih.', 'PARRAL'], ['Guadalupe y Calvo', 'GUACHOCHI'], ['Batopilas', 'GUACHOCHI'], ['Guadalupe D.B.', 'CIUDAD JUAREZ'],
+    ['Práxedis G. Guerrero', 'CIUDAD JUAREZ'], ['Villa Ahumada', 'CIUDAD JUAREZ'], ['Colonia Juárez Chih.', 'NUEVO CASAS GRANDES'], ['Madera Chih.', 'NUEVO CASAS GRANDES'],
+    ['Janos', 'NUEVO CASAS GRANDES'], ['Coyame', 'OJINAGA'], ['Matamoros Chih.', 'PARRAL'], ['Aldama Chihuahua', 'CHIHUAHUA'], ['Camargo Tamps.', 'REYNOSA'],
+    ['Galeana NL', 'MONTEMORELOS'], ['San Buenaventura', 'MONCLOVA'], ['Matamoros', 'MATAMOROS'], ['Guadalupe', 'MONTERREY'], ['Cuauhtemoc CDMX', 'CIUDAD DE MEXICO']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Cuauhtémoc', 'Suc Cuauhtémoc', 'Camargo', 'Jiménez', 'Madera', 'Galeana', 'Anáhuac', 'Aldama', 'Santa Bárbara']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('CIUDAD CUAUHTEMOC'), 'Ciudad Cuauhtémoc'); assert.equal(CIUDAD_POR_ESTADO.CHIHUAHUA, 'CHIHUAHUA');
 });
 test('ciudadDeSucursal(): Sonora a la vecina más cercana; San Luis Río Colorado ya no en San Luis Potosí (4.19.97)', () => {
   for (const [n, c] of [['San Luis Río Colorado', 'MEXICALI'], ['San Luis Río Colorado, Sonora', 'MEXICALI'], ['San Luis R.C.', 'MEXICALI'], ['SLRC', 'MEXICALI'],

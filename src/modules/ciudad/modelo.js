@@ -644,6 +644,9 @@ export const CIUDADES = {
   AMEALCO: { lat: 20.19, lon: -100.14, estado: 'QUERETARO' },
   // 4.19.87: Zacatecas (norte), sin cambiar `CIUDAD_POR_ESTADO`.
   'RIO GRANDE': { lat: 23.83, lon: -103.03, estado: 'ZACATECAS' },
+  // 4.19.98: Chihuahua (sierra), sin cambiar `CIUDAD_POR_ESTADO`. «Cuauhtémoc» suelto no cae aquí (alcaldía de CDMX, Col.); hay otra
+  // Ciudad Cuauhtémoc en Chiapas («… Chis.» → Frontera Comalapa).
+  'CIUDAD CUAUHTEMOC': { lat: 28.41, lon: -106.86, estado: 'CHIHUAHUA' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -3079,6 +3082,34 @@ const ALIAS = {
     for (const [k, v] of Object.entries(vecina)) for (const e of ['SON', 'SONORA']) m[`${k} ${e}`] = v;
     return m;
   })(),
+  // 4.19.98: Chihuahua a la vecina más cercana del catálogo. Antes Ciudad Cuauhtémoc (~180 mil hab.) no caía en ninguna (ahora
+  // tiene ciudad propia), «Guadalupe y Calvo» y «Guadalupe D.B.» caían en Monterrey, «Colonia Juárez» en Cd. Juárez y Camargo,
+  // Jiménez, Meoqui, Creel, Madera, Ascensión, Janos, Ojinaga… no caían en ninguna. Las barrancas (Batopilas, Urique, Chínipas,
+  // Témoris, Uruachi, Moris) se quedan en Chihuahua aunque Choix (Sin.) quede más cerca en línea recta: la sierra los separa.
+  // Homónimos, apellidos y calles (Camargo, Jiménez, Aldama, Guerrero, Galeana, Anáhuac, Allende, Ocampo, Matamoros, Aquiles Serdán…)
+  // sólo con «Chih.»/«Chihuahua».
+  'CD CUAUHTEMOC': 'CIUDAD CUAUHTEMOC', 'CIUDAD JIMENEZ': 'PARRAL', 'CD JIMENEZ': 'PARRAL', MEOQUI: 'DELICIAS', SAUCILLO: 'DELICIAS', JULIMES: 'DELICIAS',
+  'CIUDAD DELICIAS': 'DELICIAS', 'CD DELICIAS': 'DELICIAS', 'VALLE DE ALLENDE': 'PARRAL', 'SAN FRANCISCO DEL ORO': 'PARRAL', 'VALLE DE ZARAGOZA': 'PARRAL',
+  HUEJOTITAN: 'PARRAL', BALLEZA: 'PARRAL', 'GUADALUPE Y CALVO': 'GUACHOCHI', NONOAVA: 'GUACHOCHI', BATOPILAS: 'GUACHOCHI', URIQUE: 'GUACHOCHI',
+  CHINIPAS: 'GUACHOCHI', TEMORIS: 'GUACHOCHI', GUAZAPARES: 'GUACHOCHI', CREEL: 'CIUDAD CUAUHTEMOC', BOCOYNA: 'CIUDAD CUAUHTEMOC', CARICHI: 'CIUDAD CUAUHTEMOC',
+  CUSIHUIRIACHI: 'CIUDAD CUAUHTEMOC', BACHINIVA: 'CIUDAD CUAUHTEMOC', NAMIQUIPA: 'CIUDAD CUAUHTEMOC', MATACHI: 'CIUDAD CUAUHTEMOC', TEMOSACHIC: 'CIUDAD CUAUHTEMOC',
+  MAGUARICHI: 'CIUDAD CUAUHTEMOC', BASASEACHI: 'CIUDAD CUAUHTEMOC', URUACHI: 'CIUDAD CUAUHTEMOC', MORIS: 'CIUDAD CUAUHTEMOC', 'GRAN MORELOS': 'CIUDAD CUAUHTEMOC',
+  'RIVA PALACIO': 'CIUDAD CUAUHTEMOC', SATEVO: 'DELICIAS', JANOS: 'NUEVO CASAS GRANDES', 'MATA ORTIZ': 'NUEVO CASAS GRANDES', SAMALAYUCA: 'CIUDAD JUAREZ',
+  'VILLA AHUMADA': 'CIUDAD JUAREZ', 'PRAXEDIS G GUERRERO': 'CIUDAD JUAREZ', 'PRAXEDIS GUERRERO': 'CIUDAD JUAREZ', PRAXEDIS: 'CIUDAD JUAREZ',
+  'GUADALUPE D B': 'CIUDAD JUAREZ', 'GUADALUPE DB': 'CIUDAD JUAREZ', 'GUADALUPE DISTRITO BRAVOS': 'CIUDAD JUAREZ', COYAME: 'OJINAGA', 'MANUEL BENAVIDES': 'OJINAGA',
+  ...(() => {
+    const m = {}, vecina = { CUAUHTEMOC: 'CIUDAD CUAUHTEMOC', 'CIUDAD CUAUHTEMOC': 'CIUDAD CUAUHTEMOC', ANAHUAC: 'CIUDAD CUAUHTEMOC', GUERRERO: 'CIUDAD CUAUHTEMOC',
+      'CIUDAD GUERRERO': 'CIUDAD CUAUHTEMOC', 'VICENTE GUERRERO': 'CIUDAD CUAUHTEMOC', 'BELISARIO DOMINGUEZ': 'CIUDAD CUAUHTEMOC', 'DR BELISARIO DOMINGUEZ': 'CIUDAD CUAUHTEMOC',
+      'LA JUNTA': 'CIUDAD CUAUHTEMOC', OCAMPO: 'CIUDAD CUAUHTEMOC', CAMARGO: 'DELICIAS', 'CIUDAD CAMARGO': 'DELICIAS', 'CD CAMARGO': 'DELICIAS', ROSALES: 'DELICIAS',
+      'LAZARO CARDENAS': 'DELICIAS', JIMENEZ: 'PARRAL', 'SANTA BARBARA': 'PARRAL', MATAMOROS: 'PARRAL', ALLENDE: 'PARRAL', CORONADO: 'PARRAL', LOPEZ: 'PARRAL',
+      'EL TULE': 'PARRAL', ROSARIO: 'PARRAL', MORELOS: 'GUACHOCHI', ALDAMA: 'CHIHUAHUA', 'SANTA ISABEL': 'CHIHUAHUA', 'AQUILES SERDAN': 'CHIHUAHUA',
+      'SANTA EULALIA': 'CHIHUAHUA', ASCENSION: 'NUEVO CASAS GRANDES', MADERA: 'NUEVO CASAS GRANDES', BUENAVENTURA: 'NUEVO CASAS GRANDES',
+      'SAN BUENAVENTURA': 'NUEVO CASAS GRANDES', 'IGNACIO ZARAGOZA': 'NUEVO CASAS GRANDES', 'GOMEZ FARIAS': 'NUEVO CASAS GRANDES', GALEANA: 'NUEVO CASAS GRANDES',
+      'COLONIA JUAREZ': 'NUEVO CASAS GRANDES', AHUMADA: 'CIUDAD JUAREZ' };
+    for (const [k, v] of Object.entries(vecina)) for (const e of ['CHIH', 'CHIHUAHUA']) m[`${k} ${e}`] = v;
+    for (const e of ['CHIS', 'CHIAPAS']) m[`CIUDAD CUAUHTEMOC ${e}`] = 'FRONTERA COMALAPA';
+    return m;
+  })(),
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
@@ -3112,7 +3143,8 @@ const PARCIAL_GENERICO = new Set(['HIDALGO', 'VALLE', 'VALLE DE', 'SANTIAGO', 'B
   'CABO', 'CORRIENTES', 'ATEMAJAC', 'BRIZUELA', 'DE BRIZUELA', 'ATEMAJAC DE',
   'AHUALULCO', 'MERCADO', 'DE MERCADO', 'AHUALULCO DE', 'IXTLAHUACAN DEL', 'DEL RIO',
   'TAMAZULA', 'GORDIANO', 'DE GORDIANO', 'TAMAZULA DE',
-  'JALPAN', 'SERRA', 'DE SERRA', 'JALPAN DE']);
+  'JALPAN', 'SERRA', 'DE SERRA', 'JALPAN DE',
+  'CUAUHTEMOC']);
 const ESTADO_TEXTO = new Set([...ESTADO_NOMBRE, 'MEXICO', 'ESTADO DE MEXICO', 'EDO MEX', 'EDO DE MEXICO', 'BAJA CALIFORNIA NORTE']);
 // 4.19.96: los estados que también son ciudad del catálogo («SAN LUIS POTOSI», «ZACATECAS») entran aquí para apartarse antes que
 // un alias más corto dentro de ellos («SAN LUIS» → SLP le ganaba a «CIUDAD VALLES SAN LUIS POTOSI»).
