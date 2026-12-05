@@ -4562,3 +4562,21 @@ test('Puerto: conteos sobre todos los contenedores, no sólo los 12 dibujados (4
   // Sin `conteo` (modelo viejo o armado a mano) cuenta las listas que trae, como antes.
   assert.equal(Object.fromEntries(tarjetaDe({ tipo: 'puerto' }, { puerto: { barcos: [{ llegaEnDias: 1 }], conteo: 'x' } }).numeros).Navegando, '1');
 });
+
+test('4.19.121 · sala de juntas: la ventana de 4 reuniones incluye la que está en curso', () => {
+  const { ventanaAgenda } = MODELO;
+  const r = (h, estado) => ({ hora: `${h}:00`, titulo: `R${h}`, estado });
+  const ag = [r(8, 'hecha'), r(9, 'hecha'), r(10, 'hecha'), r(11, 'hecha'), r(12, 'hecha'), r(13, 'hecha'), r(14, 'en curso'), r(15, 'próxima'), r(16, 'próxima'), r(17, 'próxima'), r(18, 'próxima')];
+  assert.deepEqual(ventanaAgenda(ag).map((x) => x.titulo), ['R13', 'R14', 'R15', 'R16', 'R17']);
+  assert.deepEqual(ventanaAgenda(ag, 3).map((x) => x.titulo), ['R13', 'R14', 'R15']);
+  // Al final de la lista no se pasa: se completa hacia atrás.
+  assert.deepEqual(ventanaAgenda(ag.slice(0, 8)).map((x) => x.titulo), ['R11', 'R12', 'R13', 'R14', 'R15']);
+  assert.deepEqual(ventanaAgenda(ag.map((x) => ({ ...x, estado: 'hecha' }))).map((x) => x.titulo), ['R14', 'R15', 'R16', 'R17', 'R18']);
+  assert.deepEqual(ventanaAgenda(ag.map((x) => ({ ...x, estado: 'próxima' }))).map((x) => x.titulo), ['R8', 'R9', 'R10', 'R11', 'R12']);
+  assert.deepEqual(ventanaAgenda(ag.slice(0, 3)).length, 3);
+  assert.deepEqual(ventanaAgenda(null), []);
+  const m = { oficina: { agenda: ag } };
+  const filas = tarjetaDe({ tipo: 'sala' }, m).numeros.map((x) => x[0]);
+  assert.ok(filas.includes('14:00 · ahora'), filas.join(', '));
+  assert.deepEqual(filas, ['13:00 · ✓', '14:00 · ahora', '15:00', '16:00']);
+});

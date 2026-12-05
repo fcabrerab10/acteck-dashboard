@@ -1489,6 +1489,14 @@ const duracionMin = (d) => {
 // 4.19.17: id de la reunión en misiones y bitácora: con id del calendario no chocan dos reuniones distintas a la misma hora con el
 // mismo título (p. ej. dos «N/A» → «Reunión»: la bitácora tiraba una y las misiones repetían la llave).
 export function idReunion(r) { const id = unirTexto(r?.id); return id ? `reunion-id-${id}` : `reunion-${unirTexto(r?.hora)}-${unirTexto(r?.titulo)}`; }
+// 4.19.121: hasta `n` reuniones de la lista (ya ordenada) para la tarjeta de la sala: desde la anterior a la primera que no está
+// hecha (contexto), sin pasarse del final; si todas están hechas, las últimas `n`.
+export function ventanaAgenda(ag, n = 5) {
+  const l = comoLista(ag).filter(Boolean), k = Math.max(1, Math.floor(numero(n)) || 5);
+  if (l.length <= k) return l;
+  const i = l.findIndex((r) => r.estado !== 'hecha'), ini = i < 0 ? l.length - k : Math.min(Math.max(0, i - 1), l.length - k);
+  return l.slice(ini, ini + k);
+}
 export function reunionesDelDia(reuniones = [], hoy = new Date()) {
   hoy = fechaHoy(hoy);
   const ahora = hoy.getHours() * 60 + hoy.getMinutes();
@@ -2552,7 +2560,9 @@ export function tarjetaDe(tag, modelo) {
   } else if (tag.tipo === 'sala' && m.oficina) {
     // Sala de juntas (interior de la oficina, 3.90.38): las reuniones de hoy en orden; en curso = ámbar.
     const ag = sn(m.oficina.agenda);
-    t.numeros = ag.length ? ag.slice(0, 5).map((r) => [`${r.hora}${r.estado === 'en curso' ? ' · ahora' : r.estado === 'hecha' ? ' · ✓' : ''}`, r.titulo]) : [['Reuniones hoy', 'ninguna']];
+    // 4.19.121: con más de 4 reuniones (la tarjeta lleva 4 renglones) la ventana arranca en la anterior a la primera sin terminar (`ventanaAgenda`); antes salían
+    // las 4 primeras y, con la mañana ya hecha, la reunión en curso y las próximas no aparecían.
+    t.numeros = ag.length ? ventanaAgenda(ag, 4).map((r) => [`${r.hora}${r.estado === 'en curso' ? ' · ahora' : r.estado === 'hecha' ? ' · ✓' : ''}`, r.titulo]) : [['Reuniones hoy', 'ninguna']];
     t.estado = ag.some((r) => r.estado === 'en curso') ? 'ambar' : 'verde';
   } else if ((tag.tipo === 'cedis' || tag.tipo === 'montacargas') && m.cedis) {
     const c = m.cedis, d = diasCedis(c.dias), ag = agotadosCedis(c.agotados); // 4.19.118: «Agotados con demanda» de Inicio junto a los SKUs (la tarjeta lleva 4 renglones)
