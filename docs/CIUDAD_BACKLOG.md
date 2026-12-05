@@ -178,6 +178,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (3.90.81) Pruebas de coherencia: proyección (GDL en el origen, rumbos de Monterrey/Mérida/Tijuana), coordenadas del catálogo dentro de México, cada cuenta con color y sede existente, `CIUDAD_POR_ESTADO` válido, `hexCss` y `norm`.
   - [x] (3.90.82) Legibilidad de nombres: `nombreCiudad()` puro y probado (acentos «San Luis Potosí», «Ciudad Juárez», conectores en minúscula «Lagos de Moreno», CDMX) en etiquetas, pines, tarjetas de ciudad/camión/vendedor, buscador y minimapa.
   - [x] (4.12.1) Tarjeta de la oficina: pendientes/hechas/genéricos en texto o negativos ya no se concatenan ni restan.
+  - [x] (4.19.119) 2026-12-05 04:16 · Tarjeta del puerto contra su lista: `puerto.barcos` se recorta a 12 (y `tarimas` a 8) para dibujar, y la tarjeta contaba «Navegando», «ETA vencida», «Llegan en 7 días» y «Descargando» sobre esa lista recortada (con 20 contenedores decía 12). `conteoPuerto()` puro y probado cuenta todos (guardado en `puerto.conteo`); el globo «con ETA vencida / llegan en ≤ 3 días» también. Revisados sin cambio: banco vs Pagos (la Ciudad no cuenta los «rechazado» como la bandeja del celular; la de escritorio sí) y torre (ver «Necesita a Fernando»).
   - [x] (4.19.118) 2026-12-05 03:56 · Tarjeta del CEDIS contra Inicio: Inicio muestra «Agotados con demanda» (`v_vision_inventario_global.skus_agotados`) y la Ciudad no. Ahora `datos.js` lo pide junto a `v_medidas_inventario` (si esa vista falla, el CEDIS sale igual que antes) y la tarjeta dice «SKUs con stock: 80 · 7 agotados con demanda» (la tarjeta lleva 4 renglones). `agotadosCedis()` puro y probado.
   - [x] (4.19.117) 2026-12-05 03:36 · Robustez: prueba nueva que llama a TODAS las funciones exportadas de `modelo.js` con entradas raras (null, NaN, Infinity, texto, objetos/listas vacíos, fecha inválida…) y exige que ninguna lance error ni devuelva «NaN», «undefined» o «[object Object]». Encontró una: `globoPersona(p, null)` lanzaba (desestructuraba las opciones); ya se toma como sin opciones.
   - [x] (4.19.116) 2026-12-05 03:17 · Rendimiento y legibilidad de etiquetas: `etiquetasSinEncimar()` (corre en cada cuadro) busca choques en una rejilla en vez de todas contra todas (mismo resultado, probado contra la versión anterior con 120 casos al azar) y recibe la pantalla: lo que queda entero fuera de cuadro ya no compite (antes una etiqueta fuera de vista podía esconder a otra que sí se veía); medida ≤ 0 no ocupa lugar. +1 prueba. Probado en el harness (Chrome headless).
@@ -654,6 +655,7 @@ Principios que no se rompen en ninguna etapa:
 
 ## Necesita a Fernando (el agente no lo hace)
 
+- Torre de pronóstico (2026-12-05): lee `forecast_propuestas` / `forecast_propuesta_lineas` / `forecast_avisos`, pero la pantalla de propuestas está archivada (`src/_archivo/sin-uso-4.0/.../ForecastReservas.jsx`); el forecast vivo es `forecast_crm` / `forecast_crm_lotes` (Proyectos → Forecast). ¿La torre debe mostrar lotes al CRM (exportados / cargados) en lugar de propuestas? El agente no cambia qué muestra sin tu visto bueno.
 - Nombres del personal de almacén/ventas que no está en el dashboard.
 - Cualquier vista o tabla nueva en Supabase (el agente no corre migraciones).
 - `~/acteck/ciudad/.env.local` con `SUPABASE_ACCESS_TOKEN` para probar con datos reales en el harness.
@@ -665,6 +667,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-12-05 04:16 · v4.19.119 · Tarjeta del puerto: «Navegando», «ETA vencida», «Llegan en 7 días» y «Descargando» cuentan todos los contenedores, no sólo los 12 barcos / 8 tarimas que se dibujan.
 - 2026-12-05 03:56 · v4.19.118 · Tarjeta del CEDIS: muestra los SKUs agotados con demanda, como Inicio («80 · 7 agotados con demanda»).
 - 2026-12-05 03:17 · v4.19.116 · Rendimiento y legibilidad de etiquetas: `etiquetasSinEncimar()` (corre en cada cuadro) busca choques en una rejilla en vez de todas contra todas (mismo resultado, probado contra la versión anterior con 120 casos al azar) y recibe la pantalla: lo que queda entero fuera de cuadro ya no compite (antes una etiqueta fuera de vista podía esconder a otra que sí se veía); medida ≤ 0 no ocupa lugar. +1 prueba. Probado en el harness (Chrome headless).
 - 2026-12-05 02:37 · v4.19.114 · Mapa: sucursales escritas con siglas con puntos o abreviaturas («S.L.P.», «Edomex», «SN Pedro NL», «Gpe NL», «DGO», «ZAC», «TIJ», «Jalapa Ver.») ya caen en su ciudad (antes en ninguna).

@@ -4528,3 +4528,23 @@ test('CEDIS: «Agotados con demanda» como Inicio (4.19.118)', () => {
   assert.deepEqual(tarjetaDe({ tipo: 'cedis' }, sin).numeros[3], ['SKUs con stock', '80'], 'sin dato, como antes');
   assert.deepEqual(tarjetaDe({ tipo: 'cedis' }, { cedis: { valor: 1, dias: 40, skus: 5, agotados: 'x' } }).numeros[3], ['SKUs con stock', '5']);
 });
+
+test('Puerto: conteos sobre todos los contenedores, no sólo los 12 dibujados (4.19.119)', () => {
+  const { conteoPuerto } = MODELO;
+  assert.deepEqual(conteoPuerto(), { navegando: 0, tarde: 0, pronto7: 0, pronto3: 0, sinEta: 0, descargando: 0 });
+  assert.deepEqual(conteoPuerto([{ llegaEnDias: -2 }, { llegaEnDias: 2 }, { llegaEnDias: 6 }, { llegaEnDias: -1, arribo: '2026-12-01' }, {}, null, 'x'], [{}, null]),
+    { navegando: 5, tarde: 1, pronto7: 2, pronto3: 1, sinEta: 1, descargando: 1 });
+  const hoy = new Date(2026, 11, 5, 12);
+  const f = (n) => { const x = new Date(2026, 11, 5 + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+  const contenedores = [];
+  for (let i = 0; i < 20; i++) contenedores.push({ contenedor: `C${i}`, estatus: 'NAVEGANDO', piezas: 10, etd: f(-30), eta_puerto: f(i < 3 ? -2 : i < 8 ? 5 : 25) });
+  for (let i = 0; i < 11; i++) contenedores.push({ contenedor: `T${i}`, estatus: 'EN CEDIS', piezas: 10, etd: f(-40), eta_puerto: f(-5), arribo_cedis: f(-1) });
+  const m = construirModelo({ contenedores }, hoy);
+  assert.equal(m.puerto.barcos.length, 12, 'se siguen dibujando 12');
+  assert.equal(m.puerto.tarimas.length, 8, 'y 8 tarimas');
+  const v = Object.fromEntries(tarjetaDe({ tipo: 'puerto' }, m).numeros);
+  assert.equal(v.Navegando, '20'); assert.equal(v['ETA vencida'], '3'); assert.equal(v['Llegan en 7 días'], '5'); assert.equal(v.Descargando, '11');
+  assert.equal(burbujasAtencion(m).find((x) => x.lugar === 'puerto')?.texto, '3 contenedores con ETA vencida');
+  // Sin `conteo` (modelo viejo o armado a mano) cuenta las listas que trae, como antes.
+  assert.equal(Object.fromEntries(tarjetaDe({ tipo: 'puerto' }, { puerto: { barcos: [{ llegaEnDias: 1 }], conteo: 'x' } }).numeros).Navegando, '1');
+});

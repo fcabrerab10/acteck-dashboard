@@ -1084,6 +1084,25 @@ export function resumenTorre(propuestas = [], avisos = [], hoyIso = diaLocal().i
   return { abiertas: ps.filter((p) => !hay(p.cerrado_at) && est(p) !== 'cerrada').length, lineas: lineas.length, confirmadas: lineas.filter((l) => si(l.confirmado)).length, compradas: lineas.filter((l) => hay(l.comprado_at)).length, arribos7: av.length - atrasados.length, piezas7: av.reduce((s, [a]) => s + Math.max(0, N(a.piezas_a_reservar)), 0), atrasados: atrasados.length };
 }
 
+// Pulido (4.19.119): conteos del puerto sobre TODOS los contenedores, no sólo los dibujados (`puerto.barcos` se recorta a 12
+// y `puerto.tarimas` a 8): con más contenedores la tarjeta decía «Navegando 12» / «Descargando 8» y el globo podía quedarse
+// corto. Mismas reglas que tenían la tarjeta (llegan en 7 días, ETA vencida, sin ETA) y el globo (llegan en ≤ 3 días).
+export function conteoPuerto(barcos = [], tarimas = []) {
+  const bs = comoLista(barcos).filter((x) => x && typeof x === 'object');
+  const d = (x) => (Number.isFinite(x.llegaEnDias) ? x.llegaEnDias : null);
+  const enMar = bs.filter((x) => !x.arribo);
+  return {
+    navegando: bs.length,
+    tarde: enMar.filter((x) => d(x) != null && d(x) < 0).length,
+    pronto7: bs.filter((x) => d(x) != null && d(x) >= 0 && d(x) <= 7).length,
+    pronto3: enMar.filter((x) => d(x) != null && d(x) >= 0 && d(x) <= 3).length,
+    sinEta: bs.filter((x) => d(x) == null).length,
+    descargando: comoLista(tarimas).filter(Boolean).length,
+  };
+}
+// El conteo guardado por `construirModelo` (lista completa) o, si no viene, el de las listas dibujadas (como antes).
+const conteoDe = (p) => (p && typeof p.conteo === 'object' && p.conteo && Number.isFinite(p.conteo.navegando) ? p.conteo : conteoPuerto(p?.barcos, p?.tarimas));
+
 // «Hoy en Acteck» (etapa 4, 3.90.46): misiones del día para la lista con «Ir». Junta las alertas de las burbujas (banco,
 // puerto, CEDIS), las reuniones de hoy (en curso / próximas; las hechas quedan al final con ✓) y los contenedores que se
 // están descargando. Cada misión trae `ir` (a dónde vuela la cámara) y `tarjeta` (qué tarjeta abre). Rojo, ámbar, luego por hora.
@@ -2438,9 +2457,8 @@ export function burbujasAtencion(m, hoy = new Date()) {
   if (b && tonoC === 'rojo') out.push({ lugar: 'banco', icono: '🏦', nivel: 'rojo', texto: `Cartera vencida ${pesos(b.carteraVencida)}` });
   else if (b && numero(b.pagosVencidos) > 0) out.push({ lugar: 'banco', icono: '🏦', nivel: 'rojo', texto: plural(b.pagosVencidos, 'pago vencido', 'pagos vencidos') }); // 4.7.9: «1» en texto ya no dice «1 pagos vencidos»
   else if (tonoC === 'ambar') out.push({ lugar: 'banco', icono: '🏦', nivel: 'ambar', texto: `Cartera vencida ${pesos(b.carteraVencida)}` });
-  const barcos = comoLista(m.puerto?.barcos).filter(Boolean); // 4.3.3: renglones nulos no truenan; 4.7.59: algo que no es lista → sin barcos (antes error)
-  const tarde = barcos.filter((x) => !x.arribo && x.llegaEnDias != null && x.llegaEnDias < 0).length;
-  const pronto = barcos.filter((x) => !x.arribo && x.llegaEnDias != null && x.llegaEnDias >= 0 && x.llegaEnDias <= 3).length;
+  // 4.3.3/4.7.59: renglones nulos o algo que no es lista no truenan; 4.19.119: cuenta todos los contenedores, no sólo los 12 dibujados.
+  const { tarde, pronto3: pronto } = conteoDe(m.puerto);
   if (tarde) out.push({ lugar: 'puerto', icono: '🚢', nivel: 'rojo', texto: `${plural(tarde, 'contenedor', 'contenedores')} con ETA vencida` });
   else if (pronto) out.push({ lugar: 'puerto', icono: '🚢', nivel: 'ambar', texto: `${pronto === 1 ? '1 contenedor llega' : `${plural(pronto, 'contenedor', 'contenedores')} llegan`} en ≤ 3 días` });
   const oc = Math.round(numero(m.ocDetenidas)); // 4.7.19: «1,200» en texto cuenta; alerta `oc_detenida` (pedidos de cliente detenidos) → CEDIS
@@ -2561,10 +2579,10 @@ export function tarjetaDe(tag, modelo) {
       t.estado = b.llegaEnDias == null ? 'ambar' : b.llegaEnDias < 0 ? 'rojo' : 'verde';
     }
   } else if (tag.tipo === 'puerto' && m.puerto) {
-    const p = m.puerto, b = sn(p.barcos), d = (x) => (Number.isFinite(x.llegaEnDias) ? x.llegaEnDias : null);
-    const pronto = b.filter((x) => d(x) != null && d(x) >= 0 && d(x) <= 7).length, tarde = b.filter((x) => !x.arribo && d(x) != null && d(x) < 0).length; // 4.12.20: los atrasados ya no cuentan como «llegan en 7 días»
-    t.numeros = [['Navegando', num(b.length)], tarde ? ['ETA vencida', num(tarde)] : ['Piezas en el mar', num(p.totalPiezas)], ['Llegan en 7 días', num(pronto)], ['Descargando', num(sn(p.tarimas).length)]];
-    t.estado = tarde ? 'rojo' : b.some((x) => d(x) == null) ? 'ambar' : 'verde'; // 4.12.20: rojo como su globo «con ETA vencida» (antes verde)
+    // 4.12.20: los atrasados ya no cuentan como «llegan en 7 días»; 4.19.119: conteos sobre todos los contenedores (`conteoPuerto`).
+    const p = m.puerto, c = conteoDe(p), tarde = c.tarde;
+    t.numeros = [['Navegando', num(c.navegando)], tarde ? ['ETA vencida', num(tarde)] : ['Piezas en el mar', num(p.totalPiezas)], ['Llegan en 7 días', num(c.pronto7)], ['Descargando', num(c.descargando)]];
+    t.estado = tarde ? 'rojo' : c.sinEta > 0 ? 'ambar' : 'verde'; // 4.12.20: rojo como su globo «con ETA vencida» (antes verde)
   } else if (tag.tipo === 'banco' && m.banco) {
     const b = m.banco;
     // 4.7.81: como la cartera de Inicio, la vencida dice su % del saldo total y las cuentas el DSO ponderado (la tarjeta es de 4 renglones).
@@ -3899,7 +3917,7 @@ export function construirModelo(d, hoy = new Date()) {
     if (arribo && dias(hoyIso, arribo) <= 0) tarimas.push(reg); else barcos.push(reg);
   }
   barcos.sort((a, b) => b.progreso - a.progreso);
-  const puerto = { barcos: barcos.slice(0, 12), tarimas: tarimas.slice(0, 8), totalPiezas: barcos.reduce((s, b) => s + b.piezas, 0), totalFob: barcos.reduce((s, b) => s + b.fob, 0) };
+  const puerto = { barcos: barcos.slice(0, 12), tarimas: tarimas.slice(0, 8), conteo: conteoPuerto(barcos, tarimas), totalPiezas: barcos.reduce((s, b) => s + b.piezas, 0), totalFob: barcos.reduce((s, b) => s + b.fob, 0) };
 
   // ── Distritos (ciudades) con tiendas por cuenta ──
   const porCiudad = new Map();
