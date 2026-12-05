@@ -45,7 +45,7 @@ test('sucursales → ciudad', () => {
   // 4.7.53: palabras completas y el alias más largo gana
   for (const x of ['NAPOLEON', 'MONTE', 'PANTEON', 'COLIMAN']) assert.equal(ciudadDeSucursal(x).ciudad, null, `«${x}» no es una ciudad`);
   assert.equal(ciudadDeSucursal('SUC ESTADO DE MEXICO').ciudad, 'TOLUCA');
-  assert.equal(ciudadDeSucursal('Baja California Sur Los Cabos').ciudad, 'LA PAZ');
+  assert.equal(ciudadDeSucursal('Baja California Sur').ciudad, 'LA PAZ'); assert.equal(ciudadDeSucursal('Baja California Sur Los Cabos').ciudad, 'LOS CABOS'); // 4.19.96: la ciudad le gana al estado
   assert.equal(ciudadDeSucursal('Galerías León').ciudad, 'LEON');
   assert.equal(ciudadDeSucursal('GDL1').ciudad, 'GUADALAJARA');
   assert.equal(ciudadDeSucursal('MTY-SUR').ciudad, 'MONTERREY');
@@ -3779,6 +3779,21 @@ test('ciudadDeSucursal(): Nuevo León a la vecina más cercana; Juárez NL ya no
     ['Cadereyta Qro.', 'TEQUISQUIAPAN'], ['Allende Coah.', 'PIEDRAS NEGRAS'], ['Juárez', 'CIUDAD JUAREZ']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
   for (const n of ['García', 'Santiago', 'Linares', 'Plaza Linares', 'China', 'Anáhuac', 'Dr. González', 'Mina', 'CADEREYTA']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
   assert.equal(ciudadDeSucursal('General').virtual, true);
+});
+test('ciudadDeSucursal(): el nombre del estado ya no le gana a la ciudad (Mazatlán Sinaloa ya no en Culiacán) (4.19.96)', () => {
+  for (const [k, v] of Object.entries(CIUDADES)) assert.equal(ciudadDeSucursal(`${k} ${v.estado}`).ciudad, k, `${k} ${v.estado}`);
+  for (const [n, c] of [['Mazatlán Sinaloa', 'MAZATLAN'], ['Torreón, Coahuila', 'TORREON'], ['Puerto Vallarta Jalisco', 'PUERTO VALLARTA'], ['Fresnillo Zacatecas', 'FRESNILLO'],
+    ['Ciudad Valles San Luis Potosí', 'CIUDAD VALLES'], ['Xalapa Veracruz', 'XALAPA'], ['Mazatlán, Sinaloa, México', 'MAZATLAN'], ['Veracruz México', 'VERACRUZ'],
+    ['Toluca México', 'TOLUCA'], ['Sinaloa', 'CULIACAN'], ['Suc Sinaloa', 'CULIACAN'], ['Nuevo León', 'MONTERREY'], ['León Nuevo León', 'LEON'], ['SUC ESTADO DE MEXICO', 'TOLUCA'],
+    ['México', 'CIUDAD DE MEXICO'], ['Suc México', 'CIUDAD DE MEXICO'], ['Zacatecas Centro', 'ZACATECAS'], ['San Luis Potosí', 'SAN LUIS POTOSI'], ['Guadalajara Jalisco', 'GUADALAJARA']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+});
+test('ciudadDeSucursal(): Sinaloa a la vecina más cercana; Sinaloa de Leyva ya no en Culiacán (4.19.96)', () => {
+  for (const [n, c] of [['Sinaloa de Leyva', 'GUASAVE'], ['Rosario Sin.', 'ESCUINAPA'], ['Rosario Sinaloa', 'ESCUINAPA'], ['Concordia Sin.', 'MAZATLAN'], ['Cosalá', 'ELOTA'],
+    ['Angostura Sin.', 'GUAMUCHIL'], ['San Ignacio Sinaloa', 'ELOTA'], ['Eldorado', 'CULIACAN'], ['Costa Rica Sin.', 'CULIACAN'], ['Juan José Ríos', 'LOS MOCHIS'],
+    ['Topolobampo', 'LOS MOCHIS'], ['Villa Unión Sin.', 'MAZATLAN'], ['La Cruz Sin.', 'ELOTA'], ['Teacapán', 'ESCUINAPA'], ['San Blas Sin.', 'EL FUERTE'], ['San Blas Nay.', 'SANTIAGO IXCUINTLA']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Rosario', 'El Rosario', 'Concordia', 'Angostura', 'San Ignacio', 'El Dorado', 'Costa Rica', 'Villa Unión']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
 });
 test('ciudadDeSucursal(): Tamaulipas a la vecina más cercana; Tula Tamps. ya no en Hidalgo (4.19.95)', () => {
   for (const [n, c] of [['Tula Tamps.', 'CIUDAD MANTE'], ['Mante Tamps.', 'CIUDAD MANTE'], ['Río Bravo', 'REYNOSA'], ['Valle Hermoso Tamps.', 'MATAMOROS'],

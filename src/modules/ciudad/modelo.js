@@ -2823,7 +2823,7 @@ const ALIAS = {
   'PURISIMA GTO': 'PURISIMA DEL RINCON', 'SANTA CRUZ DE JUVENTINO ROSAS': 'JUVENTINO ROSAS', 'STA CRUZ DE JUVENTINO ROSAS': 'JUVENTINO ROSAS',
   'JUVENTINO ROSAS GTO': 'JUVENTINO ROSAS', 'VILLA DE REYES SLP': 'VILLA DE REYES',
   // 4.19.76: abreviaturas con estado (para ganarle a «JAL» y «ZAC») y nombres cortos («Acatlán Jal.», «Ixtlahuacán Jal.»).
-  'AMATITAN JAL': 'AMATITAN', 'HOSTOTIPAQUILLO JAL': 'HOSTOTIPAQUILLO', 'ACATLAN JAL': 'ACATLAN DE JUAREZ', 'ACATLAN DE JUAREZ JAL': 'ACATLAN DE JUAREZ',
+  'AMATITAN JAL': 'AMATITAN', 'HOSTOTIPAQUILLO JAL': 'HOSTOTIPAQUILLO', 'ACATLAN JAL': 'ACATLAN DE JUAREZ', 'ACATLAN DE JUAREZ JAL': 'ACATLAN DE JUAREZ', 'ACATLAN DE JUAREZ JALISCO': 'ACATLAN DE JUAREZ',
   'VILLA CORONA JAL': 'VILLA CORONA', 'SAN MARTIN HIDALGO JAL': 'SAN MARTIN HIDALGO', 'UNION DE TULA JAL': 'UNION DE TULA',
   'TENAMAXTLAN JAL': 'TENAMAXTLAN', 'IXTLAHUACAN JAL': 'IXTLAHUACAN', 'IXTLAHUACAN DE LOS MEMBRILLOS': 'IXTLAHUACAN', 'IXTLAHUACAN DE LOS MEMBRILLOS JAL': 'IXTLAHUACAN',
   'JUANACATLAN JAL': 'JUANACATLAN', 'AYOTLAN JAL': 'AYOTLAN', 'OJOCALIENTE ZAC': 'OJOCALIENTE', 'MOYAHUA ZAC': 'MOYAHUA',
@@ -3015,7 +3015,7 @@ const ALIAS = {
   AGUALEGUAS: 'SABINAS HIDALGO', VILLALDAMA: 'SABINAS HIDALGO', VALLECILLO: 'SABINAS HIDALGO', LAMPAZOS: 'SABINAS HIDALGO', 'LAMPAZOS DE NARANJO': 'SABINAS HIDALGO',
   ARAMBERRI: 'CIUDAD VICTORIA', 'DOCTOR ARROYO': 'MATEHUALA', 'MIER Y NORIEGA': 'MATEHUALA',
   // nombres del catálogo que llevan un homónimo con estado («Hidalgo N.L.», «Morelos Mich.») y si no perderían contra él.
-  'SABINAS HIDALGO N L': 'SABINAS HIDALGO', 'SAHUAYO DE MORELOS MICH': 'SAHUAYO', 'SAHUAYO DE MORELOS MICHOACAN': 'SAHUAYO',
+  'SABINAS HIDALGO N L': 'SABINAS HIDALGO', 'SABINAS HIDALGO NL': 'SABINAS HIDALGO', 'SABINAS HIDALGO NUEVO LEON': 'SABINAS HIDALGO', 'SAHUAYO DE MORELOS MICH': 'SAHUAYO', 'SAHUAYO DE MORELOS MICHOACAN': 'SAHUAYO',
   ...(() => {
     const m = {}, vecina = { JUAREZ: 'MONTERREY', 'BENITO JUAREZ': 'MONTERREY', SANTIAGO: 'MONTERREY', CADEREYTA: 'MONTERREY', GARCIA: 'MONTERREY', 'EL CARMEN': 'MONTERREY',
       CARMEN: 'MONTERREY', HIDALGO: 'MONTERREY', ABASOLO: 'MONTERREY', MINA: 'MONTERREY', MARIN: 'MONTERREY', HIGUERAS: 'MONTERREY', 'DOCTOR GONZALEZ': 'MONTERREY',
@@ -3042,6 +3042,18 @@ const ALIAS = {
     for (const [k, v] of Object.entries(vecina)) for (const e of ['TAMPS', 'TAMAULIPAS']) m[`${k} ${e}`] = v;
     return m;
   })(),
+  // 4.19.96: Sinaloa a la vecina más cercana del catálogo. Antes «Sinaloa de Leyva» caía en Culiacán (por el estado) y Rosario,
+  // Concordia, Cosalá, Angostura, San Ignacio, Eldorado, Villa Unión, Topolobampo, Juan José Ríos… no caían en ninguna.
+  // Homónimos y palabras comunes (Rosario, Concordia, Angostura, San Ignacio, Villa Unión, Costa Rica, La Cruz…) sólo con estado.
+  'SINALOA DE LEYVA': 'GUASAVE', COSALA: 'ELOTA', ELDORADO: 'CULIACAN', TOPOLOBAMPO: 'LOS MOCHIS', 'JUAN JOSE RIOS': 'LOS MOCHIS',
+  'HIGUERA DE ZARAGOZA': 'LOS MOCHIS', 'VILLA DE AHOME': 'LOS MOCHIS', TEACAPAN: 'ESCUINAPA', CHAMETLA: 'ESCUINAPA', ALTATA: 'NAVOLATO',
+  ...(() => {
+    const m = {}, vecina = { ROSARIO: 'ESCUINAPA', 'EL ROSARIO': 'ESCUINAPA', CONCORDIA: 'MAZATLAN', 'VILLA UNION': 'MAZATLAN', 'SAN IGNACIO': 'ELOTA',
+      'LA CRUZ': 'ELOTA', 'LA CRUZ DE ELOTA': 'ELOTA', ANGOSTURA: 'GUAMUCHIL', 'COSTA RICA': 'CULIACAN', 'EL DORADO': 'CULIACAN', 'SAN BLAS': 'EL FUERTE',
+      SINALOA: 'GUASAVE', 'SINALOA DE LEYVA': 'GUASAVE' };
+    for (const [k, v] of Object.entries(vecina)) for (const e of ['SIN', 'SINALOA']) m[`${k} ${e}`] = v;
+    return m;
+  })(),
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
@@ -3057,9 +3069,14 @@ export function ciudadDeSucursal(nombre) {
   if (CIUDADES[s]) return { ciudad: s, virtual: false };
   // 4.7.53: palabras completas (antes «NAPOLEON» → León y «MONTE» → Monterrey) y el alias/ciudad más largo primero (antes
   // «SUC ESTADO DE MEXICO» → CDMX por «MEXICO» y «BAJA CALIFORNIA SUR …» → Tijuana). Números y signos separan («GDL1», «MTY-SUR»).
-  const t = ` ${s.replace(/[^A-Z]+/g, ' ').trim()} `, w = t.trim();
-  for (const [k, v] of ALIAS_LARGOS) if (t.includes(` ${k} `)) return { ciudad: v, virtual: false };
-  for (const k of CIUDADES_LARGAS) if (t.includes(` ${k} `)) return { ciudad: k, virtual: false };
+  // 4.19.96: el nombre del estado («SINALOA», «COAHUILA», «ZACATECAS», «SAN LUIS POTOSI»…) sólo decide si no aparece otra ciudad:
+  // antes «MAZATLAN SINALOA» caía en Culiacán, «TORREON COAHUILA» en Saltillo y «PUERTO VALLARTA JALISCO» en Guadalajara. Se
+  // aparta (y se quita del texto, para que «NUEVO LEON» no deje «LEON» ni «ESTADO DE MEXICO» deje «MEXICO») y se usa al final.
+  let t = ` ${s.replace(/[^A-Z]+/g, ' ').trim()} `, estado = null; const w = t.trim();
+  const apartar = (k, v) => { estado ??= v; t = t.replace(` ${k} `, ' '); };
+  for (const [k, v] of ALIAS_LARGOS) if (t.includes(` ${k} `)) { if (ESTADO_TEXTO.has(k)) { apartar(k, v); continue; } return { ciudad: v, virtual: false }; }
+  for (const k of CIUDADES_LARGAS) if (t.includes(` ${k} `)) { if (ESTADO_TEXTO.has(k) && t.trim() !== k) { apartar(k, k); continue; } return { ciudad: k, virtual: false }; }
+  if (estado) return { ciudad: estado, virtual: false };
   // nombre parcial: palabra completa de la ciudad («CIUDAD» → la primera) o una palabra cortada de ≥ 6 letras («AGUASCAL»)
   // 4.19.56: palabras sueltas genéricas («HIDALGO», «VALLE», «SANTIAGO», «SAN JOSE»…) no caen por nombre parcial en una ciudad que las lleva.
   if (w.length >= 4 && !PARCIAL_GENERICO.has(w)) for (const k of Object.keys(CIUDADES)) if (k.length > 5 && (` ${k} `.includes(` ${w} `) || (w.length >= 6 && !w.includes(' ') && k.split(' ').some((p) => p.startsWith(w))))) return { ciudad: k, virtual: false };
@@ -3071,7 +3088,10 @@ const PARCIAL_GENERICO = new Set(['HIDALGO', 'VALLE', 'VALLE DE', 'SANTIAGO', 'B
   'AHUALULCO', 'MERCADO', 'DE MERCADO', 'AHUALULCO DE', 'IXTLAHUACAN DEL', 'DEL RIO',
   'TAMAZULA', 'GORDIANO', 'DE GORDIANO', 'TAMAZULA DE',
   'JALPAN', 'SERRA', 'DE SERRA', 'JALPAN DE']);
-const ALIAS_LARGOS = Object.entries(ALIAS).sort((a, b) => b[0].length - a[0].length);
+const ESTADO_TEXTO = new Set([...ESTADO_NOMBRE, 'MEXICO', 'ESTADO DE MEXICO', 'EDO MEX', 'EDO DE MEXICO', 'BAJA CALIFORNIA NORTE']);
+// 4.19.96: los estados que también son ciudad del catálogo («SAN LUIS POTOSI», «ZACATECAS») entran aquí para apartarse antes que
+// un alias más corto dentro de ellos («SAN LUIS» → SLP le ganaba a «CIUDAD VALLES SAN LUIS POTOSI»).
+const ALIAS_LARGOS = Object.entries(ALIAS).concat([...ESTADO_TEXTO].filter((e) => CIUDADES[e] && !ALIAS[e]).map((e) => [e, e])).sort((a, b) => b[0].length - a[0].length);
 const CIUDADES_LARGAS = Object.keys(CIUDADES).sort((a, b) => b.length - a.length);
 
 // Fecha 'AAAA-MM-DD' de un valor de la base (texto ISO, con hora o no, o Date) si es una fecha real; si no (null, «pendiente»,
