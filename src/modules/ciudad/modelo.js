@@ -2643,7 +2643,7 @@ export const SEDE_POR_CUENTA = {
 // la cartera de la cuenta no encontraba su tienda). Cuenta vacía, objeto o NaN → la de omisión.
 export function sedeDeCuenta(cuenta, omision = 'GUADALAJARA') { const k = unirTexto(cuenta).toLowerCase(); return (k && Object.hasOwn(SEDE_POR_CUENTA, k) && SEDE_POR_CUENTA[k]) || omision; }
 // Alias de nombres de sucursal → ciudad del catálogo (lo que no cae aquí se busca por coincidencia de palabras).
-const ALIAS = {
+export const ALIAS = {
   CDMX: 'CIUDAD DE MEXICO', MEXICO: 'CIUDAD DE MEXICO', 'CD DE MEXICO': 'CIUDAD DE MEXICO', AZCAPOTZALCO: 'CIUDAD DE MEXICO', VALLEJO: 'CIUDAD DE MEXICO',
   CEYLAN: 'CIUDAD DE MEXICO', AEROPUERTO: 'CIUDAD DE MEXICO', 'FACTURACION AEROPUERTO': 'CIUDAD DE MEXICO', NAUCALPAN: 'CIUDAD DE MEXICO', TLALNEPANTLA: 'CIUDAD DE MEXICO',
   GDL: 'GUADALAJARA', ZAPOPAN: 'GUADALAJARA', TLAQUEPAQUE: 'GUADALAJARA', 'NUEVO LEON': 'MONTERREY', MTY: 'MONTERREY', 'SAN NICOLAS': 'MONTERREY', GUADALUPE: 'MONTERREY', APODACA: 'MONTERREY', ESCOBEDO: 'MONTERREY',
@@ -3440,7 +3440,10 @@ const ALIAS = {
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
 // 4.7.54: palabras completas (antes «WEBER PUEBLA» salía virtual) y «GENERAL ESCOBEDO» es municipio de Monterrey, no virtual (4.19.91: «General Simón Bolívar», Dgo., ni 4.19.92: «General Cepeda», Coah., ni 4.19.97: «General Plutarco Elías Calles», Son.).
-const VIRTUAL = /(^|[^A-Z])(E-?COMMERCE|AMAZON|MERCADO ?LIBRE|ONLINE|EN LINEA|WEB|DIGITAL|CORPORATIVO|MATRIZ|GENERAL(?! ESCOBEDO| SIMON BOLIVAR| CEPEDA| TERAN| ZUAZUA| BRAVO| PLUTARCO)|CEDIS|SIN SUCURSAL)($|[^A-Z])/;
+// 4.19.113: las excepciones de «GENERAL» salen de los alias «GENERAL …» (antes «General Heliodoro Castillo», Gro., tenía alias
+// pero salía virtual porque faltaba en la lista a mano); así un alias nuevo de «General …» ya no puede quedar tapado.
+const GENERAL_MUNICIPIO = ['ESCOBEDO', ...Object.keys(ALIAS).filter((k) => k.startsWith('GENERAL ')).map((k) => k.slice(8).split(' ')[0])];
+const VIRTUAL = new RegExp(`(^|[^A-Z])(E-?COMMERCE|AMAZON|MERCADO ?LIBRE|ONLINE|EN LINEA|WEB|DIGITAL|CORPORATIVO|MATRIZ|GENERAL(?! (?:${[...new Set(GENERAL_MUNICIPIO)].join('|')})(?![A-Z]))|CEDIS|SIN SUCURSAL)($|[^A-Z])`);
 
 /** Ciudad de una sucursal por su nombre. `null` si es virtual (e-commerce) o no se reconoce. */
 export function ciudadDeSucursal(nombre) {
