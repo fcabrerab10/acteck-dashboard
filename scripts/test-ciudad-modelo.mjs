@@ -3788,6 +3788,19 @@ test('ciudadDeSucursal(): el nombre del estado ya no le gana a la ciudad (Mazatl
     ['México', 'CIUDAD DE MEXICO'], ['Suc México', 'CIUDAD DE MEXICO'], ['Zacatecas Centro', 'ZACATECAS'], ['San Luis Potosí', 'SAN LUIS POTOSI'], ['Guadalajara Jalisco', 'GUADALAJARA']])
     assert.equal(ciudadDeSucursal(n).ciudad, c, n);
 });
+test('ciudadDeSucursal(): Hidalgo a la vecina más cercana; Zapotlán de Juárez y Juárez Hgo. ya no en Cd. Juárez (4.19.100)', () => {
+  for (const [n, c] of [['Real del Monte', 'PACHUCA'], ['Mineral del Chico', 'PACHUCA'], ['Huasca de Ocampo', 'PACHUCA'], ['Atotonilco el Grande', 'PACHUCA'],
+    ['Ciudad Sahagún', 'TEPEAPULCO'], ['Cd. Sahagún', 'TEPEAPULCO'], ['Zempoala Hgo.', 'TEPEAPULCO'], ['Zapotlán de Juárez', 'TIZAYUCA'], ['Tolcayuca', 'TIZAYUCA'],
+    ['Juárez Hgo.', 'MOLANGO'], ['Juárez Hidalgo', 'MOLANGO'], ['Metepec Hgo.', 'TULANCINGO'], ['Cuautepec de Hinojosa', 'TULANCINGO'], ['Santiago Tulantepec', 'TULANCINGO'],
+    ['La Misión Hgo.', 'XILITLA'], ['Yahualica Hgo.', 'HUEJUTLA'], ['San Felipe Orizatlán', 'HUEJUTLA'], ['Acaxochitlán', 'HUAUCHINANGO'], ['Tenango de Doria', 'HUAUCHINANGO'],
+    ['Huautla Hgo.', 'CHICONTEPEC'], ['Emiliano Zapata Hgo.', 'CALPULALPAN'], ['Almoloya Hgo.', 'APAN'], ['Tepatepec', 'MIXQUIAHUALA'], ['Progreso de Obregón', 'MIXQUIAHUALA'],
+    ['Francisco I. Madero Hgo.', 'MIXQUIAHUALA'], ['Atitalaquia', 'TLAXCOAPAN'], ['El Arenal Hgo.', 'ACTOPAN'], ['Tasquillo', 'IXMIQUILPAN'], ['Jacala', 'ZIMAPAN'],
+    ['Chapulhuacán', 'TAMAZUNCHALE'], ['Tlanchinol', 'MOLANGO'], ['Nopala Hgo.', 'HUICHAPAN'], ['Tepetitlán', 'TULA'], ['Pachuca Hidalgo', 'PACHUCA'],
+    ['Metepec', 'TOLUCA'], ['La Misión', 'ENSENADA'], ['Yahualica', 'YAHUALICA'], ['Francisco I. Madero Coah.', 'TORREON'], ['Ciudad Juárez', 'CIUDAD JUAREZ'],
+    ['Dolores Hidalgo', 'DOLORES HIDALGO'], ['Atotonilco el Alto', 'ATOTONILCO EL ALTO']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Hidalgo', 'Acatlán', 'Emiliano Zapata', 'Progreso', 'El Arenal', 'Huautla', 'Nopala', 'Cuautepec', 'Tenango del Valle']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
 test('ciudadDeSucursal(): Baja California y BCS: San Quintín y Ciudad Constitución al catálogo; Guadalupe BC ya no en Monterrey (4.19.99)', () => {
   for (const [n, c] of [['San Quintín', 'SAN QUINTIN'], ['San Quintín, B.C.', 'SAN QUINTIN'], ['Sucursal San Quintín', 'SAN QUINTIN'], ['Vicente Guerrero BC', 'SAN QUINTIN'],
     ['Camalú', 'SAN QUINTIN'], ['El Rosario BC', 'SAN QUINTIN'], ['Lázaro Cárdenas BC', 'SAN QUINTIN'], ['Bahía de los Ángeles', 'SAN QUINTIN'],

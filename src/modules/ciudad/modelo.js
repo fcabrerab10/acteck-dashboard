@@ -3137,6 +3137,31 @@ const ALIAS = {
     for (const [k, v] of Object.entries(bcs)) for (const e of ['BCS', 'B C S', 'BAJA CALIFORNIA SUR']) m[`${k} ${e}`] = v;
     return m;
   })(),
+  // 4.19.100: Hidalgo a la vecina más cercana del catálogo. Antes «Zapotlán de Juárez» y «Juárez Hgo.» caían en Cd. Juárez,
+  // «Metepec Hgo.» en Toluca, «La Misión Hgo.» en Ensenada y «Yahualica Hgo.» en Yahualica, Jal.; Real del Monte, Ciudad Sahagún,
+  // Huasca, Tepatepec, Jacala, Orizatlán… no caían en ninguna. Algunas vecinas están cruzando la línea (Huauchinango y Xicotepec,
+  // Pue.; Chicontepec, Ver.; Tamazunchale y Xilitla, SLP; Calpulalpan, Tlax.). Homónimos (Acatlán, Metepec, Almoloya, Emiliano
+  // Zapata, Huautla, Huehuetla, Yahualica, Eloxochitlán, Juárez, El Arenal, San Salvador, Francisco I. Madero…) sólo con «Hgo.».
+  'MINERAL DEL MONTE': 'PACHUCA', 'REAL DEL MONTE': 'PACHUCA', 'MINERAL DEL CHICO': 'PACHUCA', EPAZOYUCAN: 'PACHUCA', 'OMITLAN DE JUAREZ': 'PACHUCA',
+  'HUASCA DE OCAMPO': 'PACHUCA', 'ATOTONILCO EL GRANDE': 'PACHUCA', 'SAN AGUSTIN TLAXIACA': 'PACHUCA', ZEMPOALA: 'TEPEAPULCO',
+  'ZAPOTLAN DE JUAREZ': 'TIZAYUCA', TOLCAYUCA: 'TIZAYUCA', 'VILLA DE TEZONTEPEC': 'TIZAYUCA', TLANALAPA: 'TEPEAPULCO', 'CIUDAD SAHAGUN': 'TEPEAPULCO',
+  'CD SAHAGUN': 'TEPEAPULCO', 'FRAY BERNARDINO DE SAHAGUN': 'TEPEAPULCO', SINGUILUCAN: 'TULANCINGO', 'CUAUTEPEC DE HINOJOSA': 'TULANCINGO',
+  'SANTIAGO TULANTEPEC': 'TULANCINGO', ACAXOCHITLAN: 'HUAUCHINANGO', 'TENANGO DE DORIA': 'HUAUCHINANGO', 'SAN BARTOLO TUTOTEPEC': 'XICOTEPEC',
+  TLAHUELILPAN: 'TLAXCOAPAN', TETEPANGO: 'TLAXCOAPAN', AJACUBA: 'TLAXCOAPAN', ATITALAQUIA: 'TLAXCOAPAN', 'TEZONTEPEC DE ALDAMA': 'MIXQUIAHUALA',
+  TEPATEPEC: 'MIXQUIAHUALA', 'PROGRESO DE OBREGON': 'MIXQUIAHUALA', CHILCUAUTLA: 'MIXQUIAHUALA', CHAPANTONGO: 'MIXQUIAHUALA',
+  'SANTIAGO DE ANAYA': 'ACTOPAN', ALFAJAYUCAN: 'IXMIQUILPAN', TASQUILLO: 'IXMIQUILPAN', CARDONAL: 'IXMIQUILPAN', 'NICOLAS FLORES': 'ZIMAPAN',
+  JACALA: 'ZIMAPAN', 'JACALA DE LEDEZMA': 'ZIMAPAN', CHAPULHUACAN: 'TAMAZUNCHALE', PISAFLORES: 'XILITLA', TEPEHUACAN: 'MOLANGO',
+  'TEPEHUACAN DE GUERRERO': 'MOLANGO', TLANCHINOL: 'MOLANGO', LOLOTLA: 'MOLANGO', CALNALI: 'MOLANGO', XOCHICOATLAN: 'MOLANGO',
+  TIANGUISTENGO: 'ZACUALTIPAN', ATLAPEXCO: 'HUEJUTLA', JALTOCAN: 'HUEJUTLA', ORIZATLAN: 'HUEJUTLA', 'SAN FELIPE ORIZATLAN': 'HUEJUTLA',
+  XOCHIATIPAN: 'CHICONTEPEC', TEPETITLAN: 'TULA', 'NOPALA DE VILLAGRAN': 'HUICHAPAN',
+  ...(() => {
+    const m = {}, hgo = { ACATLAN: 'TULANCINGO', METEPEC: 'TULANCINGO', 'AGUA BLANCA': 'TULANCINGO', CUAUTEPEC: 'TULANCINGO', ALMOLOYA: 'APAN',
+      'EMILIANO ZAPATA': 'CALPULALPAN', TENANGO: 'HUAUCHINANGO', HUEHUETLA: 'XICOTEPEC', HUAUTLA: 'CHICONTEPEC', YAHUALICA: 'HUEJUTLA',
+      ELOXOCHITLAN: 'MOLANGO', JUAREZ: 'MOLANGO', 'SAN SALVADOR': 'ACTOPAN', 'EL ARENAL': 'ACTOPAN', ARENAL: 'ACTOPAN',
+      'FRANCISCO I MADERO': 'MIXQUIAHUALA', PROGRESO: 'MIXQUIAHUALA', 'LA MISION': 'XILITLA', NOPALA: 'HUICHAPAN', ZEMPOALA: 'TEPEAPULCO' };
+    for (const [k, v] of Object.entries(hgo)) for (const e of ['HGO', 'HIDALGO']) m[`${k} ${e}`] = v;
+    return m;
+  })(),
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
