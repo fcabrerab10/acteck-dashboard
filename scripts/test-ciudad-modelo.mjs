@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as MODELO from '../src/modules/ciudad/modelo.js';
-import { ALIAS, expandirAbrev, nombreCorto, idReunion, textoEtiqueta, conteoTareas, colorCuenta, sedeDeCuenta, nombreSucursal, estatusBarco, comoLista, diasCedis, diasTexto, tonoDias, estadoDias, motivoDias, cuantos, construirModelo, ciudadDeSucursal, CIUDADES, posDe, capasVisibles, DETALLE, esChico, etiquetasSinEncimar, encuadre, campus, encimaDelCampus, juntarCapas, capaVisible, vistaMapa, EXTREMOS_MEXICO, ZOOM_MAX, ZOOM_MIN, zoomEnRango, pinCiudad, enLaBase, vistaCiudad, nivelVista, ciudadesTop, planoMini, leerVista, claveVista, tarjetaDe, resumenBanco, resumenTorre, racksPorMarca, acomodoRacks, demanda3Meses, ponerPosEnPuerto, listaCorta, reunionesDelDia, acomodoEscritorios, presenciaPersonas, topSkus, pesosCorto, recursosBarra, burbujasAtencion, misionesDelDia, capaCiudades, CAPA_TONOS, cuotasPorCuenta, bitacoraEventos, pensamientos, circuitoVendedor, tramoActual, rumboBarcos, repartoPorEstado, CIUDAD_POR_ESTADO, cadenaSuministro, cintasCadena, cuotaRitmo, celebraciones, momentosTiempo, datosEnFecha, eventosCalendario, camionesTemporada, ventanasOficina, formaArbol, rebote, saltito, RECORRIDO, recorridoVisto, capasSonido, gestoDosDedos, paseantesDistrito, nombreCiudad, cifraCorta, norm, PX, K, aPx, PX_ORIGEN, pxAEscena, ORIGEN, COLOR_CUENTA, hexCss, SEDE_POR_CUENTA, RECORRIDO_CLAVE, fechaHoy, sinNulos, listasDatos, LISTAS_DATOS, fechaIso, plural, pluralEs, enMinutos, llegaBarco, numero, unirTexto, tituloCamion, vaA, nombrePersona, nombreTienda, leyendaCuentas, porcentaje, dsoTexto, temperaturaTexto, pendientesTexto, piezasTexto, haceDias, faltanDias, plazoEsp, diaLocal, piezasMes, fechaCorta, carteraPorCuenta, tonoCartera, tonoCarteraCuenta, tonoBanco, tonoCuota, tonoActivas, textoSync, fuenteSync, claveSku, claveTexto , siNo, esClase, piezasSiHay, contenedorCerrado, globoPersona, estadoPresencia, tituloContenedor, tituloReunion, tituloTarea, nombreVendedor } from '../src/modules/ciudad/modelo.js';
+import { ALIAS, expandirAbrev, nombreCorto, idReunion, textoEtiqueta, conteoTareas, colorCuenta, sedeDeCuenta, nombreSucursal, estatusBarco, comoLista, diasCedis, diasTexto, tonoDias, estadoDias, motivoDias, cuantos, construirModelo, ciudadDeSucursal, CIUDADES, posDe, capasVisibles, DETALLE, esChico, etiquetasSinEncimar, encuadre, campus, encimaDelCampus, juntarCapas, capaVisible, vistaMapa, EXTREMOS_MEXICO, ZOOM_MAX, ZOOM_MIN, zoomEnRango, pinCiudad, enLaBase, vistaCiudad, nivelVista, ciudadesTop, planoMini, leerVista, claveVista, tarjetaDe, resumenBanco, resumenTorre, racksPorMarca, acomodoRacks, demanda3Meses, ponerPosEnPuerto, listaCorta, reunionesDelDia, acomodoEscritorios, presenciaPersonas, topSkus, pesosCorto, recursosBarra, burbujasAtencion, misionesDelDia, capaCiudades, CAPA_TONOS, cuotasPorCuenta, bitacoraEventos, pensamientos, circuitoVendedor, tramoActual, rumboBarcos, repartoPorEstado, CIUDAD_POR_ESTADO, cadenaSuministro, cintasCadena, cuotaRitmo, celebraciones, momentosTiempo, datosEnFecha, eventosCalendario, camionesTemporada, ventanasOficina, formaArbol, rebote, saltito, RECORRIDO, recorridoVisto, capasSonido, gestoDosDedos, paseantesDistrito, nombreCiudad, cifraCorta, norm, PX, K, aPx, PX_ORIGEN, pxAEscena, ORIGEN, COLOR_CUENTA, hexCss, SEDE_POR_CUENTA, RECORRIDO_CLAVE, fechaHoy, sinNulos, listasDatos, LISTAS_DATOS, fechaIso, plural, pluralEs, enMinutos, llegaBarco, numero, unirTexto, tituloCamion, vaA, nombrePersona, nombreTienda, leyendaCuentas, porcentaje, dsoTexto, temperaturaTexto, pendientesTexto, piezasTexto, haceDias, faltanDias, plazoEsp, diaLocal, piezasMes, fechaCorta, carteraPorCuenta, tonoCartera, tonoCarteraCuenta, tonoBanco, tonoCuota, tonoActivas, textoSync, fuenteSync, claveSku, claveTexto , siNo, esClase, piezasSiHay, contenedorCerrado, globoPersona, estadoPresencia, tituloContenedor, tituloReunion, tituloTarea, nombreVendedor, cuentaDeClave } from '../src/modules/ciudad/modelo.js';
 
 const hoy = new Date(2026, 9, 5, 11, 0);
 const d = {
@@ -4609,4 +4609,19 @@ test('4.19.123 · vendedores de la tienda: los del mes, no el máximo de todo el
   assert.ok(t.numeros.some((x) => x[0] === 'Vendedores (mes anterior)' && x[1] === '4'));
   assert.deepEqual(MODELO.vendedoresTienda({ actual: 5, vendMes: -2 }), { vendedores: 0, vendedoresPrevio: false });
   assert.deepEqual(MODELO.vendedoresTienda(null), { vendedores: 0, vendedoresPrevio: false });
+});
+
+test('4.19.124 · camión: la clave del envío/factura encuentra su cuenta sin importar mayúsculas ni su clave ERP', () => {
+  const cuentas = new Map([['pcel', { cuenta: 'pcel', nombre: 'Pcel', erp_cliente: 'C-77' }], ['ct', { cuenta: 'ct', nombre: 'CT Internacional' }]]);
+  const porErp = new Map([['C-77', 'pcel']]);
+  assert.equal(cuentaDeClave('PCEL', cuentas, porErp), 'pcel');
+  assert.equal(cuentaDeClave(' ct ', cuentas, porErp), 'ct');
+  assert.equal(cuentaDeClave('C-77', cuentas, porErp), 'pcel');
+  assert.equal(cuentaDeClave('XYZ', cuentas, porErp), null);
+  assert.equal(cuentaDeClave(null, cuentas, porErp), null);
+  assert.equal(cuentaDeClave('pcel', null, null), null);
+  const d = { cuentas: [{ cuenta: 'pcel', nombre: 'Pcel' }], envios: [{ fecha_surtida: '2026-10-01', guia_rastreo: 'G-2', oc_clientes: { cliente_key: ' PCEL ' } }] };
+  const m = construirModelo(d, new Date('2026-10-03T12:00:00'));
+  const c = m.camiones.find((x) => x.envio);
+  assert.equal(c.ciudad, 'MONTERREY', 'sede de Pcel, no CDMX'); assert.equal(c.cliente, 'Pcel');
 });

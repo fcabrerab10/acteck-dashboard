@@ -3885,6 +3885,16 @@ export function listasDatos(d) {
   for (const k of LISTAS_DATOS) if (o[k] != null && !Array.isArray(o[k])) o[k] = [];
   return o;
 }
+// 4.19.124: cuenta del camión a partir de la clave de la factura o del envío: primero su clave ERP (`erp_cliente`), luego la cuenta misma
+// sin espacios ni mayúsculas (« PCEL » → «pcel», como `sedeDeCuenta`). Sin coincidencia → null (el que llama decide qué mostrar).
+export function cuentaDeClave(clave, cuentas, porErp) {
+  const k = unirTexto(clave); if (!k) return null;
+  const pe = porErp instanceof Map ? porErp.get(k) : null; if (pe) return pe;
+  if (!(cuentas instanceof Map)) return null;
+  if (cuentas.has(k)) return k;
+  const b = k.toLowerCase(); for (const c of cuentas.keys()) if (String(c).toLowerCase() === b) return c;
+  return null;
+}
 export function construirModelo(d, hoy = new Date()) {
   d = listasDatos(d);
   hoy = fechaHoy(hoy);
@@ -4019,7 +4029,7 @@ export function construirModelo(d, hoy = new Date()) {
   const claveErp = (x) => sinRelleno(x);
   const cuentaPorErp = new Map([...cuentas.entries()].filter(([k, c]) => k && claveErp(c?.erp_cliente)).map(([k, c]) => [claveErp(c.erp_cliente), k]));
   const camiones = (d.facturas || []).filter((f) => dias(f.fecha, hoyIso) <= 10).map((f) => {
-    const ck = claveErp(f.cliente_key), kc = cuentaPorErp.get(ck), cuenta = kc ? cuentas.get(kc) : null;
+    const ck = claveErp(f.cliente_key), kc = cuentaDeClave(ck, cuentas, cuentaPorErp), cuenta = kc ? cuentas.get(kc) : null; // 4.19.124
     const key = kc || ck;
     const ciudad = sedeDeCuenta(key, 'CIUDAD DE MEXICO');
     const edad = dias(f.fecha, hoyIso);
@@ -4030,12 +4040,14 @@ export function construirModelo(d, hoy = new Date()) {
     // 4.7.64: la salida es la primera fecha legible (envío ERP ilegible cae a la surtida) y una entrega en blanco (« ») no cuenta como entregado.
     const salida = fechaIso(e.fecha_envio_erp) || fechaIso(e.fecha_surtida); const entrega = [e.fecha_entrega_erp, e.fecha_entregada].some((x) => x instanceof Date || (x != null && String(x).trim() !== ''));
     if (!salida || entrega) continue;
-    const key = claveErp(e.oc_clientes?.cliente_key) || 'digitalife';
+    // 4.19.124: la clave del envío se busca como la de la factura (`cuentaDeClave`: « PCEL » = pcel, o su clave ERP); antes «PCEL» no
+    // encontraba nombre ni sede y el camión decía «Cliente PCEL» rumbo a CDMX en vez de Pcel rumbo a Monterrey.
+    const ce = claveErp(e.oc_clientes?.cliente_key), key = cuentaDeClave(ce, cuentas, cuentaPorErp) || ce || 'digitalife';
     const edad = dias(salida, hoyIso); if (!Number.isFinite(edad) || edad > 20) continue; // salida ilegible: sin camión (antes progreso NaN)
     // 4.19.9: guía, OC y paquetería de relleno del ERP/Sheets («N/A», «-», «0», «S/N», «Sin guía», «Por asignar») no cuentan
     // (antes «Salió guía N/A … · N/A» en la bitácora y «Paquetería N/A» en la tarjeta del camión).
     const guia = sinRelleno(e.guia_rastreo), oc = sinRelleno(e.oc_clientes?.numero_oc);
-    camiones.push({ folio: guia ? `guía ${guia}` : oc ? `envío OC ${oc}` : 'envío OC', cliente: sinRelleno(cuentas.get(key)?.nombre) || key, ciudad: SEDE_POR_CUENTA[key] || 'CIUDAD DE MEXICO', monto: 0, piezas: 0, fecha: salida, progreso: Math.min(0.9, 0.15 + Math.max(0, edad) * 0.15), envio: true, paqueteria: sinRelleno(e.paqueteria) || null });
+    camiones.push({ folio: guia ? `guía ${guia}` : oc ? `envío OC ${oc}` : 'envío OC', cliente: sinRelleno(cuentas.get(key)?.nombre) || key, ciudad: sedeDeCuenta(key, 'CIUDAD DE MEXICO'), monto: 0, piezas: 0, fecha: salida, progreso: Math.min(0.9, 0.15 + Math.max(0, edad) * 0.15), envio: true, paqueteria: sinRelleno(e.paqueteria) || null });
   }
 
   // ── Vendedores del ERP (equipo comercial): de la oficina a sus clientes ──
