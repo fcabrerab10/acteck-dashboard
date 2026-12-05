@@ -24,7 +24,10 @@ export function useCiudadData(enabled = true) {
       const mes = hoy.getMonth() + 1; const mesPrev = mes === 1 ? 12 : mes - 1;
       const [perfiles, inventario, contenedores, sucursales, vendedoresMayoristas, vendedoresErp, cuentas, facturas, agendaHoy, reunionesHoy, viajesHoy, alertasOc, cuentaMes, clientesFinales, cartera, envios, pagos, forecast, avisosForecast, inventarioSku, marcasSku, demandaSku, cuotaMes, ventaMes, pagosHechos, syncUlt] = await Promise.all([
         seg(fetchAll('perfiles', 'user_id,nombre,email,puesto,rol,tipo,activo,avatar_url'), 'perfiles'),
-        seg(cachedQuery(supabase.from('v_medidas_inventario').select('inv_actual,inv_actual_piezas,dias_inv,skus_con_stock,actualizado').limit(1)).then((r) => r.data || []), 'inventario'),
+        // 4.19.118: «Agotados con demanda» del CEDIS (misma vista que Inicio); si falla, el CEDIS sale sin ese renglón.
+        seg(Promise.all([cachedQuery(supabase.from('v_medidas_inventario').select('inv_actual,inv_actual_piezas,dias_inv,skus_con_stock,actualizado').limit(1)).then((r) => r.data || []),
+          seg(cachedQuery(supabase.from('v_vision_inventario_global').select('skus_agotados').limit(1)).then((r) => { if (r.error) throw r.error; return r.data || []; }), 'agotados')])
+          .then(([med, glob]) => (med[0] && glob[0] && glob[0].skus_agotados != null ? [{ ...med[0], skus_agotados: glob[0].skus_agotados }, ...med.slice(1)] : med)), 'inventario'),
         seg(fetchAll('v_embarques_contenedor', 'contenedor,supplier,naviera,estatus,piezas,pos,fob_usd,fecha_emision,fin_produccion,etd,eta_puerto,arribo_cedis', (q) => q.or(`arribo_cedis.is.null,arribo_cedis.gte.${hace40}`)), 'contenedores'),
         seg(fetchAll('vs_sellout_sucursal_mes', 'cuenta,anio,mes,sucursal,importe,vendedores,estado', (q) => q.gte('anio', anio - 1)), 'sucursales'),
         seg(fetchAll('vs_sellout_vendedor_mes', 'cuenta,anio,mes,vendedor,importe,sucursal', (q) => q.eq('anio', anio)), 'vendedores mayoristas'),

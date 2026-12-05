@@ -4514,3 +4514,17 @@ test('robustez: ninguna función exportada del modelo lanza error ni devuelve «
   assert.equal(globoPersona({ actividad: 'Cotizar' }, null), 'ahora: Cotizar'); assert.equal(globoPersona({ actividad: 'Cotizar' }, 'x'), 'ahora: Cotizar');
   assert.equal(globoPersona({ actividad: 'Cotizar' }, { dentro: 1 }), 'pendiente principal: Cotizar');
 });
+
+test('CEDIS: «Agotados con demanda» como Inicio (4.19.118)', () => {
+  const { agotadosCedis } = MODELO;
+  assert.equal(agotadosCedis(12), 12); assert.equal(agotadosCedis('12'), 12); assert.equal(agotadosCedis(0), 0); assert.equal(agotadosCedis(3.6), 4);
+  for (const v of [null, undefined, '', ' ', 'n/d', -2, NaN, Infinity, {}, []]) assert.equal(agotadosCedis(v), null, String(v));
+  const hoy = new Date(2026, 11, 5, 12);
+  const con = construirModelo({ inventario: [{ inv_actual: 1e6, dias_inv: 60, skus_con_stock: 80, skus_agotados: 7 }] }, hoy);
+  assert.equal(con.cedis.agotados, 7);
+  assert.deepEqual(tarjetaDe({ tipo: 'cedis' }, con).numeros[3], ['SKUs con stock', '80 · 7 agotados con demanda']);
+  const sin = construirModelo({ inventario: [{ inv_actual: 1e6, dias_inv: 60, skus_con_stock: 80 }] }, hoy);
+  assert.equal(sin.cedis.agotados, null);
+  assert.deepEqual(tarjetaDe({ tipo: 'cedis' }, sin).numeros[3], ['SKUs con stock', '80'], 'sin dato, como antes');
+  assert.deepEqual(tarjetaDe({ tipo: 'cedis' }, { cedis: { valor: 1, dias: 40, skus: 5, agotados: 'x' } }).numeros[3], ['SKUs con stock', '5']);
+});

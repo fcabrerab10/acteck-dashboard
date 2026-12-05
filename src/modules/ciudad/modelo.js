@@ -2398,6 +2398,9 @@ const posTexto = (p) => { const n = leeNum(p); return n != null && Math.round(n)
 // 4.12.196: también en semanas o meses («6 semanas» = 42, «1.5 meses» = 46, con `leeDias()`) y con cola «de inventario» /
 // «de cobertura» («45 dias de inventario»); antes «sin medida de días» en el globo, la tarjeta, el panel y la cadena.
 const COLA_INV = /\s+de\s+(?:inventario|inv\.?|cobertura|stock|existencias?)\.?\s*$/i;
+// 4.19.118: SKUs agotados con demanda (`v_vision_inventario_global.skus_agotados`, el renglón «Agotados con demanda» de Inicio).
+// null, vacío, ilegible o negativo → null (sin renglón en la tarjeta); texto «12 SKUs» se lee.
+export function agotadosCedis(v) { const k = leeNum(v); return k == null || !Number.isFinite(k) || k < 0 ? null : Math.round(k) + 0; }
 export function diasCedis(v) { const k = leeDias(typeof v === 'string' ? v.replace(COLA_INV, '') : v); return k == null || !Number.isFinite(k) || k < 0 ? null : Math.round(k) + 0; }
 export function diasTexto(v) { const d = diasCedis(v); return d == null ? 'sin medida de días' : plural(d, 'día'); }
 // 4.12.13: el color sigue el semáforo «Días de Inv» de Inicio (`estadoCobertura` con `PERFILES.direccion`: < 30 bajo en rojo,
@@ -2534,8 +2537,8 @@ export function tarjetaDe(tag, modelo) {
     t.numeros = ag.length ? ag.slice(0, 5).map((r) => [`${r.hora}${r.estado === 'en curso' ? ' · ahora' : r.estado === 'hecha' ? ' · ✓' : ''}`, r.titulo]) : [['Reuniones hoy', 'ninguna']];
     t.estado = ag.some((r) => r.estado === 'en curso') ? 'ambar' : 'verde';
   } else if ((tag.tipo === 'cedis' || tag.tipo === 'montacargas') && m.cedis) {
-    const c = m.cedis, d = diasCedis(c.dias);
-    t.numeros = [['Inventario', pesos(c.valor)], ['Días de inventario', d == null ? 'sin medida' : num(d)], ['Piezas', num(c.piezas)], ['SKUs con stock', num(c.skus)]];
+    const c = m.cedis, d = diasCedis(c.dias), ag = agotadosCedis(c.agotados); // 4.19.118: «Agotados con demanda» de Inicio junto a los SKUs (la tarjeta lleva 4 renglones)
+    t.numeros = [['Inventario', pesos(c.valor)], ['Días de inventario', d == null ? 'sin medida' : num(d)], ['Piezas', num(c.piezas)], ['SKUs con stock', unirTexto(num(c.skus), ag == null ? null : `${num(ag)} agotados con demanda`)]];
     t.estado = tonoDias(d);
   } else if (tag.tipo === 'rack') {
     const r = sn(m.cedis?.racksMarca).find((x) => x.marca === tag.marca);
@@ -3875,7 +3878,7 @@ export function construirModelo(d, hoy = new Date()) {
   // ── CEDIS ──
   const inv = (d.inventario || [])[0] || {};
   const hoyLocal = `${anio}-${String(mes).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`; // salidas de HOY en Guadalajara (hoyIso es UTC: de noche ya es mañana)
-  const cedis = { valor: N(inv.inv_actual), piezas: N(inv.inv_actual_piezas), dias: diasCedis(inv.dias_inv), skus: N(inv.skus_con_stock), racks: Math.max(3, Math.min(10, Math.round(N(inv.dias_inv) / 18))), actualizado: inv.actualizado || null, racksMarca: racksPorMarca(d.inventarioSku, d.marcasSku, 8, d.demandaSku ? demanda3Meses(d.demandaSku, hoy) : null), salidasHoy: comoLista(d.facturas).filter((f) => fechaIso(f?.fecha) === hoyLocal).length }; // (4.7.20) fecha con espacios o Date cuenta
+  const cedis = { valor: N(inv.inv_actual), piezas: N(inv.inv_actual_piezas), dias: diasCedis(inv.dias_inv), skus: N(inv.skus_con_stock), agotados: agotadosCedis(inv.skus_agotados), racks: Math.max(3, Math.min(10, Math.round(N(inv.dias_inv) / 18))), actualizado: inv.actualizado || null, racksMarca: racksPorMarca(d.inventarioSku, d.marcasSku, 8, d.demandaSku ? demanda3Meses(d.demandaSku, hoy) : null), salidasHoy: comoLista(d.facturas).filter((f) => fechaIso(f?.fecha) === hoyLocal).length }; // (4.7.20) fecha con espacios o Date cuenta
 
   // ── Puerto: contenedores en camino o llegando ──
   const barcos = []; const tarimas = [];
