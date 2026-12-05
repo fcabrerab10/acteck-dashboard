@@ -2645,7 +2645,7 @@ export function tarjetaDe(tag, modelo) {
   } else if (tag.tipo === 'vendedorErp') {
     // Vendedor del ERP en ruta (etapa 5, 3.90.53): ventas del mes y del año (`v_ventas_vendedor_cliente_mes`) y a quién visita.
     const v = sn(m.vendedoresRuta).find((x) => x.nombre === tag.titulo);
-    if (v) { t.numeros = [['Ventas del mes', pesos(v.totalMes)], ['Ventas del año', pesos(v.total)], ['Clientes', num(v.clientes)], ['Ruta', sn(v.destinos).map((x) => unirTexto(x.cliente)).filter(Boolean).slice(0, 3).join(' → ') || '—']]; t.estado = numero(v.totalMes) > 0 ? 'verde' : 'ambar'; }
+    if (v) { t.numeros = [['Ventas del mes', pesos(v.totalMes)], ['Ventas del año', pesos(v.total)], v.clientesMes == null ? ['Clientes', num(v.clientes)] : ['Clientes del mes', unirTexto(num(v.clientesMes), `${num(v.clientes)} en el año`)] /* 4.19.120: como Equipo comercial */, ['Ruta', sn(v.destinos).map((x) => unirTexto(x.cliente)).filter(Boolean).slice(0, 3).join(' → ') || '—']]; t.estado = numero(v.totalMes) > 0 ? 'verde' : 'ambar'; }
   } else if (tag.tipo === 'barco' && tag.barco) {
     const b = tag.barco; t.numeros = [['Piezas', num(b.piezas)], ['ETA puerto', fechaCorta(b.eta, m.hoyIso) || '—'], ['Llega a CEDIS', fechaCorta(b.arribo, m.hoyIso) || '—']] /* 4.7.42: «23 nov» (antes «2026-11-23» crudo) */;
     const est = estatusBarco(b.estatus); if (est) t.numeros.push(['Estatus', est]); // 4.7.41: « » / «null» ya no salen; 4.7.84: «En el mar» como el Plan de compras
@@ -4019,13 +4019,15 @@ export function construirModelo(d, hoy = new Date()) {
   // ── Vendedores del ERP (equipo comercial): de la oficina a sus clientes ──
   // 4.7.44: el vendedor se junta por `norm()` (« JUAN  PEREZ » = «Juan Perez», espacios dobles incluidos; antes salían dos coches con la misma tarjeta) y sin nombre se salta.
   const ve = new Map();
-  for (const r of d.vendedoresErp || []) { if (N(r.anio) !== anio) continue; const kv = norm(r.vendedor).replace(/\s+/g, ' '); if (!kv || !nombreVendedor(r.vendedor)) continue; const o = ve.get(kv) || { nombre: unirTexto(r.vendedor), clientes: new Map(), total: 0, totalMes: 0 }; ve.set(kv, o); o.total += N(r.fact_neta); if (N(r.mes) === mes) o.totalMes += N(r.fact_neta); const ck = claveErp(r.cliente_key); const c = o.clientes.get(ck) || { cliente_key: ck, nombre: r.cliente_nombre, fact: 0 }; c.fact += N(r.fact_neta); o.clientes.set(ck, c); }
+  // 4.19.120: como Equipo comercial (Sell-in): el año es YTD (meses ≤ el actual; un renglón fechado adelante ya no suma) y
+  // «Clientes» es el del mes (`count(distinct cliente)` del mes en `v_medidas_ventas_vendedor_mes`); antes contaba los del año.
+  for (const r of d.vendedoresErp || []) { if (N(r.anio) !== anio || N(r.mes) > mes) continue; const kv = norm(r.vendedor).replace(/\s+/g, ' '); if (!kv || !nombreVendedor(r.vendedor)) continue; const o = ve.get(kv) || { nombre: unirTexto(r.vendedor), clientes: new Map(), clientesMes: new Set(), total: 0, totalMes: 0 }; ve.set(kv, o); o.total += N(r.fact_neta); const ck = claveErp(r.cliente_key); if (N(r.mes) === mes) { o.totalMes += N(r.fact_neta); o.clientesMes.add(ck); } const c = o.clientes.get(ck) || { cliente_key: ck, nombre: r.cliente_nombre, fact: 0 }; c.fact += N(r.fact_neta); o.clientes.set(ck, c); }
   const vendedoresRuta = [...ve.values()].filter((v) => v.nombre && v.total > 0).sort((a, b) => b.total - a.total).slice(0, 10).map((v, i) => {
     const top = [...v.clientes.values()].sort((a, b) => b.fact - a.fact).slice(0, 3);
     // 4.12.40: el destino usa el nombre de la cuenta del dashboard cuando la cuenta se identificó («va a CT Internacional», como el
     // camión); antes salía el nombre crudo del ERP («va a CT INTERNACIONAL DEL NOROESTE SA DE CV»). Sin cuenta, el del ERP limpio.
     const destinos = top.map((c) => { const ke = cuentaPorErp.get(claveErp(c.cliente_key)) || [...cuentas.entries()].find(([, x]) => norm(x?.nombre) === norm(c.nombre))?.[0]; const key = ke || null; return { cliente: sinRelleno(cuentas.get(key)?.nombre) || sinRelleno(c.nombre) || unirTexto(c.cliente_key) || null, ciudad: (key && SEDE_POR_CUENTA[key]) || 'CIUDAD DE MEXICO', fact: c.fact }; });
-    return { nombre: nombreCorto(v.nombre), nombreCompleto: v.nombre, total: v.total, totalMes: v.totalMes, clientes: v.clientes.size, destinos, fase: i / 10 };
+    return { nombre: nombreCorto(v.nombre), nombreCompleto: v.nombre, total: v.total, totalMes: v.totalMes, clientes: v.clientes.size, clientesMes: v.clientesMes.size, destinos, fase: i / 10 };
   });
 
   const clientesFinales = distritos.reduce((s, x) => s + (x.clientesFinales?.n || 0), 0);

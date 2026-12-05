@@ -699,7 +699,21 @@ test('vendedores: circuito por las sedes de sus clientes y tarjeta con ventas de
   const m = construirModelo(dd, hoy); const v = m.vendedoresRuta[0];
   assert.equal(v.totalMes, 100); assert.equal(v.total, 150);
   const tj = tarjetaDe({ tipo: 'vendedorErp', titulo: v.nombre }, m);
-  assert.deepEqual(tj.numeros.slice(0, 3).map((x) => x[0]), ['Ventas del mes', 'Ventas del año', 'Clientes']); assert.equal(tj.numeros[0][1], '$100'); assert.equal(tj.estado, 'verde');
+  assert.deepEqual(tj.numeros.slice(0, 3).map((x) => x[0]), ['Ventas del mes', 'Ventas del año', 'Clientes del mes']); assert.equal(tj.numeros[0][1], '$100'); assert.equal(tj.estado, 'verde');
+  assert.equal(tj.numeros[2][1], '1 · 1 en el año');
+});
+
+test('tarjeta del vendedor contra Equipo comercial: clientes del mes y año hasta el mes actual (4.19.120)', () => {
+  const a = hoy.getFullYear(), mes = hoy.getMonth() + 1, r = (m2, k, f) => ({ anio: a, mes: m2, vendedor: 'ANA LOPEZ', cliente_key: k, cliente_nombre: `C${k}`, fact_neta: f });
+  const m = construirModelo({ ...d, vendedoresErp: [r(mes, '1', 100), r(mes, '2', 40), r(mes - 1, '3', 70), r(mes - 1, '1', 10), r(mes + 1, '4', 999), r(mes + 1, '1', 5)] }, hoy);
+  const v = m.vendedoresRuta[0];
+  assert.equal(v.totalMes, 140); assert.equal(v.total, 220, 'un mes adelante no suma al año (YTD como Sell-in)');
+  assert.equal(v.clientesMes, 2); assert.equal(v.clientes, 3, 'el cliente 4 (sólo mes adelante) no cuenta');
+  const t = tarjetaDe({ tipo: 'vendedorErp', titulo: v.nombre }, m);
+  assert.deepEqual(t.numeros[2], ['Clientes del mes', '2 · 3 en el año']);
+  const sinMes = construirModelo({ ...d, vendedoresErp: [r(mes - 1, '3', 70)] }, hoy).vendedoresRuta[0];
+  assert.equal(sinMes.clientesMes, 0); assert.equal(tarjetaDe({ tipo: 'vendedorErp', titulo: sinMes.nombre }, { vendedoresRuta: [sinMes] }).numeros[2][1], '0 · 1 en el año');
+  assert.deepEqual(tarjetaDe({ tipo: 'vendedorErp', titulo: 'Ana' }, { vendedoresRuta: [{ nombre: 'Ana', clientes: 4 }] }).numeros[2], ['Clientes', '4'], 'modelo viejo sin clientesMes');
 });
 
 test('tarjeta del camión: factura o envío', () => {
