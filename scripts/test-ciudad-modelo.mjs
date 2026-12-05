@@ -3788,6 +3788,21 @@ test('ciudadDeSucursal(): el nombre del estado ya no le gana a la ciudad (Mazatl
     ['México', 'CIUDAD DE MEXICO'], ['Suc México', 'CIUDAD DE MEXICO'], ['Zacatecas Centro', 'ZACATECAS'], ['San Luis Potosí', 'SAN LUIS POTOSI'], ['Guadalajara Jalisco', 'GUADALAJARA']])
     assert.equal(ciudadDeSucursal(n).ciudad, c, n);
 });
+test('ciudadDeSucursal(): Baja California y BCS: San Quintín y Ciudad Constitución al catálogo; Guadalupe BC ya no en Monterrey (4.19.99)', () => {
+  for (const [n, c] of [['San Quintín', 'SAN QUINTIN'], ['San Quintín, B.C.', 'SAN QUINTIN'], ['Sucursal San Quintín', 'SAN QUINTIN'], ['Vicente Guerrero BC', 'SAN QUINTIN'],
+    ['Camalú', 'SAN QUINTIN'], ['El Rosario BC', 'SAN QUINTIN'], ['Lázaro Cárdenas BC', 'SAN QUINTIN'], ['Bahía de los Ángeles', 'SAN QUINTIN'],
+    ['Guadalupe BC', 'ENSENADA'], ['Valle de Guadalupe B.C.', 'ENSENADA'], ['Maneadero', 'ENSENADA'], ['San Vicente BC', 'ENSENADA'], ['Primo Tapia', 'TIJUANA'],
+    ['La Rumorosa', 'TECATE'], ['San Felipe BC', 'MEXICALI'], ['Guadalupe Victoria BC', 'MEXICALI'], ['Los Algodones', 'MEXICALI'], ['Ciudad Morelos BC', 'MEXICALI'],
+    ['Ciudad Constitución', 'CIUDAD CONSTITUCION'], ['Cd. Constitución', 'CIUDAD CONSTITUCION'], ['Comondú', 'CIUDAD CONSTITUCION'], ['Loreto BCS', 'CIUDAD CONSTITUCION'],
+    ['Ciudad Insurgentes', 'CIUDAD CONSTITUCION'], ['Guerrero Negro', 'SANTA ROSALIA'], ['Mulegé', 'SANTA ROSALIA'], ['San Ignacio BCS', 'SANTA ROSALIA'],
+    ['Todos Santos', 'LOS CABOS'], ['Los Barriles', 'LOS CABOS'], ['Santiago BCS', 'LOS CABOS'], ['El Sargento', 'LA PAZ'], ['La Paz BCS', 'LA PAZ'],
+    ['Loreto Zac.', 'TEPEZALA'], ['San Felipe Gto.', 'DOLORES HIDALGO'], ['Guadalupe Victoria Dgo.', 'CUENCAME'], ['Valle de Guadalupe', 'VALLE DE GUADALUPE'],
+    ['Apatzingán de la Constitución', 'APATZINGAN'], ['Av. Constitución Monterrey', 'MONTERREY'], ['Guadalupe', 'MONTERREY']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Constitución', 'Suc Constitución', 'Quintín', 'Loreto', 'San Felipe', 'Santiago', 'San Ignacio', 'Vicente Guerrero', 'Insurgentes']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('SAN QUINTIN'), 'San Quintín'); assert.equal(nombreCiudad('CIUDAD CONSTITUCION'), 'Ciudad Constitución');
+  assert.equal(CIUDAD_POR_ESTADO['BAJA CALIFORNIA'], 'TIJUANA'); assert.equal(CIUDAD_POR_ESTADO['BAJA CALIFORNIA SUR'], 'LA PAZ');
+});
 test('ciudadDeSucursal(): Chihuahua: Ciudad Cuauhtémoc al catálogo; Guadalupe y Calvo ya no en Monterrey (4.19.98)', () => {
   for (const [n, c] of [['Ciudad Cuauhtémoc', 'CIUDAD CUAUHTEMOC'], ['Cd. Cuauhtémoc', 'CIUDAD CUAUHTEMOC'], ['Cuauhtémoc Chih.', 'CIUDAD CUAUHTEMOC'], ['Anáhuac Chihuahua', 'CIUDAD CUAUHTEMOC'],
     ['Creel', 'CIUDAD CUAUHTEMOC'], ['Ciudad Cuauhtémoc Chis.', 'FRONTERA COMALAPA'], ['Cuauhtémoc Col.', 'COLIMA'], ['Camargo Chih.', 'DELICIAS'], ['Meoqui', 'DELICIAS'],

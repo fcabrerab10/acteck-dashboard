@@ -647,6 +647,10 @@ export const CIUDADES = {
   // 4.19.98: Chihuahua (sierra), sin cambiar `CIUDAD_POR_ESTADO`. «Cuauhtémoc» suelto no cae aquí (alcaldía de CDMX, Col.); hay otra
   // Ciudad Cuauhtémoc en Chiapas («… Chis.» → Frontera Comalapa).
   'CIUDAD CUAUHTEMOC': { lat: 28.41, lon: -106.86, estado: 'CHIHUAHUA' },
+  // 4.19.99: Baja California (San Quintín, municipio desde 2020) y BCS (Ciudad Constitución, cabecera de Comondú), sin cambiar
+  // `CIUDAD_POR_ESTADO`. Entre Ensenada y Santa Rosalía (~700 km) y entre Santa Rosalía y La Paz no había ninguna.
+  'SAN QUINTIN': { lat: 30.56, lon: -115.94, estado: 'BAJA CALIFORNIA' },
+  'CIUDAD CONSTITUCION': { lat: 25.03, lon: -111.66, estado: 'BAJA CALIFORNIA SUR' },
 };
 // Nivel de detalle por zoom (escena/detalle.js): con la cámara más lejos que esto (zoom = media altura visible) se ocultan
 // la gente y lo fino (ventanas, letreros, vitrinas, puertas). Lejos sólo quedan volúmenes y etiquetas de ciudad.
@@ -3110,6 +3114,29 @@ const ALIAS = {
     for (const e of ['CHIS', 'CHIAPAS']) m[`CIUDAD CUAUHTEMOC ${e}`] = 'FRONTERA COMALAPA';
     return m;
   })(),
+  // 4.19.99: Baja California y BCS a la vecina más cercana del catálogo. Antes «Guadalupe BC» y «Guadalupe Victoria BC» caían en
+  // Monterrey, y Loreto, Guerrero Negro, Mulegé, Todos Santos, Maneadero, San Felipe, La Rumorosa, Algodones… no caían en ninguna.
+  // San Felipe va a Mexicali (su carretera; San Quintín queda más cerca en línea recta pero la sierra los separa) y Bahía de los
+  // Ángeles a San Quintín (su municipio; Santa Rosalía queda enfrente, cruzando el golfo). Homónimos (San Felipe, Loreto, Santiago,
+  // Miraflores, Valle de Guadalupe, Ciudad Morelos, Vicente Guerrero, Lázaro Cárdenas, El Rosario…) sólo con «BC»/«BCS».
+  'CD CONSTITUCION': 'CIUDAD CONSTITUCION', 'VILLA CONSTITUCION': 'CIUDAD CONSTITUCION', COMONDU: 'CIUDAD CONSTITUCION',
+  'CIUDAD INSURGENTES': 'CIUDAD CONSTITUCION', 'CD INSURGENTES': 'CIUDAD CONSTITUCION', 'PUERTO SAN CARLOS': 'CIUDAD CONSTITUCION',
+  'PUERTO ADOLFO LOPEZ MATEOS': 'CIUDAD CONSTITUCION', MULEGE: 'SANTA ROSALIA', 'GUERRERO NEGRO': 'SANTA ROSALIA', VIZCAINO: 'SANTA ROSALIA',
+  'EL VIZCAINO': 'SANTA ROSALIA', 'BAHIA TORTUGAS': 'SANTA ROSALIA', 'BAHIA ASUNCION': 'SANTA ROSALIA', 'TODOS SANTOS': 'LOS CABOS',
+  'LOS BARRILES': 'LOS CABOS', 'CABO PULMO': 'LOS CABOS', 'EL SARGENTO': 'LA PAZ', 'SAN JUAN DE LOS PLANES': 'LA PAZ', MANEADERO: 'ENSENADA',
+  'OJOS NEGRAS': 'ENSENADA', 'LA MISION': 'ENSENADA', 'PRIMO TAPIA': 'TIJUANA', 'VALLE DE LAS PALMAS': 'TECATE', 'LA RUMOROSA': 'TECATE',
+  'LOS ALGODONES': 'MEXICALI', ALGODONES: 'MEXICALI', PUERTECITOS: 'MEXICALI', CAMALU: 'SAN QUINTIN', COLONET: 'SAN QUINTIN',
+  'BAHIA DE LOS ANGELES': 'SAN QUINTIN',
+  ...(() => {
+    const m = {}, bc = { 'SAN QUINTIN': 'SAN QUINTIN', 'VICENTE GUERRERO': 'SAN QUINTIN', 'LAZARO CARDENAS': 'SAN QUINTIN', 'EL ROSARIO': 'SAN QUINTIN',
+      'SAN VICENTE': 'ENSENADA', GUADALUPE: 'ENSENADA', 'VALLE DE GUADALUPE': 'ENSENADA', 'FRANCISCO ZARCO': 'ENSENADA', 'EL PORVENIR': 'ENSENADA',
+      'SAN FELIPE': 'MEXICALI', 'CIUDAD MORELOS': 'MEXICALI', 'GUADALUPE VICTORIA': 'MEXICALI', 'EL HONGO': 'TECATE', ROSARITO: 'TIJUANA' };
+    const bcs = { LORETO: 'CIUDAD CONSTITUCION', 'SAN IGNACIO': 'SANTA ROSALIA', SANTIAGO: 'LOS CABOS', MIRAFLORES: 'LOS CABOS', 'LA RIBERA': 'LOS CABOS',
+      BUENAVISTA: 'LOS CABOS', 'EL PESCADERO': 'LOS CABOS', 'LOS PLANES': 'LA PAZ', 'LA VENTANA': 'LA PAZ', 'EL CARRIZAL': 'LA PAZ' };
+    for (const [k, v] of Object.entries(bc)) for (const e of ['BC', 'B C', 'BCN', 'BAJA CALIFORNIA']) m[`${k} ${e}`] = v;
+    for (const [k, v] of Object.entries(bcs)) for (const e of ['BCS', 'B C S', 'BAJA CALIFORNIA SUR']) m[`${k} ${e}`] = v;
+    return m;
+  })(),
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
@@ -3144,7 +3171,7 @@ const PARCIAL_GENERICO = new Set(['HIDALGO', 'VALLE', 'VALLE DE', 'SANTIAGO', 'B
   'AHUALULCO', 'MERCADO', 'DE MERCADO', 'AHUALULCO DE', 'IXTLAHUACAN DEL', 'DEL RIO',
   'TAMAZULA', 'GORDIANO', 'DE GORDIANO', 'TAMAZULA DE',
   'JALPAN', 'SERRA', 'DE SERRA', 'JALPAN DE',
-  'CUAUHTEMOC']);
+  'CUAUHTEMOC', 'CONSTITUCION', 'CIUDAD CONSTITUCION', 'QUINTIN']);
 const ESTADO_TEXTO = new Set([...ESTADO_NOMBRE, 'MEXICO', 'ESTADO DE MEXICO', 'EDO MEX', 'EDO DE MEXICO', 'BAJA CALIFORNIA NORTE']);
 // 4.19.96: los estados que también son ciudad del catálogo («SAN LUIS POTOSI», «ZACATECAS») entran aquí para apartarse antes que
 // un alias más corto dentro de ellos («SAN LUIS» → SLP le ganaba a «CIUDAD VALLES SAN LUIS POTOSI»).
