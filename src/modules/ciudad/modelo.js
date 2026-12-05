@@ -3176,6 +3176,23 @@ const ALIAS = {
     for (const [k, v] of Object.entries(mor)) for (const e of ['MOR', 'MORELOS']) m[`${k} ${e}`] = v;
     return m;
   })(),
+  // 4.19.102: Tlaxcala a la vecina más cercana del catálogo. Antes «Tenancingo Tlax.» caía en Tenancingo, Edomex, y «Benito Juárez
+  // Tlax.» en Cd. Juárez; Tetla, Contla, Panotla, Papalotla, San Pablo del Monte, Nanacamilpa, Ixtacuixtla… no caían en ninguna. El
+  // sur va a Puebla y el poniente a Texmelucan (más cerca que Tlaxcala). Homónimos (Tenancingo, Papalotla, Xaltocan, Zitlaltepec,
+  // Nativitas, Cuapiaxtla, Benito Juárez, Emiliano Zapata, Lázaro Cárdenas) sólo con «Tlax.»/«Tlaxcala».
+  TETLA: 'APIZACO', 'TETLA DE LA SOLIDARIDAD': 'APIZACO', YAUHQUEMEHCAN: 'APIZACO', XALOZTOC: 'APIZACO', TZOMPANTEPEC: 'APIZACO', CUAXOMULCO: 'APIZACO',
+  'MUNOZ DE DOMINGO ARENAS': 'APIZACO', CONTLA: 'TLAXCALA', 'CONTLA DE JUAN CUAMATZI': 'TLAXCALA', PANOTLA: 'TLAXCALA', TOTOLAC: 'TLAXCALA',
+  APETATITLAN: 'TLAXCALA', HUEYOTLIPAN: 'TLAXCALA', TEPEYANCO: 'ZACATELCO', XICOHTZINCO: 'ZACATELCO', TEOLOCHOLCO: 'ZACATELCO',
+  ACUAMANALA: 'ZACATELCO', MAZATECOCHCO: 'ZACATELCO', HUACTZINCO: 'ZACATELCO', 'SAN PABLO DEL MONTE': 'PUEBLA', IXTACUIXTLA: 'TEXMELUCAN',
+  TEPETITLA: 'TEXMELUCAN', TETLATLAHUCA: 'TEXMELUCAN', ESPANITA: 'TEXMELUCAN', SANCTORUM: 'CALPULALPAN', NANACAMILPA: 'CALPULALPAN',
+  IXTENCO: 'HUAMANTLA', TOCATLAN: 'HUAMANTLA', TERRENATE: 'HUAMANTLA', ATLTZAYANCA: 'HUAMANTLA', ALTZAYANCA: 'HUAMANTLA',
+  'EL CARMEN TEQUEXQUITLA': 'HUAMANTLA', TEQUEXQUITLA: 'HUAMANTLA', ATLANGATEPEC: 'TLAXCO',
+  ...(() => {
+    const m = {}, tlax = { TENANCINGO: 'PUEBLA', PAPALOTLA: 'ZACATELCO', NATIVITAS: 'ZACATELCO', XALTOCAN: 'TLAXCALA', ZITLALTEPEC: 'HUAMANTLA',
+      CUAPIAXTLA: 'HUAMANTLA', 'BENITO JUAREZ': 'CALPULALPAN', 'EMILIANO ZAPATA': 'TLAXCO', 'LAZARO CARDENAS': 'TLAXCO' };
+    for (const [k, v] of Object.entries(tlax)) for (const e of ['TLAX', 'TLAXCALA']) m[`${k} ${e}`] = v;
+    return m;
+  })(),
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();

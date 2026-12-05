@@ -1026,7 +1026,9 @@ test('racksPorMarca / demanda3Meses: SKU con espacios o minúsculas cuenta una v
 
 test('presenciaPersonas / reunionesDelDia aguantan persona nula y fecha inválida (3.111.1)', () => {
   const gente = [null, { id: 'u1' }, 'x'];
-  const reu = [{ id: 'r1', titulo: 'Junta', fecha: new Date(Date.now() - 10 * 60000).toISOString(), duracion_min: 60, creado_por: 'u1' }];
+  // 4.19.102: empezó hace ≤ 10 min sin cruzar la medianoche (entre 00:00 y 00:10 caía en el día anterior y salía «próxima»).
+  const atras = Math.min(10 * 60000, Date.now() - new Date().setHours(0, 0, 0, 0));
+  const reu = [{ id: 'r1', titulo: 'Junta', fecha: new Date(Date.now() - atras).toISOString(), duracion_min: 60, creado_por: 'u1' }];
   assert.doesNotThrow(() => presenciaPersonas(gente, reu, [], new Date('mal')));
   assert.equal(gente[1].presencia.estado, 'reunion', 'fecha inválida usa ahora');
   const ag = reunionesDelDia(reu, new Date('mal'));
@@ -3787,6 +3789,15 @@ test('ciudadDeSucursal(): el nombre del estado ya no le gana a la ciudad (Mazatl
     ['Toluca México', 'TOLUCA'], ['Sinaloa', 'CULIACAN'], ['Suc Sinaloa', 'CULIACAN'], ['Nuevo León', 'MONTERREY'], ['León Nuevo León', 'LEON'], ['SUC ESTADO DE MEXICO', 'TOLUCA'],
     ['México', 'CIUDAD DE MEXICO'], ['Suc México', 'CIUDAD DE MEXICO'], ['Zacatecas Centro', 'ZACATECAS'], ['San Luis Potosí', 'SAN LUIS POTOSI'], ['Guadalajara Jalisco', 'GUADALAJARA']])
     assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+});
+test('ciudadDeSucursal(): Tlaxcala a la vecina más cercana; Tenancingo Tlax. ya no en Edomex (4.19.102)', () => {
+  for (const [n, c] of [['Tenancingo Tlax.', 'PUEBLA'], ['San Pablo del Monte', 'PUEBLA'], ['Benito Juárez Tlax.', 'CALPULALPAN'], ['Nanacamilpa', 'CALPULALPAN'],
+    ['Tetla', 'APIZACO'], ['Tetla de la Solidaridad', 'APIZACO'], ['Yauhquemehcan', 'APIZACO'], ['Contla de Juan Cuamatzi', 'TLAXCALA'], ['Panotla', 'TLAXCALA'],
+    ['Papalotla Tlaxcala', 'ZACATELCO'], ['Teolocholco', 'ZACATELCO'], ['Ixtacuixtla', 'TEXMELUCAN'], ['Tepetitla', 'TEXMELUCAN'], ['Ixtenco', 'HUAMANTLA'],
+    ['El Carmen Tequexquitla', 'HUAMANTLA'], ['Zitlaltepec Tlax.', 'HUAMANTLA'], ['Atlangatepec', 'TLAXCO'], ['Lázaro Cárdenas Tlax.', 'TLAXCO'],
+    ['Santa Ana Chiautempan', 'TLAXCALA'], ['Apizaco Tlaxcala', 'APIZACO'], ['Tenancingo', 'TENANCINGO']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Papalotla', 'Nativitas', 'Xaltocan', 'Zitlaltepec', 'Lázaro Cárdenas']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
 });
 test('ciudadDeSucursal(): Morelos a la vecina más cercana; Tlalnepantla Mor. ya no en CDMX (4.19.101)', () => {
   for (const [n, c] of [['Tlalnepantla Mor.', 'TEPOZTLAN'], ['Ayala Mor.', 'CUAUTLA'], ['Ciudad Ayala', 'CUAUTLA'], ['Yecapixtla', 'CUAUTLA'], ['Atlatlahucan', 'CUAUTLA'],
