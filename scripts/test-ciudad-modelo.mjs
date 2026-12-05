@@ -3770,6 +3770,16 @@ test('ciudadDeSucursal(): Michoacán a la vecina más cercana; Gabriel Zamora ya
     ['Tuxpan Jal.', 'CIUDAD GUZMAN'], ['Álvaro Obregón', 'CIUDAD DE MEXICO']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
   for (const n of ['Lázaro Cárdenas', 'Ciudad Hidalgo', 'Quiroga', 'Vasco de Quiroga', 'Charo', 'Tuxpan', 'San José de Gracia']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
 });
+test('ciudadDeSucursal(): Nuevo León a la vecina más cercana; Juárez NL ya no en Chihuahua ni General Terán virtual (4.19.94)', () => {
+  for (const [n, c] of [['Juárez NL', 'MONTERREY'], ['Juárez N.L.', 'MONTERREY'], ['García Nuevo León', 'MONTERREY'], ['Cadereyta Jiménez', 'MONTERREY'], ['Cadereyta NL', 'MONTERREY'],
+    ['Santiago N.L.', 'MONTERREY'], ['Pesquería', 'MONTERREY'], ['Salinas Victoria', 'MONTERREY'], ['Ciénega de Flores', 'MONTERREY'], ['Gral. Zuazua', 'MONTERREY'],
+    ['General Terán', 'MONTEMORELOS'], ['General Bravo', 'MONTEMORELOS'], ['Linares N.L.', 'MONTEMORELOS'], ['Hualahuises', 'MONTEMORELOS'], ['Allende NL', 'MONTEMORELOS'],
+    ['Cerralvo', 'SABINAS HIDALGO'], ['Lampazos de Naranjo', 'SABINAS HIDALGO'], ['Anáhuac NL', 'NUEVO LAREDO'], ['Doctor Coss', 'REYNOSA'], ['Doctor Arroyo', 'MATEHUALA'],
+    ['Aramberri', 'CIUDAD VICTORIA'], ['Sabinas Hidalgo N.L.', 'SABINAS HIDALGO'], ['Sahuayo de Morelos Mich.', 'SAHUAYO'], ['Montemorelos N.L.', 'MONTEMORELOS'],
+    ['Cadereyta Qro.', 'TEQUISQUIAPAN'], ['Allende Coah.', 'PIEDRAS NEGRAS'], ['Juárez', 'CIUDAD JUAREZ']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['García', 'Santiago', 'Linares', 'Plaza Linares', 'China', 'Anáhuac', 'Dr. González', 'Mina', 'CADEREYTA']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(ciudadDeSucursal('General').virtual, true);
+});
 test('ciudadDeSucursal(): Durango a la vecina más cercana; San Juan del Río Dgo. ya no en Querétaro ni Pánuco de Coronado en Veracruz (4.19.91)', () => {
   for (const [n, c] of [['Ciudad Lerdo', 'TORREON'], ['Lerdo Dgo.', 'TORREON'], ['San Juan del Río Dgo.', 'CANATLAN'], ['Pánuco de Coronado', 'CANATLAN'],
     ['San Luis del Cordero', 'MAPIMI'], ['Guadalupe Victoria Dgo.', 'CUENCAME'], ['Nombre de Dios', 'DURANGO'], ['El Salto Dgo.', 'DURANGO'],

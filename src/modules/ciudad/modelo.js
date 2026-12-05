@@ -3005,11 +3005,31 @@ const ALIAS = {
     for (const [k, v] of Object.entries(vecina)) for (const e of ['MICH', 'MICHOACAN']) m[`${k} ${e}`] = v;
     return m;
   })(),
+  // 4.19.94: Nuevo León a la vecina más cercana del catálogo. Antes «Juárez NL» caía en Cd. Juárez y «General Terán/Zuazua/Bravo»
+  // salían como virtuales; García, Cadereyta, Pesquería, Salinas Victoria, Ciénega de Flores y casi todo el resto no caían en ninguna.
+  // Homónimos (Juárez, Santiago, Allende, García, Hidalgo, Anáhuac, China, Dr. González…) sólo con estado («NL», «Nuevo León»).
+  'CADEREYTA JIMENEZ': 'MONTERREY', 'SALINAS VICTORIA': 'MONTERREY', 'CIENEGA DE FLORES': 'MONTERREY', 'GENERAL ZUAZUA': 'MONTERREY', 'GRAL ZUAZUA': 'MONTERREY',
+  ZUAZUA: 'MONTERREY', PESQUERIA: 'MONTERREY', 'VILLA DE GARCIA': 'MONTERREY', 'CIUDAD BENITO JUAREZ NL': 'MONTERREY', 'GENERAL TERAN': 'MONTEMORELOS',
+  'GRAL TERAN': 'MONTEMORELOS', 'GENERAL BRAVO': 'MONTEMORELOS', 'GRAL BRAVO': 'MONTEMORELOS', HUALAHUISES: 'MONTEMORELOS', RAYONES: 'MONTEMORELOS',
+  'LOS RAMONES': 'MONTEMORELOS', 'LOS HERRERAS': 'MONTEMORELOS', 'DOCTOR COSS': 'REYNOSA', 'LOS ALDAMAS': 'REYNOSA', CERRALVO: 'SABINAS HIDALGO',
+  AGUALEGUAS: 'SABINAS HIDALGO', VILLALDAMA: 'SABINAS HIDALGO', VALLECILLO: 'SABINAS HIDALGO', LAMPAZOS: 'SABINAS HIDALGO', 'LAMPAZOS DE NARANJO': 'SABINAS HIDALGO',
+  ARAMBERRI: 'CIUDAD VICTORIA', 'DOCTOR ARROYO': 'MATEHUALA', 'MIER Y NORIEGA': 'MATEHUALA',
+  // nombres del catálogo que llevan un homónimo con estado («Hidalgo N.L.», «Morelos Mich.») y si no perderían contra él.
+  'SABINAS HIDALGO N L': 'SABINAS HIDALGO', 'SAHUAYO DE MORELOS MICH': 'SAHUAYO', 'SAHUAYO DE MORELOS MICHOACAN': 'SAHUAYO',
+  ...(() => {
+    const m = {}, vecina = { JUAREZ: 'MONTERREY', 'BENITO JUAREZ': 'MONTERREY', SANTIAGO: 'MONTERREY', CADEREYTA: 'MONTERREY', GARCIA: 'MONTERREY', 'EL CARMEN': 'MONTERREY',
+      CARMEN: 'MONTERREY', HIDALGO: 'MONTERREY', ABASOLO: 'MONTERREY', MINA: 'MONTERREY', MARIN: 'MONTERREY', HIGUERAS: 'MONTERREY', 'DOCTOR GONZALEZ': 'MONTERREY',
+      'DR GONZALEZ': 'MONTERREY', ALLENDE: 'MONTEMORELOS', 'CIUDAD ALLENDE': 'MONTEMORELOS', CHINA: 'MONTEMORELOS', GALEANA: 'MONTEMORELOS', ITURBIDE: 'MONTEMORELOS', LINARES: 'MONTEMORELOS',
+      'DR COSS': 'REYNOSA', PARAS: 'SABINAS HIDALGO', BUSTAMANTE: 'SABINAS HIDALGO', 'MELCHOR OCAMPO': 'SABINAS HIDALGO', ANAHUAC: 'NUEVO LAREDO',
+      'CIUDAD ANAHUAC': 'NUEVO LAREDO', ZARAGOZA: 'CIUDAD VICTORIA', 'DR ARROYO': 'MATEHUALA' };
+    for (const [k, v] of Object.entries(vecina)) for (const e of ['NL', 'N L', 'NUEVO LEON']) m[`${k} ${e}`] = v;
+    return m;
+  })(),
 };
 /** Ciudad representativa de cada estado (para clientes finales, que vienen por estado). */
 export const CIUDAD_POR_ESTADO = (() => { const m = {}; for (const [k, v] of Object.entries(CIUDADES)) if (!m[v.estado]) m[v.estado] = k; m['ESTADO DE MEXICO'] = 'TOLUCA'; m.GUANAJUATO = 'LEON'; m['BAJA CALIFORNIA'] = 'TIJUANA'; m.COAHUILA = 'SALTILLO'; m.SINALOA = 'CULIACAN'; m.TAMAULIPAS = 'TAMPICO'; m.VERACRUZ = 'VERACRUZ'; return m; })();
 // 4.7.54: palabras completas (antes «WEBER PUEBLA» salía virtual) y «GENERAL ESCOBEDO» es municipio de Monterrey, no virtual (4.19.91: «General Simón Bolívar», Dgo., ni 4.19.92: «General Cepeda», Coah.).
-const VIRTUAL = /(^|[^A-Z])(E-?COMMERCE|AMAZON|MERCADO ?LIBRE|ONLINE|EN LINEA|WEB|DIGITAL|CORPORATIVO|MATRIZ|GENERAL(?! ESCOBEDO| SIMON BOLIVAR| CEPEDA)|CEDIS|SIN SUCURSAL)($|[^A-Z])/;
+const VIRTUAL = /(^|[^A-Z])(E-?COMMERCE|AMAZON|MERCADO ?LIBRE|ONLINE|EN LINEA|WEB|DIGITAL|CORPORATIVO|MATRIZ|GENERAL(?! ESCOBEDO| SIMON BOLIVAR| CEPEDA| TERAN| ZUAZUA| BRAVO)|CEDIS|SIN SUCURSAL)($|[^A-Z])/;
 
 /** Ciudad de una sucursal por su nombre. `null` si es virtual (e-commerce) o no se reconoce. */
 export function ciudadDeSucursal(nombre) {
