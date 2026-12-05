@@ -1259,7 +1259,9 @@ export function pensamientos(m, max = 5) {
       if (!t || t.reparto) continue; // «Clientes en …» (3.90.56) no es una tienda que piense
       // 4.12.14: el mes en curso va a medias, así que se compara contra el mes pasado al mismo ritmo (previo × día/días del
       // mes); antes a principio de mes casi todas decían «Vendo 90 % menos» y el día 1 todas «no he vendido nada».
-      const act = numero(t.importe), prev = numero(t.previo), esperado = prev * ritmo, cambio = esperado > 0 ? Math.round((act / esperado - 1) * 100) : null, cta = unirTexto(t.cuenta), cu = q.get(t.cuenta) ?? q.get(cta);
+      // 4.19.125: los primeros 5 días el ritmo es muy chico (día 2 = 6 % del mes pasado) y una sola factura decía «¡Voy 2,225 %
+      // arriba…!» o una semana floja «Voy 90 % abajo»; como `vendio` (10 días) se espera a que el mes tenga con qué comparar.
+      const act = numero(t.importe), prev = numero(t.previo), esperado = prev * ritmo, cambio = esperado > 0 && h.getDate() > 5 ? Math.round((act / esperado - 1) * 100) : null, cta = unirTexto(t.cuenta), cu = q.get(t.cuenta) ?? q.get(cta);
       const quien = { ciudad: d.ciudad, cuenta: t.cuenta, sucursal: t.sucursal, nombre: nombreTienda(t) };
       let p = null;
       if (cta && venc.get(cta) === 'rojo') p = { tono: 'rojo', peso: 0, texto: 'Tengo pagos vencidos' };

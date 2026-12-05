@@ -672,6 +672,11 @@ test('pensamientos de tiendas', () => {
     assert.equal(pc([{ cuenta: 'k', vencido: 0, saldo: 1000 }]), undefined, 'al corriente sin pensamiento');
     assert.equal(pc([{ cuenta: 'k', vencido: 100, saldo: 1000 }], T('k', 'S', 0, 100)).texto, 'Este mes no he vendido nada', 'no vender pesa más que ámbar');
   }
+  { // 4.19.125: los primeros 5 días no se compara contra el ritmo del mes pasado (una factura el día 2 decía «2,225 % arriba»)
+    const pd = (hoyIso, t) => pensamientos({ hoyIso, distritos: [{ ciudad: 'X', tiendas: [t] }] })[0]?.texto;
+    assert.equal(pd('2026-10-02', T('f', 'Plaza', 150, 100)), undefined); assert.equal(pd('2026-10-05', T('c', 'Polanco', 1, 100)), undefined);
+    assert.match(pd('2026-10-06', T('f', 'Plaza', 150, 100)), /arriba del ritmo/); assert.match(pd('2026-10-06', T('c', 'Polanco', 1, 100)), /abajo del ritmo/);
+  }
   assert.ok(Array.isArray(pensamientos(construirModelo(d, hoy))));
   // 4.12.25: tonos de las banderas de tienda y banco
   assert.equal(tonoCarteraCuenta({ vencido: 100, saldo: 1000 }), 'ambar'); assert.equal(tonoCarteraCuenta({ vencido: '$300', saldo: 1000 }), 'rojo');
