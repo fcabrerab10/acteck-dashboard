@@ -959,7 +959,7 @@ export function ciudadesTop(modelo, n = 5) {
   return ds.map((d) => { const p = pinCiudad(d, camionesEnRuta(modelo)); /* 4.19.135: todos los camiones */ const actividad = p.activas + p.llegando;
     // 4.7.67: `cifra` y `titulo` con miles es-MX y `plural()` («León 1,250», «1 tienda activa · 1 camión llegando»; antes «1200 tiendas» y plural a mano en Ciudad.jsx).
     const titulo = `Ir a ${p.nombre}: ${plural(p.activas, 'tienda activa', 'tiendas activas')}${p.llegando ? ` · ${plural(p.llegando, 'camión', 'camiones')} llegando` : ''}`;
-    return { ciudad: d.ciudad, nombre: p.nombre, activas: p.activas, llegando: p.llegando, actividad, cifra: actividad.toLocaleString('es-MX'), titulo, tiendas: comoLista(d.tiendas).length }; })
+    return { ciudad: d.ciudad, nombre: p.nombre, activas: p.activas, llegando: p.llegando, actividad, cifra: actividad.toLocaleString('es-MX'), titulo, tiendas: tiendasCiudad(d.tiendas).total /* 4.19.152: sin reparto, como la tarjeta */ }; })
     .filter((c) => c.nombre && c.actividad > 0).sort((x, y) => y.actividad - x.actividad || y.tiendas - x.tiendas).slice(0, n);
 }
 // Botón único Base/Mapa: estás «en la base» si la cámara está cerca del encuadre de la Vista Base (centro a menos de medio

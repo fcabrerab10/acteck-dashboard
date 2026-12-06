@@ -252,6 +252,9 @@ test('acceso rápido: 5 ciudades con más actividad', () => {
   assert.deepEqual(ciudadesTop(mod).map((c) => c.ciudad), ['LEON', 'CIUDAD DE MEXICO', 'QUERETARO'], 'por actividad, empate por tiendas, sin actividad fuera');
   assert.equal(ciudadesTop(mod)[1].nombre, 'CDMX'); assert.equal(ciudadesTop(mod, 1).length, 1);
   assert.deepEqual(ciudadesTop(null), [], 'datos vacíos no rompen');
+  { const r = (n) => Array.from({ length: n }, () => ({ reparto: true })); const ts = (n) => Array.from({ length: n }, () => ({ vendio: false }));
+    const top = ciudadesTop({ distritos: [{ ciudad: 'LEON', tiendas: [{ vendio: true }, ...ts(1), ...r(5)] }, { ciudad: 'MERIDA', tiendas: [{ vendio: true }, ...ts(3)] }] });
+    assert.deepEqual(top.map((c) => c.ciudad), ['MERIDA', 'LEON'], '4.19.152: el empate no cuenta tiendas de reparto'); assert.equal(top[1].tiendas, 2); }
   { const t = ciudadesTop({ distritos: [{ ciudad: 'LEON', tiendas: Array.from({ length: 1200 }, () => ({ vendio: true })) }], camiones: [{ ciudad: 'LEON' }] })[0];
     assert.equal(t.cifra, '1,201', 'actividad con miles es-MX'); assert.equal(t.titulo, 'Ir a León: 1,200 tiendas activas · 1 camión llegando', 'título con plural y miles');
     const u = ciudadesTop({ distritos: [{ ciudad: 'LEON', tiendas: [{ vendio: true }] }] })[0]; assert.equal(u.titulo, 'Ir a León: 1 tienda activa', 'singular sin camiones'); }
