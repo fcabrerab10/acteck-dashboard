@@ -178,6 +178,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (3.90.81) Pruebas de coherencia: proyección (GDL en el origen, rumbos de Monterrey/Mérida/Tijuana), coordenadas del catálogo dentro de México, cada cuenta con color y sede existente, `CIUDAD_POR_ESTADO` válido, `hexCss` y `norm`.
   - [x] (3.90.82) Legibilidad de nombres: `nombreCiudad()` puro y probado (acentos «San Luis Potosí», «Ciudad Juárez», conectores en minúscula «Lagos de Moreno», CDMX) en etiquetas, pines, tarjetas de ciudad/camión/vendedor, buscador y minimapa.
   - [x] (4.12.1) Tarjeta de la oficina: pendientes/hechas/genéricos en texto o negativos ya no se concatenan ni restan.
+  - [x] (4.19.139) 2026-12-06 01:35 · Tarjeta del vendedor en ruta: buscaba sus números por el nombre corto; dos vendedores con el mismo («Juan Pérez» de JUAN PEREZ GARCIA y JUAN PEREZ LOPEZ) abrían los dos la tarjeta del primero. El coche lleva su lugar en `vendedoresRuta` y `vendedorDeTag()` pura y probada lo usa (si no cuadra el nombre, busca por nombre como antes). +1 prueba; harness en Chrome headless sin errores.
   - [x] (4.19.138) 2026-12-06 01:16 · Globo del piso de la ciudad (hover) y buscador contra la tarjeta: decían «3 de 5 tiendas vendieron» contando las tiendas de reparto «Clientes en …» y «6 vendedores» con la lista recortada a 6, mientras la tarjeta y los KPIs ya no (4.19.122, 4.19.137). `pisoCiudadTexto()` pura y probada usa `tiendasCiudad()` y `nVendedores`. +1 prueba; harness en Chrome headless sin errores.
   - [x] (4.19.137) 2026-12-06 00:55 · Tarjeta de la ciudad: «Vendedores» contaba la lista recortada a 6 (los que se dibujan frente a la manzana); con 9 vendedores de mayoristas en la ciudad decía 6. El modelo guarda `nVendedores` (todos) antes de recortar y la tarjeta lo usa (sin él, los que traiga). +1 prueba.
   - [x] (4.19.136) 2026-12-06 00:35 · Bitácora con todas las facturas: tomaba `m.camiones` (los 14 de más monto que se dibujan), así que una factura chica de hoy no salía mientras sí salían las grandes de hace días. Ahora usa `camionesEnRuta()` (todas las de 10 días + envíos). +1 prueba.
@@ -686,6 +687,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-12-06 01:35 · v4.19.139 · Tarjeta del vendedor en ruta: por su lugar en la lista (`vendedorDeTag()`), ya no por el nombre corto (dos «Juan Pérez» compartían la del primero); +1 prueba.
 - 2026-12-06 01:16 · v4.19.138 · Globo del piso de la ciudad y buscador: cuentan tiendas sin reparto y todos los vendedores, como la tarjeta (`pisoCiudadTexto()`); +1 prueba.
 - 2026-12-06 00:55 · v4.19.137 · Tarjeta de la ciudad: «Vendedores» cuenta todos, no sólo los 6 dibujados.
 - 2026-12-06 00:35 · v4.19.136 · Bitácora: facturas chicas de hoy ya salen (contaba sólo los 14 camiones dibujados); +1 prueba.

@@ -64,7 +64,7 @@ export function vendedoresRuta(ctx, rutas) {
     [[-.55, .45], [-.55, -.45], [.55, .45], [.55, -.45]].forEach(([x, z]) => { const r = new THREE.Mesh(geo(ctx, 'ruedaCoche', () => new THREE.CylinderGeometry(.22, .22, .2, 10)), M(0x222222)); r.rotation.x = Math.PI / 2; r.position.set(x, .22, z); g.add(r); });
     g.traverse((o) => { if (o.isMesh) instanciar(ctx, o, null, true); });
     const subDe = (k) => `Equipo comercial · ${plural(v.clientes, 'cliente')} · ${k < paradas.length ? vaA(paradas[k]) || 'en ruta' : 'regresa al CEDIS'}`;
-    const tag = { tipo: 'vendedorErp', titulo: unirTexto(v.nombre) || 'Vendedor', sub: subDe(0), pagina: 'sellIn' }; let tramoVisto = 0;
+    const tag = { tipo: 'vendedorErp', titulo: unirTexto(v.nombre) || 'Vendedor', idx: i, sub: subDe(0), pagina: 'sellIn' }; let tramoVisto = 0;
     add(g, tag);
     animados.push((t) => {
       const { i: k, q } = tramoActual((v.fase + t * .04 + i * .03) / tramos.length, paradas.length); // misma velocidad por tramo que antes

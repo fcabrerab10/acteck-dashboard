@@ -4799,3 +4799,17 @@ test('4.19.138 · piso de la ciudad y buscador: cuentan como la tarjeta (sin rep
   assert.equal(pisoCiudadTexto(null).sub, '0 de 0 tiendas vendieron este mes · 0 clientes');
   assert.equal(pisoCiudadTexto({ tiendas: 'x', vendedores: [{}], nVendedores: 'abc' }).sub, '0 de 0 tiendas vendieron este mes · 0 clientes · 1 vendedor');
 });
+
+test('4.19.139 · tarjeta del vendedor: por su lugar, no por el nombre corto', () => {
+  const { vendedorDeTag } = MODELO;
+  const lista = [{ nombre: 'Juan Pérez', totalMes: 100, total: 900 }, { nombre: 'Juan Pérez', totalMes: 5, total: 50 }];
+  assert.equal(vendedorDeTag(lista, { titulo: 'Juan Pérez', idx: 1 }), lista[1]);
+  const t = tarjetaDe({ tipo: 'vendedorErp', titulo: 'Juan Pérez', idx: 1 }, { vendedoresRuta: lista });
+  assert.equal(t.numeros[0][0], 'Ventas del mes'); assert.notEqual(t.numeros[0][1], tarjetaDe({ tipo: 'vendedorErp', titulo: 'Juan Pérez', idx: 0 }, { vendedoresRuta: lista }).numeros[0][1]);
+  // Lugar que no cuadra (lista recargada), sin idx o basura: por nombre como antes.
+  assert.equal(vendedorDeTag(lista, { titulo: 'Ana', idx: 0 }), undefined);
+  assert.equal(vendedorDeTag([{ nombre: 'Ana' }, lista[0]], { titulo: 'Juan Pérez', idx: 0 }), lista[0]);
+  assert.equal(vendedorDeTag(lista, { titulo: 'Juan Pérez' }), lista[0]);
+  assert.equal(vendedorDeTag('x', { titulo: 'A', idx: 0 }), undefined); assert.equal(vendedorDeTag(lista, null), undefined);
+  assert.equal(vendedorDeTag([{ nombre: '' }], { titulo: 'Vendedor', idx: 0 }).nombre, '');
+});

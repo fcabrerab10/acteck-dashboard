@@ -2589,6 +2589,16 @@ export function vendedoresTienda(s) {
   const o = s && typeof s === 'object' ? s : {}, c = (v) => Math.max(0, Math.round(numero(v)) || 0);
   return numero(o.actual) > 0 ? { vendedores: c(o.vendMes), vendedoresPrevio: false } : { vendedores: c(o.vendPrev), vendedoresPrevio: c(o.vendPrev) > 0 };
 }
+// 4.19.139: el coche del vendedor lleva su lugar en `vendedoresRuta` (`idx`); antes la tarjeta buscaba por el nombre corto y
+// dos vendedores con el mismo («Juan Pérez» de JUAN PEREZ GARCIA y JUAN PEREZ LOPEZ) abrían los números del primero.
+// Si el lugar no cuadra con el nombre (modelo recargado o tag viejo), busca por nombre como antes.
+export function vendedorDeTag(lista, tag) {
+  const l = Array.isArray(lista) ? lista : []; if (!tag) return undefined;
+  const i = Number.isInteger(tag.idx) ? tag.idx : -1, v = l[i];
+  if (v && (unirTexto(v.nombre) || 'Vendedor') === tag.titulo) return v;
+  return l.find((x) => x && x.nombre === tag.titulo);
+}
+
 export function tarjetaDe(tag, modelo) {
   if (!tag) return null;
   // 4.3.9: mismo formato que el resto (999 600 → «$1.0 M», no «$1000 K»; negativos «-$5 K») y listas sin nulos.
@@ -2706,7 +2716,7 @@ export function tarjetaDe(tag, modelo) {
     }
   } else if (tag.tipo === 'vendedorErp') {
     // Vendedor del ERP en ruta (etapa 5, 3.90.53): ventas del mes y del año (`v_ventas_vendedor_cliente_mes`) y a quién visita.
-    const v = sn(m.vendedoresRuta).find((x) => x.nombre === tag.titulo);
+    const v = vendedorDeTag(m.vendedoresRuta, tag); // 4.19.139: por su lugar en la lista (dos con el mismo nombre corto ya no comparten tarjeta)
     if (v) { t.numeros = [['Ventas del mes', pesos(v.totalMes)], ['Ventas del año', pesos(v.total)], v.clientesMes == null ? ['Clientes', num(v.clientes)] : ['Clientes del mes', unirTexto(num(v.clientesMes), `${num(v.clientes)} en el año`)] /* 4.19.120: como Equipo comercial */, ['Ruta', sn(v.destinos).map((x) => unirTexto(x.cliente)).filter(Boolean).slice(0, 3).join(' → ') || '—']]; t.estado = numero(v.totalMes) > 0 ? 'verde' : 'ambar'; }
   } else if (tag.tipo === 'barco' && tag.barco) {
     const b = tag.barco; t.numeros = [['Piezas', num(b.piezas)], ['ETA puerto', fechaCorta(b.eta, m.hoyIso) || '—'], ['Llega a CEDIS', fechaCorta(b.arribo, m.hoyIso) || '—']] /* 4.7.42: «23 nov» (antes «2026-11-23» crudo) */;
