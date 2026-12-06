@@ -4864,3 +4864,14 @@ test('Oficina: una tarea compartida cuenta una vez en «Pendientes»/«Hechas» 
   assert.equal(t.numeros[2][1], '2'); assert.equal(t.numeros[3][1], '1');
   assert.equal(tarjetaDe({ tipo: 'oficina' }, { oficina: { personas: [{ pendientes: 2, hechas: 1 }, { pendientes: 3 }] } }).numeros[2][1], '5', 'modelo viejo suma');
 });
+
+test('4.19.143 · coche del vendedor: el destino encuentra la cuenta y su sede como el camión', () => {
+  const cuentas = new Map([['pcel', { cuenta: 'pcel', nombre: 'Pcel', erp_cliente: 'C-77' }], ['ct', { cuenta: 'ct', nombre: 'CT Internacional' }]]);
+  const porErp = new Map([['C-77', 'pcel']]);
+  assert.deepEqual(MODELO.destinoVendedor({ cliente_key: 'PCEL', nombre: 'PCEL SA DE CV', fact: 10 }, cuentas, porErp), { cliente: 'Pcel', ciudad: 'MONTERREY', fact: 10 });
+  assert.equal(MODELO.destinoVendedor({ cliente_key: 'C-77' }, cuentas, porErp).ciudad, 'MONTERREY');
+  assert.equal(MODELO.destinoVendedor({ cliente_key: 'Z9', nombre: 'ct internacional' }, cuentas, porErp).cliente, 'CT Internacional', 'por nombre');
+  assert.deepEqual(MODELO.destinoVendedor({ cliente_key: 'Z9', nombre: 'Otro Cliente', fact: 'x' }, cuentas, porErp), { cliente: 'Otro Cliente', ciudad: 'CIUDAD DE MEXICO', fact: 0 });
+  assert.equal(MODELO.destinoVendedor({ cliente_key: 'constructor' }, cuentas, porErp).ciudad, 'CIUDAD DE MEXICO', 'sin leer el prototipo');
+  assert.deepEqual(MODELO.destinoVendedor(null, null, null), { cliente: null, ciudad: 'CIUDAD DE MEXICO', fact: 0 });
+});

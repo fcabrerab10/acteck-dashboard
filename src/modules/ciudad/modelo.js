@@ -3972,6 +3972,16 @@ export function cuentaDeClave(clave, cuentas, porErp) {
   const b = k.toLowerCase(); for (const c of cuentas.keys()) if (String(c).toLowerCase() === b) return c;
   return null;
 }
+// 4.19.143: destino del coche del vendedor con las mismas reglas que el camión (4.19.124): la clave ERP del cliente se busca con
+// `cuentaDeClave` (su clave ERP, o la cuenta sin mayúsculas/espacios) y, si no, por nombre; la sede sale de `sedeDeCuenta`. Antes sólo
+// probaba la clave ERP y leía `SEDE_POR_CUENTA[key]` tal cual: un cliente con clave «PCEL» iba «a PCEL» rumbo a CDMX en vez de Pcel a Monterrey.
+export function destinoVendedor(c, cuentas, porErp) {
+  const o = c && typeof c === 'object' ? c : {}; const cs = cuentas instanceof Map ? cuentas : new Map();
+  const ck = sinRelleno(o.cliente_key);
+  const key = cuentaDeClave(ck, cs, porErp) || (norm(o.nombre) ? [...cs.entries()].find(([, x]) => norm(x?.nombre) === norm(o.nombre))?.[0] : null) || null;
+  const f = numero(o.fact);
+  return { cliente: sinRelleno(cs.get(key)?.nombre) || sinRelleno(o.nombre) || ck || null, ciudad: key ? sedeDeCuenta(key, 'CIUDAD DE MEXICO') : 'CIUDAD DE MEXICO', fact: Number.isFinite(f) ? f : 0 };
+}
 // 4.19.132: tareas de hoy de una persona con la misma regla que «Su día» de Equipo (`cumplimientoAgenda`): abierta/arrastrada de hoy =
 // `cuando` hoy o, sin `cuando`, límite hoy (antes una tarea planeada para mañana con límite hoy contaba); hechas = cerradas hoy
 // (`completado_en` del día local, aunque estuvieran planeadas otro día; antes sólo las planeadas hoy, sin importar cuándo se cerraron).
@@ -4161,7 +4171,7 @@ export function construirModelo(d, hoy = new Date()) {
     const top = [...v.clientes.values()].sort((a, b) => b.fact - a.fact).slice(0, 3);
     // 4.12.40: el destino usa el nombre de la cuenta del dashboard cuando la cuenta se identificó («va a CT Internacional», como el
     // camión); antes salía el nombre crudo del ERP («va a CT INTERNACIONAL DEL NOROESTE SA DE CV»). Sin cuenta, el del ERP limpio.
-    const destinos = top.map((c) => { const ke = cuentaPorErp.get(claveErp(c.cliente_key)) || [...cuentas.entries()].find(([, x]) => norm(x?.nombre) === norm(c.nombre))?.[0]; const key = ke || null; return { cliente: sinRelleno(cuentas.get(key)?.nombre) || sinRelleno(c.nombre) || unirTexto(c.cliente_key) || null, ciudad: (key && SEDE_POR_CUENTA[key]) || 'CIUDAD DE MEXICO', fact: c.fact }; });
+    const destinos = top.map((c) => destinoVendedor(c, cuentas, cuentaPorErp)); // 4.19.143
     return { nombre: nombreCorto(v.nombre), nombreCompleto: v.nombre, total: v.total, totalMes: v.totalMes, clientes: v.clientes.size, clientesMes: v.clientesMes.size, destinos, fase: i / 10 };
   });
 
