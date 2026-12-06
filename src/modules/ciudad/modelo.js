@@ -2654,7 +2654,7 @@ export function tarjetaDe(tag, modelo) {
     const d = sn(m.distritos).find((x) => x.ciudad === tag.ciudad) || tag.distrito;
     if (d) {
       const ts = sn(d.tiendas), { activas: act, total: tot, venta } = tiendasCiudad(ts); // 4.19.122: sin el reparto en «activas»
-      t.numeros = [['Tiendas activas', `${num(act)} de ${num(tot)}`], ['Venta del mes', pesos(venta)], ['Clientes', num(sn(d.cuentas).length || new Set(ts.map((x) => x.cuenta)).size)], ['Vendedores', num(sn(d.vendedores).length)]];
+      t.numeros = [['Tiendas activas', `${num(act)} de ${num(tot)}`], ['Venta del mes', pesos(venta)], ['Clientes', num(sn(d.cuentas).length || new Set(ts.map((x) => x.cuenta)).size)], ['Vendedores', num(Math.max(Number.isFinite(numero(d.nVendedores)) ? numero(d.nVendedores) : 0, sn(d.vendedores).length))]];
       const cq = cuotaRitmo(m, ts.map((x) => x.cuenta)); if (cq) { t.numeros.splice(2, 0, ['Cuota del mes', `${porcentaje(cq.pct)} · ritmo ${porcentaje(cq.ritmo)}`]); t.cuota = cq.tono; } // 3.90.60
       t.estado = tonoActivas(act, tot); // 4.12.19: mismo semáforo que la cadena y sus cintas (antes 60 % / 30 %)
     }
@@ -4061,7 +4061,8 @@ export function construirModelo(d, hoy = new Date()) {
   for (const [ciudad, o] of cfPor) { if (!porCiudad.has(ciudad)) porCiudad.set(ciudad, { ciudad, pos: posDe(CIUDADES[ciudad]), estado: CIUDADES[ciudad].estado, tiendas: [], vendedores: [] }); porCiudad.get(ciudad).clientesFinales = { n: o.n, importe: o.importe, cuentas: [...o.cuentas] }; }
   const distritos = [...porCiudad.values()].map((dist) => {
     dist.tiendas.sort((a, b) => b.importe - a.importe);
-    dist.vendedores.sort((a, b) => b.importe - a.importe); dist.vendedores = dist.vendedores.slice(0, 6);
+    // 4.19.137: se dibujan los 6 vendedores de más venta, pero la tarjeta de la ciudad cuenta todos (`nVendedores`); antes con 9 decía 6.
+    dist.vendedores.sort((a, b) => b.importe - a.importe); dist.nVendedores = dist.vendedores.length; dist.vendedores = dist.vendedores.slice(0, 6);
     dist.vendio = dist.tiendas.some((t) => t.vendio);
     dist.importe = dist.tiendas.reduce((s, t) => s + t.importe, 0);
     dist.cuentas = [...new Set(dist.tiendas.map((t) => t.cuenta))];

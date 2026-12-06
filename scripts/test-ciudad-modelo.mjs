@@ -4774,3 +4774,17 @@ test('4.19.136 · bitácora: la factura chica de hoy sale aunque no esté entre 
   // Sin `camionesTodos` sigue con los dibujados.
   assert.ok(bitacoraEventos({ hoyIso: '2026-12-05', camiones: [{ folio: 'A1', fecha: '2026-12-05', monto: 1 }] }, hoy).some((e) => e.id === 'factura-A1'));
 });
+
+test('4.19.137 · tarjeta de la ciudad: «Vendedores» cuenta todos, no sólo los 6 dibujados', () => {
+  const hoy = new Date(2026, 11, 5, 12);
+  const vendedoresMayoristas = []; for (let i = 0; i < 9; i++) vendedoresMayoristas.push({ anio: 2026, mes: 12, cuenta: 'pcel', vendedor: `Vendedor Numero ${'ABCDEFGHI'[i]}`, sucursal: 'Leon', importe: 1000 + i });
+  const m = construirModelo({ vendedoresMayoristas }, hoy);
+  const d = m.distritos.find((x) => x.vendedores.length);
+  assert.equal(d.vendedores.length, 6, 'se siguen dibujando 6');
+  assert.equal(d.nVendedores, 9);
+  const tj = tarjetaDe({ tipo: 'ciudad', ciudad: d.ciudad }, m);
+  assert.deepEqual(tj.numeros.find(([l]) => l === 'Vendedores'), ['Vendedores', '9']);
+  // Sin `nVendedores` (modelo viejo o a mano) cuenta los que trae; basura no rompe.
+  assert.deepEqual(tarjetaDe({ tipo: 'ciudad', ciudad: 'X' }, { distritos: [{ ciudad: 'X', tiendas: [], vendedores: [{}, {}] }] }).numeros.find(([l]) => l === 'Vendedores'), ['Vendedores', '2']);
+  assert.deepEqual(tarjetaDe({ tipo: 'ciudad', ciudad: 'X' }, { distritos: [{ ciudad: 'X', tiendas: [], vendedores: 'x', nVendedores: 'abc' }] }).numeros.find(([l]) => l === 'Vendedores'), ['Vendedores', '0']);
+});
