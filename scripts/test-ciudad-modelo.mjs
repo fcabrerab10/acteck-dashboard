@@ -417,10 +417,10 @@ test('días de inventario por marca y salidas de hoy del CEDIS', () => {
   const filas = [{ articulo: 'AC-1', inventario: 45, costoinventario: 900 }, { articulo: 'BR-1', inventario: 40, costoinventario: 100 }, { articulo: 'GM-1', inventario: 5, costoinventario: 50 }];
   const marcas = { 'AC-1': 'Acteck', 'BR-1': 'Balam', 'GM-1': 'Game' };
   const r = racksPorMarca(filas, marcas, 8, dem);
-  assert.deepEqual(r.map((g) => [g.marca, g.dias]), [['ACTECK', 45], ['BALAM', 900], ['GAME', null]], 'piezas / demanda 3 m × 90; sin demanda → null');
+  assert.deepEqual(r.map((g) => [g.marca, g.dias]), [['ACTECK', 45], ['BALAM RUSH', 900], ['GAME', null]], 'piezas / demanda 3 m × 90; sin demanda → null');
   assert.deepEqual(racksPorMarca(filas, marcas, 1, dem).map((g) => [g.marca, g.dias, g.demanda3]), [['ACTECK', 45, 90], ['OTRAS', 1013, 4]], '«otras» junta la demanda');
   // 4.12.15: el rack usa el semáforo del CEDIS / Inicio (< 30 rojo, > 120 ámbar), no los umbrales viejos (> 120 rojo).
-  assert.equal(tarjetaDe({ tipo: 'rack', marca: 'BALAM' }, { cedis: { racksMarca: r } }).estado, 'ambar', '900 días = alto (ámbar), como el CEDIS');
+  assert.equal(tarjetaDe({ tipo: 'rack', marca: 'BALAM RUSH' }, { cedis: { racksMarca: r } }).estado, 'ambar', '900 días = alto (ámbar), como el CEDIS');
   const tonoRack = (dias) => tarjetaDe({ tipo: 'rack', marca: 'X' }, { cedis: { racksMarca: [{ marca: 'X', valor: 1, piezas: 1, skus: 1, dias }] } }).estado;
   assert.deepEqual([10, 29, 30, 100, 120, 121, null].map(tonoRack), ['rojo', 'rojo', 'verde', 'verde', 'verde', 'ambar', null], 'mismo corte que tonoDias()');
   assert.equal(tonoRack(10), tonoDias(10)); assert.equal(tonoRack(500), tonoDias(500));
@@ -3435,6 +3435,12 @@ test('racksPorMarca(): marca de relleno cae en «SIN MARCA» (4.19.8)', () => {
   const r = racksPorMarca(filas, marcas, 8);
   const por = Object.fromEntries(r.map((g) => [g.marca, g.skus]));
   assert.deepEqual(por, { 'SIN MARCA': 8, ACTECK: 1, NAKAMICHI: 1, 'BALAM RUSH': 1 });
+});
+test('racksPorMarca(): variantes y marca del prefijo del SKU, como Inventario (4.19.129)', () => {
+  const marcas = { 'AC-1': 'ACTECK', 'BR-1': 'BALAM', 'BR-2': 'Balam Rush Spectrum', 'BR-3': 'Balam Rush', 'AV-1': 'N/A', 'GF-1': 'Game Factor' };
+  const filas = ['AC-1', 'AC-9', 'BR-1', 'BR-2', 'BR-3', 'AV-1', 'GF-1', 'ZZ-1', ' br-7 '].map((articulo) => ({ articulo, inventario: 1, costoinventario: 10 }));
+  const por = Object.fromEntries(racksPorMarca(filas, marcas, 8).map((g) => [g.marca, g.skus]));
+  assert.deepEqual(por, { 'BALAM RUSH': 4, ACTECK: 2, AUDIVE: 1, 'GAME FACTOR': 1, 'SIN MARCA': 1 }, 'BALAM/Spectrum juntos; AC-9 sin catálogo y AV-1 con «N/A» toman la del prefijo; ZZ sigue sin marca');
 });
 test('envíos: guía, OC y paquetería de relleno no cuentan (4.19.9)', () => {
   const hoy = new Date(2026, 9, 7);

@@ -6,6 +6,7 @@
 // y los vendedores (equipo comercial del ERP) hacia los clientes que atienden.
 // Regla de Fernando: NADA escala por el tamaño del cliente; lo que se ve es actividad (luces, movimiento).
 import { estadoCobertura, PERFILES } from '../../lib/cobertura.js';
+import { normalizarMarca, marcaDeSku } from '../../lib/marcas.js';
 
 
 // 4.7.15: `numero()` lee montos y conteos en texto con «$», comas o espacios («$5,000», « 1,200 ») como número (antes 0:
@@ -2505,7 +2506,10 @@ export function racksPorMarca(filas = [], marcas = null, n = 8, demanda = null) 
   const get = (k) => (marcas instanceof Map ? marcas.get(k) : marcas?.[k]);
   // 4.19.8: marca de relleno del ERP/Sheets («N/A», «-», «0», «???», «N/D», «Por definir», «[N/A]») cae en «SIN MARCA»
   // en vez de abrir un rack «N/A» aparte.
-  const marcaDe = (raw, k) => { const t = norm(sinRelleno(get(raw) ?? get(String(raw).trim()) ?? get(k)).replace(/^[[(]\s*|\s*[\])]$/g, '')); return !t || RELLENO_SUC.test(t) || RELLENO_MARCA.test(t) ? 'SIN MARCA' : t; };
+  // 4.19.129: como la composición por marca de Inventario (`mixesInventario`): variantes a la etiqueta oficial (`normalizarMarca`:
+  // «BALAM», «Balam Rush Spectrum» → BALAM RUSH) y, sin marca en el catálogo, la del prefijo del SKU (`marcaDeSku`: AC-/BR-/AV-).
+  // Antes «BALAM» abría su propio rack y un AC-… sin renglón en `roadmap_sku` caía en «SIN MARCA».
+  const marcaDe = (raw, k) => { const t = norm(normalizarMarca(sinRelleno(get(raw) ?? get(String(raw).trim()) ?? get(k)).replace(/^[[(]\s*|\s*[\])]$/g, ''))); if (t && !RELLENO_SUC.test(t) && !RELLENO_MARCA.test(t)) return t; return norm(marcaDeSku(k) || marcaDeSku(raw)) || 'SIN MARCA'; };
   const por = new Map();
   for (const r of comoLista(filas)) {
     const k = claveSku(r?.articulo);
