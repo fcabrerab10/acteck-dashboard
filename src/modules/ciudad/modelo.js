@@ -4014,9 +4014,12 @@ export function destinoVendedor(c, cuentas, porErp) {
 // ninguna tarjeta de tienda la mostraba (salían verdes). `porCiudad`: Map(ciudad → { tiendas }). Sin tienda → null.
 // 4.19.149: vendedor de mayorista «vendiendo este mes» (tarjeta del vendedor frente a la manzana) = vendió este mes o el anterior.
 // Sólo se consulta el año en curso, así que en enero «el anterior» (diciembre) nunca llegaba y nadie salía activo, ni el que ya vendió en enero.
-export function vendedorMayoristaActivo(ultimoMes, mes) {
+// 4.19.150: en enero también cuenta quien vendió en diciembre del año pasado (`datos.js` ya pide ese mes): `vendioDicAnterior`.
+export function vendedorMayoristaActivo(ultimoMes, mes, vendioDicAnterior = false) {
   const u = Number(ultimoMes), m = Number(mes);
-  if (!Number.isFinite(u) || u <= 0 || !Number.isFinite(m)) return false;
+  if (!Number.isFinite(m)) return false;
+  if (m === 1 && vendioDicAnterior === true) return true;
+  if (!Number.isFinite(u) || u <= 0) return false;
   return u >= m - 1;
 }
 
@@ -4146,13 +4149,13 @@ export function construirModelo(d, hoy = new Date()) {
   // vendedores de los mayoristas → en la ciudad de su sucursal (o la sede de la cuenta)
   const vm = new Map();
   // 4.7.48: el vendedor del mayorista se junta por cuenta sin espacios y `norm()` del nombre (« JUAN  PEREZ » = «Juan Perez»; antes salían dos vendedores con la venta partida) y sin nombre se salta.
-  for (const r of d.vendedoresMayoristas || []) { if (N(r.anio) !== anio) continue; const cu = typeof r.cuenta === 'string' ? r.cuenta.trim() : r.cuenta; const kv = norm(r.vendedor).replace(/\s+/g, ' '); if (!kv) continue; const k = `${cu}|${kv}`; const o = vm.get(k) || { cuenta: cu, nombre: unirTexto(r.vendedor).replace(/\s+/g, ' '), importe: 0, sucursal: r.sucursal || null, ultimoMes: 0 }; o.importe += N(r.importe); if (N(r.mes) >= o.ultimoMes && N(r.importe) > 0) { o.ultimoMes = N(r.mes); o.sucursal = r.sucursal || o.sucursal; } vm.set(k, o); }
+  for (const r of d.vendedoresMayoristas || []) { const dicAnt = mes === 1 && N(r.anio) === anio - 1 && N(r.mes) === 12 && N(r.importe) > 0; if (N(r.anio) !== anio && !dicAnt) continue; const cu = typeof r.cuenta === 'string' ? r.cuenta.trim() : r.cuenta; const kv = norm(r.vendedor).replace(/\s+/g, ' '); if (!kv) continue; const k = `${cu}|${kv}`; const o = vm.get(k) || { cuenta: cu, nombre: unirTexto(r.vendedor).replace(/\s+/g, ' '), importe: 0, sucursal: r.sucursal || null, ultimoMes: 0, dicAnterior: false }; if (dicAnt) { o.dicAnterior = true; if (!o.ultimoMes) o.sucursal = o.sucursal || r.sucursal || null; vm.set(k, o); continue; } o.importe += N(r.importe); if (N(r.mes) >= o.ultimoMes && N(r.importe) > 0) { o.ultimoMes = N(r.mes); o.sucursal = r.sucursal || o.sucursal; } vm.set(k, o); }
   for (const v of vm.values()) {
     if (!nombreVendedor(v.nombre)) continue;
     const c = v.sucursal ? ciudadDeSucursal(v.sucursal) : null;
     const ciudad = (c && c.ciudad) || sedeDeCuenta(v.cuenta);
     if (!porCiudad.has(ciudad)) tienda(ciudad, { cuenta: v.cuenta, nombreCuenta: sinRelleno(cuentaDe(v.cuenta)?.nombre) || v.cuenta, sucursal: 'Matriz', importe: 0, previo: 0, vendio: false, virtual: false, vendedores: 0 });
-    porCiudad.get(ciudad).vendedores.push({ nombre: nombreCorto(v.nombre), nombreCompleto: v.nombre, cuenta: v.cuenta, nombreCuenta: sinRelleno(cuentaDe(v.cuenta)?.nombre) || v.cuenta, importe: v.importe, activo: vendedorMayoristaActivo(v.ultimoMes, mes) });
+    porCiudad.get(ciudad).vendedores.push({ nombre: nombreCorto(v.nombre), nombreCompleto: v.nombre, cuenta: v.cuenta, nombreCuenta: sinRelleno(cuentaDe(v.cuenta)?.nombre) || v.cuenta, importe: v.importe, activo: vendedorMayoristaActivo(v.ultimoMes, mes, v.dicAnterior) });
   }
   // Cartera (propios): saldo vencido → bandera roja en su Matriz / primera tienda de la sede.
   const carteraPor = carteraPorCuenta(d.cartera, hoy); // 4.7.49: « digitalife » = «digitalife»; 4.7.52: con dos cortes gana el más reciente

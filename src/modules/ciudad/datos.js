@@ -30,7 +30,8 @@ export function useCiudadData(enabled = true) {
           .then(([med, glob]) => (med[0] && glob[0] && glob[0].skus_agotados != null ? [{ ...med[0], skus_agotados: glob[0].skus_agotados }, ...med.slice(1)] : med)), 'inventario'),
         seg(fetchAll('v_embarques_contenedor', 'contenedor,supplier,naviera,estatus,piezas,pos,fob_usd,fecha_emision,fin_produccion,etd,eta_puerto,arribo_cedis', (q) => q.or(`arribo_cedis.is.null,arribo_cedis.gte.${hace40}`)), 'contenedores'),
         seg(fetchAll('vs_sellout_sucursal_mes', 'cuenta,anio,mes,sucursal,importe,vendedores,estado', (q) => q.gte('anio', anio - 1)), 'sucursales'),
-        seg(fetchAll('vs_sellout_vendedor_mes', 'cuenta,anio,mes,vendedor,importe,sucursal', (q) => q.eq('anio', anio)), 'vendedores mayoristas'),
+        // 4.19.150: en enero también diciembre del año pasado (sólo para «vendiendo este mes»; no suma a la venta del año).
+        seg(fetchAll('vs_sellout_vendedor_mes', 'cuenta,anio,mes,vendedor,importe,sucursal', (q) => (mes === 1 ? q.or(`anio.eq.${anio},and(anio.eq.${anio - 1},mes.eq.12)`) : q.eq('anio', anio))), 'vendedores mayoristas'),
         seg(fetchAll('v_ventas_vendedor_cliente_mes', 'anio,mes,vendedor,cliente_key,cliente_nombre,fact_neta', (q) => q.eq('anio', anio)), 'vendedores ERP'),
         seg(fetchAll('v_sellout_cuentas', 'cuenta,nombre,canal_sellout,erp_cliente,propio,tiene_sellout'), 'cuentas'),
         seg(fetchAll('v_erp_facturas_oc', 'cliente_key,folio,fecha,piezas,monto', (q) => q.gte('fecha', hace10)), 'facturas'),

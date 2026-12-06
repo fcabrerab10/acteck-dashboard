@@ -1986,6 +1986,22 @@ test('Vendedores de mayoristas: se juntan por cuenta y nombre normalizado (4.7.4
   assert.equal(vs.length, 1); assert.equal(vs[0].importe, 150); assert.equal(vs[0].nombreCompleto, 'JUAN PEREZ');
 });
 
+test('Vendedores de mayoristas en enero: diciembre del año pasado cuenta como activo, no suma venta (4.19.150)', () => {
+  assert.equal(vendedorMayoristaActivo(0, 1, true), true);
+  assert.equal(vendedorMayoristaActivo(0, 2, true), false);
+  assert.equal(vendedorMayoristaActivo(0, 1, 'si'), false);
+  const hoy = new Date(2027, 0, 8, 12);
+  const f = (vendedor, anio, mes, importe) => ({ cuenta: 'ct', anio, mes, vendedor, importe, sucursal: 'HERMOSILLO' });
+  const m = construirModelo({ vendedoresMayoristas: [f('ANA LOPEZ', 2026, 12, 500), f('LUIS RUIZ', 2026, 11, 300), f('EVA DIAZ', 2027, 1, 40), f('EVA DIAZ', 2026, 12, 900)] }, hoy);
+  const vs = m.distritos.flatMap((x) => x.vendedores).filter((v) => v.cuenta === 'ct');
+  const ana = vs.find((v) => v.nombreCompleto === 'ANA LOPEZ'), eva = vs.find((v) => v.nombreCompleto === 'EVA DIAZ');
+  assert.ok(ana && ana.activo); assert.equal(ana.importe, 0);
+  assert.equal(eva.importe, 40); assert.ok(eva.activo);
+  assert.ok(!vs.find((v) => v.nombreCompleto === 'LUIS RUIZ'));
+  const feb = construirModelo({ vendedoresMayoristas: [f('ANA LOPEZ', 2026, 12, 500)] }, new Date(2027, 1, 8, 12));
+  assert.equal(feb.distritos.flatMap((x) => x.vendedores).filter((v) => v.cuenta === 'ct').length, 0);
+});
+
 test('Cartera y clientes finales: la cuenta con espacios empata (4.7.49)', () => {
   const hoy = new Date(2026, 9, 20, 12);
   const m = construirModelo({
