@@ -2457,6 +2457,13 @@ export function tiendasCiudad(tiendas) {
   const todas = comoLista(tiendas).filter((t) => t && typeof t === 'object'), reales = todas.filter((t) => !t.reparto), ts = reales.length ? reales : todas;
   return { activas: ts.filter((t) => t.vendio).length, total: ts.length, venta: todas.reduce((s, t) => s + numero(t.importe), 0) };
 }
+// 4.19.138: el globo del piso de la ciudad (hover) y el buscador decían «3 de 5 tiendas vendieron» contando las de reparto
+// «Clientes en …» y «6 vendedores» con la lista recortada a 6; la tarjeta y los KPIs ya no. Mismas cuentas que la tarjeta.
+export function pisoCiudadTexto(d) {
+  const o = d && typeof d === 'object' ? d : {}, { activas, total } = tiendasCiudad(o.tiendas);
+  const nv = Math.max(Number.isFinite(numero(o.nVendedores)) ? numero(o.nVendedores) : 0, comoLista(o.vendedores).length);
+  return { tiendas: plural(total, 'tienda'), sub: `${activas.toLocaleString('es-MX')} de ${plural(total, 'tienda')} vendieron este mes · ${plural(comoLista(o.cuentas).length, 'cliente')}${nv ? ` · ${plural(nv, 'vendedor', 'vendedores')}` : ''}` };
+}
 export function agotadosCedis(v) { const k = leeNum(v); return k == null || !Number.isFinite(k) || k < 0 ? null : Math.round(k) + 0; }
 export function diasCedis(v) { const k = leeDias(typeof v === 'string' ? v.replace(COLA_INV, '') : v); return k == null || !Number.isFinite(k) || k < 0 ? null : Math.round(k) + 0; }
 export function diasTexto(v) { const d = diasCedis(v); return d == null ? 'sin medida de días' : plural(d, 'día'); }

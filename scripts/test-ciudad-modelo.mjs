@@ -4788,3 +4788,14 @@ test('4.19.137 · tarjeta de la ciudad: «Vendedores» cuenta todos, no sólo lo
   assert.deepEqual(tarjetaDe({ tipo: 'ciudad', ciudad: 'X' }, { distritos: [{ ciudad: 'X', tiendas: [], vendedores: [{}, {}] }] }).numeros.find(([l]) => l === 'Vendedores'), ['Vendedores', '2']);
   assert.deepEqual(tarjetaDe({ tipo: 'ciudad', ciudad: 'X' }, { distritos: [{ ciudad: 'X', tiendas: [], vendedores: 'x', nVendedores: 'abc' }] }).numeros.find(([l]) => l === 'Vendedores'), ['Vendedores', '0']);
 });
+
+test('4.19.138 · piso de la ciudad y buscador: cuentan como la tarjeta (sin reparto, todos los vendedores)', () => {
+  const { pisoCiudadTexto } = MODELO;
+  const d = { ciudad: 'MERIDA', cuentas: ['A', 'B'], nVendedores: 9, vendedores: [{}, {}, {}, {}, {}, {}],
+    tiendas: [{ vendio: true }, { vendio: false, reparto: true }, { vendio: true, reparto: true }, { vendio: false }] };
+  assert.deepEqual(pisoCiudadTexto(d), { tiendas: '2 tiendas', sub: '1 de 2 tiendas vendieron este mes · 2 clientes · 9 vendedores' });
+  // Sólo reparto: cuenta ésas (como la tarjeta); sin vendedores no dice nada de ellos; basura no rompe.
+  assert.equal(pisoCiudadTexto({ tiendas: [{ vendio: true, reparto: true }], cuentas: ['A'], vendedores: [] }).sub, '1 de 1 tienda vendieron este mes · 1 cliente');
+  assert.equal(pisoCiudadTexto(null).sub, '0 de 0 tiendas vendieron este mes · 0 clientes');
+  assert.equal(pisoCiudadTexto({ tiendas: 'x', vendedores: [{}], nVendedores: 'abc' }).sub, '0 de 0 tiendas vendieron este mes · 0 clientes · 1 vendedor');
+});
