@@ -4002,6 +4002,21 @@ export function destinoVendedor(c, cuentas, porErp) {
 // 4.19.132: tareas de hoy de una persona con la misma regla que «Su día» de Equipo (`cumplimientoAgenda`): abierta/arrastrada de hoy =
 // `cuando` hoy o, sin `cuando`, límite hoy (antes una tarea planeada para mañana con límite hoy contaba); hechas = cerradas hoy
 // (`completado_en` del día local, aunque estuvieran planeadas otro día; antes sólo las planeadas hoy, sin importar cuándo se cerraron).
+// 4.19.147: tienda que lleva la bandera de cartera de una cuenta: su primera tienda en la sede (Matriz / sucursal de la sede, como
+// antes); si la cuenta no tiene tienda en su sede (cadena con sucursales en otras ciudades), la sucursal de más venta del mes (luego
+// del mes anterior), nunca un reparto «Clientes en …». Antes no se pegaba a ninguna: Inicio y el banco tenían la cartera vencida y
+// ninguna tarjeta de tienda la mostraba (salían verdes). `porCiudad`: Map(ciudad → { tiendas }). Sin tienda → null.
+export function tiendaDeCartera(porCiudad, cuenta, sede) {
+  const k = unirTexto(cuenta).toLowerCase(); if (!k || !(porCiudad instanceof Map)) return null;
+  const es = (x) => x && typeof x === 'object' && unirTexto(x.cuenta).toLowerCase() === k;
+  const enSede = comoLista(porCiudad.get(sede)?.tiendas).find(es); if (enSede) return enSede;
+  let mejor = null;
+  for (const d of porCiudad.values()) for (const t of comoLista(d?.tiendas)) {
+    if (!es(t) || t.reparto) continue;
+    if (!mejor || numero(t.importe) > numero(mejor.importe) || (numero(t.importe) === numero(mejor.importe) && numero(t.previo) > numero(mejor.previo))) mejor = t;
+  }
+  return mejor;
+}
 export function tareasDeHoy(items, userId, hoyIso) {
   const dia = (v) => { if (v == null || v === '') return null; const s = String(v); if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s; const t = new Date(s); return Number.isNaN(t.getTime()) ? null : isoLocal(t); };
   const mios = (Array.isArray(items) ? items : []).filter((it) => it && userId != null && (it.propietario === userId || (Array.isArray(it.responsables) && it.responsables.includes(userId))));
@@ -4128,9 +4143,7 @@ export function construirModelo(d, hoy = new Date()) {
   // Cartera (propios): saldo vencido → bandera roja en su Matriz / primera tienda de la sede.
   const carteraPor = carteraPorCuenta(d.cartera, hoy); // 4.7.49: « digitalife » = «digitalife»; 4.7.52: con dos cortes gana el más reciente
   for (const [cuenta, c] of carteraPor) {
-    const sede = sedeDeCuenta(cuenta);
-    if (!porCiudad.has(sede)) continue;
-    const t = porCiudad.get(sede).tiendas.find((x) => unirTexto(x.cuenta).toLowerCase() === cuenta); if (t) t.cartera = c;
+    const t = tiendaDeCartera(porCiudad, cuenta, sedeDeCuenta(cuenta)); if (t) t.cartera = c; // 4.19.147
   }
   // Clientes finales por estado → ciudad representativa (casitas junto a la manzana).
   const cfPor = clientesFinalesPorCiudad(d.clientesFinales, { anio, mes, anioPrev, mesPrev }); // 4.19.140: un cliente que compró los 2 meses cuenta una vez
