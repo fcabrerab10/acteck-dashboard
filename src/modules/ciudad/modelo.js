@@ -2684,7 +2684,10 @@ export function tarjetaDe(tag, modelo) {
   } else if (tag.tipo === 'puerto' && m.puerto) {
     // 4.12.20: los atrasados ya no cuentan como «llegan en 7 días»; 4.19.119: conteos sobre todos los contenedores (`conteoPuerto`).
     const p = m.puerto, c = conteoDe(p), tarde = c.tarde;
-    t.numeros = [['Navegando', num(c.navegando)], tarde ? ['ETA vencida', num(tarde)] : ['Piezas en el mar', num(p.totalPiezas)], ['Llegan en 7 días', num(c.pronto7)], ['Descargando', num(c.descargando)]];
+    // 4.19.145: «Piezas en el mar» como la tira «Cadena» (`conteo.piezasMar`: sin el contenedor que llega hoy al puerto); antes
+    // sumaba todos los barcos y no cuadraba con «En el mar». Sin conteo (modelo viejo o armado a mano), el total como antes.
+    const mar = Number.isFinite(p.conteo?.piezasMar) ? p.conteo.piezasMar : p.totalPiezas;
+    t.numeros = [['Navegando', num(c.navegando)], tarde ? ['ETA vencida', num(tarde)] : ['Piezas en el mar', num(mar)], ['Llegan en 7 días', num(c.pronto7)], ['Descargando', num(c.descargando)]];
     t.estado = tarde ? 'rojo' : c.sinEta > 0 ? 'ambar' : 'verde'; // 4.12.20: rojo como su globo «con ETA vencida» (antes verde)
   } else if (tag.tipo === 'banco' && m.banco) {
     const b = m.banco;

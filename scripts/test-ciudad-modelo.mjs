@@ -4885,3 +4885,11 @@ test('4.19.144 · cuota de la cuenta sin mayúsculas, como la cartera', () => {
   assert.match(pensamientos(m)[0]?.texto || '', /buen ritmo con mi cuota \(50/);
   assert.match(tarjetaDe({ tipo: 'tienda', ciudad: 'GUADALAJARA', cuenta: 'PCEL', titulo: nombreTienda(m.distritos[0].tiendas[0]) }, m).numeros.map((r) => r.join(' ')).join('|'), /Cuota de la cuenta 50/);
 });
+
+test('4.19.145 · piezas en el mar de la tarjeta del puerto = tira «Cadena»', () => {
+  const barcos = [{ id: 'A', llegaEnDias: 5, piezas: 700 }, { id: 'H', llegaEnDias: 0, piezas: 300 }];
+  const m = { hoyIso: '2026-12-06', puerto: { barcos, tarimas: [], conteo: MODELO.conteoPuerto(barcos, []), totalPiezas: 1000 } };
+  assert.equal(Object.fromEntries(tarjetaDe({ tipo: 'puerto' }, m).numeros)['Piezas en el mar'], '700', 'el que llega hoy ya está en el puerto');
+  assert.match(cadenaSuministro(m).tramos[0].volumen, /700 pz/);
+  assert.equal(Object.fromEntries(tarjetaDe({ tipo: 'puerto' }, { puerto: { totalPiezas: 900, barcos: [{ llegaEnDias: 5 }] } }).numeros)['Piezas en el mar'], '900', 'sin conteo, el total');
+});
