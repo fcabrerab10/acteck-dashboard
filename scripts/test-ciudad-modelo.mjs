@@ -4762,3 +4762,15 @@ test('4.19.135 · camiones: KPI, cadena, cintas y pines cuentan todos, no sólo 
   assert.equal(camionesEnRuta({ camiones: [{}], camionesTodos: 'x' }).length, 1);
   assert.deepEqual(camionesEnRuta(null), []);
 });
+
+test('4.19.136 · bitácora: la factura chica de hoy sale aunque no esté entre los 14 camiones dibujados', () => {
+  const hoy = new Date(2026, 11, 5, 12);
+  const facturas = []; for (let i = 0; i < 20; i++) facturas.push({ cliente_key: 'x', folio: `G${i}`, fecha: '2026-11-28', piezas: 10, monto: 100000 + i });
+  facturas.push({ cliente_key: 'x', folio: 'CHICAHOY', fecha: '2026-12-05', piezas: 1, monto: 50 });
+  const m = construirModelo({ facturas }, hoy);
+  assert.ok(!m.camiones.some((c) => c.folio === 'CHICAHOY'), 'no se dibuja');
+  const b = bitacoraEventos(m, hoy);
+  assert.equal(b[0].id, 'factura-CHICAHOY', 'la más reciente va primero');
+  // Sin `camionesTodos` sigue con los dibujados.
+  assert.ok(bitacoraEventos({ hoyIso: '2026-12-05', camiones: [{ folio: 'A1', fecha: '2026-12-05', monto: 1 }] }, hoy).some((e) => e.id === 'factura-A1'));
+});

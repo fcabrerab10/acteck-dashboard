@@ -1320,7 +1320,9 @@ export function bitacoraEventos(m, hoy = new Date(), max = 12) {
   // 4.19.10: folio, cliente o contenedor de relleno del ERP/Sheets («N/A», «-», «S/N», «Sin cliente») no sale en el texto y
   // tampoco sirve de id (antes dos «N/A» del mismo día daban el mismo id).
   const idDe = (pre, v, f) => { const k = sinRelleno(v); return k ? `${pre}-${k}` : `${pre}-sin-id-${f}-${sinId++}`; };
-  for (const c of comoLista(m.camiones)) {
+  // 4.19.136: todas las facturas/envíos (`camionesEnRuta`), no sólo los 14 dibujados (los de más monto): una factura chica de hoy
+  // se quedaba fuera de la bitácora mientras salían las grandes de hace días.
+  for (const c of camionesEnRuta(m)) {
     const f = fechaIso(c?.fecha); if (!f || f > hoyIso) continue;
     out.push(c.envio
       ? { id: idDe('envio', c.folio, f), icono: '🚚', texto: unirTexto(`Salió ${sinRelleno(c.folio) || 'un envío'}${sinRelleno(c.cliente) ? ` a ${sinRelleno(c.cliente)}` : ''}`, sinRelleno(c.paqueteria)), clave: `${f} 00:01`, cuando: cuando(f), ir: { tipo: 'ciudad', ciudad: c.ciudad } }
