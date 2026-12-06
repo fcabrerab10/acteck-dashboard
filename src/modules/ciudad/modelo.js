@@ -1298,6 +1298,11 @@ export function pensamientos(m, max = 5) {
   for (const [k, { v, s }] of sumas) if (v > 0) venc.set(k, tonoCartera(v, s > 0 ? (v / s) * 100 : null));
   const q = m.cuotas instanceof Map ? m.cuotas : new Map(); const h = fechaHoy(m.hoyIso);
   const ritmo = h.getDate() / new Date(h.getFullYear(), h.getMonth() + 1, 0).getDate();
+  // 4.19.146: la cartera de una cuenta se pega a UNA tienda (la de la bandera, `t.cartera`); las demás tiendas de esa cuenta no la
+  // muestran en su tarjeta (sale verde) y aun así pensaban «Tengo pagos vencidos». Si alguna tienda de la cuenta lleva la cartera,
+  // sólo ésa lo piensa; sin `cartera` en ninguna (modelo viejo o armado a mano), todas como antes.
+  const conBandera = new Set();
+  for (const d of comoLista(m.distritos)) for (const t of comoLista(d?.tiendas)) if (t && !t.reparto && t.cartera && typeof t.cartera === 'object') { const k = ck(t.cuenta); if (k) conBandera.add(k); }
   const out = [];
   for (const d of comoLista(m.distritos)) {
     if (!d) continue; let mejor = null;
@@ -1309,10 +1314,10 @@ export function pensamientos(m, max = 5) {
       // arriba…!» o una semana floja «Voy 90 % abajo»; como `vendio` (10 días) se espera a que el mes tenga con qué comparar.
       const act = numero(t.importe), prev = numero(t.previo), esperado = prev * ritmo, cambio = esperado > 0 && h.getDate() > 5 ? Math.round((act / esperado - 1) * 100) : null, cta = ck(t.cuenta), cu = q.get(claveCuota(q, t.cuenta)); // 4.19.144: sin mayúsculas, como la cartera
       const quien = { ciudad: d.ciudad, cuenta: t.cuenta, sucursal: t.sucursal, nombre: nombreTienda(t) };
-      let p = null;
-      if (cta && venc.get(cta) === 'rojo') p = { tono: 'rojo', peso: 0, texto: 'Tengo pagos vencidos' };
+      let p = null; const vc = cta && (!conBandera.has(cta) || (t.cartera && typeof t.cartera === 'object')) ? venc.get(cta) : null;
+      if (vc === 'rojo') p = { tono: 'rojo', peso: 0, texto: 'Tengo pagos vencidos' };
       else if (prev > 0 && act <= 0) p = h.getDate() > 10 ? { tono: 'rojo', peso: 1, texto: 'Este mes no he vendido nada' } : null; // como `vendio` de la tienda: los primeros 10 días aún no cuenta
-      else if (cta && venc.get(cta) === 'ambar') p = { tono: 'ambar', peso: 1.5, texto: 'Tengo algo de cartera vencida' };
+      else if (vc === 'ambar') p = { tono: 'ambar', peso: 1.5, texto: 'Tengo algo de cartera vencida' };
       else if (cambio != null && cambio < -30) p = { tono: 'ambar', peso: 2, texto: `Voy ${porcentaje(-cambio)} abajo del ritmo del mes pasado` };
       else if (cambio != null && cambio > 30) p = { tono: 'verde', peso: 3, texto: `¡Voy ${porcentaje(cambio)} arriba del ritmo del mes pasado!` };
       // 4.12.64: al ritmo de la cuota no es «arriba de mi cuota» (a medio mes con 60 % decía eso): ≥ 100 % «¡Ya llegué a mi

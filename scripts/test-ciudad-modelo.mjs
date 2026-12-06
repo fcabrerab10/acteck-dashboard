@@ -4893,3 +4893,19 @@ test('4.19.145 · piezas en el mar de la tarjeta del puerto = tira «Cadena»', 
   assert.match(cadenaSuministro(m).tramos[0].volumen, /700 pz/);
   assert.equal(Object.fromEntries(tarjetaDe({ tipo: 'puerto' }, { puerto: { totalPiezas: 900, barcos: [{ llegaEnDias: 5 }] } }).numeros)['Piezas en el mar'], '900', 'sin conteo, el total');
 });
+
+test('pensamientos: la cartera la piensa sólo la tienda que la lleva, como su tarjeta (4.19.146)', () => {
+  const T = (cuenta, sucursal, cartera) => ({ cuenta, sucursal, importe: 100, previo: 100, vendio: true, vendioMes: true, ...(cartera ? { cartera } : {}) });
+  const cart = { vencido: 50, saldo: 100 };
+  const m = { hoyIso: '2026-10-20', kpis: { cartera: [{ cuenta: 'pcel', ...cart }] },
+    distritos: [{ ciudad: 'MTY', tiendas: [T('PCEL', 'Centro'), T('PCEL', 'Valle', cart)] }, { ciudad: 'GDL', tiendas: [T('pcel', 'Norte')] }] };
+  const p = pensamientos(m, 10);
+  const mty = p.find((x) => x.ciudad === 'MTY'), gdl = p.find((x) => x.ciudad === 'GDL');
+  assert.equal(mty?.texto, 'Tengo pagos vencidos'); assert.equal(mty?.sucursal, 'Valle', 'la de la bandera');
+  assert.ok(!gdl || !/cartera|vencid/i.test(gdl.texto), JSON.stringify(gdl));
+  // la tarjeta de la otra tienda tampoco la muestra (coherente)
+  assert.ok(!tarjetaDe({ tipo: 'tienda', ciudad: 'GDL', cuenta: 'pcel', titulo: nombreTienda({ cuenta: 'pcel', sucursal: 'Norte' }) }, m).numeros.some(([l]) => l === 'Cartera vencida'));
+  // sin `cartera` en ninguna tienda (modelo viejo): todas como antes
+  const viejo = { ...m, distritos: [{ ciudad: 'GDL', tiendas: [T('pcel', 'Norte')] }] };
+  assert.equal(pensamientos(viejo, 10)[0].texto, 'Tengo pagos vencidos');
+});
