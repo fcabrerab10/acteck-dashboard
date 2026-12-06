@@ -4688,3 +4688,24 @@ test('tarjeta de la tienda: con cuota y vendedores no se cae la cartera vencida'
   m.distritos[0].tiendas[0].cartera = null; // sin cartera vencida, «Vendedores» vuelve a caber
   assert.deepEqual(tarjetaDe({ tipo: 'tienda', ciudad: 'GDL', cuenta: 'ct', titulo: 'CT · Matriz' }, m).numeros.map((x) => x[0]), ['Este mes', 'Mes anterior', 'Cuota de la cuenta', 'Vendedores']);
 });
+
+test('tareas de hoy de la persona: misma regla que «Su día» de Equipo', () => {
+  const { tareasDeHoy } = MODELO;
+  const cerradoHoy = new Date(2026, 11, 5, 10, 0).toISOString(), cerradoAyer = new Date(2026, 11, 4, 10, 0).toISOString();
+  const items = [
+    { propietario: 'u1', estado: 'abierta', cuando: '2026-12-05' },
+    { propietario: 'u1', estado: 'arrastrada', fecha_limite: '2026-12-05' },
+    { propietario: 'u1', estado: 'abierta', cuando: '2026-12-06', fecha_limite: '2026-12-05' }, // planeada mañana: no es de hoy
+    { responsables: ['u1'], estado: 'hecha', cuando: '2026-12-03', completado_en: cerradoHoy }, // cerrada hoy aunque era de otro día
+    { propietario: 'u1', estado: 'hecha', cuando: '2026-12-05', completado_en: cerradoAyer }, // cerrada ayer: no cuenta hoy
+    { propietario: 'u2', estado: 'abierta', cuando: '2026-12-05' },
+    null,
+  ];
+  const r = tareasDeHoy(items, 'u1', '2026-12-05');
+  assert.equal(r.abiertas.length, 2);
+  assert.equal(r.hechas.length, 1);
+  assert.deepEqual(tareasDeHoy(null, 'u1', '2026-12-05'), { abiertas: [], hechas: [] });
+  const m = MODELO.construirModelo({ perfiles: [{ user_id: 'u1', nombre: 'Ana', activo: true }], agendaHoy: items }, new Date(2026, 11, 5, 12));
+  const p = m.oficina.personas.find((x) => x.id === 'u1');
+  assert.equal(p.pendientes, 2); assert.equal(p.hechas, 1);
+});

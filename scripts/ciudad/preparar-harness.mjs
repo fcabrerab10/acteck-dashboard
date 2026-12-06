@@ -17,6 +17,8 @@ fs.copyFileSync(path.join(raiz, 'src/modules/ciudad/modelo.js'), path.join(out, 
 // harness quedaba en blanco sin error en consola (sólo un 404).
 fs.mkdirSync(path.join(out, 'lib'), { recursive: true });
 fs.copyFileSync(path.join(raiz, 'src/lib/cobertura.js'), path.join(out, 'lib', 'cobertura.js'));
+// 4.19.132: desde 4.19.129 modelo.js también importa '../../lib/marcas.js'; sin copiarlo el harness no dibujaba (404 y la escena no arrancaba).
+fs.copyFileSync(path.join(raiz, 'src/lib/marcas.js'), path.join(out, 'lib', 'marcas.js'));
 fs.copyFileSync(path.join(raiz, 'src/modules/comercial/sellout/mexico-estados.json'), path.join(out, 'mexico-estados.json'));
 fs.copyFileSync(path.join(raiz, 'scripts/ciudad/harness.html'), path.join(out, 'ciudad-dev.html'));
 console.log('harness listo en .ciudad-proto/');

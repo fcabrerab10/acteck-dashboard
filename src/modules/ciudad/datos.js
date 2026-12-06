@@ -34,7 +34,7 @@ export function useCiudadData(enabled = true) {
         seg(fetchAll('v_ventas_vendedor_cliente_mes', 'anio,mes,vendedor,cliente_key,cliente_nombre,fact_neta', (q) => q.eq('anio', anio)), 'vendedores ERP'),
         seg(fetchAll('v_sellout_cuentas', 'cuenta,nombre,canal_sellout,erp_cliente,propio,tiene_sellout'), 'cuentas'),
         seg(fetchAll('v_erp_facturas_oc', 'cliente_key,folio,fecha,piezas,monto', (q) => q.gte('fecha', hace10)), 'facturas'),
-        seg(supabase.from('agenda_items').select('propietario,responsables,estado,titulo,cuando,fecha_limite,inicio_real').or(`cuando.eq.${hoyIso},fecha_limite.eq.${hoyIso}`).then((r) => r.data || []), 'agenda'),
+        seg(supabase.from('agenda_items').select('propietario,responsables,estado,titulo,cuando,fecha_limite,inicio_real,completado_en').or(`cuando.eq.${hoyIso},fecha_limite.eq.${hoyIso},completado_en.gte.${dia.desde}`).then((r) => r.data || []), 'agenda'),
         seg(supabase.from('agenda_reuniones').select('id,titulo,fecha,duracion_min,tipo,cliente_key,asistentes,creado_por').gte('fecha', dia.desde).lt('fecha', dia.hasta).then((r) => r.data || []), 'reuniones'),
         // Presencia (3.90.40): viajes que empezaron antes y siguen hoy (tipo 'viaje' con fecha_fin).
         seg(supabase.from('agenda_reuniones').select('id,titulo,fecha,fecha_fin,tipo,asistentes,creado_por').eq('tipo', 'viaje').lt('fecha', dia.desde).gte('fecha_fin', dia.desde).then((r) => { if (r.error) throw r.error; return r.data || []; }), 'viajes'),

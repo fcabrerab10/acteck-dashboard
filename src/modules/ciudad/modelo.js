@@ -3921,6 +3921,17 @@ export function cuentaDeClave(clave, cuentas, porErp) {
   const b = k.toLowerCase(); for (const c of cuentas.keys()) if (String(c).toLowerCase() === b) return c;
   return null;
 }
+// 4.19.132: tareas de hoy de una persona con la misma regla que «Su día» de Equipo (`cumplimientoAgenda`): abierta/arrastrada de hoy =
+// `cuando` hoy o, sin `cuando`, límite hoy (antes una tarea planeada para mañana con límite hoy contaba); hechas = cerradas hoy
+// (`completado_en` del día local, aunque estuvieran planeadas otro día; antes sólo las planeadas hoy, sin importar cuándo se cerraron).
+export function tareasDeHoy(items, userId, hoyIso) {
+  const dia = (v) => { if (v == null || v === '') return null; const s = String(v); if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s; const t = new Date(s); return Number.isNaN(t.getTime()) ? null : isoLocal(t); };
+  const mios = (Array.isArray(items) ? items : []).filter((it) => it && userId != null && (it.propietario === userId || (Array.isArray(it.responsables) && it.responsables.includes(userId))));
+  // sin `cuando` ni límite = de hoy: la consulta (`datos.js`) ya sólo trae lo de hoy, así que una tarea sin fechas no puede ser de otro día.
+  const esHoy = (it) => (!it.cuando && !it.fecha_limite ? true : it.cuando ? dia(it.cuando) === hoyIso : dia(String(it.fecha_limite || '').slice(0, 10)) === hoyIso);
+  return { abiertas: mios.filter((it) => esClase(it.estado, 'abierta', 'arrastrada') && esHoy(it)),
+    hechas: mios.filter((it) => esClase(it.estado, 'hecha') && dia(it.completado_en) === hoyIso) };
+}
 export function construirModelo(d, hoy = new Date()) {
   d = listasDatos(d);
   hoy = fechaHoy(hoy);
@@ -3935,12 +3946,11 @@ export function construirModelo(d, hoy = new Date()) {
   // ── Oficina: equipo del dashboard + genéricos ──
   const items = d.agendaHoy || [];
   const personas = (d.perfiles || []).filter((p) => p.activo && !esClase(p.tipo, 'externo') && !/prueba/i.test(p.nombre || '')).map((p) => {
-    const mios = items.filter((it) => it.propietario === p.user_id || (Array.isArray(it.responsables) && it.responsables.includes(p.user_id)));
-    const abiertas = mios.filter((it) => esClase(it.estado, 'abierta', 'arrastrada'));
+    const { abiertas, hechas } = tareasDeHoy(items, p.user_id, hoyIso); // 4.19.132: como «Su día» de Equipo
     const enCurso = abiertas.find((it) => it.inicio_real);
     const quien = unirTexto(p.nombre, p.puesto); // 4.7.38: sin «null» en la búsqueda del rol
     return { id: p.user_id, nombre: nombrePersona(p), puesto: unirTexto(p.puesto) || unirTexto(p.rol), rol: /millan|finanz/i.test(quien) ? 'finanzas' : /karolina|comercial/i.test(quien) ? 'comercial' : 'direccion',
-      pendientes: abiertas.length, hechas: mios.filter((it) => esClase(it.estado, 'hecha')).length, actividad: (enCurso ? tituloTarea(enCurso.titulo) : abiertas.map((it) => tituloTarea(it.titulo)).find(Boolean)) || null, // 4.19.13: sin títulos de relleno
+      pendientes: abiertas.length, hechas: hechas.length, actividad: (enCurso ? tituloTarea(enCurso.titulo) : abiertas.map((it) => tituloTarea(it.titulo)).find(Boolean)) || null, // 4.19.13: sin títulos de relleno
       avatar: p.avatar_url || null };
   });
   const reuniones = (d.reunionesHoy || []).filter((r) => !esClase(r.tipo, 'viaje'));
