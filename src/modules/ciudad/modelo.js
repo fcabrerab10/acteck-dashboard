@@ -1126,9 +1126,12 @@ export function conteoPuerto(barcos = [], tarimas = []) {
 const conteoDe = (p) => (p && typeof p.conteo === 'object' && p.conteo && Number.isFinite(p.conteo.navegando) ? p.conteo : conteoPuerto(p?.barcos, p?.tarimas));
 // 4.19.154: subtítulo del puerto (globo y etiqueta) como su tarjeta: navegando sobre todos (`conteoDe`) y las piezas EN EL MAR
 // (`conteo.piezasMar`, sin el contenedor que llega hoy, 4.19.145); antes sumaba `totalPiezas` y no cuadraba con «Piezas en el mar».
+// 4.19.156: «navegando» = los que siguen en el mar (`conteo.mar`, como «En el mar» de la Cadena: ETA ≤ 0 ya está en el puerto);
+// antes contaba también el que llega hoy y los de ETA vencida («3 navegando · 1,500 pz» mientras la Cadena decía 2 barcos).
+const navegandoDe = (c) => (Number.isFinite(c?.mar) ? c.mar : numero(c?.navegando));
 export function subPuerto(p) {
   const c = conteoDe(p && typeof p === 'object' ? p : null), pz = Number.isFinite(p?.conteo?.piezasMar) ? p.conteo.piezasMar : numero(p?.totalPiezas);
-  return `${plural(c.navegando, 'contenedor', 'contenedores')} navegando · ${piezasTexto(pz)}`;
+  return `${plural(navegandoDe(c), 'contenedor', 'contenedores')} navegando · ${piezasTexto(pz)}`;
 }
 
 // 4.19.155: «Hoy en Acteck» listaba los 3 primeros de `puerto.barcos`, ordenados por avance del viaje (para dibujar); un
@@ -2715,7 +2718,7 @@ export function tarjetaDe(tag, modelo) {
     // 4.19.145: «Piezas en el mar» como la tira «Cadena» (`conteo.piezasMar`: sin el contenedor que llega hoy al puerto); antes
     // sumaba todos los barcos y no cuadraba con «En el mar». Sin conteo (modelo viejo o armado a mano), el total como antes.
     const mar = Number.isFinite(p.conteo?.piezasMar) ? p.conteo.piezasMar : p.totalPiezas;
-    t.numeros = [['Navegando', num(c.navegando)], tarde ? ['ETA vencida', num(tarde)] : ['Piezas en el mar', num(mar)], ['Llegan en 7 días', num(c.pronto7)], ['Descargando', num(c.descargando)]];
+    t.numeros = [['Navegando', num(navegandoDe(c)) /* 4.19.156 */], tarde ? ['ETA vencida', num(tarde)] : ['Piezas en el mar', num(mar)], ['Llegan en 7 días', num(c.pronto7)], ['Descargando', num(c.descargando)]];
     t.estado = tarde ? 'rojo' : c.sinEta > 0 ? 'ambar' : 'verde'; // 4.12.20: rojo como su globo «con ETA vencida» (antes verde)
   } else if (tag.tipo === 'banco' && m.banco) {
     const b = m.banco;

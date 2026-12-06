@@ -4635,7 +4635,7 @@ test('Puerto: conteos sobre todos los contenedores, no sólo los 12 dibujados (4
   assert.equal(m.puerto.barcos.length, 12, 'se siguen dibujando 12');
   assert.equal(m.puerto.tarimas.length, 8, 'y 8 tarimas');
   const v = Object.fromEntries(tarjetaDe({ tipo: 'puerto' }, m).numeros);
-  assert.equal(v.Navegando, '20'); assert.equal(v['ETA vencida'], '3'); assert.equal(v['Llegan en 7 días'], '5'); assert.equal(v.Descargando, '11');
+  assert.equal(v.Navegando, '17', 'sin los 3 de ETA vencida, como «En el mar» (4.19.156)'); assert.equal(v['ETA vencida'], '3'); assert.equal(v['Llegan en 7 días'], '5'); assert.equal(v.Descargando, '11');
   assert.equal(burbujasAtencion(m).find((x) => x.lugar === 'puerto')?.texto, '3 contenedores con ETA vencida');
   // Sin `conteo` (modelo viejo o armado a mano) cuenta las listas que trae, como antes.
   assert.equal(Object.fromEntries(tarjetaDe({ tipo: 'puerto' }, { puerto: { barcos: [{ llegaEnDias: 1 }], conteo: 'x' } }).numeros).Navegando, '1');
@@ -4910,6 +4910,8 @@ test('4.19.145 · piezas en el mar de la tarjeta del puerto = tira «Cadena»', 
   const m = { hoyIso: '2026-12-06', puerto: { barcos, tarimas: [], conteo: MODELO.conteoPuerto(barcos, []), totalPiezas: 1000 } };
   assert.equal(Object.fromEntries(tarjetaDe({ tipo: 'puerto' }, m).numeros)['Piezas en el mar'], '700', 'el que llega hoy ya está en el puerto');
   assert.match(cadenaSuministro(m).tramos[0].volumen, /700 pz/);
+  assert.equal(Object.fromEntries(tarjetaDe({ tipo: 'puerto' }, m).numeros).Navegando, '1', '4.19.156: navegando = barcos en el mar de la Cadena');
+  assert.match(cadenaSuministro(m).tramos[0].volumen, /^1 barco/);
   assert.equal(Object.fromEntries(tarjetaDe({ tipo: 'puerto' }, { puerto: { totalPiezas: 900, barcos: [{ llegaEnDias: 5 }] } }).numeros)['Piezas en el mar'], '900', 'sin conteo, el total');
 });
 
@@ -4971,7 +4973,7 @@ test('4.19.154 subtítulo del puerto con las piezas en el mar como la tarjeta', 
   const { subPuerto, conteoPuerto } = MODELO;
   const barcos = [{ llegaEnDias: 0, piezas: 500 }, { llegaEnDias: 4, piezas: 1200 }, { llegaEnDias: 9, piezas: 300 }];
   const p = { barcos: barcos.slice(0, 2), tarimas: [], conteo: conteoPuerto(barcos, []), totalPiezas: 2000 };
-  assert.equal(subPuerto(p), '3 contenedores navegando · 1,500 pz', 'navegando sobre todos, sin el que llega hoy');
+  assert.equal(subPuerto(p), '2 contenedores navegando · 1,500 pz', 'navegando sobre todos los del mar, sin el que llega hoy (4.19.156)');
   assert.equal(subPuerto({ barcos: [{}], totalPiezas: 40 }), '1 contenedor navegando · 40 pz', 'sin conteo: como antes');
   assert.equal(subPuerto(null), '0 contenedores navegando · 0 pz');
 });
