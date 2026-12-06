@@ -945,7 +945,8 @@ export function pinCiudad(distrito, camiones = []) {
   const nombre = nombreCiudad(distrito?.ciudad);
   // tiendas que no son lista ya no lanzan error; la ciudad empata con norm() (espacios/acentos/mayúsculas) y una ciudad vacía
   // no junta camiones (antes un camión sin ciudad contaba en un distrito sin ciudad: undefined === undefined)
-  const activas = comoLista(distrito?.tiendas).filter((t) => t?.vendio && !t.virtual).length, k = norm(distrito?.ciudad);
+  // 4.19.151: las activas se cuentan como la tarjeta (`tiendasCiudad`: sin las de reparto «Clientes en …»); antes el pin y el acceso rápido las sumaban.
+  const activas = tiendasCiudad(comoLista(distrito?.tiendas).filter((t) => t && !t.virtual)).activas, k = norm(distrito?.ciudad);
   const llegando = k ? comoLista(camiones).filter((c) => c && norm(c.ciudad) === k).length : 0;
   // 4.7.63: conteos con miles es-MX («🏬 1,200», antes «🏬 1200») y `nombre` aparte (ciudad en blanco → '').
   const mil = (n) => n.toLocaleString('es-MX');

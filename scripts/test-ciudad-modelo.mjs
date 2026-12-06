@@ -4958,3 +4958,8 @@ test('vendedorMayoristaActivo: este mes o el anterior; en enero cuenta enero', (
   assert.equal(vendedorMayoristaActivo(1, 2), true);
   assert.equal(vendedorMayoristaActivo('x', 5), false);
 });
+test('4.19.151 pin y acceso rápido cuentan tiendas como la tarjeta (sin reparto)', () => {
+  const dist = { ciudad: 'MERIDA', tiendas: [{ vendio: true }, { vendio: true, reparto: true }, { vendio: false }] };
+  assert.equal(pinCiudad(dist).activas, 1);
+  assert.equal(pinCiudad({ ciudad: 'MERIDA', tiendas: [{ vendio: true, reparto: true }] }).activas, 1, 'sólo reparto: cuenta como la tarjeta');
+});
