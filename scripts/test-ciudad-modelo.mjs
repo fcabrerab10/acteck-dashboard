@@ -442,6 +442,11 @@ test('tarjeta del contenedor en el mar: proveedor, ETA, piezas y POs', () => {
   const tarde = { puerto: { barcos: [{ id: 'Z', supplier: '', piezas: 5, eta: '2026-10-01', arribo: null, llegaEnDias: -4 }], tarimas: [] } };
   const tz = tarjetaDe({ tipo: 'barco', id: 'Z' }, tarde); assert.equal(tz.estado, 'rojo'); assert.match(tz.numeros[1][1], /4 d tarde$/); assert.equal(tz.numeros[0][1], '—'); assert.equal(tz.numeros[3][1], '—');
   assert.equal(tarjetaDe({ tipo: 'barco', id: 'Z' }, { puerto: { barcos: [{ id: 'Z', llegaEnDias: null }] } }).estado, 'ambar', 'sin ETA');
+  // 4.19.131: el que ya llegó al CEDIS (tarima descargando) no sale «2 d tarde» en rojo
+  const ta = tarjetaDe({ tipo: 'barco', id: 'T' }, { hoyIso: '2026-12-05', puerto: { barcos: [], tarimas: [{ id: 'T', arribo: '2026-12-03', llegaEnDias: -2 }] } });
+  assert.equal(ta.estado, 'verde'); assert.deepEqual(ta.numeros[1], ['Llegó al CEDIS', '3 dic · hace 2 d']);
+  const th = tarjetaDe({ tipo: 'barco', id: 'T' }, { hoyIso: '2026-12-05', puerto: { barcos: [], tarimas: [{ id: 'T', arribo: '2026-12-05', llegaEnDias: 0 }] } });
+  assert.equal(th.estado, 'verde'); assert.equal(th.numeros[1][0], 'Arribo CEDIS');
   assert.deepEqual(tarjetaDe({ tipo: 'barco', id: 'NO' }, m).numeros, [], 'contenedor que ya no está no rompe');
 });
 

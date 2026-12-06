@@ -2613,10 +2613,13 @@ export function tarjetaDe(tag, modelo) {
     if (b) {
       const fc = fechaCorta(b.arribo, m.hoyIso) || fechaCorta(b.eta, m.hoyIso) || 's/f'; // 4.3.30: sin «Invalid Date»
       const est = estatusBarco(b.estatus); // 4.7.84: estatus con los nombres del Plan de compras («Por zarpar», «En el mar»)
-      const cuando = b.llegaEnDias == null ? (est ? `sin ETA · ${est.toLowerCase()}` : 'sin ETA') : `${fc} · ${llegaBarco(b.llegaEnDias).replace(/^llega /, '')}`; // 4.7.6: «mañana» (antes «en 1 d»)
+      // 4.19.131: ya en el CEDIS (arribo pasado: lo que se está descargando, que abren «Hoy en Acteck» y la bitácora) no está
+      // atrasado: «Llegó al CEDIS · 3 dic · hace 2 d» en verde, como el conteo del puerto (`tarde` sólo cuenta los que no tienen arribo).
+      const llego = !!b.arribo && Number.isFinite(b.llegaEnDias) && b.llegaEnDias < 0;
+      const cuando = llego ? `${fc} · ${haceDias(-b.llegaEnDias)}` : b.llegaEnDias == null ? (est ? `sin ETA · ${est.toLowerCase()}` : 'sin ETA') : `${fc} · ${llegaBarco(b.llegaEnDias).replace(/^llega /, '')}`; // 4.7.6: «mañana» (antes «en 1 d»)
       if (est && !t.sub.toLowerCase().includes(est.toLowerCase())) t.sub = unirTexto(t.sub, est);
-      t.numeros = [['Proveedor', sinRelleno(b.supplier) || '—' /* 4.7.42: « » ya no sale vacío; 4.19.4: «N/A» / «Sin proveedor» tampoco */], [b.arribo ? 'Arribo CEDIS' : 'ETA puerto', cuando], ['Piezas', num(b.piezas)], ['POs', listaCorta(b.listaPos) || (b.pos ? num(b.pos) : '—')]];
-      t.estado = b.llegaEnDias == null ? 'ambar' : b.llegaEnDias < 0 ? 'rojo' : 'verde';
+      t.numeros = [['Proveedor', sinRelleno(b.supplier) || '—' /* 4.7.42: « » ya no sale vacío; 4.19.4: «N/A» / «Sin proveedor» tampoco */], [llego ? 'Llegó al CEDIS' : b.arribo ? 'Arribo CEDIS' : 'ETA puerto', cuando], ['Piezas', num(b.piezas)], ['POs', listaCorta(b.listaPos) || (b.pos ? num(b.pos) : '—')]];
+      t.estado = b.llegaEnDias == null ? 'ambar' : b.llegaEnDias < 0 && !llego ? 'rojo' : 'verde';
     }
   } else if (tag.tipo === 'puerto' && m.puerto) {
     // 4.12.20: los atrasados ya no cuentan como «llegan en 7 días»; 4.19.119: conteos sobre todos los contenedores (`conteoPuerto`).
