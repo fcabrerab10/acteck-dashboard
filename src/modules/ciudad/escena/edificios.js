@@ -359,7 +359,7 @@ export function puerto(ctx) {
   const muelle = box(10, .6, 4, P.banqueta); muelle.position.set(0, .3, 2); g.add(muelle);
   const grua = new THREE.Group(); const pata1 = box(.5, 7, .5, ACC.rojo); pata1.position.set(-2, 3.5, 0); const pata2 = pata1.clone(); pata2.position.x = 2; const viga = box(7, .5, .5, ACC.rojo); viga.position.set(0, 7.2, 0); grua.add(pata1, pata2, viga); instanciar(ctx, pata1); instanciar(ctx, pata2); grua.position.set(0, .6, 2); g.add(grua);
   for (let i = 0; i < 3; i++) { const c = box(2.2, 1, 1.2, [ACC.azul, ACC.naranja, ACC.verde][i]); c.position.set(-3 + i * 3, 1.1, 1.2); g.add(c); }
-  add(g, { tipo: 'puerto', titulo: 'Puerto de Manzanillo', sub: `${plural(modelo.puerto.barcos.length, 'contenedor', 'contenedores')} navegando · ${piezasTexto(modelo.puerto.totalPiezas)}`, pagina: 'inventarioGlobal' });
+  add(g, { tipo: 'puerto', titulo: 'Puerto de Manzanillo', sub: `${plural(modelo.puerto.conteo?.navegando ?? modelo.puerto.barcos.length, 'contenedor', 'contenedores')} navegando · ${piezasTexto(modelo.puerto.totalPiezas)}`, pagina: 'inventarioGlobal' });
   return puertoPos;
 }
 

@@ -1110,6 +1110,9 @@ export function conteoPuerto(barcos = [], tarimas = []) {
     pronto3: enMar.filter((x) => d(x) != null && d(x) >= 0 && d(x) <= 3).length,
     sinEta: bs.filter((x) => d(x) == null).length,
     descargando: comoLista(tarimas).filter(Boolean).length,
+    // 4.19.133: lo que usa la cadena (`cadenaSuministro`/`cintasCadena`), con su regla (ETA ≤ 0 ya está en el puerto; texto «-2» cuenta).
+    ...(() => { const e = (x) => leeDias(x.llegaEnDias), mar = bs.filter((x) => !(e(x) != null && e(x) <= 0)), pu = bs.filter((x) => e(x) != null && e(x) <= 0);
+      return { mar: mar.length, piezasMar: mar.reduce((s, x) => s + numero(x.piezas), 0), vencidos: pu.filter((x) => e(x) < 0).length, hoyPuerto: pu.filter((x) => e(x) === 0).length, muyTarde: pu.filter((x) => e(x) < -3).length }; })(),
   };
 }
 // El conteo guardado por `construirModelo` (lista completa) o, si no viene, el de las listas dibujadas (como antes).
@@ -1184,14 +1187,13 @@ export function cadenaSuministro(m, hoyIso = m?.hoyIso) {
   if (!m) return { tramos: [], atasco: null };
   const n = numero; const pz = piezasTexto; // 4.12.49: «1,500 pz» como globos, bitácora y puerto (antes «pzs»)
   // ETA en días legible (texto «-2» cuenta; vacía, null o basura = sin ETA, sigue en el mar).
-  const eta = (b) => leeDias(b.llegaEnDias);
-  const barcos = comoLista(m.puerto?.barcos).filter(Boolean);
-  const mar = barcos.filter((b) => !(eta(b) != null && eta(b) <= 0)), enPuerto = barcos.filter((b) => eta(b) != null && eta(b) <= 0);
-  const tarde = enPuerto.filter((b) => eta(b) < -3).length;
+  // 4.19.133: sobre TODOS los contenedores (`conteoDe`: `puerto.barcos` se recorta a 12 y `tarimas` a 8 para dibujar); antes con 20
+  // en el mar la tira decía «12 barcos» y sus piezas no cuadraban con «Piezas en el mar» del puerto.
+  const cp = conteoDe(m.puerto), marN = numero(cp.mar), tarde = numero(cp.muyTarde);
   // 4.12.31: el que llega hoy (ETA 0) ya no cuenta «con ETA vencida» ni pinta ámbar (como `llegaBarco()`: «llega hoy»).
-  const vencidos = enPuerto.filter((b) => eta(b) < 0).length, hoyPuerto = enPuerto.length - vencidos;
+  const vencidos = numero(cp.vencidos), hoyPuerto = numero(cp.hoyPuerto);
   // 4.12.50: el puerto ya no dice «0 con ETA vencida» / «0 recién llegados»: sólo lo que hay; vacío, «Sin movimiento».
-  const recien = comoLista(m.puerto?.tarimas).filter(Boolean).length;
+  const recien = numero(cp.descargando);
   const c = m.cedis || {}, d = diasCedis(c.dias);
   const cam = comoLista(m.camiones).filter(Boolean);
   const lentos = cam.filter((x) => x.envio && hoyIso && x.fecha && dias(x.fecha, hoyIso) > 5).length;
@@ -1201,7 +1203,7 @@ export function cadenaSuministro(m, hoyIso = m?.hoyIso) {
   const cf = distritos.reduce((s, x) => ({ n: s.n + n(x.clientesFinales?.n), imp: s.imp + n(x?.clientesFinales?.importe) }), { n: 0, imp: 0 });
   // 4.12.66: mar, camiones, tiendas y clientes vacíos dicen «Sin …» (antes «0 barcos · 0 pz», «0 de 0 vendieron»), como el puerto.
   const tramos = [
-    { clave: 'mar', titulo: 'En el mar', icono: '🚢', volumen: mar.length ? `${plural(mar.length, 'barco')} · ${pz(mar.reduce((s, b) => s + n(b.piezas), 0))}` : 'Sin barcos en el mar', estado: mar.length ? 'verde' : 'gris', motivo: null },
+    { clave: 'mar', titulo: 'En el mar', icono: '🚢', volumen: marN ? `${plural(marN, 'barco')} · ${pz(cp.piezasMar)}` : 'Sin barcos en el mar', estado: marN ? 'verde' : 'gris', motivo: null },
     { clave: 'puerto', titulo: 'Puerto', icono: '⚓', volumen: [vencidos ? `${vencidos.toLocaleString('es-MX')} con ETA vencida` : '', hoyPuerto ? `${plural(hoyPuerto, 'llega', 'llegan')} hoy` : '', recien ? plural(recien, 'recién llegado') : ''].filter(Boolean).join(' · ') || 'Sin movimiento', estado: tarde ? 'rojo' : vencidos ? 'ambar' : 'verde', motivo: tarde ? `${plural(tarde, 'barco')} con más de 3 días de atraso` : vencidos ? `${plural(vencidos, 'barco')} esperando muelle` : null }, // 4.12.36: cuenta los barcos (antes «Barcos» con uno solo)
     { clave: 'cedis', titulo: 'CEDIS', icono: '🏭', volumen: `${pz(c.piezas)} · ${diasTexto(d)}`, estado: tonoDias(d) || 'gris', motivo: motivoDias(d) },
     { clave: 'camion', titulo: 'Camiones', icono: '🚚', volumen: cam.length ? `${cam.length.toLocaleString('es-MX')} en ruta · ${pz(cam.reduce((s, x) => s + n(x.piezas), 0))}` : 'Sin camiones en ruta', estado: lentos ? 'ambar' : cam.length ? 'verde' : 'gris', motivo: lentos ? `${plural(lentos, 'envío')} con más de 5 días en camino` : null },
@@ -1219,8 +1221,8 @@ export function cintasCadena(m, max = 8) {
   const peso = (v, tope) => (tope > 0 ? 1 + Math.round(3 * Math.min(1, v / tope)) : 1);
   // 4.7.70: barcos, tarimas, camiones, distritos y tiendas que no son lista ya no lanzan error; el camión empata su ciudad con
   // norm() (« leon » = «LEON», como el pin) y un camión o distrito sin ciudad no hace cinta (antes «cedis → undefined»).
-  const barcos = comoLista(m.puerto?.barcos).filter(Boolean).length;
-  const out = [{ de: 'mar', a: 'puerto', tono: est.puerto === 'rojo' ? 'rojo' : est.mar, peso: peso(barcos, 8) }, { de: 'puerto', a: 'cedis', tono: est.puerto, peso: peso(barcos + comoLista(m.puerto?.tarimas).filter(Boolean).length, 8) }];
+  const cp = conteoDe(m.puerto), barcos = numero(cp.navegando); // 4.19.133: todos, no sólo los 12 dibujados
+  const out = [{ de: 'mar', a: 'puerto', tono: est.puerto === 'rojo' ? 'rojo' : est.mar, peso: peso(barcos, 8) }, { de: 'puerto', a: 'cedis', tono: est.puerto, peso: peso(barcos + numero(cp.descargando), 8) }];
   const cam = new Map(); for (const c of comoLista(m.camiones)) { const k = norm(c?.ciudad); if (!k) continue; const o = cam.get(k) || { n: 0, lento: false }; o.n += 1; if (c.envio && m.hoyIso && c.fecha && dias(c.fecha, m.hoyIso) > 5) o.lento = true; cam.set(k, o); }
   const ciudades = comoLista(m.distritos).filter((d) => d && norm(d.ciudad)).map((d) => { const ts = comoLista(d.tiendas).filter((t) => t && !t.reparto); const r = ts.length ? ts.filter((t) => t.vendio).length / ts.length : 1; const c = cam.get(norm(d.ciudad)) || { n: 0, lento: false };
     return { ciudad: d.ciudad, n: c.n, tiendas: ts.length, tono: tonoActivas(r * ts.length, ts.length) === 'rojo' ? 'rojo' : c.lento || tonoActivas(r * ts.length, ts.length) === 'ambar' ? 'ambar' : c.n || ts.length ? 'verde' : 'gris' }; })
@@ -4101,7 +4103,7 @@ export function construirModelo(d, hoy = new Date()) {
   });
 
   const clientesFinales = distritos.reduce((s, x) => s + (x.clientesFinales?.n || 0), 0);
-  const kpis = { clientesFinales, cartera: [...carteraPor.entries()].map(([k, c]) => ({ cuenta: k, ...c })), tiendas: distritos.reduce((s, x) => s + x.tiendas.filter((t) => !t.reparto).length, 0), tiendasVendieron: distritos.reduce((s, x) => s + x.tiendas.filter((t) => t.vendio && !t.reparto).length, 0), ciudades: distritos.length, barcos: puerto.barcos.length, camiones: camiones.length, vendedores: vendedoresRuta.length, enLinea: virtuales.length };
+  const kpis = { clientesFinales, cartera: [...carteraPor.entries()].map(([k, c]) => ({ cuenta: k, ...c })), tiendas: distritos.reduce((s, x) => s + x.tiendas.filter((t) => !t.reparto).length, 0), tiendasVendieron: distritos.reduce((s, x) => s + x.tiendas.filter((t) => t.vendio && !t.reparto).length, 0), ciudades: distritos.length, barcos: puerto.conteo.navegando /* 4.19.133: todos, no los 12 dibujados */, camiones: camiones.length, vendedores: vendedoresRuta.length, enLinea: virtuales.length };
   const banco = resumenBanco(kpis.cartera, d.pagos, hoyIso, d.reglasPagos); const torre = resumenTorre(d.forecast, d.avisosForecast, hoyIso);
   return { hoyIso, anio, mes, oficina, cedis, puerto, ocDetenidas: (d.alertasOc || []).length, banco, torre, distritos, camiones, vendedoresRuta, kpis, origen: posDe(ORIGEN), puertoPos: posDe(CIUDADES.MANZANILLO) };
 }

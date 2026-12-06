@@ -4582,11 +4582,31 @@ test('CEDIS: «Agotados con demanda» como Inicio (4.19.118)', () => {
   assert.deepEqual(tarjetaDe({ tipo: 'cedis' }, { cedis: { valor: 1, dias: 40, skus: 5, agotados: 'x' } }).numeros[3], ['SKUs con stock', '5']);
 });
 
+test('Cadena, cintas y KPI del puerto sobre todos los contenedores (4.19.133)', () => {
+  const { cadenaSuministro, cintasCadena } = MODELO;
+  const hoy = new Date(2026, 11, 5, 12);
+  const f = (n) => { const x = new Date(2026, 11, 5 + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+  const contenedores = [];
+  for (let i = 0; i < 20; i++) contenedores.push({ contenedor: `C${i}`, estatus: 'NAVEGANDO', piezas: 10, etd: f(-30), eta_puerto: f(i < 3 ? -5 : i < 5 ? 0 : 25) });
+  for (let i = 0; i < 11; i++) contenedores.push({ contenedor: `T${i}`, estatus: 'EN CEDIS', piezas: 10, etd: f(-40), eta_puerto: f(-5), arribo_cedis: f(-1) });
+  const m = construirModelo({ contenedores }, hoy);
+  assert.equal(m.puerto.barcos.length, 12, 'se siguen dibujando 12');
+  assert.equal(m.kpis.barcos, 20, 'el KPI «Contenedores» cuenta los 20');
+  const t = Object.fromEntries(cadenaSuministro(m).tramos.map((x) => [x.clave, x]));
+  assert.equal(t.mar.volumen, '15 barcos · 150 pz');
+  assert.equal(t.puerto.volumen, '3 con ETA vencida · 2 llegan hoy · 11 recién llegados');
+  assert.equal(t.puerto.estado, 'rojo');
+  assert.equal(cintasCadena(m)[0].peso, 4, 'cinta del mar con los 20');
+  // Sin `conteo` (modelo armado a mano) sigue contando las listas que trae.
+  const a = cadenaSuministro({ puerto: { barcos: [{ llegaEnDias: '-2', piezas: 5 }, { llegaEnDias: 3, piezas: '1,000' }], tarimas: [{}] } });
+  assert.equal(a.tramos[0].volumen, '1 barco · 1,000 pz'); assert.equal(a.tramos[1].volumen, '1 con ETA vencida · 1 recién llegado');
+});
+
 test('Puerto: conteos sobre todos los contenedores, no sólo los 12 dibujados (4.19.119)', () => {
   const { conteoPuerto } = MODELO;
-  assert.deepEqual(conteoPuerto(), { navegando: 0, tarde: 0, pronto7: 0, pronto3: 0, sinEta: 0, descargando: 0 });
+  assert.deepEqual(conteoPuerto(), { navegando: 0, tarde: 0, pronto7: 0, pronto3: 0, sinEta: 0, descargando: 0, mar: 0, piezasMar: 0, vencidos: 0, hoyPuerto: 0, muyTarde: 0 });
   assert.deepEqual(conteoPuerto([{ llegaEnDias: -2 }, { llegaEnDias: 2 }, { llegaEnDias: 6 }, { llegaEnDias: -1, arribo: '2026-12-01' }, {}, null, 'x'], [{}, null]),
-    { navegando: 5, tarde: 1, pronto7: 2, pronto3: 1, sinEta: 1, descargando: 1 });
+    { navegando: 5, tarde: 1, pronto7: 2, pronto3: 1, sinEta: 1, descargando: 1, mar: 3, piezasMar: 0, vencidos: 2, hoyPuerto: 0, muyTarde: 0 });
   const hoy = new Date(2026, 11, 5, 12);
   const f = (n) => { const x = new Date(2026, 11, 5 + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
   const contenedores = [];
