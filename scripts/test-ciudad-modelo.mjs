@@ -4966,3 +4966,12 @@ test('4.19.151 pin y acceso rápido cuentan tiendas como la tarjeta (sin reparto
   assert.equal(pinCiudad(dist).activas, 1);
   assert.equal(pinCiudad({ ciudad: 'MERIDA', tiendas: [{ vendio: true, reparto: true }] }).activas, 1, 'sólo reparto: cuenta como la tarjeta');
 });
+
+test('4.19.154 subtítulo del puerto con las piezas en el mar como la tarjeta', () => {
+  const { subPuerto, conteoPuerto } = MODELO;
+  const barcos = [{ llegaEnDias: 0, piezas: 500 }, { llegaEnDias: 4, piezas: 1200 }, { llegaEnDias: 9, piezas: 300 }];
+  const p = { barcos: barcos.slice(0, 2), tarimas: [], conteo: conteoPuerto(barcos, []), totalPiezas: 2000 };
+  assert.equal(subPuerto(p), '3 contenedores navegando · 1,500 pz', 'navegando sobre todos, sin el que llega hoy');
+  assert.equal(subPuerto({ barcos: [{}], totalPiezas: 40 }), '1 contenedor navegando · 40 pz', 'sin conteo: como antes');
+  assert.equal(subPuerto(null), '0 contenedores navegando · 0 pz');
+});

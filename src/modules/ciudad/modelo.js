@@ -1124,6 +1124,12 @@ export function conteoPuerto(barcos = [], tarimas = []) {
 }
 // El conteo guardado por `construirModelo` (lista completa) o, si no viene, el de las listas dibujadas (como antes).
 const conteoDe = (p) => (p && typeof p.conteo === 'object' && p.conteo && Number.isFinite(p.conteo.navegando) ? p.conteo : conteoPuerto(p?.barcos, p?.tarimas));
+// 4.19.154: subtítulo del puerto (globo y etiqueta) como su tarjeta: navegando sobre todos (`conteoDe`) y las piezas EN EL MAR
+// (`conteo.piezasMar`, sin el contenedor que llega hoy, 4.19.145); antes sumaba `totalPiezas` y no cuadraba con «Piezas en el mar».
+export function subPuerto(p) {
+  const c = conteoDe(p && typeof p === 'object' ? p : null), pz = Number.isFinite(p?.conteo?.piezasMar) ? p.conteo.piezasMar : numero(p?.totalPiezas);
+  return `${plural(c.navegando, 'contenedor', 'contenedores')} navegando · ${piezasTexto(pz)}`;
+}
 
 // «Hoy en Acteck» (etapa 4, 3.90.46): misiones del día para la lista con «Ir». Junta las alertas de las burbujas (banco,
 // puerto, CEDIS), las reuniones de hoy (en curso / próximas; las hechas quedan al final con ✓) y los contenedores que se
