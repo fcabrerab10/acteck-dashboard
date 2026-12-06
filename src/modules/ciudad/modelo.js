@@ -4012,6 +4012,14 @@ export function destinoVendedor(c, cuentas, porErp) {
 // antes); si la cuenta no tiene tienda en su sede (cadena con sucursales en otras ciudades), la sucursal de más venta del mes (luego
 // del mes anterior), nunca un reparto «Clientes en …». Antes no se pegaba a ninguna: Inicio y el banco tenían la cartera vencida y
 // ninguna tarjeta de tienda la mostraba (salían verdes). `porCiudad`: Map(ciudad → { tiendas }). Sin tienda → null.
+// 4.19.149: vendedor de mayorista «vendiendo este mes» (tarjeta del vendedor frente a la manzana) = vendió este mes o el anterior.
+// Sólo se consulta el año en curso, así que en enero «el anterior» (diciembre) nunca llegaba y nadie salía activo, ni el que ya vendió en enero.
+export function vendedorMayoristaActivo(ultimoMes, mes) {
+  const u = Number(ultimoMes), m = Number(mes);
+  if (!Number.isFinite(u) || u <= 0 || !Number.isFinite(m)) return false;
+  return u >= m - 1;
+}
+
 export function tiendaDeCartera(porCiudad, cuenta, sede) {
   const k = unirTexto(cuenta).toLowerCase(); if (!k || !(porCiudad instanceof Map)) return null;
   const es = (x) => x && typeof x === 'object' && unirTexto(x.cuenta).toLowerCase() === k;
@@ -4144,7 +4152,7 @@ export function construirModelo(d, hoy = new Date()) {
     const c = v.sucursal ? ciudadDeSucursal(v.sucursal) : null;
     const ciudad = (c && c.ciudad) || sedeDeCuenta(v.cuenta);
     if (!porCiudad.has(ciudad)) tienda(ciudad, { cuenta: v.cuenta, nombreCuenta: sinRelleno(cuentaDe(v.cuenta)?.nombre) || v.cuenta, sucursal: 'Matriz', importe: 0, previo: 0, vendio: false, virtual: false, vendedores: 0 });
-    porCiudad.get(ciudad).vendedores.push({ nombre: nombreCorto(v.nombre), nombreCompleto: v.nombre, cuenta: v.cuenta, nombreCuenta: sinRelleno(cuentaDe(v.cuenta)?.nombre) || v.cuenta, importe: v.importe, activo: v.ultimoMes >= mesPrev });
+    porCiudad.get(ciudad).vendedores.push({ nombre: nombreCorto(v.nombre), nombreCompleto: v.nombre, cuenta: v.cuenta, nombreCuenta: sinRelleno(cuentaDe(v.cuenta)?.nombre) || v.cuenta, importe: v.importe, activo: vendedorMayoristaActivo(v.ultimoMes, mes) });
   }
   // Cartera (propios): saldo vencido → bandera roja en su Matriz / primera tienda de la sede.
   const carteraPor = carteraPorCuenta(d.cartera, hoy); // 4.7.49: « digitalife » = «digitalife»; 4.7.52: con dos cortes gana el más reciente
