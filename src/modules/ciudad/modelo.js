@@ -1307,7 +1307,7 @@ export function pensamientos(m, max = 5) {
       // mes); antes a principio de mes casi todas decían «Vendo 90 % menos» y el día 1 todas «no he vendido nada».
       // 4.19.125: los primeros 5 días el ritmo es muy chico (día 2 = 6 % del mes pasado) y una sola factura decía «¡Voy 2,225 %
       // arriba…!» o una semana floja «Voy 90 % abajo»; como `vendio` (10 días) se espera a que el mes tenga con qué comparar.
-      const act = numero(t.importe), prev = numero(t.previo), esperado = prev * ritmo, cambio = esperado > 0 && h.getDate() > 5 ? Math.round((act / esperado - 1) * 100) : null, cta = ck(t.cuenta), cu = q.get(t.cuenta) ?? q.get(unirTexto(t.cuenta));
+      const act = numero(t.importe), prev = numero(t.previo), esperado = prev * ritmo, cambio = esperado > 0 && h.getDate() > 5 ? Math.round((act / esperado - 1) * 100) : null, cta = ck(t.cuenta), cu = q.get(claveCuota(q, t.cuenta)); // 4.19.144: sin mayúsculas, como la cartera
       const quien = { ciudad: d.ciudad, cuenta: t.cuenta, sucursal: t.sucursal, nombre: nombreTienda(t) };
       let p = null;
       if (cta && venc.get(cta) === 'rojo') p = { tono: 'rojo', peso: 0, texto: 'Tengo pagos vencidos' };
@@ -1391,6 +1391,14 @@ export function celebraciones(m, max = 5) {
 
 // Cuota vs ritmo de un grupo de cuentas (3.90.60; la usan la capa «Cuota» y las tarjetas de ciudad y tienda): venta ÷ cuota
 // del mes de las cuentas con cuota (sumadas, el % se saca al final) contra el ritmo esperado al día de hoy. null = ninguna tiene cuota.
+// Clave de la cuenta en `m.cuotas` (4.19.144): tal cual, recortada o, si no, sin mayúsculas (la clave que ya tenga el Map, así
+// «PCEL» y «pcel» cuentan una vez). Sin ninguna → la cuenta recortada (no tiene cuota).
+export function claveCuota(q, c) {
+  if (!(q instanceof Map)) q = new Map();
+  if (q.has(c)) return c; const t = claveTexto(c); if (!t || q.has(t)) return t; // objeto/NaN → '' (sin cuota)
+  const lo = t.toLowerCase(); for (const k of q.keys()) if (typeof k === 'string' && k.trim().toLowerCase() === lo) return k;
+  return t;
+}
 export function cuotaRitmo(m, cuentas = []) {
   // 3.90.85: fecha inválida → hoy y venta faltante → 0 (antes salía «NaN %» y el tono rojo).
   // 4.3.24: cuota en texto se suma como número (antes «1000» se concatenaba y el % salía disparatado); hoyIso con `fechaHoy()`.
@@ -1401,7 +1409,8 @@ export function cuotaRitmo(m, cuentas = []) {
   const cuotaDe = (c) => { const v = numero(q.get(c)?.cuota); return v > 0 ? v : 0; };
   // 4.7.69: la cuenta se empata aunque traiga espacios o venga como número (« ct », 10 = «10»; las claves de `cuotasPorCuenta()`
   // van recortadas) y no se cuenta doble si llega en dos formas.
-  const clave = (c) => (q.has(c) ? c : c == null ? '' : String(c).trim());
+  // 4.19.144: y sin mayúsculas (`claveCuota`): «PCEL» en la tienda encuentra la cuota «pcel», como la cartera (4.19.128).
+  const clave = (c) => claveCuota(q, c);
   const cs = [...new Set(comoLista(cuentas).map(clave))].filter((c) => cuotaDe(c) > 0); if (!cs.length) return null;
   const venta = cs.reduce((s, c) => s + numero(q.get(c).venta), 0), cuo = cs.reduce((s, c) => s + cuotaDe(c), 0), pct = Math.round(venta / cuo * 100), r = venta / cuo / ritmo;
   return { tono: r >= 1 ? 'verde' : r >= 0.8 ? 'ambar' : 'rojo', pct, ritmo: Math.round(ritmo * 100), n: cs.length, venta, cuota: cuo };

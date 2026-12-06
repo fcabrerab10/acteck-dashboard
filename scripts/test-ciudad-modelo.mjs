@@ -4875,3 +4875,13 @@ test('4.19.143 · coche del vendedor: el destino encuentra la cuenta y su sede c
   assert.equal(MODELO.destinoVendedor({ cliente_key: 'constructor' }, cuentas, porErp).ciudad, 'CIUDAD DE MEXICO', 'sin leer el prototipo');
   assert.deepEqual(MODELO.destinoVendedor(null, null, null), { cliente: null, ciudad: 'CIUDAD DE MEXICO', fact: 0 });
 });
+
+test('4.19.144 · cuota de la cuenta sin mayúsculas, como la cartera', () => {
+  const q = new Map([['pcel', { venta: 100, cuota: 200 }]]);
+  assert.equal(MODELO.claveCuota(q, 'PCEL'), 'pcel'); assert.equal(MODELO.claveCuota(q, ' Pcel '), 'pcel'); assert.equal(MODELO.claveCuota(q, 'otra'), 'otra'); assert.equal(MODELO.claveCuota(null, null), '');
+  const m = { hoyIso: '2026-10-15', cuotas: q, distritos: [{ ciudad: 'GUADALAJARA', tiendas: [{ cuenta: 'PCEL', nombreCuenta: 'PCEL', sucursal: 'S1', importe: 5, previo: 0, vendio: true, vendioMes: true }] }] };
+  assert.deepEqual(cuotaRitmo(m, ['PCEL', 'pcel']), { tono: 'verde', pct: 50, ritmo: 48, n: 1, venta: 100, cuota: 200 }, 'una vez aunque llegue en dos formas');
+  assert.equal(capaCiudades(m, 'cuota').porCiudad.get('GUADALAJARA').tono, 'verde');
+  assert.match(pensamientos(m)[0]?.texto || '', /buen ritmo con mi cuota \(50/);
+  assert.match(tarjetaDe({ tipo: 'tienda', ciudad: 'GUADALAJARA', cuenta: 'PCEL', titulo: nombreTienda(m.distritos[0].tiendas[0]) }, m).numeros.map((r) => r.join(' ')).join('|'), /Cuota de la cuenta 50/);
+});
