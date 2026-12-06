@@ -1,7 +1,7 @@
 // Acteck Ciudad · edificios: oficina, CEDIS y puerto de Acteck, y un distrito (manzana con tiendas) por ciudad.
 // Cada función recibe el contexto de la escena (ctx) y regresa la posición que usan cámara y carreteras.
 import * as THREE from 'three';
-import { tonoCarteraCuenta, tonoBanco, colorCuenta, pesosCorto, porcentaje, DETALLE, encimaDelCampus, juntarCapas, pinCiudad, acomodoRacks, acomodoEscritorios, burbujasAtencion, pensamientos, cuotaRitmo, CAPA_TONOS, celebraciones, eventosCalendario, ventanasOficina, paseantesDistrito, nombreCiudad, plural, nombreTienda, numero, unirTexto, piezasTexto, pendientesTexto, diasTexto, globoPersona, estadoPresencia, tituloContenedor } from '../modelo.js';
+import { camionesEnRuta, tonoCarteraCuenta, tonoBanco, colorCuenta, pesosCorto, porcentaje, DETALLE, encimaDelCampus, juntarCapas, pinCiudad, acomodoRacks, acomodoEscritorios, burbujasAtencion, pensamientos, cuotaRitmo, CAPA_TONOS, celebraciones, eventosCalendario, ventanasOficina, paseantesDistrito, nombreCiudad, plural, nombreTienda, numero, unirTexto, piezasTexto, pendientesTexto, diasTexto, globoPersona, estadoPresencia, tituloContenedor } from '../modelo.js';
 import { ACC } from './luz-clima.js';
 import { arbol, carretera } from './terreno.js';
 import { persona, caminar } from './gente.js';
@@ -325,7 +325,7 @@ export function campusCalles(ctx, cedisPos) {
     const cabina = box(1.8, 2, 2.1, ACC.azul); cabina.position.set(x0 + 7.3, 1.2, z); tr.add(cabina); instanciar(ctx, cabina); // tráileres formados: caja y cabina instanciadas, cada una con el tag de su envío
     add(tr, { tipo: 'patio', titulo: 'Patio de maniobras', sub: `cargando para ${unirTexto(cam.cliente || 'cliente', cam.ciudad ? nombreCiudad(cam.ciudad) : '', numero(cam.piezas) ? piezasTexto(cam.piezas) : '')}`, pagina: 'sellIn' });
   }
-  add(pg, { tipo: 'patio', titulo: 'Patio de maniobras', sub: `${plural(pt.andenes.length, 'andén', 'andenes')} · ${plural(formados, 'tráiler', 'tráileres')} cargando · ${plural((modelo.camiones || []).length, 'envío reciente', 'envíos recientes')}`, pagina: 'sellIn' });
+  add(pg, { tipo: 'patio', titulo: 'Patio de maniobras', sub: `${plural(pt.andenes.length, 'andén', 'andenes')} · ${plural(formados, 'tráiler', 'tráileres')} cargando · ${plural(camionesEnRuta(modelo).length, 'envío reciente', 'envíos recientes')}`, pagina: 'sellIn' });
   // detalle del campus (3.90.11): estacionamiento con un coche por persona del equipo, barda, jardín y faroles
   const { oscuro } = ctx; const dg = new THREE.Group(); const est = c.estacionamiento;
   const lote = box(est.ancho, .22, est.largo, P.calle); lote.castShadow = false; lote.position.set(est.x, .11, est.z); dg.add(lote);
@@ -427,7 +427,7 @@ export function distritos(ctx, cedisPos) {
     // etiqueta de ciudad (sprite de texto)
     const et = etiqueta(ctx, nombreCiudad(d.ciudad), d.vendio ? '#1D1D1F' : '#8E8E93'); et.position.set(base.x, 3.6, base.z - largo / 2 - .8); et.userData.minZoom = n >= 4 ? 999 : 40; et.userData.prioridad = (d.vendio ? 2 : 1) + Math.min(n, 99) / 100; if (enMapa) { et.userData.minZoom = 999; et.userData.desdeZoom = DETALLE.mapa; } raiz.add(et);
     // Vista Mapa: de muy lejos la etiqueta se cambia por el pin de la ciudad (tiendas activas y camiones llegando).
-    et.userData.minZoom = Math.min(et.userData.minZoom, DETALLE.pin); const pin = pinCiudad(d, ctx.modelo.camiones);
+    et.userData.minZoom = Math.min(et.userData.minZoom, DETALLE.pin); const pin = pinCiudad(d, camionesEnRuta(ctx.modelo));
     const etPin = etiqueta(ctx, pin.texto, pin.activas ? '#1D1D1F' : '#8E8E93'); etPin.position.copy(et.position); etPin.userData.desdeZoom = DETALLE.pin; etPin.userData.prioridad = et.userData.prioridad + pin.llegando / 1000; raiz.add(etPin);
     etPin.userData.tag = piso.userData.tag; interact.push(etPin); // el pin se toca: en el mapa lleva a la ciudad (Viajar, 3.90.16)
     if (!esGDL) rutas.set(d.ciudad, carretera(ctx, { x: cedisPos.x, z: cedisPos.z + 8 }, { x: base.x, z: base.z + largo / 2 + 2.2 }));

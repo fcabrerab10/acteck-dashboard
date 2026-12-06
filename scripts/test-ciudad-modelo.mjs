@@ -4740,3 +4740,25 @@ test('puerto: las 8 tarimas dibujadas son las que llegaron más recientemente (4
   assert.equal(m.puerto.conteo.descargando, 10);
   assert.ok(MODELO.bitacoraEventos(m, new Date(2026, 11, 5, 12)).some((e) => /HOY1/.test(e.texto)));
 });
+
+test('4.19.135 · camiones: KPI, cadena, cintas y pines cuentan todos, no sólo los 14 dibujados', () => {
+  const { camionesEnRuta, cadenaSuministro, cintasCadena } = MODELO;
+  const hoy = new Date(2026, 11, 5, 12);
+  const facturas = []; for (let i = 0; i < 20; i++) facturas.push({ cliente_key: 'x', folio: `F${i}`, fecha: '2026-12-03', piezas: 10, monto: 1000 + i });
+  facturas.push({ cliente_key: 'x', folio: 'VIEJA', fecha: '2026-11-01', piezas: 99, monto: 9e9 });
+  const m = construirModelo({ facturas }, hoy);
+  assert.equal(m.camiones.length, 14, 'se siguen dibujando 14');
+  assert.equal(m.camiones[0].folio, 'F19', 'los de más monto');
+  assert.equal(m.kpis.camiones, 20);
+  assert.equal(camionesEnRuta(m).length, 20);
+  assert.equal(cadenaSuministro(m).tramos.find((t) => t.clave === 'camion').volumen, '20 en ruta · 200 pz');
+  assert.ok(!camionesEnRuta(m).some((c) => c.folio === 'VIEJA'), 'más de 10 días no cuenta');
+  const ciudad = m.camionesTodos[0].ciudad;
+  assert.equal(MODELO.pinCiudad({ ciudad, tiendas: [] }, camionesEnRuta(m)).llegando, 20);
+  const m2 = { ...m, distritos: [{ ciudad, tiendas: [] }] };
+  assert.ok(cintasCadena(m2).some((c) => c.a === ciudad));
+  // Sin `camionesTodos` (modelo viejo o a mano) cuenta los dibujados; basura fuera.
+  assert.equal(camionesEnRuta({ camiones: [{ piezas: 1 }, null, 'x'] }).length, 1);
+  assert.equal(camionesEnRuta({ camiones: [{}], camionesTodos: 'x' }).length, 1);
+  assert.deepEqual(camionesEnRuta(null), []);
+});

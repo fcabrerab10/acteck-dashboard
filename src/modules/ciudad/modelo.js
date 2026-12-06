@@ -955,7 +955,7 @@ export function pinCiudad(distrito, camiones = []) {
 export function ciudadesTop(modelo, n = 5) {
   n = Math.max(0, Math.floor(Number(n))); if (!Number.isFinite(n)) n = 5; // n en texto/decimal/basura (antes NaN → lista vacía)
   const ds = comoLista(modelo?.distritos).filter(Boolean); // distritos/tiendas que no son lista: vacío, no error ni NaN en el orden
-  return ds.map((d) => { const p = pinCiudad(d, modelo?.camiones); const actividad = p.activas + p.llegando;
+  return ds.map((d) => { const p = pinCiudad(d, camionesEnRuta(modelo)); /* 4.19.135: todos los camiones */ const actividad = p.activas + p.llegando;
     // 4.7.67: `cifra` y `titulo` con miles es-MX y `plural()` («León 1,250», «1 tienda activa · 1 camión llegando»; antes «1200 tiendas» y plural a mano en Ciudad.jsx).
     const titulo = `Ir a ${p.nombre}: ${plural(p.activas, 'tienda activa', 'tiendas activas')}${p.llegando ? ` · ${plural(p.llegando, 'camión', 'camiones')} llegando` : ''}`;
     return { ciudad: d.ciudad, nombre: p.nombre, activas: p.activas, llegando: p.llegando, actividad, cifra: actividad.toLocaleString('es-MX'), titulo, tiendas: comoLista(d.tiendas).length }; })
@@ -1183,6 +1183,10 @@ export function rumboBarcos(barcos = []) {
 // Cadena de punta a punta (etapa 5, 3.90.58, como Anno 1800 / Factorio): mar → puerto → CEDIS → camiones → tiendas →
 // clientes finales, con el volumen de cada tramo y su tono; `atasco` = el primer tramo en rojo (o ámbar si no hay rojo).
 // Sólo usa lo que ya trae el modelo (mismos umbrales que las tarjetas: CEDIS 90/120 días, envío > 5 días en ámbar).
+// Pulido (4.19.135): los camiones que cuentan (KPI, cadena, cintas, patio): `camionesTodos` si el modelo lo trae (todas las facturas
+// de 10 días + envíos), si no (modelo viejo o armado a mano) los dibujados `camiones`. Sólo objetos.
+export function camionesEnRuta(m) { const t = m?.camionesTodos; return (Array.isArray(t) ? t : comoLista(m?.camiones)).filter((x) => x && typeof x === 'object'); }
+
 export function cadenaSuministro(m, hoyIso = m?.hoyIso) {
   if (!m) return { tramos: [], atasco: null };
   const n = numero; const pz = piezasTexto; // 4.12.49: «1,500 pz» como globos, bitácora y puerto (antes «pzs»)
@@ -1195,7 +1199,7 @@ export function cadenaSuministro(m, hoyIso = m?.hoyIso) {
   // 4.12.50: el puerto ya no dice «0 con ETA vencida» / «0 recién llegados»: sólo lo que hay; vacío, «Sin movimiento».
   const recien = numero(cp.descargando);
   const c = m.cedis || {}, d = diasCedis(c.dias);
-  const cam = comoLista(m.camiones).filter(Boolean);
+  const cam = camionesEnRuta(m); // 4.19.135: todos, no sólo los 14 dibujados
   const lentos = cam.filter((x) => x.envio && hoyIso && x.fecha && dias(x.fecha, hoyIso) > 5).length;
   const distritos = comoLista(m.distritos).filter(Boolean);
   const tiendas = distritos.flatMap((x) => comoLista(x.tiendas)).filter((t) => t && !t.reparto);
@@ -1223,7 +1227,7 @@ export function cintasCadena(m, max = 8) {
   // norm() (« leon » = «LEON», como el pin) y un camión o distrito sin ciudad no hace cinta (antes «cedis → undefined»).
   const cp = conteoDe(m.puerto), barcos = numero(cp.navegando); // 4.19.133: todos, no sólo los 12 dibujados
   const out = [{ de: 'mar', a: 'puerto', tono: est.puerto === 'rojo' ? 'rojo' : est.mar, peso: peso(barcos, 8) }, { de: 'puerto', a: 'cedis', tono: est.puerto, peso: peso(barcos + numero(cp.descargando), 8) }];
-  const cam = new Map(); for (const c of comoLista(m.camiones)) { const k = norm(c?.ciudad); if (!k) continue; const o = cam.get(k) || { n: 0, lento: false }; o.n += 1; if (c.envio && m.hoyIso && c.fecha && dias(c.fecha, m.hoyIso) > 5) o.lento = true; cam.set(k, o); }
+  const cam = new Map(); for (const c of camionesEnRuta(m)) { const k = norm(c?.ciudad); if (!k) continue; const o = cam.get(k) || { n: 0, lento: false }; o.n += 1; if (c.envio && m.hoyIso && c.fecha && dias(c.fecha, m.hoyIso) > 5) o.lento = true; cam.set(k, o); }
   const ciudades = comoLista(m.distritos).filter((d) => d && norm(d.ciudad)).map((d) => { const ts = comoLista(d.tiendas).filter((t) => t && !t.reparto); const r = ts.length ? ts.filter((t) => t.vendio).length / ts.length : 1; const c = cam.get(norm(d.ciudad)) || { n: 0, lento: false };
     return { ciudad: d.ciudad, n: c.n, tiendas: ts.length, tono: tonoActivas(r * ts.length, ts.length) === 'rojo' ? 'rojo' : c.lento || tonoActivas(r * ts.length, ts.length) === 'ambar' ? 'ambar' : c.n || ts.length ? 'verde' : 'gris' }; })
     .filter((x) => x.n || x.tiendas).sort((a, b) => b.n - a.n || b.tiendas - a.tiendas).slice(0, max);
@@ -4069,14 +4073,17 @@ export function construirModelo(d, hoy = new Date()) {
   // ERP/Sheets («N/A», «-», «0», «S/N», «Sin cliente») tampoco cuenta (antes camión «Cliente N/A» y «va a N/A»; un envío sin clave cae a Digitalife como antes).
   const claveErp = (x) => sinRelleno(x);
   const cuentaPorErp = new Map([...cuentas.entries()].filter(([k, c]) => k && claveErp(c?.erp_cliente)).map(([k, c]) => [claveErp(c.erp_cliente), k]));
-  const camiones = (d.facturas || []).filter((f) => dias(f.fecha, hoyIso) <= 10).map((f) => {
+  // 4.19.135: se dibujan 14 camiones de factura (los de más monto) + los envíos, pero los conteos (KPI «Camiones», tira «Cadena»,
+  // cintas por ciudad y patio del CEDIS) usan `camionesTodos`: antes con 30 facturas en 10 días decían «14 en ruta».
+  const camionesFact = (d.facturas || []).filter((f) => dias(f.fecha, hoyIso) <= 10).map((f) => {
     const ck = claveErp(f.cliente_key), kc = cuentaDeClave(ck, cuentas, cuentaPorErp), cuenta = kc ? cuentas.get(kc) : null; // 4.19.124
     const key = kc || ck;
     const ciudad = sedeDeCuenta(key, 'CIUDAD DE MEXICO');
     const edad = dias(f.fecha, hoyIso);
     return { folio: f.folio, cliente: sinRelleno(cuenta?.nombre) || ck || null, // 4.19.16: nombre «N/A» / «Sin nombre» → clave
       ciudad, monto: N(f.monto), piezas: N(f.piezas), fecha: f.fecha, progreso: Math.min(0.95, 0.1 + Math.max(0, edad) * 0.12) };
-  }).sort((a, b) => b.monto - a.monto).slice(0, 14);
+  }).sort((a, b) => b.monto - a.monto);
+  const camiones = camionesFact.slice(0, 14), camionesTodos = [...camionesFact];
   for (const e of d.envios || []) {
     // 4.7.64: la salida es la primera fecha legible (envío ERP ilegible cae a la surtida) y una entrega en blanco (« ») no cuenta como entregado.
     const salida = fechaIso(e.fecha_envio_erp) || fechaIso(e.fecha_surtida); const entrega = [e.fecha_entrega_erp, e.fecha_entregada].some((x) => x instanceof Date || (x != null && String(x).trim() !== ''));
@@ -4088,7 +4095,8 @@ export function construirModelo(d, hoy = new Date()) {
     // 4.19.9: guía, OC y paquetería de relleno del ERP/Sheets («N/A», «-», «0», «S/N», «Sin guía», «Por asignar») no cuentan
     // (antes «Salió guía N/A … · N/A» en la bitácora y «Paquetería N/A» en la tarjeta del camión).
     const guia = sinRelleno(e.guia_rastreo), oc = sinRelleno(e.oc_clientes?.numero_oc);
-    camiones.push({ folio: guia ? `guía ${guia}` : oc ? `envío OC ${oc}` : 'envío OC', cliente: sinRelleno(cuentas.get(key)?.nombre) || key, ciudad: sedeDeCuenta(key, 'CIUDAD DE MEXICO'), monto: 0, piezas: 0, fecha: salida, progreso: Math.min(0.9, 0.15 + Math.max(0, edad) * 0.15), envio: true, paqueteria: sinRelleno(e.paqueteria) || null });
+    const env = { folio: guia ? `guía ${guia}` : oc ? `envío OC ${oc}` : 'envío OC', cliente: sinRelleno(cuentas.get(key)?.nombre) || key, ciudad: sedeDeCuenta(key, 'CIUDAD DE MEXICO'), monto: 0, piezas: 0, fecha: salida, progreso: Math.min(0.9, 0.15 + Math.max(0, edad) * 0.15), envio: true, paqueteria: sinRelleno(e.paqueteria) || null };
+    camiones.push(env); camionesTodos.push(env);
   }
 
   // ── Vendedores del ERP (equipo comercial): de la oficina a sus clientes ──
@@ -4106,7 +4114,7 @@ export function construirModelo(d, hoy = new Date()) {
   });
 
   const clientesFinales = distritos.reduce((s, x) => s + (x.clientesFinales?.n || 0), 0);
-  const kpis = { clientesFinales, cartera: [...carteraPor.entries()].map(([k, c]) => ({ cuenta: k, ...c })), tiendas: distritos.reduce((s, x) => s + x.tiendas.filter((t) => !t.reparto).length, 0), tiendasVendieron: distritos.reduce((s, x) => s + x.tiendas.filter((t) => t.vendio && !t.reparto).length, 0), ciudades: distritos.length, barcos: puerto.conteo.navegando /* 4.19.133: todos, no los 12 dibujados */, camiones: camiones.length, vendedores: vendedoresRuta.length, enLinea: virtuales.length };
+  const kpis = { clientesFinales, cartera: [...carteraPor.entries()].map(([k, c]) => ({ cuenta: k, ...c })), tiendas: distritos.reduce((s, x) => s + x.tiendas.filter((t) => !t.reparto).length, 0), tiendasVendieron: distritos.reduce((s, x) => s + x.tiendas.filter((t) => t.vendio && !t.reparto).length, 0), ciudades: distritos.length, barcos: puerto.conteo.navegando /* 4.19.133: todos, no los 12 dibujados */, camiones: camionesTodos.length /* 4.19.135: todos, no los 14 dibujados */, vendedores: vendedoresRuta.length, enLinea: virtuales.length };
   const banco = resumenBanco(kpis.cartera, d.pagos, hoyIso, d.reglasPagos); const torre = resumenTorre(d.forecast, d.avisosForecast, hoyIso);
-  return { hoyIso, anio, mes, oficina, cedis, puerto, ocDetenidas: (d.alertasOc || []).length, banco, torre, distritos, camiones, vendedoresRuta, kpis, origen: posDe(ORIGEN), puertoPos: posDe(CIUDADES.MANZANILLO) };
+  return { hoyIso, anio, mes, oficina, cedis, puerto, ocDetenidas: (d.alertasOc || []).length, banco, torre, distritos, camiones, camionesTodos, vendedoresRuta, kpis, origen: posDe(ORIGEN), puertoPos: posDe(CIUDADES.MANZANILLO) };
 }
