@@ -1093,7 +1093,13 @@ export function resumenTorre(propuestas = [], avisos = [], hoyIso = diaLocal().i
   });
   const av = [...porLinea.values()].map((a) => [a, fechaIso(a.fecha_arribo)]).filter(([, f]) => f && f <= mas7);
   const atrasados = av.filter(([, f]) => f < hoyIso);
-  return { abiertas: ps.filter((p) => !hay(p.cerrado_at) && est(p) !== 'cerrada').length, lineas: lineas.length, confirmadas: lineas.filter((l) => si(l.confirmado)).length, compradas: lineas.filter((l) => hay(l.comprado_at)).length, arribos7: av.length - atrasados.length, piezas7: av.reduce((s, [a]) => s + Math.max(0, N(a.piezas_a_reservar)), 0), atrasados: atrasados.length };
+  // 4.19.141: `confirmado` es numeric (piezas confirmadas), no sí/no: la torre sólo contaba la línea con exactamente 1 pieza. Como Forecast
+  // (`estadoFila`), manda `estado` (confirmado, parcial, comprado, arribado, subido_crm); sin estado, piezas > 0 (o true) confirman.
+  // Comprada: `comprado_at` o estado comprado/arribado.
+  const estL = (l) => (typeof l.estado === 'string' ? l.estado.trim().toLowerCase() : '');
+  const conf = (l) => (estL(l) ? ['confirmado', 'parcial', 'comprado', 'arribado', 'subido_crm'].includes(estL(l)) : si(l.confirmado) || N(l.confirmado) > 0);
+  const comp = (l) => hay(l.comprado_at) || ['comprado', 'arribado'].includes(estL(l));
+  return { abiertas: ps.filter((p) => !hay(p.cerrado_at) && est(p) !== 'cerrada').length, lineas: lineas.length, confirmadas: lineas.filter(conf).length, compradas: lineas.filter(comp).length, arribos7: av.length - atrasados.length, piezas7: av.reduce((s, [a]) => s + Math.max(0, N(a.piezas_a_reservar)), 0), atrasados: atrasados.length };
 }
 
 // Pulido (4.19.119): conteos del puerto sobre TODOS los contenedores, no sólo los dibujados (`puerto.barcos` se recorta a 12

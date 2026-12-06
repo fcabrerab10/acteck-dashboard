@@ -4833,3 +4833,15 @@ test('Clientes finales: el que compró los 2 meses cuenta una vez y sólo mes + 
   const m = construirModelo({ clientesFinales: filas.slice(0, 4) }, new Date(2027, 0, 15, 12));
   assert.equal(m.kpis.clientesFinales, 2);
 });
+
+test('Torre: `confirmado` son piezas y manda `estado`, como Forecast (4.19.141)', () => {
+  const props = [{ estatus: 'enviada', forecast_propuesta_lineas: [
+    { confirmado: 500, estado: 'confirmado' }, { confirmado: 120, estado: 'parcial' }, { confirmado: 0, estado: 'pend_confirmar' },
+    { confirmado: 300, estado: 'comprado' }, { confirmado: 80, estado: 'arribado', comprado_at: '2026-11-20' }, { confirmado: 40, estado: 'subido_crm' },
+    { confirmado: 900, estado: 'propuesta' }, { confirmado: 250 }, { confirmado: '75' }, { confirmado: 0 }, { confirmado: true }] }];
+  const r = resumenTorre(props, [], '2026-12-06');
+  assert.equal(r.lineas, 11);
+  assert.equal(r.confirmadas, 8, '5 por estado + 250, «75» y true sin estado; propuesta/pendiente/0 no');
+  assert.equal(r.compradas, 2, 'comprado y arribado (con o sin comprado_at)');
+  assert.equal(tarjetaDe({ tipo: 'torre' }, { torre: r }).numeros[1][1], '8 de 11');
+});
