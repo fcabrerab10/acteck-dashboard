@@ -4729,3 +4729,14 @@ test('tareas de hoy de la persona: misma regla que «Su día» de Equipo', () =>
   const p = m.oficina.personas.find((x) => x.id === 'u1');
   assert.equal(p.pendientes, 2); assert.equal(p.hechas, 1);
 });
+
+test('puerto: las 8 tarimas dibujadas son las que llegaron más recientemente (4.19.134)', () => {
+  const contenedores = [];
+  for (let i = 0; i < 9; i++) contenedores.push({ contenedor: `V${i}`, estatus: 'EN CEDIS', arribo_cedis: '2026-12-03', piezas: 1 });
+  contenedores.push({ contenedor: 'HOY1', estatus: 'EN CEDIS', arribo_cedis: '2026-12-05', piezas: 4 });
+  const m = MODELO.construirModelo({ contenedores }, new Date(2026, 11, 5, 12));
+  assert.equal(m.puerto.tarimas.length, 8);
+  assert.equal(m.puerto.tarimas[0].id, 'HOY1');
+  assert.equal(m.puerto.conteo.descargando, 10);
+  assert.ok(MODELO.bitacoraEventos(m, new Date(2026, 11, 5, 12)).some((e) => /HOY1/.test(e.texto)));
+});

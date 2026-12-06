@@ -3986,6 +3986,9 @@ export function construirModelo(d, hoy = new Date()) {
     if (arribo && dias(hoyIso, arribo) <= 0) tarimas.push(reg); else barcos.push(reg);
   }
   barcos.sort((a, b) => b.progreso - a.progreso);
+  // 4.19.134: las tarimas (llegaron en los últimos 3 días) se recortan a 8 para dibujar; antes en el orden de la consulta, y con
+  // más de 8 el contenedor que llegó HOY podía quedar fuera del patio, de «Hoy en Acteck» y de la bitácora. Ahora la más reciente primero.
+  tarimas.sort((a, b) => (a.arribo < b.arribo ? 1 : a.arribo > b.arribo ? -1 : 0) || String(a.id ?? '').localeCompare(String(b.id ?? '')));
   const puerto = { barcos: barcos.slice(0, 12), tarimas: tarimas.slice(0, 8), conteo: conteoPuerto(barcos, tarimas), totalPiezas: barcos.reduce((s, b) => s + b.piezas, 0), totalFob: barcos.reduce((s, b) => s + b.fob, 0) };
 
   // ── Distritos (ciudades) con tiendas por cuenta ──
