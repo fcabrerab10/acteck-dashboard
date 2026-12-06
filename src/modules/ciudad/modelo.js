@@ -1141,6 +1141,26 @@ export function misionesDelDia(m, hoy = new Date(), max = 8) {
   return out.sort((a, c) => peso(a) - peso(c) || a.orden - c.orden).slice(0, max).map(({ orden, ...x }) => ({ hecha: false, ...x }));
 }
 
+// 4.19.140: clientes finales de los últimos 2 meses por ciudad representativa de su estado (casitas, KPI y tramo «Clientes finales»).
+// `mv_sellout_cliente_final_mes` trae un renglón por cliente y mes: antes cada renglón contaba 1 y el que compró los dos meses
+// contaba doble; ahora cuenta una vez por ciudad (cuenta + `cliente_final`; sin `cliente_final`, cada renglón como antes).
+// Sólo el mes y el anterior (en enero la consulta también trae enero del año pasado).
+export function clientesFinalesPorCiudad(filas = [], op) {
+  const { anio, mes, anioPrev, mesPrev } = op && typeof op === 'object' ? op : {};
+  const por = new Map(); let i = 0;
+  for (const r of comoLista(filas)) {
+    i += 1; if (!r || typeof r !== 'object') continue;
+    const a = Number(r.anio), ms = Number(r.mes);
+    if (!((a === Number(anio) && ms === Number(mes)) || (a === Number(anioPrev) && ms === Number(mesPrev)))) continue;
+    const est = norm(r.estado); if (!est || est === 'SIN ESTADO') continue; const ciudad = CIUDAD_POR_ESTADO[est]; if (!ciudad) continue;
+    const o = por.get(ciudad) || { quien: new Set(), importe: 0, cuentas: new Set() }; por.set(ciudad, o);
+    const cf = norm(r.cliente_final).replace(/\s+/g, ' ');
+    o.quien.add(cf ? `${claveTexto(r.cuenta)}|${cf}` : `#${i}`); o.importe += numero(r.importe) || 0;
+    const cu = unirTexto(r.cuenta); if (cu) o.cuentas.add(cu);
+  }
+  return new Map([...por].map(([c, o]) => [c, { n: o.quien.size, importe: o.importe, cuentas: [...o.cuentas] }]));
+}
+
 // Cuentas sin sucursal repartidas por estado (etapa 5, 3.90.56): con su sell out a clientes finales por estado
 // (`mv_sellout_cliente_final_mes`: cuenta, anio, mes, estado, importe) → una tienda «Clientes en <ciudad>» por ciudad
 // representativa del estado (`CIUDAD_POR_ESTADO`), sin la `sede` (ahí ya está su Matriz), top `max` por actividad.
@@ -4073,9 +4093,8 @@ export function construirModelo(d, hoy = new Date()) {
     const t = porCiudad.get(sede).tiendas.find((x) => unirTexto(x.cuenta).toLowerCase() === cuenta); if (t) t.cartera = c;
   }
   // Clientes finales por estado → ciudad representativa (casitas junto a la manzana).
-  const cfPor = new Map();
-  for (const r of d.clientesFinales || []) { const est = norm(r.estado); if (!est || est === 'SIN ESTADO') continue; const ciudad = CIUDAD_POR_ESTADO[est]; if (!ciudad) continue; const o = cfPor.get(ciudad) || { n: 0, importe: 0, cuentas: new Set() }; o.n += 1; o.importe += N(r.importe); const cu = unirTexto(r.cuenta); if (cu) o.cuentas.add(cu); cfPor.set(ciudad, o); }
-  for (const [ciudad, o] of cfPor) { if (!porCiudad.has(ciudad)) porCiudad.set(ciudad, { ciudad, pos: posDe(CIUDADES[ciudad]), estado: CIUDADES[ciudad].estado, tiendas: [], vendedores: [] }); porCiudad.get(ciudad).clientesFinales = { n: o.n, importe: o.importe, cuentas: [...o.cuentas] }; }
+  const cfPor = clientesFinalesPorCiudad(d.clientesFinales, { anio, mes, anioPrev, mesPrev }); // 4.19.140: un cliente que compró los 2 meses cuenta una vez
+  for (const [ciudad, o] of cfPor) { if (!porCiudad.has(ciudad)) porCiudad.set(ciudad, { ciudad, pos: posDe(CIUDADES[ciudad]), estado: CIUDADES[ciudad].estado, tiendas: [], vendedores: [] }); porCiudad.get(ciudad).clientesFinales = o; }
   const distritos = [...porCiudad.values()].map((dist) => {
     dist.tiendas.sort((a, b) => b.importe - a.importe);
     // 4.19.137: se dibujan los 6 vendedores de más venta, pero la tarjeta de la ciudad cuenta todos (`nVendedores`); antes con 9 decía 6.

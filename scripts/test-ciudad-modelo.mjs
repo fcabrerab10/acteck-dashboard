@@ -4813,3 +4813,23 @@ test('4.19.139 · tarjeta del vendedor: por su lugar, no por el nombre corto', (
   assert.equal(vendedorDeTag('x', { titulo: 'A', idx: 0 }), undefined); assert.equal(vendedorDeTag(lista, null), undefined);
   assert.equal(vendedorDeTag([{ nombre: '' }], { titulo: 'Vendedor', idx: 0 }).nombre, '');
 });
+
+test('Clientes finales: el que compró los 2 meses cuenta una vez y sólo mes + anterior (4.19.140)', () => {
+  const { clientesFinalesPorCiudad } = MODELO;
+  const op = { anio: 2027, mes: 1, anioPrev: 2026, mesPrev: 12 };
+  const filas = [
+    { cuenta: 'cva', anio: 2027, mes: 1, cliente_final: 'Juan  Pérez', estado: 'JALISCO', importe: 100 },
+    { cuenta: 'cva', anio: 2026, mes: 12, cliente_final: 'JUAN PEREZ', estado: 'JALISCO', importe: 50 },
+    { cuenta: 'ct', anio: 2026, mes: 12, cliente_final: 'JUAN PEREZ', estado: 'JALISCO', importe: 10 }, // otra cuenta: otro cliente
+    { cuenta: 'cva', anio: 2026, mes: 1, cliente_final: 'VIEJO', estado: 'JALISCO', importe: 999 }, // enero del año pasado: fuera
+    { cuenta: 'cva', anio: 2027, mes: 1, estado: 'NUEVO LEON', importe: 5 }, { cuenta: 'cva', anio: 2027, mes: 1, estado: 'NUEVO LEON', importe: 5 }, // sin nombre: cada renglón
+    { cuenta: 'cva', anio: 2027, mes: 1, cliente_final: 'X', estado: 'SIN ESTADO', importe: 1 }, null, 'x',
+  ];
+  const r = clientesFinalesPorCiudad(filas, op);
+  assert.equal(r.get('GUADALAJARA').n, 2); assert.equal(r.get('GUADALAJARA').importe, 160); assert.deepEqual(r.get('GUADALAJARA').cuentas.sort(), ['ct', 'cva']);
+  assert.equal(r.get('MONTERREY').n, 2);
+  assert.equal(r.size, 2);
+  assert.equal(clientesFinalesPorCiudad('x', op).size, 0); assert.equal(clientesFinalesPorCiudad(filas, null).size, 0);
+  const m = construirModelo({ clientesFinales: filas.slice(0, 4) }, new Date(2027, 0, 15, 12));
+  assert.equal(m.kpis.clientesFinales, 2);
+});
