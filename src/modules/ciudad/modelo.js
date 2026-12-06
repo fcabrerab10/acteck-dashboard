@@ -2504,6 +2504,12 @@ export function pisoCiudadTexto(d) {
   const nv = Math.max(Number.isFinite(numero(o.nVendedores)) ? numero(o.nVendedores) : 0, comoLista(o.vendedores).length);
   return { tiendas: plural(total, 'tienda'), sub: `${activas.toLocaleString('es-MX')} de ${plural(total, 'tienda')} vendieron este mes · ${plural(comoLista(o.cuentas).length, 'cliente')}${nv ? ` · ${plural(nv, 'vendedor', 'vendedores')}` : ''}` };
 }
+// 4.19.148: el renglón 🏬 de «Hoy en Acteck» («Mérida: 3 de 5 tiendas activas») contaba las tiendas de reparto «Clientes en …»;
+// la tarjeta de la ciudad, su globo y los KPIs ya no (4.19.122, 4.19.138). Mismas cuentas que la tarjeta (`tiendasCiudad`).
+export function hoyCiudadTexto(d) {
+  const { activas, total } = tiendasCiudad(d && typeof d === 'object' ? d.tiendas : null);
+  return `${activas.toLocaleString('es-MX')} de ${plural(total, 'tienda activa', 'tiendas activas')}`;
+}
 export function agotadosCedis(v) { const k = leeNum(v); return k == null || !Number.isFinite(k) || k < 0 ? null : Math.round(k) + 0; }
 export function diasCedis(v) { const k = leeDias(typeof v === 'string' ? v.replace(COLA_INV, '') : v); return k == null || !Number.isFinite(k) || k < 0 ? null : Math.round(k) + 0; }
 export function diasTexto(v) { const d = diasCedis(v); return d == null ? 'sin medida de días' : plural(d, 'día'); }

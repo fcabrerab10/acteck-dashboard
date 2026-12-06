@@ -4920,3 +4920,14 @@ test('cartera: la bandera se pega a una tienda aunque la cuenta no tenga tienda 
   const empate = new Map([['A', { tiendas: [{ cuenta: 'x', importe: 0, previo: 1 }, { cuenta: 'x', importe: 0, previo: 7 }] }]]);
   assert.equal(tiendaDeCartera(empate, 'x', 'B').previo, 7);
 });
+
+test('4.19.148 · «Hoy en Acteck»: el renglón de la ciudad cuenta como la tarjeta (sin reparto)', () => {
+  const { hoyCiudadTexto, tarjetaDe } = MODELO;
+  const d = { ciudad: 'MERIDA', tiendas: [{ vendio: true }, { vendio: false, reparto: true }, { vendio: true, reparto: true }, { vendio: false }] };
+  assert.equal(hoyCiudadTexto(d), '1 de 2 tiendas activas');
+  const t = tarjetaDe({ tipo: 'ciudad', ciudad: 'MERIDA' }, { distritos: [d] }).numeros.find(([l]) => l === 'Tiendas activas');
+  assert.deepEqual(t, ['Tiendas activas', '1 de 2']);
+  assert.equal(hoyCiudadTexto({ tiendas: [{ vendio: true, reparto: true }] }), '1 de 1 tienda activa');
+  assert.equal(hoyCiudadTexto(null), '0 de 0 tiendas activas');
+  assert.equal(hoyCiudadTexto({ tiendas: 'x' }), '0 de 0 tiendas activas');
+});
