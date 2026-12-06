@@ -4845,3 +4845,22 @@ test('Torre: `confirmado` son piezas y manda `estado`, como Forecast (4.19.141)'
   assert.equal(r.compradas, 2, 'comprado y arribado (con o sin comprado_at)');
   assert.equal(tarjetaDe({ tipo: 'torre' }, { torre: r }).numeros[1][1], '8 de 11');
 });
+
+test('Oficina: una tarea compartida cuenta una vez en «Pendientes»/«Hechas» (4.19.142)', () => {
+  const { tareasOficina } = MODELO;
+  const hoy = '2026-12-06';
+  const items = [
+    { propietario: 'a', responsables: ['b', 'c'], estado: 'abierta', cuando: hoy },
+    { propietario: 'a', responsables: [], estado: 'abierta', fecha_limite: hoy },
+    { propietario: 'b', responsables: ['a'], estado: 'hecha', completado_en: '2026-12-06T10:00:00' },
+    { propietario: 'z', responsables: [], estado: 'abierta', cuando: hoy },
+    { propietario: 'c', responsables: [], estado: 'abierta', cuando: '2026-12-07' }];
+  assert.deepEqual(tareasOficina(items, ['a', 'b', 'c'], hoy), { pendientes: 2, hechas: 1 });
+  assert.deepEqual(tareasOficina(null, ['a'], hoy), { pendientes: 0, hechas: 0 });
+  assert.deepEqual(tareasOficina(items, null, hoy), { pendientes: 0, hechas: 0 });
+  const m = construirModelo({ perfiles: [{ user_id: 'a', nombre: 'Ana', activo: true }, { user_id: 'b', nombre: 'Beto', activo: true }, { user_id: 'c', nombre: 'Caro', activo: true }], agendaHoy: items }, new Date(2026, 11, 6, 12));
+  assert.equal(m.oficina.personas.reduce((s, p) => s + p.pendientes, 0), 4, 'por persona sigue igual');
+  const t = tarjetaDe({ tipo: 'oficina' }, m);
+  assert.equal(t.numeros[2][1], '2'); assert.equal(t.numeros[3][1], '1');
+  assert.equal(tarjetaDe({ tipo: 'oficina' }, { oficina: { personas: [{ pendientes: 2, hechas: 1 }, { pendientes: 3 }] } }).numeros[2][1], '5', 'modelo viejo suma');
+});

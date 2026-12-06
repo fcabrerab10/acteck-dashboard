@@ -2635,7 +2635,7 @@ export function tarjetaDe(tag, modelo) {
   const m = modelo || {};
   if (tag.tipo === 'oficina' && m.oficina) {
     // 4.12.1: conteos como número ≥ 0 (antes «2» en texto se concatenaba: «0 2 1» → «21» pendientes; negativos restaban).
-    const c0 = (v) => Math.max(0, numero(v)), o = m.oficina, pend = sn(o.personas).reduce((s, p) => s + c0(p.pendientes), 0), hechas = sn(o.personas).reduce((s, p) => s + c0(p.hechas), 0);
+    const c0 = (v) => Math.max(0, numero(v)), o = m.oficina, uno = (k) => (Number.isFinite(o[k]) ? c0(o[k]) : sn(o.personas).reduce((s, p) => s + c0(p[k]), 0)), pend = uno('pendientes'), hechas = uno('hechas'); // 4.19.142: tareas compartidas una vez (`tareasOficina`); modelo viejo: suma por persona
     t.numeros = [['Personas', num(sn(o.personas).length + c0(o.genericos))], ['Reuniones hoy', (() => { const p = sn(o.agenda).find((r) => r.estado !== 'hecha'); return p ? `${num(o.reuniones)} · ${p.estado === 'en curso' ? 'en curso' : `próxima ${p.hora}`}` : num(o.reuniones); })()], ['Pendientes', num(pend)], ['Hechas', num(hechas)]];
     t.estado = o.reunionEnCurso ? 'ambar' : 'verde';
   } else if (tag.tipo === 'sala' && m.oficina) {
@@ -3983,6 +3983,13 @@ export function tareasDeHoy(items, userId, hoyIso) {
   return { abiertas: mios.filter((it) => esClase(it.estado, 'abierta', 'arrastrada') && esHoy(it)),
     hechas: mios.filter((it) => esClase(it.estado, 'hecha') && dia(it.completado_en) === hoyIso) };
 }
+// 4.19.142: «Pendientes» y «Hechas» de la tarjeta de la oficina: cada tarea de hoy UNA vez aunque la compartan dueño y
+// responsables (antes se sumaban las de cada persona y una tarea de 3 responsables contaba 3). Mismas reglas que `tareasDeHoy`.
+export function tareasOficina(items, userIds, hoyIso) {
+  const ab = new Set(), he = new Set();
+  for (const id of Array.isArray(userIds) ? userIds : []) { const r = tareasDeHoy(items, id, hoyIso); r.abiertas.forEach((x) => ab.add(x)); r.hechas.forEach((x) => he.add(x)); }
+  return { pendientes: ab.size, hechas: he.size };
+}
 export function construirModelo(d, hoy = new Date()) {
   d = listasDatos(d);
   hoy = fechaHoy(hoy);
@@ -4009,7 +4016,7 @@ export function construirModelo(d, hoy = new Date()) {
   // en «Reuniones hoy» sin aparecer en la sala, y la reunión en curso llevaba el título crudo, «null» incluido).
   const agenda = reunionesDelDia(reuniones, hoy), reunionEnCurso = agenda.find((r) => r.estado === 'en curso') || null; // 4.3.32: fecha nula no está en curso
   presenciaPersonas(personas, d.reunionesHoy, d.viajesHoy, hoy); // 3.90.40: en reunión / de viaje / disponible (como Gather)
-  const oficina = { personas, genericos: 3, reuniones: agenda.length, reunionEnCurso: reunionEnCurso ? { titulo: reunionEnCurso.titulo, cliente_key: reunionEnCurso.cliente_key } : null, agenda };
+  const oficina = { personas, genericos: 3, ...tareasOficina(items, personas.map((p) => p.id), hoyIso), reuniones: agenda.length, reunionEnCurso: reunionEnCurso ? { titulo: reunionEnCurso.titulo, cliente_key: reunionEnCurso.cliente_key } : null, agenda };
 
   // ── CEDIS ──
   const inv = (d.inventario || [])[0] || {};
