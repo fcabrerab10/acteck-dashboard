@@ -4975,3 +4975,13 @@ test('4.19.154 subtítulo del puerto con las piezas en el mar como la tarjeta', 
   assert.equal(subPuerto({ barcos: [{}], totalPiezas: 40 }), '1 contenedor navegando · 40 pz', 'sin conteo: como antes');
   assert.equal(subPuerto(null), '0 contenedores navegando · 0 pz');
 });
+
+test('4.19.155 «Hoy en Acteck»: los barcos que llegan antes primero', () => {
+  const { barcosProximos } = MODELO;
+  const bs = [{ id: 'A', llegaEnDias: 10, progreso: .9 }, { id: 'B', llegaEnDias: 1, progreso: .5 }, { id: 'C', llegaEnDias: null }, { id: 'D', llegaEnDias: -2 }, { id: 'E', llegaEnDias: 5 }];
+  assert.deepEqual(barcosProximos(bs).map((b) => b.id), ['D', 'B', 'E']);
+  assert.deepEqual(barcosProximos(bs, 10).map((b) => b.id), ['D', 'B', 'E', 'A', 'C'], 'sin fecha al final');
+  assert.deepEqual(barcosProximos([{ id: 'Z', llegaEnDias: 2 }, { id: 'Y', llegaEnDias: 2 }]).map((b) => b.id), ['Y', 'Z'], 'empate por id');
+  assert.deepEqual(barcosProximos(null), []);
+  assert.deepEqual(barcosProximos([null, 3, { id: 'X' }]).map((b) => b.id), ['X']);
+});

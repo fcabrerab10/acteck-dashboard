@@ -1131,6 +1131,16 @@ export function subPuerto(p) {
   return `${plural(c.navegando, 'contenedor', 'contenedores')} navegando · ${piezasTexto(pz)}`;
 }
 
+// 4.19.155: «Hoy en Acteck» listaba los 3 primeros de `puerto.barcos`, ordenados por avance del viaje (para dibujar); un
+// contenedor sin fecha de salida (avance 0.5) que llega mañana quedaba detrás de uno al 90 % que llega en 10 días. Ahora los
+// que llegan antes primero (ETA vencida arriba; sin fecha al final; empate por id).
+export function barcosProximos(barcos, n = 3) {
+  const d = (b) => (Number.isFinite(b?.llegaEnDias) ? b.llegaEnDias : Infinity);
+  return (Array.isArray(barcos) ? barcos : []).filter((b) => b && typeof b === 'object')
+    .map((b, i) => [b, i]).sort(([a, i], [b, j]) => d(a) - d(b) || (d(a) === Infinity && d(b) === Infinity ? i - j : 0) || String(a.id ?? '').localeCompare(String(b.id ?? '')) || i - j)
+    .slice(0, Math.max(0, n)).map(([b]) => b);
+}
+
 // «Hoy en Acteck» (etapa 4, 3.90.46): misiones del día para la lista con «Ir». Junta las alertas de las burbujas (banco,
 // puerto, CEDIS), las reuniones de hoy (en curso / próximas; las hechas quedan al final con ✓) y los contenedores que se
 // están descargando. Cada misión trae `ir` (a dónde vuela la cámara) y `tarjeta` (qué tarjeta abre). Rojo, ámbar, luego por hora.

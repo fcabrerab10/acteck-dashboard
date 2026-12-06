@@ -178,6 +178,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (3.90.81) Pruebas de coherencia: proyección (GDL en el origen, rumbos de Monterrey/Mérida/Tijuana), coordenadas del catálogo dentro de México, cada cuenta con color y sede existente, `CIUDAD_POR_ESTADO` válido, `hexCss` y `norm`.
   - [x] (3.90.82) Legibilidad de nombres: `nombreCiudad()` puro y probado (acentos «San Luis Potosí», «Ciudad Juárez», conectores en minúscula «Lagos de Moreno», CDMX) en etiquetas, pines, tarjetas de ciudad/camión/vendedor, buscador y minimapa.
   - [x] (4.12.1) Tarjeta de la oficina: pendientes/hechas/genéricos en texto o negativos ya no se concatenan ni restan.
+  - [x] (4.19.155) 2026-12-06 15:35 · «Hoy en Acteck»: los 🚢 salían los 3 primeros de `puerto.barcos`, ordenados por avance del viaje (para dibujar), así que un contenedor sin fecha de salida que llega mañana quedaba detrás de uno que llega en 10 días. `barcosProximos()` pura y probada: ETA vencida arriba, luego el que llega antes, sin fecha al final. +1 prueba; sin prueba visual (el harness no dibuja `Ciudad.jsx`).
   - [x] (4.19.154) 2026-12-06 15:16 · Globo del puerto contra su tarjeta: el subtítulo («N contenedores navegando · X pz») sumaba `totalPiezas`, incluido el contenedor que llega hoy al puerto, mientras «Piezas en el mar» de la tarjeta y «En el mar» de la Cadena ya lo sacan (4.19.145). `subPuerto()` pura y probada usa `conteo.piezasMar` (sin conteo, el total como antes). +1 prueba; harness en Chrome headless sin errores.
   - [x] (4.19.153) 2026-12-06 06:15 · Letrero del CEDIS contra la tarjeta del puerto: «N contenedores descargando» contaba `puerto.tarimas`, recortada a 8 para dibujar; con más contenedores recién llegados decía 8 mientras «Descargando» de la tarjeta del puerto ya los cuenta todos (`conteo.descargando`, 4.19.133). Ahora el letrero usa `conteo.descargando`. Harness en Chrome headless sin errores.
   - [x] (4.19.152) 2026-12-06 05:55 · Acceso rápido del minimapa: el desempate entre ciudades con la misma actividad contaba las tiendas de reparto «Clientes en …»; ahora usa `tiendasCiudad()` como la tarjeta y el pin (4.19.151). +1 prueba.
@@ -702,6 +703,7 @@ Principios que no se rompen en ninguna etapa:
 - Precisión del pronóstico en la torre (Etapa 3): mover `compararForecast()` de `comercial/proyectos/ForecastSeguimiento.jsx` a un archivo puro (p. ej. `forecastCalc.js`) y decir de dónde sale la serie real por SKU que usa «Forecast vs real»; con eso el agente la muestra en la tarjeta de la torre.
 
 ## Hecho
+- 2026-12-06 15:35 · v4.19.155 · Pulido: «Hoy en Acteck» lista los contenedores que llegan antes (`barcosProximos()`), no los de más avance.
 - 2026-12-06 15:16 · v4.19.154 · Pulido: el subtítulo del puerto cuenta las piezas en el mar como su tarjeta y la Cadena (`subPuerto()`).
 - 2026-12-06 05:40 · v4.19.151 · Pulido: el pin de la ciudad y el acceso rápido cuentan las tiendas activas como la tarjeta (sin reparto «Clientes en …»).
 - 2026-12-06 02:56 · v4.19.143 · Pulido: el coche del vendedor encuentra la cuenta y la sede de su cliente como el camión (`destinoVendedor()`).
