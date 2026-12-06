@@ -2652,10 +2652,12 @@ export function tarjetaDe(tag, modelo) {
     const s = sn(d?.tiendas).find((x) => x.cuenta === tag.cuenta && nombreTienda(x) === tag.titulo);
     if (s) {
       t.numeros = [['Este mes', pesos(s.importe)], ['Mes anterior', pesos(s.previo)]];
-      if (numero(s.vendedores) > 0) t.numeros.push([s.vendedoresPrevio ? 'Vendedores (mes anterior)' : 'Vendedores', num(s.vendedores)]); // 4.19.123
       // 4.12.23: con el % del saldo de la cuenta y el semáforo de Inicio (`tonoCartera()`): vencido ≤ 15 % del saldo es ámbar, no rojo.
       const venc = numero(s.cartera?.vencido), sal = numero(s.cartera?.saldo), pv = venc > 0 && sal > 0 ? (venc / sal) * 100 : null;
       if (venc > 0) t.numeros.push(['Cartera vencida', pv == null ? pesos(venc) : `${pesos(venc)} · ${porcentaje(pv)} del saldo`]); // 4.7.23: «$5,000» en texto ya cuenta
+      // 4.19.130: los vendedores van después de la cartera: la tarjeta lleva 4 renglones y con cuota + vendedores la «Cartera vencida»
+      // (la que la pone en rojo) se caía; ahora el que sobra es «Vendedores».
+      if (numero(s.vendedores) > 0) t.numeros.push([s.vendedoresPrevio ? 'Vendedores (mes anterior)' : 'Vendedores', num(s.vendedores)]); // 4.19.123
       const cq = cuotaRitmo(m, [s.cuenta]); if (cq) { t.numeros.splice(2, 0, ['Cuota de la cuenta', `${porcentaje(cq.pct)} · ritmo ${porcentaje(cq.ritmo)}`]); t.cuota = cq.tono; } // 3.90.60
       const tv = s.vendioMes ? 'verde' : s.vendio ? 'ambar' : 'rojo', tc = tonoCartera(venc, pv); // gana el peor de venta y cartera
       t.estado = tv === 'rojo' || tc === 'rojo' ? 'rojo' : tv === 'ambar' || tc === 'ambar' ? 'ambar' : 'verde';

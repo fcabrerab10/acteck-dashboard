@@ -4671,3 +4671,15 @@ test('pensamientos: la cartera se empata sin mayúsculas y suma renglones, como 
   m.kpis.cartera[1].vencido = 50; // 60 de 200 = 30 % → rojo en ambos
   assert.equal(pensamientos(m, 10)[0].texto, 'Tengo pagos vencidos');
 });
+
+test('tarjeta de la tienda: con cuota y vendedores no se cae la cartera vencida', () => {
+  const m = {
+    hoyIso: '2026-12-05', cuotas: new Map([['ct', { venta: 50, cuota: 100 }]]),
+    distritos: [{ ciudad: 'GDL', tiendas: [{ cuenta: 'ct', nombreCuenta: 'CT', sucursal: 'Matriz', importe: 5, previo: 4, vendio: true, vendioMes: true, vendedores: 3, cartera: { vencido: 500, saldo: 1000 } }] }],
+  };
+  const ti = tarjetaDe({ tipo: 'tienda', ciudad: 'GDL', cuenta: 'ct', titulo: 'CT · Matriz' }, m);
+  assert.deepEqual(ti.numeros.map((x) => x[0]), ['Este mes', 'Mes anterior', 'Cuota de la cuenta', 'Cartera vencida'], JSON.stringify(ti.numeros));
+  assert.equal(ti.estado, 'rojo');
+  m.distritos[0].tiendas[0].cartera = null; // sin cartera vencida, «Vendedores» vuelve a caber
+  assert.deepEqual(tarjetaDe({ tipo: 'tienda', ciudad: 'GDL', cuenta: 'ct', titulo: 'CT · Matriz' }, m).numeros.map((x) => x[0]), ['Este mes', 'Mes anterior', 'Cuota de la cuenta', 'Vendedores']);
+});
