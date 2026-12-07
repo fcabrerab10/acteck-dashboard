@@ -16,6 +16,9 @@ import { hoyBarcosFilas, hoyBarcoTexto, hoyCarteraFilas, hoyPersonasFilas, hoyCi
 import { useInicioData } from '../general/inicio/useInicioData';
 import { calcular } from '../general/inicio/calc';
 
+// Zona de Acteck (Los Belenes) en Mini World; v = coordenadas de su visor (x/ancho, y/ancho, zoom).
+const MINI_WORLD_ACTECK = 'https://miniworld.marceloeduardo.com/cidades/?city=guadalajara&v=0.5704,0.2182,95';
+
 // Táctil (3.90.79): botones de al menos 40 px y letra más grande; el buscador a 16 px para que iOS no haga zoom al escribir.
 const TACTIL_CSS = '.ciudad-tactil button{min-height:40px;min-width:40px;font-size:14px!important}.ciudad-tactil input{font-size:16px!important}';
 const miles = (v) => numero(v).toLocaleString('es-MX'); // 4.7.25: panel con miles es-MX («1,200 de 3,400 vendieron»)
@@ -178,6 +181,7 @@ export default function Ciudad({ onNavegar }) {
           : nivel === 'lejos'
           ? <button type="button" onClick={() => escenaRef.current?.irA({ tipo: 'base' })} title="Volver a la base de Acteck (oficina, CEDIS y puerto)" style={{ ...card, padding: '7px 10px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, fontWeight: 600 }}><Home size={14} />Base</button>
           : <button type="button" onClick={() => escenaRef.current?.irA({ tipo: 'mapa' })} title="Ver el mapa de México completo con todas las ciudades" style={{ ...card, padding: '7px 10px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, fontWeight: 600 }}><MapaIcono size={14} />Mapa</button>}
+        <a href={MINI_WORLD_ACTECK} target="_blank" rel="noopener noreferrer" title="Ver la zona de Acteck en Mini World (Guadalajara en miniatura, de Marcelo Eduardo)" style={{ ...card, padding: '7px 10px', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, fontWeight: 600, color: theme.text, textDecoration: 'none' }}>Mini World ↗</a>
         <button type="button" onClick={() => setTour(0)} title="Ver otra vez el recorrido de bienvenida" aria-label="Ayuda: recorrido de bienvenida" style={{ ...card, padding: '7px 9px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}><HelpCircle size={15} style={{ color: theme.textMuted }} /></button>
         <button type="button" onClick={alternarSonido} title={sonido ? 'Apagar el sonido ambiente' : 'Prender el sonido ambiente (ciudad, pájaros o grillos, lluvia)'} aria-label={sonido ? 'Apagar sonido' : 'Prender sonido'} aria-pressed={sonido} style={{ ...card, padding: '7px 9px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>{sonido ? <Volume2 size={15} style={{ color: theme.accent }} /> : <VolumeX size={15} style={{ color: theme.textMuted }} />}</button>
       </div>
