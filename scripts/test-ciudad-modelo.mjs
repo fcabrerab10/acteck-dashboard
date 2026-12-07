@@ -4627,6 +4627,14 @@ test('Puerto: conteos sobre todos los contenedores, no sólo los 12 dibujados (4
   assert.deepEqual(conteoPuerto(), { navegando: 0, tarde: 0, pronto7: 0, pronto3: 0, sinEta: 0, descargando: 0, mar: 0, piezasMar: 0, vencidos: 0, hoyPuerto: 0, muyTarde: 0 });
   assert.deepEqual(conteoPuerto([{ llegaEnDias: -2 }, { llegaEnDias: 2 }, { llegaEnDias: 6 }, { llegaEnDias: -1, arribo: '2026-12-01' }, {}, null, 'x'], [{}, null]),
     { navegando: 5, tarde: 1, pronto7: 2, pronto3: 1, sinEta: 1, descargando: 1, mar: 3, piezasMar: 0, vencidos: 2, hoyPuerto: 0, muyTarde: 0 });
+  // 4.19.161: `alPuerto` manda en la cadena (como rumboBarcos): ETA del puerto vencida con arribo al CEDIS en 3 días = en el puerto, no en el mar;
+  // con arribo programado no es «más de 3 días de atraso»; sin arribo sí. Sin `alPuerto`, `llegaEnDias` como antes.
+  {
+    const bs = [{ alPuerto: -5, llegaEnDias: 3, arribo: '2026-12-09', piezas: 100 }, { alPuerto: -5, llegaEnDias: -5, piezas: 50 }, { alPuerto: 4, llegaEnDias: 9, arribo: '2026-12-15', piezas: 30 }, { alPuerto: 0, llegaEnDias: 2, arribo: '2026-12-08', piezas: 20 }];
+    const c = conteoPuerto(bs, []);
+    assert.equal(c.mar, 1); assert.equal(c.piezasMar, 30); assert.equal(c.vencidos, 2); assert.equal(c.hoyPuerto, 1); assert.equal(c.muyTarde, 1);
+    const r = MODELO.rumboBarcos(bs); assert.equal(r.filter((x) => x.modo !== 'navegando' && x.modo !== 'llegando').length, bs.length - c.mar);
+  }
   const hoy = new Date(2026, 11, 5, 12);
   const f = (n) => { const x = new Date(2026, 11, 5 + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
   const contenedores = [];

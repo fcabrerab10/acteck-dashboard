@@ -1118,8 +1118,11 @@ export function conteoPuerto(barcos = [], tarimas = []) {
     sinEta: bs.filter((x) => d(x) == null).length,
     descargando: comoLista(tarimas).filter(Boolean).length,
     // 4.19.133: lo que usa la cadena (`cadenaSuministro`/`cintasCadena`), con su regla (ETA ≤ 0 ya está en el puerto; texto «-2» cuenta).
-    ...(() => { const e = (x) => leeDias(x.llegaEnDias), mar = bs.filter((x) => !(e(x) != null && e(x) <= 0)), pu = bs.filter((x) => e(x) != null && e(x) <= 0);
-      return { mar: mar.length, piezasMar: mar.reduce((s, x) => s + numero(x.piezas), 0), vencidos: pu.filter((x) => e(x) < 0).length, hoyPuerto: pu.filter((x) => e(x) === 0).length, muyTarde: pu.filter((x) => e(x) < -3).length }; })(),
+    // 4.19.161: con `alPuerto` (días a la ETA del PUERTO) como `rumboBarcos()`: un contenedor con la ETA del puerto vencida y el arribo
+    // al CEDIS en unos días (aduana) ya está atracado o en fila en la escena, pero `llegaEnDias` (días al CEDIS) lo dejaba «En el mar»,
+    // en «Navegando» y en el KPI. «Más de 3 días de atraso» (rojo) no cuenta los que ya tienen arribo al CEDIS programado (como `tarde`).
+    ...(() => { const e = (x) => (x.alPuerto !== undefined ? leeDias(x.alPuerto) : leeDias(x.llegaEnDias)), mar = bs.filter((x) => !(e(x) != null && e(x) <= 0)), pu = bs.filter((x) => e(x) != null && e(x) <= 0);
+      return { mar: mar.length, piezasMar: mar.reduce((s, x) => s + numero(x.piezas), 0), vencidos: pu.filter((x) => e(x) < 0).length, hoyPuerto: pu.filter((x) => e(x) === 0).length, muyTarde: pu.filter((x) => e(x) < -3 && !x.arribo).length }; })(),
   };
 }
 // El conteo guardado por `construirModelo` (lista completa) o, si no viene, el de las listas dibujadas (como antes).
