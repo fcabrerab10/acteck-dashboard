@@ -2666,10 +2666,12 @@ export function hoyPersonasFilas(personas, max = 4) {
   // quienes tenían actividad, así que con dos «Juan» (uno sin tarea) el panel decía «Juan» y su escritorio «Juan Pérez».
   const lista = comoLista(personas), nombres = nombresEscritorio(lista);
   const con = lista.map((p, i) => [p, nombres[i]]).filter(([p]) => p && typeof p === 'object' && !p.generico && tituloTarea(textoGlobo(p.actividad)))
-    .map(([p, nom]) => ({ id: p.id, nombre: nom || 'Alguien', texto: globoPersona(p).replace(/^ahora:\s*/, '') }))
+    .map(([p, nom]) => ({ id: p.id, nombre: nom || 'Alguien', texto: globoPersona(p).replace(/^ahora:\s*/, ''), reunion: estadoPresencia(p) === 'reunion' }))
     .filter((f) => f.texto);
   const filas = con.slice(0, lim).map((f, i) => ({ id: f.id ?? `p${i}`, nombre: f.nombre, texto: f.texto }));
-  return { filas, resto: Math.max(0, con.length - lim) };
+  // Pulido: «👤 y N personas más trabajando» no decía si alguna de ésas estaba en reunión (su globo sí: «en reunión: …»); con los
+  // 4 renglones en su tarea parecía que nadie estaba en junta. `restoReunion` = las que quedan fuera y están en reunión.
+  return { filas, resto: Math.max(0, con.length - lim), restoReunion: con.slice(lim).filter((f) => f.reunion).length };
 }
 export function agotadosCedis(v) { const k = leeNum(v); return k == null || !Number.isFinite(k) || k < 0 ? null : Math.round(k) + 0; }
 export function diasCedis(v) { const k = leeDias(typeof v === 'string' ? v.replace(COLA_INV, '') : v); return k == null || !Number.isFinite(k) || k < 0 ? null : Math.round(k) + 0; }

@@ -5290,8 +5290,23 @@ test('Pulido · «Hoy en Acteck»: 👤 con el texto del globo, nombre de pila s
     assert.deepEqual(hoyPersonasFilas(dos).filas.map((f) => f.nombre), ['Juan Pérez']);
     assert.equal(hoyPersonasFilas(dos).filas[0].nombre, MODELO.nombresEscritorio(dos)[0]);
   }
-  assert.deepEqual(hoyPersonasFilas(null), { filas: [], resto: 0 });
-  assert.deepEqual(hoyPersonasFilas('x', NaN), { filas: [], resto: 0 });
+  assert.deepEqual(hoyPersonasFilas(null), { filas: [], resto: 0, restoReunion: 0 });
+  assert.deepEqual(hoyPersonasFilas('x', NaN), { filas: [], resto: 0, restoReunion: 0 });
+});
+test('Pulido · «Hoy en Acteck»: «👤 y N personas más» dice cuántas de ésas están en reunión', () => {
+  const { hoyPersonasFilas } = MODELO;
+  const reu = { estado: 'Reunión', titulo: 'Comité' };
+  const ps = [
+    { id: 'a', nombre: 'Ana R', actividad: 'Uno', presencia: reu }, { id: 'b', nombre: 'Beto S', actividad: 'Dos' },
+    { id: 'c', nombre: 'Caro T', actividad: 'Tres' }, { id: 'd', nombre: 'Dani U', actividad: 'Cuatro' },
+    { id: 'e', nombre: 'Eva V', actividad: 'Cinco', presencia: reu }, { id: 'f', nombre: 'Fer W', actividad: 'Seis' },
+    { id: 'g', nombre: 'Gil X', actividad: 'Siete', presencia: reu },
+  ];
+  const r = hoyPersonasFilas(ps);
+  assert.equal(r.resto, 3);
+  assert.equal(r.restoReunion, 2); // la de los renglones (Ana) no cuenta
+  assert.equal(hoyPersonasFilas(ps, 10).restoReunion, 0);
+  assert.equal(hoyPersonasFilas(ps.map((p) => ({ ...p, presencia: null }))).restoReunion, 0);
 });
 
 test('Pulido · etiquetas de escritorio: nombre de pila sin título, nombre y apellido si se repite', () => {
