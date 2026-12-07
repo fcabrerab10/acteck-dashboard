@@ -2599,6 +2599,12 @@ export function hoyCiudadesFilas(modelo, n = 3) {
   const ds = comoLista(modelo?.distritos).filter(Boolean);
   return ciudadesTop(modelo, n).map((c) => { const d = ds.find((x) => x.ciudad === c.ciudad); return { ciudad: c.ciudad, nombre: c.nombre, texto: hoyCiudadTexto(d) }; });
 }
+// Pulido: los 🏬 de «Hoy en Acteck» salían las 3 con más actividad sin decir cuántas más tenían actividad (👤, 🚢 y 🚩 ya dicen
+// «y N más»); con 12 ciudades vendiendo parecía que sólo había 3. Cuenta, con el mismo criterio que `ciudadesTop()`, las que quedan fuera.
+export function hoyCiudadesResto(modelo, n = 3) {
+  let lim = Math.floor(Number(n)); if (!Number.isFinite(lim) || lim < 0) lim = 3;
+  return Math.max(0, ciudadesTop(modelo, 1e9).length - lim);
+}
 // Pulido: los 🚩 de cartera de «Hoy en Acteck» salían todos, en el orden en que llegó la vista y con la clave cruda («Pcel», «Ct»);
 // con muchas cuentas vencidas el panel se alargaba y la más grande podía quedar al final. Ahora la de más vencido primero, máximo
 // `max`, con el nombre de la cuenta del dashboard (sin nombre, la clave capitalizada) y cuántas quedan fuera (`resto`).

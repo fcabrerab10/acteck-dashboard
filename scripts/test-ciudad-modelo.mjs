@@ -4972,6 +4972,18 @@ test('Pulido · «Hoy en Acteck»: los 🏬 van por actividad como el acceso rá
   assert.deepEqual(hoyCiudadesFilas(null), []);
 });
 
+test('Pulido · «Hoy en Acteck»: «🏬 y N ciudades más» cuenta las que tienen actividad fuera de las 3', () => {
+  const { hoyCiudadesResto, ciudadesTop } = MODELO;
+  const ds = ['A', 'B', 'C', 'D', 'E'].map((c) => ({ ciudad: c, tiendas: [{ vendio: true }] }));
+  ds.push({ ciudad: 'F', tiendas: [{ vendio: false }] }); // sin actividad: no cuenta
+  const mod = { distritos: ds };
+  assert.equal(hoyCiudadesResto(mod), 2);
+  assert.equal(hoyCiudadesResto(mod, 3) + ciudadesTop(mod, 3).length, 5);
+  assert.equal(hoyCiudadesResto(mod, 10), 0);
+  assert.equal(hoyCiudadesResto(mod, 'x'), 2, 'n ilegible → 3');
+  assert.equal(hoyCiudadesResto(null), 0);
+});
+
 test('4.19.148 · «Hoy en Acteck»: el renglón de la ciudad cuenta como la tarjeta (sin reparto)', () => {
   const { hoyCiudadTexto, tarjetaDe } = MODELO;
   const d = { ciudad: 'MERIDA', tiendas: [{ vendio: true }, { vendio: false, reparto: true }, { vendio: true, reparto: true }, { vendio: false }] };

@@ -178,6 +178,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (3.90.81) Pruebas de coherencia: proyección (GDL en el origen, rumbos de Monterrey/Mérida/Tijuana), coordenadas del catálogo dentro de México, cada cuenta con color y sede existente, `CIUDAD_POR_ESTADO` válido, `hexCss` y `norm`.
   - [x] (3.90.82) Legibilidad de nombres: `nombreCiudad()` puro y probado (acentos «San Luis Potosí», «Ciudad Juárez», conectores en minúscula «Lagos de Moreno», CDMX) en etiquetas, pines, tarjetas de ciudad/camión/vendedor, buscador y minimapa.
   - [x] (4.12.1) Tarjeta de la oficina: pendientes/hechas/genéricos en texto o negativos ya no se concatenan ni restan.
+  - [x] (4.19.175) 2026-12-07 03:55 · «Hoy en Acteck»: los 🏬 salían las 3 ciudades con más actividad sin decir cuántas más tenían actividad (👤, 🚢 y 🚩 ya dicen «y N más»). `hoyCiudadesResto()` pura y probada (mismo criterio que `ciudadesTop()`) y «🏬 y N ciudades más con actividad». +1 prueba (464); sin prueba visual (el harness no dibuja `Ciudad.jsx`).
   - [x] (4.19.174) 2026-12-07 03:35 · «Hoy en Acteck»: los 🚢 salían los 3 más próximos sin decir cuántos más venían (👤 y 🚩 ya dicen «y N más»); con 20 contenedores parecía que sólo venían 3. `hoyBarcosFilas()` pura y probada: `resto` sobre todos (`conteo.navegando`, la lista dibujada se recorta a 12) y «🚢 y N contenedores más en camino». +1 prueba (463); sin prueba visual (el harness no dibuja `Ciudad.jsx`).
   - [x] (4.19.173) 2026-12-07 03:18 · Etiquetas de los escritorios: decían la primera palabra del nombre crudo («Lic.», «Ing.», dos «Juan» iguales). `nombresEscritorio()` pura y probada, mismo criterio que los 👤 de «Hoy en Acteck» (4.19.172): nombre de pila de `nombreCorto`, nombre y apellido si se repite. +1 prueba (462); harness en Chrome headless sin errores.
   - [x] (4.19.172) 2026-12-07 03:15 · «Hoy en Acteck»: los 👤 salían todos, con la primera palabra del nombre crudo («Lic.», dos «Juan» iguales) y la tarea aunque la persona estuviera en reunión, mientras su globo decía «en reunión: …». `hoyPersonasFilas()` pura y probada: texto del globo de afuera (`globoPersona`), nombre de pila de `nombreCorto` (nombre y apellido si se repite), sin genéricos, máximo 4 y «y N personas más». +1 prueba (461); sin prueba visual (el harness no dibuja `Ciudad.jsx`).
@@ -723,6 +724,7 @@ Principios que no se rompen en ninguna etapa:
 
 ## Hecho
 
+- 2026-12-07 03:55 · v4.19.175 · «Hoy en Acteck»: «🏬 y N ciudades más con actividad» (`hoyCiudadesResto()`); +1 prueba.
 - 2026-12-07 00:56 · v4.19.165 · Pulido: el pin de la ciudad cuenta la tienda en línea de la sede como su tarjeta.
 - 2026-12-06 23:36 · v4.19.161 · Puerto/Cadena/KPI «Contenedores» cuentan en el puerto el contenedor con ETA del puerto vencida y arribo al CEDIS programado (`alPuerto`, como la escena); ese no pinta rojo de atraso.
 - 2026-12-06 23:15 · v4.19.160 · Pulido: el KPI «Contenedores navegando» cuenta sólo los que siguen en el mar, como la tarjeta del puerto y la Cadena.
