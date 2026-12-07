@@ -5018,6 +5018,18 @@ test('4.19.155 «Hoy en Acteck»: los barcos que llegan antes primero', () => {
   assert.deepEqual(barcosProximos([null, 3, { id: 'X' }]).map((b) => b.id), ['X']);
 });
 
+test('Pulido «Hoy en Acteck»: 🚢 con «y N contenedores más»', () => {
+  const { hoyBarcosFilas, conteoPuerto } = MODELO;
+  const todos = Array.from({ length: 20 }, (_, i) => ({ id: `C${String(i).padStart(2, '0')}`, llegaEnDias: i + 1 }));
+  const r = hoyBarcosFilas({ barcos: todos.slice(0, 12), conteo: conteoPuerto(todos, []) });
+  assert.deepEqual(r.filas.map((b) => b.id), ['C00', 'C01', 'C02']);
+  assert.equal(r.resto, 17, 'resto sobre todos, no sólo los 12 dibujados');
+  assert.equal(hoyBarcosFilas({ barcos: todos.slice(0, 2) }).resto, 0, 'sin conteo: sobre la lista');
+  assert.equal(hoyBarcosFilas({ barcos: todos.slice(0, 5) }, 2).resto, 3);
+  assert.deepEqual(hoyBarcosFilas(null), { filas: [], resto: 0 });
+  assert.equal(hoyBarcosFilas({ barcos: todos.slice(0, 3), conteo: { navegando: 1 } }).resto, 0, 'conteo menor que las filas: nunca negativo');
+});
+
 test('Pulido «Hoy en Acteck»: contenedor en el puerto con arribo programado', () => {
   const { hoyBarcoTexto } = MODELO;
   assert.equal(hoyBarcoTexto({ alPuerto: -3, arribo: '2026-12-17', llegaEnDias: 10 }), 'en el puerto · al CEDIS en 10 d');

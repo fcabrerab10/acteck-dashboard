@@ -1134,6 +1134,14 @@ const conteoDe = (p) => (p && typeof p.conteo === 'object' && p.conteo && Number
 // 4.19.156: «navegando» = los que siguen en el mar (`conteo.mar`, como «En el mar» de la Cadena: ETA ≤ 0 ya está en el puerto);
 // antes contaba también el que llega hoy y los de ETA vencida («3 navegando · 1,500 pz» mientras la Cadena decía 2 barcos).
 const navegandoDe = (c) => (Number.isFinite(c?.mar) ? c.mar : numero(c?.navegando));
+// Pulido · «Hoy en Acteck» (🚢): salían los 3 más próximos sin decir cuántos más hay en camino, mientras 👤 y 🚩 ya dicen «y N más»;
+// con 20 contenedores el panel parecía decir que sólo venían 3. `resto` sobre TODOS (`conteoDe`: la lista dibujada se recorta a 12).
+export function hoyBarcosFilas(p, max = 3) {
+  const lim = Number.isFinite(numero(max)) && numero(max) >= 0 ? Math.floor(numero(max)) : 3;
+  const filas = barcosProximos(p && typeof p === 'object' ? p.barcos : [], lim);
+  const total = Math.max(numero(conteoDe(p && typeof p === 'object' ? p : null).navegando), filas.length);
+  return { filas, resto: Math.max(0, total - filas.length) };
+}
 export function subPuerto(p) {
   const c = conteoDe(p && typeof p === 'object' ? p : null), pz = Number.isFinite(p?.conteo?.piezasMar) ? p.conteo.piezasMar : numero(p?.totalPiezas);
   return `${plural(navegandoDe(c), 'contenedor', 'contenedores')} navegando · ${piezasTexto(pz)}`;
