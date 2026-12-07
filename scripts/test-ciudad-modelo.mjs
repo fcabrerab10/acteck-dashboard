@@ -5005,6 +5005,24 @@ test('Pulido · «Hoy en Acteck»: 🚚 los camiones más recientes sobre todos,
   assert.deepEqual(hoyCamionesFilas(null), { filas: [], resto: 0 });
 });
 
+test('Pulido · «Hoy en Acteck»: 🚚 camiones al mismo cliente y destino en un renglón', () => {
+  const { hoyCamionesFilas } = MODELO;
+  const todos = [
+    { folio: 'A', cliente: 'Liverpool', ciudad: 'MERIDA', fecha: '2026-12-06' },
+    { folio: 'B', cliente: 'LIVERPOOL', ciudad: 'MERIDA', fecha: '2026-12-05' },
+    { folio: 'C', cliente: 'Ct', ciudad: 'MONTERREY', fecha: '2026-12-04' },
+    { folio: 'D', cliente: 'Liverpool', ciudad: 'MERIDA', fecha: '2026-12-01' },
+    { folio: 'E', cliente: 'Liverpool', ciudad: 'MONTERREY', fecha: '2026-12-03' },
+    { folio: 'F', cliente: 'Pcel', ciudad: 'TIJUANA', fecha: '2026-11-30' },
+  ];
+  const h = hoyCamionesFilas({ camionesTodos: todos });
+  assert.deepEqual(h.filas.map((f) => [f.cliente, f.texto]), [['Liverpool', 'rumbo a Mérida · 3 camiones'], ['Ct', 'rumbo a Monterrey'], ['Liverpool', 'rumbo a Monterrey']]);
+  assert.equal(h.resto, 1, 'cuenta camiones fuera, no grupos');
+  assert.equal(new Set(h.filas.map((f) => f.id)).size, 3);
+  assert.equal(hoyCamionesFilas({ camionesTodos: todos }, 1).resto, 3);
+  assert.deepEqual(hoyCamionesFilas({ camionesTodos: todos }, 0), { filas: [], resto: 6 });
+});
+
 test('4.19.148 · «Hoy en Acteck»: el renglón de la ciudad cuenta como la tarjeta (sin reparto)', () => {
   const { hoyCiudadTexto, tarjetaDe } = MODELO;
   const d = { ciudad: 'MERIDA', tiendas: [{ vendio: true }, { vendio: false, reparto: true }, { vendio: true, reparto: true }, { vendio: false }] };

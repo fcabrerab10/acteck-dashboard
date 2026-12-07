@@ -2611,11 +2611,19 @@ export function hoyCiudadesResto(modelo, n = 3) {
 export function hoyCamionesFilas(m, max = 3) {
   let lim = Math.floor(Number(max)); if (!Number.isFinite(lim) || lim < 0) lim = 3;
   const todos = camionesEnRuta(m && typeof m === 'object' ? m : null);
-  const filas = enviosDibujados(todos, lim).map((c, i) => {
-    const destino = nombreCiudad(c.ciudad);
-    return { id: `${unirTexto(c.folio) || 'camion'}-${i}`, cliente: sinRelleno(c.cliente) || 'Cliente', texto: destino ? `rumbo a ${destino}` : 'en ruta' };
-  });
-  return { filas, resto: Math.max(0, todos.length - filas.length) };
+  // Pulido: varios camiones al mismo cliente y destino salían en renglones idénticos («🚚 Liverpool rumbo a Mérida» ×3) y
+  // tapaban a los demás. Se agrupan por cliente + destino (en el orden del más reciente), con «· N camiones», y `resto` cuenta
+  // los camiones (no los grupos) que quedan fuera.
+  const grupos = new Map();
+  for (const c of enviosDibujados(todos, todos.length)) {
+    const cliente = sinRelleno(c.cliente) || 'Cliente', destino = nombreCiudad(c.ciudad), k = `${norm(cliente)}|${destino}`;
+    const g = grupos.get(k); if (g) g.n += 1; else grupos.set(k, { folio: unirTexto(c.folio), cliente, destino, n: 1 });
+  }
+  const filas = [...grupos.values()].slice(0, lim).map((g, i) => ({
+    id: `${g.folio || 'camion'}-${i}`, cliente: g.cliente, n: g.n,
+    texto: `${g.destino ? `rumbo a ${g.destino}` : 'en ruta'}${g.n > 1 ? ` · ${plural(g.n, 'camión', 'camiones')}` : ''}`,
+  }));
+  return { filas, resto: Math.max(0, todos.length - filas.reduce((a, f) => a + f.n, 0)) };
 }
 // Pulido: los 🚩 de cartera de «Hoy en Acteck» salían todos, en el orden en que llegó la vista y con la clave cruda («Pcel», «Ct»);
 // con muchas cuentas vencidas el panel se alargaba y la más grande podía quedar al final. Ahora la de más vencido primero, máximo

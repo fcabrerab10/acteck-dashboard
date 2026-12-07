@@ -725,6 +725,7 @@ Principios que no se rompen en ninguna etapa:
 
 ## Hecho
 
+- 2026-12-07 04:36 · v4.19.177 · Pulido: «Hoy en Acteck» junta en un renglón los 🚚 al mismo cliente y destino («rumbo a Mérida · 3 camiones»); «y N más» cuenta camiones; +1 prueba.
 - 2026-12-07 03:55 · v4.19.175 · «Hoy en Acteck»: «🏬 y N ciudades más con actividad» (`hoyCiudadesResto()`); +1 prueba.
 - 2026-12-07 00:56 · v4.19.165 · Pulido: el pin de la ciudad cuenta la tienda en línea de la sede como su tarjeta.
 - 2026-12-06 23:36 · v4.19.161 · Puerto/Cadena/KPI «Contenedores» cuentan en el puerto el contenedor con ETA del puerto vencida y arribo al CEDIS programado (`alPuerto`, como la escena); ese no pinta rojo de atraso.
