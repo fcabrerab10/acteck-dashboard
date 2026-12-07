@@ -2605,6 +2605,13 @@ export function hoyCarteraFilas(cartera, max = 3) {
 // dos «Juan» iguales) y el texto de la tarea aunque estuviera en reunión, mientras su globo decía «en reunión: …». Ahora el
 // texto es el del globo de afuera (`globoPersona`, sin «ahora:»), el nombre es el de pila de `nombreCorto` (nombre y apellido si
 // se repite), sin genéricos, máximo `max` y «y N más».
+// Pulido · etiquetas de los escritorios: decían la primera palabra del nombre crudo («Lic.», «Ing.», dos «Juan»). Mismo criterio
+// que «Hoy en Acteck»: nombre de pila de `nombreCorto`, nombre y apellido si el de pila se repite en la oficina.
+export function nombresEscritorio(personas) {
+  const lista = comoLista(personas).map((p) => { const corto = (p && typeof p === 'object' && nombreCorto(p.nombre)) || ''; return { corto, pila: corto.split(' ')[0] }; });
+  const veces = new Map(); for (const f of lista) if (f.pila) veces.set(f.pila, (veces.get(f.pila) || 0) + 1);
+  return lista.map((f) => (veces.get(f.pila) > 1 ? f.corto : f.pila));
+}
 export function hoyPersonasFilas(personas, max = 4) {
   const lim = Number.isFinite(numero(max)) && numero(max) >= 0 ? Math.floor(numero(max)) : 4;
   const con = comoLista(personas).filter((p) => p && typeof p === 'object' && !p.generico && tituloTarea(textoGlobo(p.actividad)))

@@ -5171,3 +5171,11 @@ test('Pulido · «Hoy en Acteck»: 👤 con el texto del globo, nombre de pila s
   assert.deepEqual(hoyPersonasFilas(null), { filas: [], resto: 0 });
   assert.deepEqual(hoyPersonasFilas('x', NaN), { filas: [], resto: 0 });
 });
+
+test('Pulido · etiquetas de escritorio: nombre de pila sin título, nombre y apellido si se repite', () => {
+  const { nombresEscritorio } = MODELO;
+  assert.deepEqual(nombresEscritorio([{ nombre: 'Lic. Juan Pérez García' }, { nombre: 'Juan López' }, { nombre: 'Ing. ANA RUIZ' }, null, { nombre: '' }]),
+    ['Juan Pérez', 'Juan López', 'Ana', '', '']);
+  assert.deepEqual(nombresEscritorio([{ nombre: 'Lic. Juan Pérez' }]), ['Juan']);
+  assert.deepEqual(nombresEscritorio(null), []);
+});

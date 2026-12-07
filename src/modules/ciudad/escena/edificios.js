@@ -1,7 +1,7 @@
 // Acteck Ciudad · edificios: oficina, CEDIS y puerto de Acteck, y un distrito (manzana con tiendas) por ciudad.
 // Cada función recibe el contexto de la escena (ctx) y regresa la posición que usan cámara y carreteras.
 import * as THREE from 'three';
-import { subPuerto, camionesEnRuta, pisoCiudadTexto, tonoCarteraCuenta, tonoBanco, colorCuenta, pesosCorto, porcentaje, DETALLE, encimaDelCampus, juntarCapas, pinCiudad, acomodoRacks, acomodoEscritorios, burbujasAtencion, pensamientos, cuotaRitmo, CAPA_TONOS, celebraciones, eventosCalendario, ventanasOficina, paseantesDistrito, nombreCiudad, plural, nombreTienda, numero, unirTexto, piezasTexto, pendientesTexto, diasTexto, globoPersona, estadoPresencia, tituloContenedor } from '../modelo.js';
+import { nombresEscritorio, subPuerto, camionesEnRuta, pisoCiudadTexto, tonoCarteraCuenta, tonoBanco, colorCuenta, pesosCorto, porcentaje, DETALLE, encimaDelCampus, juntarCapas, pinCiudad, acomodoRacks, acomodoEscritorios, burbujasAtencion, pensamientos, cuotaRitmo, CAPA_TONOS, celebraciones, eventosCalendario, ventanasOficina, paseantesDistrito, nombreCiudad, plural, nombreTienda, numero, unirTexto, piezasTexto, pendientesTexto, diasTexto, globoPersona, estadoPresencia, tituloContenedor } from '../modelo.js';
 import { ACC } from './luz-clima.js';
 import { arbol, carretera } from './terreno.js';
 import { persona, caminar } from './gente.js';
@@ -55,6 +55,7 @@ function interiorOficina(ctx, g, casco, ofiPos) {
   const dentro = []; const etiquetas = []; const fotos = [];
   const piso = box(8.6, .06, 6.6, 0xE4DED2); piso.position.set(0, .53, 0); g.add(piso); dentro.push(piso);
   const gente = (modelo.oficina?.personas || []);
+  const nombresEsc = nombresEscritorio(gente);
   acomodoEscritorios(gente.length, { ancho: 6, largo: 4.4, cols: 4 }).forEach((pos, i) => {
     const p = gente[i]; const eg = new THREE.Group(); eg.position.set(ofiPos.x + pos.x, .56, ofiPos.z + pos.z);
     const mesa = box(1.5, .08, .8, 0xC9A27A); mesa.position.set(0, .72, 0); eg.add(mesa);
@@ -64,7 +65,7 @@ function interiorOficina(ctx, g, casco, ofiPos) {
     add(eg, { tipo: 'persona', titulo: p.nombre, sub: globoPersona(p, { dentro: true }), pagina: 'agenda', persona: p });
     eg.traverse((o) => { if (o.isMesh) dentro.push(o); });
     const foto = fotoPersona(p, ACC); foto.position.set(eg.position.x, 2.05, eg.position.z - .25); foto.visible = false; raiz.add(foto); fotos.push(foto); // 3.90.39: foto (o inicial) sobre el escritorio
-    const et = etiqueta(ctx, String(p.nombre || '').split(' ')[0], '#1D1D1F'); et.position.set(eg.position.x, 3.4, eg.position.z); et.userData.prioridad = 2; et.userData.minZoom = -1; raiz.add(et); etiquetas.push(et);
+    const et = etiqueta(ctx, nombresEsc[i] || '', '#1D1D1F'); et.position.set(eg.position.x, 3.4, eg.position.z); et.userData.prioridad = 2; et.userData.minZoom = -1; raiz.add(et); etiquetas.push(et);
   });
   // sala de juntas: mesa con sillas bajo el techo del anexo (que se oculta con el cascarón)
   const ag = modelo.oficina?.agenda || []; const enCurso = ag.some((r) => r.estado === 'en curso');
