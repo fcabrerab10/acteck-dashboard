@@ -2601,6 +2601,19 @@ export function hoyCarteraFilas(cartera, max = 3) {
     .sort((a, b) => b.vencido - a.vencido);
   return { filas: vencidas.slice(0, lim), resto: Math.max(0, vencidas.length - lim) };
 }
+// Pulido · «Hoy en Acteck» (👤): salían todas las personas con actividad, con la primera palabra del nombre crudo («Lic.»,
+// dos «Juan» iguales) y el texto de la tarea aunque estuviera en reunión, mientras su globo decía «en reunión: …». Ahora el
+// texto es el del globo de afuera (`globoPersona`, sin «ahora:»), el nombre es el de pila de `nombreCorto` (nombre y apellido si
+// se repite), sin genéricos, máximo `max` y «y N más».
+export function hoyPersonasFilas(personas, max = 4) {
+  const lim = Number.isFinite(numero(max)) && numero(max) >= 0 ? Math.floor(numero(max)) : 4;
+  const con = comoLista(personas).filter((p) => p && typeof p === 'object' && !p.generico && tituloTarea(textoGlobo(p.actividad)))
+    .map((p) => { const corto = nombreCorto(p.nombre) || 'Alguien'; return { id: p.id, corto, pila: corto.split(' ')[0], texto: globoPersona(p).replace(/^ahora:\s*/, '') }; })
+    .filter((f) => f.texto);
+  const veces = new Map(); for (const f of con) veces.set(f.pila, (veces.get(f.pila) || 0) + 1);
+  const filas = con.slice(0, lim).map((f, i) => ({ id: f.id ?? `p${i}`, nombre: veces.get(f.pila) > 1 ? f.corto : f.pila, texto: f.texto }));
+  return { filas, resto: Math.max(0, con.length - lim) };
+}
 export function agotadosCedis(v) { const k = leeNum(v); return k == null || !Number.isFinite(k) || k < 0 ? null : Math.round(k) + 0; }
 export function diasCedis(v) { const k = leeDias(typeof v === 'string' ? v.replace(COLA_INV, '') : v); return k == null || !Number.isFinite(k) || k < 0 ? null : Math.round(k) + 0; }
 export function diasTexto(v) { const d = diasCedis(v); return d == null ? 'sin medida de días' : plural(d, 'día'); }

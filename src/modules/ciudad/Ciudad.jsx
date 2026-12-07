@@ -12,7 +12,7 @@ import SinAcceso from '../../components/SinAcceso';
 import { useCiudadData, useTopSkusTienda } from './datos';
 import Carga from './Carga';
 import { crearAmbiente } from './sonido';
-import { barcosProximos, hoyBarcoTexto, hoyCarteraFilas, hoyCiudadesFilas, sinMovimientoHoy, colorCuenta, pisoCiudadTexto, norm, nombreTienda, diasTexto, leyendaCuentas, piezasTexto, plural, nombreCiudad, hexCss, ciudadesTop, planoMini, leerVista, claveVista, tarjetaDe, pesosCorto, numero, recursosBarra, misionesDelDia, CAPA_TONOS, bitacoraEventos, cadenaSuministro, construirModelo, datosEnFecha, momentosTiempo, eventosCalendario, RECORRIDO, RECORRIDO_CLAVE, recorridoVisto, dsoTexto, temperaturaTexto } from './modelo';
+import { barcosProximos, hoyBarcoTexto, hoyCarteraFilas, hoyPersonasFilas, hoyCiudadesFilas, sinMovimientoHoy, colorCuenta, pisoCiudadTexto, norm, nombreTienda, diasTexto, leyendaCuentas, piezasTexto, plural, nombreCiudad, hexCss, ciudadesTop, planoMini, leerVista, claveVista, tarjetaDe, pesosCorto, numero, recursosBarra, misionesDelDia, CAPA_TONOS, bitacoraEventos, cadenaSuministro, construirModelo, datosEnFecha, momentosTiempo, eventosCalendario, RECORRIDO, RECORRIDO_CLAVE, recorridoVisto, dsoTexto, temperaturaTexto } from './modelo';
 import { useInicioData } from '../general/inicio/useInicioData';
 import { calcular } from '../general/inicio/calc';
 
@@ -219,7 +219,7 @@ export default function Ciudad({ onNavegar }) {
           <div style={{ height: 1, background: theme.border, margin: '6px 0' }} />
         </>}
         <div style={{ fontSize: 10, letterSpacing: '.08em', textTransform: 'uppercase', color: theme.textMuted, fontWeight: 700, marginBottom: 4 }}>En la ciudad</div>
-        {modelo.oficina.personas.filter((p) => p.actividad).map((p) => <div key={p.id}>👤 <b>{p.nombre.split(' ')[0]}</b>: {p.actividad}</div>)}
+        {(() => { const hp = hoyPersonasFilas(modelo.oficina.personas); return <>{hp.filas.map((p) => <div key={p.id}>👤 <b>{p.nombre}</b>: {p.texto}</div>)}{hp.resto > 0 && <div style={{ color: theme.textMuted }}>👤 y {plural(hp.resto, 'persona más', 'personas más')} trabajando</div>}</>; })()}
         {barcosProximos(modelo.puerto.barcos).map((b) => <div key={b.id}>🚢 <b>{b.id}</b> {hoyBarcoTexto(b)}</div>)}
         {(() => { const hc = hoyCarteraFilas(modelo.kpis.cartera); return <>{hc.filas.map((c) => <div key={c.cuenta}>🚩 <b>{c.nombre}</b>: cartera vencida {pesosCorto(c.vencido)}{dsoTexto(c.dso) ? ` · ${dsoTexto(c.dso)}` : ''}</div>)}{hc.resto > 0 && <div style={{ color: theme.textMuted }}>🚩 y {plural(hc.resto, 'cuenta más', 'cuentas más')} con cartera vencida</div>}</>; })()}
         {hoyCiudadesFilas(modelo, 3).map((c) => <div key={c.ciudad}>🏬 {c.nombre}: {c.texto}</div>)}

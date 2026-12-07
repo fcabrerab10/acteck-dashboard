@@ -5150,3 +5150,24 @@ test('Pulido · «Hoy en Acteck»: 🚩 de cartera por vencido, máximo 3, con e
   const m = construirModelo({ cuentas: [{ cuenta: 'pcel', nombre: 'PCEL Online' }], cartera: [{ cliente: 'PCEL', saldo_vencido: 5, saldo_actual: 10 }] });
   assert.equal(m.kpis.cartera[0].nombre, 'PCEL Online');
 });
+
+test('Pulido · «Hoy en Acteck»: 👤 con el texto del globo, nombre de pila sin título, máximo 4', () => {
+  const { hoyPersonasFilas, globoPersona } = MODELO;
+  const ps = [
+    { id: 'a', nombre: 'Lic. Juan Pérez García', actividad: 'Cotizar PCEL' },
+    { id: 'b', nombre: 'Juan López', actividad: 'Revisar cartera', presencia: { estado: 'Reunión', titulo: 'Comité' } },
+    { id: 'c', nombre: 'Ana Ruiz', actividad: null },
+    { id: 'd', nombre: 'Equipo', actividad: 'x', generico: true },
+    { id: 'e', nombre: 'Karolina M', actividad: '   ' },
+    { id: 'f', nombre: 'Millán R', actividad: 'Pagos' }, { id: 'g', nombre: 'Rosa T', actividad: 'Altas' }, { id: 'h', nombre: 'Luis V', actividad: 'Fletes' }, null,
+  ];
+  const r = hoyPersonasFilas(ps);
+  assert.deepEqual(r.filas.map((f) => f.nombre), ['Juan Pérez', 'Juan López', 'Millán', 'Rosa']);
+  assert.equal(r.filas[0].texto, 'Cotizar PCEL');
+  assert.equal(r.filas[1].texto, 'en reunión: Comité');
+  assert.equal(r.filas[1].texto, globoPersona(ps[1]));
+  assert.equal(r.resto, 1);
+  assert.equal(hoyPersonasFilas([ps[0]]).filas[0].nombre, 'Juan');
+  assert.deepEqual(hoyPersonasFilas(null), { filas: [], resto: 0 });
+  assert.deepEqual(hoyPersonasFilas('x', NaN), { filas: [], resto: 0 });
+});
