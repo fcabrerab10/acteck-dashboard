@@ -1320,7 +1320,9 @@ export function cintasCadena(m, max = 8) {
   // mientras el tramo «En el mar» de la Cadena, la tarjeta y el KPI cuentan sólo los que siguen navegando (`navegandoDe`, 4.19.156).
   const out = [{ de: 'mar', a: 'puerto', tono: est.puerto === 'rojo' ? 'rojo' : est.mar, peso: peso(navegandoDe(cp), 8) }, { de: 'puerto', a: 'cedis', tono: est.puerto, peso: peso(barcos + numero(cp.descargando), 8) }];
   const cam = new Map(); for (const c of camionesEnRuta(m)) { const k = norm(c?.ciudad); if (!k) continue; const o = cam.get(k) || { n: 0, lento: false }; o.n += 1; if (c.envio && m.hoyIso && c.fecha && dias(c.fecha, m.hoyIso) > 5) o.lento = true; cam.set(k, o); }
-  const ciudades = comoLista(m.distritos).filter((d) => d && norm(d.ciudad)).map((d) => { const ts = comoLista(d.tiendas).filter((t) => t && !t.reparto); const r = ts.length ? ts.filter((t) => t.vendio).length / ts.length : 1; const c = cam.get(norm(d.ciudad)) || { n: 0, lento: false };
+  // Pulido: la cinta de cada ciudad cuenta las tiendas como su tarjeta (`tiendasQueCuentan`); una ciudad sólo con reparto «Clientes en …»
+  // salía verde/gris (ratio 1, 0 tiendas) aunque su tarjeta dijera «0 de 3 tiendas activas».
+  const ciudades = comoLista(m.distritos).filter((d) => d && norm(d.ciudad)).map((d) => { const ts = tiendasQueCuentan(d.tiendas); const r = ts.length ? ts.filter((t) => t.vendio).length / ts.length : 1; const c = cam.get(norm(d.ciudad)) || { n: 0, lento: false };
     return { ciudad: d.ciudad, n: c.n, tiendas: ts.length, tono: tonoActivas(r * ts.length, ts.length) === 'rojo' ? 'rojo' : c.lento || tonoActivas(r * ts.length, ts.length) === 'ambar' ? 'ambar' : c.n || ts.length ? 'verde' : 'gris' }; })
     .filter((x) => x.n || x.tiendas).sort((a, b) => b.n - a.n || b.tiendas - a.tiendas).slice(0, max);
   const tope = Math.max(1, ...ciudades.map((x) => x.n));

@@ -807,7 +807,7 @@ test('cintas de la cadena: mar, puerto y ciudades con grosor y tono', () => {
     camiones: [{ ciudad: 'MONTERREY', fecha: '2026-10-07' }, { ciudad: 'MONTERREY', fecha: '2026-10-07' }, { ciudad: 'PUEBLA', envio: true, fecha: '2026-09-30' }],
     distritos: [{ ciudad: 'MONTERREY', tiendas: [{ vendio: true }] }, { ciudad: 'PUEBLA', tiendas: [{ vendio: true }] }, { ciudad: 'LEON', tiendas: [{ vendio: false }, { vendio: false }] }, { ciudad: 'MERIDA', tiendas: [{ reparto: true, vendio: true }] }] };
   const c = cintasCadena(m);
-  assert.deepEqual(c.map((x) => [x.de, x.a, x.tono, x.peso]), [['mar', 'puerto', 'rojo', 1], ['puerto', 'cedis', 'rojo', 2], ['cedis', 'MONTERREY', 'verde', 4], ['cedis', 'PUEBLA', 'ambar', 3], ['cedis', 'LEON', 'rojo', 1]]);
+  assert.deepEqual(c.map((x) => [x.de, x.a, x.tono, x.peso]), [['mar', 'puerto', 'rojo', 1], ['puerto', 'cedis', 'rojo', 2], ['cedis', 'MONTERREY', 'verde', 4], ['cedis', 'PUEBLA', 'ambar', 3], ['cedis', 'LEON', 'rojo', 1], ['cedis', 'MERIDA', 'verde', 1]]); // MERIDA sólo con reparto: cuenta ésas, como su tarjeta
   assert.equal(cintasCadena(m, 1).length, 3); assert.deepEqual(cintasCadena(null), []);
 });
 
@@ -5109,4 +5109,13 @@ test('KPI y Cadena «Tiendas» = suma de las tarjetas de ciudad (ciudad sólo co
   const suma = dis.reduce((s, d) => ({ a: s.a + tiendasCiudad(d.tiendas).activas, t: s.t + tiendasCiudad(d.tiendas).total }), { a: 0, t: 0 });
   assert.deepEqual(suma, { a: 2, t: 4 });
   assert.equal(cadenaSuministro({ distritos: dis }).tramos.find((x) => x.clave === 'tienda').volumen, '2 de 4 vendieron', 'Cadena = suma de tarjetas');
+});
+
+test('cinta de la ciudad sólo con reparto: tono como su tarjeta', () => {
+  const sinVenta = [{ vendio: false, reparto: true }, { vendio: false, reparto: true }, { vendio: false, reparto: true }];
+  const c = cintasCadena({ distritos: [{ ciudad: 'MERIDA', tiendas: sinVenta }, { ciudad: 'LEON', tiendas: [{ vendio: true }, { vendio: true, reparto: false }, { vendio: false, reparto: true }] }] });
+  const de = (k) => c.find((x) => x.a === k);
+  assert.equal(de('MERIDA')?.tono, 'rojo', '0 de 3 activas: rojo (antes salía sin cinta)');
+  assert.equal(de('MERIDA').tono, MODELO.tonoActivas(MODELO.tiendasCiudad(sinVenta).activas, MODELO.tiendasCiudad(sinVenta).total), 'mismo semáforo que la tarjeta');
+  assert.equal(de('LEON').tono, 'verde', 'con tiendas reales el reparto sigue fuera');
 });
