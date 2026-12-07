@@ -203,10 +203,10 @@ test('Vista Mapa: México completo cabe en pantalla con cualquier giro y lienzo'
   assert.ok(vistaMapa({ aspecto: 0 }), 'aspecto inválido no rompe');
 });
 
-test('pin de ciudad en la Vista Mapa: tiendas activas físicas y camiones llegando', () => {
+test('pin de ciudad en la Vista Mapa: tiendas activas (como la tarjeta) y camiones llegando', () => {
   const dist = { ciudad: 'CIUDAD DE MEXICO', tiendas: [{ vendio: true }, { vendio: true, virtual: true }, { vendio: false }, { vendio: true }] };
   const p = pinCiudad(dist, [{ ciudad: 'CIUDAD DE MEXICO' }, { ciudad: 'MONTERREY' }, null, { ciudad: 'CIUDAD DE MEXICO' }]);
-  assert.deepEqual([p.activas, p.llegando], [2, 2]); assert.equal(p.texto, 'CDMX · 🏬 2 · 🚚 2');
+  assert.deepEqual([p.activas, p.llegando], [3, 2]); assert.equal(p.texto, 'CDMX · 🏬 3 · 🚚 2'); // 4.19.165: la en línea cuenta
   assert.equal(pinCiudad({ ciudad: 'SAN LUIS POTOSI', tiendas: [] }).texto, 'San Luis Potosí · 🏬 0', 'sin camiones no se muestra el camión');
   assert.equal(pinCiudad(null, null).activas, 0, 'datos vacíos no rompen');
   assert.equal(pinCiudad({ ciudad: 'LEON', tiendas: 'x' }, [{ ciudad: ' León ' }]).texto, 'León · 🏬 0 · 🚚 1', 'tiendas no-lista no rompen; ciudad empata con norm');
@@ -1158,7 +1158,11 @@ test('construirModelo, etiquetas y ventanas aguantan renglones nulos', () => {
 });
 
 test('pin, ciudades top y POs del puerto aguantan renglones nulos', () => {
-  assert.equal(pinCiudad({ ciudad: 'LEON', tiendas: [null, { vendio: true }, { vendio: true, virtual: true }] }).activas, 1, 'tienda nula se salta');
+  assert.equal(pinCiudad({ ciudad: 'LEON', tiendas: [null, { vendio: true }, { vendio: false, virtual: true }] }).activas, 1, 'tienda nula se salta');
+  // 4.19.165: la tienda en línea (en la sede) cuenta en el pin como en la tarjeta de la ciudad.
+  { const ts = [{ vendio: true }, { vendio: true, virtual: true }, { vendio: true, reparto: true }];
+    assert.equal(pinCiudad({ ciudad: 'GUADALAJARA', tiendas: ts }).activas, MODELO.tiendasCiudad(ts).activas, 'pin = tarjeta con tienda en línea');
+    assert.equal(pinCiudad({ ciudad: 'GUADALAJARA', tiendas: ts }).activas, 2, 'en línea sí, reparto no'); }
   const top = ciudadesTop({ distritos: [null, { ciudad: 'LEON', tiendas: [null, { vendio: true }] }], camiones: [null] });
   assert.deepEqual(top.map((c) => c.ciudad), ['LEON'], 'distrito nulo se salta');
   const pto = { barcos: [null, { id: ' C1 ' }], tarimas: [undefined] };

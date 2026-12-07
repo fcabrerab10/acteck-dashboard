@@ -834,7 +834,7 @@ export const posDe = (c) => { const lon = Number(c?.lon), lat = Number(c?.lat); 
 // Vista Mapa de México (etapa 2): las puntas del país (Tijuana, Mexicali, Juárez, Piedras Negras, Matamoros, Cancún,
 // Tapachula, Los Cabos) encuadradas según el giro y el lienzo, para ver el país completo con todas sus ciudades.
 export const EXTREMOS_MEXICO = [[32.53, -117.12], [32.72, -114.72], [31.75, -106.48], [28.7, -100.52], [25.87, -97.5], [21.16, -86.85], [14.9, -92.26], [22.89, -109.91]].map(([lat, lon]) => ({ lat, lon }));
-// Pin de cada ciudad en la Vista Mapa: tiendas activas (físicas; las virtuales no son un lugar) y camiones que van hacia ella.
+// Pin de cada ciudad en la Vista Mapa: tiendas activas (como su tarjeta) y camiones que van hacia ella.
 // Nombre legible de una ciudad (pulido de etiquetas): las claves vienen sin acentos y en mayúsculas («SAN LUIS POTOSI»);
 // se devuelven con acentos y conectores en minúscula («San Luis Potosí», «Lagos de Moreno»); CDMX abreviada.
 const ACENTOS = { MERIDA: 'Mérida', ENRIQUEZ: 'Enríquez', JUAREZ: 'Juárez', CULIACAN: 'Culiacán', MAZATLAN: 'Mazatlán', TORREON: 'Torreón', POTOSI: 'Potosí', LEON: 'León', QUERETARO: 'Querétaro', GUTIERREZ: 'Gutiérrez', CANCUN: 'Cancún', MEXICO: 'México', OBREGON: 'Obregón', TEHUACAN: 'Tehuacán', CORDOBA: 'Córdoba', SAHAGUN: 'Sahagún', ATIZAPAN: 'Atizapán', TONALA: 'Tonalá', MINATITLAN: 'Minatitlán', LAZARO: 'Lázaro', CARDENAS: 'Cárdenas',
@@ -946,7 +946,9 @@ export function pinCiudad(distrito, camiones = []) {
   // tiendas que no son lista ya no lanzan error; la ciudad empata con norm() (espacios/acentos/mayúsculas) y una ciudad vacía
   // no junta camiones (antes un camión sin ciudad contaba en un distrito sin ciudad: undefined === undefined)
   // 4.19.151: las activas se cuentan como la tarjeta (`tiendasCiudad`: sin las de reparto «Clientes en …»); antes el pin y el acceso rápido las sumaban.
-  const activas = tiendasCiudad(comoLista(distrito?.tiendas).filter((t) => t && !t.virtual)).activas, k = norm(distrito?.ciudad);
+  // 4.19.165: también la tienda «(en línea)» que vive en la sede de su cuenta, como la tarjeta, el globo, el buscador y el KPI
+  // «Tiendas» (antes el pin la sacaba: Guadalajara con su tienda en línea vendiendo decía «🏬 2» y la tarjeta «3 activas»).
+  const activas = tiendasCiudad(distrito?.tiendas).activas, k = norm(distrito?.ciudad);
   const llegando = k ? comoLista(camiones).filter((c) => c && norm(c.ciudad) === k).length : 0;
   // 4.7.63: conteos con miles es-MX («🏬 1,200», antes «🏬 1200») y `nombre` aparte (ciudad en blanco → '').
   const mil = (n) => n.toLocaleString('es-MX');
