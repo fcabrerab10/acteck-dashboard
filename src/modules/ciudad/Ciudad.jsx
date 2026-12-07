@@ -12,7 +12,7 @@ import SinAcceso from '../../components/SinAcceso';
 import { useCiudadData, useTopSkusTienda } from './datos';
 import Carga from './Carga';
 import { crearAmbiente } from './sonido';
-import { hoyBarcosFilas, hoyBarcoTexto, hoyCarteraFilas, hoyPersonasFilas, hoyCiudadesFilas, hoyCiudadesResto, sinMovimientoHoy, colorCuenta, pisoCiudadTexto, norm, nombreTienda, diasTexto, leyendaCuentas, piezasTexto, plural, nombreCiudad, hexCss, ciudadesTop, planoMini, leerVista, claveVista, tarjetaDe, pesosCorto, numero, recursosBarra, misionesDelDia, CAPA_TONOS, bitacoraEventos, cadenaSuministro, construirModelo, datosEnFecha, momentosTiempo, eventosCalendario, RECORRIDO, RECORRIDO_CLAVE, recorridoVisto, dsoTexto, temperaturaTexto } from './modelo';
+import { hoyBarcosFilas, hoyBarcoTexto, hoyCarteraFilas, hoyPersonasFilas, hoyCiudadesFilas, hoyCiudadesResto, hoyCamionesFilas, sinMovimientoHoy, colorCuenta, pisoCiudadTexto, norm, nombreTienda, diasTexto, leyendaCuentas, piezasTexto, plural, nombreCiudad, hexCss, ciudadesTop, planoMini, leerVista, claveVista, tarjetaDe, pesosCorto, numero, recursosBarra, misionesDelDia, CAPA_TONOS, bitacoraEventos, cadenaSuministro, construirModelo, datosEnFecha, momentosTiempo, eventosCalendario, RECORRIDO, RECORRIDO_CLAVE, recorridoVisto, dsoTexto, temperaturaTexto } from './modelo';
 import { useInicioData } from '../general/inicio/useInicioData';
 import { calcular } from '../general/inicio/calc';
 
@@ -221,6 +221,7 @@ export default function Ciudad({ onNavegar }) {
         <div style={{ fontSize: 10, letterSpacing: '.08em', textTransform: 'uppercase', color: theme.textMuted, fontWeight: 700, marginBottom: 4 }}>En la ciudad</div>
         {(() => { const hp = hoyPersonasFilas(modelo.oficina.personas); return <>{hp.filas.map((p) => <div key={p.id}>👤 <b>{p.nombre}</b>: {p.texto}</div>)}{hp.resto > 0 && <div style={{ color: theme.textMuted }}>👤 y {plural(hp.resto, 'persona más', 'personas más')} trabajando</div>}</>; })()}
         {(() => { const hb = hoyBarcosFilas(modelo.puerto); return <>{hb.filas.map((b) => <div key={b.id}>🚢 <b>{b.id}</b> {hoyBarcoTexto(b)}</div>)}{hb.resto > 0 && <div style={{ color: theme.textMuted }}>🚢 y {plural(hb.resto, 'contenedor más', 'contenedores más')} en camino</div>}</>; })()}
+        {(() => { const hk = hoyCamionesFilas(modelo); return <>{hk.filas.map((c) => <div key={c.id}>🚚 <b>{c.cliente}</b> {c.texto}</div>)}{hk.resto > 0 && <div style={{ color: theme.textMuted }}>🚚 y {plural(hk.resto, 'camión más', 'camiones más')} en ruta</div>}</>; })()}
         {(() => { const hc = hoyCarteraFilas(modelo.kpis.cartera); return <>{hc.filas.map((c) => <div key={c.cuenta}>🚩 <b>{c.nombre}</b>: cartera vencida {pesosCorto(c.vencido)}{dsoTexto(c.dso) ? ` · ${dsoTexto(c.dso)}` : ''}</div>)}{hc.resto > 0 && <div style={{ color: theme.textMuted }}>🚩 y {plural(hc.resto, 'cuenta más', 'cuentas más')} con cartera vencida</div>}</>; })()}
         {hoyCiudadesFilas(modelo, 3).map((c) => <div key={c.ciudad}>🏬 {c.nombre}: {c.texto}</div>)}
         {hoyCiudadesResto(modelo, 3) > 0 && <div style={{ color: theme.textMuted }}>🏬 y {plural(hoyCiudadesResto(modelo, 3), 'ciudad más', 'ciudades más')} con actividad</div>}

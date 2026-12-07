@@ -2605,6 +2605,18 @@ export function hoyCiudadesResto(modelo, n = 3) {
   let lim = Math.floor(Number(n)); if (!Number.isFinite(lim) || lim < 0) lim = 3;
   return Math.max(0, ciudadesTop(modelo, 1e9).length - lim);
 }
+// Pulido: «Hoy en Acteck» listaba personas, barcos, cartera y ciudades pero ningún camión; con sólo camiones en ruta el panel
+// quedaba vacío (sin «Sin movimiento registrado hoy», que sí los ve). Los `max` que salieron más recientemente (como
+// `enviosDibujados`) sobre TODOS (`camionesEnRuta`: la lista dibujada se recorta), con cliente y destino, y cuántos más (`resto`).
+export function hoyCamionesFilas(m, max = 3) {
+  let lim = Math.floor(Number(max)); if (!Number.isFinite(lim) || lim < 0) lim = 3;
+  const todos = camionesEnRuta(m && typeof m === 'object' ? m : null);
+  const filas = enviosDibujados(todos, lim).map((c, i) => {
+    const destino = nombreCiudad(c.ciudad);
+    return { id: `${unirTexto(c.folio) || 'camion'}-${i}`, cliente: sinRelleno(c.cliente) || 'Cliente', texto: destino ? `rumbo a ${destino}` : 'en ruta' };
+  });
+  return { filas, resto: Math.max(0, todos.length - filas.length) };
+}
 // Pulido: los 🚩 de cartera de «Hoy en Acteck» salían todos, en el orden en que llegó la vista y con la clave cruda («Pcel», «Ct»);
 // con muchas cuentas vencidas el panel se alargaba y la más grande podía quedar al final. Ahora la de más vencido primero, máximo
 // `max`, con el nombre de la cuenta del dashboard (sin nombre, la clave capitalizada) y cuántas quedan fuera (`resto`).

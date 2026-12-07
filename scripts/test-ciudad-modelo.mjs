@@ -4984,6 +4984,27 @@ test('Pulido · «Hoy en Acteck»: «🏬 y N ciudades más» cuenta las que tie
   assert.equal(hoyCiudadesResto(null), 0);
 });
 
+test('Pulido · «Hoy en Acteck»: 🚚 los camiones más recientes sobre todos, con destino y «y N más»', () => {
+  const { hoyCamionesFilas } = MODELO;
+  const todos = [
+    { folio: 'F1', cliente: 'Pcel', ciudad: 'MONTERREY', fecha: '2026-12-01' },
+    { folio: 'guía 9', cliente: 'Ct', ciudad: 'MERIDA', fecha: '2026-12-06', envio: true },
+    { folio: 'F2', cliente: 'N/A', ciudad: 'N/A', fecha: '2026-12-05' },
+    { folio: 'F3', cliente: 'Liverpool', ciudad: 'CIUDAD DE MEXICO', fecha: '2026-12-03' },
+    null,
+  ];
+  const m = { camiones: todos.slice(0, 2), camionesTodos: todos };
+  const h = hoyCamionesFilas(m);
+  assert.deepEqual(h.filas.map((f) => f.cliente), ['Ct', 'Cliente', 'Liverpool'], 'más reciente primero; cliente de relleno → «Cliente»');
+  assert.equal(h.filas[0].texto, 'rumbo a Mérida');
+  assert.equal(h.filas[1].texto, 'en ruta', 'sin ciudad legible');
+  assert.equal(h.resto, 1, 'sobre camionesTodos, no la lista dibujada');
+  assert.equal(new Set(h.filas.map((f) => f.id)).size, 3);
+  assert.equal(hoyCamionesFilas({ camiones: todos.slice(0, 1) }).filas.length, 1, 'sin camionesTodos: la lista dibujada');
+  assert.equal(hoyCamionesFilas(m, 'x').filas.length, 3, 'max ilegible → 3');
+  assert.deepEqual(hoyCamionesFilas(null), { filas: [], resto: 0 });
+});
+
 test('4.19.148 · «Hoy en Acteck»: el renglón de la ciudad cuenta como la tarjeta (sin reparto)', () => {
   const { hoyCiudadTexto, tarjetaDe } = MODELO;
   const d = { ciudad: 'MERIDA', tiendas: [{ vendio: true }, { vendio: false, reparto: true }, { vendio: true, reparto: true }, { vendio: false }] };
