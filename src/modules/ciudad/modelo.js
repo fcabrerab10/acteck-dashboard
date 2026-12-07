@@ -2627,7 +2627,10 @@ export function hoyCamionesFilas(m, max = 3) {
     id: `${g.folio || 'camion'}-${i}`, cliente: g.cliente, n: g.n, lentos: g.lentos,
     texto: `${g.destino ? `rumbo a ${g.destino}` : 'en ruta'}${g.n > 1 ? ` · ${plural(g.n, 'camión', 'camiones')}` : ''}${!g.lentos ? '' : g.n > 1 ? ` · ${g.lentos.toLocaleString('es-MX')} con más de 5 días` : ' · más de 5 días en camino'}`,
   }));
-  return { filas, resto: Math.max(0, todos.length - filas.reduce((a, f) => a + f.n, 0)) };
+  // Pulido: «🚚 y N camiones más en ruta» no decía si entre ésos había envíos con más de 5 días (la Cadena sí los cuenta todos);
+  // con los 3 renglones al día parecía que nada iba atrasado. `restoLentos` = los lentos que quedan fuera de los renglones.
+  const lentosTodos = todos.filter((c) => c && lento(c)).length;
+  return { filas, resto: Math.max(0, todos.length - filas.reduce((a, f) => a + f.n, 0)), restoLentos: Math.max(0, lentosTodos - filas.reduce((a, f) => a + f.lentos, 0)) };
 }
 // Pulido: los 🚩 de cartera de «Hoy en Acteck» salían todos, en el orden en que llegó la vista y con la clave cruda («Pcel», «Ct»);
 // con muchas cuentas vencidas el panel se alargaba y la más grande podía quedar al final. Ahora la de más vencido primero, máximo

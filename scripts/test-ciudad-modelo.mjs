@@ -5002,7 +5002,7 @@ test('Pulido · «Hoy en Acteck»: 🚚 los camiones más recientes sobre todos,
   assert.equal(new Set(h.filas.map((f) => f.id)).size, 3);
   assert.equal(hoyCamionesFilas({ camiones: todos.slice(0, 1) }).filas.length, 1, 'sin camionesTodos: la lista dibujada');
   assert.equal(hoyCamionesFilas(m, 'x').filas.length, 3, 'max ilegible → 3');
-  assert.deepEqual(hoyCamionesFilas(null), { filas: [], resto: 0 });
+  assert.deepEqual(hoyCamionesFilas(null), { filas: [], resto: 0, restoLentos: 0 });
 });
 
 test('Pulido · «Hoy en Acteck»: 🚚 camiones al mismo cliente y destino en un renglón', () => {
@@ -5020,7 +5020,7 @@ test('Pulido · «Hoy en Acteck»: 🚚 camiones al mismo cliente y destino en u
   assert.equal(h.resto, 1, 'cuenta camiones fuera, no grupos');
   assert.equal(new Set(h.filas.map((f) => f.id)).size, 3);
   assert.equal(hoyCamionesFilas({ camionesTodos: todos }, 1).resto, 3);
-  assert.deepEqual(hoyCamionesFilas({ camionesTodos: todos }, 0), { filas: [], resto: 6 });
+  assert.deepEqual(hoyCamionesFilas({ camionesTodos: todos }, 0), { filas: [], resto: 6, restoLentos: 0 });
 });
 
 test('Pulido · «Hoy en Acteck»: 🚚 avisa los envíos con más de 5 días en camino, como la Cadena', () => {
@@ -5038,6 +5038,23 @@ test('Pulido · «Hoy en Acteck»: 🚚 avisa los envíos con más de 5 días en
   assert.equal(h.filas.reduce((s, f) => s + f.lentos, 0), 3);
   assert.match(cadenaSuministro(m).tramos.find((t) => t.clave === 'camion').motivo, /^3 envíos/, 'mismo conteo que la Cadena');
   assert.equal(hoyCamionesFilas({ camionesTodos: todos }).filas[2].texto, 'rumbo a Tijuana', 'sin hoyIso no se marca');
+});
+
+test('Pulido · «Hoy en Acteck»: 🚚 «y N camiones más» cuenta los envíos lentos que quedan fuera', () => {
+  const { hoyCamionesFilas } = MODELO;
+  const todos = [
+    { folio: 'A', cliente: 'Ct', ciudad: 'MERIDA', fecha: '2026-12-06', envio: true },
+    { folio: 'B', cliente: 'Pcel', ciudad: 'TIJUANA', fecha: '2026-12-05', envio: true },
+    { folio: 'C', cliente: 'Liverpool', ciudad: 'LEON', fecha: '2026-12-04', envio: true },
+    { folio: 'D', cliente: 'Sears', ciudad: 'MONTERREY', fecha: '2026-11-25', envio: true },
+    { folio: 'E', cliente: 'Coppel', ciudad: 'PUEBLA', fecha: '2026-11-20' },
+    { folio: 'F', cliente: 'Walmart', ciudad: 'TOLUCA', fecha: '2026-11-24', envio: true },
+  ];
+  const h = hoyCamionesFilas({ camionesTodos: todos, hoyIso: '2026-12-07' });
+  assert.equal(h.resto, 3);
+  assert.equal(h.restoLentos, 2, 'D y F (E no es del Tracking)');
+  assert.equal(hoyCamionesFilas({ camionesTodos: todos, hoyIso: '2026-12-07' }, 6).restoLentos, 0, 'todos en renglones');
+  assert.equal(hoyCamionesFilas({ camionesTodos: todos }).restoLentos, 0, 'sin hoyIso no se marca');
 });
 
 test('4.19.148 · «Hoy en Acteck»: el renglón de la ciudad cuenta como la tarjeta (sin reparto)', () => {
