@@ -2657,11 +2657,13 @@ export function nombresEscritorio(personas) {
 }
 export function hoyPersonasFilas(personas, max = 4) {
   const lim = Number.isFinite(numero(max)) && numero(max) >= 0 ? Math.floor(numero(max)) : 4;
-  const con = comoLista(personas).filter((p) => p && typeof p === 'object' && !p.generico && tituloTarea(textoGlobo(p.actividad)))
-    .map((p) => { const corto = nombreCorto(p.nombre) || 'Alguien'; return { id: p.id, corto, pila: corto.split(' ')[0], texto: globoPersona(p).replace(/^ahora:\s*/, '') }; })
+  // Pulido: el nombre se desambigua contra TODA la oficina, como la etiqueta del escritorio (`nombresEscritorio`); antes sólo contra
+  // quienes tenían actividad, así que con dos «Juan» (uno sin tarea) el panel decía «Juan» y su escritorio «Juan Pérez».
+  const lista = comoLista(personas), nombres = nombresEscritorio(lista);
+  const con = lista.map((p, i) => [p, nombres[i]]).filter(([p]) => p && typeof p === 'object' && !p.generico && tituloTarea(textoGlobo(p.actividad)))
+    .map(([p, nom]) => ({ id: p.id, nombre: nom || 'Alguien', texto: globoPersona(p).replace(/^ahora:\s*/, '') }))
     .filter((f) => f.texto);
-  const veces = new Map(); for (const f of con) veces.set(f.pila, (veces.get(f.pila) || 0) + 1);
-  const filas = con.slice(0, lim).map((f, i) => ({ id: f.id ?? `p${i}`, nombre: veces.get(f.pila) > 1 ? f.corto : f.pila, texto: f.texto }));
+  const filas = con.slice(0, lim).map((f, i) => ({ id: f.id ?? `p${i}`, nombre: f.nombre, texto: f.texto }));
   return { filas, resto: Math.max(0, con.length - lim) };
 }
 export function agotadosCedis(v) { const k = leeNum(v); return k == null || !Number.isFinite(k) || k < 0 ? null : Math.round(k) + 0; }

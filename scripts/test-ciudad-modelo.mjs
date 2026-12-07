@@ -5268,6 +5268,11 @@ test('Pulido · «Hoy en Acteck»: 👤 con el texto del globo, nombre de pila s
   assert.equal(r.filas[1].texto, globoPersona(ps[1]));
   assert.equal(r.resto, 1);
   assert.equal(hoyPersonasFilas([ps[0]]).filas[0].nombre, 'Juan');
+  { // como la etiqueta del escritorio: el otro «Juan» sin tarea también cuenta para desambiguar
+    const dos = [{ id: 'a', nombre: 'Juan Pérez', actividad: 'Cotizar' }, { id: 'b', nombre: 'Juan López', actividad: null }];
+    assert.deepEqual(hoyPersonasFilas(dos).filas.map((f) => f.nombre), ['Juan Pérez']);
+    assert.equal(hoyPersonasFilas(dos).filas[0].nombre, MODELO.nombresEscritorio(dos)[0]);
+  }
   assert.deepEqual(hoyPersonasFilas(null), { filas: [], resto: 0 });
   assert.deepEqual(hoyPersonasFilas('x', NaN), { filas: [], resto: 0 });
 });
