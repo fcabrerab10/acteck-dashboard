@@ -244,7 +244,9 @@ export function canalTexto(canal) {
 
 /**
  * Resumen del mes por canal, SIN información sensible (ni márgenes ni costos ni cartera).
- * { mes (1-12), anio, mtd, cuota, ytd, yoyYtd (0-100), canales: [{ canal, monto, cuota?, yoy? }], marca }
+ * { mes (1-12), anio, mtd, cuota, ytd, yoyYtd (0-100), ventaNeta?, canales: [{ canal, monto, ventaNeta?, cuota?, yoy? }], marca }
+ * Con `ventaNeta` (2026-12-07) el % de cuota se mide contra ella y va en su propio renglón:
+ *   Venta neta: $35.0 mdp · 52% de cuota
  *
  *   *Acteck · Sell In Septiembre 2026*
  *   Facturado: $39.1 mdp · 58% de cuota
@@ -253,20 +255,24 @@ export function canalTexto(canal) {
  *   Por canal:
  *   • Mayoreo · $5.6 mdp · 58% de cuota        ← si el canal no tiene cuota, va el YoY: "· +12% vs 2025"
  */
-export function textoResumenMesCanal({ mes, anio, mtd, cuota, ytd, yoyYtd, canales = [], marca = 'Acteck' } = {}) {
+export function textoResumenMesCanal({ mes, anio, mtd, cuota, ytd, yoyYtd, ventaNeta = null, canales = [], marca = 'Acteck' } = {}) {
   const m = MESES_LARGO[(Number(mes) || 1) - 1];
   const conCuota = esNum(cuota) && Number(cuota) > 0;
   const lineas = [
     `*${marca} · Sell In ${m} ${anio}*`,
-    `Facturado: ${mdp(mtd)}${conCuota ? ` · ${pctEntero((Number(mtd) / Number(cuota)) * 100)} de cuota` : ''}`,
+    `Facturado: ${mdp(mtd)}${conCuota && !esNum(ventaNeta) ? ` · ${pctEntero((Number(mtd) / Number(cuota)) * 100)} de cuota` : ''}`,
+    ...(esNum(ventaNeta) ? [`Venta neta: ${mdp(ventaNeta)}${conCuota ? ` · ${pctEntero((Number(ventaNeta) / Number(cuota)) * 100)} de cuota` : ''}`] : []),
     `Acumulado ${anio}: ${mdp(ytd)}${esNum(yoyYtd) ? `${yoyTxt(yoyYtd)}${anio - 1})` : ''}`,
   ];
   const lista = (canales || []).filter((c) => esNum(c.monto) && Number(c.monto) !== 0).slice().sort((a, b) => Number(b.monto) - Number(a.monto));
   if (lista.length) {
     lineas.push('', 'Por canal:');
     lista.forEach((c) => {
-      const cola = esNum(c.cuota) && Number(c.cuota) > 0
-        ? ` · ${pctEntero((Number(c.monto) / Number(c.cuota)) * 100)} de cuota`
+      // Con venta neta en el encabezado, el canal también se mide con la suya; si no la trae no se pinta el % (no se
+      // compara en silencio contra lo facturado).
+      const base = esNum(ventaNeta) ? (esNum(c.ventaNeta) ? Number(c.ventaNeta) : null) : Number(c.monto);
+      const cola = esNum(c.cuota) && Number(c.cuota) > 0 && base != null
+        ? ` · ${pctEntero((base / Number(c.cuota)) * 100)} de cuota`
         : esNum(c.yoy) ? ` · ${Number(c.yoy) >= 0 ? '+' : ''}${Math.round(Number(c.yoy))}% vs ${anio - 1}` : '';
       lineas.push(`• ${canalTexto(c.canal)} · ${mdp(c.monto)}${cola}`);
     });

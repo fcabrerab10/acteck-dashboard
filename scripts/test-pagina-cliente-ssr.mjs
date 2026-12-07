@@ -30,13 +30,13 @@ const pintar = (el) => renderToString(React.createElement(ThemeProvider, null, e
 const HOY = new Date(2026, 9, 8, 12);
 
 test('SiSoAnioVista pinta la gráfica, la frase y el meta', () => {
-  const mensual = new Map(); for (let m = 1; m <= 9; m += 1) mensual.set(idxMes(2026, m), { fact_neta: 12e6 });
+  const mensual = new Map(); for (let m = 1; m <= 9; m += 1) mensual.set(idxMes(2026, m), { fact_neta: 12e6, venta_neta: 11e6 });
   const cuotas = new Map(); for (let m = 1; m <= 12; m += 1) cuotas.set(`00417|2026|${m}`, 10e6);
   const serie = serieSiSoAnio({ mensual, mensualSO: [{ cuenta: 'cva', anio: 2026, mes: 9, importe: 30e6 }], cuenta: 'cva', cuotas, cliente: '00417', anio: 2026, hastaMes: 10 });
   const html = pintar(React.createElement(SiSoAnioVista, { serie, frase: fraseSiSo(serie, { anio: 2026, hastaMes: 10 }), anio: 2026, tieneSellOut: true }));
   assert.match(html, /Sell in vs sell out del año, con la cuota/);
   assert.match(html, /Arriba de cuota desde ene/); assert.match(html, /SO\/SI 2\.5/);
-  assert.match(html, /punteado verde = cuota/);
+  assert.match(html, /punteado verde = cuota \(se mide con venta neta\)/);
   assert.ok(!/NaN|undefined/.test(html));
   const sin = pintar(React.createElement(SiSoAnioVista, { serie: serieSiSoAnio({ mensual, cliente: 'x', anio: 2026 }), frase: 'F.', anio: 2026, tieneSellOut: false }));
   assert.match(sin, /no reporta sell out/); assert.match(sin, /sin cuota cargada/);

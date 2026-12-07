@@ -47,7 +47,7 @@ const HOY = new Date(2026, 9, 9, 12); // 9 oct 2026
 const ANIO = 2026, MES = 10;
 
 // ── Lista · mv_analisis_cliente_mes (cliente × mes, 2 años) + cuotas ──
-const fila = (cliente, nombre, canal, anio, mes, fact, key = null) => ({ cliente, cliente_nombre: nombre, cliente_key: key || 'mayoreo', canal, anio, mes, fact_neta: fact });
+const fila = (cliente, nombre, canal, anio, mes, fact, key = null) => ({ cliente, cliente_nombre: nombre, cliente_key: key || 'mayoreo', canal, anio, mes, fact_neta: fact, venta_neta: Math.round(fact * 0.9) });   // la cuota se mide con venta_neta
 const ROWS = [];
 const mensualDe = (cliente, nombre, canal, base, key, { desde2026 = 1, sinOct = false, caida = 1 } = {}) => {
   for (let m = 1; m <= 12; m += 1) ROWS.push(fila(cliente, nombre, canal, 2025, m, base * 0.9, key));
@@ -76,6 +76,13 @@ test('calculo · resumenLista: activos, riesgo, nuevos, cuota, frase y canales',
   const cva = r.clientes.find((c) => c.cliente === '00417');
   assert.equal(cva.trazo6.length, 6);
   assert.ok(cva.pctCuota != null && cva.pctCuota < 100);
+  // La cuota se mide con VENTA NETA (2026-12-07): oct = 1.2 M facturado → 1.08 M netos de 4.4 M de cuota = 25 % (con lo facturado daría 27 %).
+  assert.equal(Math.round(cva.pctCuota), 25);
+  assert.equal(r.hero.ventaConCuota, 1_080_000 + 675_000 + 405_000, 'venta neta de los tres con cuota');
+  // Filas sin venta_neta (caché vieja, otra vista): el % queda sin medir, nunca en 0 % ni con lo facturado.
+  const sinNeta = calc.resumenLista({ rows: ROWS.map(({ venta_neta, ...x }) => x), cuotasRows: CUOTAS, anio: ANIO, mes: MES, modo: 'mes', hoy: HOY });
+  assert.equal(sinNeta.clientes.find((c) => c.cliente === '00417').pctCuota, null);
+  assert.equal(sinNeta.hero.ventaConCuota, null); assert.equal(sinNeta.kpis.pctCuotaYtd, null);
   // A mismo día: oct 2025 completo (3.6M) × 9/31 → yoy de 1.2M contra 1.045M ≈ +15 %
   assert.ok(cva.yoy > 10 && cva.yoy < 20, `yoy a mismo día: ${cva.yoy}`);
   const nuevo = r.clientes.find((c) => c.cliente === '00999');
@@ -134,6 +141,7 @@ test('calculo · ritmoCompras, sellOutMesCuenta, serieAnioSiSo y frases', () => 
   const serie = calc.serieAnioSiSo({ mensual, soMensual: SO_MENSUAL, cuenta: 'cva', mapa, codigo: '00417', anio: 2026, hoy: HOY });
   assert.equal(serie.length, 12);
   assert.equal(serie[9].si, 480_000); assert.equal(serie[9].so, 620_000); assert.equal(serie[9].cuota, 4_400_000); assert.ok(serie[9].enCurso);
+  assert.equal(serie[9].vn, 440_000, 'venta neta del mes: contra ella va la cuota');
   assert.equal(serie[10].si, null, 'noviembre no existe aún'); assert.equal(serie[11].so, null);
   assert.equal(Math.round(serie[6].soSi * 100), 105);
   const f = calc.fraseCliente({ nombre: 'CVA', anio: 2026, mes: 10, mtd: 480_000, pctCuota: 10.9, yoy: 18, soSi: 129, semanas: 6.2, enCurso: true });
@@ -156,10 +164,13 @@ test('vista · ResumenVista renderiza hero, 4 KPIs, gráfica, movimiento, catego
   const so = calc.sellOutMesCuenta(SO_MENSUAL, 'cva', 2026, 10, HOY);
   const serie = calc.serieAnioSiSo({ mensual, soMensual: SO_MENSUAL, cuenta: 'cva', mapa: null, codigo: '00417', anio: 2026, hoy: HOY });
   const movs = movimientos({ grupos: [{ tipo: 'SKU', filas: DETALLE, clave: 'articulo', valor: 'fact_neta', piezas: 'piezas_venta_neta', etiqueta: (k) => RD.get(k)?.descripcion || '' }], anio: 2026, mes: 10 });
-  const s = render(ResumenVista, { nombre: 'CVA', anio: 2026, mes: 10, enCurso: true, mtd: 480_000, yoyMes: 18, cuotaMes: 4_400_000, so, ritmo: calc.ritmoCompras(DIARIO, HOY), serie, movs,
+  const s = render(ResumenVista, { nombre: 'CVA', anio: 2026, mes: 10, enCurso: true, mtd: 480_000, mtdNeta: 440_000, yoyMes: 18, cuotaMes: 4_400_000, so, ritmo: calc.ritmoCompras(DIARIO, HOY), serie, movs,
     catSi: [{ label: 'Monitores', v: 14_200_000 }, { label: 'Fuentes', v: 6_100_000 }], catSo: [{ label: 'Monitores', v: 10_000_000 }], mensual, cuotasRows: CUOTAS, codigo: '00417', onCompartir() {} });
   sano(s, 'ResumenVista');
-  assert.match(s, /CVA va al 11 % de su cuota/); assert.match(s, /a mismo día/);
+  assert.match(s, /CVA va al 10 % de su cuota/, '440 K netos de 4.4 M'); assert.match(s, /netos de/); assert.match(s, /a mismo día/);
+  // Sin venta neta no se pinta barra ni % (no se cae a lo facturado).
+  const sinNeta = render(ResumenVista, { nombre: 'CVA', anio: 2026, mes: 10, enCurso: true, mtd: 480_000, yoyMes: 18, cuotaMes: 4_400_000, so, ritmo: calc.ritmoCompras(DIARIO, HOY), serie, movs, catSi: [], catSo: [], mensual, cuotasRows: CUOTAS, codigo: '00417' });
+  assert.ok(!/de su cuota/.test(sinNeta) && !/netos de/.test(sinNeta));
   assert.match(s, /Sell in · oct/); assert.match(s, /Sell out · oct/); assert.match(s, /SO\/SI 1\.29/); assert.match(s, /Inventario en CVA/); assert.match(s, /hace 3 d/); assert.match(s, /cada 9 días/);
   assert.match(s, /Sell in vs sell out · 2026/); assert.match(s, /Dónde está el movimiento/);
   assert.match(s, /Monitor Vivid 27 \(AC-943154\)/); assert.match(s, /150 pz · por primera vez/); assert.match(s, /en sep \$58K · en oct nada/);

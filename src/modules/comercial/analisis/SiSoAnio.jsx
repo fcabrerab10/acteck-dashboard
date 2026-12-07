@@ -27,17 +27,19 @@ export function SiSoAnioVista({ serie = [], frase, anio, tieneSellOut, cargandoS
     `${anio} mes a mes`,
     tieneSellOut ? 'sell out de la cuenta ligada' : 'este cliente no reporta sell out',
     `gris = sell in ${anio - 1}`,
-    tieneCuota ? 'punteado verde = cuota' : 'sin cuota cargada',
+    tieneCuota ? 'punteado verde = cuota (se mide con venta neta)' : 'sin cuota cargada',
   ].join(' · ');
   const series = [
     { key: 'sellIn', label: 'Sell in', tipo: 'principal' },
     ...(tieneSellOut ? [{ key: 'sellOut', label: 'Sell out', tipo: 'linea', color: theme.purple || '#AF52DE' }] : []),
     { key: 'anterior', label: `Sell in ${anio - 1}`, tipo: 'anterior' },
     ...(tieneCuota ? [{ key: 'cuota', label: 'Cuota', tipo: 'cuota' }] : []),
+    // La cuota se mide con venta neta (ya sin notas de crédito ni bonificaciones): sale en la lectura del mes, sin otra línea.
+    ...(tieneCuota && serie.some((d) => d.ventaNeta != null) ? [{ key: 'ventaNeta', label: 'Venta neta', tipo: 'lectura' }] : []),
   ];
   return (
     <Panel titulo="Sell in vs sell out del año, con la cuota" meta={cargandoSellOut ? `${meta} · cargando sell out…` : meta} padding="6px 8px 8px">
-      <GraficaLineas datos={serie.map((d) => ({ x: d.x, sellIn: d.sellIn, sellOut: d.sellOut, anterior: d.anterior, cuota: d.cuota }))} series={series} formato={money} alto={230} />
+      <GraficaLineas datos={serie.map((d) => ({ x: d.x, sellIn: d.sellIn, sellOut: d.sellOut, anterior: d.anterior, cuota: d.cuota, ventaNeta: d.ventaNeta }))} series={series} formato={money} alto={230} />
       {frase && <div style={{ fontSize: 12, color: theme.text, lineHeight: 1.45, padding: '6px 6px 0', borderTop: `1px solid ${theme.border}`, marginTop: 4 }}>{frase}</div>}
     </Panel>
   );

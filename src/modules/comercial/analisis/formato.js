@@ -10,7 +10,8 @@ export const money = (n) => {
 };
 export const moneyFull = (n) => (n == null || isNaN(n) ? '—' : `${n < 0 ? '−' : ''}$${Math.round(Math.abs(n)).toLocaleString('es-MX')}`);
 export const int = (n) => (n == null || isNaN(n) ? '—' : Math.round(n).toLocaleString('es-MX'));
-export const pct = (n, d = 1) => (n == null || isNaN(n) ? '—' : `${n.toFixed(d)}%`);
+// «-0%» no se pinta (venta neta apenas negativa al arrancar el mes redondea a 0%).
+export const pct = (n, d = 1) => { if (n == null || isNaN(n)) return '—'; const s = n.toFixed(d); return `${/^-0(\.0+)?$/.test(s) ? s.slice(1) : s}%`; };
 export const signo = (n, d = 1) => (n == null || isNaN(n) ? '—' : `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(d)}%`);
 export const toneDe = (n) => (n == null ? 'gray' : n >= 0 ? 'green' : 'red');
 

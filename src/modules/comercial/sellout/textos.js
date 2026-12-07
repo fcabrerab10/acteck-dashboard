@@ -14,7 +14,8 @@ const money = (n) => {
   return `${s}$${Math.round(a)}`;
 };
 const int = (n) => (n == null || !Number.isFinite(Number(n)) ? '—' : Math.round(Number(n)).toLocaleString('es-MX'));
-const pct = (n, d = 0) => (n == null || !Number.isFinite(Number(n)) ? '—' : `${Number(n).toFixed(d)} %`);
+// «-0 %» no se pinta: una venta neta apenas negativa al arrancar el mes (notas de crédito) redondea a 0 %.
+const pct = (n, d = 0) => { if (n == null || !Number.isFinite(Number(n))) return '—'; const s = Number(n).toFixed(d); return `${/^-0(\.0+)?$/.test(s) ? s.slice(1) : s} %`; };
 const signo = (n, d = 0) => (n == null || !Number.isFinite(Number(n)) ? 'sin comparativo' : `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(d)} %`);
 const arribaAbajo = (n) => (n == null ? 'sin comparativo' : n >= 0 ? `${Math.abs(n).toFixed(0)} % arriba de` : `${Math.abs(n).toFixed(0)} % abajo de`);
 
@@ -49,7 +50,7 @@ export function textoResumenMes({ anio, mes, tot, canales, top = [], corteDia, c
   L.push(`Piezas: ${int(tot.cantidad)}`);
   L.push(`YTD ${anio}: ${money(tot.ytd)} (${signo(tot.yoyYtd)})`);
   if (tot.soSi != null) L.push(`Sell out / sell in del mes: ${pct(tot.soSi)}`);
-  if (tot.pctCuota != null) L.push(`Cuota de sell in: ${pct(tot.pctCuota)} (${money(tot.sellInConCuota)} de ${money(tot.cuota)}) · ${int(tot.enCuota)} de ${int(tot.conCuota)} cuentas en cuota`);
+  if (tot.pctCuota != null) L.push(`Cuota: ${pct(tot.pctCuota)} (${money(tot.ventaNetaConCuota)} de venta neta de ${money(tot.cuota)}) · ${int(tot.enCuota)} de ${int(tot.conCuota)} cuentas en cuota`);
   if (tot.conInventario > 0) L.push(`Inventario en clientes: ${money(tot.invValor)} · ${int(tot.invPiezas)} pz`);
   L.push('');
   L.push('POR CANAL');
@@ -61,7 +62,7 @@ export function textoResumenMes({ anio, mes, tot, canales, top = [], corteDia, c
   }
   if (cuotas.length) {
     L.push('');
-    L.push('CUOTA DE SELL IN');
+    L.push('CUOTA (CON VENTA NETA)');
     cuotas.slice(0, 8).forEach((f) => L.push(`· ${f.nombre}: ${pct(f.pctCuota)} de ${money(f.cuota)}`));
   }
   L.push('');
@@ -79,7 +80,7 @@ export function textoEstatusCuenta({ fila, anio, mes, corteDia, topSkus = [], al
   L.push(`YTD ${anio}: ${money(fila.ytd)} (${signo(fila.yoyYtd)})`);
   if (fila.sellIn != null) L.push(`Sell in del mes: ${money(fila.sellIn)} · sell out / sell in ${pct(fila.soSi)}`);
   if (fila.pctCuota != null) {
-    L.push(`Cuota de sell in: ${money(fila.cuota)} · cuota ${pct(fila.pctCuota)}${fila.faltaCuota > 0 ? ` · faltan ${money(fila.faltaCuota)}` : ''}`);
+    L.push(`Cuota: ${money(fila.cuota)} · ${pct(fila.pctCuota)} con ${money(fila.ventaNeta)} de venta neta${fila.faltaCuota > 0 ? ` · faltan ${money(fila.faltaCuota)}` : ''}`);
   }
   if (fila.invValor != null) {
     L.push(`Inventario en su almacén: ${money(fila.invValor)} · ${int(fila.invPiezas)} pz · ${int(fila.invSkus)} SKUs`);

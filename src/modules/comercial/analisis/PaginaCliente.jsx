@@ -57,11 +57,11 @@ export default function PaginaCliente({ cliente, anio, mesMax, modo, verSensible
   const excel = () => libroCliente({ cliente, anio, mesMax, verSensible, cuotas, detalleSku, skuSellOut, roadmap: roadmapExp });
 
   const mes = cliente.mensual.get(idxMes(anio, mesMax)) || {}, mesPrev = cliente.mensual.get(idxMes(anio - 1, mesMax)) || {};
-  // El hero habla en VENTA NETA (bruta − devoluciones − notas de crédito − bonificaciones) y margen real; la cuota y la pestaña
-  // Sell In siguen en Fact Neta (lo que compró), que es contra lo que el director mide el alcance · 2026-12-07.
+  // El hero habla en VENTA NETA (bruta − devoluciones − notas de crédito − bonificaciones) y margen real, y la cuota se mide
+  // con ella; la pestaña Sell In sigue en Fact Neta (lo que compró, por SKU y por día) · 2026-12-07.
   const yoyMes = yoyDe(N(mes.venta_neta), N(mesPrev.venta_neta)), yoyYtd = yoyDe(cliente.ytd.venta_neta, cliente.ytdPrev.venta_neta);
   const cuotaYtd = cuotaPeriodo(cuotas, cliente.cliente, anio, mesMax, 'ytd');
-  const pctYtd = cuotaYtd == null ? null : alcanceCuota(cliente.ytd.fact_neta, cuotaYtd);
+  const pctYtd = cuotaYtd == null ? null : alcanceCuota(cliente.ytd.venta_neta, cuotaYtd);
   const titular = cliente.ytd.fact_neta > 0
     ? `${cliente.nombre} lleva ${money(cliente.ytd.venta_neta)} de venta neta en ${anio}${yoyYtd != null ? `, ${signo(yoyYtd, 0)} contra ${anio - 1}` : ''}.`
     : `${cliente.nombre} no ha facturado en ${anio}.`;
@@ -189,9 +189,9 @@ function SellInCliente({ cliente, anio, mesMax, verSensible, cuotas }) {
     <>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8 }}>
         <KpiCard medida={tooltip('fact_neta')} eyebrow={`MTD · ${mesLbl}`} badge={yoyMes != null ? { l: `${signo(yoyMes)} YoY`, tone: toneDe(yoyMes) } : undefined}
-          big={money(N(mes.fact_neta))} bigSmall={`vs ${money(N(mesPrev.fact_neta))}`} sub={cuotaMes != null ? `cuota ${moneyFull(cuotaMes)} · ${pct(alcanceCuota(N(mes.fact_neta), cuotaMes), 0)}` : `${int(N(mes.piezas_venta_neta))} pz`} />
+          big={money(N(mes.fact_neta))} bigSmall={`vs ${money(N(mesPrev.fact_neta))}`} sub={cuotaMes != null ? `cuota ${moneyFull(cuotaMes)} · ${pct(alcanceCuota(N(mes.venta_neta), cuotaMes), 0)} con ${money(N(mes.venta_neta))} netos` : `${int(N(mes.piezas_venta_neta))} pz`} />
         <KpiCard medida={tooltip('fact_neta', 'YTD')} eyebrow={`YTD · ${anio}`} badge={yoyYtd != null ? { l: `${signo(yoyYtd)} YoY`, tone: toneDe(yoyYtd) } : undefined}
-          big={money(cliente.ytd.fact_neta)} bigSmall={`vs ${money(cliente.ytdPrev.fact_neta)}`} sub={cuotaYtd != null ? `cuota ${moneyFull(cuotaYtd)} · ${pct(alcanceCuota(cliente.ytd.fact_neta, cuotaYtd), 0)}` : `${int(cliente.ytd.piezas_venta_neta)} pz`} />
+          big={money(cliente.ytd.fact_neta)} bigSmall={`vs ${money(cliente.ytdPrev.fact_neta)}`} sub={cuotaYtd != null ? `cuota ${moneyFull(cuotaYtd)} · ${pct(alcanceCuota(cliente.ytd.venta_neta, cuotaYtd), 0)} con ${money(cliente.ytd.venta_neta)} netos` : `${int(cliente.ytd.piezas_venta_neta)} pz`} />
         <KpiCard eyebrow={`MoM · vs ${MESES[Math.max(0, mesMax - 2)]}`} big={mom == null ? '—' : signo(mom, 1)} bigColor={mom == null ? undefined : mom >= 0 ? theme.green : theme.red} sub={`${money(N(mesAnt.fact_neta))} el mes anterior`} />
         <KpiCard eyebrow={`Dev + RMA's + bonif · YTD`} big={pct(cliente.ytd.fact_bruta ? ((cliente.ytd.devoluciones + cliente.ytd.rmas + cliente.ytd.bonificaciones) / cliente.ytd.fact_bruta) * -100 : null)} bigSmall="de la fact. bruta"
           sub={`dev ${money(cliente.ytd.devoluciones)} · NC ${money(cliente.ytd.rmas)} · bonif ${money(cliente.ytd.bonificaciones)}`} />

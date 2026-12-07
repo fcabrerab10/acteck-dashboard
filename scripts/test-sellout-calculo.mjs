@@ -54,8 +54,9 @@ const MENSUAL = [
 
 // Cuota de sell in por cuenta (v_cuota_erp_mes). `directo` nunca tiene cuota: agrupa clientes.
 const CUOTAS = [
-  { cuota_cliente: 'ct',         cliente_erp: '00183', cuenta_sellout: 'ct',         anio: 2026, mes: 9, cuota_venta: 1600 },
-  { cuota_cliente: 'digitalife', cliente_erp: '00764', cuenta_sellout: 'digitalife', anio: 2026, mes: 9, cuota_venta: 1000 },
+  // `venta_neta` la pega useCuotas (venta neta del cliente del ERP en el mes); contra ella se mide la cuota desde 2026-12-07.
+  { cuota_cliente: 'ct',         cliente_erp: '00183', cuenta_sellout: 'ct',         anio: 2026, mes: 9, cuota_venta: 1600, venta_neta: 1800 },
+  { cuota_cliente: 'digitalife', cliente_erp: '00764', cuenta_sellout: 'digitalife', anio: 2026, mes: 9, cuota_venta: 1000, venta_neta: 700 },
   { cuota_cliente: 'decme',      cliente_erp: '00714', cuenta_sellout: null,         anio: 2026, mes: 9, cuota_venta: 9999 },
 ];
 
@@ -446,10 +447,11 @@ test('construirFilas pone la cuota del mes y lo que falta', () => {
   const dl = filas.find((f) => f.cuenta === 'digitalife');
   const dir = filas.find((f) => f.cuenta === 'directo');
   assert.equal(ct.cuota, 1600);
-  assert.equal(ct.pctCuota, 125);                     // sell in 2000 / cuota 1600
-  assert.equal(ct.faltaCuota, -400);                  // ya va arriba de la cuota
-  assert.equal(dl.pctCuota, 80);
-  assert.equal(dl.faltaCuota, 200);
+  assert.equal(ct.ventaNeta, 1800);
+  assert.equal(ct.pctCuota, 112.5);                   // venta neta 1800 / cuota 1600 (con el sell in de 2000 daría 125)
+  assert.equal(ct.faltaCuota, -200);                  // ya va arriba de la cuota
+  assert.equal(dl.pctCuota, 70);
+  assert.equal(dl.faltaCuota, 300);
   assert.equal(dir.cuota, null);                      // el directo no tiene cuota
   assert.equal(dir.pctCuota, null);
 });
@@ -459,17 +461,26 @@ test('sin cuotas cargadas la columna queda en null, nunca en 0 %', () => {
   assert.ok(filas.every((f) => f.cuota === null && f.pctCuota === null && f.faltaCuota === null));
 });
 
+test('con cuota pero sin venta neta el % queda sin medir (no se usa el sell in)', () => {
+  const sinNeta = CUOTAS.map(({ venta_neta, ...r }) => r);
+  const filas = construirFilas({ cuentas: CUENTAS, mensual: MENSUAL, dias: DIAS, anio: 2026, mes: 9, corteDia: 10, cuotas: sinNeta });
+  const ct = filas.find((f) => f.cuenta === 'ct');
+  assert.equal(ct.cuota, 1600); assert.equal(ct.ventaNeta, null); assert.equal(ct.pctCuota, null); assert.equal(ct.faltaCuota, null);
+  const t = totalesDeFilas(filas);
+  assert.equal(t.conCuota, 0); assert.equal(t.pctCuota, null); assert.equal(t.faltaCuota, null);
+});
+
 test('el total recalcula el % de cuota sólo con las cuentas que tienen cuota', () => {
   const filas = construirFilas({ cuentas: CUENTAS, mensual: MENSUAL, dias: DIAS, anio: 2026, mes: 9, corteDia: 10, cuotas: CUOTAS });
   const t = totalesDeFilas(filas);
   assert.equal(t.conCuota, 2);
   assert.equal(t.enCuota, 1);                         // sólo CT llega a 100 %
   assert.equal(t.cuota, 2600);
-  assert.equal(t.sellInConCuota, 2800);               // 2000 + 800, sin el directo
-  assert.equal(Math.round(t.pctCuota * 100) / 100, 107.69);
-  assert.equal(t.faltaCuota, -200);
-  // El % del total NO es el promedio de los % de las filas (125 y 80 → 102.5).
-  assert.notEqual(Math.round(t.pctCuota), 103);
+  assert.equal(t.ventaNetaConCuota, 2500);            // 1800 + 700, sin el directo
+  assert.equal(Math.round(t.pctCuota * 100) / 100, 96.15);
+  assert.equal(t.faltaCuota, 100);
+  // El % del total NO es el promedio de los % de las filas (112.5 y 70 → 91.25).
+  assert.notEqual(Math.round(t.pctCuota), 91);
 });
 
 test('el resumen para compartir lleva la cuota y sigue sin nada sensible', () => {
@@ -479,11 +490,11 @@ test('el resumen para compartir lleva la cuota y sigue sin nada sensible', () =>
     anio: 2026, mes: 9, tot, canales: porCanal(filas), top: filas, corteDia: 10,
     cuentasActivas: 3, cuentasTotal: 3, cuotas: filas.filter((f) => f.pctCuota != null),
   });
-  assert.match(txt, /Cuota de sell in: 108 %/);
-  assert.match(txt, /CUOTA DE SELL IN/);
+  assert.match(txt, /Cuota: 96 % \(\$3 K de venta neta de \$3 K\)/);
+  assert.match(txt, /CUOTA \(CON VENTA NETA\)/);
   for (const prohibida of [/margen/i, /contribuci/i, /utilidad/i, /costo/i, /\bMC\b/, /\bMUC\b/]) {
     assert.ok(!prohibida.test(txt), `el resumen no debe mencionar ${prohibida}`);
   }
   const est = textoEstatusCuenta({ fila: filas.find((f) => f.cuenta === 'digitalife'), anio: 2026, mes: 9, corteDia: 10 });
-  assert.match(est, /Cuota de sell in: \$1 K · cuota 80 % · faltan \$200/);
+  assert.match(est, /Cuota: \$1 K · 70 % con \$700 de venta neta · faltan \$300/);
 });

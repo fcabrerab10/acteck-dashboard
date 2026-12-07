@@ -35,12 +35,13 @@ async function cuota(i, ctx) {
   if (!i.cliente) {
     if (!puedeVerSensible(perfil)) return sinPermiso('las cifras de la empresa');
     const [fact, cuo] = await Promise.all([
-      q1(supabase.from('v_facturacion_global_mensual').select('anio,mes,monto').eq('anio', anio)),
+      // La cuota de la empresa se mide con VENTA NETA (bruta − devoluciones − notas de crédito − bonificaciones), igual que Inicio · 2026-12-07.
+      q1(supabase.from('v_erp_medidas_mes').select('anio,mes,venta_neta').eq('anio', anio)),
       q1(supabase.from('v_medidas_cuota_mes').select('anio,mes,cuota_venta,cuota_minima').eq('anio', anio)),
     ]);
     const f = fact.filter((r) => !mes || N(r.mes) === mes), c = cuo.filter((r) => !mes || N(r.mes) === mes);
-    const venta = f.reduce((s, r) => s + N(r.monto), 0), meta = c.reduce((s, r) => s + N(r.cuota_venta), 0);
-    return { titulo: `Empresa · cuota de ${etiqueta}`, cifra: meta > 0 ? pct(venta / meta * 100, 0) : '—', sub: `${moneyCompact(venta)} de ${moneyCompact(meta)}${meta > venta ? ` · faltan ${moneyCompact(meta - venta)}` : ' · cuota cumplida'}`, lineas: [], abrir: ir('Abrir Inicio', 'inicio'), tambien: [ir('Visión General', 'visionGeneral'), ir('Sell In consolidado', 'sellIn')] };
+    const venta = f.reduce((s, r) => s + N(r.venta_neta), 0), meta = c.reduce((s, r) => s + N(r.cuota_venta), 0);
+    return { titulo: `Empresa · cuota de ${etiqueta}`, cifra: meta > 0 ? pct(venta / meta * 100, 0) : '—', sub: `${moneyCompact(venta)} de venta neta de ${moneyCompact(meta)}${meta > venta ? ` · faltan ${moneyCompact(meta - venta)}` : ' · cuota cumplida'}`, lineas: [], abrir: ir('Abrir Inicio', 'inicio'), tambien: [ir('Visión General', 'visionGeneral'), ir('Sell In consolidado', 'sellIn')] };
   }
   const ck = i.cliente;
   if (!puedeVerCliente(perfil, ck)) return sinPermiso(NOMBRE[ck]);

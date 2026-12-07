@@ -62,13 +62,27 @@ export function useMensual(anio) {
  * supabase/migrations/20260912_cuotas_clientes_mapa.sql). ~700 filas para dos años.
  */
 export function useCuotas(anio) {
-  return useQuery(q(['sellout_global', 'cuotas', anio], async () => {
+  // 2026-12-07 (Fernando: «pásalo a venta neta»): la cuota se mide con la VENTA NETA del cliente (bruta − devoluciones −
+  // notas de crédito − bonificaciones), no con la Fact Neta. Cada fila de cuota sale con `venta_neta` = la de su cliente
+  // del ERP en ese mes (v_analisis_cliente_mes, un renglón por cliente y mes). Llave nueva: la forma de la fila cambió.
+  return useQuery(q(['sellout_global', 'cuotas-neta', anio], async () => {
     const { data, error } = await cachedQuery(
       supabase.from('v_cuota_erp_mes').select('cuota_cliente,cliente_erp,cuenta_sellout,anio,mes,cuota_venta,cuota_piezas')
         .in('anio', [anio - 1, anio]),
     );
     if (error) throw error;
-    return data || [];
+    const filas = data || [];
+    const codigos = [...new Set(filas.filter((r) => r.cuenta_sellout && r.cliente_erp).map((r) => String(r.cliente_erp)))];
+    if (!codigos.length) return filas;
+    const { data: vn, error: e2 } = await cachedQuery(
+      supabase.from('v_analisis_cliente_mes').select('cliente,anio,mes,venta_neta').in('cliente', codigos).in('anio', [anio - 1, anio]),
+    );
+    if (e2) throw e2;
+    // Sin ninguna fila de venta neta no se inventa un 0 %: la cuota queda sin medir ("—").
+    if (!(vn || []).length) return filas;
+    const neta = new Map();
+    for (const r of vn) { const k = `${r.cliente}|${Number(r.anio)}|${Number(r.mes)}`; neta.set(k, (neta.get(k) || 0) + (Number(r.venta_neta) || 0)); }
+    return filas.map((r) => (r.cuenta_sellout && r.cliente_erp ? { ...r, venta_neta: neta.get(`${r.cliente_erp}|${Number(r.anio)}|${Number(r.mes)}`) ?? 0 } : r));
     // 5 min como el resto: la app puede editar cuotas_mensuales desde Sell In.
   }, { enabled: !!anio }));
 }

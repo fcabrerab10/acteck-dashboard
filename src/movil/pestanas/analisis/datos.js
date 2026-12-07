@@ -12,10 +12,10 @@ const STALE = 5 * 60 * 1000;
 /** Lista: cliente × mes de los dos años (7 columnas) + cuota del año (v_cuota_erp_mes). 2 consultas. */
 export function useListaAnalisis(anio) {
   return useQuery({
-    queryKey: ['movil', 'analisis-lista', anio], staleTime: STALE, enabled: !!anio,
+    queryKey: ['movil', 'analisis-lista-neta', anio], staleTime: STALE, enabled: !!anio,   // llave nueva: las filas ya traen venta_neta
     queryFn: async () => {
       const [rows, cuotasRows] = await Promise.all([
-        fetchAll('v_analisis_cliente_mes', 'cliente,cliente_nombre,cliente_key,canal,anio,mes,fact_neta', (q) => q.in('anio', [anio - 1, anio])),
+        fetchAll('v_analisis_cliente_mes', 'cliente,cliente_nombre,cliente_key,canal,anio,mes,fact_neta,venta_neta', (q) => q.in('anio', [anio - 1, anio])),
         fetchAll('v_cuota_erp_mes', 'cliente_erp,anio,mes,cuota_venta', (q) => q.eq('anio', anio)),
       ]);
       return { rows, cuotasRows };

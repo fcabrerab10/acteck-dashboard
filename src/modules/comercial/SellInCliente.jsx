@@ -78,6 +78,17 @@ function useCuotasGlobal(anio) {
     },
   });
 }
+/** Venta neta por canal y mes (medidas del director): contra ella se mide la cuota desde el 2026-12-07. ~250 filas. */
+function useVentaNetaCanal(anios) {
+  return useQuery({
+    queryKey: ['sellin_global', 'venta_neta_canal', anios.join(',')],
+    queryFn: async () => {
+      const { data, error } = await cachedQuery(supabase.from('v_erp_medidas_canal_mes').select('anio,mes,canal,venta_neta').in('anio', anios));
+      if (error) throw error;
+      return data || [];
+    },
+  });
+}
 function useErpSkuAnio(anios, enabled) {
   return useQuery({
     queryKey: ['sellin_global', 'erp_sku_anio', anios],
@@ -149,6 +160,17 @@ function SellInGlobal({ sensible }) {
   const { data: cuotasData, isLoading: lCuotas } = useCuotasGlobal(anio);
   const { data: erp = [], isFetching: lErp } = useErpSkuAnio(aniosErp, sensible);
   const { data: stock = [] } = useStockSku();
+  const { data: netaRows } = useVentaNetaCanal(aniosFetch);
+  // `${anio}|${mes}` → venta neta de la empresa, y `${canal}|${anio}|${mes}` → la del canal. null = aún sin dato.
+  const neta = useMemo(() => {
+    if (!netaRows) return null;
+    const total = new Map(), canal = new Map();
+    for (const x of netaRows) {
+      const k = `${N(x.anio)}|${N(x.mes)}`, kc = `${String(x.canal || 'otros').toUpperCase()}|${k}`;
+      total.set(k, N(total.get(k)) + N(x.venta_neta)); canal.set(kc, N(canal.get(kc)) + N(x.venta_neta));
+    }
+    return { total, canal };
+  }, [netaRows]);
   const loading = lFact || lRoad || lCuotas;
 
   // ── Cuota Venta ([Cuota Venta] = Σ BP[IMPORTEDEVENTA]) ──
@@ -191,8 +213,9 @@ function SellInGlobal({ sensible }) {
   const ytd = sum(global.monto[anio], mesActual), ytdPz = sum(global.piezas[anio], mesActual);
   const ytdPrev = sum(global.monto[anioPrev], mesActual);
   const cuotaMes = cuotas.mes(mesActual);
-  const pctMTD = cuotaMes ? (mtd / cuotaMes) * 100 : null;
-  const pctYTD = cuotas.ytd ? (ytd / cuotas.ytd) * 100 : null;
+  // El alcance de cuota se mide con VENTA NETA (ya sin notas de crédito ni bonificaciones), igual que en Inicio.
+  const netaMes = neta ? N(neta.total.get(`${anio}|${mesActual}`)) : null;
+  const pctMTD = cuotaMes && netaMes != null ? (netaMes / cuotaMes) * 100 : null;
   const yoyMes = pctDelta(mtd, mtdPrev), yoyYtd = pctDelta(ytd, ytdPrev);
   const momIdx = mesActual - 2;
   const momPrev = momIdx < 0 ? global.monto[anioPrev][11] : global.monto[anio][momIdx];
@@ -205,9 +228,9 @@ function SellInGlobal({ sensible }) {
   // el mes está en curso, y el «otro» período (YTD cuando se ve el mes y al revés). Sin consultas nuevas.
   const r = useMemo(() => {
     const medidas = [];
-    for (const y of aniosFetch) for (let i = 0; i < 12; i++) medidas.push({ anio: y, mes: i + 1, fact_neta: global.monto[y][i], piezas_venta_neta: global.piezas[y][i] });
+    for (const y of aniosFetch) for (let i = 0; i < 12; i++) medidas.push({ anio: y, mes: i + 1, fact_neta: global.monto[y][i], piezas_venta_neta: global.piezas[y][i], ...(neta ? { venta_neta: N(neta.total.get(`${y}|${i + 1}`)) } : null) });
     return resumenSellIn({ medidas, cuotaCanales: cuotasData?.canales || [], cuotaMensual: cuotasData?.mensual || [] }, { anio, mes: mesActual, modo, hoy, sensible: false });
-  }, [global, cuotasData, aniosFetch, anio, mesActual, modo]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [global, cuotasData, aniosFetch, anio, mesActual, modo, neta]); // eslint-disable-line react-hooks/exhaustive-deps
   const etqPeriodo = modo === 'mes' ? `${MESES[mesActual - 1]}${enCurso ? ' MTD' : ''}` : `YTD ${anio} · ene–${MESES[mesActual - 1]}`;
   const etqOtro = modo === 'mes' ? `YTD ${anio} · ene–${MESES[mesActual - 1]}` : `${MESES[mesActual - 1]}${enCurso ? ' MTD' : ''}`;
   const yoyLbl = `vs ${anioPrev}${enCurso ? ' a mismo día' : ''}`;
@@ -216,17 +239,18 @@ function SellInGlobal({ sensible }) {
 
   const fraseEnCurso = pctMTD != null
     ? (pctMTD >= 100
-      ? `${mesLargo} ya cumplió la cuota: ${fmtMoneyShort(mtd)} facturados, ${pctMTD.toFixed(0)} % del objetivo${diasRestantes ? ` con ${diasRestantes} días por delante` : ''}.`
-      : `${mesLargo} va al ${pctMTD.toFixed(0)} % de la cuota; faltan ${fmtMoneyShort(cuotaMes - mtd)}${diasRestantes ? ` con ${diasRestantes} día${diasRestantes === 1 ? '' : 's'} por delante` : ' y el mes cerró'}.`)
+      ? `${mesLargo} ya cumplió la cuota: ${fmtMoneyShort(netaMes)} de venta neta, ${pctMTD.toFixed(0)} % del objetivo${diasRestantes ? ` con ${diasRestantes} días por delante` : ''}.`
+      : `${mesLargo} va al ${pctMTD.toFixed(0)} % de la cuota; faltan ${fmtMoneyShort(cuotaMes - netaMes)}${diasRestantes ? ` con ${diasRestantes} día${diasRestantes === 1 ? '' : 's'} por delante` : ' y el mes cerró'}.`)
     : `${mesLargo} lleva ${fmtMoneyShort(mtd)} facturados${yoyMes != null ? `, ${yoyMes >= 0 ? 'arriba' : 'abajo'} ${Math.abs(yoyMes).toFixed(0)} % de ${mesLargo} ${anioPrev}` : ''}.`;
   const frase = modo === 'mes' && enCurso ? fraseEnCurso : r.frase;
 
   // ── Por canal (hero → compartir) ──
   const canales = useMemo(() => Array.from(global.canal.entries()).map(([c, m]) => ({
     canal: c, monto: m[anio][mesActual - 1], prev: m[anioPrev][mesActual - 1], ytd: sum(m[anio], mesActual),
+    ventaNeta: neta ? N(neta.canal.get(`${c}|${anio}|${mesActual}`)) : null,
     cuota: cuotas.porCanal.get(c) || null, yoy: pctDelta(m[anio][mesActual - 1], m[anioPrev][mesActual - 1]),
-  })).filter((c) => c.monto || c.prev).sort((a, b) => b.monto - a.monto), [global, anio, anioPrev, mesActual, cuotas]);
-  const textoResumen = () => textoResumenMesCanal({ mes: mesActual, anio, mtd, cuota: cuotaMes || null, ytd, yoyYtd, canales });
+  })).filter((c) => c.monto || c.prev).sort((a, b) => b.monto - a.monto), [global, anio, anioPrev, mesActual, cuotas, neta]);
+  const textoResumen = () => textoResumenMesCanal({ mes: mesActual, anio, mtd, cuota: cuotaMes || null, ytd, yoyYtd, ventaNeta: netaMes, canales });
   const onCompartirResumen = async () => { const r = await compartir(textoResumen(), { titulo: `Sell In ${mesLargo} ${anio}` }); if (r === 'share') toast.ok('Compartido'); };
   const onCopiarResumen = async () => { if (await copiar(textoResumen())) toast.ok('Resumen copiado'); else toast.error('No se pudo copiar'); };
 
@@ -426,9 +450,9 @@ function SellInGlobal({ sensible }) {
       <Hero eyebrow={`Dirección Comercial · Sell In consolidado · ${r.periodoLbl}`} titulo={frase}
         sub={`Facturación de todos los clientes y canales (ERP) · cuota ${cuotas.fuente === 'cuotas_canales' ? 'anual TOTAL / 12' : 'Σ cuota ideal de los clientes'} · ${fmtInt(global.skusAnio)} SKUs con venta en ${anio}`}
         stats={[
-          { k: etqPeriodo, medida: tooltip('fact_neta', modo === 'mes' ? 'mes' : `YTD ${anio}`), v: fmtMoneyShort(r.cur.fact_neta), sub: r.cuotaPeriodo ? `${r.pctCuota.toFixed(0)} % de ${fmtMoneyShort(r.cuotaPeriodo)}` : `${fmtInt(r.cur.piezas)} pz`, color: r.pctCuota == null ? undefined : r.pctCuota >= 100 ? green : r.pctCuota < 60 ? orange : undefined },
+          { k: etqPeriodo, medida: tooltip('fact_neta', modo === 'mes' ? 'mes' : `YTD ${anio}`), v: fmtMoneyShort(r.cur.fact_neta), sub: r.cuotaPeriodo && r.pctCuota != null ? `venta neta ${fmtMoneyShort(r.cur.venta_neta)} · ${r.pctCuota.toFixed(0)} % de cuota` : `${fmtInt(r.cur.piezas)} pz`, color: r.pctCuota == null ? undefined : r.pctCuota >= 100 ? green : r.pctCuota < 60 ? orange : undefined },
           { k: etqOtro, medida: tooltip('fact_neta', modo === 'mes' ? `YTD ${anio}` : 'mes'), v: fmtMoneyShort(r.otro.fact_neta), sub: r.yoyOtro != null ? `${r.yoyOtro >= 0 ? '↑' : '↓'} ${Math.abs(r.yoyOtro).toFixed(1)} % vs ${anioPrev}` : `${fmtInt(r.otro.piezas)} pz`, color: r.yoyOtro == null ? undefined : r.yoyOtro >= 0 ? green : red },
-          { k: modo === 'mes' ? 'Cuota del mes' : 'Cuota a la fecha', medida: tooltip('cuota_venta'), v: r.cuotaPeriodo ? fmtMoneyShort(r.cuotaPeriodo) : '—', sub: r.cuotaPeriodo ? (r.cur.fact_neta >= r.cuotaPeriodo ? `superada por ${fmtMoneyShort(r.cur.fact_neta - r.cuotaPeriodo)}` : `faltan ${fmtMoneyShort(r.cuotaPeriodo - r.cur.fact_neta)}`) : 'sin cuota cargada' },
+          { k: modo === 'mes' ? 'Cuota del mes' : 'Cuota a la fecha', medida: tooltip('cuota_venta'), v: r.cuotaPeriodo ? fmtMoneyShort(r.cuotaPeriodo) : '—', sub: r.cuotaPeriodo ? (!r.hayNeta ? 'venta neta sin cargar' : r.cur.venta_neta >= r.cuotaPeriodo ? `superada por ${fmtMoneyShort(r.cur.venta_neta - r.cuotaPeriodo)}` : `faltan ${fmtMoneyShort(r.cuotaPeriodo - r.cur.venta_neta)} de venta neta`) : 'sin cuota cargada' },
         ]}>
         <div style={{ marginTop: 10, maxWidth: 460 }}>
           <div style={{ position: 'relative', height: 5, borderRadius: 999, background: theme.mode === 'dark' ? 'rgba(29,29,31,0.16)' : 'rgba(245,245,247,0.18)', overflow: 'hidden' }}>
@@ -445,8 +469,8 @@ function SellInGlobal({ sensible }) {
 
       {/* KPIs del período */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8 }}>
-        <KpiCard medida={tooltip('pct_alcance_venta', modo === 'mes' ? undefined : 'YTD')} eyebrow={etqPeriodo} badge={{ l: r.pctCuota != null ? `${r.pctCuota.toFixed(0)} % cuota` : 'sin cuota', tone: tonoPct(r.pctCuota) }} big={fmtMoneyShort(r.cur.fact_neta)} bigSmall={r.cuotaPeriodo ? `/ ${fmtMoneyShort(r.cuotaPeriodo)}` : undefined} sub={`${fmtInt(r.cur.piezas)} piezas`} progress={r.pctCuota ?? undefined} />
-        <KpiCard medida={tooltip('pct_alcance_venta', modo === 'mes' ? 'YTD' : undefined)} eyebrow={etqOtro} badge={{ l: r.pctOtro != null ? `${r.pctOtro.toFixed(0)} % cuota` : 'sin cuota', tone: tonoPct(r.pctOtro) }} big={fmtMoneyShort(r.otro.fact_neta)} bigSmall={r.cuotaOtro ? `/ ${fmtMoneyShort(r.cuotaOtro)}` : undefined} sub={`${fmtInt(r.otro.piezas)} piezas${modo === 'mes' ? ` · ${fmtInt(global.skusAnio)} SKUs` : ''}`} progress={r.pctOtro ?? undefined} />
+        <KpiCard medida={tooltip('pct_cuota_neta', modo === 'mes' ? undefined : 'YTD')} eyebrow={`Venta neta · ${etqPeriodo}`} badge={{ l: r.pctCuota != null ? `${r.pctCuota.toFixed(0)} % cuota` : 'sin cuota', tone: tonoPct(r.pctCuota) }} big={fmtMoneyShort(r.hayNeta ? r.cur.venta_neta : r.cur.fact_neta)} bigSmall={r.cuotaPeriodo ? `/ ${fmtMoneyShort(r.cuotaPeriodo)}` : undefined} sub={`facturado ${fmtMoneyShort(r.cur.fact_neta)} · ${fmtInt(r.cur.piezas)} piezas`} progress={r.pctCuota ?? undefined} />
+        <KpiCard medida={tooltip('pct_cuota_neta', modo === 'mes' ? 'YTD' : undefined)} eyebrow={`Venta neta · ${etqOtro}`} badge={{ l: r.pctOtro != null ? `${r.pctOtro.toFixed(0)} % cuota` : 'sin cuota', tone: tonoPct(r.pctOtro) }} big={fmtMoneyShort(r.hayNeta ? r.otro.venta_neta : r.otro.fact_neta)} bigSmall={r.cuotaOtro ? `/ ${fmtMoneyShort(r.cuotaOtro)}` : undefined} sub={`facturado ${fmtMoneyShort(r.otro.fact_neta)} · ${fmtInt(r.otro.piezas)} piezas${modo === 'mes' ? ` · ${fmtInt(global.skusAnio)} SKUs` : ''}`} progress={r.pctOtro ?? undefined} />
         <KpiCard eyebrow={`${modo === 'mes' ? mesLargo : `YTD ${anio}`} ${yoyLbl} · YoY`} badge={r.yoy != null ? { l: `${r.yoy >= 0 ? '↑' : '↓'} ${Math.abs(r.yoy).toFixed(1)} %`, tone: r.yoy >= 0 ? 'green' : 'red' } : undefined} big={fmtMoneyShort(r.cur.fact_neta)} bigSmall={`vs ${fmtMoneyShort(r.prevComparable)}`} bigColor={r.yoy == null ? undefined : r.yoy >= 0 ? green : red}
           sub={r.piezasPrevComparable ? `${r.cur.piezas >= r.piezasPrevComparable ? '↑' : '↓'} ${fmtInt(Math.abs(r.cur.piezas - r.piezasPrevComparable))} pz ${yoyLbl}` : `${fmtInt(r.cur.piezas)} pz`} />
         <KpiCard eyebrow={`${MESES[mesActual - 1]} vs ${momLabel} · MoM`} badge={mom != null ? { l: `${mom >= 0 ? '↑' : '↓'} ${Math.abs(mom).toFixed(1)} %`, tone: mom >= 0 ? 'green' : 'red' } : undefined} big={fmtMoneyShort(mtd)} bigSmall={`vs ${fmtMoneyShort(momPrev)}`} bigColor={mom == null ? undefined : mom >= 0 ? green : red} sub={momPzPrev ? `${mtdPz >= momPzPrev ? '↑' : '↓'} ${fmtInt(Math.abs(mtdPz - momPzPrev))} pz${enCurso ? ' · mes completo vs parcial' : ''}` : `${fmtInt(mtdPz)} pz`} />

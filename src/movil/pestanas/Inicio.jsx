@@ -119,7 +119,7 @@ export default function Inicio() {
           { k: 'Clientes', v: String(r.clientes.length), sub: 'que ves' },
           { k: 'Avisos', v: String(decision.length), sub: 'hoy' },
         ]}>
-        {sensible && <BarraCuotaM valor={r.cur.fact_neta} cuota={r.cuotaPeriodo} label={modo === 'mes' ? `cuota de ${r.mesL.toLowerCase()}` : (anio === anioHoy ? 'cuota a la fecha' : 'cuota anual')} />}
+        {sensible && <BarraCuotaM valor={r.cur.venta_neta} unidad="netos" cuota={r.cuotaPeriodo} label={modo === 'mes' ? `cuota de ${r.mesL.toLowerCase()}` : (anio === anioHoy ? 'cuota a la fecha' : 'cuota anual')} />}
       </HeroM>
 
       {sensible && (

@@ -8,8 +8,10 @@ const mesLbl = (m) => MESES[m - 1].toLowerCase();
 const fmtM = (n) => moneyCompact1(n, { signo: '−' });   // formato único: src/lib/format.js
 
 /**
- * 12 filas { x, mes, sellIn, sellOut, anterior, cuota }. Los meses después de `hastaMes` llevan sellIn/sellOut null
- * (la línea se detiene); cuota y año anterior van completos. Sin cuenta → sellOut null; sin cuota → cuota null.
+ * 12 filas { x, mes, sellIn, ventaNeta, sellOut, anterior, cuota }. Los meses después de `hastaMes` llevan sellIn/sellOut
+ * null (la línea se detiene); cuota y año anterior van completos. Sin cuenta → sellOut null; sin cuota → cuota null.
+ * `ventaNeta` (bruta − devoluciones − notas de crédito − bonificaciones) es contra lo que se mide la cuota (2026-12-07);
+ * si el mensual no la trae (fichas de clientes propios) va en null y la cuota se compara con `sellIn` SÓLO si se pide.
  */
 export function serieSiSoAnio({ mensual, mensualSO = [], cuenta = null, cuotas = null, cliente, anio, hastaMes = 12, soRepetido = 'sumar' }) {
   // ÚNICA serie sell in vs sell out del año (web y celular; calculoLista.js#serieAnioSiSo es un envoltorio de ésta).
@@ -17,13 +19,18 @@ export function serieSiSoAnio({ mensual, mensualSO = [], cuenta = null, cuotas =
   // primera ('primera'). Con una fila por mes (lo normal) dan lo mismo.
   const so = new Map();
   if (cuenta) for (const r of mensualSO) if (r.cuenta === cuenta && N(r.anio) === anio) { const m = N(r.mes); if (soRepetido === 'primera') { if (!so.has(m)) so.set(m, N(r.importe)); } else so.set(m, N(so.get(m)) + N(r.importe)); }
+  // ¿El mensual trae venta neta? (un mes sin fila cuenta como 0 sólo si los demás sí la traen)
+  let hayNeta = false;
+  if (mensual?.values) for (const v of mensual.values()) if (v && v.venta_neta != null) { hayNeta = true; break; }
   return Array.from({ length: 12 }, (_, i) => {
     const mes = i + 1, k = idxMes(anio, mes);
     const futuro = mes > hastaMes;
     const cuota = cuotas ? cuotas.get(`${cliente}|${anio}|${mes}`) : undefined;
+    const a = mensual?.get?.(k);
     return {
       x: MESES[i], mes,
-      sellIn: futuro ? null : N(mensual?.get?.(k)?.fact_neta),
+      sellIn: futuro ? null : N(a?.fact_neta),
+      ventaNeta: futuro || !a || a.venta_neta == null ? (futuro || !hayNeta ? null : 0) : N(a.venta_neta),
       sellOut: cuenta ? (futuro ? null : N(so.get(mes))) : null,
       anterior: N(mensual?.get?.(k - 12)?.fact_neta),
       cuota: cuota == null ? null : N(cuota),
@@ -31,24 +38,29 @@ export function serieSiSoAnio({ mensual, mensualSO = [], cuenta = null, cuotas =
   });
 }
 
-/** Frase corta: racha contra la cuota + último mes con sell out (desplazó / le vendimos / SO/SI). */
-export function fraseSiSo(serie = [], { anio, hastaMes = 12 } = {}) {
+/**
+ * Frase corta: racha contra la cuota + último mes con sell out (desplazó / le vendimos / SO/SI).
+ * La cuota se compara con `cuotaCon` = 'ventaNeta' (default, 2026-12-07) o 'sellIn'; si el dato no viene, la frase
+ * no habla de cuota (nunca compara en silencio con otra medida).
+ */
+export function fraseSiSo(serie = [], { anio, hastaMes = 12, cuotaCon = 'ventaNeta' } = {}) {
   const conSI = serie.filter((d) => d.mes <= hastaMes && (d.sellIn || 0) > 0);
   if (!conSI.length) return `Sin facturación en ${anio}.`;
   const ult = conSI.at(-1);
   const partes = [];
   // Racha contra la cuota, hacia atrás desde el último mes con venta.
   const conCuota = serie.filter((d) => d.mes <= ult.mes && d.cuota > 0);
-  if (conCuota.length && ult.cuota > 0) {
-    const arriba = ult.sellIn >= ult.cuota;
+  const base = (d) => d[cuotaCon];
+  if (conCuota.length && ult.cuota > 0 && base(ult) != null) {
+    const arriba = base(ult) >= ult.cuota;
     let desde = ult.mes;
     for (let m = ult.mes - 1; m >= 1; m -= 1) {
       const d = serie[m - 1];
       if (!(d.cuota > 0)) break;
-      if ((d.sellIn || 0) >= d.cuota !== arriba) break;
+      if ((base(d) || 0) >= d.cuota !== arriba) break;
       desde = m;
     }
-    const pctUlt = Math.round((ult.sellIn / ult.cuota) * 100);
+    const pctUlt = Math.round((base(ult) / ult.cuota) * 100);
     partes.push(desde === ult.mes
       ? `${arriba ? 'arriba' : 'debajo'} de cuota en ${mesLbl(ult.mes)} (${pctUlt} %)`
       : `${arriba ? 'arriba' : 'debajo'} de cuota desde ${mesLbl(desde)} (${mesLbl(ult.mes)} al ${pctUlt} %)`);

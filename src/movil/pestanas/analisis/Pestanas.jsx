@@ -72,12 +72,13 @@ export function ZoomDiarioM({ titulo, filas, anio, mes, cargando, formato = mone
 }
 
 // ── Cuotas por trimestre (mismo cálculo que la web: cuotasPorTrimestre) ──
-export function CuotasTrimestreM({ mensual, cuotasRows = [], codigo, anio, mes }) {
-  const qs = useMemo(() => cuotasPorTrimestre(mensual, mapaCuotas(cuotasRows), codigo, anio, mes), [mensual, cuotasRows, codigo, anio, mes]);
+// `medida`: 'venta_neta' (default; Análisis por cliente desde 2026-12-07) o 'fact_neta' (fichas de clientes propios).
+export function CuotasTrimestreM({ mensual, cuotasRows = [], codigo, anio, mes, medida = 'venta_neta' }) {
+  const qs = useMemo(() => cuotasPorTrimestre(mensual, mapaCuotas(cuotasRows), codigo, anio, mes, medida), [mensual, cuotasRows, codigo, anio, mes, medida]);
   const logrados = qs.filter((q) => q.logrado === true).length, cerrados = qs.filter((q) => q.cerrado).length;
   return (
     <>
-      <TituloSeccionM style={seg({ margin: '18px 0 0' })} meta={qs.some((q) => q.cuota) ? `${logrados} de ${cerrados} logrados` : 'sin cuota'}>Cuotas por trimestre</TituloSeccionM>
+      <TituloSeccionM style={seg({ margin: '18px 0 0' })} meta={qs.some((q) => q.cuota) ? `${logrados} de ${cerrados} logrados${medida === 'venta_neta' ? ' · venta neta' : ''}` : 'sin cuota'}>Cuotas por trimestre</TituloSeccionM>
       <KpiGrid>
         {qs.map((q) => {
           const tone = q.pct == null ? 'gray' : q.pct >= 100 ? 'green' : q.pct >= 85 ? 'blue' : q.pct >= 60 ? 'orange' : 'red';
@@ -152,7 +153,7 @@ function serie12De(get, anio, mes) {
 
 // ───────────────────────────── Sell In ─────────────────────────────
 /** Vista pura (sin red). mensual = Map idx → { fact_neta, piezas, contribucion… } · detalle = mv_analisis_cliente_sku_mes. */
-export function SellInVista({ codigo, mensual, detalle = [], diario = [], cuotasRows = [], anio, mes, sensible = false, rd = new Map(), cargandoDia = false, cargandoDetalle = false, onSku, hoy = new Date() }) {
+export function SellInVista({ codigo, mensual, detalle = [], diario = [], cuotasRows = [], anio, mes, sensible = false, rd = new Map(), cargandoDia = false, cargandoDetalle = false, onSku, hoy = new Date(), medidaCuota = 'venta_neta' }) {
   const { theme } = useTheme();
   const [unidad, setUnidad] = useState('monto');
   const [busca, setBusca] = useState('');
@@ -167,7 +168,7 @@ export function SellInVista({ codigo, mensual, detalle = [], diario = [], cuotas
   const delYtd = [...mensual.entries()].filter(([k]) => Math.floor(k / 12) === anio && (k % 12) + 1 <= mes).map(([, a]) => a);
   const ventaNetaYtd = delYtd.reduce((s, a) => s + N(a.venta_neta), 0), utilidadYtd = delYtd.reduce((s, a) => s + N(a.utilidad), 0);
   const mapa = useMemo(() => mapaCuotas(cuotasRows), [cuotasRows]);
-  const cuotaYtd = cuotaPeriodo(mapa, codigo, anio, mes, 'ytd'), pctYtd = alcanceCuota(ytdMonto, cuotaYtd);
+  const cuotaYtd = cuotaPeriodo(mapa, codigo, anio, mes, 'ytd'), pctYtd = alcanceCuota(medidaCuota === 'venta_neta' ? ventaNetaYtd : ytdMonto, cuotaYtd);   // la cuota se mide con venta neta (propios: lo facturado, explícito)
   const f = fmtDe(unidad);
   const meses = useMemo(() => ultimosMesesSO(anio, mes, 12), [anio, mes]);
   const porSku = useMemo(() => {
@@ -194,7 +195,7 @@ export function SellInVista({ codigo, mensual, detalle = [], diario = [], cuotas
         {sensible && <KpiM eyebrow="Margen real · YTD" big={ventaNetaYtd ? pct((utilidadYtd / ventaNetaYtd) * 100, 1) : '—'} sub={`venta neta ${moneyCompact(ventaNetaYtd)} · ya sin bonificaciones`} />}
       </KpiGrid>
       {codigo && <ZoomDiarioM titulo="Sell in por día" filas={diario.map((r) => ({ anio: r.anio, mes: r.mes, dia: r.dia, valor: unidad === 'piezas' ? r.piezas : r.fact_neta }))} anio={anio} mes={mes} cargando={cargandoDia} formato={f} hoy={hoy} />}
-      {codigo && <CuotasTrimestreM mensual={mensual} cuotasRows={cuotasRows} codigo={codigo} anio={anio} mes={mes} />}
+      {codigo && <CuotasTrimestreM mensual={mensual} cuotasRows={cuotasRows} codigo={codigo} anio={anio} mes={mes} medida={medidaCuota} />}
       <Evolucion12M titulo="Evolución · 12 meses" datos={evol} unidad={unidad} anio={anio} color={theme.accent} />
       <DetalleSkuM titulo="Productos · 12 meses" filas={porSku} meses={meses.map((m) => `${MESES[m.mes - 1]}${m.anio !== anio ? ` ${String(m.anio).slice(2)}` : ''}`)} unidad={unidad} busca={busca} onBusca={setBusca} onSku={onSku} cargando={cargandoDetalle}
         pie={<>{unidad === 'piezas' ? 'Piezas' : 'Fact. neta'} por mes de lo que nos compra este cliente · <strong>Prom</strong> = promedio de los meses con compra. Toca un SKU para ver disponibilidad y precios.</>} />

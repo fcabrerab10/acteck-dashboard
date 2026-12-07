@@ -379,6 +379,7 @@ export default function VisionGeneral() {
   const [caminoResumen, setCaminoResumen] = useState([]);
   const [cuotas, setCuotas] = useState([]);               // cuotas_canales (TOTAL anual)
   const [cuotasMensuales, setCuotasMensuales] = useState([]); // Σ cuotas_mensuales.cuota_ideal (respaldo, misma regla que Inicio)
+  const [ventaNetaMes, setVentaNetaMes] = useState([]);       // v_erp_medidas_mes: la cuota se mide con venta neta (2026-12-07)
   const [loading, setLoading] = useState(true);
 
   const [sellCanal, setSellCanal] = useState([]);
@@ -413,7 +414,7 @@ export default function VisionGeneral() {
     (async () => {
       // Fact Neta oficial (Factura + Com.Ext33 + devoluciones sin nota de crédito) desde erp_ventas,
       // materializada por (anio, mes, dimension, valor). Rentabilidad: RentabilidadBloque (v_erp_medidas_mes).
-      const [a, p, p2, c, inv, invAgot, q, qm, cRes,
+      const [a, p, p2, c, inv, invAgot, q, qm, vnQ, cRes,
              sCan, sCanPrev, sMay, sRot, sMen, sMenPrev, sSkus, sCli, sPromo, sPromoSkus] = await Promise.all([
         cachedQuery(supabase.from('v_vision_factura_dimension_mes').select(DIM_COLS).eq('anio', anio)),
         cachedQuery(supabase.from('v_vision_factura_dimension_mes').select(DIM_COLS).eq('anio', anio - 1)),
@@ -428,6 +429,7 @@ export default function VisionGeneral() {
         cachedQuery(supabase.from('v_vision_inventario_global').select('skus_agotados')  .single()),
         cachedQuery(supabase.from('cuotas_canales').select('dimension_tipo,meta_facturacion').eq('anio', anio)),
         supabase.from('cuotas_mensuales').select('mes,cuota_ideal').eq('anio', anio), // la app la escribe: sin cache
+        cachedQuery(supabase.from('v_erp_medidas_mes').select('anio,mes,venta_neta').eq('anio', anio)),
         cachedQuery(supabase.from('v_vision_camino_resumen').select('bucket_estatus,valor_mxn,piezas,pos')),
         cachedQuery(supabase.from('v_vision_sellout_canal').select('canal_sellout,importe,clientes_finales,skus').eq('anio', anio)),
         cachedQuery(supabase.from('v_vision_sellout_canal').select('canal_sellout,importe,clientes_finales,skus').eq('anio', anio - 1)),
@@ -447,6 +449,7 @@ export default function VisionGeneral() {
       setInventario(inv.data ? { ...inv.data, skus_agotados: invAgot.data?.skus_agotados ?? null } : null);
       setCuotas(q.data || []);
       setCuotasMensuales(qm.data || []);
+      setVentaNetaMes(vnQ.data || []);
       setCaminoResumen(cRes.data || []);
       setSellCanal(sCan.data || []);
       setSellCanalPrev(sCanPrev.data || []);
@@ -521,6 +524,10 @@ export default function VisionGeneral() {
     const cuotaMes   = cuotaAnualRow > 0 ? cuotaAnualRow / 12 : sumCuotaMensual((c) => N(c.mes) === mesMax);
     const cuotaYTD   = cuotaAnualRow > 0 ? (cuotaAnualRow * mesMax) / 12 : sumCuotaMensual((c) => N(c.mes) <= mesMax);
     const cuotaFuente = cuotaAnualRow > 0 ? 'cuotas_canales' : cuotasMensuales.length ? 'cuotas_mensuales' : null;
+    // El alcance se mide con VENTA NETA (ya sin notas de crédito ni bonificaciones), igual que el hero de Inicio.
+    const hayNeta = ventaNetaMes.length > 0;
+    const netaMes = hayNeta ? ventaNetaMes.filter((r) => N(r.mes) === mesMax).reduce((s, r) => s + N(r.venta_neta), 0) : null;
+    const netaYTD = hayNeta ? ventaNetaMes.filter((r) => N(r.mes) <= mesMax).reduce((s, r) => s + N(r.venta_neta), 0) : null;
 
     return {
       ventaYTD, piezasYTD, ventaPrev, ventaPrev2,
@@ -530,12 +537,12 @@ export default function VisionGeneral() {
       deltaVenta:  ventaPrev > 0 ? ((ventaYTD - ventaPrev) / ventaPrev) * 100 : null,
       deltaVenta2: ventaPrev2 > 0 ? ((ventaYTD - ventaPrev2) / ventaPrev2) * 100 : null,
       deltaMes:    ventaMesPrev > 0 ? ((ventaMes - ventaMesPrev) / ventaMesPrev) * 100 : null,
-      cuotaAnual, cuotaMes, cuotaYTD, cuotaFuente,
-      cumplMes:  cuotaMes > 0 ? (ventaMes / cuotaMes) * 100 : null,
-      faltanteMes: cuotaMes > 0 ? cuotaMes - ventaMes : null,
-      cumplYTD:  cuotaYTD > 0 ? (ventaYTD / cuotaYTD) * 100 : null,
+      cuotaAnual, cuotaMes, cuotaYTD, cuotaFuente, netaMes, netaYTD,
+      cumplMes:  cuotaMes > 0 && netaMes != null ? (netaMes / cuotaMes) * 100 : null,
+      faltanteMes: cuotaMes > 0 && netaMes != null ? cuotaMes - netaMes : null,
+      cumplYTD:  cuotaYTD > 0 && netaYTD != null ? (netaYTD / cuotaYTD) * 100 : null,
     };
-  }, [canalAct, canalPrev, canalPrev2, clientesDim, cuotas, cuotasMensuales, mesMax]);
+  }, [canalAct, canalPrev, canalPrev2, clientesDim, cuotas, cuotasMensuales, ventaNetaMes, mesMax]);
 
   // ── Bloques de la dimensión elegida (share, Δ YoY, MC % si hay permiso)
   const bloques = useMemo(() => {
@@ -916,7 +923,7 @@ function HeroCard({ kpis, anio, mesMaxLabel }) {
               </p>
               {tieneCuota && (
                 <span style={{ fontSize: 12, fontWeight: 500, color: theme.textMuted, fontVariantNumeric: 'tabular-nums' }}>
-                  {fmtCompact(kpis.ventaMes)} facturado
+                  {kpis.netaMes != null ? `${fmtCompact(kpis.netaMes)} de venta neta` : `${fmtCompact(kpis.ventaMes)} facturado`}
                 </span>
               )}
             </div>

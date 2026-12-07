@@ -123,14 +123,16 @@ export default function ResumenSellOut({ cuenta, anio, mes, corteDia, compacto =
           color={fila.soSi != null && fila.soSi < 60 ? theme.orange : undefined} />
       </Caja>
 
-      {/* Cuota de sell in del mes (RevkoBi). Sin cuota cargada lo dice, no desaparece. */}
-      <Caja titulo={`Cuota sell in · ${MESES[mes - 1]} ${anio}`}>
+      {/* Cuota del mes (RevkoBi), medida con venta neta. Sin cuota cargada lo dice, no desaparece. */}
+      <Caja titulo={`Cuota · ${MESES[mes - 1]} ${anio}`}>
         {fila.cuota == null ? (
           <Cifra v="—" sub="este cliente no tiene cuota cargada" color={theme.textMuted} />
+        ) : fila.pctCuota == null ? (
+          <Cifra v="—" sub={`cuota ${fmtMoney(fila.cuota)} · sin venta neta del mes`} color={theme.textMuted} />
         ) : (
           <>
             <Cifra v={fmtPct(fila.pctCuota)}
-              sub={`${fmtMoney(fila.sellIn)} de ${fmtMoney(fila.cuota)}`}
+              sub={`${fmtMoney(fila.ventaNeta)} netos de ${fmtMoney(fila.cuota)}`}
               color={fila.pctCuota >= 100 ? theme.green : fila.pctCuota >= 85 ? undefined : theme.orange} />
             <div style={{ marginTop: 3 }}>
               <Pill tone={toneCuota(fila.pctCuota)} size="xs">

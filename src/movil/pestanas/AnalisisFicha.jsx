@@ -57,11 +57,12 @@ export function MiniLineas({ serie, fmt = moneyCompact, alto = 150, nombre = 'Mo
 const norm = (s) => String(s || 'Sin categoría').trim();
 
 /** Vista pura del Resumen (sin red): la prueba scripts/test-analisis-movil-ssr.mjs. */
-export function ResumenVista({ nombre, anio, mes, enCurso, mtd, yoyMes, cuotaMes, so, ritmo, ritmoC = null, cargandoRitmo = false, serie, movs, catSi, catSo, mensual, cuotasRows, codigo, onCompartir }) {
+export function ResumenVista({ nombre, anio, mes, enCurso, mtd, mtdNeta = null, yoyMes, cuotaMes, so, ritmo, ritmoC = null, cargandoRitmo = false, serie, movs, catSi, catSo, mensual, cuotasRows, codigo, onCompartir }) {
   const { theme } = useTheme();
   const [dimCat, setDimCat] = useState('si');
   const mesL = MESES[mes - 1];
-  const pctCuota = alcanceCuota(mtd, cuotaMes);
+  // La cuota se mide con VENTA NETA (2026-12-07); sin ese dato no se pinta el % (nunca se cae a lo facturado).
+  const pctCuota = alcanceCuota(mtdNeta, cuotaMes);
   const frase = fraseCliente({ nombre, anio, mes, mtd, pctCuota, yoy: yoyMes, soSi: so?.soSi ?? null, semanas: so?.semanas ?? null, enCurso });
   const gris = theme.textSubtle || theme.textMuted;
   const series = [
@@ -72,17 +73,17 @@ export function ResumenVista({ nombre, anio, mes, enCurso, mtd, yoyMes, cuotaMes
   const tooltip = (f) => (
     <>
       <b style={{ fontSize: 12.5 }}>{f.label}{f.enCurso ? ' ·' : ''}</b> · sell in <b style={{ fontSize: 12.5 }}>{f.si != null ? moneyCompact(f.si) : '—'}</b>{f.so != null ? ` · sell out ${moneyCompact(f.so)}` : ''}<br />
-      {f.soSi != null ? `SO/SI ${f.soSi.toFixed(2)}` : ''}{f.cuota ? `${f.soSi != null ? ' · ' : ''}cuota ${moneyCompact(f.cuota)}${f.si != null && f.cuota > 0 ? ` (${Math.round((f.si / f.cuota) * 100)} %)` : ''}` : ''}
+      {f.soSi != null ? `SO/SI ${f.soSi.toFixed(2)}` : ''}{f.cuota ? `${f.soSi != null ? ' · ' : ''}cuota ${moneyCompact(f.cuota)}${f.vn != null && f.cuota > 0 ? ` (${Math.round((f.vn / f.cuota) * 100)} % con ${moneyCompact(f.vn)} netos)` : ''}` : ''}
     </>
   );
   const catFilas = dimCat === 'si' ? catSi : catSo;
   return (
     <>
       <HeroM eyebrow={`${mesL} ${anio}${enCurso ? ' · a mismo día' : ''}`} frase={frase}>
-        <BarraCuotaM valor={mtd} cuota={cuotaMes} label={`cuota de ${mesL.toLowerCase()}`} />
+        <BarraCuotaM valor={mtdNeta} unidad="netos" cuota={cuotaMes} label={`cuota de ${mesL.toLowerCase()}`} />
       </HeroM>
       <KpiGrid data-entrada-kpis style={{ marginTop: 12 }}>
-        <KpiM eyebrow={`Sell in · ${mesL.toLowerCase()}`} big={moneyCompact(mtd)} sub={<span>{yoyMes != null ? <><span style={{ color: yoyMes >= 0 ? theme.green : theme.red }}>{deltaPct(yoyMes)}</span> vs {anio - 1}</> : `sin ${anio - 1}`}{cuotaMes ? ` · ${Math.round(pctCuota)} % de ${moneyCompact(cuotaMes)}` : ''}</span>} />
+        <KpiM eyebrow={`Sell in · ${mesL.toLowerCase()}`} big={moneyCompact(mtd)} sub={<span>{yoyMes != null ? <><span style={{ color: yoyMes >= 0 ? theme.green : theme.red }}>{deltaPct(yoyMes)}</span> vs {anio - 1}</> : `sin ${anio - 1}`}{cuotaMes && pctCuota != null ? ` · ${Math.round(pctCuota)} % de cuota` : ''}</span>} />
         <KpiM eyebrow={`Sell out · ${so?.mesUsado ? MESES[so.mesUsado - 1].toLowerCase() : mesL.toLowerCase()}${so?.esOtroMes ? ' (último)' : ''}`} big={so && so.reporta ? moneyCompact(so.importe) : '—'} sub={so && so.reporta ? <span>{so.soSi != null ? `SO/SI ${(so.soSi / 100).toFixed(2)}` : 'sin sell in ese mes'}{so.yoy != null ? <> · <span style={{ color: so.yoy >= 0 ? theme.green : theme.red }}>{deltaPct(so.yoy)}</span></> : ''}</span> : 'no reporta sell out'} />
         <KpiM eyebrow={`Inventario en ${nombre.split(' ')[0]}`} big={so && so.invPiezas != null ? (so.semanas != null ? `${Math.round(so.semanas)} sem` : `${int(so.invPiezas)} pz`) : '—'} sub={so && so.invPiezas != null ? `${so.invValor ? `${moneyCompact(so.invValor)} · ` : ''}${int(so.invPiezas)} pz${so.invMes && (so.invMes.mes !== mes || so.invMes.anio !== anio) ? ` · ${MESES[so.invMes.mes - 1].toLowerCase()}` : ''}` : 'no reporta inventario'} />
         <KpiM eyebrow="Última compra" big={ritmo?.diasDesde == null ? '—' : ritmo.diasDesde === 0 ? 'hoy' : `hace ${ritmo.diasDesde} d`} sub={ritmo?.diasDesde == null ? 'sin facturas en dos años' : `${ritmo.cadaDias ? `cada ${ritmo.cadaDias} días` : 'una sola compra en 6 m'}${ritmo.mesFacturas ? ` · ${int(ritmo.facturasMes)} factura${ritmo.facturasMes === 1 ? '' : 's'} en ${MESES[ritmo.mesFacturas.mes - 1].toLowerCase()}` : ''}`} />
@@ -154,6 +155,7 @@ export default function AnalisisFicha({ codigo: codigoProp, clienteNombre, canal
     if (!rows.length && !codigo) return null;
     const kMes = idxMes(anio, mes), factor = fraccionMes(anio, mes, hoy);
     const mtd = N(mensual.get(kMes)?.fact_neta), prev = N(mensual.get(kMes - 12)?.fact_neta) * factor;
+    const mtdNeta = rows.length ? N(mensual.get(kMes)?.venta_neta) : null;
     const cuotaMes = cuotaPeriodo(mapa, codigo, anio, mes, 'mes');
     const so = cuenta ? sellOutMesCuenta(soMensual, cuenta, anio, mes, hoy) : null;
     const serie = serieAnioSiSo({ mensual, soMensual, cuenta, mapa, codigo, anio, hoy });
@@ -178,7 +180,7 @@ export default function AnalisisFicha({ codigo: codigoProp, clienteNombre, canal
     const top5 = (() => { const m = new Map(); detalle.forEach((x) => { if (N(x.anio) !== anio) return; const o = m.get(x.articulo) || { sku: x.articulo, piezas: 0, monto: 0, descripcion: rd.get(x.articulo)?.descripcion || '' }; o.piezas += N(x.piezas_venta_neta); o.monto += N(x.fact_neta); m.set(x.articulo, o); }); return [...m.values()].sort((a, b) => b.monto - a.monto).slice(0, 5); })();
     const ytd = [...mensual.entries()].filter(([k]) => Math.floor(k / 12) === anio && (k % 12) + 1 <= mes).reduce((s, [, a]) => s + a.fact_neta, 0);
     const ytdPrev = [...mensual.entries()].filter(([k]) => Math.floor(k / 12) === anio - 1 && (k % 12) + 1 <= mes).reduce((s, [, a]) => s + a.fact_neta, 0);
-    return { mtd, yoyMes: yoyDe(mtd, prev), cuotaMes, so, serie, movs, catSi: [...si].map(([label2, v]) => ({ label: label2, v })), catSo: [...soCat].map(([label2, v]) => ({ label: label2, v })), top5, ytd, yoyYtd: yoyDe(ytd, ytdPrev), enCurso: anio === hoy.getFullYear() && mes === hoy.getMonth() + 1 };
+    return { mtd, mtdNeta, yoyMes: yoyDe(mtd, prev), cuotaMes, so, serie, movs, catSi: [...si].map(([label2, v]) => ({ label: label2, v })), catSo: [...soCat].map(([label2, v]) => ({ label: label2, v })), top5, ytd, yoyYtd: yoyDe(ytd, ytdPrev), enCurso: anio === hoy.getFullYear() && mes === hoy.getMonth() + 1 };
   }, [rows, codigo, mensual, mapa, cuenta, soMensual, detalle, skusSo, rd, anio, mes, hoy]);
 
   const texto = useMemo(() => (r ? textoFichaCliente({ cliente: nombre, mes, anio, mtd: r.mtd, ytd: r.ytd, yoyYtd: r.yoyYtd, top: r.top5 }) : ''), [r, nombre, mes, anio]);
@@ -212,7 +214,7 @@ export default function AnalisisFicha({ codigo: codigoProp, clienteNombre, canal
       {!error && !codigo && !lCod && <Vacio titulo="Cliente sin código en el ERP" sub="No hay ventas con ese nombre en los dos últimos años." />}
       {cargando && !error && <div style={{ padding: '0 16px', display: 'flex', flexDirection: 'column', gap: 10 }}><Skeleton h={150} r={12} /><div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}><Skeleton h={84} r={12} /><Skeleton h={84} r={12} /><Skeleton h={84} r={12} /><Skeleton h={84} r={12} /></div><Skeleton h={200} r={12} /></div>}
       {!cargando && r && pestana === 'resumen' && (
-        <ResumenVista nombre={nombre} anio={anio} mes={mes} enCurso={r.enCurso} mtd={r.mtd} yoyMes={r.yoyMes} cuotaMes={r.cuotaMes} so={r.so} ritmo={ritmo} ritmoC={ritmoC} cargandoRitmo={lDia} serie={r.serie} movs={r.movs}
+        <ResumenVista nombre={nombre} anio={anio} mes={mes} enCurso={r.enCurso} mtd={r.mtd} mtdNeta={r.mtdNeta} yoyMes={r.yoyMes} cuotaMes={r.cuotaMes} so={r.so} ritmo={ritmo} ritmoC={ritmoC} cargandoRitmo={lDia} serie={r.serie} movs={r.movs}
           catSi={r.catSi} catSo={r.catSo} mensual={mensual} cuotasRows={cuotasRows} codigo={codigo} onCompartir={() => setCompartiendo(true)} />
       )}
       {!cargando && r && pestana === 'sellin' && <SellInM codigo={codigo} nombre={clienteNombre || rows[0]?.cliente_nombre || nombre} mensual={mensual} detalle={detalle} diario={diario} cuotasRows={cuotasRows} anio={anio} mes={mes} sensible={sensible} rd={rd} />}

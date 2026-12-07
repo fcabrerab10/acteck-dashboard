@@ -1,5 +1,6 @@
 // Cuotas por trimestre (2026-10-02, Fernando: «quisiera ver si han logrado sus cuotas en los Q»).
-// Entrada: mensual = Map(idxMes → { fact_neta }) del cliente, cuotas = mapa de calc.js (cliente|anio|mes → cuota).
+// Entrada: mensual = Map(idxMes → { venta_neta, fact_neta }) del cliente, cuotas = mapa de calc.js (cliente|anio|mes → cuota).
+// 2026-12-07: el trimestre se mide con VENTA NETA (`medida = 'venta_neta'`); las fichas de clientes propios piden 'fact_neta'.
 import React from 'react';
 import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
@@ -10,10 +11,10 @@ import { money, pct } from './formato';
 const N = (v) => Number(v) || 0;
 const Q = [[1, 2, 3], [4, 5, 6], [7, 8, 9], [10, 11, 12]];
 
-export function cuotasPorTrimestre(mensual, cuotas, cliente, anio, mesMax) {
+export function cuotasPorTrimestre(mensual, cuotas, cliente, anio, mesMax, medida = 'venta_neta') {
   return Q.map((meses, i) => {
-    const venta = meses.reduce((s, m) => s + N(mensual.get(idxMes(anio, m))?.fact_neta), 0);
-    const ventaPrev = meses.reduce((s, m) => s + N(mensual.get(idxMes(anio - 1, m))?.fact_neta), 0);
+    const venta = meses.reduce((s, m) => s + N(mensual.get(idxMes(anio, m))?.[medida]), 0);
+    const ventaPrev = meses.reduce((s, m) => s + N(mensual.get(idxMes(anio - 1, m))?.[medida]), 0);
     const cuota = meses.reduce((s, m) => { const c = cuotaPeriodo(cuotas, cliente, anio, m, 'mes'); return c == null ? s : s + c; }, 0) || null;
     const cerrado = meses[2] < mesMax, enCurso = meses.includes(mesMax);
     const p = cuota ? (venta / cuota) * 100 : null;
@@ -21,13 +22,14 @@ export function cuotasPorTrimestre(mensual, cuotas, cliente, anio, mesMax) {
   });
 }
 
-export default function CuotasTrimestre({ mensual, cuotas, cliente, anio, mesMax }) {
+export default function CuotasTrimestre({ mensual, cuotas, cliente, anio, mesMax, medida = 'venta_neta' }) {
   const { theme } = useTheme();
-  const qs = cuotasPorTrimestre(mensual, cuotas, cliente, anio, mesMax);
+  const qs = cuotasPorTrimestre(mensual, cuotas, cliente, anio, mesMax, medida);
+  const conQue = medida === 'venta_neta' ? 'venta neta' : 'facturado';
   const logrados = qs.filter((q) => q.logrado === true).length, cerrados = qs.filter((q) => q.cerrado).length;
   const hayCuota = qs.some((q) => q.cuota);
   return (
-    <Panel titulo={`Cuotas por trimestre · ${anio}`} meta={hayCuota ? `${logrados} de ${cerrados} trimestre${cerrados === 1 ? '' : 's'} cerrado${cerrados === 1 ? '' : 's'} logrado${logrados === 1 ? '' : 's'}` : 'sin cuota cargada para este cliente'}>
+    <Panel titulo={`Cuotas por trimestre · ${anio}`} meta={hayCuota ? `${logrados} de ${cerrados} trimestre${cerrados === 1 ? '' : 's'} cerrado${cerrados === 1 ? '' : 's'} logrado${logrados === 1 ? '' : 's'} · con ${conQue}` : 'sin cuota cargada para este cliente'}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 8 }}>
         {qs.map((q) => {
           const color = q.pct == null ? theme.textMuted : q.pct >= 100 ? theme.green : q.pct >= 85 ? theme.accent : q.pct >= 60 ? theme.orange : theme.red;

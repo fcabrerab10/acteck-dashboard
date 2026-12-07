@@ -181,7 +181,7 @@ export default function ClientePropioM({ clienteKey: ck, pestanaInicial = 'resum
       )}
       {!cargando && !error && pestana === 'sellin' && (
         <>
-          <SellInVista codigo={codigo} mensual={mensual} detalle={detalle} diario={diario} cuotasRows={cuotasRows} anio={anio} mes={mes} sensible={false} rd={rd} onSku={abrirSku} hoy={hoy} />
+          <SellInVista codigo={codigo} mensual={mensual} detalle={detalle} diario={diario} cuotasRows={cuotasRows} anio={anio} mes={mes} sensible={false} rd={rd} onSku={abrirSku} hoy={hoy} medidaCuota="fact_neta" />
           <div style={{ margin: '18px 16px 0' }}><BotonGrande primario icon={Share2} onClick={compartirAvance}>Compartir avance</BotonGrande></div>
         </>
       )}

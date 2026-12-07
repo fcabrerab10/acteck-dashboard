@@ -42,14 +42,14 @@ export function SellInVista({ r, sensible = true, categorias = [], onSku, onMes 
   const tooltip = (d) => (
     <>
       <b style={{ fontSize: 12.5 }}>{d.label}{d.enCurso ? ' ·' : ''}</b> · {r.anio} <b style={{ fontSize: 12.5 }}>{d.fn != null ? moneyCompact(d.fn) : '—'}</b>{d.pct != null ? ` · ${Math.round(d.pct)}% cuota` : ''}<br />
-      {r.anio - 1} {d.prev != null ? moneyCompact(d.prev) : '—'}{d.yoy != null ? <> · <span style={{ color: d.yoy >= 0 ? theme.green : theme.red }}>{deltaPct(d.yoy)}</span></> : null}{d.cuota ? ` · cuota ${moneyCompact(d.cuota)}` : ''}
+      {r.anio - 1} {d.prev != null ? moneyCompact(d.prev) : '—'}{d.yoy != null ? <> · <span style={{ color: d.yoy >= 0 ? theme.green : theme.red }}>{deltaPct(d.yoy)}</span></> : null}{d.cuota ? ` · cuota ${moneyCompact(d.cuota)}` : ''}{d.vn != null && d.cuota ? ` (${moneyCompact(d.vn)} netos)` : ''}
     </>
   );
   const yoyLbl = r.modo === 'mes' && r.enCurso ? `vs ${r.anio - 1} a mismo día` : `vs ${r.anio - 1}`;
   return (
     <>
       <HeroM eyebrow={`Dirección comercial · ${r.periodoLbl}`} frase={r.frase}>
-        <BarraCuotaM valor={r.cur.fact_neta} cuota={r.cuotaPeriodo} label={r.modo === 'mes' ? `cuota de ${mesL.toLowerCase()}` : 'cuota a la fecha'} />
+        <BarraCuotaM valor={r.cur.venta_neta} unidad="netos" cuota={r.cuotaPeriodo} label={r.modo === 'mes' ? `cuota de ${mesL.toLowerCase()}` : 'cuota a la fecha'} />
       </HeroM>
 
       <KpiGrid data-entrada-kpis style={{ marginTop: 12 }}>
@@ -82,7 +82,7 @@ export function SellInVista({ r, sensible = true, categorias = [], onSku, onMes 
       <DetalleSkuAnual titulo="Detalle por SKU" filas={r.tabla} columnas={r.columnas} categorias={categorias} onSku={onSku}
         pie="Facturación de todos los clientes · Δ = los 12 meses frente a los mismos del año anterior. Toca el encabezado para ordenar y un SKU para abrir su ficha." />
       <div style={{ fontSize: 11.5, color: theme.textSubtle || theme.textMuted, padding: '10px 28px 0', lineHeight: 1.4, fontFamily: TYPO.fontText }}>
-        Medidas del director (Fact. neta, contribución) de v_erp_medidas_mes · cuota {r.cuota.fuente === 'cuotas_canales' ? 'anual de cuotas_canales' : r.cuota.fuente ? 'Σ cuotas_mensuales' : 'no cargada'} · el mes en curso se compara a mismo día.
+        Medidas del director (Fact. neta, contribución) de v_erp_medidas_mes · el % de cuota se mide con venta neta (ya sin notas de crédito ni bonificaciones) · cuota {r.cuota.fuente === 'cuotas_canales' ? 'anual de cuotas_canales' : r.cuota.fuente ? 'Σ cuotas_mensuales' : 'no cargada'} · el mes en curso se compara a mismo día.
       </div>
     </>
   );

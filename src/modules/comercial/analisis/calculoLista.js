@@ -33,7 +33,8 @@ export function fraccionMes(anio, mes, hoy = new Date()) {
 /**
  * Lista de clientes del período (mes o YTD) con hero, KPIs y filas agrupadas por canal.
  * @param {object} p
- * @param {Array}  p.rows        mv_analisis_cliente_mes (2 años) · cliente, cliente_nombre, cliente_key, canal, anio, mes, fact_neta
+ * @param {Array}  p.rows        v_analisis_cliente_mes (2 años) · cliente, cliente_nombre, cliente_key, canal, anio, mes, fact_neta, venta_neta
+ *                               (la cuota se mide con venta_neta; si las filas no la traen, el % de cuota queda en null, no en 0)
  * @param {Array}  p.cuotasRows  v_cuota_erp_mes del año · cliente_erp, anio, mes, cuota_venta
  * @param {number} p.anio · p.mes · {'mes'|'ytd'} p.modo
  * @param {Function} [p.etiqueta] (cliente) → nombre bonito
@@ -42,10 +43,13 @@ export function fraccionMes(anio, mes, hoy = new Date()) {
 export function resumenLista({ rows = [], cuotasRows = [], anio, mes, modo = 'mes', hoy = new Date(), etiqueta = (c) => c.nombre, filtro = null }) {
   const { clientes: todos } = agregarClientes(rows, anio, mes, modo);
   const mapa = mapaCuotas(cuotasRows);
+  const hayNeta = rows.some((r) => r.venta_neta != null);
   const factor = fraccionMes(anio, mes, hoy);
   const iFin = idxMes(anio, mes), iPrevMes = iFin - 1, iPrevAnioMes = idxMes(anio - 1, mes);
   const clientes = todos.filter((c) => !filtro || filtro(c)).map((c) => {
     const cur = c.cur.fact_neta, prevBruto = c.prev.fact_neta;
+    // % de cuota = venta neta ÷ cuota (2026-12-07); «compraron» y el YoY de la lista siguen en lo facturado.
+    const curVn = hayNeta ? c.cur.venta_neta : null, ytdVn = hayNeta ? c.ytd.venta_neta : null;
     const prevMesCompleto = N(c.mensual.get(iPrevAnioMes)?.fact_neta);
     // A mismo día: en modo mes se prorratea el mes del año anterior; en YTD sólo el mes en curso.
     const prev = modo === 'mes' ? prevBruto * factor : prevBruto - prevMesCompleto * (1 - factor);
@@ -60,7 +64,7 @@ export function resumenLista({ rows = [], cuotasRows = [], anio, mes, modo = 'me
     return {
       cliente: c.cliente, nombre: c.nombre, label: etiqueta(c), key: c.key, canal: c.canal, propio: c.propio,
       cur, prev, yoy, ytd, ytdPrev, yoyYtd: yoyDe(ytd, ytdPrev), curMes,
-      cuota, pctCuota: alcanceCuota(cur, cuota), cuotaYtd, pctCuotaYtd: alcanceCuota(ytd, cuotaYtd),
+      curVn, ytdVn, cuota, pctCuota: alcanceCuota(curVn, cuota), cuotaYtd, pctCuotaYtd: alcanceCuota(ytdVn, cuotaYtd),
       // Relevante = cliente de verdad (≥ $50K en el año o con cuota); los conteos del hero y las tarjetas sólo cuentan a éstos,
       // si no el ERP mete 1,700 clientes de mostrador y e-commerce de una sola compra (2026-10-05).
       relevante: ytd >= 50000 || (cuotaYtd != null && cuotaYtd > 0),
@@ -75,8 +79,8 @@ export function resumenLista({ rows = [], cuotasRows = [], anio, mes, modo = 'me
   const nuevos = clientes.filter((c) => c.nuevo);
   const conCuota = clientes.filter((c) => c.cuota != null && c.cuota > 0);
   const conCuotaYtd = clientes.filter((c) => c.cuotaYtd != null && c.cuotaYtd > 0);
-  const cuotaTotal = conCuota.reduce((s, c) => s + c.cuota, 0), ventaConCuota = conCuota.reduce((s, c) => s + c.cur, 0);
-  const cuotaYtdTotal = conCuotaYtd.reduce((s, c) => s + c.cuotaYtd, 0), ytdConCuota = conCuotaYtd.reduce((s, c) => s + c.ytd, 0);
+  const cuotaTotal = conCuota.reduce((s, c) => s + c.cuota, 0), ventaConCuota = hayNeta ? conCuota.reduce((s, c) => s + N(c.curVn), 0) : null;   // venta NETA de los clientes con cuota
+  const cuotaYtdTotal = conCuotaYtd.reduce((s, c) => s + c.cuotaYtd, 0), ytdConCuota = hayNeta ? conCuotaYtd.reduce((s, c) => s + N(c.ytdVn), 0) : null;
   const total = clientes.reduce((s, c) => s + c.cur, 0), totalPrev = clientes.reduce((s, c) => s + c.prev, 0);
   const grandes = [...conCuota].sort((a, b) => b.ytd - a.ytd).slice(0, 12);
   const bajoCuota = grandes.filter((c) => c.pctCuota != null && c.pctCuota < 100).length;
@@ -185,7 +189,7 @@ export function serieAnioSiSo({ mensual, soMensual = [], cuenta, mapa, codigo, a
   // campos, el corte (el mes de hoy) y se añaden SO/SI y «en curso».
   return serieSiSoAnio({ mensual, mensualSO: soMensual, cuenta: cuenta || null, cuotas: mapa || null, cliente: codigo, anio, hastaMes: limite, soRepetido: 'primera' }).map((d) => {
     const si = d.sellIn, so = d.sellOut;
-    return { label: d.x, mes: d.mes, si, so, cuota: d.cuota, soSi: si && so != null && si > 0 ? so / si : null, enCurso: d.mes <= limite && d.mes === limite && anio === hoy.getFullYear() };
+    return { label: d.x, mes: d.mes, si, vn: d.ventaNeta, so, cuota: d.cuota, soSi: si && so != null && si > 0 ? so / si : null, enCurso: d.mes <= limite && d.mes === limite && anio === hoy.getFullYear() };
   });
 }
 

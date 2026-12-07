@@ -216,6 +216,7 @@ export const ETIQUETA = {
   cuota_contribucion: 'Cuota Contribucion',
   cuota_pct_contribucion: 'Cuota % Contribucion',
   pct_alcance_venta: '% Alcance Venta',
+  pct_cuota_neta: '% de cuota',
   pct_alcance_piezas: '% Alcance Piezas',
   diferencia_cuota: '+/- $ Venta',
   diferencia_piezas: '+/- Piezas',
@@ -268,6 +269,9 @@ export const FORMULA = {
   cuota_contribucion: 'Cuota Venta − Cuota Costo',
   cuota_pct_contribucion: 'Cuota Contribucion / Cuota Venta',
   pct_alcance_venta: 'Fact Neta / Cuota Venta',
+  // 2026-12-07 (Fernando): en pantalla el alcance de cuota se mide con VENTA NETA (ya sin notas de crédito ni
+  // bonificaciones). `pct_alcance_venta` queda como la medida oficial del director (Fact Neta / Cuota Venta).
+  pct_cuota_neta: 'Venta Neta / Cuota Venta · venta neta = bruta − devoluciones − notas de crédito − bonificaciones',
   pct_alcance_piezas: 'Piezas Venta Neta / Cuota Piezas',
   diferencia_cuota: 'Fact Neta − Cuota Venta',
   diferencia_piezas: 'Piezas Venta Neta − Cuota Piezas',

@@ -135,10 +135,10 @@ const D_SI = { medidas: MEDIDAS, cuotaCanales: [], cuotaMensual: CUOTA_MENSUAL, 
 test('sell in · septiembre cerrado: cuota, margen, YoY, clientes', () => {
   const r = si.resumenSellIn(D_SI, { anio: ANIO, mes: 9, modo: 'mes', hoy: HOY, sensible: true });
   assert.equal(r.enCurso, false);
-  assert.equal(Math.round(r.pctCuota), 72, '46 M de 64 M');
+  assert.equal(Math.round(r.pctCuota), 67, 'venta neta 42.8 M de 64 M (lo facturado, 46 M, daría 72 %)');
   assert.ok(Math.abs(r.cur.mc - 19) < 0.01, 'MC se recalcula al agregar');
   assert.ok(Math.abs(r.yoy + 23.3) < 0.1, `−23 % vs sep 2025 (${r.yoy})`);
-  assert.equal(r.frase, 'Septiembre cerró al 72 % de cuota con margen del 19.0 %, 23 % abajo de sep 2025.');
+  assert.equal(r.frase, 'Septiembre cerró al 67 % de cuota con margen del 19.0 %, 23 % abajo de sep 2025.');
   assert.equal(r.clientes.conCompra, 4); assert.equal(r.clientes.activosAnio, 4); assert.equal(r.clientes.nuevos, 1);
   assert.equal(Math.round(r.otro.fact_neta / 1e6), 414, 'KPI 2 = YTD');
   assert.equal(r.mixes.canal[0].label, 'Mayoreo'); assert.equal(r.serie[9].fn, 12e6); assert.equal(r.serie[10].fn, null);
@@ -151,17 +151,17 @@ test('sell in · octubre en curso se prorratea a mismo día y YTD compara meses 
   assert.equal(r.enCurso, true);
   // 12 M vs 60 M × 9/31 = 17.4 M → −31 %
   assert.ok(Math.abs(r.yoy + 31.1) < 0.2, `YoY a mismo día (${r.yoy})`);
-  assert.match(r.frase, /^Octubre va al 19 % de cuota con margen del 19\.0 %, 31 % abajo de oct 2025 a mismo día\.$/);
+  assert.match(r.frase, /^Octubre va al 17 % de cuota con margen del 19\.0 %, 31 % abajo de oct 2025 a mismo día\.$/);
   assert.equal(r.clientes.conCompra, 3, 'Digitalife no compró en octubre');
   const y = si.resumenSellIn(D_SI, { anio: ANIO, mes: 10, modo: 'ytd', hoy: HOY, sensible: true });
-  assert.equal(Math.round(y.cur.fact_neta / 1e6), 426); assert.equal(Math.round(y.pctCuota), 67, '426 de 640');
+  assert.equal(Math.round(y.cur.fact_neta / 1e6), 426); assert.equal(Math.round(y.pctCuota), 62, 'venta neta 396 de 640');
 });
 
 test('sell in · la vista pura renderiza con y sin permiso sensible', () => {
   const r = si.resumenSellIn(D_SI, { anio: ANIO, mes: 9, modo: 'mes', hoy: HOY, sensible: true });
   const html = render(SellInVista, { r, sensible: true, categorias: categoriasDe(ROADMAP), onSku() {} });
   sano(html, 'SellInVista');
-  assert.ok(html.includes('Margen MC') && html.includes('Clientes con compra') && html.includes('72% cuota'));
+  assert.ok(html.includes('Margen MC') && html.includes('Clientes con compra') && html.includes('67% cuota') && html.includes('netos'));
   assert.ok(html.includes('stroke-dasharray'), 'la cuota va punteada en la gráfica');
   const html2 = render(SellInVista, { r: si.resumenSellIn(D_SI, { anio: ANIO, mes: 9, modo: 'mes', hoy: HOY, sensible: false }), sensible: false, categorias: [], onSku() {} });
   sano(html2, 'SellInVista sin sensible');

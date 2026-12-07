@@ -15,7 +15,7 @@ export function libroCliente({ cliente, anio, mesMax, verSensible = false, cuota
   const cuentaSellOut = CUENTA_POR_ERP[cliente.cliente] || null;
   const mes = cliente.mensual.get(idxMes(anio, mesMax)) || {}, mesPrev = cliente.mensual.get(idxMes(anio - 1, mesMax)) || {};
   const cuotaYtd = cuotas ? cuotaPeriodo(cuotas, cliente.cliente, anio, mesMax, 'ytd') : null;
-  const pctYtd = cuotaYtd == null ? null : alcanceCuota(cliente.ytd.fact_neta, cuotaYtd);
+  const pctYtd = cuotaYtd == null ? null : alcanceCuota(cliente.ytd.venta_neta, cuotaYtd);
   const rd = new Map((roadmap || []).map((r) => [r.sku, r]));
   const kFin = idxMes(anio, mesMax);
   const meses12 = ultimosMeses(anio, mesMax, 12);
@@ -38,7 +38,7 @@ export function libroCliente({ cliente, anio, mesMax, verSensible = false, cuota
       { k: `Fact. neta YTD ${anio}`, v: moneyFull(cliente.ytd.fact_neta) }, { k: `Fact. neta YTD ${anio - 1}`, v: moneyFull(cliente.ytdPrev.fact_neta) },
       { k: 'Notas de crédito YTD', v: moneyFull(cliente.ytd.rmas) }, { k: 'Bonificaciones YTD', v: moneyFull(cliente.ytd.bonificaciones) },
       { k: `Venta neta YTD ${anio}`, v: moneyFull(cliente.ytd.venta_neta) }, { k: `Venta neta YTD ${anio - 1}`, v: moneyFull(cliente.ytdPrev.venta_neta) },
-      { k: 'Piezas YTD', v: int(cliente.ytd.piezas_venta_neta) }, { k: 'Cuota YTD', v: cuotaYtd == null ? '—' : `${moneyFull(cuotaYtd)} · ${pct(pctYtd, 0)}` },
+      { k: 'Piezas YTD', v: int(cliente.ytd.piezas_venta_neta) }, { k: 'Cuota YTD (alcance con venta neta)', v: cuotaYtd == null ? '—' : `${moneyFull(cuotaYtd)} · ${pct(pctYtd, 0)}` },
       ...(verSensible ? [{ k: 'Margen real YTD (utilidad ÷ venta neta)', v: pct(margenDe(cliente.ytd)) }, { k: 'Utilidad comercial YTD', v: moneyFull(cliente.ytd.utilidad_comercial) }, { k: '% MC YTD (antes de NC y bonif.)', v: pct(mcDe(cliente.ytd)) }, { k: 'Contribución YTD', v: moneyFull(cliente.ytd.contribucion) }] : []),
       { k: 'Última compra', v: cliente.ultimaCompra ? `${MESES[cliente.ultimaCompra.mes - 1]} ${cliente.ultimaCompra.anio}` : '—' }, { k: 'Meses con compra (12)', v: String(cliente.mesesCompra12) },
       { k: 'Sell out', v: cuentaSellOut ? 'reporta' : 'no reporta' },

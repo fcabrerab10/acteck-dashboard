@@ -156,7 +156,7 @@ export function CanalesPanel({ r, onNavegar }) {
     { key: 'fact', label: 'Fact Neta', bold: true, render: (c) => $c(c.fact) },
     { key: 'share', label: '% total', render: (c) => (r.totalCanales ? pct((c.fact / r.totalCanales) * 100, 0) : '—') },
     ...(hayCuota ? [{ key: 'cuota', label: 'Cuota', render: (c) => (c.cuota != null ? $c(c.cuota) : '—') }] : []),
-    { key: 'pct', label: hayCuota ? '% cuota' : r.yoyLabel, render: (c) => (hayCuota
+    { key: 'pct', label: hayCuota ? '% cuota' : r.yoyLabel, title: hayCuota ? 'Venta neta del canal ÷ su cuota' : undefined, render: (c) => (hayCuota
       ? <Pill tone={toneCuota(c.pct)}>{c.pct != null ? `${Math.round(c.pct)}%` : '—'}</Pill>
       : <Pill tone={toneDe(c.yoy)}>{signo(c.yoy, 0)}</Pill>) },
     ...(hayCuota ? [{ key: 'yoy', label: r.yoyLabel, render: (c) => <span style={{ color: c.yoy == null ? theme.textMuted : c.yoy >= 0 ? theme.green : theme.red }}>{signo(c.yoy, 0)}</span> }] : []),
@@ -291,7 +291,7 @@ export function ComparativoAnual({ r, mesSel, onMes }) {
     { key: 'fn', label: String(r.anio), bold: true, render: (m) => (m.fn ? $c(m.fn) : '—') },
     { key: 'prev', label: String(r.anio - 1), render: (m) => <span style={{ color: theme.textMuted }}>{m.prev ? $c(m.prev) : '—'}</span> },
     { key: 'yoy', label: 'Δ', width: 70, render: (m) => (m.yoy == null ? <span style={{ color: theme.textMuted }}>—</span> : <Pill size="xs" tone={toneDe(m.yoy)}>{signo(m.yoy, 0)}</Pill>) },
-    ...(c.cuotaAnual ? [{ key: 'pct', label: '% cuota', width: 72, render: (m) => (m.pct == null ? <span style={{ color: theme.textMuted }}>—</span> : <Pill size="xs" tone={toneCuota(m.pct)}>{Math.round(m.pct)}%</Pill>) }] : []),
+    ...(c.cuotaAnual ? [{ key: 'pct', label: '% cuota', title: 'Venta neta del mes (ya sin notas de crédito ni bonificaciones) ÷ cuota del mes', width: 72, render: (m) => (m.pct == null ? <span style={{ color: theme.textMuted }}>—</span> : <Pill size="xs" tone={toneCuota(m.pct)}>{Math.round(m.pct)}%</Pill>) }] : []),
     ...(r.sensible ? [
       { key: 'mc', label: 'MC', width: 60, render: (m) => (m.mc == null ? '—' : pct(m.mc)) },
       { key: 'dMc', label: 'Δ MC', width: 64, render: (m) => <span style={{ color: m.dMc == null ? theme.textMuted : m.dMc >= 0 ? theme.green : theme.red }}>{m.dMc != null ? pp(m.dMc) : '—'}</span> },
@@ -308,7 +308,7 @@ export function ComparativoAnual({ r, mesSel, onMes }) {
       </div>
       <FilaStats style={{ padding: '10px 2px 0', borderTop: `1px solid ${theme.border}`, marginTop: 8 }}>
         <Stat k={c.hastaMes < 12 ? `Ene–${c.meses[c.hastaMes - 1].label} ${r.anio}` : `Total ${r.anio}`} v={$c(tot.fact_neta)} sub={c.yoyAnual != null ? `${signo(c.yoyAnual, 0)} vs ${c.hastaMes < 12 ? `ene–${c.meses[c.hastaMes - 1].label.toLowerCase()} ` : ''}${r.anio - 1} (${$c(totP.fact_neta)})` : `${r.anio - 1}: ${$c(totP.fact_neta)}`} color={c.yoyAnual == null ? undefined : c.yoyAnual >= 0 ? theme.green : theme.red} />
-        {c.cuotaAnual ? <Stat k="Cuota anual" v={$c(c.cuotaAnual)} sub={tot.fact_neta ? `${Math.round((tot.fact_neta / c.cuotaAnual) * 100)}% alcanzado` : null} /> : null}
+        {c.cuotaAnual ? <Stat k="Cuota anual" v={$c(c.cuotaAnual)} sub={tot.fact_neta ? `${Math.round((tot.venta_neta / c.cuotaAnual) * 100)}% alcanzado · ${$c(tot.venta_neta)} netos` : null} /> : null}
         {r.sensible && <Stat k={`MC ${r.anio}`} v={tot.mc != null ? pct(tot.mc) : '—'} sub={tot.mc != null && totP.mc != null ? `${pp(tot.mc - totP.mc)} vs ${r.anio - 1}` : null} />}
         <Stat k="Piezas netas" v={int(tot.piezas)} sub={totP.piezas ? `${r.anio - 1}: ${int(totP.piezas)}` : null} />
       </FilaStats>
@@ -322,7 +322,7 @@ export function ComparativoAnual({ r, mesSel, onMes }) {
 // selector que sólo muestre el mes elegido; la cuota como barra que se llena y cambia de color, con monto y %».
 
 /** Barra de cuota: se llena conforme se alcanza y cambia de color (rojo < 60 · naranja < 85 · azul < 100 · verde). */
-export function BarraCuota({ valor, cuota, label = 'cuota', inverso = false, alto = 8 }) {
+export function BarraCuota({ valor, cuota, label = 'cuota', inverso = false, alto = 8, unidad = '' }) {
   const { theme } = useTheme();
   if (!cuota) return null;
   const p = Math.max(0, (valor / cuota) * 100);
@@ -334,7 +334,7 @@ export function BarraCuota({ valor, cuota, label = 'cuota', inverso = false, alt
   return (
     <div style={{ minWidth: 0 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, fontSize: 11, color: muted, fontVariantNumeric: 'tabular-nums' }}>
-        <span><b style={{ color: texto, fontWeight: 600 }}>{$c(valor)}</b> de {$c(cuota)} de {label}</span>
+        <span title={unidad ? 'Venta neta = facturación bruta − devoluciones − notas de crédito − bonificaciones' : undefined}><b style={{ color: texto, fontWeight: 600 }}>{$c(valor)}</b>{unidad ? ` ${unidad}` : ''} de {$c(cuota)} de {label}</span>
         <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 13, fontWeight: 700, color }}>{Math.round(p)}%</span>
       </div>
       <div style={{ marginTop: 4, height: alto, borderRadius: 999, background: inverso ? (heroClaro ? 'rgba(0,0,0,0.10)' : 'rgba(255,255,255,0.14)') : `${theme.text}12`, overflow: 'hidden', position: 'relative' }}>
@@ -431,11 +431,11 @@ export function MixPanel({ r, onNavegar }) {
             <div style={{ height: 8, background: `${theme.text}10`, borderRadius: 999, overflow: 'hidden' }}><div style={{ height: '100%', width: `${(x.cur / max) * 100}%`, background: hayCuota && x.pct != null ? (x.pct >= 100 ? theme.green : x.pct >= 85 ? theme.accent : x.pct >= 60 ? theme.orange : theme.red) : theme.accent, borderRadius: 999 }} /></div>
             <span style={{ fontFamily: TYPO.fontDisplay, fontWeight: 600, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{$c(x.cur)}</span>
             <span style={{ color: theme.textMuted, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{x.share != null ? `${x.share.toFixed(0)}%` : '—'}</span>
-            <span style={{ textAlign: 'right' }}>{hayCuota ? (x.pct != null ? <Pill size="xs" tone={toneCuota(x.pct)} title={`cuota ${$c(x.cuota)}`}>{Math.round(x.pct)}%</Pill> : <span style={{ color: theme.textMuted }}>—</span>) : (x.yoy != null ? <Pill size="xs" tone={toneDe(x.yoy)}>{signo(x.yoy, 0)}</Pill> : <span style={{ color: theme.textMuted }}>—</span>)}</span>
+            <span style={{ textAlign: 'right' }}>{hayCuota ? (x.pct != null ? <Pill size="xs" tone={toneCuota(x.pct)} title={`venta neta ÷ cuota ${$c(x.cuota)}`}>{Math.round(x.pct)}%</Pill> : <span style={{ color: theme.textMuted }}>—</span>) : (x.yoy != null ? <Pill size="xs" tone={toneDe(x.yoy)}>{signo(x.yoy, 0)}</Pill> : <span style={{ color: theme.textMuted }}>—</span>)}</span>
           </div>
         ))}
       </div>
-      <div style={{ fontSize: 10.5, color: theme.textMuted, marginTop: 8 }}>{hayCuota ? 'Barra coloreada por % de cuota del canal (cuota anual prorrateada al período). ' : ''}{r.sensible && filas.length ? `MC del período: ${filas.slice(0, 3).map((x) => `${dim === 'canal' ? canalLabel(x.key) : x.key} ${x.mc != null ? pct(x.mc) : '—'}`).join(' · ')}` : ''}</div>
+      <div style={{ fontSize: 10.5, color: theme.textMuted, marginTop: 8 }}>{hayCuota ? 'Barra coloreada por % de cuota del canal (venta neta ÷ cuota anual prorrateada al período). ' : ''}{r.sensible && filas.length ? `MC del período: ${filas.slice(0, 3).map((x) => `${dim === 'canal' ? canalLabel(x.key) : x.key} ${x.mc != null ? pct(x.mc) : '—'}`).join(' · ')}` : ''}</div>
     </Panel>
   );
 }

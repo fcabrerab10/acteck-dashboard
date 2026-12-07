@@ -62,7 +62,10 @@ export function resumenSellIn(d, { anio, mes, modo = 'mes', hoy = new Date(), se
   const cur = agg(medidas.filter(en(anio, mesesPeriodo))), prev = agg(medidas.filter(en(anio - 1, mesesPeriodo)));
   const otro = agg(medidas.filter(en(anio, mesesOtro))), otroPrev = agg(medidas.filter(en(anio - 1, mesesOtro)));
   const cuotaPeriodo = modo === 'mes' ? q.mes(mes) : q.ytd(mes), cuotaOtro = modo === 'mes' ? q.ytd(mes) : q.mes(mes);
-  const pctCuota = pctDe(cur.fact_neta, cuotaPeriodo), pctOtro = pctDe(otro.fact_neta, cuotaOtro);
+  // Alcance de cuota sobre VENTA NETA (2026-12-07; igual que Inicio): bruta − devoluciones − notas de crédito − bonificaciones.
+  // Si quien llama no trae venta neta (medidas sólo con fact_neta) el % queda en null: nunca se mide contra otra cifra en silencio.
+  const hayNeta = medidas.some((x) => x.venta_neta != null);
+  const pctCuota = hayNeta ? pctDe(cur.venta_neta, cuotaPeriodo) : null, pctOtro = hayNeta ? pctDe(otro.venta_neta, cuotaOtro) : null;
   const yoy = delta(cur.fact_neta, pro(prev.fact_neta)), yoyOtro = delta(otro.fact_neta, proOtro(otroPrev.fact_neta));
   const dMc = cur.mc != null && prev.mc != null ? cur.mc - prev.mc : null;
   const yoyPiezas = delta(cur.piezas, pro(prev.piezas));
@@ -85,7 +88,7 @@ export function resumenSellIn(d, { anio, mes, modo = 'mes', hoy = new Date(), se
     const cuota = q.mes(m) || null;
     const fn = m <= ultimoCon ? a.fact_neta : null;
     const esCurso = enCurso && m === mes;
-    return { label, mes: m, fn, prev: p.fact_neta || null, cuota, pct: fn != null ? pctDe(fn, cuota) : null, yoy: fn != null && p.fact_neta ? delta(fn, esCurso ? proMes(p.fact_neta) : p.fact_neta) : null, enCurso: esCurso };
+    return { label, mes: m, fn, vn: fn != null && hayNeta ? a.venta_neta : null, prev: p.fact_neta || null, cuota, pct: fn != null && hayNeta ? pctDe(a.venta_neta, cuota) : null, yoy: fn != null && p.fact_neta ? delta(fn, esCurso ? proMes(p.fact_neta) : p.fact_neta) : null, enCurso: esCurso };
   });
 
   // Mixes del período (v_vision_factura_dimension_mes).
@@ -106,7 +109,7 @@ export function resumenSellIn(d, { anio, mes, modo = 'mes', hoy = new Date(), se
 
   return {
     anio, mes, modo, enCurso, periodoLbl, frase,
-    cur, prev, otro, otroPrev, prevComparable: pro(prev.fact_neta), piezasPrevComparable: pro(prev.piezas), otroPrevComparable: proOtro(otroPrev.fact_neta), cuotaPeriodo, cuotaOtro, pctCuota, pctOtro, yoy, yoyOtro, dMc, yoyPiezas, cuota: q,
+    hayNeta, cur, prev, otro, otroPrev, prevComparable: pro(prev.fact_neta), piezasPrevComparable: pro(prev.piezas), otroPrevComparable: proOtro(otroPrev.fact_neta), cuotaPeriodo, cuotaOtro, pctCuota, pctOtro, yoy, yoyOtro, dMc, yoyPiezas, cuota: q,
     clientes: { conCompra: conCompra.size, activosAnio: activosAnio.size, nuevos },
     serie, mixes, tabla, columnas,
   };

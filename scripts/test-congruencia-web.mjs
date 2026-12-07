@@ -63,15 +63,18 @@ test('Δ 12 m: ventana que termina en el mes elegido contra la misma un año ant
   assert.equal(sku.deltaVentana([50, 50], [100, 100]), -50);
 });
 
-test('Sell In web · Mes · YTD con la facturación de la pantalla (sin medidas del director ni consultas nuevas)', () => {
+test('Sell In web · Mes · YTD con la facturación de la pantalla; la cuota con venta neta (una consulta chica)', () => {
   const medidas = [];
-  for (const anio of [2024, 2025, 2026]) for (let m = 1; m <= 12; m += 1) medidas.push({ anio, mes: m, fact_neta: anio === 2026 ? (m <= 11 ? 60e6 : 0) : 50e6, piezas_venta_neta: 1000 });
+  for (const anio of [2024, 2025, 2026]) for (let m = 1; m <= 12; m += 1) medidas.push({ anio, mes: m, fact_neta: anio === 2026 ? (m <= 11 ? 60e6 : 0) : 50e6, venta_neta: anio === 2026 ? (m <= 11 ? 54e6 : 0) : 45e6, piezas_venta_neta: 1000 });
   const d = { medidas, cuotaCanales: [], cuotaMensual: Array.from({ length: 12 }, (_, i) => ({ anio: 2026, mes: i + 1, cuota_ideal: 80e6 })) };
   const hoy = new Date(2026, 10, 15, 12); // 15 nov 2026
-  // Mes cerrado (septiembre): sin prorrateo, 75 % de cuota, +20 % vs 2025
+  // Mes cerrado (septiembre): sin prorrateo, +20 % vs 2025; la cuota con venta neta: 54 M de 80 M = 68 % (con lo facturado daría 75 %)
   const mes = si.resumenSellIn(d, { anio: 2026, mes: 9, modo: 'mes', hoy, sensible: false });
   assert.equal(mes.enCurso, false);
-  assert.equal(Math.round(mes.pctCuota), 75);
+  assert.equal(Math.round(mes.pctCuota), 68);
+  // Sin venta neta (la consulta aún no llega): el % queda sin medir, no se calcula con lo facturado.
+  const sinNeta = si.resumenSellIn({ ...d, medidas: medidas.map(({ venta_neta, ...x }) => x) }, { anio: 2026, mes: 9, modo: 'mes', hoy, sensible: false });
+  assert.equal(sinNeta.pctCuota, null); assert.equal(sinNeta.hayNeta, false);
   assert.equal(Math.round(mes.yoy), 20);
   assert.equal(mes.prevComparable, 50e6);
   assert.equal(mes.otro.fact_neta, 9 * 60e6, 'en modo Mes el «otro» período es el YTD al mes elegido');

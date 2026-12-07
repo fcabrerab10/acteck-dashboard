@@ -29,7 +29,8 @@ function viejoCelular({ mensual, soMensual = [], cuenta, mapa, codigo, anio, hoy
     const soRow = cuenta ? soMensual.find((r) => r.cuenta === cuenta && N(r.anio) === anio && N(r.mes) === m) : null;
     const so = futuro || !cuenta ? null : N(soRow?.importe);
     const cuota = mapa ? cuotaPeriodo(mapa, codigo, anio, m, 'mes') : null;
-    return { label, mes: m, si, so, cuota: cuota == null ? null : cuota, soSi: si && so != null && si > 0 ? so / si : null, enCurso: !futuro && m === limite && anio === hoy.getFullYear() };
+    return { label, mes: m, si, vn: null, so, cuota: cuota == null ? null : cuota,   // vn: este mensual no trae venta_neta
+      soSi: si && so != null && si > 0 ? so / si : null, enCurso: !futuro && m === limite && anio === hoy.getFullYear() };
   });
 }
 

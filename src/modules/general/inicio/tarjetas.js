@@ -13,7 +13,7 @@ export function catalogo({ r, ve, anio, labelPeriodo }) {
   return [
     { id: 'cuota', label: 'Cuota del período', tam: 'g', inversa: true, pagina: PAGINAS.sellIn,
       eyebrow: `Cuota · ${labelPeriodo}`, big: r.pctCuota != null ? `${Math.round(r.pctCuota)} %` : '—',
-      sub: `${$c(c.fact_neta)}${r.cuotaPeriodo ? ` de ${$c(r.cuotaPeriodo)}` : ''}${r.yoy != null ? ` · ${signo(r.yoy)} ${r.yoyLabel}` : ''}`, progreso: r.pctCuota },
+      sub: `${r.cuotaPeriodo ? `${$c(c.venta_neta)} netos de ${$c(r.cuotaPeriodo)}` : $c(c.fact_neta)}${r.yoy != null ? ` · ${signo(r.yoy)} ${r.yoyLabel}` : ''}`, progreso: r.pctCuota },
     { id: 'sellin', label: 'Sell in', tam: 'c', pagina: PAGINAS.sellIn, eyebrow: 'Sell in', big: $c(c.fact_neta),
       pill: r.yoy != null ? { l: signo(r.yoy), tone: tono(r.yoy) } : null, trazo: r.serie.map((m) => m.fn || null) },
     { id: 'sellout', label: 'Sell out', tam: 'c', pagina: 'sellOut', eyebrow: 'Sell out', big: so.total > 0 ? $c(so.total) : '—',

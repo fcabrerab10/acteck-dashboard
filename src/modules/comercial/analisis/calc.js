@@ -135,8 +135,12 @@ export function cuotaPeriodo(mapa, cliente, anio, mesMax, modo) {
   return hay ? s : null;
 }
 
-/** % de alcance = fact. neta del periodo / cuota del periodo. Sin cuota → null (pinta "—"). */
-export const alcanceCuota = (factNeta, cuota) => (cuota && cuota > 0 ? (factNeta / cuota) * 100 : null);
+/**
+ * % de alcance = VENTA NETA del periodo / cuota del periodo (2026-12-07, Fernando: «pásalo a venta neta»; antes Fact Neta).
+ * Venta neta = bruta − devoluciones − notas de crédito − bonificaciones. Sin cuota o sin el dato → null (pinta "—"):
+ * nunca se cae en silencio a otra medida. Quien todavía mide con Fact Neta (fichas de clientes propios) lo pasa explícito.
+ */
+export const alcanceCuota = (valor, cuota) => (cuota && cuota > 0 && valor != null ? (valor / cuota) * 100 : null);
 
 /** Fila-grupo "Otros · compra ocasional" a partir de sus clientes. */
 export function filaOtros(hijos) {

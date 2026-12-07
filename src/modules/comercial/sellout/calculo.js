@@ -174,10 +174,25 @@ export function indiceCuotas(filas = []) {
 }
 
 /**
- * % de alcance de cuota = sell in del mes / cuota de venta del mes.
- * Regla de las medidas: los % NO se suman, se recalculan al agregar; sin cuota → null.
+ * Venta neta por cuenta y mes (2026-12-07): viene pegada a las filas de cuota por `useCuotas` (venta neta del cliente
+ * del ERP ligado a la cuenta). Map `cuenta|anio|mes` → venta neta; sin el dato la cuenta no entra al mapa.
  */
-export const alcanceCuota = (sellIn, cuota) => (cuota && cuota > 0 && sellIn != null ? (sellIn / cuota) * 100 : null);
+export function indiceVentaNeta(filas = []) {
+  const m = new Map();
+  for (const r of filas) {
+    if (!r.cuenta_sellout || r.venta_neta == null) continue;
+    const k = `${r.cuenta_sellout}|${N(r.anio)}|${N(r.mes)}`;
+    m.set(k, N(m.get(k)) + N(r.venta_neta));
+  }
+  return m;
+}
+
+/**
+ * % de alcance de cuota = VENTA NETA del mes / cuota de venta del mes (antes: sell in = Fact Neta).
+ * Venta neta = bruta − devoluciones − notas de crédito − bonificaciones.
+ * Regla de las medidas: los % NO se suman, se recalculan al agregar; sin cuota o sin venta neta → null ("—").
+ */
+export const alcanceCuota = (ventaNeta, cuota) => (cuota && cuota > 0 && ventaNeta != null ? (ventaNeta / cuota) * 100 : null);
 
 /** Semáforo del alcance: ≥ 100 verde · ≥ 85 azul · resto naranja. */
 export const toneCuota = (pctAlcance) => (pctAlcance == null ? 'gray' : pctAlcance >= 100 ? 'green' : pctAlcance >= 85 ? 'blue' : 'orange');
@@ -200,6 +215,7 @@ export const toneCuota = (pctAlcance) => (pctAlcance == null ? 'gray' : pctAlcan
  */
 export function construirFilas({ cuentas = [], mensual = [], dias = [], anio, mes, corteDia = 31, cuotas = [] }) {
   const cuotaDe = indiceCuotas(cuotas);
+  const netaDe = indiceVentaNeta(cuotas);
   const mtdAct = mtdPorCuenta(dias, anio, mes, corteDia);
   const mtdPrev = mtdPorCuenta(dias, anio - 1, mes, corteDia);
   const ytdAct = ytdPorCuenta(dias, anio, mes, corteDia);
@@ -242,7 +258,9 @@ export function construirFilas({ cuentas = [], mensual = [], dias = [], anio, me
     // Cuota de sell in del mes (RevkoBi, por cliente del ERP). Las cuentas sin cuota
     // cargada —el directo, que agrupa varios clientes— van en null y pintan "—".
     const cuota = cuotaDe.get(`${c.cuenta}|${anio}|${mes}`) ?? null;
-    const pctCuota = alcanceCuota(sellIn, cuota);
+    // La cuota se mide con la venta neta del mes (ya sin notas de crédito ni bonificaciones); SO/SI sigue con el sell in.
+    const ventaNeta = netaDe.get(`${c.cuenta}|${anio}|${mes}`) ?? null;
+    const pctCuota = alcanceCuota(ventaNeta, cuota);
 
     return {
       cuenta: c.cuenta,
@@ -269,7 +287,8 @@ export function construirFilas({ cuentas = [], mensual = [], dias = [], anio, me
       invSemanas: reportaInv ? semanasInventario(invPiezas, pz3m.get(c.cuenta)) : null,
       cuota,
       pctCuota,
-      faltaCuota: cuota == null ? null : cuota - N(sellIn),
+      ventaNeta,
+      faltaCuota: cuota == null || ventaNeta == null ? null : cuota - ventaNeta,
       // Ticket promedio (2026-10-06, Fernando: «el ticket promedio de cada cliente que comparte sell out»): monto del mes
       // entre facturas distintas de la fuente (mv_sellout_dim_cuenta_mes.facturas). PCH no trae folio y los propios sin
       // detalle de factura (Digitalife, PCEL) quedan en null → «—».
@@ -309,7 +328,7 @@ export function totalesDeFilas(filas = []) {
     nombre: `${filas.length} cuentas`, importe: 0, cantidad: 0, importePrev: 0, ytd: 0, ytdPrev: 0,
     sellIn: 0, sellInSinFuente: 0, sinFuente: 0, invValor: 0, invPiezas: 0, sucursales: 0, clientesFinales: 0, vendedores: 0,
     sinEstado: 0, mayoreoImporte: 0, conInventario: 0,
-    cuota: 0, sellInConCuota: 0, conCuota: 0, enCuota: 0,
+    cuota: 0, ventaNetaConCuota: 0, conCuota: 0, enCuota: 0,
   };
   for (const f of filas) {
     t.importe += f.importe; t.cantidad += f.cantidad; t.importePrev += f.importePrev;
@@ -321,10 +340,10 @@ export function totalesDeFilas(filas = []) {
     if (f.invValor != null) { t.invValor += f.invValor; t.invPiezas += N(f.invPiezas); t.conInventario += 1; }
     t.sucursales += N(f.sucursales); t.clientesFinales += N(f.clientesFinales); t.vendedores += N(f.vendedores);
     if (f.canal === 'mayoreo') { t.mayoreoImporte += f.importe; t.sinEstado += N(f.sinEstado); }
-    // La cuota sólo se suma donde hay cuota cargada: así el % del equipo compara
-    // manzanas con manzanas (sell in de esas cuentas contra su propia cuota).
-    if (f.cuota != null) {
-      t.cuota += f.cuota; t.sellInConCuota += N(f.sellIn); t.conCuota += 1;
+    // La cuota sólo se suma donde hay cuota cargada Y venta neta del mes: así el % del equipo compara
+    // manzanas con manzanas (venta neta de esas cuentas contra su propia cuota).
+    if (f.cuota != null && f.ventaNeta != null) {
+      t.cuota += f.cuota; t.ventaNetaConCuota += f.ventaNeta; t.conCuota += 1;
       if (f.pctCuota != null && f.pctCuota >= 100) t.enCuota += 1;
     }
   }
@@ -332,8 +351,8 @@ export function totalesDeFilas(filas = []) {
   t.yoyYtd = yoy(t.ytd, t.ytdPrev);
   t.soSi = t.sellIn > 0 ? ratio(t.importe, t.sellIn) : null;
   t.pctSinEstado = ratio(t.sinEstado, t.mayoreoImporte);
-  t.pctCuota = alcanceCuota(t.sellInConCuota, t.cuota);
-  t.faltaCuota = t.conCuota ? t.cuota - t.sellInConCuota : null;
+  t.pctCuota = t.conCuota ? alcanceCuota(t.ventaNetaConCuota, t.cuota) : null;
+  t.faltaCuota = t.conCuota ? t.cuota - t.ventaNetaConCuota : null;
   return t;
 }
 
@@ -656,7 +675,7 @@ export function clientesFinalesDelMes(filas, anio, mes) {
 export default {
   MESES, MESES_LARGO, CANALES, canalLabel, canalTone, N, idxMes, deIdx, yoy, ratio, ultimosMeses,
   mtdPorCuenta, ytdPorCuenta, totalDe, ultimoDiaConVenta, ultimoMesConVenta, semanasInventario,
-  sumaUltimosMeses, indiceCuotas, alcanceCuota, toneCuota, construirFilas, totalesDeFilas, porCanal, composicion, serie12, porEstado,
+  sumaUltimosMeses, indiceCuotas, indiceVentaNeta, alcanceCuota, toneCuota, construirFilas, totalesDeFilas, porCanal, composicion, serie12, porEstado,
   serieEstados, estadosPorCuenta, huecos, dependencia, alertasGeograficas,
   skusDeCuenta, alertasDeCuenta, ritmoProyectado, agregarDimension, clientesFinalesDelMes,
 };

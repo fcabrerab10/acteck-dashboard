@@ -151,7 +151,7 @@ export default function Inicio({ onNavegar, vistaInicial = 'hoy' }) {
       <Hero
         eyebrow={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>Inicio · {esMes ? `${r.mesL} ${anio}` : `Año ${anio}`}{enCurso ? ` · ${diaTxt}` : ''}<span style={{ textTransform: 'none', letterSpacing: 0 }}><FrescuraPill fuentes={FUENTES_INICIO} inverso /></span></span>}
         titulo={r.titulo} sub={fraseNegocio}>
-        <div style={{ marginTop: 10, maxWidth: 560 }}><BarraCuota valor={c.fact_neta} cuota={r.cuotaPeriodo} label={esMes ? `cuota de ${r.mesL.toLowerCase()}` : (anio === anioHoy ? 'cuota a la fecha' : 'cuota anual')} inverso /></div>
+        <div style={{ marginTop: 10, maxWidth: 560 }}><BarraCuota valor={c.venta_neta} unidad="netos" cuota={r.cuotaPeriodo} label={esMes ? `cuota de ${r.mesL.toLowerCase()}` : (anio === anioHoy ? 'cuota a la fecha' : 'cuota anual')} inverso /></div>
         {r.decision.length > 0 && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
           {r.decision.slice(0, 3).map((a) => <Pill key={a.id} tone={a.severidad === 'critica' ? 'red' : 'orange'} dot title={a.detalle || ''}>{a.titulo}</Pill>)}
           {r.decision.length > 3 && <Pill tone="inverse" size="xs" onClick={() => abrirNotificaciones(onNavegar, perfil)} style={{ cursor: 'pointer' }}>+{r.decision.length - 3} más</Pill>}
@@ -161,10 +161,10 @@ export default function Inicio({ onNavegar, vistaInicial = 'hoy' }) {
       {/* ── 1 · Cómo vamos en este mes (3.93.0): seis tarjetas que cuentan cada tema con su trazo de 12 meses ── */}
       <SeccionTitulo n="1" titulo={esMes ? `Cómo vamos en ${r.mesL.toLowerCase()}` : `Cómo va ${anio}`} sub={enCurso ? 'a mismo día del año anterior' : undefined} />
       <div data-entrada-kpis style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
-        <TarjetaNarrativa eyebrow={`Sell in · ${labelPeriodo}`} medida={tooltip('pct_alcance_venta')} badge={r.yoy != null ? { l: `${signo(r.yoy)} ${r.yoyLabel}`, tone: toneDe(r.yoy) } : undefined}
+        <TarjetaNarrativa eyebrow={`Sell in · ${labelPeriodo}`} medida={tooltip('pct_cuota_neta')} badge={r.yoy != null ? { l: `${signo(r.yoy)} ${r.yoyLabel}`, tone: toneDe(r.yoy) } : undefined}
           big={$c(c.fact_neta)} small={r.pctCuota != null ? `${Math.round(r.pctCuota)} % de cuota` : 'sin cuota'} color={theme.accent}
           serie={r.serie.map((m) => ({ x: m.label, v: m.fn || null }))}
-          frase={`${r.pctCuota != null ? `${$c(c.fact_neta)} de ${$c(r.cuotaPeriodo)} de cuota` : $c(c.fact_neta)}${r.yoy != null ? `, ${signo(r.yoy)} ${r.yoyLabel}` : ''}${esMes && r.pctOtro != null ? `. El año lleva ${$c(r.otro?.fact_neta)}, ${Math.round(r.pctOtro)} % de la cuota a la fecha.` : '.'}`} onClick={ir(null, PAGINAS.sellIn)} />
+          frase={`${r.pctCuota != null ? `Venta neta ${$c(c.venta_neta)} de ${$c(r.cuotaPeriodo)} de cuota` : $c(c.fact_neta)}${r.yoy != null ? `, ${signo(r.yoy)} ${r.yoyLabel}` : ''}${esMes && r.pctOtro != null ? `. El año lleva ${$c(r.otro?.venta_neta)} netos, ${Math.round(r.pctOtro)} % de la cuota a la fecha.` : '.'}`} onClick={ir(null, PAGINAS.sellIn)} />
         <TarjetaNarrativa eyebrow={`Sell out · ${labelPeriodo}`} badge={so.yoy != null ? { l: `${signo(so.yoy)} vs ${anio - 1}`, tone: toneDe(so.yoy) } : undefined}
           big={so.total > 0 ? $c(so.total) : '—'} small={so.soSi != null ? `SO/SI ${so.soSi.toFixed(2)}` : ''} color={theme.purple || '#AF52DE'}
           serie={so.serie.map((m) => ({ x: m.label, v: m.so || null }))}
