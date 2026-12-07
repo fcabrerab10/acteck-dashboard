@@ -5091,3 +5091,11 @@ test('cinta mar → puerto pesa sólo los contenedores en el mar, como «En el m
   assert.equal(c[1].peso, 4, 'puerto → CEDIS sigue con todos');
   assert.equal(cintasCadena({ puerto: { barcos: [{ alPuerto: -2, llegaEnDias: -2 }], tarimas: [] }, distritos: [] })[0].peso, 1, 'ninguno en el mar: el mínimo');
 });
+
+test('motivo de «Tiendas» en la Cadena: con la gracia de 10 días dice «ni el anterior»', () => {
+  const ts = [{ vendio: true, vendioMes: false }, { vendio: false, vendioMes: false }, { vendio: false, vendioMes: false }, { vendio: true, vendioMes: true }];
+  const t = (tiendas) => cadenaSuministro({ distritos: [{ ciudad: 'LEON', tiendas }] }).tramos.find((x) => x.clave === 'tienda');
+  assert.equal(t(ts).motivo, '2 tiendas sin venta este mes ni el anterior');
+  assert.equal(t(ts.slice(1)).motivo, '2 tiendas sin venta este mes', 'sin gracia, como antes');
+  assert.equal(t([{ vendio: true }, { vendio: false }, { vendio: false }]).motivo, '2 tiendas sin venta este mes', 'modelo sin vendioMes: como antes');
+});

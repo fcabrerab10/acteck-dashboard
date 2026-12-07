@@ -1290,6 +1290,10 @@ export function cadenaSuministro(m, hoyIso = m?.hoyIso) {
   const distritos = comoLista(m.distritos).filter(Boolean);
   const tiendas = distritos.flatMap((x) => comoLista(x.tiendas)).filter((t) => t && !t.reparto);
   const activas = tiendas.filter((t) => t.vendio).length, ratio = tiendas.length ? activas / tiendas.length : 1;
+  // Pulido: los primeros 10 días del mes una tienda que sólo vendió el mes pasado cuenta como activa («vendió el mes pasado; este mes
+  // aún no», su globo), así que las que faltan no vendieron ni este mes ni el anterior: el motivo lo dice (antes «sin venta este mes»
+  // contaba de menos: con 2 sin venta este mes y 1 de ellas con venta el mes pasado decía «1 tienda»).
+  const gracia = tiendas.some((t) => t.vendio && t.vendioMes === false);
   const cf = distritos.reduce((s, x) => ({ n: s.n + n(x.clientesFinales?.n), imp: s.imp + n(x?.clientesFinales?.importe) }), { n: 0, imp: 0 });
   // 4.12.66: mar, camiones, tiendas y clientes vacíos dicen «Sin …» (antes «0 barcos · 0 pz», «0 de 0 vendieron»), como el puerto.
   const tramos = [
@@ -1297,7 +1301,7 @@ export function cadenaSuministro(m, hoyIso = m?.hoyIso) {
     { clave: 'puerto', titulo: 'Puerto', icono: '⚓', volumen: [etaVencida ? `${etaVencida.toLocaleString('es-MX')} con ETA vencida` : '', programados ? `${programados.toLocaleString('es-MX')} con arribo programado` : '', hoyPuerto ? `${plural(hoyPuerto, 'llega', 'llegan')} hoy` : '', recien ? plural(recien, 'recién llegado') : ''].filter(Boolean).join(' · ') || 'Sin movimiento', estado: tarde ? 'rojo' : vencidos ? 'ambar' : 'verde', motivo: tarde ? `${plural(tarde, 'barco')} con más de 3 días de atraso` : vencidos ? `${plural(vencidos, 'barco')} esperando muelle` : null }, // 4.12.36: cuenta los barcos (antes «Barcos» con uno solo)
     { clave: 'cedis', titulo: 'CEDIS', icono: '🏭', volumen: `${pz(c.piezas)} · ${diasTexto(d)}`, estado: tonoDias(d) || 'gris', motivo: motivoDias(d) },
     { clave: 'camion', titulo: 'Camiones', icono: '🚚', volumen: cam.length ? `${cam.length.toLocaleString('es-MX')} en ruta · ${pz(cam.reduce((s, x) => s + n(x.piezas), 0))}` : 'Sin camiones en ruta', estado: lentos ? 'ambar' : cam.length ? 'verde' : 'gris', motivo: lentos ? `${plural(lentos, 'envío')} con más de 5 días en camino` : null },
-    { clave: 'tienda', titulo: 'Tiendas', icono: '🏬', volumen: tiendas.length ? `${activas.toLocaleString('es-MX')} de ${tiendas.length.toLocaleString('es-MX')} vendieron` : 'Sin tiendas', estado: tonoActivas(activas, tiendas.length) || 'gris', motivo: tiendas.length && ratio < 0.7 ? `${plural(tiendas.length - activas, 'tienda')} sin venta este mes` : null },
+    { clave: 'tienda', titulo: 'Tiendas', icono: '🏬', volumen: tiendas.length ? `${activas.toLocaleString('es-MX')} de ${tiendas.length.toLocaleString('es-MX')} vendieron` : 'Sin tiendas', estado: tonoActivas(activas, tiendas.length) || 'gris', motivo: tiendas.length && ratio < 0.7 ? `${plural(tiendas.length - activas, 'tienda')} sin venta este mes${gracia ? ' ni el anterior' : ''}` : null },
     { clave: 'cliente', titulo: 'Clientes finales', icono: '🏠', volumen: cf.n ? `${plural(cf.n, 'cliente')} · ${pesosCorto(cf.imp)}` : 'Sin clientes finales', estado: cf.n ? 'verde' : 'gris', motivo: null },
   ];
   return { tramos, atasco: tramos.find((t) => t.estado === 'rojo') || tramos.find((t) => t.estado === 'ambar') || null };
