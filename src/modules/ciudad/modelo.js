@@ -1149,10 +1149,14 @@ export function enviosDibujados(envios, n = 10) {
     .map((e, i) => [e, i]).sort(([a, i], [b, j]) => (t(b) - t(a)) || i - j).slice(0, Math.max(0, n)).map(([e]) => e);
 }
 
+// 4.19.162: ordena por los días al PUERTO (`alPuerto`, como `rumboBarcos()` y `conteoPuerto()`, 4.19.161) y desempata por los días al
+// CEDIS. Antes sólo por `llegaEnDias` (días al CEDIS): un contenedor con la ETA del puerto vencida y el arribo al CEDIS en 10 días
+// (aduana) quedaba fuera de los 12 dibujados mientras la Cadena y la tarjeta lo contaban en el puerto (el muelle salía vacío).
 export function barcosProximos(barcos, n = 3) {
-  const d = (b) => (Number.isFinite(b?.llegaEnDias) ? b.llegaEnDias : Infinity);
+  const f = (v) => (Number.isFinite(v) ? v : Infinity);
+  const c = (b) => f(b?.llegaEnDias), d = (b) => (b?.alPuerto !== undefined && b?.alPuerto !== null ? f(b.alPuerto) : c(b));
   return (Array.isArray(barcos) ? barcos : []).filter((b) => b && typeof b === 'object')
-    .map((b, i) => [b, i]).sort(([a, i], [b, j]) => d(a) - d(b) || (d(a) === Infinity && d(b) === Infinity ? i - j : 0) || String(a.id ?? '').localeCompare(String(b.id ?? '')) || i - j)
+    .map((b, i) => [b, i]).sort(([a, i], [b, j]) => (d(a) === d(b) ? 0 : d(a) - d(b)) || (c(a) === c(b) ? 0 : c(a) - c(b)) || (d(a) === Infinity ? i - j : 0) || String(a.id ?? '').localeCompare(String(b.id ?? '')) || i - j)
     .slice(0, Math.max(0, n)).map(([b]) => b);
 }
 

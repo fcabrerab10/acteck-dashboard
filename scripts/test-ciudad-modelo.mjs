@@ -4997,6 +4997,21 @@ test('4.19.155 «Hoy en Acteck»: los barcos que llegan antes primero', () => {
   assert.deepEqual(barcosProximos([null, 3, { id: 'X' }]).map((b) => b.id), ['X']);
 });
 
+test('4.19.162 Puerto: barcosProximos ordena por la ETA del puerto (como la escena y la Cadena)', () => {
+  const { barcosProximos } = MODELO;
+  const bs = [{ id: 'CEDIS3', alPuerto: 2, llegaEnDias: 3 }, { id: 'ADUANA', alPuerto: -5, llegaEnDias: 10 }, { id: 'SINPUERTO', llegaEnDias: 1 }, { id: 'NADA', alPuerto: null, llegaEnDias: null }];
+  assert.deepEqual(barcosProximos(bs, 10).map((b) => b.id), ['ADUANA', 'SINPUERTO', 'CEDIS3', 'NADA']);
+  assert.deepEqual(barcosProximos([{ id: 'B', alPuerto: 0, llegaEnDias: 6 }, { id: 'A', alPuerto: 0, llegaEnDias: 4 }]).map((b) => b.id), ['A', 'B'], 'empate en el puerto: el que llega antes al CEDIS');
+  const hoy = new Date(2026, 11, 5, 12);
+  const f = (n) => { const x = new Date(2026, 11, 5 + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+  const contenedores = [];
+  for (let i = 0; i < 14; i++) contenedores.push({ contenedor: `L${String(i).padStart(2, '0')}`, estatus: 'NAVEGANDO', piezas: 10, etd: f(-60), eta_puerto: f(3), arribo_cedis: f(5) });
+  contenedores.push({ contenedor: 'ADUANA', estatus: 'EN ADUANA', piezas: 10, etd: f(-60), eta_puerto: f(-4), arribo_cedis: f(9) });
+  const m = construirModelo({ contenedores }, hoy);
+  assert.ok(m.puerto.barcos.some((b) => b.id === 'ADUANA'), 'el que ya está en el puerto se dibuja (atracado)');
+  assert.equal(m.puerto.conteo.mar, 14);
+});
+
 test('4.19.157 Puerto: los 12 dibujados son los que llegan antes, no los de más avance', () => {
   const hoy = new Date(2026, 11, 5, 12);
   const f = (n) => { const x = new Date(2026, 11, 5 + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
