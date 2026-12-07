@@ -4955,6 +4955,23 @@ test('cartera: la bandera se pega a una tienda aunque la cuenta no tenga tienda 
   assert.equal(tiendaDeCartera(empate, 'x', 'B').previo, 7);
 });
 
+test('Pulido · «Hoy en Acteck»: los 🏬 van por actividad como el acceso rápido, no por importe', () => {
+  const { hoyCiudadesFilas, ciudadesTop } = MODELO;
+  const mod = { distritos: [
+    { ciudad: 'MONTERREY', importe: 900, tiendas: [{ vendio: false }, { vendio: false }] },
+    { ciudad: 'MERIDA', importe: 100, tiendas: [{ vendio: true }, { vendio: true }, { vendio: false }] },
+    { ciudad: 'LEON', importe: 500, tiendas: [{ vendio: true }] },
+    { ciudad: 'CIUDAD DE MEXICO', importe: 50, tiendas: [{ vendio: true }, { vendio: true }, { vendio: true }, { vendio: false, reparto: true }] },
+  ] };
+  const f = hoyCiudadesFilas(mod);
+  assert.deepEqual(f.map((c) => c.ciudad), ciudadesTop(mod, 3).map((c) => c.ciudad), 'mismo orden que el minimapa');
+  assert.deepEqual(f.map((c) => c.ciudad), ['CIUDAD DE MEXICO', 'MERIDA', 'LEON'], 'la de más importe sin actividad no sale');
+  assert.deepEqual(f[0], { ciudad: 'CIUDAD DE MEXICO', nombre: 'CDMX', texto: '3 de 3 tiendas activas' });
+  assert.equal(f[1].texto, '2 de 3 tiendas activas');
+  assert.equal(hoyCiudadesFilas(mod, 1).length, 1);
+  assert.deepEqual(hoyCiudadesFilas(null), []);
+});
+
 test('4.19.148 · «Hoy en Acteck»: el renglón de la ciudad cuenta como la tarjeta (sin reparto)', () => {
   const { hoyCiudadTexto, tarjetaDe } = MODELO;
   const d = { ciudad: 'MERIDA', tiendas: [{ vendio: true }, { vendio: false, reparto: true }, { vendio: true, reparto: true }, { vendio: false }] };
