@@ -5119,3 +5119,17 @@ test('cinta de la ciudad sólo con reparto: tono como su tarjeta', () => {
   assert.equal(de('MERIDA').tono, MODELO.tonoActivas(MODELO.tiendasCiudad(sinVenta).activas, MODELO.tiendasCiudad(sinVenta).total), 'mismo semáforo que la tarjeta');
   assert.equal(de('LEON').tono, 'verde', 'con tiendas reales el reparto sigue fuera');
 });
+
+test('Pulido · «Hoy en Acteck»: 🚩 de cartera por vencido, máximo 3, con el nombre de la cuenta', () => {
+  const { hoyCarteraFilas } = MODELO;
+  const c = [{ cuenta: 'pcel', vencido: 10, dso: 40 }, { cuenta: 'ct', nombre: 'CT Internacional', vencido: 500 }, { cuenta: 'x', vencido: 0 }, { cuenta: 'digitalife', nombre: 'Digitalife', vencido: 90 }, { cuenta: 'mayo', vencido: 30 }, null];
+  const r = hoyCarteraFilas(c);
+  assert.deepEqual(r.filas.map((f) => f.nombre), ['CT Internacional', 'Digitalife', 'Mayo']);
+  assert.equal(r.resto, 1);
+  assert.equal(hoyCarteraFilas(c, 10).filas.at(-1).nombre, 'Pcel');
+  assert.equal(hoyCarteraFilas(c, 10).filas.at(-1).dso, 40);
+  assert.deepEqual(hoyCarteraFilas(null), { filas: [], resto: 0 });
+  assert.deepEqual(hoyCarteraFilas('x', NaN), { filas: [], resto: 0 });
+  const m = construirModelo({ cuentas: [{ cuenta: 'pcel', nombre: 'PCEL Online' }], cartera: [{ cliente: 'PCEL', saldo_vencido: 5, saldo_actual: 10 }] });
+  assert.equal(m.kpis.cartera[0].nombre, 'PCEL Online');
+});

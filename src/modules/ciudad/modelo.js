@@ -2584,6 +2584,16 @@ export function hoyCiudadTexto(d) {
   const { activas, total } = tiendasCiudad(d && typeof d === 'object' ? d.tiendas : null);
   return `${activas.toLocaleString('es-MX')} de ${plural(total, 'tienda activa', 'tiendas activas')}`;
 }
+// Pulido: los 🚩 de cartera de «Hoy en Acteck» salían todos, en el orden en que llegó la vista y con la clave cruda («Pcel», «Ct»);
+// con muchas cuentas vencidas el panel se alargaba y la más grande podía quedar al final. Ahora la de más vencido primero, máximo
+// `max`, con el nombre de la cuenta del dashboard (sin nombre, la clave capitalizada) y cuántas quedan fuera (`resto`).
+export function hoyCarteraFilas(cartera, max = 3) {
+  const lim = Number.isFinite(numero(max)) && numero(max) >= 0 ? Math.floor(numero(max)) : 3;
+  const vencidas = comoLista(cartera).filter((c) => c && typeof c === 'object' && N(c.vencido) > 0)
+    .map((c) => ({ cuenta: unirTexto(c.cuenta), nombre: sinRelleno(c.nombre) || unirTexto(c.cuenta).toLowerCase().replace(/(^|\s)\S/g, (x) => x.toUpperCase()) || 'Cuenta', vencido: N(c.vencido), dso: c.dso ?? null }))
+    .sort((a, b) => b.vencido - a.vencido);
+  return { filas: vencidas.slice(0, lim), resto: Math.max(0, vencidas.length - lim) };
+}
 export function agotadosCedis(v) { const k = leeNum(v); return k == null || !Number.isFinite(k) || k < 0 ? null : Math.round(k) + 0; }
 export function diasCedis(v) { const k = leeDias(typeof v === 'string' ? v.replace(COLA_INV, '') : v); return k == null || !Number.isFinite(k) || k < 0 ? null : Math.round(k) + 0; }
 export function diasTexto(v) { const d = diasCedis(v); return d == null ? 'sin medida de días' : plural(d, 'día'); }
@@ -4301,7 +4311,7 @@ export function construirModelo(d, hoy = new Date()) {
   });
 
   const clientesFinales = distritos.reduce((s, x) => s + (x.clientesFinales?.n || 0), 0);
-  const kpis = { clientesFinales, cartera: [...carteraPor.entries()].map(([k, c]) => ({ cuenta: k, ...c })), tiendas: distritos.reduce((s, x) => s + tiendasCiudad(x.tiendas).total, 0), tiendasVendieron: distritos.reduce((s, x) => s + tiendasCiudad(x.tiendas).activas, 0) /* = suma de las tarjetas de ciudad */, ciudades: distritos.length, barcos: navegandoDe(puerto.conteo) /* 4.19.133: todos, no los 12 dibujados; 4.19.160: sólo los que siguen en el mar, como la tarjeta y la Cadena */, camiones: camionesTodos.length /* 4.19.135: todos, no los 14 dibujados */, vendedores: vendedoresRuta.length, enLinea: virtuales.length };
+  const kpis = { clientesFinales, cartera: [...carteraPor.entries()].map(([k, c]) => ({ cuenta: k, ...c, nombre: sinRelleno(cuentas.get(cuentaDeClave(k, cuentas, cuentaPorErp))?.nombre) || null })), tiendas: distritos.reduce((s, x) => s + tiendasCiudad(x.tiendas).total, 0), tiendasVendieron: distritos.reduce((s, x) => s + tiendasCiudad(x.tiendas).activas, 0) /* = suma de las tarjetas de ciudad */, ciudades: distritos.length, barcos: navegandoDe(puerto.conteo) /* 4.19.133: todos, no los 12 dibujados; 4.19.160: sólo los que siguen en el mar, como la tarjeta y la Cadena */, camiones: camionesTodos.length /* 4.19.135: todos, no los 14 dibujados */, vendedores: vendedoresRuta.length, enLinea: virtuales.length };
   const banco = resumenBanco(kpis.cartera, d.pagos, hoyIso, d.reglasPagos); const torre = resumenTorre(d.forecast, d.avisosForecast, hoyIso);
   return { hoyIso, anio, mes, oficina, cedis, puerto, ocDetenidas: (d.alertasOc || []).length, banco, torre, distritos, camiones, camionesTodos, vendedoresRuta, kpis, origen: posDe(ORIGEN), puertoPos: posDe(CIUDADES.MANZANILLO) };
 }
