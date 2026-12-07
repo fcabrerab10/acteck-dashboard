@@ -43,22 +43,36 @@ const Etiqueta = ({ children, onClick, tono, escala = 1, style }) => (
   <button type="button" onClick={onClick} style={{ position: 'absolute', transform: `translate(-50%, -100%) scale(${escala})`, transformOrigin: '50% 100%', border: tono ? `2px solid ${tono}` : 0, background: PAPEL.crema, color: PAPEL.texto, borderRadius: 999, padding: '5px 11px', font: '700 12.5px -apple-system, BlinkMacSystemFont, sans-serif', whiteSpace: 'nowrap', boxShadow: '0 3px 12px rgba(0,0,0,.25)', cursor: 'pointer', ...style }}>{children}</button>
 );
 
-// Camión visto desde arriba en perspectiva: caja blanca + cabina roja (o el color dado), girado según la calle.
-const Camion = ({ x, y, ang, color = '#c8462c', escala = 1, onClick, titulo }) => (
-  <div onClick={onClick} title={titulo} style={{ position: 'absolute', left: x, top: y, width: 30 * escala, height: 11 * escala, transform: `translate(-50%, -50%) rotate(${ang}deg)`, cursor: onClick ? 'pointer' : 'default', filter: 'drop-shadow(1px 2px 1px rgba(0,0,0,.35))' }}>
-    <div style={{ position: 'absolute', left: 0, top: 0, width: '74%', height: '100%', background: '#f4f1ea', borderRadius: 2, border: '1px solid #b9b2a4' }} />
-    <div style={{ position: 'absolute', right: 0, top: '8%', width: '24%', height: '84%', background: color, borderRadius: 2 }} />
-  </div>
+// Sprites estilo pixel (crispEdges): vistos desde arriba, girados según la calle. Unidades del SVG = pixeles de la
+// imagen pintada (4 px por metro): un tráiler ≈ 64 × 12, un carro ≈ 18 × 9, un portacontenedores ≈ 180 × 34.
+const sprite = (x, y, ang, w, h) => ({ position: 'absolute', left: x, top: y, width: w, height: h, transform: `translate(-50%, -50%) rotate(${ang}deg)`, filter: 'drop-shadow(2px 3px 0 rgba(40,30,20,.35))', overflow: 'visible' });
+const Camion = ({ x, y, ang, color = '#d8432c', escala = 1, onClick, titulo }) => (
+  <svg onClick={onClick} viewBox="0 0 64 14" shapeRendering="crispEdges" style={{ ...sprite(x, y, ang, 64 * escala, 14 * escala), cursor: onClick ? 'pointer' : 'default' }}>{titulo && <title>{titulo}</title>}
+    <rect x="1" y="0" width="5" height="2" fill="#2a2522" /><rect x="1" y="12" width="5" height="2" fill="#2a2522" /><rect x="36" y="0" width="5" height="2" fill="#2a2522" /><rect x="36" y="12" width="5" height="2" fill="#2a2522" /><rect x="53" y="0" width="5" height="2" fill="#2a2522" /><rect x="53" y="12" width="5" height="2" fill="#2a2522" />
+    <rect x="0" y="1" width="47" height="12" fill="#f7f4ec" /><rect x="0" y="1" width="47" height="3" fill="#fffdf7" /><rect x="0" y="10" width="47" height="3" fill="#d9d2c2" />
+    <rect x="3" y="5" width="18" height="4" fill={color} /><rect x="0" y="1" width="1" height="12" fill="#b9b0a0" />
+    <rect x="48" y="2" width="15" height="10" fill={color} /><rect x="48" y="2" width="15" height="2" fill="#ef6a4f" /><rect x="58" y="3" width="4" height="8" fill="#5b7f9c" /><rect x="59" y="4" width="2" height="2" fill="#a9c7dc" />
+  </svg>
 );
 const Carro = ({ x, y, ang, color }) => (
-  <div style={{ position: 'absolute', left: x, top: y, width: 19, height: 9, background: color, borderRadius: 3.5, transform: `translate(-50%, -50%) rotate(${ang}deg)`, boxShadow: '1px 1px 1px rgba(0,0,0,.35)' }} />
+  <svg viewBox="0 0 18 9" shapeRendering="crispEdges" style={sprite(x, y, ang, 18, 9)}>
+    <rect x="1" y="0" width="16" height="9" fill={color} /><rect x="5" y="1" width="8" height="7" fill="rgba(255,255,255,.35)" /><rect x="12" y="1" width="3" height="7" fill="#4b6a84" /><rect x="3" y="1" width="2" height="7" fill="#4b6a84" /><rect x="1" y="0" width="16" height="1" fill="rgba(255,255,255,.4)" />
+  </svg>
 );
+const COLORES_CONT = ['#d8432c', '#2f6db0', '#e3a13a', '#3f8a33', '#7a4fa0', '#e9e2d4'];
 const Barco = ({ x, y, ang, escala = 1, onClick, titulo }) => (
-  <div onClick={onClick} title={titulo} style={{ position: 'absolute', left: x, top: y, width: 70 * escala, height: 16 * escala, transform: `translate(-50%, -50%) rotate(${ang}deg)`, cursor: 'pointer', filter: 'drop-shadow(2px 3px 2px rgba(0,0,0,.35))' }}>
-    <div style={{ position: 'absolute', inset: 0, background: '#3d4a5c', borderRadius: '40% 8px 8px 40%' }} />
-    {[0, 1, 2, 3, 4].map((i) => <div key={i} style={{ position: 'absolute', left: `${14 + i * 14}%`, top: '18%', width: '12%', height: '64%', background: ['#c8462c', '#2f6db0', '#e3a13a', '#2f5d47', '#c8462c'][i], borderRadius: 1 }} />)}
-    <div style={{ position: 'absolute', right: '3%', top: '22%', width: '8%', height: '56%', background: '#f4f1ea', borderRadius: 1 }} />
-  </div>
+  <svg onClick={onClick} viewBox="0 0 180 36" shapeRendering="crispEdges" style={{ ...sprite(x, y, ang, 180 * escala, 36 * escala), cursor: 'pointer' }}>{titulo && <title>{titulo}</title>}
+    <path d="M0 18 L14 2 L172 2 L180 6 L180 30 L172 34 L14 34 Z" fill="#2c3a4f" /><path d="M14 31 L172 31 L180 30 L172 34 L14 34 Z" fill="#c5402c" />
+    {Array.from({ length: 9 }, (_, c) => Array.from({ length: 4 }, (_, r) => <rect key={`${c}-${r}`} x={24 + c * 15} y={6 + r * 6} width="13" height="5" fill={COLORES_CONT[(c * 3 + r * 2) % COLORES_CONT.length]} />))}
+    <rect x="158" y="6" width="14" height="24" fill="#f4f1ea" /><rect x="160" y="9" width="10" height="3" fill="#5b7f9c" /><rect x="164" y="15" width="3" height="10" fill="#c5402c" />
+    <rect x="-26" y="14" width="24" height="2" fill="rgba(255,255,255,.55)" /><rect x="-40" y="20" width="36" height="2" fill="rgba(255,255,255,.35)" />
+  </svg>
+);
+// Pila de contenedores (patio de Acteck en el puerto): 2-3 de alto, con su sombra.
+const Pila = ({ x, y, n = 3, base = 0, onClick, titulo }) => (
+  <svg onClick={onClick} viewBox="0 0 52 40" shapeRendering="crispEdges" style={{ position: 'absolute', left: x, top: y, width: 52, height: 40, transform: 'translate(-50%, -100%)', cursor: onClick ? 'pointer' : 'default', filter: 'drop-shadow(3px 3px 0 rgba(40,30,20,.3))' }}>{titulo && <title>{titulo}</title>}
+    {Array.from({ length: n }, (_, i) => { const c = COLORES_CONT[(base + i * 2) % COLORES_CONT.length], y0 = 28 - i * 12; return <g key={i}><rect x="0" y={y0} width="52" height="12" fill={c} /><rect x="0" y={y0} width="52" height="2" fill="rgba(255,255,255,.35)" />{[8, 16, 24, 32, 40].map((xx) => <rect key={xx} x={xx} y={y0 + 3} width="1" height="8" fill="rgba(0,0,0,.18)" />)}</g>; })}
+  </svg>
 );
 
 // ── Visor de imagen pintada con zoom y arrastre (como Mini World) ────────────────────────────────────────────────────
@@ -102,7 +116,7 @@ function Visor({ zona, children }) {
   return (
     <div ref={caja} onPointerDown={abajo} onPointerMove={mover} onPointerUp={arriba} onPointerCancel={arriba} style={{ position: 'absolute', inset: 0, overflow: 'hidden', touchAction: 'none', cursor: 'grab', background: zona.fondo }}>
       {vista && <div style={{ position: 'absolute', left: 0, top: 0, width: zona.ancho, height: zona.alto, transformOrigin: '0 0', transform: `translate(${vista.x}px, ${vista.y}px) scale(${vista.z})` }}>
-        <img src={zona.imagen} alt={zona.nombre} draggable={false} style={{ width: '100%', height: '100%', display: 'block', userSelect: 'none' }} />
+        <img src={zona.imagen} alt={zona.nombre} draggable={false} style={{ width: '100%', height: '100%', display: 'block', userSelect: 'none', imageRendering: 'pixelated' }} />
         {children(vista.z)}
       </div>}
     </div>
@@ -120,7 +134,7 @@ function Nubes() {
 }
 
 // ── Nivel México (estilo Mini World: verde pintado con manchas, costa de arena, mar turquesa, fichas de ciudad) ─────
-const Casitas = ({ x, y, n = 3, techo = '#c0502e' }) => <g>{[[-4, 1], [0, -2.5], [4, 1]].slice(0, n).map(([dx, dy], i) => <g key={i} transform={`translate(${x + dx} ${y + dy})`}><rect x="-1.8" y="-1.2" width="3.6" height="3" fill="#f1e6cf" /><path d="M-2.3 -1.1 L0 -3.2 L2.3 -1.1 Z" fill={techo} /></g>)}</g>;
+const Casitas = ({ x, y, n = 3, techo = "#c0502e" }) => <g shapeRendering="crispEdges">{[[-4, 1], [0, -2.5], [4, 1]].slice(0, n).map(([dx, dy], i) => <g key={i} transform={`translate(${x + dx} ${y + dy})`}><rect x="-1.8" y="-1.2" width="3.6" height="3" fill="#f1e6cf" /><path d="M-2.3 -1.1 L0 -3.2 L2.3 -1.1 Z" fill={techo} /></g>)}</g>;
 
 function Mexico({ modelo, t, onTag, irZona }) {
   const [hover, setHover] = useState(null); const [busca, setBusca] = useState('');
@@ -218,7 +232,7 @@ function ZonaActeck({ modelo, t, onTag }) {
     {/* Carros en el Periférico, en ambos sentidos */}
     {Array.from({ length: 16 }, (_, i) => { const ida = i % 2 === 0, r = ida ? z.rutas.periferico : [...z.rutas.periferico].reverse(), q = aLoLargo(r, t * 0.018 + i / 16); return <Carro key={i} x={q.x + (ida ? 12 : -12)} y={q.y + (ida ? -9 : 9)} ang={q.ang} color={['#d8d4cc', '#2f4f7a', '#8c2a22', '#4a4a4a', '#e8e2d2'][i % 5]} />; })}
     {/* Camiones de Acteck: salen del CEDIS por la avenida y toman el Periférico */}
-    {camiones.map((c, i) => { const q = aLoLargo(z.rutas.salida, t * 0.012 + i / camiones.length); return <Camion key={c.folio || i} x={q.x} y={q.y} ang={q.ang} escala={2.2} titulo={c.cliente} onClick={tocar({ tipo: 'camion', folio: c.folio })} />; })}
+    {camiones.map((c, i) => { const q = aLoLargo(z.rutas.salida, t * 0.012 + i / camiones.length); return <Camion key={c.folio || i} x={q.x} y={q.y} ang={q.ang} escala={1} titulo={c.cliente} onClick={tocar({ tipo: 'camion', folio: c.folio })} />; })}
     <div style={{ position: 'absolute', left: ac.x - 40, top: ac.y - 150 }}><Etiqueta escala={1 / zoom} onClick={tocar({ tipo: 'oficina', titulo: 'Oficina Acteck' })}>acteck. · Oficina</Etiqueta></div>
     <div style={{ position: 'absolute', left: ac.x + 140, top: ac.y - 40 }}><Etiqueta escala={1 / zoom} onClick={tocar({ tipo: 'cedis', titulo: 'CEDIS' })}>CEDIS · {pesosCorto(modelo?.cedis?.valor)}</Etiqueta></div>
     {modelo?.ocDetenidas > 0 && <div style={{ position: 'absolute', left: ac.x + 140, top: ac.y - 110 }}><Etiqueta escala={1 / zoom} tono="#e3a13a" onClick={tocar({ tipo: 'cedis', titulo: 'CEDIS' })}>⚠ {plural(modelo.ocDetenidas, 'OC detenida', 'OCs detenidas')}</Etiqueta></div>}
@@ -231,11 +245,18 @@ function ZonaManzanillo({ modelo, t, onTag }) {
   const tocar = (tag) => (e) => { e.stopPropagation(); onTag(tag, { x: e.clientX, y: e.clientY }); };
   return <Visor zona={z}>{(zoom) => <>
     {/* Barcos: entre más avanzado su viaje, más cerca de su muelle */}
-    {barcos.map((b, i) => {
-      const prog = Math.min(Math.max(Number(b.progreso) || 0, 0), 1), muelle = z.muelles[i % z.muelles.length], mar = z.entradaMar;
-      const f = 0.25 + prog * 0.75, x = mar[0] + (muelle[0] - mar[0]) * f, y = mar[1] + (muelle[1] - mar[1]) * f + Math.sin(t * 0.8 + i) * 3;
-      return <Barco key={b.id || i} x={x} y={y} ang={z.anguloMuelle} escala={2.2} titulo={tituloContenedor(b.id)} onClick={tocar({ tipo: 'barco', id: b.id, titulo: tituloContenedor(b.id), barco: b })} />;
-    })}
+    {(() => {
+      // Los más avanzados atracan, cada uno en su muelle; el resto espera fondeado en la bahía (sin encimarse).
+      const orden = barcos.map((b, i) => ({ b, i, prog: Math.min(Math.max(Number(b.progreso) || 0, 0), 1) })).sort((x, y) => y.prog - x.prog);
+      let mu = 0, fo = 0;
+      return orden.map(({ b, i, prog }) => {
+        let x, y;
+        if (prog >= 0.75 && mu < z.muelles.length) { [x, y] = z.muelles[mu++]; }
+        else { const [fx, fy] = z.fondeo[fo++ % z.fondeo.length]; x = fx; y = fy + Math.sin(t * 0.7 + i) * 4; }
+        return <Barco key={b.id || i} x={x} y={y} ang={z.anguloMuelle} escala={1.4} titulo={tituloContenedor(b.id)} onClick={tocar({ tipo: 'barco', id: b.id, titulo: tituloContenedor(b.id), barco: b })} />;
+      });
+    })()}
+    {tarimas.slice(0, 8).map((tm, i) => <Pila key={tm.id || i} x={z.patio[0] - 90 + (i % 4) * 60} y={z.patio[1] + 70 + Math.floor(i / 4) * 34} n={2 + (i % 2)} base={i} titulo={tituloContenedor(tm.id)} onClick={tocar({ tipo: 'barco', id: tm.id, titulo: tituloContenedor(tm.id) })} />)}
     <div style={{ position: 'absolute', left: z.patio[0], top: z.patio[1] }}><Etiqueta escala={1 / zoom} onClick={tocar({ tipo: 'puerto', titulo: 'Puerto de Manzanillo' })}>Acteck en el puerto · {plural(tarimas.length, 'contenedor descargando', 'contenedores descargando')}</Etiqueta></div>
     {barcos[0] && <div style={{ position: 'absolute', left: z.entradaMar[0] - 200, top: z.entradaMar[1] - 120 }}><Etiqueta escala={1 / zoom} tono="#2f6db0" onClick={tocar({ tipo: 'puerto', titulo: 'Puerto de Manzanillo' })}>🚢 {plural(barcos.length, 'barco en camino', 'barcos en camino')}</Etiqueta></div>}
   </>}</Visor>;

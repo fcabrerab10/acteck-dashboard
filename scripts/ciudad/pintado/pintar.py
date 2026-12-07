@@ -1,51 +1,83 @@
-"""Pinta una captura del 3D como ilustración, sin IA:
-1) Kuwahara (pinceladas de óleo: aplana zonas y conserva bordes) en dos pasadas,
-2) paleta cálida y saturada tipo maqueta, 3) sombras/luces suaves,
-4) contornos finos y oscuros donde hay bordes fuertes (techos, calles), 5) nitidez final.
-uso: python3 pintar.py entrada.png salida.png"""
+"""Pinta una captura del 3D como ilustración tipo maqueta pixelada (v3, 2026-12-07), sin IA.
+Pasos: 1) bajar a la mitad (2 px por metro: el pixel se nota al verlo en grande, «tierno»), 2) aplanar con Kuwahara
+(pinceladas: zonas planas que conservan orillas), 3) recolorear por tipo de terreno con una paleta de juego
+(árboles verde vivo con luz, pasto, tierra arena, techos crema, asfalto gris parejo), 4) reducir a pocos colores sin
+tramado (superficies planas), 5) contorno fino café oscuro en orillas fuertes.
+uso: python3 pintar.py entrada.png salida.png [--sin-reducir]"""
 import sys
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image
 from scipy.ndimage import uniform_filter, sobel, gaussian_filter
 
 def kuwahara(img, r):
-    """Kuwahara clásico vectorizado: para cada pixel elige la media del cuadrante (de 4) con menor varianza."""
     k = r + 1
     lum = img.mean(axis=2)
     m = np.stack([uniform_filter(img[..., c], k) for c in range(3)], axis=-1)
-    m2 = uniform_filter(lum * lum, k)
-    ml = uniform_filter(lum, k)
-    var = m2 - ml * ml
-    H, W = lum.shape
+    var = uniform_filter(lum * lum, k) - uniform_filter(lum, k) ** 2
     off = r // 2 + (r % 2)
-    shifts = [(-off, -off), (-off, off), (off, -off), (off, off)]
-    best = np.full((H, W), np.inf); out = np.zeros_like(img)
-    for dy, dx in shifts:
+    best = np.full(lum.shape, np.inf); out = np.zeros_like(img)
+    for dy, dx in [(-off, -off), (-off, off), (off, -off), (off, off)]:
         v = np.roll(var, (dy, dx), axis=(0, 1)); mm = np.roll(m, (dy, dx), axis=(0, 1))
-        sel = v < best
-        best = np.where(sel, v, best); out[sel] = mm[sel]
+        sel = v < best; best = np.where(sel, v, best); out[sel] = mm[sel]
     return out
 
-def pintar(src, dst):
-    o = np.asarray(Image.open(src).convert('RGB')).astype(np.float32) / 255.0
-    p = kuwahara(o, 4); p = kuwahara(p, 2)
-    p = p * 0.85 + o * 0.15   # conserva detalle fino (rayas, coches)
-    # Paleta: más saturación, contraste suave, sombras cálidas y luces cremosas
-    l = p.mean(axis=2, keepdims=True)
-    p = l + (p - l) * 1.35
-    p = (p - 0.5) * 1.02 + 0.56   # sombras levantadas, luz de mañana
-    calido = np.array([1.06, 1.0, 0.88], dtype=np.float32)
-    p = p * calido
-    sombra = np.clip(0.45 - l, 0, 1) * np.array([0.10, 0.04, -0.02], dtype=np.float32)
-    p = p + sombra
-    # Contornos: bordes fuertes de la luminancia original suavizada
-    g = gaussian_filter(o.mean(axis=2), 1.0)
-    borde = np.hypot(sobel(g, 0), sobel(g, 1))
-    borde = np.clip((borde - 0.30) / 0.30, 0, 1)[..., None]
-    p = p * (1 - borde * 0.30) + np.array([0.25, 0.19, 0.15], dtype=np.float32) * borde * 0.30
-    img = Image.fromarray((np.clip(p, 0, 1) * 255).astype(np.uint8))
-    img = img.filter(ImageFilter.UnsharpMask(radius=1.2, percent=110, threshold=1))
-    img.save(dst)
+def rgb_a_hsv(p):
+    r, g, b = p[..., 0], p[..., 1], p[..., 2]
+    mx, mn = p.max(-1), p.min(-1); d = mx - mn + 1e-6
+    h = np.where(mx == r, ((g - b) / d) % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) / 6
+    return h, np.where(mx > 0, d / (mx + 1e-6), 0), mx
+
+def hsv_a_rgb(h, s, v):
+    i = np.floor(h * 6).astype(int) % 6; f = h * 6 - np.floor(h * 6)
+    p, q, t = v * (1 - s), v * (1 - f * s), v * (1 - (1 - f) * s)
+    sel = [i == k for k in range(6)]
+    r = np.select(sel, [v, q, p, p, t, v]); g = np.select(sel, [t, v, v, q, p, p]); b = np.select(sel, [p, p, t, v, v, q])
+    return np.stack([r, g, b], -1)
+
+def rampa(t, colores):
+    """t ∈ [0,1] → color interpolado en la rampa de hex."""
+    c = np.array([[int(x[i:i + 2], 16) / 255 for i in (1, 3, 5)] for x in colores], dtype=np.float32)
+    t = np.clip(t, 0, 1) * (len(c) - 1); i = np.clip(np.floor(t).astype(int), 0, len(c) - 2); f = (t - i)[..., None]
+    return c[i] * (1 - f) + c[i + 1] * f
+
+def suave(x, a, b):
+    t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+
+def pintar(src, dst, reducir=True):
+    """v4: base v2 (Kuwahara suave) + recoloreo CONTINUO por pesos (sin cortes) + 2 px/m para el pixel tierno."""
+    im = Image.open(src).convert('RGB')
+    if reducir: im = im.resize((im.width // 2, im.height // 2), Image.LANCZOS)
+    o = np.asarray(im).astype(np.float32) / 255.0
+    p = kuwahara(o, 2); p = kuwahara(p, 1)
+    p = p * 0.88 + o * 0.12
+    r, g, b = p[..., 0], p[..., 1], p[..., 2]
+    lum = p.mean(axis=2)
+    h, s, v = rgb_a_hsv(p)
+    # Pesos suaves por terreno
+    # Verde: g por encima de b y casi a la par o arriba de r; en lo oscuro (sombra de copas) basta muy poca saturación
+    verde = suave(g - b, -0.005, 0.045) * suave(g - r, -0.03, 0.02) * np.maximum(suave(s, 0.07, 0.18), (1 - suave(lum, 0.18, 0.34)) * suave(g - b, 0.0, 0.03))
+    oscuro = 1 - suave(lum, 0.28, 0.48)                                                 # copas (oscuras) vs pasto
+    tierra = suave(r - b, 0.06, 0.16) * (1 - verde) * suave(lum, 0.3, 0.45)           # tierra/terracería
+    gris = (1 - suave(s, 0.06, 0.16)) * (1 - verde) * suave(np.abs(g - b) + np.abs(r - g), 0.0, 0.03) ** 0 # asfalto y techos
+    w3 = lambda x: x[..., None]
+    t_lum = np.clip((lum - 0.12) / 0.6, 0, 1)
+    copa = rampa(0.25 + 0.75 * t_lum, ['#2b5e29', '#3e8a32', '#5daa3c', '#8bcb52'])   # sombra = verde oscuro, nunca negro
+    pasto = rampa(t_lum, ['#6c9a3c', '#8db54a', '#a9ca5c', '#c6dc7c'])
+    veg = copa * w3(oscuro) + pasto * w3(1 - oscuro)
+    tie = rampa(np.clip((lum - 0.3) / 0.55, 0, 1), ['#b48659', '#cc9f70', '#deb986', '#ecd3a5'])
+    gri = rampa(np.clip((lum - 0.18) / 0.75, 0, 1), ['#43464d', '#5a5e66', '#8d8c88', '#d9d2c4', '#f7f1e4'])
+    out = p * w3(1 - verde * 0.9) + veg * w3(verde * 0.9)
+    out = out * w3(1 - tierra * 0.6) + tie * w3(tierra * 0.6)
+    out = out * w3(1 - gris * 0.45) + gri * w3(gris * 0.45)
+    # Lo demás (techos de color, canchas, contenedores): un poco más vivo
+    l2 = out.mean(axis=2, keepdims=True); out = l2 + (out - l2) * 1.18
+    out = (out - 0.5) * 1.04 + 0.53
+    out = out * np.array([1.03, 1.0, 0.95], dtype=np.float32)
+    # Contorno fino y suave en orillas fuertes
+    gg = gaussian_filter(lum, 0.7)
+    borde = np.clip((np.hypot(sobel(gg, 0), sobel(gg, 1)) - 0.25) / 0.3, 0, 1)[..., None]
+    out = out * (1 - borde * 0.25) + np.array([0.29, 0.23, 0.19], dtype=np.float32) * borde * 0.25
+    Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).save(dst)
 
 if __name__ == '__main__':
-    pintar(sys.argv[1], sys.argv[2])
+    pintar(sys.argv[1], sys.argv[2], reducir='--sin-reducir' not in sys.argv)
