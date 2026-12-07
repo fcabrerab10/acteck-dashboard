@@ -7,7 +7,8 @@ uso: python3 pintar.py entrada.png salida.png [--sin-reducir]"""
 import sys
 import numpy as np
 from PIL import Image
-from scipy.ndimage import uniform_filter, sobel, gaussian_filter
+from scipy.ndimage import uniform_filter, sobel, gaussian_filter, distance_transform_edt, maximum_filter, binary_opening, binary_closing
+from PIL import ImageDraw
 
 def kuwahara(img, r):
     k = r + 1
@@ -77,7 +78,49 @@ def pintar(src, dst, reducir=True):
     gg = gaussian_filter(lum, 0.7)
     borde = np.clip((np.hypot(sobel(gg, 0), sobel(gg, 1)) - 0.25) / 0.3, 0, 1)[..., None]
     out = out * (1 - borde * 0.25) + np.array([0.29, 0.23, 0.19], dtype=np.float32) * borde * 0.25
-    Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).save(dst)
+    img = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8))
+    img, n = arboles(img, o)
+    print(f'árboles dibujados: {n}')
+    img.save(dst)
+
+def arboles(img, o):
+    """Redibuja las copas como arbolitos pixel (estilo Mini World) encima de la imagen pintada `img` (PIL, 2 px/m).
+    `o` = captura original a la misma escala (float 0-1) para detectar las copas."""
+    r, g, b = o[..., 0], o[..., 1], o[..., 2]
+    lum = o.mean(axis=2)
+    mx, mn = o.max(-1), o.min(-1); s = (mx - mn) / (mx + 1e-6)
+    # verde normal, o verde con bruma azulada (manglares junto al mar): mucho más verde que rojo aunque haya azul
+    copa = (((g - b > 0.0) & (g - r > -0.035)) | ((g - r > 0.06) & (g - b > -0.09))) & (lum < 0.48) & ((s > 0.12) | (lum < 0.3))
+    copa = binary_closing(binary_opening(copa, iterations=1), iterations=2)
+    dist = distance_transform_edt(copa)
+    picos = (dist == maximum_filter(dist, size=7)) & (dist >= 3.2)
+    ys, xs = np.nonzero(picos)
+    rad = np.clip(dist[ys, xs] * 1.15, 3, 11)
+    # Bosque continuo (manglar, arboledas): relleno en rejilla irregular dentro de la mancha
+    rng = np.random.default_rng(7)
+    gy, gx = np.mgrid[4:copa.shape[0] - 4:7, 4:copa.shape[1] - 4:7]
+    gy = (gy + rng.integers(-3, 4, gy.shape)).ravel(); gx = (gx + rng.integers(-3, 4, gx.shape)).ravel()
+    dentro = dist[gy, gx] >= 5
+    ys = np.concatenate([ys, gy[dentro]]); xs = np.concatenate([xs, gx[dentro]])
+    rad = np.concatenate([rad, rng.uniform(4.5, 6.5, dentro.sum())])
+    orden = np.argsort(ys)          # de atrás hacia adelante
+    # Piso del bosque: verde oscuro (no el gris de la foto) dentro de las manchas de copa
+    a = np.asarray(img).copy(); interior = dist >= 1.5
+    a[interior] = (a[interior] * 0.35 + np.array([38, 88, 36]) * 0.65).astype(np.uint8)
+    img = Image.fromarray(a)
+    d = ImageDraw.Draw(img, 'RGBA')
+    puestos = []
+    for k in orden:
+        x, y, rr = int(xs[k]), int(ys[k]), float(rad[k])
+        if any((x - px) ** 2 + (y - py) ** 2 < (0.8 * (rr + pr)) ** 2 for px, py, pr in puestos[-400:]): continue
+        puestos.append((x, y, rr))
+        # sombra en el piso (abajo a la derecha, como el sol de la mañana)
+        d.ellipse([x - rr * 0.6, y - rr * 0.1, x + rr * 1.5, y + rr * 1.1], fill=(46, 54, 30, 90))
+        d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=(56, 130, 48, 255))                       # copa
+        d.ellipse([x - rr * 0.35, y - rr * 0.2, x + rr, y + rr], fill=(40, 98, 40, 255))          # sombra de la copa
+        d.ellipse([x - rr * 0.85, y - rr * 0.85, x + rr * 0.35, y + rr * 0.3], fill=(88, 168, 62, 255))   # luz
+        d.ellipse([x - rr * 0.6, y - rr * 0.65, x - rr * 0.05, y - rr * 0.15], fill=(140, 204, 92, 255))  # brillo
+    return img, len(puestos)
 
 if __name__ == '__main__':
     pintar(sys.argv[1], sys.argv[2], reducir='--sin-reducir' not in sys.argv)
