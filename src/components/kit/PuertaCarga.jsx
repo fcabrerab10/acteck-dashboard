@@ -17,7 +17,7 @@ const sinDato = (q) => q.state.data === undefined || q.state.isInvalidated;
 
 function Aviso({ onListo }) { useEffect(() => { onListo(); }, []); return null; } // eslint-disable-line react-hooks/exhaustive-deps
 
-export default function PuertaCarga({ fallback, children, calma = 140, tope = 12000, topeSueltos = 4000, alto = 'calc(100dvh - 170px)' }) {
+export default function PuertaCarga({ fallback, children, calma = 140, tope = 12000, topeSueltos = 4000, alto = 'calc(100dvh - 170px)', espera = 180 }) {
   const [lista, setLista] = useState(false);
   const enVuelo = useIsFetching({ predicate: sinDato }, queryClient);   // el cliente explícito: funciona también sin proveedor (pruebas SSR)
   const ref = useRef(null), montada = useRef(false), vuelo = useRef(0);
@@ -31,7 +31,10 @@ export default function PuertaCarga({ fallback, children, calma = 140, tope = 12
     const id = setInterval(() => {
       const el = ref.current, ahora = performance.now();
       const ocupada = !montada.current || vuelo.current > 0
-        || !!el?.querySelector('[role="status"][aria-busy="true"]')
+        // la pantalla sigue trabajando: su propia silueta (aria-busy) o una segunda tanda de datos que marca con
+        // data-cargando (Inventario pintaba primero $0 y «calculando cobertura…» y medio segundo después las cifras)
+        // (.kit-silueta = silueta de página completa que la pantalla pinta por su cuenta, como Inicio: sin tope de 4 s)
+        || !!el?.querySelector('[aria-busy="true"], [data-cargando], .kit-silueta')
         || (ahora - t0 < topeSueltos && !!el?.querySelector('.kit-sk'));
       if (ocupada) libreDesde = null; else if (libreDesde == null) libreDesde = ahora;
       if ((libreDesde != null && ahora - libreDesde >= calma) || ahora - t0 > tope) setLista(true);
@@ -44,7 +47,7 @@ export default function PuertaCarga({ fallback, children, calma = 140, tope = 12
         style={lista ? undefined : { visibility: 'hidden', pointerEvents: 'none', maxHeight: alto, overflow: 'hidden' }}>
         <Suspense fallback={null}>{children}<Aviso onListo={() => { montada.current = true; }} /></Suspense>
       </div>
-      {!lista && <div style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>{fallback}</div>}
+      {!lista && <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', '--arma-espera': `${espera}ms` }}>{fallback}</div>}
     </div>
   );
 }

@@ -28,8 +28,8 @@ export default function KpiCard({ eyebrow, badge, titulo, big, bigSmall, bigColo
         boxShadow: elevation(theme, hover && onClick ? 'hover' : 'tarjeta'), ...style,
       }}>
       {onClick && <ChevronRight size={13} style={{ position: 'absolute', top: 10, right: 12, color: theme.textSubtle || theme.textMuted }} />}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, marginBottom: 2, paddingRight: onClick ? 14 : 0 }}>
-        <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 9.5, textTransform: 'uppercase', letterSpacing: '0.08em', color: theme.textMuted, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{eyebrow}</span>
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '3px 6px', marginBottom: 2, paddingRight: onClick ? 14 : 0 }}>
+        <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 9.5, textTransform: 'uppercase', letterSpacing: '0.08em', color: theme.textMuted, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', flexShrink: 0, maxWidth: '100%' }}>{eyebrow}</span>
         {badge && <Pill tone={badge.tone || 'gray'} size="xs">{badge.l ?? badge.label}</Pill>}
       </div>
       {titulo && <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 12, fontWeight: 600, letterSpacing: '-0.005em', margin: '0 0 8px', color: theme.text }}>{titulo}</div>}

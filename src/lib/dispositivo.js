@@ -16,6 +16,7 @@
 // con la misma semántica de siempre). Sólo adapta el shell web y las pantallas.
 import { useEffect, useSyncExternalStore } from 'react';
 import { esIpadMini } from './useBreakpoint.js';
+import { viewportLayout, conZoom } from './viewport.js';
 
 export const MODOS = ['telefono', 'plegable', 'tabletaCompacta', 'tableta', 'laptop', 'panoramico'];
 
@@ -286,7 +287,9 @@ const medir = () => {
   let touch = false;
   try { touch = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); } catch { touch = false; }
   const pantalla = window.screen ? [window.screen.width || 0, window.screen.height || 0] : null;
-  return { ancho: window.innerWidth || 1440, alto: window.innerHeight || 900, touch, pantalla };
+  // Viewport de layout: no cambia con el zoom ni con el teclado (ver lib/viewport.js).
+  const { w, h } = viewportLayout(window);
+  return { ancho: w || 1440, alto: h || 900, touch, pantalla };
 };
 
 let medida = medir();
@@ -297,6 +300,7 @@ const subDisp = (l) => { listenersDisp.add(l); return () => listenersDisp.delete
 const snapDisp = () => instantanea;
 
 function recalcular() {
+  if (typeof window !== 'undefined' && conZoom(window)) return; // con zoom puesto no se cambia de modo; al quitarse se vuelve a medir
   const m = medir();
   const k = `${m.ancho}x${m.alto}x${m.touch}`;
   if (k === clave) return;
@@ -315,6 +319,7 @@ function escuchar() {
   escuchando = true;
   window.addEventListener('resize', recalcular);
   window.addEventListener('orientationchange', recalcular);
+  window.visualViewport?.addEventListener?.('resize', recalcular);
 }
 
 export function useDispositivo() {

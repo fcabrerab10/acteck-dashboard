@@ -3,6 +3,9 @@
 // filas: objetos · onRowClick · orden {col, dir} + onSort · totales (fila final calculada de sum:true o pasada).
 // grupos (opcional): fila superior de cabecera [{ label, colSpan, color }] — p. ej. un bloque por año en tablas multi-año.
 // rowStyle (opcional): (row) → estilo extra de la fila (p. ej. fondo de fila seleccionada); el hover lo respeta.
+// Ancho (2026-12-07 · video del iPhone Duo): una columna puede traer `desde: N` y sólo se pinta si la tabla mide N px o
+// más (lo secundario se va al detalle en pantallas angostas); y cuando aun así la tabla no cabe, la PRIMERA columna se
+// queda fija a la izquierda al deslizar de lado (`fijarPrimera={false}` lo apaga): antes se perdía de qué fila era cada cifra.
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUp, ArrowDown, ArrowUpDown } from 'lucide-react';
 import { useTheme } from '../../lib/themeContext';
@@ -14,7 +17,7 @@ import { usePrefsDispositivo } from '../../lib/dispositivo';
 
 const GRUPO_H = 24;
 
-export default function TablaCompacta({ columnas, filas, rowKey = (r, i) => r.id ?? i, onRowClick, orden, onSort, totales, maxHeight, vacio = 'Sin datos.', dense = false, renderExpandido, expandidoKey, grupos, rowStyle, dividir = true, columnasLista }) {
+export default function TablaCompacta({ columnas: columnasTodas, filas, rowKey = (r, i) => r.id ?? i, onRowClick, orden, onSort, totales, maxHeight, vacio = 'Sin datos.', dense = false, renderExpandido, expandidoKey, grupos: gruposTodos, rowStyle, dividir = true, columnasLista, fijarPrimera = true }) {
   const props = arguments[0];
   const { theme } = useTheme();
   const hair = `1px solid ${theme.divider || theme.border}`;
@@ -22,6 +25,19 @@ export default function TablaCompacta({ columnas, filas, rowKey = (r, i) => r.id
   // para que nunca haya que desplazarse horizontalmente para verlo aunque la tabla sea más ancha.
   const scrollRef = useRef(null);
   const [anchoVisible, setAnchoVisible] = useState(0);
+  // Columnas que caben: las que no traen `desde`, o cuyo `desde` ya alcanza el ancho medido (antes de medir, todas).
+  const [anchoTabla, setAnchoTabla] = useState(0);
+  const [desborda, setDesborda] = useState(false);
+  // Tope de las columnas de texto (`maxWidth`): si la tabla no cabe, primero se recorta el texto largo (descripción,
+  // nombre) y sólo si aun así no cabe queda el desplazamiento lateral con la primera columna fija.
+  const [tope, setTope] = useState(null);
+  const topeRef = useRef({ w: 0, tope: null });
+  const hayDesde = columnasTodas.some((c) => c.desde);
+  const columnas = hayDesde && anchoTabla > 0 ? columnasTodas.filter((c) => !c.desde || anchoTabla >= c.desde) : columnasTodas;
+  // Los grupos de cabecera (un bloque por año…) se ajustan a las columnas que quedaron.
+  const grupos = gruposTodos && columnas.length !== columnasTodas.length
+    ? (() => { let i = 0; return gruposTodos.map((g) => { const tramo = columnasTodas.slice(i, i + g.colSpan); i += g.colSpan; return { ...g, colSpan: tramo.filter((c) => columnas.includes(c)).length }; }).filter((g) => g.colSpan > 0); })()
+    : gruposTodos;
   // 2026-10-02 · Ventana de filas (fluidez): con muchas filas (p. ej. 500 SKUs × 12 HeatCells) el navegador pintaba
   // miles de celdas en cada orden/filtro. Con maxHeight y > UMBRAL filas sólo se montan las visibles (+ margen) y el
   // resto se reserva con dos filas espaciadoras; el drill abierto y los totales no cambian.
@@ -54,15 +70,33 @@ export default function TablaCompacta({ columnas, filas, rowKey = (r, i) => r.id
     return () => ro.disconnect();
   }, [renderExpandido, dividir, partir]);
   useEffect(() => {
-    if (!renderExpandido) return undefined;
     const el = scrollRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return undefined;
-    const medir = () => setAnchoVisible(el.clientWidth);
+    const medir = () => {
+      const w = el.clientWidth;
+      setAnchoVisible(w); setAnchoTabla(w);
+      const maxTexto = Math.max(0, ...columnasTodas.map((c) => Number(c.maxWidth) || 0));
+      if (maxTexto > 0) {
+        const t = topeRef.current;
+        if (Math.abs(w - t.w) > 8) { t.w = w; if (t.tope != null) { t.tope = null; setTope(null); return; } }
+        const exceso = el.scrollWidth - w;
+        if (exceso > 6) {
+          const nuevo = Math.max(96, Math.round((t.tope ?? maxTexto) - exceso));
+          if (nuevo < (t.tope ?? maxTexto)) { t.tope = nuevo; setTope(nuevo); return; }
+        }
+      }
+      // ¿la tabla no cabe? (y la primera columna no es tan ancha que, fija, se coma la pantalla)
+      const th0 = el.querySelector('thead tr:last-child th');
+      setDesborda(el.scrollWidth > w + 6 && !!th0 && th0.offsetWidth <= w * 0.46);
+    };
     medir();
     const ro = new ResizeObserver(medir);
     ro.observe(el);
+    const tabla = el.querySelector('table'); if (tabla) ro.observe(tabla);
     return () => ro.disconnect();
-  }, [renderExpandido]);
+  }, [partir, columnasTodas.length]);
+  const fijar = fijarPrimera && desborda;
+  const fija = fijar ? { position: 'sticky', left: 0, zIndex: 1, backgroundColor: theme.surface, boxShadow: `1px 0 0 ${theme.divider || theme.border}` } : null;
   const th = { padding: dense ? '4px 6px' : '6px 8px', fontFamily: TYPO.fontDisplay, fontSize: 9.5, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: theme.textMuted, borderBottom: hair, position: 'sticky', top: grupos ? GRUPO_H : 0, backgroundColor: theme.surface, ...(tactil ? null : { background: `color-mix(in srgb, ${theme.surface} 82%, transparent)`, backdropFilter: 'saturate(160%) blur(12px)', WebkitBackdropFilter: 'saturate(160%) blur(12px)' }), zIndex: 1, whiteSpace: 'nowrap' };
   const td = { padding: tactil ? (dense ? '6px 6px' : '8px 8px') : dense ? '3px 6px' : 'var(--dens-fila-pad, 5px 8px)', borderBottom: '1px solid transparent', fontFamily: TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums', fontSize: dense ? 11 : 11.5, color: theme.text, verticalAlign: 'middle' };
   const alignOf = (c) => c.align || 'right';
@@ -105,7 +139,7 @@ export default function TablaCompacta({ columnas, filas, rowKey = (r, i) => r.id
               const sortable = c.sort && onSort; const active = orden?.col === c.key;
               return (
                 <th key={c.key} onClick={sortable ? () => onSort(c.key) : undefined}
-                  style={{ ...th, textAlign: alignOf(c), width: c.width, cursor: sortable ? 'pointer' : 'default', color: active ? theme.text : th.color }}>
+                  style={{ ...th, textAlign: alignOf(c), width: c.width, cursor: sortable ? 'pointer' : 'default', color: active ? theme.text : th.color, ...(fijar ? { zIndex: c === columnas[0] ? 4 : 2 } : null), ...(fijar && c === columnas[0] ? { left: 0, background: theme.surface, backdropFilter: 'none', WebkitBackdropFilter: 'none', boxShadow: fija.boxShadow } : null) }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
                     {c.label}
                     {sortable && (active ? (orden.dir === 'asc' ? <ArrowUp size={10} /> : <ArrowDown size={10} />) : <ArrowUpDown size={10} style={{ opacity: 0.4 }} />)}
@@ -129,8 +163,8 @@ export default function TablaCompacta({ columnas, filas, rowKey = (r, i) => r.id
                   onMouseEnter={(e) => { if (!extra.background) e.currentTarget.style.background = theme.surfaceHover || 'rgba(0,0,0,0.02)'; }}
                   onMouseLeave={(e) => { e.currentTarget.style.background = bgReposo; }}
                   style={{ cursor: onRowClick ? 'pointer' : 'default', transition: 'background 160ms', ...extra, background: bgReposo }}>
-                  {columnas.map((c) => (
-                    <td key={c.key} style={{ ...td, textAlign: alignOf(c), fontFamily: alignOf(c) === 'left' && !c.mono ? TYPO.fontText : td.fontFamily, fontWeight: c.bold ? 600 : 400, maxWidth: c.maxWidth, overflow: c.maxWidth ? 'hidden' : undefined, textOverflow: c.maxWidth ? 'ellipsis' : undefined, whiteSpace: c.wrap ? 'normal' : 'nowrap' }}>
+                  {columnas.map((c, ci) => (
+                    <td key={c.key} style={{ ...td, textAlign: alignOf(c), fontFamily: alignOf(c) === 'left' && !c.mono ? TYPO.fontText : td.fontFamily, fontWeight: c.bold ? 600 : 400, maxWidth: c.maxWidth && tope != null ? Math.min(c.maxWidth, tope) : c.maxWidth, overflow: c.maxWidth ? 'hidden' : undefined, textOverflow: c.maxWidth ? 'ellipsis' : undefined, whiteSpace: c.wrap ? 'normal' : 'nowrap', ...(ci === 0 && fija ? { ...fija, backgroundImage: bgReposo !== 'transparent' ? `linear-gradient(${bgReposo}, ${bgReposo})` : undefined } : null) }}>
                       {c.render ? c.render(r, i) : (r[c.key] ?? '—')}
                     </td>
                   ))}
@@ -149,7 +183,7 @@ export default function TablaCompacta({ columnas, filas, rowKey = (r, i) => r.id
           <tfoot>
             <tr>
               {columnas.map((c, i) => (
-                <td key={c.key} style={{ ...td, textAlign: alignOf(c), fontWeight: 600, borderTop: hair, borderBottom: 0, background: theme.surface, position: 'sticky', bottom: 0 }}>
+                <td key={c.key} style={{ ...td, textAlign: alignOf(c), fontWeight: 600, borderTop: hair, borderBottom: 0, background: theme.surface, position: 'sticky', bottom: 0, zIndex: fijar ? (i === 0 ? 4 : 2) : undefined, ...(fijar && i === 0 ? { left: 0, boxShadow: fija.boxShadow } : null) }}>
                   {i === 0 && tot[c.key] == null ? 'Total' : c.renderTotal ? c.renderTotal(tot[c.key], tot) : tot[c.key] != null ? (c.render && c.fmtTotal !== false && typeof tot[c.key] === 'number' ? (c.fmt ? c.fmt(tot[c.key]) : Math.round(tot[c.key]).toLocaleString('es-MX')) : tot[c.key]) : ''}
                 </td>
               ))}

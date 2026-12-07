@@ -16,7 +16,7 @@
 //
 //   <TablaAnual columnas={['Ene',…,'Dic']} filas={[{ label:'2026', sub:'Ene–Sep', valores:[…], prev:[…] }]}
 //     fmt={moneyCompact} etiquetaFilas="2 años" ordenable conDelta />
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { HeatCell } from '../../../components/kit';
@@ -66,6 +66,19 @@ export default function TablaAnual({
   const extras = (conProm ? 1 : 0) + (conTotalCol ? 1 : 0) + (conDelta ? 1 : 0);
   const ordenadas = useMemo(() => (ordenable ? ordenarFilas(filas, orden) : filas), [filas, orden, ordenable]);
 
+  // Abre con los meses más recientes a la vista (2026-12-07): en el teléfono caben tres o cuatro meses y la tabla
+  // abría en enero, así que para ver lo último había que arrastrarla entera cada vez. Se alinea el último mes con
+  // dato al borde derecho; Prom · Total · Δ quedan a un gesto. Sólo al montar o si cambia el último mes con dato.
+  const cont = useRef(null);
+  let ultimaCon = -1;
+  totalesCol.forEach((v, i) => { if (v) ultimaCon = i; });
+  useEffect(() => {
+    const el = cont.current; if (!el || ultimaCon < 0) return;
+    const th = el.querySelector(`thead th:nth-child(${ultimaCon + 2})`);
+    if (!th) return;
+    el.scrollLeft = Math.max(0, th.offsetLeft + th.offsetWidth - el.clientWidth);
+  }, [ultimaCon, columnas.length, filas.length > 0]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const tocar = (col) => {
     if (!ordenable) return;
     setOrden((o) => (o && o.col === col ? (o.dir === 'desc' ? { col, dir: 'asc' } : null) : { col, dir: 'desc' }));
@@ -85,7 +98,7 @@ export default function TablaAnual({
     <div style={{ background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, overflow: 'hidden' }}>
       {filas.length === 0 && <div style={{ padding: 18, fontSize: 12.5, color: theme.textMuted, textAlign: 'center' }}>{vacio}</div>}
       {filas.length > 0 && (
-        <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+        <div ref={cont} style={{ overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', overscrollBehaviorX: 'contain' }}>
           <table style={{ borderCollapse: 'separate', borderSpacing: 0, width: '100%', minWidth: 132 + columnas.length * 56 + extras * 66 }}>
             <thead>
               <tr>

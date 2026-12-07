@@ -591,7 +591,7 @@ function FamiliaCard({ theme, P, familias, totalYTD, selected, onSelect }) {
       {familias.length === 0 ? (
         <div style={{ padding: '30px 4px', textAlign: 'center', color: theme.textMuted, fontSize: 11 }}>Sin datos aún</div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: `${size + 12}px 1fr`, gap: 18, alignItems: 'center', marginTop: 4, flex: 1 }}>
+        <div className="dona-leyenda" style={{ display: 'grid', gridTemplateColumns: `${size + 12}px minmax(0, 1fr)`, gap: 18, alignItems: 'center', marginTop: 4, flex: 1 }}>
           {/* Ring */}
           <div style={{ position: 'relative', width: size, height: size }}>
             <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size}>
@@ -639,7 +639,7 @@ function FamiliaCard({ theme, P, familias, totalYTD, selected, onSelect }) {
                 <div key={f.name}
                   onClick={() => onSelect(isActive ? null : f.name)}
                   style={{
-                    display: 'grid', gridTemplateColumns: '12px 1fr auto auto', gap: 10, alignItems: 'center',
+                    display: 'grid', gridTemplateColumns: '12px minmax(0, 1fr) auto auto', gap: 10, alignItems: 'center',
                     padding: '6px 10px', margin: '0 -10px', borderRadius: 8,
                     cursor: 'pointer', opacity: isDim ? 0.45 : 1,
                     background: isActive ? `${f.color}18` : 'transparent',
@@ -745,7 +745,7 @@ function TablaSKU({ theme, P, rows, busqueda, onChangeBusqueda, orden, onToggleS
         </span>
         <SelectorUnidad unidad={unidad} onChange={onUnidad} />
       </div>
-      <div style={{ overflow: 'auto', maxHeight: '65vh' }}>
+      <div className="tabla-sku" data-ocultar="3 4" style={{ overflow: 'auto', maxHeight: '65vh' }}>
         <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 0, fontVariantNumeric: 'tabular-nums' }}>
           <thead>
             <tr>

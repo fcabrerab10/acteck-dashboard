@@ -1,6 +1,7 @@
 // Hook responsive alineado a los breakpoints del manual §12:
 // mobile 320-767 · tablet 768-1023 · laptop 1024-1439 · desktop 1440-1919 · wide 1920+
 import { useEffect, useState } from 'react';
+import { viewportLayout, conZoom } from './viewport.js';
 
 const compute = (w) => {
   if (w < 768) return 'mobile';
@@ -116,7 +117,9 @@ export function medirShellMovil(touch, win = typeof window !== 'undefined' ? win
   if (forzado === 'web') return false;
   if (forzado === 'celular') return true;
   const sw = win.screen?.width || Infinity, sh = win.screen?.height || Infinity;
-  const iw = Number(win.innerWidth) || 0, ih = Number(win.innerHeight) || 0;
+  // Viewport de LAYOUT (no el visual): el zoom de Safari al tocar un buscador encogía innerWidth/innerHeight y el Duo
+  // abierto pasaba por teléfono a media búsqueda (2026-12-07).
+  const { w: iw, h: ih } = viewportLayout(win);
   const viewportMenor = iw > 0 && ih > 0 ? Math.min(iw, ih) : null;
   const vertical = ih > iw;
   return debeUsarShellMovil(null, touch, Math.min(sw, sh), { ladoMayor: Math.max(sw, sh), vertical, viewportMenor });
@@ -144,7 +147,9 @@ export const useMobileShell = () => {
     let timer = null, pendiente = false;
     const medir = () => {
       timer = null;
-      if (editando()) { pendiente = true; return; }
+      // Con un campo enfocado o con zoom puesto no se decide nada: se vuelve a medir al soltar el foco o al quitarse el zoom
+      // (visualViewport avisa). Antes, al cerrar el teclado con el zoom todavía puesto, la web saltaba a la app del celular.
+      if (editando() || conZoom(window)) { pendiente = true; return; }
       pendiente = false;
       setMovil(medirShellMovil(touch));
     };

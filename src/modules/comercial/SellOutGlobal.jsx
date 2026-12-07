@@ -179,7 +179,7 @@ export default function SellOutGlobal() {
         {f.propio && <Pill tone="inverse" size="xs">propio</Pill>}
       </span>
     ) },
-    { key: 'canal', label: 'Canal', align: 'left', width: 84, sort: true, render: (f) => <Pill tone={canalTone(f.canal)} size="xs">{canalLabel(f.canal)}</Pill> },
+    { key: 'canal', label: 'Canal', align: 'left', width: 84, sort: true, desde: 900, render: (f) => <Pill tone={canalTone(f.canal)} size="xs">{canalLabel(f.canal)}</Pill> },
     // `sinFuente` = el cliente existe en el ERP y factura, pero nadie reporta su sell out
     // (Ingram retail representados, 04126). Se pinta "—", nunca $0.
     { key: 'importe', label: `SO ${mesLbl}`, sort: true, bold: true, fmt: money, render: (f) => (f.sinFuente ? <span style={{ color: theme.textMuted }} title="Este cliente no reporta sell out a nadie">—</span> : money(f.importe)) },
@@ -187,7 +187,7 @@ export default function SellOutGlobal() {
     { key: 'ytd', label: 'YTD', sort: true, fmt: fmtMoney, render: (f) => (f.sinFuente ? '—' : fmtMoney(f.ytd)) },
     { key: 'sellIn', label: `SI ${mesLbl}`, sort: true, fmt: money, render: (f) => (f.cuenta === 'directo' ? <span style={{ color: theme.textMuted }}>=</span> : money(f.sellIn)) },
     { key: 'soSi', label: 'SO/SI', width: 60, sort: true, render: (f) => (f.soSi == null ? '—' : <span title={f.soSi > 999 ? `${Math.round(f.soSi).toLocaleString('es-MX')} % — el sell in del mes apenas empieza` : undefined} style={{ color: f.soSi < 60 ? theme.orange : f.soSi > 999 ? theme.textMuted : theme.text }}>{f.soSi > 999 ? '> 999 %' : fmtPct(f.soSi)}</span>), renderTotal: (v) => fmtPct(v) },
-    { key: 'ticket', label: 'Ticket ⌀', width: 76, sort: true, render: (f) => (f.ticket == null ? <span style={{ color: theme.textSubtle || theme.textMuted }} title="La fuente no trae folio de factura">—</span> : <span title={`${money(f.importe)} entre ${Number(f.facturas).toLocaleString('es-MX')} facturas`}>{money(f.ticket)}</span>) },
+    { key: 'ticket', label: 'Ticket ⌀', width: 76, sort: true, desde: 900, render: (f) => (f.ticket == null ? <span style={{ color: theme.textSubtle || theme.textMuted }} title="La fuente no trae folio de factura">—</span> : <span title={`${money(f.importe)} entre ${Number(f.facturas).toLocaleString('es-MX')} facturas`}>{money(f.ticket)}</span>) },
     // Cuota de sell in del mes (RevkoBi por cliente del ERP): ≥ 100 % verde, ≥ 85 % azul, el resto naranja.
     { key: 'pctCuota', label: 'Cuota', width: 62, sort: true, render: (f) => (f.pctCuota == null
       ? <span style={{ color: theme.textMuted }} title="Este cliente no tiene cuota cargada">—</span>
@@ -200,7 +200,7 @@ export default function SellOutGlobal() {
       </span>
     )) },
     // Tendencia 6 m como mini trazo (90 px) en lugar de seis pastillas (≈ 280 px): la tabla cabe en la tarjeta.
-    { key: 'tendencia', label: '6 m', align: 'left', width: 96, render: (f) => (
+    { key: 'tendencia', label: '6 m', align: 'left', width: 96, desde: 800, render: (f) => (
       f.sinFuente ? <span style={{ color: theme.textMuted, fontSize: 10.5 }}>—</span> : (
         <div style={{ width: 90 }}>
           <GraficaLineas mini alto={22} datos={f.tendencia.map((v, i) => ({ x: String(i), v: Number(v) || 0 }))} series={[{ key: 'v', tipo: 'principal' }]} />

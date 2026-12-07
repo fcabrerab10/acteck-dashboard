@@ -205,37 +205,38 @@ html[data-entrada] [data-entrada-abajo]  { animation: entradaSube 600ms cubic-be
 /* Rejillas que se reacomodan en el iPhone Duo abierto y tabletas angostas (<html data-modo> lo pone dispositivo.js). */
 .rej-2-1 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 .rej-hoy { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) 250px; }
-html[data-modo="plegable"] .rej-2-1, html[data-modo="tabletaCompacta"] .rej-2-1 { grid-template-columns: minmax(0, 1fr); }
-html[data-modo="plegable"] .rej-hoy, html[data-modo="tabletaCompacta"] .rej-hoy { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-html[data-modo="plegable"] .rej-hoy > :nth-child(3), html[data-modo="tabletaCompacta"] .rej-hoy > :nth-child(3) { grid-column: 1 / -1; }
+html[data-contenido="angosto"] .rej-2-1, html[data-contenido="medio"] .rej-2-1 { grid-template-columns: minmax(0, 1fr); }
+html[data-contenido="angosto"] .rej-hoy, html[data-contenido="medio"] .rej-hoy { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+html[data-contenido="angosto"] .rej-hoy > :nth-child(3), html[data-contenido="medio"] .rej-hoy > :nth-child(3) { grid-column: 1 / -1; }
 
-/* ── Web angosta: iPhone Duo abierto en vertical (≈ 670 px) y tabletas chicas (2026-11-23) ──────────────────────────
+/* ── Web angosta (2026-11-23; por ancho de CONTENIDO desde 2026-12-07) ─────────────────────────────────────────────
    Fernando: «abierto = la versión web tal cual, horizontal o vertical; sólo que las tarjetas tengan bien sus medidas».
    Las pantallas escriben sus rejillas en línea (repeat(4, …), minmax(0, 1.35fr) minmax(0, 1fr)…). En vez de tocar 60
-   archivos, aquí se reacomodan por el atributo style: filas de 3–6 tarjetas pasan a 2 columnas (la última sola ocupa
-   el renglón) y los repartos de dos paneles se apilan. Sólo con el shell web en pantallas de ≤ 820 px de ancho. */
-@media (max-width: 820px) {
-  html[data-modo="plegable"] [style*="grid-template-columns: repeat(3, "],
-  html[data-modo="plegable"] [style*="grid-template-columns: repeat(4, "],
-  html[data-modo="plegable"] [style*="grid-template-columns: repeat(5, "],
-  html[data-modo="plegable"] [style*="grid-template-columns: repeat(6, "],
-  html[data-modo="tabletaCompacta"] [style*="grid-template-columns: repeat(3, "],
-  html[data-modo="tabletaCompacta"] [style*="grid-template-columns: repeat(4, "],
-  html[data-modo="tabletaCompacta"] [style*="grid-template-columns: repeat(5, "],
-  html[data-modo="tabletaCompacta"] [style*="grid-template-columns: repeat(6, "] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-  html[data-modo="plegable"] [style*="grid-template-columns: repeat(3, "] > :last-child:nth-child(odd),
-  html[data-modo="plegable"] [style*="grid-template-columns: repeat(5, "] > :last-child:nth-child(odd),
-  html[data-modo="tabletaCompacta"] [style*="grid-template-columns: repeat(3, "] > :last-child:nth-child(odd),
-  html[data-modo="tabletaCompacta"] [style*="grid-template-columns: repeat(5, "] > :last-child:nth-child(odd) { grid-column: 1 / -1; }
-  html[data-modo="plegable"] [style*="fr) minmax(0px, 1"][style*="grid-template-columns: minmax(0px, 1"],
-  html[data-modo="plegable"] [style*="grid-template-columns: 1.4fr 1fr"],
-  html[data-modo="plegable"] [style*="grid-template-columns: 1fr 1fr 1fr"],
-  html[data-modo="tabletaCompacta"] [style*="fr) minmax(0px, 1"][style*="grid-template-columns: minmax(0px, 1"],
-  html[data-modo="tabletaCompacta"] [style*="grid-template-columns: 1.4fr 1fr"],
-  html[data-modo="tabletaCompacta"] [style*="grid-template-columns: 1fr 1fr 1fr"] { grid-template-columns: minmax(0, 1fr) !important; }
-  /* Repartos con una columna de ancho fijo (lista + detalle, tablero + panel): se apilan. */
-  html[data-modo="plegable"] .rej-angosta, html[data-modo="tabletaCompacta"] .rej-angosta { grid-template-columns: minmax(0, 1fr) !important; }
-}
+   archivos, aquí se reacomodan por el atributo style. Manda <html data-contenido> (lo pone NavShell midiendo el área
+   de contenido): «angosto» ≤ 680 px (Duo abierto en vertical) · «medio» ≤ 900 px (Duo abierto en horizontal, iPad en
+   vertical, ventana chica en la laptop) · «ancho» el resto, sin cambios.
+   angosto: filas de 3–6 tarjetas → 2 columnas (la última sola ocupa el renglón); repartos de paneles → apilados. */
+html[data-contenido="angosto"] [style*="grid-template-columns: repeat(3, "],
+html[data-contenido="angosto"] [style*="grid-template-columns: repeat(4, "],
+html[data-contenido="angosto"] [style*="grid-template-columns: repeat(5, "],
+html[data-contenido="angosto"] [style*="grid-template-columns: repeat(6, "] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+html[data-contenido="angosto"] [style*="grid-template-columns: repeat(3, "] > :last-child:nth-child(odd),
+html[data-contenido="angosto"] [style*="grid-template-columns: repeat(5, "] > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+html[data-contenido="angosto"] [style*="fr) minmax(0px, 1"][style*="grid-template-columns: minmax(0px, 1"],
+html[data-contenido="angosto"] [style*="grid-template-columns: 1.4fr 1fr"],
+html[data-contenido="angosto"] [style*="grid-template-columns: 1fr 1fr 1fr"] { grid-template-columns: minmax(0, 1fr) !important; }
+/* Repartos con una columna de ancho fijo (lista + detalle, tablero + panel): se apilan. */
+html[data-contenido="angosto"] .rej-angosta, html[data-contenido="medio"] .rej-angosta { grid-template-columns: minmax(0, 1fr) !important; }
+/* medio: 4 tarjetas → 2 × 2 (a 190 px cada una se cortaban títulos y cifras) · 5 y 6 → de tres en tres ·
+   un reparto de dos paneles se apila sólo si trae una tabla (a media pantalla la tabla no cabe; dos gráficas sí). */
+html[data-contenido="medio"] [style*="grid-template-columns: repeat(4, "] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+html[data-contenido="medio"] [style*="grid-template-columns: repeat(5, "],
+html[data-contenido="medio"] [style*="grid-template-columns: repeat(6, "] { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+html[data-contenido="medio"] [style*="fr) minmax(0px, 1"][style*="grid-template-columns: minmax(0px, 1"]:has(table),
+html[data-contenido="medio"] [style*="grid-template-columns: 1.4fr 1fr"]:has(table) { grid-template-columns: minmax(0, 1fr) !important; }
+/* Cuatro tarjetas en una rejilla que se acomoda sola: 2 × 2, nunca 3 y una huérfana. */
+html[data-contenido="angosto"] [style*="auto-fit"]:has(> :nth-child(4):last-child),
+html[data-contenido="medio"] [style*="auto-fit"]:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 
 /* Siluetas de carga (2026-11-23): brillo por barrido con transform (corre en el compositor; no se congela mientras llegan
    los datos). Una silueta completa barre UNA vez sobre todo el bloque; un Skeleton suelto barre sobre sí mismo. */
@@ -252,8 +253,11 @@ html[data-modo="plegable"] .rej-hoy > :nth-child(3), html[data-modo="tabletaComp
    y después respiran; sin barrido de luz. Sólo transform y opacity (corre en el compositor aunque el hilo esté ocupado). */
 .kit-silueta::after { content: none; }
 @keyframes kitArma { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: none; } }
-@keyframes kitRespira { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
-.kit-arma { animation: kitArma 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both, kitRespira 1.9s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 70ms), calc(var(--i, 0) * 70ms + 420ms); will-change: transform, opacity; }
+/* 2026-12-07 (video del Duo): la silueta «parpadeaba» (el bloque claro del hero respiraba de 100 % a 60 %) y, en una
+   pantalla ya visitada, aparecía y desaparecía en medio segundo («carga dos veces»). Ahora respira apenas (100 → 84 %),
+   y dentro de la puerta de carga espera --arma-espera antes de empezar a armarse: si la pantalla abre antes, no se ve. */
+@keyframes kitRespira { 0%, 100% { opacity: 1; } 50% { opacity: 0.84; } }
+.kit-arma { animation: kitArma 340ms cubic-bezier(0.2, 0.8, 0.2, 1) both, kitRespira 2.4s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 50ms + var(--arma-espera, 0ms)), calc(var(--i, 0) * 50ms + var(--arma-espera, 0ms) + 340ms); will-change: transform, opacity; }
 @keyframes puertaEntra { from { opacity: 0; } to { opacity: 1; } }
 .puerta-entra { animation: puertaEntra 200ms ease-out both; }
 @media (prefers-reduced-motion: reduce) { .kit-arma, .puerta-entra { animation: none; } }
@@ -267,3 +271,39 @@ html[data-modo="plegable"][data-entrada] [data-stagger] > *, html[data-modo="tab
 html[data-modo="plegable"][data-entrada] [data-stagger] > [data-entrada-kpis] > *, html[data-modo="tabletaCompacta"][data-entrada] [data-stagger] > [data-entrada-kpis] > *, html[data-modo="tableta"][data-entrada] [data-stagger] > [data-entrada-kpis] > * {
   animation: entraRapido 180ms ease-out both !important; animation-delay: 0ms !important;
 }
+
+/* Dona + leyenda (Sell In / Sell Out de cliente · 2026-12-07): en una tarjeta angosta la leyenda se salía de la tarjeta
+   (y de la pantalla) o dejaba los nombres en una letra. Ahora, si no caben lado a lado, la leyenda baja debajo. */
+.dona-leyenda { display: flex !important; flex-wrap: wrap; justify-content: center; }
+.dona-leyenda > :first-child { flex: 0 0 auto; }
+.dona-leyenda > :last-child { flex: 1 1 250px; min-width: 0; height: auto !important; }
+
+/* ── Tablas por SKU de las pantallas de cliente (Sell In / Sell Out · 2026-12-07) ─────────────────────────────
+   En una pantalla angosta no caben sus doce meses: la columna SKU se queda fija al desplazarlas de lado (antes se
+   perdía de vista a qué producto pertenecía cada renglón) y la descripción se recorta más. En pantallas anchas no
+   cambia nada. */
+.tabla-sku { overscroll-behavior-x: contain; }
+html[data-contenido="angosto"] .tabla-sku > table > thead th,
+html[data-contenido="medio"] .tabla-sku > table > thead th { z-index: 2 !important; }
+html[data-contenido="angosto"] .tabla-sku > table > thead > tr:first-child > th:first-child,
+html[data-contenido="medio"] .tabla-sku > table > thead > tr:first-child > th:first-child {
+  position: sticky; left: 0; z-index: 3 !important; background: var(--t-surface, #fff);
+}
+html[data-contenido="angosto"] .tabla-sku > table > tbody > tr > td:first-child:not([colspan]),
+html[data-contenido="medio"] .tabla-sku > table > tbody > tr > td:first-child:not([colspan]) {
+  position: sticky; left: 0; z-index: 1; display: table-cell !important; white-space: nowrap;
+  background: var(--t-surface, #fff); box-shadow: 1px 0 0 var(--t-border, rgba(128, 128, 128, 0.25));
+}
+html[data-contenido="angosto"] .tabla-sku > table > tbody > tr > td:first-child:not([colspan]) > span,
+html[data-contenido="medio"] .tabla-sku > table > tbody > tr > td:first-child:not([colspan]) > span { margin: 0 5px 0 4px; }
+html[data-contenido="angosto"] .tabla-sku > table > tbody > tr > td:nth-child(2):not([colspan]),
+html[data-contenido="medio"] .tabla-sku > table > tbody > tr > td:nth-child(2):not([colspan]) { max-width: 86px !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Columnas secundarias (categoría, roadmap) fuera y celdas de mes más apretadas, para que quepan los doce meses. */
+html:is([data-contenido="angosto"], [data-contenido="medio"]) .tabla-sku[data-ocultar~="3"] > table > :is(thead, tbody) > tr > :nth-child(3):not([colspan]),
+html:is([data-contenido="angosto"], [data-contenido="medio"]) .tabla-sku[data-ocultar~="4"] > table > :is(thead, tbody) > tr > :nth-child(4):not([colspan]) { display: none; }
+html:is([data-contenido="angosto"], [data-contenido="medio"]) .tabla-sku > table > tbody > tr > td:nth-child(n+3):not([colspan]) { padding-left: 2px !important; padding-right: 2px !important; }
+html:is([data-contenido="angosto"], [data-contenido="medio"]) .tabla-sku > table > thead > tr > th:nth-child(n+3) { padding-left: 3px !important; padding-right: 3px !important; }
+html:is([data-contenido="angosto"], [data-contenido="medio"]) .tabla-sku > table > tbody > tr > td:nth-child(n+3):not([colspan]) { font-size: 10.5px !important; }
+html:is([data-contenido="angosto"], [data-contenido="medio"]) .tabla-sku > table > tbody > tr > td:nth-child(n+3):not([colspan]) > span { padding-left: 3px !important; padding-right: 3px !important; min-width: 0 !important; }
+html:is([data-contenido="angosto"], [data-contenido="medio"]) .tabla-sku > table > thead > tr:first-child > th:first-child { width: 98px !important; }
+html:is([data-contenido="angosto"], [data-contenido="medio"]) .tabla-sku > table > thead th button > svg { display: none; }

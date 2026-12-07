@@ -365,7 +365,7 @@ function InventarioGlobalPantalla({ sensible }) {
     { key: 'totalPz', label: 'Total pz', width: 70, sort: true, bold: true, render: (r) => fmtInt(r.totalPz), renderTotal: (v) => fmtInt(v) },
     { key: 'totalDisp', label: 'Disp.', width: 64, sort: true, render: (r) => (r.totalDisp > 0 ? <span style={{ color: theme.green }}>{fmtInt(r.totalDisp)}</span> : dash), renderTotal: (v) => fmtInt(v) },
     {
-      key: 'totalRes', label: 'Apart.', width: 64, sort: true,
+      key: 'totalRes', label: 'Apart.', width: 64, sort: true, desde: 880,
       render: (r) => (r.totalRes > 0 ? <span style={{ color: theme.orange }} title={`${fmtInt(r.totalRes)} pz comprometidas en órdenes en curso`}>{fmtInt(r.totalRes)}</span> : dash),
       renderTotal: (v) => fmtInt(v),
     },
@@ -391,7 +391,7 @@ function InventarioGlobalPantalla({ sensible }) {
   const kpiActivo = (id) => (filtros.estado.size === 1 && filtros.estado.has(id) ? { borderColor: theme.accent } : undefined);
 
   return (
-    <div ref={rootRef} data-stagger style={{ padding: '10px 6px', display: 'flex', flexDirection: 'column', gap: 10, background: theme.bg, color: theme.text, fontFamily: TYPO.fontText, minHeight: '100%' }}>
+    <div ref={rootRef} data-stagger data-cargando={enriqueciendo ? '1' : undefined} style={{ padding: '10px 6px', display: 'flex', flexDirection: 'column', gap: 10, background: theme.bg, color: theme.text, fontFamily: TYPO.fontText, minHeight: '100%' }}>
       {/* Alcance */}
       <div style={enCabecera ? { display: 'none' } : { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', padding: '0 2px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>

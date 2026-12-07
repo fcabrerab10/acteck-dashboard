@@ -41,8 +41,11 @@ function Caja({ theme, children, style, padding = 12 }) {
 
 function HeroSk({ theme, stats = 0 }) {
   // Card inversa (negra en Claro/Marfil): el shimmer va claro encima.
-  const bg = theme.surfaceInverse || '#000';
-  const sh = { background: 'rgba(255,255,255,0.10)', animation: 'none' };
+  // En tema oscuro la tarjeta inversa es blanca: como silueta era un bloque blanco que destellaba en cada carga.
+  // Ahí va en gris translúcido (la forma se entiende igual y no deslumbra); en claro sigue negra.
+  const oscuro = theme.mode === 'dark';
+  const bg = oscuro ? 'rgba(255,255,255,0.13)' : (theme.surfaceInverse || '#000');
+  const sh = { background: oscuro ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.10)', animation: 'none' };
   return (
     <div style={{ background: bg, borderRadius: 12, height: 88, padding: '14px 18px', display: 'grid', gridTemplateColumns: `minmax(0,1fr) repeat(${stats}, auto)`, gap: 20, alignItems: 'center', boxSizing: 'border-box' }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 7, minWidth: 0 }}>

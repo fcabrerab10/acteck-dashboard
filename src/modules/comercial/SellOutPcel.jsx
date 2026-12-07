@@ -698,7 +698,7 @@ function InvFamiliaCard({ theme, P, familias, totalStock, totalValor, selected, 
       {familias.length === 0 ? (
         <div style={{ padding: '30px 4px', textAlign: 'center', color: theme.textMuted, fontSize: 11 }}>Sin inventario</div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: `${size + 12}px 1fr`, gap: 18, alignItems: 'center', marginTop: 4 }}>
+        <div className="dona-leyenda" style={{ display: 'grid', gridTemplateColumns: `${size + 12}px minmax(0, 1fr)`, gap: 18, alignItems: 'center', marginTop: 4 }}>
           <div style={{ position: 'relative', width: size, height: size }}>
             <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size}>
               {arcs.map((a, i) => {
@@ -743,7 +743,7 @@ function InvFamiliaCard({ theme, P, familias, totalStock, totalValor, selected, 
                 <div key={f.name}
                   onClick={() => onSelect(isActive ? null : f.name)}
                   style={{
-                    display: 'grid', gridTemplateColumns: '12px 1fr auto auto', gap: 10, alignItems: 'center',
+                    display: 'grid', gridTemplateColumns: '12px minmax(0, 1fr) auto auto', gap: 10, alignItems: 'center',
                     padding: '5px 10px', margin: '0 -10px', borderRadius: 8,
                     cursor: 'pointer', opacity: isDim ? 0.45 : 1,
                     background: isActive ? `${f.color}18` : 'transparent',
@@ -901,7 +901,7 @@ function TablaSKU({ clienteKey, theme, P, isDark, apoyosSku, rows, busqueda, onC
         </span>
         <SelectorUnidad unidad={unidad} onChange={onUnidad} />
       </div>
-      <div style={{ overflowX: 'auto', maxHeight: '65vh' }}>
+      <div className="tabla-sku" data-ocultar="3" style={{ overflowX: 'auto', maxHeight: '65vh' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11 }}>
           <thead>
             <tr>

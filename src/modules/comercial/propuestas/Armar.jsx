@@ -139,7 +139,9 @@ export default function Armar({ cliente, contexto, skus, propuesta, setPropuesta
     const medir = () => setAnchoGrid(el.clientWidth); medir();
     const ro = new ResizeObserver(medir); ro.observe(el); return () => ro.disconnect();
   }, []);
-  const nivelCompacto = anchoCat === 0 ? 0 : anchoCat < 1000 ? 2 : anchoCat < 1320 ? 1 : 0;
+  // Nivel 3 (2026-12-07 · iPhone Duo abierto, < 900 px): además se recorta la descripción y sale la columna Total
+  // (el total de la propuesta vive en la franja «Mi propuesta»), para que Piezas y Precio queden a la vista.
+  const nivelCompacto = anchoCat === 0 ? 0 : anchoCat < 900 ? 3 : anchoCat < 1000 ? 2 : anchoCat < 1320 ? 1 : 0;
   const mono = { fontFamily: TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums' };
   const muted = (v) => (v ? int(v) : <span style={{ color: theme.textSubtle || theme.textMuted }}>—</span>);
   // Renglón de una sola línea (Fernando, 2026-12-01: «más compacta»): dato y, pegado en chico, su apoyo.
@@ -150,7 +152,7 @@ export default function Armar({ cliente, contexto, skus, propuesta, setPropuesta
 
   const columnas = [
     { key: 'sku', label: 'SKU', align: 'left', width: 96, sort: true, mono: true, render: (r) => <span style={{ ...mono, fontWeight: 600, color: r.sku in propuesta ? accent : theme.text }}>{r.sku}</span> },
-    { key: 'descripcion', label: 'Descripción', align: 'left', maxWidth: nivelCompacto ? 170 : 260, sort: true, render: (r) => <span title={r.descripcion}>{r.descripcion || '—'}</span> },
+    { key: 'descripcion', label: 'Descripción', align: 'left', maxWidth: nivelCompacto >= 3 ? 112 : nivelCompacto ? 170 : 260, sort: true, render: (r) => <span title={r.descripcion}>{r.descripcion || '—'}</span> },
     { key: 'familia', label: 'Familia', align: 'left', width: 100, sort: true, render: (r) => <span style={{ color: theme.textMuted, fontSize: 10.5 }}>{r.familia || '—'}{r.rdmp ? <Pill tone={roadmapTone(r.rdmp)} size="xs" style={{ marginLeft: 5 }}>{r.rdmp}</Pill> : null}</span> },
     { key: 'invCliente', label: 'Inv cli', width: 70, sort: true, render: (r) => {
       // Piezas en el cliente y, pegado, los días que le duran contra su objetivo (60 d; Digitalife 90): rojo < la mitad · naranja < objetivo.
@@ -177,7 +179,7 @@ export default function Armar({ cliente, contexto, skus, propuesta, setPropuesta
         onEnter={() => toggleSku(r.sku)}
         title="Piezas a proponer: escribe la cantidad y marca la fila (Enter también la agrega). En gris, lo que le falta para su objetivo de días." ariaLabel={`Piezas a proponer de ${r.sku}`} />
     )) },
-    { key: 'precio', label: 'Precio', align: 'left', width: nivelCompacto ? 150 : 168, render: (r) => {
+    { key: 'precio', label: 'Precio', align: 'left', width: nivelCompacto >= 3 ? 138 : nivelCompacto ? 150 : 168, render: (r) => {
       if (r.sku in propuesta) return <PrecioPicker r={r} val={propuesta[r.sku]} onChange={(patch) => editarSku(r.sku, patch)} />;
       // Sin marcar: el porqué de la cuenta, en una línea (vende · tiene · le faltan).
       const x = refs.get(r.sku);
@@ -254,7 +256,7 @@ export default function Armar({ cliente, contexto, skus, propuesta, setPropuesta
             </div>
           </div>
           <div style={{ padding: 0 }}>
-            <TablaCompacta dense columnas={columnas.filter((c) => nivelCompacto === 0 || !(c.key === 'spiff' || (nivelCompacto >= 2 && c.key === 'familia')))} filas={filtrados.slice(0, LIMITE)} rowKey={(r) => r.sku} orden={orden} onSort={onSort}
+            <TablaCompacta dense columnas={columnas.filter((c) => nivelCompacto === 0 || !(c.key === 'spiff' || (nivelCompacto >= 2 && c.key === 'familia') || (nivelCompacto >= 3 && c.key === 'total')))} filas={filtrados.slice(0, LIMITE)} rowKey={(r) => r.sku} orden={orden} onSort={onSort}
               onRowClick={(r) => toggleSku(r.sku)} maxHeight="calc(100vh - 250px)" vacio="Ningún SKU coincide con la búsqueda y los filtros."
               rowStyle={(r) => (r.sku in propuesta ? { background: `${accent}${theme.mode === 'dark' ? '1F' : '0D'}` } : null)} />
             {filtrados.length > LIMITE && <div style={{ padding: 10, textAlign: 'center', fontSize: 11, color: theme.textMuted }}>Mostrando {LIMITE} de {int(filtrados.length)} · afina la búsqueda o los filtros</div>}

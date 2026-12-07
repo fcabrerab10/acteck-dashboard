@@ -330,6 +330,10 @@ function SellInGlobal({ sensible }) {
       const f = orden.dir === 'asc' ? 1 : -1;
       const str = new Set(['marca', 'sku', 'descripcion', 'rdmp']);
       rows.sort((a, b) => (str.has(orden.col) ? String(a[orden.col] || '').localeCompare(String(b[orden.col] || '')) : ((a[orden.col] ?? -Infinity) - (b[orden.col] ?? -Infinity))) * f);
+    } else {
+      // Orden del roadmap, pero lo que no tiene ni una pieza en los años elegidos va al final: la tabla abría con
+      // pantallas enteras de «—» (claves viejas sin venta) antes de llegar al primer producto que sí se mueve.
+      rows.sort((a, b) => (b.total > 0 ? 1 : 0) - (a.total > 0 ? 1 : 0));
     }
     return rows;
   }, [candidatos, sel, flags, aniosSelOrd, aniosFetch, anio, anioPrev, mesActual, erpMap, orden]);
@@ -351,7 +355,7 @@ function SellInGlobal({ sensible }) {
   const ventana12 = useMemo(() => { const c = columnasVentana(anio, mesActual); return `${c[0]}–${c[11]}`; }, [anio, mesActual]);
   const columnas = useMemo(() => {
     const cols = [
-      { key: 'marca', label: 'Marca', align: 'left', width: 70, sort: true, maxWidth: 80, render: (r) => r.marca || '—' },
+      { key: 'marca', label: 'Marca', align: 'left', width: 70, sort: true, maxWidth: 80, desde: 900, render: (r) => r.marca || '—' },   // angosto: la marca ya va en el prefijo del SKU, que queda como columna fija
       { key: 'sku', label: 'SKU', align: 'left', width: 96, sort: true, mono: true, bold: true },
       { key: 'descripcion', label: 'Descripción', align: 'left', sort: true, maxWidth: 300, render: (r) => <span title={r.descripcion}>{r.descripcion || '—'}</span> },
       { key: 'rdmp', label: 'Roadmap', align: 'center', width: 64, sort: true, render: (r) => (r.rdmp ? <Pill tone={roadmapTone(r.rdmp)} size="xs">{r.rdmp}</Pill> : <span style={{ color: theme.textSubtle }}>—</span>) },

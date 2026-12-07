@@ -42,7 +42,6 @@ const RAIZ = { inicio: Inicio, clientes: Clientes, alertas: Alertas, buscar: Bus
 // Nodo del árbol que queda resaltado al estar en cada pestaña raíz (alertas y buscar no son nodos).
 const TAB_A_NODO = { inicio: 'inicio', agenda: 'agenda', clientes: 'resumenClientes' };
 const LS_CANASTA = 'movil_canasta_v1';
-const BORDE = 24; // px desde el borde izquierdo que abren el cajón
 
 function Cargando() {
   return (
@@ -199,37 +198,12 @@ export default function MovilApp({ perfil, onCerrarSesion, inicial = null, onRut
   const limpiarCanasta = useCallback(() => setCanasta([]), []);
 
   // ── Cajón: abrir deslizando desde el borde izquierdo (sólo en la raíz de la pestaña; sobre una pantalla
-  //    empujada ese gesto es "volver", lo maneja <Pantalla/>) ──
-  const pilasRef = useRef(pilas); pilasRef.current = pilas;
-  const modoRef = useRef(modo); modoRef.current = modo;
-  const cajonRef = useRef(cajonAbierto); cajonRef.current = cajonAbierto;
-  useEffect(() => {
-    const el = raiz.current; if (!el) return undefined;
-    let st = null; let dx = 0;
-    const onStart = (e) => {
-      const t = e.touches[0];
-      if (modoRef.current !== 'cajon' || cajonRef.current || t.clientX > BORDE || pilasRef.current[tabRef.current]?.length) { st = null; return; }
-      st = { x: t.clientX, y: t.clientY, t0: Date.now(), ok: null }; dx = 0;
-    };
-    const onMove = (e) => {
-      if (!st) return;
-      const t = e.touches[0]; const ddx = t.clientX - st.x, ddy = t.clientY - st.y;
-      if (st.ok == null) { if (Math.abs(ddx) < 8 && Math.abs(ddy) < 8) return; st.ok = ddx > 0 && Math.abs(ddx) > Math.abs(ddy) * 1.2; }
-      if (!st.ok) return;
-      if (e.cancelable) e.preventDefault();
-      dx = Math.max(0, Math.min(anchoCajon(), ddx)); setArrastreCajon(dx);
-    };
-    const onEnd = () => {
-      if (!st) return;
-      const ok = st.ok; const rapido = Date.now() - st.t0 < 300 && dx > 30; st = null;
-      if (ok && (dx > anchoCajon() / 3 || rapido)) setCajonAbierto(true);
-      setArrastreCajon(null);
-    };
-    el.addEventListener('touchstart', onStart, { passive: true });
-    el.addEventListener('touchmove', onMove, { passive: false });
-    el.addEventListener('touchend', onEnd);
-    el.addEventListener('touchcancel', onEnd);
-    return () => { el.removeEventListener('touchstart', onStart); el.removeEventListener('touchmove', onMove); el.removeEventListener('touchend', onEnd); el.removeEventListener('touchcancel', onEnd); };
+  //    empujada ese gesto es "volver"). El gesto lo escucha la franja del borde de <Pantalla/> (`onBorde`): antes lo
+  //    escuchaba la app entera con un `touchmove` no pasivo y cualquier desplazamiento esperaba al código. ──
+  const bordeCajon = useCallback((tipo, dx, rapido) => {
+    if (tipo === 'mueve') { setArrastreCajon(Math.max(0, Math.min(anchoCajon(), dx))); return; }
+    if (dx > anchoCajon() / 3 || (rapido && dx > 30)) setCajonAbierto(true);
+    setArrastreCajon(null);
   }, []);
 
   // Al cambiar de modo se cierra lo que sea propio del otro (cajón / hoja de grupo).
@@ -285,7 +259,8 @@ export default function MovilApp({ perfil, onCerrarSesion, inicial = null, onRut
           const topIdx = pila.length - 1;
           return (
             <div key={id} data-tab={id} style={{ position: 'absolute', inset: 0, display: activa ? 'block' : 'none' }}>
-              <Pantalla id="raiz" seccion={seccionDeId(TAB_A_NODO[id])} cubierta={pila.some((e) => e.fase !== 'saliendo')} onRefrescar={id === 'agenda' ? undefined : refrescar} sinBarraInferior={sinBarra}>
+              <Pantalla id="raiz" seccion={seccionDeId(TAB_A_NODO[id])} cubierta={pila.some((e) => e.fase !== 'saliendo')} onRefrescar={id === 'agenda' ? undefined : refrescar} sinBarraInferior={sinBarra}
+                onBorde={modo === 'cajon' && !cajonAbierto ? bordeCajon : null}>
                 <PuertaCarga key={claveRaiz} fallback={<Cargando />}>
                   <Comp {...propsRaiz} />
                 </PuertaCarga>

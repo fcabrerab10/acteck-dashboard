@@ -46,6 +46,25 @@ export default function NavShell({ clienteActivo, paginaActiva, vistaActual, onN
   const disp = useDispositivo();
   const prefsDisp = usePrefsDispositivo();
   const mainRef = useRef(null);
+  // Ancho REAL del área de contenido (sin menú ni franjas) en <html data-contenido="angosto|medio|ancho">: el CSS
+  // reacomoda rejillas con eso, no con el ancho de la ventana. El Duo abierto en horizontal mide 951 px pero al
+  // contenido le quedan ~780: con la regla por ventana se quedaba con el acomodo de laptop y todo salía apretado.
+  const contRef = useRef(null);
+  useEffect(() => {
+    const el = contRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const raiz = document.documentElement;
+    const medir = () => {
+      const cs = getComputedStyle(el);
+      const w = el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+      const v = w <= 0 ? '' : w <= 680 ? 'angosto' : w <= 900 ? 'medio' : 'ancho';
+      if ((raiz.dataset.contenido || '') !== v) { if (v) raiz.dataset.contenido = v; else delete raiz.dataset.contenido; }
+    };
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    return () => { ro.disconnect(); delete raiz.dataset.contenido; };
+  }, []);
   // En el dispositivo puede mandar la barra flotante por grupos (default del iPhone Duo abierto); si no, el menú de la cuenta.
   const barraAbajo = prefsDisp.menu === 'grupos' || (prefsDisp.menu === 'auto' && disp.alto > disp.ancho);
   const modo = barraAbajo ? 'grupos' : ['barra', 'sidebar', 'iphone'].includes(menu.modo) ? menu.modo : 'sidebar';
@@ -123,50 +142,42 @@ export default function NavShell({ clienteActivo, paginaActiva, vistaActual, onN
   const plegable = disp.modo === 'plegable';
   const SAFE_LADO = plegable ? { ...SAFE, paddingRight: 0, '--safe-right-top': 'env(safe-area-inset-right, 0px)' } : SAFE;
   const PAD_CONTENIDO = plegable ? { paddingRight: 'max(0px, calc(env(safe-area-inset-right, 0px) - 56px))' } : null;
-  let cuerpo;
-  if (modo === 'barra') {
-    cuerpo = (
-      <div className="font-sans" style={{ ...fondo, ...SAFE, display: 'flex', flexDirection: 'column', height: '100dvh' }}>
-        <BarraApple {...comunNav} chrome={chrome} onAbrirAtajos={() => mostrarAtajos(true)} />
-        <main style={{ flex: 1, overflowY: 'auto', minHeight: 0 }}>{children}</main>
-      </div>
-    );
-  } else if (modo === 'grupos') {
-    cuerpo = (
-      <div className="font-sans" style={{ ...fondo, ...SAFE_LADO, display: 'flex', flexDirection: 'column', height: '100dvh' }}>
-        <main ref={mainRef} style={{ flex: 1, overflowY: 'auto', minHeight: 0, paddingBottom: `calc(${GRUPOS_PADDING_INFERIOR}px + env(safe-area-inset-bottom))` }}>
-          <div style={{ height: 0, position: 'sticky', top: 0, zIndex: 40 }}><Topbar {...chrome} franja /></div>
-          <div style={{ ...(PAD_CONTENIDO || null), paddingTop: 8, '--hueco-avatar': 'max(0px, calc(60px - env(safe-area-inset-right, 0px)))' }}>{children}</div>
-        </main>
-        <BarraGruposWeb arbol={arbol} estado={estado} onNavegar={comunNav.onNavegar} onAbrirPaleta={abrirPaleta} scrollRef={mainRef} />
-      </div>
-    );
-  } else if (modo === 'iphone') {
-    cuerpo = (
-      <div className="font-sans" style={{ ...fondo, ...SAFE, display: 'flex', flexDirection: 'column', height: '100dvh' }}>
-        <main style={{ flex: 1, overflowY: 'auto', minHeight: 0, paddingBottom: `calc(${IPHONE_PADDING_INFERIOR}px + env(safe-area-inset-bottom))` }}>
-          <Topbar {...chrome} mostrarBuscar marca={<MarcaIphone theme={theme} titulo={tituloDe(arbol, estado)} />} />
-          {/* Como una app de iPad: columna centrada con márgenes generosos */}
-          <div style={{ maxWidth: 1040, margin: '0 auto', width: '100%' }}>{children}</div>
-        </main>
-        <BarraIphone {...comunNav} campana={<Suspense fallback={<div style={{ height: 220 }} />}><CuerpoNotificaciones onNavegar={navegar} maxAlto="60vh" /></Suspense>} />
-      </div>
-    );
-  } else {
-    cuerpo = (
-      <div className="font-sans" style={{ ...fondo, ...SAFE_LADO, display: 'flex', height: '100dvh' }}>
-        <SidebarIpad {...comunNav} plegable={plegable} />
-        <main style={{ flex: 1, overflowY: 'auto', minWidth: 0 }}>
-          {plegable
+  // UNA sola estructura para los cuatro modos de menú (2026-12-07). Antes cada modo armaba su propio árbol y, además,
+  // el contenido iba envuelto o no según el modo «plegable»: al girar el teléfono, o cuando la medida de la pantalla
+  // cambiaba un instante, React desmontaba la página entera y la volvía a cargar desde cero («carga dos veces»).
+  // Ahora <main> y el contenedor del contenido están siempre en el mismo lugar del árbol: cambiar de modo sólo cambia
+  // el chrome alrededor.
+  const esSidebar = modo === 'sidebar', esGrupos = modo === 'grupos', esIphone = modo === 'iphone', esBarra = modo === 'barra';
+  // Menú lateral como riel de iconos que se abre FLOTANDO: en el Duo abierto y en cualquier ventana angosta. Así el
+  // menú completo nunca empuja el contenido (en vertical se comía un tercio del ancho y aplastaba las tarjetas).
+  const riel = plegable || disp.ancho < 900;
+  const franja = esGrupos || (esSidebar && plegable);
+  const safeShell = esSidebar || esGrupos ? SAFE_LADO : SAFE;
+  const padInferior = esGrupos ? `calc(${GRUPOS_PADDING_INFERIOR}px + env(safe-area-inset-bottom))` : esIphone ? `calc(${IPHONE_PADDING_INFERIOR}px + env(safe-area-inset-bottom))` : undefined;
+  const estiloContenido = franja
+    ? { ...(PAD_CONTENIDO || null), paddingTop: 8, '--hueco-avatar': 'max(0px, calc(60px - env(safe-area-inset-right, 0px)))' }
+    : esIphone ? { maxWidth: 1040, margin: '0 auto', width: '100%' } /* como una app de iPad: columna centrada */ : undefined;
+  const cuerpo = (
+    // overflow hidden: nada de adentro puede hacer más alto el documento (con el teléfono en vertical el menú medía
+    // 100dvh + la barra de estado y toda la app se deslizaba debajo del reloj).
+    <div className="font-sans" style={{ ...fondo, ...safeShell, display: 'flex', height: '100dvh', overflow: 'hidden' }}>
+      {esSidebar && <SidebarIpad {...comunNav} plegable={riel} />}
+      <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+        {esBarra && <BarraApple {...comunNav} chrome={chrome} onAbrirAtajos={() => mostrarAtajos(true)} />}
+        {/* Con dedo la página no se desliza de lado: si se pudiera, cada gesto vertical un poco chueco la arrastraba
+            (lo que se sale de ancho se arregla en su tarjeta, que trae su propio desplazamiento). */}
+        <main ref={mainRef} data-scroll-principal style={{ flex: 1, minHeight: 0, minWidth: 0, overflowY: 'auto', overflowX: disp.touch ? 'hidden' : undefined, overscrollBehaviorX: 'none', paddingBottom: padInferior }}>
+          {franja
             ? <div style={{ height: 0, position: 'sticky', top: 0, zIndex: 40 }}><Topbar {...chrome} franja /></div>
-            : <Topbar {...chrome} />}
-          {plegable
-            ? <div style={{ ...PAD_CONTENIDO, paddingTop: 8, '--hueco-avatar': 'max(0px, calc(60px - env(safe-area-inset-right, 0px)))' }}>{children}</div>
-            : children}
+            : esIphone ? <Topbar {...chrome} mostrarBuscar marca={<MarcaIphone theme={theme} titulo={tituloDe(arbol, estado)} />} />
+            : esSidebar ? <Topbar {...chrome} /> : null}
+          <div ref={contRef} style={estiloContenido}>{children}</div>
         </main>
+        {esGrupos && <BarraGruposWeb arbol={arbol} estado={estado} onNavegar={comunNav.onNavegar} onAbrirPaleta={abrirPaleta} scrollRef={mainRef} />}
+        {esIphone && <BarraIphone {...comunNav} campana={<Suspense fallback={<div style={{ height: 220 }} />}><CuerpoNotificaciones onNavegar={navegar} maxAlto="60vh" /></Suspense>} />}
       </div>
-    );
-  }
+    </div>
+  );
 
   return (
     <NavContext.Provider value={ctx}>

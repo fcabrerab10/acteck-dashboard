@@ -81,7 +81,12 @@ export default function SellInClienteV2({ clienteKey }) {
   // incluyen en el fetch aunque el usuario los deseleccione, para no
   // romper el resto del módulo. Se guardan en aniosSel para renderizar
   // los chips y los bloques mensuales.
-  const [aniosSel, setAniosSel] = useState(() => new Set([anioPrev, anio]));
+  // En una pantalla angosta (iPhone Duo abierto, ventana chica) abre sólo con el año en curso: doce meses caben en
+  // la tarjeta y veinticuatro obligan a desplazarla de lado; el otro año se agrega con su ficha (2026-12-07).
+  const [aniosSel, setAniosSel] = useState(() => {
+    const c = typeof document !== 'undefined' ? document.documentElement.dataset.contenido : '';
+    return new Set(c === 'angosto' || c === 'medio' ? [anio] : [anioPrev, anio]);
+  });
   const aniosDisponibles = useMemo(() => {
     // Ventana fija: últimos 4 años ordenados ASC (izquierda → derecha).
     return [anio - 3, anio - 2, anio - 1, anio];
@@ -677,7 +682,7 @@ function FamiliaCard({ theme, P, familias, totalYTD, selected, onSelect }) {
       {familias.length === 0 ? (
         <div style={{ padding: '30px 4px', textAlign: 'center', color: theme.textMuted, fontSize: 11 }}>Sin datos aún</div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: `${size + 12}px 1fr`, gap: 18, alignItems: 'center', marginTop: 4, flex: 1 }}>
+        <div className="dona-leyenda" style={{ display: 'grid', gridTemplateColumns: `${size + 12}px minmax(0, 1fr)`, gap: 18, alignItems: 'center', marginTop: 4, flex: 1 }}>
           {/* Ring */}
           <div style={{ position: 'relative', width: size, height: size }}>
             <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size}>
@@ -725,7 +730,7 @@ function FamiliaCard({ theme, P, familias, totalYTD, selected, onSelect }) {
                 <div key={f.name}
                   onClick={() => onSelect(isActive ? null : f.name)}
                   style={{
-                    display: 'grid', gridTemplateColumns: '12px 1fr auto auto', gap: 10, alignItems: 'center',
+                    display: 'grid', gridTemplateColumns: '12px minmax(0, 1fr) auto auto', gap: 10, alignItems: 'center',
                     padding: '6px 10px', margin: '0 -10px', borderRadius: 8,
                     cursor: 'pointer', opacity: isDim ? 0.45 : 1,
                     background: isActive ? `${f.color}18` : 'transparent',
@@ -921,7 +926,7 @@ function TablaSKU({ theme, P, rows, busqueda, onChangeBusqueda, orden, onToggleS
         <SelectorUnidad unidad={unidad} onChange={onUnidad} />
         <AccionesCabecera><ExportMenu titulo="Sell In" subtitulo={`${clienteLabel} · ${aniosSel.join(' · ')}`} excel={excelSKU} pdf={{ ref: pdfRef }} deshabilitado={!rows.length} /></AccionesCabecera>
       </div>
-      <div ref={contRef} style={{ overflow: 'auto', maxHeight: '65vh' }}>
+      <div ref={contRef} className="tabla-sku" style={{ overflow: 'auto', maxHeight: '65vh' }}>
         <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 0, fontVariantNumeric: 'tabular-nums' }}>
           <thead>
             <tr>

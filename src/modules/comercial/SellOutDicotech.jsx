@@ -1010,7 +1010,7 @@ function FamiliaSOCard({ theme, P, familias, totalMonto, totalPiezas, selected, 
       {familias.length === 0 ? (
         <div style={{ padding: '30px 4px', textAlign: 'center', color: theme.textMuted, fontSize: 11 }}>Sin datos aún</div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: `${size}px 1fr`, gap: 16, alignItems: 'center', marginTop: 4 }}>
+        <div className="dona-leyenda" style={{ display: 'grid', gridTemplateColumns: `${size}px minmax(0, 1fr)`, gap: 16, alignItems: 'center', marginTop: 4 }}>
           <div style={{ position: 'relative', width: size, height: size }}>
             <svg viewBox="0 0 240 240" width={size} height={size}>
               <circle cx={cx} cy={cy} r={r} fill="none"
@@ -1062,7 +1062,7 @@ function FamiliaSOCard({ theme, P, familias, totalMonto, totalPiezas, selected, 
                 <div key={f.name}
                   onClick={() => onSelect(isActive ? null : f.name)}
                   style={{
-                    display: 'grid', gridTemplateColumns: '10px 1fr auto auto', gap: 8, alignItems: 'center',
+                    display: 'grid', gridTemplateColumns: '10px minmax(0, 1fr) auto auto', gap: 8, alignItems: 'center',
                     padding: '5px 8px', margin: '0 -8px', borderRadius: 8,
                     cursor: 'pointer', opacity: isDim ? 0.45 : 1,
                     background: isActive ? `${f.color}18` : 'transparent',
@@ -1116,7 +1116,7 @@ function FisicoOnlineCard({ theme, P, split }) {
       {split.total === 0 ? (
         <div style={{ padding: '30px 4px', textAlign: 'center', color: theme.textMuted, fontSize: 11 }}>Sin sucursales aún</div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: `${size}px 1fr`, gap: 12, alignItems: 'center' }}>
+        <div className="dona-leyenda" style={{ display: 'grid', gridTemplateColumns: `${size}px minmax(0, 1fr)`, gap: 12, alignItems: 'center' }}>
           <div style={{ position: 'relative', width: size, height: size }}>
             <svg viewBox="0 0 240 240" width={size} height={size}>
               <circle cx={cx} cy={cy} r={r} fill="none"
@@ -1556,7 +1556,7 @@ function TablaSKU({ clienteKey, theme, P, isDark, apoyosSku, rows, busqueda, onC
         </span>
         <SelectorUnidad unidad={unidad} onChange={onUnidad} />
       </div>
-      <div style={{ overflow: 'auto', maxHeight: '65vh' }}>
+      <div className="tabla-sku" data-ocultar="3" style={{ overflow: 'auto', maxHeight: '65vh' }}>
         <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 0, fontVariantNumeric: 'tabular-nums' }}>
           <thead>
             <tr>

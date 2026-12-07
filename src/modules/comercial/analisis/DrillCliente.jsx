@@ -99,7 +99,9 @@ export default function DrillCliente({ cliente, anio, mesMax, modo, verSensible,
     );
     const tono = (v) => (v == null ? undefined : v >= 0 ? green : theme.red);
     return (
-      <div style={{ padding: '10px 14px', background: theme.mode === 'dark' ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.015)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(104px, 1fr))', gap: 12, alignItems: 'center', fontFamily: TYPO.fontText }}>
+      <div style={{ padding: '10px 14px', background: theme.mode === 'dark' ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.015)', display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', fontFamily: TYPO.fontText }}>
+        {/* Las cifras se reparten solas; el trazo y el botón van aparte con su ancho (en el Duo el botón quedaba recortado dentro de una celda de 104 px). */}
+        <div style={{ flex: '1 1 440px', minWidth: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(104px, 1fr))', gap: 12, alignItems: 'center' }}>
         <Cifra k={`Fact Neta ${periodo}`} v={money(cliente.cur.fact_neta)} s={yoyCur != null ? `${signo(yoyCur, 0)} vs ${anio - 1}` : `sin ${anio - 1}`} color={tono(yoyCur)} />
         <Cifra k={`YTD ${anio}`} v={money(cliente.ytd.fact_neta)} s={yoyYtd != null ? `${signo(yoyYtd, 0)} vs ${anio - 1}` : `sin ${anio - 1}`} color={tono(yoyYtd)} />
         <Cifra k={`Cuota ${modo === 'mes' ? MESES[mesMax - 1] : 'YTD'}`} v={cliente.cuota == null ? '—' : pct(cliente.pctCuota, 0)} s={cliente.cuota != null ? `de ${moneyFull(cliente.cuota)}` : 'sin cuota cargada'} />
@@ -108,8 +110,9 @@ export default function DrillCliente({ cliente, anio, mesMax, modo, verSensible,
         {verSensible
           ? <Cifra k={`MC % · YTD`} v={pct(cliente.ytd.fact_neta ? (cliente.ytd.contribucion / cliente.ytd.fact_neta) * 100 : null)} s={`${cliente.mesesCompra12} de 12 meses con compra`} />
           : <Cifra k="Última compra" v={cliente.ultimaCompra ? `${MESES[cliente.ultimaCompra.mes - 1]} ${String(cliente.ultimaCompra.anio).slice(2)}` : '—'} s={`${cliente.mesesCompra12} de 12 meses con compra`} />}
-        <div title="Fact. neta · últimos 12 meses"><GraficaLineas mini alto={38} datos={serie.map((d) => ({ x: d.label, v: d.fact_neta }))} series={[{ key: 'v', label: 'Fact. neta', tipo: 'principal' }]} formato={money} /></div>
-        {onAbrir && <Boton primario icon={ArrowUpRight} onClick={(e) => { e.stopPropagation(); onAbrir(cliente); }}>Ver página completa</Boton>}
+        </div>
+        <div title="Fact. neta · últimos 12 meses" style={{ flex: '0 0 110px' }}><GraficaLineas mini alto={38} datos={serie.map((d) => ({ x: d.label, v: d.fact_neta }))} series={[{ key: 'v', label: 'Fact. neta', tipo: 'principal' }]} formato={money} /></div>
+        {onAbrir && <span style={{ flex: '0 0 auto', marginLeft: 'auto' }}><Boton primario icon={ArrowUpRight} onClick={(e) => { e.stopPropagation(); onAbrir(cliente); }}>Ver página completa</Boton></span>}
       </div>
     );
   }

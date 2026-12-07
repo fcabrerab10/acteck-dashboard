@@ -191,7 +191,8 @@ export default function GraficaLineas({
   })() : null;
 
   const tick = { fontSize: compacto ? 9 : 10, fill: theme.textMuted, fontFamily: TYPO.fontDisplay };
-  const ejeYFmt = (v) => String(formato(v)).replace('$', '');
+  // En el eje los montos van cortos: «24M», «19.5M», «6.5M» (el formato de tres decimales es para las cifras, no para la regla).
+  const ejeYFmt = (v) => String(formato(v)).replace('$', '').replace(/(\.\d*?)0+([MK])$/, '$1$2').replace(/\.([MK])$/, '$1');
   const tickX = (p) => {
     const { x, y, payload, index } = p;
     const i = index ?? etiquetas.indexOf(payload?.value);
@@ -261,7 +262,7 @@ export default function GraficaLineas({
             })}
           </defs>
           {!mini && <CartesianGrid vertical={false} stroke={theme.border} strokeOpacity={0.6} />}
-          <XAxis dataKey="x" hide={mini} tick={tickX} axisLine={false} tickLine={false} interval={compacto && datos.length > 12 ? 'preserveStartEnd' : 0} height={mini ? 0 : compacto ? 18 : 22} />
+          <XAxis dataKey="x" hide={mini} tick={tickX} axisLine={false} tickLine={false} interval={datos.length > 12 ? 'preserveStartEnd' : 0} minTickGap={datos.length > 12 ? 10 : undefined} height={mini ? 0 : compacto ? 18 : 22} />
           <YAxis yAxisId="izq" hide={compacto} tickFormatter={ejeYFmt} tick={tick} axisLine={false} tickLine={false} width={compacto ? 0 : 52}
             tickCount={4} domain={desdeCero ? [0, 'auto'] : ['auto', 'auto']} />
           {conEjeDer && <YAxis yAxisId="der" orientation="right" hide domain={[0, 'auto']} />}
