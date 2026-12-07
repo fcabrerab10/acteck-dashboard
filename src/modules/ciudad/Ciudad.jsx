@@ -68,6 +68,7 @@ export default function Ciudad({ onNavegar }) {
   const alMoverVista = (v) => { setVistaCam(v); ultimaVista.current = { clave, v }; try { window.localStorage.setItem(clave, JSON.stringify(v)); } catch { /* sin almacenamiento: sólo no se recuerda */ } };
   const [cargaFin, setCargaFin] = useState(false); // la pantalla «descenso desde órbita» ya terminó
   const tactil = useMemo(() => { try { return !!window.matchMedia?.('(pointer: coarse)').matches; } catch { return false; } }, []); // iPad / celular (3.90.79)
+  const [vistaMW, setVistaMW] = useState(false); // vista «Mini World»: su página real (iframe) a pantalla completa + panel de Acteck al lado
   const [tour, setTour] = useState(null); // recorrido de bienvenida (3.90.75): null | índice del paso
   useEffect(() => { if (!cargaFin || !modelo || fallo || recorridoMostrado) return; let visto = false; try { visto = recorridoVisto(window.localStorage.getItem(RECORRIDO_CLAVE)); } catch { visto = false; } recorridoMostrado = true; if (!visto) setTour(0); }, [cargaFin, !!modelo, !!fallo]); // eslint-disable-line react-hooks/exhaustive-deps
   // Sonido ambiente (3.90.76): apagado por defecto; se arma en el mismo clic (el navegador pide un gesto) y se apaga al salir.
@@ -147,6 +148,22 @@ export default function Ciudad({ onNavegar }) {
     <div className={tactil ? 'ciudad-tactil' : undefined} style={{ position: 'relative', height: 'calc(100vh - 92px)', minHeight: 520, borderRadius: 14, overflow: 'hidden', border: `1px solid ${theme.border}`, background: oscuro ? '#121722' : '#EEF1EF' }}>
       {tactil && <style>{TACTIL_CSS}</style>}
       <canvas ref={canvasRef} style={{ width: '100%', height: '100%', display: 'block', touchAction: 'none', opacity: listo ? 1 : 0, transition: 'opacity 600ms cubic-bezier(.32,.72,0,1)' }} />
+      {vistaMW && <>
+        <iframe src={MINI_WORLD_ACTECK} title="Mini World · Guadalajara en miniatura (Marcelo Eduardo)" allow="fullscreen" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0, zIndex: 20, background: '#e9e3d6' }} />
+        <div style={{ position: 'absolute', right: 12, top: 12, bottom: 12, width: 'min(300px, 40%)', zIndex: 21, display: 'flex', flexDirection: 'column', gap: 8, pointerEvents: 'none' }}>
+          <button type="button" onClick={() => setVistaMW(false)} style={{ ...card, pointerEvents: 'auto', alignSelf: 'flex-end', padding: '7px 12px', cursor: 'pointer', fontSize: 12.5, fontWeight: 600, color: theme.text }}>← Volver a la Ciudad</button>
+          <div style={{ ...card, pointerEvents: 'auto', padding: '10px 12px', overflowY: 'auto', fontFamily: TYPO.fontText, fontSize: 12.5, color: theme.text }}>
+            <div style={{ fontSize: 10, letterSpacing: '.08em', textTransform: 'uppercase', color: theme.textMuted, fontWeight: 700, marginBottom: 6 }}>Acteck hoy</div>
+            {misiones.length ? misiones.map((mi, i) => (
+              <div key={i} style={{ display: 'flex', alignItems: 'baseline', gap: 6, padding: '4px 0', borderTop: i ? `1px solid ${theme.border}` : 0 }}>
+                <i style={{ width: 7, height: 7, borderRadius: 4, flex: 'none', background: mi.nivel === 'rojo' ? theme.red : mi.nivel ? (theme.orange || '#FF9F0A') : theme.border }} />
+                <span style={{ flex: 1 }}>{mi.icono ? `${mi.icono} ` : ""}{mi.texto || mi.titulo}</span>
+                {mi.ir && <button type="button" onClick={() => { setVistaMW(false); escenaRef.current?.irA(mi.ir); setSel(mi.tarjeta ? { tag: mi.tarjeta, pos: null } : null); }} title="Volver a la Ciudad y volar al lugar" style={{ flex: 'none', border: `1px solid ${theme.border}`, background: 'transparent', color: theme.accent, borderRadius: 8, padding: '1px 8px', fontSize: 11.5, fontWeight: 600, cursor: 'pointer' }}>Ir</button>}
+              </div>)) : <div style={{ color: theme.textMuted }}>Sin pendientes por ahora.</div>}
+            <div style={{ marginTop: 8, fontSize: 10.5, color: theme.textMuted }}>Mapa: Mini World de Marcelo Eduardo (miniworld.marceloeduardo.com) · Map data ©Google</div>
+          </div>
+        </div>
+      </>}
       {!cargaFin && !fallo && <Carga pasos={PASOS} listo={listo} onFin={() => setCargaFin(true)} />}
       {tour != null && RECORRIDO[tour] && <div role="dialog" aria-label="Recorrido de bienvenida" style={{ position: 'absolute', left: '50%', bottom: 24, transform: 'translateX(-50%)', zIndex: 8, ...card, width: 'min(380px, calc(100% - 32px))', padding: '14px 16px', boxShadow: '0 12px 40px rgba(0,0,0,.18)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}><span style={{ fontSize: 20 }}>{RECORRIDO[tour].icono}</span><b style={{ fontFamily: TYPO.fontDisplay, fontSize: 15 }}>{RECORRIDO[tour].titulo}</b><span style={{ marginLeft: 'auto', fontSize: 11, color: theme.textMuted }}>{tour + 1} de {RECORRIDO.length}</span></div>
@@ -181,7 +198,7 @@ export default function Ciudad({ onNavegar }) {
           : nivel === 'lejos'
           ? <button type="button" onClick={() => escenaRef.current?.irA({ tipo: 'base' })} title="Volver a la base de Acteck (oficina, CEDIS y puerto)" style={{ ...card, padding: '7px 10px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, fontWeight: 600 }}><Home size={14} />Base</button>
           : <button type="button" onClick={() => escenaRef.current?.irA({ tipo: 'mapa' })} title="Ver el mapa de México completo con todas las ciudades" style={{ ...card, padding: '7px 10px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, fontWeight: 600 }}><MapaIcono size={14} />Mapa</button>}
-        <a href={MINI_WORLD_ACTECK} target="_blank" rel="noopener noreferrer" title="Ver la zona de Acteck en Mini World (Guadalajara en miniatura, de Marcelo Eduardo)" style={{ ...card, padding: '7px 10px', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, fontWeight: 600, color: theme.text, textDecoration: 'none' }}>Mini World ↗</a>
+        <button type="button" onClick={() => setVistaMW(true)} title="Ver la zona de Acteck en Mini World (Guadalajara en miniatura, de Marcelo Eduardo) con tus datos al lado" style={{ ...card, padding: '7px 10px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, fontWeight: 600, color: theme.text }}>Mini World</button>
         <button type="button" onClick={() => setTour(0)} title="Ver otra vez el recorrido de bienvenida" aria-label="Ayuda: recorrido de bienvenida" style={{ ...card, padding: '7px 9px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}><HelpCircle size={15} style={{ color: theme.textMuted }} /></button>
         <button type="button" onClick={alternarSonido} title={sonido ? 'Apagar el sonido ambiente' : 'Prender el sonido ambiente (ciudad, pájaros o grillos, lluvia)'} aria-label={sonido ? 'Apagar sonido' : 'Prender sonido'} aria-pressed={sonido} style={{ ...card, padding: '7px 9px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>{sonido ? <Volume2 size={15} style={{ color: theme.accent }} /> : <VolumeX size={15} style={{ color: theme.textMuted }} />}</button>
       </div>
