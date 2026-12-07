@@ -5013,3 +5013,19 @@ test('4.19.158 «Sin movimiento registrado hoy» cuenta los contenedores descarg
   assert.equal(sinMovimientoHoy({ camiones: null, puerto: { barcos: 'x', tarimas: [null], conteo: { navegando: '0' } } }), true, 'datos raros no truenan');
   assert.equal(sinMovimientoHoy(null), true);
 });
+
+test('4.19.159 Envíos: se dibujan los 10 más recientes, los conteos siguen con todos', () => {
+  const { enviosDibujados } = MODELO;
+  const es = [{ folio: 'a', fecha: '2026-12-01' }, { folio: 'b', fecha: '2026-12-05' }, { folio: 'c', fecha: null }, { folio: 'd', fecha: '2026-12-05' }, { folio: 'e', fecha: '2026-12-03' }];
+  assert.deepEqual(enviosDibujados(es, 3).map((e) => e.folio), ['b', 'd', 'e']);
+  assert.deepEqual(enviosDibujados(es).map((e) => e.folio), ['b', 'd', 'e', 'a', 'c'], 'sin fecha al final');
+  assert.deepEqual(enviosDibujados(null), []);
+  assert.deepEqual(enviosDibujados([null, 3, { folio: 'x' }]).map((e) => e.folio), ['x']);
+  const hoy = new Date(2026, 11, 5, 12);
+  const envios = [];
+  for (let i = 0; i < 25; i++) envios.push({ fecha_envio_erp: `2026-12-${String(1 + (i % 4)).padStart(2, '0')}`, guia_rastreo: `G${i}`, oc_clientes: { cliente_key: 'digitalife' } });
+  const m = construirModelo({ envios }, hoy);
+  assert.equal(m.camiones.filter((c) => c.envio).length, 10, 'tope de dibujados');
+  assert.equal(m.camionesTodos.length, 25, 'conteo completo');
+  assert.ok(m.camiones.filter((c) => c.envio).every((c) => c.fecha >= '2026-12-03'), 'los más recientes');
+});

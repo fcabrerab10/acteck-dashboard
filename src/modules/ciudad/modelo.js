@@ -1137,6 +1137,15 @@ export function subPuerto(p) {
 // 4.19.155: «Hoy en Acteck» listaba los 3 primeros de `puerto.barcos`, ordenados por avance del viaje (para dibujar); un
 // contenedor sin fecha de salida (avance 0.5) que llega mañana quedaba detrás de uno al 90 % que llega en 10 días. Ahora los
 // que llegan antes primero (ETA vencida arriba; sin fecha al final; empate por id).
+// 4.19.159: los envíos sin entregar (≤ 20 días) se dibujaban todos y, de noche, cada camión lleva su propia luz; con decenas de envíos
+// abiertos la escena se volvía pesada. Se dibujan los `n` que salieron más recientemente (empate: orden original); los conteos siguen
+// con `camionesTodos`. Basura fuera.
+export function enviosDibujados(envios, n = 10) {
+  const t = (e) => { const x = Date.parse(e?.fecha); return Number.isFinite(x) ? x : -Infinity; };
+  return (Array.isArray(envios) ? envios : []).filter((e) => e && typeof e === 'object')
+    .map((e, i) => [e, i]).sort(([a, i], [b, j]) => (t(b) - t(a)) || i - j).slice(0, Math.max(0, n)).map(([e]) => e);
+}
+
 export function barcosProximos(barcos, n = 3) {
   const d = (b) => (Number.isFinite(b?.llegaEnDias) ? b.llegaEnDias : Infinity);
   return (Array.isArray(barcos) ? barcos : []).filter((b) => b && typeof b === 'object')
@@ -4225,7 +4234,7 @@ export function construirModelo(d, hoy = new Date()) {
     return { folio: f.folio, cliente: sinRelleno(cuenta?.nombre) || ck || null, // 4.19.16: nombre «N/A» / «Sin nombre» → clave
       ciudad, monto: N(f.monto), piezas: N(f.piezas), fecha: f.fecha, progreso: Math.min(0.95, 0.1 + Math.max(0, edad) * 0.12) };
   }).sort((a, b) => b.monto - a.monto);
-  const camiones = camionesFact.slice(0, 14), camionesTodos = [...camionesFact];
+  const camiones = camionesFact.slice(0, 14), camionesTodos = [...camionesFact], enviosRuta = [];
   for (const e of d.envios || []) {
     // 4.7.64: la salida es la primera fecha legible (envío ERP ilegible cae a la surtida) y una entrega en blanco (« ») no cuenta como entregado.
     const salida = fechaIso(e.fecha_envio_erp) || fechaIso(e.fecha_surtida); const entrega = [e.fecha_entrega_erp, e.fecha_entregada].some((x) => x instanceof Date || (x != null && String(x).trim() !== ''));
@@ -4238,8 +4247,9 @@ export function construirModelo(d, hoy = new Date()) {
     // (antes «Salió guía N/A … · N/A» en la bitácora y «Paquetería N/A» en la tarjeta del camión).
     const guia = sinRelleno(e.guia_rastreo), oc = sinRelleno(e.oc_clientes?.numero_oc);
     const env = { folio: guia ? `guía ${guia}` : oc ? `envío OC ${oc}` : 'envío OC', cliente: sinRelleno(cuentas.get(key)?.nombre) || key, ciudad: sedeDeCuenta(key, 'CIUDAD DE MEXICO'), monto: 0, piezas: 0, fecha: salida, progreso: Math.min(0.9, 0.15 + Math.max(0, edad) * 0.15), envio: true, paqueteria: sinRelleno(e.paqueteria) || null };
-    camiones.push(env); camionesTodos.push(env);
+    enviosRuta.push(env); camionesTodos.push(env);
   }
+  camiones.push(...enviosDibujados(enviosRuta)); // 4.19.159
 
   // ── Vendedores del ERP (equipo comercial): de la oficina a sus clientes ──
   // 4.7.44: el vendedor se junta por `norm()` (« JUAN  PEREZ » = «Juan Perez», espacios dobles incluidos; antes salían dos coches con la misma tarjeta) y sin nombre se salta.
