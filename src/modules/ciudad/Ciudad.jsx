@@ -12,7 +12,7 @@ import SinAcceso from '../../components/SinAcceso';
 import { useCiudadData, useTopSkusTienda } from './datos';
 import Carga from './Carga';
 import { crearAmbiente } from './sonido';
-import { barcosProximos, colorCuenta, pisoCiudadTexto, hoyCiudadTexto, norm, nombreTienda, diasTexto, leyendaCuentas, piezasTexto, plural, nombreCiudad, hexCss, ciudadesTop, planoMini, leerVista, claveVista, tarjetaDe, pesosCorto, numero, recursosBarra, misionesDelDia, CAPA_TONOS, bitacoraEventos, cadenaSuministro, construirModelo, datosEnFecha, momentosTiempo, eventosCalendario, RECORRIDO, RECORRIDO_CLAVE, recorridoVisto, llegaBarco, dsoTexto, temperaturaTexto } from './modelo';
+import { barcosProximos, sinMovimientoHoy, colorCuenta, pisoCiudadTexto, hoyCiudadTexto, norm, nombreTienda, diasTexto, leyendaCuentas, piezasTexto, plural, nombreCiudad, hexCss, ciudadesTop, planoMini, leerVista, claveVista, tarjetaDe, pesosCorto, numero, recursosBarra, misionesDelDia, CAPA_TONOS, bitacoraEventos, cadenaSuministro, construirModelo, datosEnFecha, momentosTiempo, eventosCalendario, RECORRIDO, RECORRIDO_CLAVE, recorridoVisto, llegaBarco, dsoTexto, temperaturaTexto } from './modelo';
 import { useInicioData } from '../general/inicio/useInicioData';
 import { calcular } from '../general/inicio/calc';
 
@@ -223,7 +223,7 @@ export default function Ciudad({ onNavegar }) {
         {barcosProximos(modelo.puerto.barcos).map((b) => <div key={b.id}>🚢 <b>{b.id}</b> {llegaBarco(b.llegaEnDias)}</div>)}
         {modelo.kpis.cartera.filter((c) => c.vencido > 0).map((c) => <div key={c.cuenta}>🚩 <b>{capital(c.cuenta)}</b>: cartera vencida {pesosCorto(c.vencido)}{dsoTexto(c.dso) ? ` · ${dsoTexto(c.dso)}` : ''}</div>)}
         {modelo.distritos.slice(0, 3).map((d) => <div key={d.ciudad}>🏬 {nombreCiudad(d.ciudad)}: {hoyCiudadTexto(d)}</div>)}
-        {!modelo.camiones.length && !modelo.puerto.barcos.length && <div style={{ color: theme.textMuted }}>Sin movimiento registrado hoy.</div>}
+        {sinMovimientoHoy(modelo) && <div style={{ color: theme.textMuted }}>Sin movimiento registrado hoy.</div>}
       </div>
       {/* Minimapa + KPIs (columna abajo a la izquierda para que no se encimen) */}
       <div style={{ position: 'absolute', left: 14, bottom: 14, right: 298, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 8, zIndex: 3, pointerEvents: 'none' }}>

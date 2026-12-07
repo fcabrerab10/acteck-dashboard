@@ -1144,6 +1144,16 @@ export function barcosProximos(barcos, n = 3) {
     .slice(0, Math.max(0, n)).map(([b]) => b);
 }
 
+// 4.19.158: «Sin movimiento registrado hoy» de «Hoy en Acteck» sólo miraba camiones y barcos: con contenedores descargando en el
+// CEDIS (y ni camiones ni barcos) decía que no había movimiento mientras el letrero del CEDIS y las misiones «Descargar …» sí.
+// Cuenta también las tarimas y el conteo completo del puerto (las listas vienen recortadas para dibujar).
+export function sinMovimientoHoy(m) {
+  if (!m || typeof m !== 'object') return true;
+  const hay = (x) => comoLista(x).some(Boolean), c = m.puerto?.conteo;
+  if (hay(m.camiones) || hay(m.puerto?.barcos) || hay(m.puerto?.tarimas)) return false;
+  return !(c && typeof c === 'object' && (numero(c.navegando) > 0 || numero(c.descargando) > 0));
+}
+
 // «Hoy en Acteck» (etapa 4, 3.90.46): misiones del día para la lista con «Ir». Junta las alertas de las burbujas (banco,
 // puerto, CEDIS), las reuniones de hoy (en curso / próximas; las hechas quedan al final con ✓) y los contenedores que se
 // están descargando. Cada misión trae `ir` (a dónde vuela la cámara) y `tarjeta` (qué tarjeta abre). Rojo, ámbar, luego por hora.

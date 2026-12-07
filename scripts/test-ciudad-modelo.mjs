@@ -5002,3 +5002,14 @@ test('4.19.157 Puerto: los 12 dibujados son los que llegan antes, no los de más
   assert.deepEqual(p, [...p].sort((a, b) => b - a), 'la escena los recibe por avance, como antes');
   assert.equal(m.kpis.barcos, 15);
 });
+
+test('4.19.158 «Sin movimiento registrado hoy» cuenta los contenedores descargando en el CEDIS', () => {
+  const { sinMovimientoHoy } = MODELO;
+  assert.equal(sinMovimientoHoy({ camiones: [], puerto: { barcos: [], tarimas: [] } }), true);
+  assert.equal(sinMovimientoHoy({ camiones: [], puerto: { barcos: [], tarimas: [{ id: 'MSCU1' }] } }), false, 'tarimas = movimiento');
+  assert.equal(sinMovimientoHoy({ camiones: [], puerto: { barcos: [], tarimas: [], conteo: { navegando: 0, descargando: 3 } } }), false, 'conteo completo');
+  assert.equal(sinMovimientoHoy({ camiones: [{ id: 'f' }], puerto: {} }), false);
+  assert.equal(sinMovimientoHoy({ camiones: [], puerto: { barcos: [{ id: 'B' }] } }), false);
+  assert.equal(sinMovimientoHoy({ camiones: null, puerto: { barcos: 'x', tarimas: [null], conteo: { navegando: '0' } } }), true, 'datos raros no truenan');
+  assert.equal(sinMovimientoHoy(null), true);
+});
