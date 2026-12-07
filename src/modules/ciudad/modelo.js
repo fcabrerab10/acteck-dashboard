@@ -2640,7 +2640,9 @@ export function hoyCarteraFilas(cartera, max = 3) {
   const vencidas = comoLista(cartera).filter((c) => c && typeof c === 'object' && N(c.vencido) > 0)
     .map((c) => ({ cuenta: unirTexto(c.cuenta), nombre: sinRelleno(c.nombre) || unirTexto(c.cuenta).toLowerCase().replace(/(^|\s)\S/g, (x) => x.toUpperCase()) || 'Cuenta', vencido: N(c.vencido), dso: c.dso ?? null }))
     .sort((a, b) => b.vencido - a.vencido);
-  return { filas: vencidas.slice(0, lim), resto: Math.max(0, vencidas.length - lim) };
+  // Pulido: «🚩 y N cuentas más con cartera vencida» no decía cuánto suman; `restoVencido` = vencido de las que quedan fuera.
+  const fuera = vencidas.slice(lim);
+  return { filas: vencidas.slice(0, lim), resto: fuera.length, restoVencido: fuera.reduce((a, c) => a + c.vencido, 0) };
 }
 // Pulido · «Hoy en Acteck» (👤): salían todas las personas con actividad, con la primera palabra del nombre crudo («Lic.»,
 // dos «Juan» iguales) y el texto de la tarea aunque estuviera en reunión, mientras su globo decía «en reunión: …». Ahora el

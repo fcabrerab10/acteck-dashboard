@@ -5242,8 +5242,11 @@ test('Pulido · «Hoy en Acteck»: 🚩 de cartera por vencido, máximo 3, con e
   assert.equal(r.resto, 1);
   assert.equal(hoyCarteraFilas(c, 10).filas.at(-1).nombre, 'Pcel');
   assert.equal(hoyCarteraFilas(c, 10).filas.at(-1).dso, 40);
-  assert.deepEqual(hoyCarteraFilas(null), { filas: [], resto: 0 });
-  assert.deepEqual(hoyCarteraFilas('x', NaN), { filas: [], resto: 0 });
+  assert.deepEqual(hoyCarteraFilas(null), { filas: [], resto: 0, restoVencido: 0 });
+  assert.deepEqual(hoyCarteraFilas('x', NaN), { filas: [], resto: 0, restoVencido: 0 });
+  assert.equal(r.restoVencido, 10, 'el resto dice cuánto suma lo que quedó fuera');
+  assert.equal(hoyCarteraFilas(c, 1).restoVencido, 130);
+  assert.equal(hoyCarteraFilas(c, 10).restoVencido, 0);
   const m = construirModelo({ cuentas: [{ cuenta: 'pcel', nombre: 'PCEL Online' }], cartera: [{ cliente: 'PCEL', saldo_vencido: 5, saldo_actual: 10 }] });
   assert.equal(m.kpis.cartera[0].nombre, 'PCEL Online');
 });
