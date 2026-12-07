@@ -1,7 +1,7 @@
 // Acteck Ciudad · edificios: oficina, CEDIS y puerto de Acteck, y un distrito (manzana con tiendas) por ciudad.
 // Cada función recibe el contexto de la escena (ctx) y regresa la posición que usan cámara y carreteras.
 import * as THREE from 'three';
-import { tonoCarteraCuenta, tonoBanco, colorCuenta, pesosCorto, porcentaje, DETALLE, encimaDelCampus, juntarCapas, pinCiudad, acomodoRacks, acomodoEscritorios, burbujasAtencion, pensamientos, cuotaRitmo, CAPA_TONOS, celebraciones, eventosCalendario, ventanasOficina, paseantesDistrito, nombreCiudad, plural, nombreTienda, numero, unirTexto, piezasTexto, pendientesTexto, diasTexto, globoPersona, estadoPresencia } from '../modelo.js';
+import { nombresEscritorio, subPuerto, camionesEnRuta, pisoCiudadTexto, tonoCarteraCuenta, tonoBanco, colorCuenta, pesosCorto, porcentaje, DETALLE, encimaDelCampus, juntarCapas, pinCiudad, acomodoRacks, acomodoEscritorios, burbujasAtencion, pensamientos, cuotaRitmo, CAPA_TONOS, celebraciones, eventosCalendario, ventanasOficina, paseantesDistrito, nombreCiudad, plural, nombreTienda, numero, unirTexto, piezasTexto, pendientesTexto, diasTexto, globoPersona, estadoPresencia, tituloContenedor } from '../modelo.js';
 import { ACC } from './luz-clima.js';
 import { arbol, carretera } from './terreno.js';
 import { persona, caminar } from './gente.js';
@@ -55,6 +55,7 @@ function interiorOficina(ctx, g, casco, ofiPos) {
   const dentro = []; const etiquetas = []; const fotos = [];
   const piso = box(8.6, .06, 6.6, 0xE4DED2); piso.position.set(0, .53, 0); g.add(piso); dentro.push(piso);
   const gente = (modelo.oficina?.personas || []);
+  const nombresEsc = nombresEscritorio(gente);
   acomodoEscritorios(gente.length, { ancho: 6, largo: 4.4, cols: 4 }).forEach((pos, i) => {
     const p = gente[i]; const eg = new THREE.Group(); eg.position.set(ofiPos.x + pos.x, .56, ofiPos.z + pos.z);
     const mesa = box(1.5, .08, .8, 0xC9A27A); mesa.position.set(0, .72, 0); eg.add(mesa);
@@ -64,7 +65,7 @@ function interiorOficina(ctx, g, casco, ofiPos) {
     add(eg, { tipo: 'persona', titulo: p.nombre, sub: globoPersona(p, { dentro: true }), pagina: 'agenda', persona: p });
     eg.traverse((o) => { if (o.isMesh) dentro.push(o); });
     const foto = fotoPersona(p, ACC); foto.position.set(eg.position.x, 2.05, eg.position.z - .25); foto.visible = false; raiz.add(foto); fotos.push(foto); // 3.90.39: foto (o inicial) sobre el escritorio
-    const et = etiqueta(ctx, String(p.nombre || '').split(' ')[0], '#1D1D1F'); et.position.set(eg.position.x, 3.4, eg.position.z); et.userData.prioridad = 2; et.userData.minZoom = -1; raiz.add(et); etiquetas.push(et);
+    const et = etiqueta(ctx, nombresEsc[i] || '', '#1D1D1F'); et.position.set(eg.position.x, 3.4, eg.position.z); et.userData.prioridad = 2; et.userData.minZoom = -1; raiz.add(et); etiquetas.push(et);
   });
   // sala de juntas: mesa con sillas bajo el techo del anexo (que se oculta con el cascarón)
   const ag = modelo.oficina?.agenda || []; const enCurso = ag.some((r) => r.estado === 'en curso');
@@ -250,9 +251,9 @@ export function cedis(ctx) {
   const rotulo = box(5.5, .9, .25, ACC.azul, { emissive: ACC.azul, emissiveIntensity: oscuro ? 1.6 : .35 }); rotulo.position.set(0, 7.4, 4.6); casco.add(rotulo);
   // racks al frente (altura por días de inventario) y tarimas descargando
   for (let i = 0; i < modelo.cedis.racks; i++) { const col = i % 2 ? 0xC58A3A : 0xD49A4A; for (let k = 0; k < 1 + (i % 3); k++) { const c = box(1.3, 1, 1.3, col); c.position.set(-9 + (i % 5) * 2.2, .75 + k * 1.05, 6.5 + Math.floor(i / 5) * 2); g.add(c); instanciar(ctx, c); } } // racks, claraboyas y portones: InstancedMesh con el tag del CEDIS (3.90.20)
-  modelo.puerto.tarimas.slice(0, 6).forEach((tp, i) => { const c = box(1.3, 1, 1.3, 0xA86A2E); c.position.set(6 + (i % 3) * 2, .75, 6 + Math.floor(i / 3) * 2); c.userData.detalle = 'fino'; g.add(c); instanciar(ctx, c, { tipo: 'barco', id: tp.id, titulo: `Contenedor ${tp.id ?? ''}`.trim(), sub: `descargando · ${piezasTexto(tp.piezas)}`, pagina: 'inventarioGlobal' }); }); // tarimas: capa fina (3.90.7); cada una tocable con la tarjeta del contenedor (3.90.36)
+  modelo.puerto.tarimas.slice(0, 6).forEach((tp, i) => { const c = box(1.3, 1, 1.3, 0xA86A2E); c.position.set(6 + (i % 3) * 2, .75, 6 + Math.floor(i / 3) * 2); c.userData.detalle = 'fino'; g.add(c); instanciar(ctx, c, { tipo: 'barco', id: tp.id, titulo: tituloContenedor(tp.id), sub: `descargando · ${piezasTexto(tp.piezas)}`, pagina: 'inventarioGlobal' }); }); // tarimas: capa fina (3.90.7); cada una tocable con la tarjeta del contenedor (3.90.36)
   for (const [x, z] of [[-10.5, -6.5], [10.5, -6.5]]) arbol(ctx, g, x, z, 1.2);
-  add(g, { tipo: 'cedis', titulo: 'CEDIS', sub: `${pesosCorto(modelo.cedis.valor)} · ${diasTexto(modelo.cedis.dias)} · ${plural(modelo.puerto.tarimas.length, 'contenedor', 'contenedores')} descargando`, pagina: 'inventarioGlobal' });
+  add(g, { tipo: 'cedis', titulo: 'CEDIS', sub: `${pesosCorto(modelo.cedis.valor)} · ${diasTexto(modelo.cedis.dias)} · ${plural(modelo.puerto.conteo?.descargando ?? modelo.puerto.tarimas.length /* 4.19.153: todos, no los 8 dibujados (como la tarjeta del puerto) */, 'contenedor', 'contenedores')} descargando`, pagina: 'inventarioGlobal' });
   try { interiorCedis(ctx, g, casco, cedisPos); } catch (e) { console.warn('[ciudad] interior CEDIS', e); } // capa nueva: si falla, el CEDIS sigue cerrado
   // montacargas
   const mc = new THREE.Group(); const cuerpo = box(1.6, 1, 1.1, ACC.naranja); mc.add(cuerpo); const mastil = box(.2, 2.2, .2, 0x444444); mastil.position.set(.9, 1.1, 0); mc.add(mastil); const carga = box(1, .8, 1, 0xC58A3A); carga.position.set(1.4, .6, 0); mc.add(carga);
@@ -325,7 +326,7 @@ export function campusCalles(ctx, cedisPos) {
     const cabina = box(1.8, 2, 2.1, ACC.azul); cabina.position.set(x0 + 7.3, 1.2, z); tr.add(cabina); instanciar(ctx, cabina); // tráileres formados: caja y cabina instanciadas, cada una con el tag de su envío
     add(tr, { tipo: 'patio', titulo: 'Patio de maniobras', sub: `cargando para ${unirTexto(cam.cliente || 'cliente', cam.ciudad ? nombreCiudad(cam.ciudad) : '', numero(cam.piezas) ? piezasTexto(cam.piezas) : '')}`, pagina: 'sellIn' });
   }
-  add(pg, { tipo: 'patio', titulo: 'Patio de maniobras', sub: `${plural(pt.andenes.length, 'andén', 'andenes')} · ${plural(formados, 'tráiler', 'tráileres')} cargando · ${plural((modelo.camiones || []).length, 'envío reciente', 'envíos recientes')}`, pagina: 'sellIn' });
+  add(pg, { tipo: 'patio', titulo: 'Patio de maniobras', sub: `${plural(pt.andenes.length, 'andén', 'andenes')} · ${plural(formados, 'tráiler', 'tráileres')} cargando · ${plural(camionesEnRuta(modelo).length, 'envío reciente', 'envíos recientes')}`, pagina: 'sellIn' });
   // detalle del campus (3.90.11): estacionamiento con un coche por persona del equipo, barda, jardín y faroles
   const { oscuro } = ctx; const dg = new THREE.Group(); const est = c.estacionamiento;
   const lote = box(est.ancho, .22, est.largo, P.calle); lote.castShadow = false; lote.position.set(est.x, .11, est.z); dg.add(lote);
@@ -359,7 +360,7 @@ export function puerto(ctx) {
   const muelle = box(10, .6, 4, P.banqueta); muelle.position.set(0, .3, 2); g.add(muelle);
   const grua = new THREE.Group(); const pata1 = box(.5, 7, .5, ACC.rojo); pata1.position.set(-2, 3.5, 0); const pata2 = pata1.clone(); pata2.position.x = 2; const viga = box(7, .5, .5, ACC.rojo); viga.position.set(0, 7.2, 0); grua.add(pata1, pata2, viga); instanciar(ctx, pata1); instanciar(ctx, pata2); grua.position.set(0, .6, 2); g.add(grua);
   for (let i = 0; i < 3; i++) { const c = box(2.2, 1, 1.2, [ACC.azul, ACC.naranja, ACC.verde][i]); c.position.set(-3 + i * 3, 1.1, 1.2); g.add(c); }
-  add(g, { tipo: 'puerto', titulo: 'Puerto de Manzanillo', sub: `${plural(modelo.puerto.barcos.length, 'contenedor', 'contenedores')} navegando · ${piezasTexto(modelo.puerto.totalPiezas)}`, pagina: 'inventarioGlobal' });
+  add(g, { tipo: 'puerto', titulo: 'Puerto de Manzanillo', sub: subPuerto(modelo.puerto) /* 4.19.154 */, pagina: 'inventarioGlobal' });
   return puertoPos;
 }
 
@@ -380,7 +381,7 @@ export function distritos(ctx, cedisPos) {
     distritoPos.set(d.ciudad, { x: base.x, z: base.z, ancho, largo }); // con medidas: la Vista Ciudad las encuadra
     const g = new THREE.Group(); g.position.set(base.x, 0, base.z);
     const piso = box(1, .3, 1, P.banqueta); piso.scale.set(ancho, 1, largo); piso.position.y = .15; g.add(piso); // caja unitaria escalada: todos los pisos van en un InstancedMesh
-    piso.userData.tag = { tipo: 'ciudad', titulo: nombreCiudad(d.ciudad), sub: `${d.tiendas.filter((t) => t.vendio).length.toLocaleString('es-MX')} de ${plural(d.tiendas.length, 'tienda')} vendieron este mes · ${plural(d.cuentas.length, 'cliente')}${d.vendedores.length ? ` · ${plural(d.vendedores.length, 'vendedor', 'vendedores')}` : ''}`, ciudad: d.ciudad, pagina: 'sellOut', distrito: { ciudad: d.ciudad, tiendas: d.tiendas.map((t) => ({ nombre: nombreTienda(t), vendio: t.vendio, importe: t.importe })) } }; instanciar(ctx, piso); // tocable por su tag en userData.tags (3.90.18)
+    piso.userData.tag = { tipo: 'ciudad', titulo: nombreCiudad(d.ciudad), sub: pisoCiudadTexto(d).sub, ciudad: d.ciudad, pagina: 'sellOut', distrito: { ciudad: d.ciudad, tiendas: d.tiendas.map((t) => ({ nombre: nombreTienda(t), vendio: t.vendio, importe: t.importe })) } }; instanciar(ctx, piso); // tocable por su tag en userData.tags (3.90.18)
     const calleH = new THREE.Mesh(new THREE.PlaneGeometry(ancho + 2, 1.4), M(P.calle, { roughness: 1 })); calleH.rotation.x = -Math.PI / 2; calleH.position.set(0, .32, largo / 2 + .9); g.add(calleH); calleH.userData.detalle = 'cerca';
     d.tiendas.forEach((t, i) => {
       const c = i % cols, f = Math.floor(i / cols);
@@ -427,7 +428,7 @@ export function distritos(ctx, cedisPos) {
     // etiqueta de ciudad (sprite de texto)
     const et = etiqueta(ctx, nombreCiudad(d.ciudad), d.vendio ? '#1D1D1F' : '#8E8E93'); et.position.set(base.x, 3.6, base.z - largo / 2 - .8); et.userData.minZoom = n >= 4 ? 999 : 40; et.userData.prioridad = (d.vendio ? 2 : 1) + Math.min(n, 99) / 100; if (enMapa) { et.userData.minZoom = 999; et.userData.desdeZoom = DETALLE.mapa; } raiz.add(et);
     // Vista Mapa: de muy lejos la etiqueta se cambia por el pin de la ciudad (tiendas activas y camiones llegando).
-    et.userData.minZoom = Math.min(et.userData.minZoom, DETALLE.pin); const pin = pinCiudad(d, ctx.modelo.camiones);
+    et.userData.minZoom = Math.min(et.userData.minZoom, DETALLE.pin); const pin = pinCiudad(d, camionesEnRuta(ctx.modelo));
     const etPin = etiqueta(ctx, pin.texto, pin.activas ? '#1D1D1F' : '#8E8E93'); etPin.position.copy(et.position); etPin.userData.desdeZoom = DETALLE.pin; etPin.userData.prioridad = et.userData.prioridad + pin.llegando / 1000; raiz.add(etPin);
     etPin.userData.tag = piso.userData.tag; interact.push(etPin); // el pin se toca: en el mapa lleva a la ciudad (Viajar, 3.90.16)
     if (!esGDL) rutas.set(d.ciudad, carretera(ctx, { x: cedisPos.x, z: cedisPos.z + 8 }, { x: base.x, z: base.z + largo / 2 + 2.2 }));

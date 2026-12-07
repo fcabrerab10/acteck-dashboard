@@ -12,7 +12,7 @@ import SinAcceso from '../../components/SinAcceso';
 import { useCiudadData, useTopSkusTienda } from './datos';
 import Carga from './Carga';
 import { crearAmbiente } from './sonido';
-import { colorCuenta, norm, nombreTienda, diasTexto, leyendaCuentas, piezasTexto, plural, nombreCiudad, hexCss, ciudadesTop, planoMini, leerVista, claveVista, tarjetaDe, pesosCorto, numero, recursosBarra, misionesDelDia, CAPA_TONOS, bitacoraEventos, cadenaSuministro, construirModelo, datosEnFecha, momentosTiempo, eventosCalendario, RECORRIDO, RECORRIDO_CLAVE, recorridoVisto, llegaBarco, dsoTexto, temperaturaTexto } from './modelo';
+import { hoyBarcosFilas, hoyBarcoTexto, hoyCarteraFilas, hoyPersonasFilas, hoyCiudadesFilas, hoyCiudadesResto, hoyCamionesFilas, sinMovimientoHoy, colorCuenta, pisoCiudadTexto, norm, nombreTienda, diasTexto, leyendaCuentas, piezasTexto, plural, nombreCiudad, hexCss, ciudadesTop, planoMini, leerVista, claveVista, tarjetaDe, pesosCorto, numero, recursosBarra, misionesDelDia, CAPA_TONOS, bitacoraEventos, cadenaSuministro, construirModelo, datosEnFecha, momentosTiempo, eventosCalendario, RECORRIDO, RECORRIDO_CLAVE, recorridoVisto, dsoTexto, temperaturaTexto } from './modelo';
 import { useInicioData } from '../general/inicio/useInicioData';
 import { calcular } from '../general/inicio/calc';
 
@@ -129,7 +129,7 @@ export default function Ciudad({ onNavegar }) {
     if (!modelo || !busca.trim()) return [];
     const q = norm(busca); // 4.12.33: sin acentos («juárez» encuentra JUAREZ y «Ciudad Juárez»)
     const out = [];
-    for (const d of modelo.distritos) { if (d.ciudad.includes(q)) out.push({ tipo: 'ciudad', titulo: nombreCiudad(d.ciudad), sub: plural(d.tiendas.length, 'tienda'), ciudad: d.ciudad }); for (const t of d.tiendas) if (norm(nombreTienda(t)).includes(q)) out.push({ tipo: 'tienda', titulo: nombreTienda(t), sub: capital(d.ciudad), ciudad: d.ciudad, cuenta: t.cuenta }); for (const v of d.vendedores) if (norm(v.nombreCompleto).includes(q)) out.push({ tipo: 'vendedor', titulo: v.nombre, sub: `${v.nombreCuenta} · ${capital(d.ciudad)}`, ciudad: d.ciudad }); }
+    for (const d of modelo.distritos) { if (d.ciudad.includes(q)) out.push({ tipo: 'ciudad', titulo: nombreCiudad(d.ciudad), sub: pisoCiudadTexto(d).tiendas, ciudad: d.ciudad }); for (const t of d.tiendas) if (norm(nombreTienda(t)).includes(q)) out.push({ tipo: 'tienda', titulo: nombreTienda(t), sub: capital(d.ciudad), ciudad: d.ciudad, cuenta: t.cuenta }); for (const v of d.vendedores) if (norm(v.nombreCompleto).includes(q)) out.push({ tipo: 'vendedor', titulo: v.nombre, sub: `${v.nombreCuenta} · ${capital(d.ciudad)}`, ciudad: d.ciudad }); }
     if ('ACTECK OFICINA CEDIS'.includes(q)) out.push({ tipo: 'cedis', titulo: 'Acteck · CEDIS', sub: 'Guadalajara' });
     if ('MANZANILLO PUERTO'.includes(q)) out.push({ tipo: 'puerto', titulo: 'Puerto de Manzanillo', sub: 'contenedores' });
     return out.slice(0, 8);
@@ -219,11 +219,13 @@ export default function Ciudad({ onNavegar }) {
           <div style={{ height: 1, background: theme.border, margin: '6px 0' }} />
         </>}
         <div style={{ fontSize: 10, letterSpacing: '.08em', textTransform: 'uppercase', color: theme.textMuted, fontWeight: 700, marginBottom: 4 }}>En la ciudad</div>
-        {modelo.oficina.personas.filter((p) => p.actividad).map((p) => <div key={p.id}>👤 <b>{p.nombre.split(' ')[0]}</b>: {p.actividad}</div>)}
-        {modelo.puerto.barcos.slice(0, 3).map((b) => <div key={b.id}>🚢 <b>{b.id}</b> {llegaBarco(b.llegaEnDias)}</div>)}
-        {modelo.kpis.cartera.filter((c) => c.vencido > 0).map((c) => <div key={c.cuenta}>🚩 <b>{capital(c.cuenta)}</b>: cartera vencida {pesosCorto(c.vencido)}{dsoTexto(c.dso) ? ` · ${dsoTexto(c.dso)}` : ''}</div>)}
-        {modelo.distritos.slice(0, 3).map((d) => <div key={d.ciudad}>🏬 {nombreCiudad(d.ciudad)}: {miles(d.tiendas.filter((t) => t.vendio).length)} de {plural(d.tiendas.length, 'tienda activa', 'tiendas activas')}</div>)}
-        {!modelo.camiones.length && !modelo.puerto.barcos.length && <div style={{ color: theme.textMuted }}>Sin movimiento registrado hoy.</div>}
+        {(() => { const hp = hoyPersonasFilas(modelo.oficina.personas); return <>{hp.filas.map((p) => <div key={p.id}>👤 <b>{p.nombre}</b>: {p.texto}</div>)}{hp.resto > 0 && <div style={{ color: theme.textMuted }}>👤 y {plural(hp.resto, 'persona más', 'personas más')} trabajando</div>}</>; })()}
+        {(() => { const hb = hoyBarcosFilas(modelo.puerto); return <>{hb.filas.map((b) => <div key={b.id}>🚢 <b>{b.id}</b> {hoyBarcoTexto(b)}</div>)}{hb.resto > 0 && <div style={{ color: theme.textMuted }}>🚢 y {plural(hb.resto, 'contenedor más', 'contenedores más')} en camino{hb.restoVencidos > 0 ? ` · ${hb.restoVencidos.toLocaleString('es-MX')} con ETA vencida` : ''}</div>}</>; })()}
+        {(() => { const hk = hoyCamionesFilas(modelo); return <>{hk.filas.map((c) => <div key={c.id}>🚚 <b>{c.cliente}</b> {c.texto}</div>)}{hk.resto > 0 && <div style={{ color: theme.textMuted }}>🚚 y {plural(hk.resto, 'camión más', 'camiones más')} en ruta{hk.restoLentos > 0 ? ` · ${hk.restoLentos.toLocaleString('es-MX')} con más de 5 días` : ''}</div>}</>; })()}
+        {(() => { const hc = hoyCarteraFilas(modelo.kpis.cartera); return <>{hc.filas.map((c) => <div key={c.cuenta}>🚩 <b>{c.nombre}</b>: cartera vencida {pesosCorto(c.vencido)}{dsoTexto(c.dso) ? ` · ${dsoTexto(c.dso)}` : ''}</div>)}{hc.resto > 0 && <div style={{ color: theme.textMuted }}>🚩 y {plural(hc.resto, 'cuenta más', 'cuentas más')} con cartera vencida{hc.restoVencido > 0 ? ` · ${pesosCorto(hc.restoVencido)}` : ''}</div>}</>; })()}
+        {hoyCiudadesFilas(modelo, 3).map((c) => <div key={c.ciudad}>🏬 {c.nombre}: {c.texto}</div>)}
+        {hoyCiudadesResto(modelo, 3) > 0 && <div style={{ color: theme.textMuted }}>🏬 y {plural(hoyCiudadesResto(modelo, 3), 'ciudad más', 'ciudades más')} con actividad</div>}
+        {sinMovimientoHoy(modelo) && <div style={{ color: theme.textMuted }}>Sin movimiento registrado hoy.</div>}
       </div>
       {/* Minimapa + KPIs (columna abajo a la izquierda para que no se encimen) */}
       <div style={{ position: 'absolute', left: 14, bottom: 14, right: 298, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 8, zIndex: 3, pointerEvents: 'none' }}>

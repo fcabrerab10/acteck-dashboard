@@ -1,7 +1,8 @@
 // Acteck Ciudad · modelo puro. node --test scripts/test-ciudad-modelo.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { textoEtiqueta, conteoTareas, colorCuenta, sedeDeCuenta, nombreSucursal, estatusBarco, comoLista, diasCedis, diasTexto, tonoDias, estadoDias, motivoDias, cuantos, construirModelo, ciudadDeSucursal, CIUDADES, posDe, capasVisibles, DETALLE, esChico, etiquetasSinEncimar, encuadre, campus, encimaDelCampus, juntarCapas, capaVisible, vistaMapa, EXTREMOS_MEXICO, ZOOM_MAX, ZOOM_MIN, zoomEnRango, pinCiudad, enLaBase, vistaCiudad, nivelVista, ciudadesTop, planoMini, leerVista, claveVista, tarjetaDe, resumenBanco, resumenTorre, racksPorMarca, acomodoRacks, demanda3Meses, ponerPosEnPuerto, listaCorta, reunionesDelDia, acomodoEscritorios, presenciaPersonas, topSkus, pesosCorto, recursosBarra, burbujasAtencion, misionesDelDia, capaCiudades, CAPA_TONOS, cuotasPorCuenta, bitacoraEventos, pensamientos, circuitoVendedor, tramoActual, rumboBarcos, repartoPorEstado, CIUDAD_POR_ESTADO, cadenaSuministro, cintasCadena, cuotaRitmo, celebraciones, momentosTiempo, datosEnFecha, eventosCalendario, camionesTemporada, ventanasOficina, formaArbol, rebote, saltito, RECORRIDO, recorridoVisto, capasSonido, gestoDosDedos, paseantesDistrito, nombreCiudad, cifraCorta, norm, PX, K, aPx, PX_ORIGEN, pxAEscena, ORIGEN, COLOR_CUENTA, hexCss, SEDE_POR_CUENTA, RECORRIDO_CLAVE, fechaHoy, sinNulos, listasDatos, LISTAS_DATOS, fechaIso, plural, pluralEs, enMinutos, llegaBarco, numero, unirTexto, tituloCamion, vaA, nombrePersona, nombreTienda, leyendaCuentas, porcentaje, dsoTexto, temperaturaTexto, pendientesTexto, piezasTexto, haceDias, faltanDias, plazoEsp, diaLocal, piezasMes, fechaCorta, carteraPorCuenta, tonoCartera, tonoCarteraCuenta, tonoBanco, tonoCuota, tonoActivas, textoSync, fuenteSync, claveSku, claveTexto , siNo, esClase, piezasSiHay, contenedorCerrado, globoPersona, estadoPresencia } from '../src/modules/ciudad/modelo.js';
+import * as MODELO from '../src/modules/ciudad/modelo.js';
+import { ALIAS, expandirAbrev, nombreCorto, idReunion, textoEtiqueta, conteoTareas, colorCuenta, sedeDeCuenta, nombreSucursal, estatusBarco, comoLista, diasCedis, diasTexto, tonoDias, estadoDias, motivoDias, cuantos, construirModelo, ciudadDeSucursal, CIUDADES, posDe, capasVisibles, DETALLE, esChico, etiquetasSinEncimar, encuadre, campus, encimaDelCampus, juntarCapas, capaVisible, vistaMapa, EXTREMOS_MEXICO, ZOOM_MAX, ZOOM_MIN, zoomEnRango, pinCiudad, enLaBase, vistaCiudad, nivelVista, ciudadesTop, planoMini, leerVista, claveVista, tarjetaDe, resumenBanco, resumenTorre, racksPorMarca, acomodoRacks, demanda3Meses, ponerPosEnPuerto, listaCorta, reunionesDelDia, acomodoEscritorios, presenciaPersonas, topSkus, pesosCorto, recursosBarra, burbujasAtencion, misionesDelDia, capaCiudades, CAPA_TONOS, cuotasPorCuenta, bitacoraEventos, pensamientos, circuitoVendedor, tramoActual, rumboBarcos, repartoPorEstado, CIUDAD_POR_ESTADO, cadenaSuministro, cintasCadena, cuotaRitmo, celebraciones, momentosTiempo, datosEnFecha, eventosCalendario, camionesTemporada, ventanasOficina, formaArbol, rebote, saltito, RECORRIDO, recorridoVisto, capasSonido, gestoDosDedos, paseantesDistrito, nombreCiudad, cifraCorta, norm, PX, K, aPx, PX_ORIGEN, pxAEscena, ORIGEN, COLOR_CUENTA, hexCss, SEDE_POR_CUENTA, RECORRIDO_CLAVE, fechaHoy, sinNulos, listasDatos, LISTAS_DATOS, fechaIso, plural, pluralEs, enMinutos, llegaBarco, numero, unirTexto, tituloCamion, vaA, nombrePersona, nombreTienda, leyendaCuentas, porcentaje, dsoTexto, temperaturaTexto, pendientesTexto, piezasTexto, haceDias, faltanDias, plazoEsp, diaLocal, piezasMes, fechaCorta, carteraPorCuenta, tonoCartera, tonoCarteraCuenta, tonoBanco, tonoCuota, tonoActivas, textoSync, fuenteSync, claveSku, claveTexto , siNo, esClase, piezasSiHay, contenedorCerrado, globoPersona, estadoPresencia, tituloContenedor, tituloReunion, tituloTarea, nombreVendedor, cuentaDeClave, tiendaDeCartera, vendedorMayoristaActivo } from '../src/modules/ciudad/modelo.js';
 
 const hoy = new Date(2026, 9, 5, 11, 0);
 const d = {
@@ -45,7 +46,7 @@ test('sucursales → ciudad', () => {
   // 4.7.53: palabras completas y el alias más largo gana
   for (const x of ['NAPOLEON', 'MONTE', 'PANTEON', 'COLIMAN']) assert.equal(ciudadDeSucursal(x).ciudad, null, `«${x}» no es una ciudad`);
   assert.equal(ciudadDeSucursal('SUC ESTADO DE MEXICO').ciudad, 'TOLUCA');
-  assert.equal(ciudadDeSucursal('Baja California Sur Los Cabos').ciudad, 'LA PAZ');
+  assert.equal(ciudadDeSucursal('Baja California Sur').ciudad, 'LA PAZ'); assert.equal(ciudadDeSucursal('Baja California Sur Los Cabos').ciudad, 'LOS CABOS'); // 4.19.96: la ciudad le gana al estado
   assert.equal(ciudadDeSucursal('Galerías León').ciudad, 'LEON');
   assert.equal(ciudadDeSucursal('GDL1').ciudad, 'GUADALAJARA');
   assert.equal(ciudadDeSucursal('MTY-SUR').ciudad, 'MONTERREY');
@@ -77,7 +78,7 @@ test('modelo completo', () => {
   assert.ok(m.oficina.reunionEnCurso, 'reunión en curso a las 11:00');
   assert.equal(m.cedis.dias, 128); assert.ok(m.cedis.racks >= 3);
   assert.equal(m.puerto.barcos.length, 1); assert.equal(m.puerto.tarimas.length, 1); assert.equal(m.puerto.barcos[0].id, 'A1');
-  const her = m.distritos.find((x) => x.ciudad === 'HERMOSILLO'); assert.ok(her); assert.equal(her.tiendas[0].vendio, true); assert.equal(her.vendedores[0].nombre, 'Maria Galvez');
+  const her = m.distritos.find((x) => x.ciudad === 'HERMOSILLO'); assert.ok(her); assert.equal(her.tiendas[0].vendio, true); assert.equal(her.vendedores[0].nombre, 'María Galvez');
   const gdl = m.distritos.find((x) => x.ciudad === 'GUADALAJARA'); assert.ok(gdl.tiendas.some((t) => /en línea/.test(t.sucursal)), 'Amazon va a la sede como en línea');
   const mer = m.distritos.find((x) => x.ciudad === 'MERIDA'); assert.ok(mer && mer.tiendas[0].sucursal === 'Matriz' && mer.tiendas[0].vendio, 'Kabik sin sucursales → Matriz en Mérida con su venta del mes');
   assert.equal(m.camiones.length, 2); assert.equal(m.camiones[0].ciudad, 'HERMOSILLO'); assert.equal(m.camiones[1].envio, true); assert.equal(m.camiones[1].ciudad, 'MONTERREY');
@@ -202,10 +203,10 @@ test('Vista Mapa: México completo cabe en pantalla con cualquier giro y lienzo'
   assert.ok(vistaMapa({ aspecto: 0 }), 'aspecto inválido no rompe');
 });
 
-test('pin de ciudad en la Vista Mapa: tiendas activas físicas y camiones llegando', () => {
+test('pin de ciudad en la Vista Mapa: tiendas activas (como la tarjeta) y camiones llegando', () => {
   const dist = { ciudad: 'CIUDAD DE MEXICO', tiendas: [{ vendio: true }, { vendio: true, virtual: true }, { vendio: false }, { vendio: true }] };
   const p = pinCiudad(dist, [{ ciudad: 'CIUDAD DE MEXICO' }, { ciudad: 'MONTERREY' }, null, { ciudad: 'CIUDAD DE MEXICO' }]);
-  assert.deepEqual([p.activas, p.llegando], [2, 2]); assert.equal(p.texto, 'CDMX · 🏬 2 · 🚚 2');
+  assert.deepEqual([p.activas, p.llegando], [3, 2]); assert.equal(p.texto, 'CDMX · 🏬 3 · 🚚 2'); // 4.19.165: la en línea cuenta
   assert.equal(pinCiudad({ ciudad: 'SAN LUIS POTOSI', tiendas: [] }).texto, 'San Luis Potosí · 🏬 0', 'sin camiones no se muestra el camión');
   assert.equal(pinCiudad(null, null).activas, 0, 'datos vacíos no rompen');
   assert.equal(pinCiudad({ ciudad: 'LEON', tiendas: 'x' }, [{ ciudad: ' León ' }]).texto, 'León · 🏬 0 · 🚚 1', 'tiendas no-lista no rompen; ciudad empata con norm');
@@ -251,6 +252,9 @@ test('acceso rápido: 5 ciudades con más actividad', () => {
   assert.deepEqual(ciudadesTop(mod).map((c) => c.ciudad), ['LEON', 'CIUDAD DE MEXICO', 'QUERETARO'], 'por actividad, empate por tiendas, sin actividad fuera');
   assert.equal(ciudadesTop(mod)[1].nombre, 'CDMX'); assert.equal(ciudadesTop(mod, 1).length, 1);
   assert.deepEqual(ciudadesTop(null), [], 'datos vacíos no rompen');
+  { const r = (n) => Array.from({ length: n }, () => ({ reparto: true })); const ts = (n) => Array.from({ length: n }, () => ({ vendio: false }));
+    const top = ciudadesTop({ distritos: [{ ciudad: 'LEON', tiendas: [{ vendio: true }, ...ts(1), ...r(5)] }, { ciudad: 'MERIDA', tiendas: [{ vendio: true }, ...ts(3)] }] });
+    assert.deepEqual(top.map((c) => c.ciudad), ['MERIDA', 'LEON'], '4.19.152: el empate no cuenta tiendas de reparto'); assert.equal(top[1].tiendas, 2); }
   { const t = ciudadesTop({ distritos: [{ ciudad: 'LEON', tiendas: Array.from({ length: 1200 }, () => ({ vendio: true })) }], camiones: [{ ciudad: 'LEON' }] })[0];
     assert.equal(t.cifra, '1,201', 'actividad con miles es-MX'); assert.equal(t.titulo, 'Ir a León: 1,200 tiendas activas · 1 camión llegando', 'título con plural y miles');
     const u = ciudadesTop({ distritos: [{ ciudad: 'LEON', tiendas: [{ vendio: true }] }] })[0]; assert.equal(u.titulo, 'Ir a León: 1 tienda activa', 'singular sin camiones'); }
@@ -332,14 +336,25 @@ test('banco: cartera vencida y pagos de la semana con las reglas de Pagos V3', a
   const pagos = [{ estado: 'autorizado', monto: 100, fecha_programada: '2026-10-09' }, { estado: 'solicitado', monto: 50, fecha_programada: '2026-10-01' }, { estado: 'pagado', monto: 999, fecha_programada: '2026-10-08' }, { estado: 'rechazado', monto: 7, fecha_programada: '2026-10-08' }, { estado: 'calculado', monto: 3, fecha_programada: '2026-11-30' }, { estado: 'calculado', monto: 1 }];
   const b = resumenBanco([{ cuenta: 'ct', vencido: 2e6 }, { cuenta: 'cva', vencido: 0 }], pagos, hoyIso, reglas);
   assert.equal(resumenBanco([], pagos, hoyIso).pagosSemana, 0, 'sin reglas no cuenta pagos');
-  assert.deepEqual(b, { saldo: 0, pctVencido: null, dso: null, mas90: 0, carteraVencida: 2e6, cuentasVencidas: 1, pagosSemana: 1, montoSemana: 100, pagosVencidos: 1, montoVencido: 50 });
-  assert.deepEqual(resumenBanco(null, null, hoyIso), { saldo: 0, pctVencido: null, dso: null, mas90: 0, carteraVencida: 0, cuentasVencidas: 0, pagosSemana: 0, montoSemana: 0, pagosVencidos: 0, montoVencido: 0 }, 'sin datos no rompe');
+  assert.deepEqual(b, { saldo: 0, pctVencido: null, dso: null, mas90: 0, corte: null, carteraVencida: 2e6, cuentasVencidas: 1, pagosSemana: 1, montoSemana: 100, pagosVencidos: 1, montoVencido: 50 });
+  assert.deepEqual(resumenBanco(null, null, hoyIso), { saldo: 0, pctVencido: null, dso: null, mas90: 0, corte: null, carteraVencida: 0, cuentasVencidas: 0, pagosSemana: 0, montoSemana: 0, pagosVencidos: 0, montoVencido: 0 }, 'sin datos no rompe');
   assert.equal(tarjetaDe({ tipo: 'banco' }, { banco: b }).estado, 'rojo');
   assert.equal(tarjetaDe({ tipo: 'banco' }, { banco: { ...resumenBanco([], [pagos[0]], hoyIso, reglas) } }).estado, 'ambar');
   const c = campus({ x: 0, z: 0 }); const bk = c.banco; const est = c.estacionamiento;
   assert.ok(bk.z + bk.largo / 2 <= est.z - est.largo / 2, 'el banco queda al norte del estacionamiento sin encimarse');
   assert.ok(bk.z - bk.largo / 2 >= c.caja.z0 && bk.x - bk.ancho / 2 >= c.caja.x0, 'el banco está dentro del terreno del campus');
   assert.ok(construirModelo(d, hoy).banco, 'el modelo trae el banco');
+});
+test('banco: fecha del corte más reciente en la tarjeta, como Inicio (4.19.127)', () => {
+  const filas = [{ vencido: 5, saldo: 10, corte: '2026-11-15' }, { vencido: 1, saldo: 4, corte: ' 2026-11-30' }, { vencido: 0, saldo: 2, corte: '9999-12-31' }, { vencido: 0, saldo: 1, corte: 'ayer' }];
+  const b = resumenBanco(filas, [], '2026-12-05');
+  assert.equal(b.corte, '2026-11-30', 'gana el más reciente; centinela e ilegible no cuentan');
+  assert.equal(resumenBanco([{ vencido: 1, corte: null }], [], '2026-12-05').corte, null);
+  const t = tarjetaDe({ tipo: 'banco', sub: 'cartera vencida $6' }, { banco: b, hoyIso: '2026-12-05' });
+  assert.match(t.sub, /^cartera vencida \$6 · corte 30 nov$/);
+  assert.equal(tarjetaDe({ tipo: 'banco', sub: 'x' }, { banco: { ...b, corte: null } }).sub, 'x', 'sin corte el subtítulo queda igual');
+  const m = construirModelo({ cartera: [{ cliente: 'PCEL', fecha_corte: '2026-11-30', saldo_actual: 10, saldo_vencido: 2 }] }, new Date(2026, 11, 5, 12));
+  assert.equal(m.banco.corte, '2026-11-30', 'el modelo lleva el corte desde la vista de cartera');
 });
 test('torre de pronóstico: propuestas, líneas y avisos de arribo', () => {
   const hoyIso = '2026-10-07';
@@ -405,10 +420,10 @@ test('días de inventario por marca y salidas de hoy del CEDIS', () => {
   const filas = [{ articulo: 'AC-1', inventario: 45, costoinventario: 900 }, { articulo: 'BR-1', inventario: 40, costoinventario: 100 }, { articulo: 'GM-1', inventario: 5, costoinventario: 50 }];
   const marcas = { 'AC-1': 'Acteck', 'BR-1': 'Balam', 'GM-1': 'Game' };
   const r = racksPorMarca(filas, marcas, 8, dem);
-  assert.deepEqual(r.map((g) => [g.marca, g.dias]), [['ACTECK', 45], ['BALAM', 900], ['GAME', null]], 'piezas / demanda 3 m × 90; sin demanda → null');
+  assert.deepEqual(r.map((g) => [g.marca, g.dias]), [['ACTECK', 45], ['BALAM RUSH', 900], ['GAME', null]], 'piezas / demanda 3 m × 90; sin demanda → null');
   assert.deepEqual(racksPorMarca(filas, marcas, 1, dem).map((g) => [g.marca, g.dias, g.demanda3]), [['ACTECK', 45, 90], ['OTRAS', 1013, 4]], '«otras» junta la demanda');
   // 4.12.15: el rack usa el semáforo del CEDIS / Inicio (< 30 rojo, > 120 ámbar), no los umbrales viejos (> 120 rojo).
-  assert.equal(tarjetaDe({ tipo: 'rack', marca: 'BALAM' }, { cedis: { racksMarca: r } }).estado, 'ambar', '900 días = alto (ámbar), como el CEDIS');
+  assert.equal(tarjetaDe({ tipo: 'rack', marca: 'BALAM RUSH' }, { cedis: { racksMarca: r } }).estado, 'ambar', '900 días = alto (ámbar), como el CEDIS');
   const tonoRack = (dias) => tarjetaDe({ tipo: 'rack', marca: 'X' }, { cedis: { racksMarca: [{ marca: 'X', valor: 1, piezas: 1, skus: 1, dias }] } }).estado;
   assert.deepEqual([10, 29, 30, 100, 120, 121, null].map(tonoRack), ['rojo', 'rojo', 'verde', 'verde', 'verde', 'ambar', null], 'mismo corte que tonoDias()');
   assert.equal(tonoRack(10), tonoDias(10)); assert.equal(tonoRack(500), tonoDias(500));
@@ -430,6 +445,11 @@ test('tarjeta del contenedor en el mar: proveedor, ETA, piezas y POs', () => {
   const tarde = { puerto: { barcos: [{ id: 'Z', supplier: '', piezas: 5, eta: '2026-10-01', arribo: null, llegaEnDias: -4 }], tarimas: [] } };
   const tz = tarjetaDe({ tipo: 'barco', id: 'Z' }, tarde); assert.equal(tz.estado, 'rojo'); assert.match(tz.numeros[1][1], /4 d tarde$/); assert.equal(tz.numeros[0][1], '—'); assert.equal(tz.numeros[3][1], '—');
   assert.equal(tarjetaDe({ tipo: 'barco', id: 'Z' }, { puerto: { barcos: [{ id: 'Z', llegaEnDias: null }] } }).estado, 'ambar', 'sin ETA');
+  // 4.19.131: el que ya llegó al CEDIS (tarima descargando) no sale «2 d tarde» en rojo
+  const ta = tarjetaDe({ tipo: 'barco', id: 'T' }, { hoyIso: '2026-12-05', puerto: { barcos: [], tarimas: [{ id: 'T', arribo: '2026-12-03', llegaEnDias: -2 }] } });
+  assert.equal(ta.estado, 'verde'); assert.deepEqual(ta.numeros[1], ['Llegó al CEDIS', '3 dic · hace 2 d']);
+  const th = tarjetaDe({ tipo: 'barco', id: 'T' }, { hoyIso: '2026-12-05', puerto: { barcos: [], tarimas: [{ id: 'T', arribo: '2026-12-05', llegaEnDias: 0 }] } });
+  assert.equal(th.estado, 'verde'); assert.equal(th.numeros[1][0], 'Arribo CEDIS');
   assert.deepEqual(tarjetaDe({ tipo: 'barco', id: 'NO' }, m).numeros, [], 'contenedor que ya no está no rompe');
 });
 
@@ -671,6 +691,11 @@ test('pensamientos de tiendas', () => {
     assert.equal(pc([{ cuenta: 'k', vencido: 0, saldo: 1000 }]), undefined, 'al corriente sin pensamiento');
     assert.equal(pc([{ cuenta: 'k', vencido: 100, saldo: 1000 }], T('k', 'S', 0, 100)).texto, 'Este mes no he vendido nada', 'no vender pesa más que ámbar');
   }
+  { // 4.19.125: los primeros 5 días no se compara contra el ritmo del mes pasado (una factura el día 2 decía «2,225 % arriba»)
+    const pd = (hoyIso, t) => pensamientos({ hoyIso, distritos: [{ ciudad: 'X', tiendas: [t] }] })[0]?.texto;
+    assert.equal(pd('2026-10-02', T('f', 'Plaza', 150, 100)), undefined); assert.equal(pd('2026-10-05', T('c', 'Polanco', 1, 100)), undefined);
+    assert.match(pd('2026-10-06', T('f', 'Plaza', 150, 100)), /arriba del ritmo/); assert.match(pd('2026-10-06', T('c', 'Polanco', 1, 100)), /abajo del ritmo/);
+  }
   assert.ok(Array.isArray(pensamientos(construirModelo(d, hoy))));
   // 4.12.25: tonos de las banderas de tienda y banco
   assert.equal(tonoCarteraCuenta({ vencido: 100, saldo: 1000 }), 'ambar'); assert.equal(tonoCarteraCuenta({ vencido: '$300', saldo: 1000 }), 'rojo');
@@ -698,7 +723,21 @@ test('vendedores: circuito por las sedes de sus clientes y tarjeta con ventas de
   const m = construirModelo(dd, hoy); const v = m.vendedoresRuta[0];
   assert.equal(v.totalMes, 100); assert.equal(v.total, 150);
   const tj = tarjetaDe({ tipo: 'vendedorErp', titulo: v.nombre }, m);
-  assert.deepEqual(tj.numeros.slice(0, 3).map((x) => x[0]), ['Ventas del mes', 'Ventas del año', 'Clientes']); assert.equal(tj.numeros[0][1], '$100'); assert.equal(tj.estado, 'verde');
+  assert.deepEqual(tj.numeros.slice(0, 3).map((x) => x[0]), ['Ventas del mes', 'Ventas del año', 'Clientes del mes']); assert.equal(tj.numeros[0][1], '$100'); assert.equal(tj.estado, 'verde');
+  assert.equal(tj.numeros[2][1], '1 · 1 en el año');
+});
+
+test('tarjeta del vendedor contra Equipo comercial: clientes del mes y año hasta el mes actual (4.19.120)', () => {
+  const a = hoy.getFullYear(), mes = hoy.getMonth() + 1, r = (m2, k, f) => ({ anio: a, mes: m2, vendedor: 'ANA LOPEZ', cliente_key: k, cliente_nombre: `C${k}`, fact_neta: f });
+  const m = construirModelo({ ...d, vendedoresErp: [r(mes, '1', 100), r(mes, '2', 40), r(mes - 1, '3', 70), r(mes - 1, '1', 10), r(mes + 1, '4', 999), r(mes + 1, '1', 5)] }, hoy);
+  const v = m.vendedoresRuta[0];
+  assert.equal(v.totalMes, 140); assert.equal(v.total, 220, 'un mes adelante no suma al año (YTD como Sell-in)');
+  assert.equal(v.clientesMes, 2); assert.equal(v.clientes, 3, 'el cliente 4 (sólo mes adelante) no cuenta');
+  const t = tarjetaDe({ tipo: 'vendedorErp', titulo: v.nombre }, m);
+  assert.deepEqual(t.numeros[2], ['Clientes del mes', '2 · 3 en el año']);
+  const sinMes = construirModelo({ ...d, vendedoresErp: [r(mes - 1, '3', 70)] }, hoy).vendedoresRuta[0];
+  assert.equal(sinMes.clientesMes, 0); assert.equal(tarjetaDe({ tipo: 'vendedorErp', titulo: sinMes.nombre }, { vendedoresRuta: [sinMes] }).numeros[2][1], '0 · 1 en el año');
+  assert.deepEqual(tarjetaDe({ tipo: 'vendedorErp', titulo: 'Ana' }, { vendedoresRuta: [{ nombre: 'Ana', clientes: 4 }] }).numeros[2], ['Clientes', '4'], 'modelo viejo sin clientesMes');
 });
 
 test('tarjeta del camión: factura o envío', () => {
@@ -768,7 +807,7 @@ test('cintas de la cadena: mar, puerto y ciudades con grosor y tono', () => {
     camiones: [{ ciudad: 'MONTERREY', fecha: '2026-10-07' }, { ciudad: 'MONTERREY', fecha: '2026-10-07' }, { ciudad: 'PUEBLA', envio: true, fecha: '2026-09-30' }],
     distritos: [{ ciudad: 'MONTERREY', tiendas: [{ vendio: true }] }, { ciudad: 'PUEBLA', tiendas: [{ vendio: true }] }, { ciudad: 'LEON', tiendas: [{ vendio: false }, { vendio: false }] }, { ciudad: 'MERIDA', tiendas: [{ reparto: true, vendio: true }] }] };
   const c = cintasCadena(m);
-  assert.deepEqual(c.map((x) => [x.de, x.a, x.tono, x.peso]), [['mar', 'puerto', 'rojo', 2], ['puerto', 'cedis', 'rojo', 2], ['cedis', 'MONTERREY', 'verde', 4], ['cedis', 'PUEBLA', 'ambar', 3], ['cedis', 'LEON', 'rojo', 1]]);
+  assert.deepEqual(c.map((x) => [x.de, x.a, x.tono, x.peso]), [['mar', 'puerto', 'rojo', 1], ['puerto', 'cedis', 'rojo', 2], ['cedis', 'MONTERREY', 'verde', 4], ['cedis', 'PUEBLA', 'ambar', 3], ['cedis', 'LEON', 'rojo', 1], ['cedis', 'MERIDA', 'verde', 1]]); // MERIDA sólo con reparto: cuenta ésas, como su tarjeta
   assert.equal(cintasCadena(m, 1).length, 3); assert.deepEqual(cintasCadena(null), []);
 });
 
@@ -1026,7 +1065,9 @@ test('racksPorMarca / demanda3Meses: SKU con espacios o minúsculas cuenta una v
 
 test('presenciaPersonas / reunionesDelDia aguantan persona nula y fecha inválida (3.111.1)', () => {
   const gente = [null, { id: 'u1' }, 'x'];
-  const reu = [{ id: 'r1', titulo: 'Junta', fecha: new Date(Date.now() - 10 * 60000).toISOString(), duracion_min: 60, creado_por: 'u1' }];
+  // 4.19.102: empezó hace ≤ 10 min sin cruzar la medianoche (entre 00:00 y 00:10 caía en el día anterior y salía «próxima»).
+  const atras = Math.min(10 * 60000, Date.now() - new Date().setHours(0, 0, 0, 0));
+  const reu = [{ id: 'r1', titulo: 'Junta', fecha: new Date(Date.now() - atras).toISOString(), duracion_min: 60, creado_por: 'u1' }];
   assert.doesNotThrow(() => presenciaPersonas(gente, reu, [], new Date('mal')));
   assert.equal(gente[1].presencia.estado, 'reunion', 'fecha inválida usa ahora');
   const ag = reunionesDelDia(reu, new Date('mal'));
@@ -1117,7 +1158,11 @@ test('construirModelo, etiquetas y ventanas aguantan renglones nulos', () => {
 });
 
 test('pin, ciudades top y POs del puerto aguantan renglones nulos', () => {
-  assert.equal(pinCiudad({ ciudad: 'LEON', tiendas: [null, { vendio: true }, { vendio: true, virtual: true }] }).activas, 1, 'tienda nula se salta');
+  assert.equal(pinCiudad({ ciudad: 'LEON', tiendas: [null, { vendio: true }, { vendio: false, virtual: true }] }).activas, 1, 'tienda nula se salta');
+  // 4.19.165: la tienda en línea (en la sede) cuenta en el pin como en la tarjeta de la ciudad.
+  { const ts = [{ vendio: true }, { vendio: true, virtual: true }, { vendio: true, reparto: true }];
+    assert.equal(pinCiudad({ ciudad: 'GUADALAJARA', tiendas: ts }).activas, MODELO.tiendasCiudad(ts).activas, 'pin = tarjeta con tienda en línea');
+    assert.equal(pinCiudad({ ciudad: 'GUADALAJARA', tiendas: ts }).activas, 2, 'en línea sí, reparto no'); }
   const top = ciudadesTop({ distritos: [null, { ciudad: 'LEON', tiendas: [null, { vendio: true }] }], camiones: [null] });
   assert.deepEqual(top.map((c) => c.ciudad), ['LEON'], 'distrito nulo se salta');
   const pto = { barcos: [null, { id: ' C1 ' }], tarimas: [undefined] };
@@ -1412,7 +1457,7 @@ test('banco (4.3.28): fechas y estados sucios en pagos, hoy inválido y reglas q
   const sinHoy = resumenBanco([], [{ estado: 'autorizado', monto: 1, fecha_programada: '2000-01-01' }], 'nunca', reglas);
   assert.equal(sinHoy.pagosVencidos, 1, 'hoy inválido usa hoy (antes NaN: no contaba)');
   const rotas = { venceEn: () => { throw new Error('x'); }, estaVencido: () => true };
-  assert.deepEqual(resumenBanco([], [{ estado: 'autorizado', monto: 3 }], hoyIso, rotas), { saldo: 0, pctVencido: null, dso: null, mas90: 0, carteraVencida: 0, cuentasVencidas: 0, pagosSemana: 0, montoSemana: 0, pagosVencidos: 1, montoVencido: 3 }, 'una regla que lanza no tira el banco');
+  assert.deepEqual(resumenBanco([], [{ estado: 'autorizado', monto: 3 }], hoyIso, rotas), { saldo: 0, pctVencido: null, dso: null, mas90: 0, corte: null, carteraVencida: 0, cuentasVencidas: 0, pagosSemana: 0, montoSemana: 0, pagosVencidos: 1, montoVencido: 3 }, 'una regla que lanza no tira el banco');
   assert.equal(resumenBanco([], pagos, hoyIso, { venceEn: 1, estaVencido: 'x' }).pagosSemana, 0, 'reglas que no son función no cuentan');
 });
 
@@ -1927,7 +1972,7 @@ test('Vendedores del ERP: se juntan por nombre normalizado (4.7.44)', () => {
   const fila = (vendedor, fact) => ({ anio: 2026, mes: 10, vendedor, cliente_key: '1', cliente_nombre: 'Cliente', fact_neta: fact });
   const m = construirModelo({ vendedoresErp: [fila('JUAN PEREZ', 100), fila(' Juan  Perez ', 50), fila('   ', 999), fila(null, 999)] }, hoy);
   assert.equal(m.vendedoresRuta.length, 1); const v = m.vendedoresRuta[0];
-  assert.equal(v.total, 150); assert.equal(v.totalMes, 150); assert.equal(v.clientes, 1); assert.equal(v.nombre, 'Juan Perez');
+  assert.equal(v.total, 150); assert.equal(v.totalMes, 150); assert.equal(v.clientes, 1); assert.equal(v.nombre, 'Juan Pérez');
   const t = tarjetaDe({ tipo: 'vendedorErp', titulo: v.nombre }, m); assert.ok(t.numeros.length > 0);
 });
 
@@ -1946,6 +1991,22 @@ test('Vendedores de mayoristas: se juntan por cuenta y nombre normalizado (4.7.4
   const m = construirModelo({ vendedoresMayoristas: [fila('ct', 'JUAN PEREZ', 100), fila(' ct ', ' juan  perez ', 50), fila('ct', null, 30), fila('ct', '   ', 20)] }, hoy);
   const vs = m.distritos.flatMap((x) => x.vendedores).filter((v) => v.cuenta === 'ct');
   assert.equal(vs.length, 1); assert.equal(vs[0].importe, 150); assert.equal(vs[0].nombreCompleto, 'JUAN PEREZ');
+});
+
+test('Vendedores de mayoristas en enero: diciembre del año pasado cuenta como activo, no suma venta (4.19.150)', () => {
+  assert.equal(vendedorMayoristaActivo(0, 1, true), true);
+  assert.equal(vendedorMayoristaActivo(0, 2, true), false);
+  assert.equal(vendedorMayoristaActivo(0, 1, 'si'), false);
+  const hoy = new Date(2027, 0, 8, 12);
+  const f = (vendedor, anio, mes, importe) => ({ cuenta: 'ct', anio, mes, vendedor, importe, sucursal: 'HERMOSILLO' });
+  const m = construirModelo({ vendedoresMayoristas: [f('ANA LOPEZ', 2026, 12, 500), f('LUIS RUIZ', 2026, 11, 300), f('EVA DIAZ', 2027, 1, 40), f('EVA DIAZ', 2026, 12, 900)] }, hoy);
+  const vs = m.distritos.flatMap((x) => x.vendedores).filter((v) => v.cuenta === 'ct');
+  const ana = vs.find((v) => v.nombreCompleto === 'ANA LOPEZ'), eva = vs.find((v) => v.nombreCompleto === 'EVA DIAZ');
+  assert.ok(ana && ana.activo); assert.equal(ana.importe, 0);
+  assert.equal(eva.importe, 40); assert.ok(eva.activo);
+  assert.ok(!vs.find((v) => v.nombreCompleto === 'LUIS RUIZ'));
+  const feb = construirModelo({ vendedoresMayoristas: [f('ANA LOPEZ', 2026, 12, 500)] }, new Date(2027, 1, 8, 12));
+  assert.equal(feb.distritos.flatMap((x) => x.vendedores).filter((v) => v.cuenta === 'ct').length, 0);
 });
 
 test('Cartera y clientes finales: la cuenta con espacios empata (4.7.49)', () => {
@@ -2757,6 +2818,9 @@ test('4.12.100: contenedorCerrado() reconoce concluido/cancelado/cerrado en feme
   // 4.15.15: negación y estatus en inglés.
   for (const s of ['Cancelled', 'CANCELED', 'closed', 'PO-CANCELADA', 'NO CERRADO; CANCELADO']) assert.equal(contenedorCerrado(s), true, s);
   for (const s of ['NO CERRADO', 'Sin cancelar', 'NOT CLOSED', 'no-concluido', 'Uncancelled', 'CLOSEDOWN']) assert.equal(contenedorCerrado(s), false, s);
+  // 4.19.32: entregado/recibido/delivered/received cierran; tramo intermedio, parcial o negado no.
+  for (const s of ['ENTREGADO', 'Entregada', 'RECIBIDO', 'recibidos', 'Delivered', 'RECEIVED', 'ENTREGADO EN CEDIS', 'Recibido en almacén', 'RECIBIDO_CEDIS']) assert.equal(contenedorCerrado(s), true, s);
+  for (const s of ['RECIBIDO EN PUERTO', 'Entregado a naviera', 'Received at port', 'Delivered to carrier', 'ENTREGADO PARCIAL', 'Parcialmente recibido', 'NO ENTREGADO', 'Sin recibir', 'Undelivered', 'PENDIENTE DE ENTREGA', 'POR RECIBIR', 'ENTREGADO AL AGENTE ADUANAL', 'RECIBIDO EN ADUANA']) assert.equal(contenedorCerrado(s), false, s);
   const m = construirModelo({ contenedores: [
     { contenedor: 'A1', estatus: 'Cancelada', eta_puerto: '2026-12-05' },
     { contenedor: 'B2', estatus: 'Concluida', eta_puerto: '2026-12-05' },
@@ -3348,4 +3412,1892 @@ test('haceDias() / faltanDias(): más de 20 años = centinela → vacío (4.18.5
   for (const x of [9999, '99999', 365000, '9,999 días', '30 años', 7306]) { assert.equal(haceDias(x), '', String(x)); assert.equal(faltanDias(x), '', String(x)); }
   assert.equal(haceDias(7305), 'hace 20 años'); assert.equal(faltanDias('20 años'), 'en 20 años'); assert.equal(haceDias('1,200'), 'hace 3 años');
   assert.equal(faltanDias(-99999), 'hoy'); assert.equal(haceDias(-99999), 'hoy');
+});
+
+test('nombreSucursal() / nombreTienda(): relleno como sucursal = sólo la cuenta (4.18.6)', () => {
+  for (const x of ['N/A', 'n/a', 'NA', 'N.A.', '-', '--', '0', '.', '???', 'S/N', 'SIN SUCURSAL', 'Sin sucursal', 'XXX', 'Por asignar']) {
+    assert.equal(nombreSucursal(x), '', x); assert.equal(nombreTienda({ nombreCuenta: 'Pcel', sucursal: x }), 'Pcel', x);
+  }
+  assert.equal(nombreTienda({ cuenta: 'k', sucursal: 'N/A' }), 'k'); assert.equal(nombreTienda({ sucursal: '-' }), 'Tienda');
+  assert.equal(nombreSucursal('12'), '12'); assert.equal(nombreSucursal('Centro'), 'Centro'); assert.equal(nombreSucursal('NAUCALPAN'), 'Naucalpan');
+  assert.equal(nombreSucursal('SAN NICOLAS'), 'San Nicolás'); assert.equal(nombreTienda({ nombreCuenta: 'Pcel', sucursal: 'XALAPA' }), 'Pcel · Xalapa');
+});
+
+test('tituloCamion() / vaA(): folio o cliente de relleno = sin folio / sin cliente (4.19.3)', () => {
+  for (const x of ['N/A', 'n/a', '-', '0', 0, '???', 'S/N', 'Sin folio', 'XXX']) assert.equal(tituloCamion({ folio: x }, 'Buen Fin'), 'Factura · Buen Fin', String(x));
+  assert.equal(tituloCamion({ folio: 'N/A', envio: true }), 'Envío'); assert.equal(tituloCamion({ folio: 'F-102' }), 'Factura F-102'); assert.equal(tituloCamion({ folio: 10 }), 'Factura 10');
+  for (const x of ['N/A', '-', 'Sin cliente', 'Por asignar', '0']) assert.equal(vaA({ cliente: x, ciudad: 'GUADALAJARA' }), 'va a Guadalajara', x);
+  assert.equal(vaA({ cliente: 'N/A' }), ''); assert.equal(vaA({ cliente: 'Pcel', ciudad: 'GUADALAJARA' }), 'va a Pcel (Guadalajara)'); assert.equal(vaA({ cliente: '7-Eleven' }), 'va a 7-Eleven');
+});
+
+test('listaCorta() / Proveedor del barco: relleno del ERP no cuenta (4.19.4)', () => {
+  assert.equal(listaCorta(['N/A', 'PO-2', '-', '0', 'Sin PO', 'S/N', '???', 'PO-9']), 'PO-2, PO-9'); assert.equal(listaCorta(['n/a', 'Sin folio', 0]), '');
+  assert.equal(listaCorta(['PO-1', 'PO-2', 'N/A', 'PO-3', 'PO-4']), 'PO-1, PO-2, PO-3 +1'); assert.equal(listaCorta([7, 'PO  8', 'a']), '7, PO 8, a');
+  const tb = (supplier) => tarjetaDe({ tipo: 'barco', id: 'B1' }, { hoyIso: '2026-12-01', puerto: { barcos: [{ id: 'B1', supplier, piezas: 10 }], tarimas: [] } });
+  for (const x of ['N/A', '-', 'Sin proveedor', '???']) { const t = tb(x); assert.deepEqual(t.numeros.find((r) => r[0] === 'Proveedor'), ['Proveedor', '—'], x); }
+  const ok = tb('Foxconn'); assert.deepEqual(ok.numeros.find((r) => r[0] === 'Proveedor'), ['Proveedor', 'Foxconn']);
+});
+test('estatusBarco(): estatus de relleno = vacío (4.19.5)', () => {
+  for (const x of ['N/A', 'n/a', '-', '--', '0', '???', 'Sin estatus', 'SIN STATUS', 'Por definir', 'TBD', 'N/D', 'No disponible', '[N/A]']) assert.equal(estatusBarco(x), '', x);
+  assert.equal(estatusBarco('TRANSITO MARITIMO'), 'En el mar'); assert.equal(estatusBarco('Pendiente'), 'Pendiente'); assert.equal(estatusBarco('PENDIENTE MODULAR'), 'Pendiente');
+  const tb = (estatus) => tarjetaDe({ tipo: 'barco', id: 'B1' }, { hoyIso: '2026-12-01', puerto: { barcos: [{ id: 'B1', estatus, piezas: 10 }], tarimas: [] } });
+  const t = tb('N/A'); assert.ok(!t.numeros.some((r) => r[0] === 'Estatus'), 'sin renglón Estatus'); assert.ok(!/n\/a/i.test(JSON.stringify(t)), 'sin «n/a» en la tarjeta');
+});
+
+test('claveSku(): SKU de relleno = se salta (4.19.6)', () => {
+  for (const x of ['N/A', 'n/a', '-', '--', '???', 'S/N', 'Sin SKU', 'sin artículo', 'Sin codigo', 'XXX', ' . ']) assert.equal(claveSku(x), '', x);
+  assert.equal(claveSku('ac-1'), 'AC-1'); assert.equal(claveSku('0'), '0'); assert.equal(claveSku(0), '0'); assert.equal(claveSku('SINSKU'), 'SINSKU'); assert.equal(claveSku('NA-200'), 'NA-200');
+  const top = topSkus([{ sku: 'N/A', importe: 900 }, { sku: '-', importe: 800 }, { sku: 'ac-1', importe: 10 }, { sku: 'AC-1', importe: 5 }]);
+  assert.deepEqual(top.map((o) => [o.sku, o.importe]), [['AC-1', 15]]);
+});
+
+test('nombreCiudad(): más relleno del ERP no es ciudad (4.19.7)', () => {
+  for (const v of ['TBD', 'XXX', 'Por definir', 'POR ASIGNAR', 'N.A.', 'NA', 'N/D', 'n.d.', 'No aplica', 'NO DISPONIBLE', 'Sin asignar', 'Sin municipio', '[N/A]', '(TBD)']) assert.equal(nombreCiudad(v), '', v);
+  assert.equal(nombreCiudad('NAVOJOA'), 'Navojoa'); assert.equal(nombreCiudad('NACO'), 'Naco'); assert.equal(nombreCiudad('NOGALES'), 'Nogales'); assert.equal(nombreCiudad('XALAPA'), 'Xalapa');
+  assert.equal(nombreCiudad('SAN LUIS POTOSI'), 'San Luis Potosí'); assert.equal(nombreCiudad('CD. JUAREZ'), 'Ciudad Juárez');
+});
+
+test('racksPorMarca(): marca de relleno cae en «SIN MARCA» (4.19.8)', () => {
+  const marcas = { A1: 'N/A', A2: '-', A3: 'Por definir', A4: '[N/A]', A5: 'n/d', A6: '0', A7: 'acteck', A8: 'Sin Marca', A9: 'NAKAMICHI', B1: 'Balam Rush' };
+  const filas = Object.keys(marcas).map((articulo) => ({ articulo, inventario: 1, costoinventario: 10 })).concat({ articulo: 'Z9', inventario: 1, costoinventario: 1 });
+  const r = racksPorMarca(filas, marcas, 8);
+  const por = Object.fromEntries(r.map((g) => [g.marca, g.skus]));
+  assert.deepEqual(por, { 'SIN MARCA': 8, ACTECK: 1, NAKAMICHI: 1, 'BALAM RUSH': 1 });
+});
+test('racksPorMarca(): variantes y marca del prefijo del SKU, como Inventario (4.19.129)', () => {
+  const marcas = { 'AC-1': 'ACTECK', 'BR-1': 'BALAM', 'BR-2': 'Balam Rush Spectrum', 'BR-3': 'Balam Rush', 'AV-1': 'N/A', 'GF-1': 'Game Factor' };
+  const filas = ['AC-1', 'AC-9', 'BR-1', 'BR-2', 'BR-3', 'AV-1', 'GF-1', 'ZZ-1', ' br-7 '].map((articulo) => ({ articulo, inventario: 1, costoinventario: 10 }));
+  const por = Object.fromEntries(racksPorMarca(filas, marcas, 8).map((g) => [g.marca, g.skus]));
+  assert.deepEqual(por, { 'BALAM RUSH': 4, ACTECK: 2, AUDIVE: 1, 'GAME FACTOR': 1, 'SIN MARCA': 1 }, 'BALAM/Spectrum juntos; AC-9 sin catálogo y AV-1 con «N/A» toman la del prefijo; ZZ sigue sin marca');
+});
+test('envíos: guía, OC y paquetería de relleno no cuentan (4.19.9)', () => {
+  const hoy = new Date(2026, 9, 7);
+  const m = construirModelo({ ...d, envios: [
+    { fecha_surtida: '2026-10-05', fecha_entregada: null, guia_rastreo: 'N/A', paqueteria: 'Sin paquetería', oc_clientes: { cliente_key: 'pcel', numero_oc: 'OC-7' } },
+    { fecha_surtida: '2026-10-05', fecha_entregada: null, guia_rastreo: ' - ', paqueteria: '0', oc_clientes: { cliente_key: 'pcel', numero_oc: 'S/N' } },
+    { fecha_surtida: '2026-10-05', fecha_entregada: null, guia_rastreo: 'Sin guía', paqueteria: 'Por asignar', oc_clientes: { cliente_key: 'pcel', numero_oc: '???' } },
+    { fecha_surtida: '2026-10-05', fecha_entregada: null, guia_rastreo: '0', paqueteria: 'N/A', oc_clientes: { cliente_key: 'pcel', numero_oc: 'Sin OC' } },
+    { fecha_surtida: '2026-10-05', fecha_entregada: null, guia_rastreo: ' 7781 ', paqueteria: ' Estafeta ', oc_clientes: { cliente_key: 'pcel' } }] }, hoy);
+  const env = m.camiones.filter((c) => c.envio);
+  assert.deepEqual(env.map((c) => c.folio), ['envío OC OC-7', 'envío OC', 'envío OC', 'envío OC', 'guía 7781']);
+  assert.deepEqual(env.map((c) => c.paqueteria), [null, null, null, null, 'Estafeta']);
+  const mc = { hoyIso: '2026-10-07', camiones: [{ folio: 'E1', envio: true, cliente: 'PCEL', paqueteria: 'N/A', ciudad: 'MONTERREY', fecha: '2026-10-06' }, { folio: 'E2', envio: true, cliente: 'PCEL', paqueteria: 'Sin transportista', ciudad: 'MONTERREY', fecha: '2026-10-06' }] };
+  assert.deepEqual(tarjetaDe({ tipo: 'camion', folio: 'E1' }, mc).numeros[1], ['Paquetería', '—']);
+  assert.deepEqual(tarjetaDe({ tipo: 'camion', folio: 'E2' }, mc).numeros[1], ['Paquetería', '—']);
+  for (const e of bitacoraEventos(mc, new Date(2026, 9, 7)).filter((x) => x.icono === '🚚')) assert.ok(!/N\/A|transportista/i.test(e.texto), e.texto);
+  assert.equal(tarjetaDe({ tipo: 'camion', folio: 'guía 9' }, { hoyIso: '2026-10-07', camiones: [{ folio: 'guía 9', envio: true, cliente: 'PCEL', paqueteria: 'DHL', ciudad: 'MONTERREY', fecha: '2026-10-06' }] }).numeros[1][1], 'DHL');
+});
+
+test('bitácora y camión: folio, cliente y contenedor de relleno no salen (4.19.10)', () => {
+  const mc = { hoyIso: '2026-10-07', camiones: [
+    { folio: 'N/A', cliente: 'Sin cliente', monto: 1000, ciudad: 'MONTERREY', fecha: '2026-10-06' },
+    { folio: 'S/N', cliente: '-', monto: 2000, ciudad: 'MONTERREY', fecha: '2026-10-06' },
+    { folio: 'E9', envio: true, cliente: 'N/A', paqueteria: 'DHL', ciudad: 'MONTERREY', fecha: '2026-10-06' },
+    { folio: 'F-12', cliente: 'PCEL', monto: 3000, ciudad: 'MONTERREY', fecha: '2026-10-06' }],
+    puerto: { tarimas: [{ id: 'N/A', arribo: '2026-10-06', piezas: 10 }, { id: 'S/N', arribo: '2026-10-06' }, { id: 'MSCU123', arribo: '2026-10-06' }] } };
+  const ev = bitacoraEventos(mc, new Date(2026, 9, 7), 30);
+  for (const e of ev) assert.ok(!/N\/A|S\/N|Sin cliente| · -|a -/.test(e.texto), e.texto);
+  assert.equal(new Set(ev.map((e) => e.id)).size, ev.length);
+  assert.ok(ev.some((e) => e.texto.startsWith('Factura F-12') && /PCEL/.test(e.texto)));
+  assert.ok(ev.some((e) => e.texto === 'Salió E9 · DHL'), ev.map((e) => e.texto).join(' | '));
+  assert.ok(ev.some((e) => /^Llegó MSCU123 al CEDIS/.test(e.texto)));
+  assert.equal(ev.filter((e) => /^Llegó un contenedor/.test(e.texto)).length, 2);
+  assert.deepEqual(tarjetaDe({ tipo: 'camion', folio: 'E9' }, mc).numeros[0], ['Cliente', '—']);
+  assert.deepEqual(tarjetaDe({ tipo: 'camion', folio: 'F-12' }, mc).numeros[0], ['Cliente', 'PCEL']);
+});
+
+test('misiones y tarjeta del contenedor: id de relleno no sale (4.19.11)', () => {
+  assert.equal(tituloContenedor('MSCU1234567'), 'Contenedor MSCU1234567');
+  for (const r of ['N/A', 'n/a', 'S/N', '-', '---', '0', '???', 'Sin contenedor', 'sin  contenedor.', '', null, undefined]) assert.equal(tituloContenedor(r), 'Contenedor', String(r));
+  assert.equal(tituloContenedor(' TGHU 98 '), 'Contenedor TGHU 98');
+  const m = { puerto: { tarimas: [{ id: 'N/A', piezas: 100 }, { id: 'S/N', piezas: 0 }, { id: 'MSCU1', piezas: 5 }], barcos: [] } };
+  const ms = misionesDelDia(m, new Date(2026, 11, 2, 10, 0), 8).filter((x) => x.id.startsWith('tarima-'));
+  assert.equal(ms.length, 3);
+  assert.equal(new Set(ms.map((x) => x.id)).size, 3);
+  assert.ok(ms.every((x) => !/N\/A|S\/N/.test(x.texto) && !/N\/A|S\/N/.test(x.tarjeta.titulo)));
+  assert.ok(ms.some((x) => x.texto.startsWith('Descargar un contenedor')));
+  assert.ok(ms.some((x) => x.texto.startsWith('Descargar MSCU1') && x.tarjeta.titulo === 'Contenedor MSCU1'));
+  const b = bitacoraEventos({ puerto: { tarimas: [{ id: 'N/A', arribo: '2026-12-01' }], barcos: [] } }, new Date(2026, 11, 2, 10, 0));
+  const a = comoLista(b).find((x) => x.id.startsWith('arribo-'));
+  if (a) assert.equal(a.tarjeta.titulo, 'Contenedor');
+});
+
+test('4.19.12 título de reunión/viaje de relleno → omisión', () => {
+  for (const v of ['N/A', '-', '???', 'Sin título', 'sin titulo', 'Sin asunto', '(sin asunto)', 'Untitled', 'Por definir', 'N/D', '', null, undefined, {}, '  ']) assert.equal(tituloReunion(v), 'Reunión', String(v));
+  assert.equal(tituloReunion('N/A', 'Viaje'), 'Viaje');
+  for (const v of ['Junta Pcel', 'Comité 2027', 'Sin título de prueba', 'Revisión N/A']) assert.equal(tituloReunion(v), v);
+  const hoy = new Date(2026, 11, 2, 10, 0);
+  const rs = reunionesDelDia([{ id: 1, titulo: 'N/A', fecha: new Date(2026, 11, 2, 9, 0).toISOString(), duracion_min: 30 }, { id: 2, titulo: 'Sin título', fecha: new Date(2026, 11, 2, 11, 0).toISOString() }], hoy);
+  assert.deepEqual(rs.map((r) => r.titulo), ['Reunión', 'Reunión']);
+  const ps = presenciaPersonas([{ id: 'a' }, { id: 'b' }], [{ id: 3, titulo: '-', fecha: new Date(2026, 11, 2, 9, 50).toISOString(), duracion_min: 30, creado_por: 'a' }], [{ id: 4, tipo: 'viaje', titulo: 'Sin asunto', fecha: '2026-12-01', fecha_fin: '2026-12-03', creado_por: 'b' }], hoy);
+  assert.deepEqual(ps.map((p) => p.presencia), [{ estado: 'reunion', titulo: 'Reunión' }, { estado: 'viaje', titulo: 'Viaje' }]);
+});
+
+test('4.19.13 título de tarea de relleno no sale en el globo de la persona', () => {
+  for (const v of ['N/A', '-', '???', 'Sin título', 'Sin asunto', '(sin asunto)', 'Untitled', 'Por definir', '', null, undefined, {}]) assert.equal(tituloTarea(v), '', String(v));
+  for (const v of ['Revisar cartera Pcel', 'Sin título de prueba']) assert.equal(tituloTarea(v), v);
+  const p = { pendientes: 3, hechas: 1, presencia: null };
+  for (const a of ['Sin título', '???', 'Untitled']) assert.equal(globoPersona({ ...p, actividad: a }), '3 pendientes hoy · 1 hecha', a);
+  assert.equal(globoPersona({ ...p, actividad: 'Junta Pcel' }), 'ahora: Junta Pcel');
+  const m = construirModelo({ perfiles: [{ user_id: 'u', nombre: 'Ana', activo: true }], agendaHoy: [
+    { propietario: 'u', estado: 'abierta', titulo: 'Sin título' }, { propietario: 'u', estado: 'abierta', titulo: 'Llamar a Ingram' }] }, new Date(2026, 11, 2, 10, 0));
+  const ana = comoLista(m?.oficina?.personas ?? m?.personas).find((x) => x.id === 'u');
+  if (ana) assert.equal(ana.actividad, 'Llamar a Ingram');
+});
+
+test('4.19.14 nombreVendedor: relleno fuera, nombres reales con «Na…»/«Sin…» se quedan', () => {
+  for (const r of ['N/A', 'NA', '-', 'S/N', '???', '0', 'Sin vendedor', 'SIN VENDEDOR ASIGNADO', 'Sin agente', 'Vacante', 'Por asignar', 'No asignado', 'Vendedor no asignado', 'N/D', '', null, undefined]) assert.equal(nombreVendedor(r), '', String(r));
+  for (const r of ['NATALIA RUIZ', 'Nancy Lopez', 'SINFOROSO DIAZ', 'Nadia', 'Juan Pérez']) assert.equal(nombreVendedor(r), r);
+  const a = hoy.getFullYear(), m = hoy.getMonth() + 1;
+  const dd = { ...d, vendedoresMayoristas: [{ cuenta: 'ct', anio: a, mes: m, vendedor: 'NATALIA RUIZ', importe: 5000, sucursal: 'HERMOSILLO' }, { cuenta: 'ct', anio: a, mes: m, vendedor: 'N/A', importe: 9000, sucursal: 'HERMOSILLO' }],
+    vendedoresErp: [{ anio: a, mes: m, vendedor: 'NANCY LOPEZ', cliente_key: '1', cliente_nombre: 'Uno', fact_neta: 100 }, { anio: a, mes: m, vendedor: 'SIN VENDEDOR', cliente_key: '1', cliente_nombre: 'Uno', fact_neta: 900 }, { anio: a, mes: m, vendedor: 'N/A', cliente_key: '1', cliente_nombre: 'Uno', fact_neta: 900 }] };
+  const mo = construirModelo(dd, hoy);
+  const nombres = mo.vendedoresRuta.map((v) => v.nombreCompleto);
+  assert.deepEqual(nombres, ['NANCY LOPEZ']);
+  const vm = mo.distritos.flatMap((x) => x.vendedores || []).map((v) => v.nombreCompleto);
+  assert.ok(vm.includes('NATALIA RUIZ'), vm.join());
+  assert.ok(!vm.includes('N/A'), vm.join());
+});
+
+test('4.19.15 nombre de cuenta de relleno («N/A», «Sin nombre») cae a la clave en tienda, leyenda y modelo', () => {
+  for (const r of ['N/A', '-', '???', 'Sin nombre', 'SIN ASIGNAR', 'S/N', '']) {
+    assert.equal(nombreTienda({ cuenta: 'pcel', nombreCuenta: r, sucursal: 'HERMOSILLO' }), 'pcel · Hermosillo', r);
+    assert.deepEqual(leyendaCuentas([{ tiendas: [{ cuenta: 'pcel', nombreCuenta: r }] }]), [{ cuenta: 'pcel', nombre: 'pcel' }], r);
+  }
+  assert.equal(nombreTienda({ cuenta: 'pcel', nombreCuenta: 'Pcel', sucursal: 'N/A' }), 'Pcel');
+  assert.deepEqual(leyendaCuentas([{ tiendas: [{ cuenta: 'pcel', nombreCuenta: 'N/A' }, { cuenta: 'pcel', nombreCuenta: 'Pcel' }] }]), [{ cuenta: 'pcel', nombre: 'Pcel' }]);
+  const cuentas = (d.cuentas || []).map((c) => ({ ...c, nombre: 'N/A' }));
+  const mo = construirModelo({ ...d, cuentas }, hoy);
+  const ts = mo.distritos.flatMap((x) => x.tiendas || []);
+  assert.ok(ts.length > 0);
+  for (const t of ts) assert.notEqual(t.nombreCuenta, 'N/A', t.cuenta);
+  for (const v of mo.distritos.flatMap((x) => x.vendedores || [])) assert.notEqual(v.nombreCuenta, 'N/A');
+});
+
+test('4.19.16 camiones y destinos de vendedores: nombre de cuenta de relleno cae a la clave', () => {
+  const cuentas = (d.cuentas || []).map((c) => ({ ...c, nombre: 'Sin nombre' }));
+  const mo = construirModelo({ ...d, cuentas }, hoy);
+  const cs = mo.camiones || [];
+  for (const c of cs) assert.ok(!/^(N\/A|Sin nombre)$/i.test(String(c.cliente ?? '')), String(c.cliente));
+  for (const v of mo.vendedores || []) for (const x of v.destinos || []) assert.ok(!/^(N\/A|Sin nombre)$/i.test(String(x.cliente ?? '')), String(x.cliente));
+  console.log('   camiones revisados:', cs.length, '· vendedores:', (mo.vendedores || []).length);
+});
+
+test('idReunion: dos reuniones distintas a la misma hora con título de relleno no chocan (4.19.17)', () => {
+  const h = new Date('2026-10-05T11:00:00');
+  const ag = reunionesDelDia([{ id: 'a1', titulo: 'N/A', fecha: '2026-10-05T09:00:00' }, { id: 'b2', titulo: 'Sin título', fecha: '2026-10-05T09:00:00' }, { titulo: 'Sola', fecha: '2026-10-05T10:00:00' }], h);
+  assert.equal(ag.length, 3); assert.deepEqual(ag.map((r) => r.id), ['a1', 'b2', null]);
+  assert.equal(idReunion(ag[0]), 'reunion-id-a1'); assert.equal(idReunion(ag[2]), 'reunion-10:00-Sola'); assert.equal(idReunion(null), 'reunion--');
+  const m = { oficina: { agenda: ag } };
+  const mi = misionesDelDia(m, h).filter((x) => x.id.startsWith('reunion-'));
+  assert.equal(mi.length, 3); assert.equal(new Set(mi.map((x) => x.id)).size, 3);
+  const bi = bitacoraEventos(m, h).filter((x) => x.id.startsWith('reunion-'));
+  assert.equal(bi.length, 3); assert.equal(bi.filter((x) => x.texto === 'Fue Reunión').length, 2);
+});
+
+test('4.19.18 clave ERP de cliente de relleno no sale como cliente del camión ni destino', () => {
+  const f0 = construirModelo(d, hoy).hoyIso;
+  const facturas = [...(d.facturas || []), ...['N/A', '-', 'S/N', 'Sin cliente', '0'].map((k, i) => ({ folio: `F-R${i}`, cliente_key: k, fecha: f0, monto: 9e9 - i, piezas: 1 }))];
+  const mo = construirModelo({ ...d, facturas }, hoy);
+  const rel = (mo.camiones || []).filter((c) => /^F-R/.test(c.folio));
+  assert.ok(rel.length > 0);
+  for (const c of rel) assert.equal(c.cliente, null, String(c.cliente));
+  for (const c of mo.camiones || []) assert.ok(!/^(N\/A|-|S\/N|Sin cliente|0)$/i.test(String(c.cliente ?? '')), String(c.cliente));
+  for (const v of mo.vendedoresRuta || []) for (const x of v.destinos || []) assert.ok(!/^(N\/A|-|S\/N|Sin cliente)$/i.test(String(x.cliente ?? '')), String(x.cliente));
+});
+
+test('4.19.19 nombreCorto: acentos y partículas en el nombre corto del vendedor', () => {
+  assert.equal(nombreCorto('JOSE LOPEZ GARCIA'), 'José López');
+  assert.equal(nombreCorto('JUAN PEREZ DE LA ROSA'), 'Juan Pérez');
+  assert.equal(nombreCorto('JUAN DE LA CRUZ'), 'Juan de la Cruz');
+  assert.equal(nombreCorto('MARIA DEL CARMEN LOPEZ GARCIA'), 'María López');
+  assert.equal(nombreCorto('ana maría'), 'Ana María');
+  assert.equal(nombreCorto('Natalia Ruiz'), 'Natalia Ruiz');
+  assert.equal(nombreCorto('DE LA ROSA'), 'De la Rosa');
+  for (const v of ['', null, undefined, 'N/A', '  ']) assert.equal(nombreCorto(v), '', String(v));
+});
+
+test('4.19.31 nombreCorto: puesto, nota, título y sufijo no cuentan como apellido', () => {
+  assert.equal(nombreCorto('JUAN PEREZ - GERENTE'), 'Juan Pérez');
+  assert.equal(nombreCorto('JUAN PEREZ GARCIA (VENTAS)'), 'Juan Pérez');
+  assert.equal(nombreCorto('JUAN PEREZ / ZONA NORTE'), 'Juan Pérez');
+  assert.equal(nombreCorto('JUAN PEREZ | MAYOREO'), 'Juan Pérez');
+  assert.equal(nombreCorto('Lic. Juan Pérez García'), 'Juan Pérez');
+  assert.equal(nombreCorto('Ing. ANA LÓPEZ'), 'Ana López');
+  assert.equal(nombreCorto('Doña Ana Ruiz'), 'Ana Ruiz');
+  assert.equal(nombreCorto('JUAN PEREZ JR.'), 'Juan Pérez');
+  assert.equal(nombreCorto('Juan Pérez -'), 'Juan Pérez');
+  assert.equal(nombreCorto('ANA-MARIA LOPEZ'), 'Ana-María López');
+  assert.equal(nombreCorto('Donato Ruiz'), 'Donato Ruiz');
+  assert.equal(nombreCorto('Lic.'), 'Lic.');
+  assert.equal(nombreCorto('MARIA DEL CARMEN LOPEZ GARCIA'), 'María López');
+});
+
+test('4.19.20 numero/pesosCorto: marca de IVA al final', () => {
+  for (const [v, n] of [['$500 + IVA', 500], ['$500+IVA', 500], ['1,200 más IVA', 1200], ['1,200 mas iva', 1200], ['$1,200 IVA incluido', 1200],
+    ['$1,200 iva incl.', 1200], ['$1,200 c/IVA', 1200], ['$1,000 s/IVA', 1000], ['$1,000 sin IVA', 1000], ['$1,000 con IVA', 1000],
+    ['1,000 IVA', 1000], ['$1,200.00 M.N. + IVA', 1200], ['1.2 M + I.V.A.', 1200000], ['(1,200) + IVA', -1200], ['1,200 incluye IVA', 1200]]) assert.equal(numero(v), n, v);
+  assert.equal(pesosCorto('$1,200 + IVA'), '$1.2 K');
+  for (const v of ['IVA', '+ IVA', 'sin IVA', 'I.V.A.', '1,200 positiva']) assert.equal(numero(v), 0, v);
+});
+test('4.19.23 numero/pesosCorto: moneda nacional entre paréntesis al final', () => {
+  for (const [v, n] of [['1,200 (MXN)', 1200], ['$1,200.00 (M.N.)', 1200], ['$1,200 (mn)', 1200], ['1.2 M (pesos)', 1200000], ['1,200 ( MXN )', 1200],
+    ['(1,200) (MXN)', -1200], ['$1,200 (pesos mexicanos)', 1200], ['$1,200 (MXN) + IVA', 1200], ['12 % (MXN)', 12]]) assert.equal(numero(v), n, v);
+  assert.equal(pesosCorto('$1,200 (MXN)'), '$1.2 K');
+  for (const v of ['(MXN)', '1,200 (USD)', 'pesos (MXN)', '1,200 (MXN', '1,200 (MXN) x']) assert.equal(numero(v), 0, v);
+});
+test('4.19.26 numero/pesosCorto: marca de nota al pie al final', () => {
+  for (const [v, n] of [['$1,200*', 1200], ['1,200 *', 1200], ['12 %*', 12], ['1,200 **', 1200], ['$500 + IVA*', 500], ['1,200†', 1200],
+    ['(1,200)*', -1200], ['1.2 M*', 1200000], ['1,200 MXN*', 1200], ['-5*', -5]]) assert.equal(numero(v), n, v);
+  assert.equal(pesosCorto('$1,200*'), '$1.2 K');
+  for (const v of ['*', '**', '*1,200 x', 'N/A*', '1,200 USD*', '1*2']) assert.equal(numero(v), 0, v);
+});
+test('4.19.21 carteraPorCuenta: corte centinela no gana como el más reciente', () => {
+  const hoy = new Date(2026, 11, 2, 12);
+  for (const c of ['9999-12-31', '2099-12-31', '1900-01-01', '1899-12-30']) {
+    assert.equal(carteraPorCuenta([{ cliente: 'x', fecha_corte: '2026-11-30', saldo_vencido: 3 }, { cliente: 'x', fecha_corte: c, saldo_vencido: 4 }], hoy).get('x').vencido, 3, c);
+    assert.equal(carteraPorCuenta([{ cliente: 'x', fecha_corte: c, saldo_vencido: 4 }, { cliente: 'x', fecha_corte: '2026-11-30', saldo_vencido: 3 }], hoy).get('x').vencido, 3, c + ' primero');
+  }
+  assert.equal(carteraPorCuenta([{ cliente: 'x', fecha_corte: '2026-10-01', saldo_vencido: 1 }, { cliente: 'x', fecha_corte: '2026-11-01', saldo_vencido: 2 }], hoy).get('x').vencido, 2, 'reales: el más reciente');
+  assert.equal(carteraPorCuenta([{ cliente: 'x', fecha_corte: '9999-12-31', saldo_vencido: 1 }, { cliente: 'x', fecha_corte: '9999-12-31', saldo_vencido: 2 }], hoy).get('x').vencido, 2, 'dos centinelas: el último');
+});
+test('4.19.22 barcos: ETA/arribo centinela = sin ETA', () => {
+  for (const v of [2900000, -45000, '9999', 8000]) assert.equal(llegaBarco(v), 'sin ETA', String(v));
+  assert.equal(llegaBarco(5000), 'llega en 13 años');
+  assert.equal(llegaBarco(-400), '1 año tarde');
+  const hoy = new Date(2026, 11, 2, 12);
+  const m = construirModelo({ contenedores: [
+    { contenedor: 'S', estatus: 'TRANSITO MARITIMO', eta_puerto: '9999-12-31', etd: '1900-01-01', piezas: 3 },
+    { contenedor: 'R', estatus: 'TRANSITO MARITIMO', eta_puerto: '2026-12-10', arribo_cedis: '2099-12-31', piezas: 2 }] }, hoy);
+  const s = m.puerto.barcos.find((b) => b.id === 'S'), r = m.puerto.barcos.find((b) => b.id === 'R');
+  assert.equal(s.llegaEnDias, null); assert.equal(s.eta, null); assert.equal(llegaBarco(s.llegaEnDias), 'sin ETA');
+  assert.equal(r.llegaEnDias, 8); assert.equal(r.arribo, null);
+});
+
+test('4.19.24 cuotasPorCuenta: cuenta/cliente ERP de relleno no cuenta', () => {
+  const q = cuotasPorCuenta([{ cliente_erp: 'N/A', cuenta_sellout: 'a', cuota_venta: 100 }, { cliente_erp: 'N/A', cuenta_sellout: 'b', cuota_venta: 300 },
+    { cliente_erp: '-', cuenta_sellout: 'b', cuota_venta: 50 }, { cliente_erp: 7, cuenta_sellout: 'N/A', cuota_venta: 80 }, { cliente_erp: 'Sin cliente', cuenta_sellout: 'a', cuota_venta: 9 },
+    { cliente_erp: 1, cuenta_sellout: 'a', cuota_venta: 200 }], [{ cliente: 'N/A', fact_neta: 999 }, { cliente: 1, fact_neta: 150 }, { cliente: 7, fact_neta: 40 }]);
+  assert.deepEqual(q.get('a'), { venta: 150, cuota: 200 });
+  assert.equal(q.has('b'), false); assert.equal(q.has('N/A'), false);
+  assert.deepEqual(cuotasPorCuenta([{ cliente_erp: 'C-10', cuenta_sellout: 'a', cuota_venta: 5 }], [{ cliente: 'C-10', fact_neta: 2 }]).get('a'), { venta: 2, cuota: 5 }, 'clave real se queda');
+});
+
+test('4.19.25 nombreTienda: clave de cuenta de relleno no sale', () => {
+  assert.equal(nombreTienda({ nombreCuenta: 'N/A', cuenta: 'N/A', sucursal: 'CENTRO' }), 'Centro');
+  assert.equal(nombreTienda({ nombreCuenta: null, cuenta: '-', sucursal: 'Centro' }), 'Centro');
+  assert.equal(nombreTienda({ cuenta: 'S/N', sucursal: 'N/A' }), 'Tienda');
+  assert.equal(nombreTienda({ nombreCuenta: 'Sin nombre', cuenta: '10', sucursal: 'Centro' }), '10 · Centro', 'clave real se queda');
+});
+test('textoSync: estado y fuente de relleno del puente no se agregan (4.19.27)', () => {
+  const ok = 'Se actualizaron los datos';
+  for (const v of ['N/A', '-', '???', 'unknown', 'None', 'null', 'Sin estado', 'Por definir', 'N/D', 'No disponible', 'Desconocido'])
+    assert.deepEqual(textoSync(v, 'Inventario ERP'), { icono: '🔄', texto: `${ok} · Inventario ERP` }, v);
+  for (const f of ['N/A', '-', 'S/N', 'Sin fuente', '  '])
+    assert.deepEqual(textoSync('success', f), { icono: '🔄', texto: ok }, f);
+  assert.deepEqual(textoSync('error', 'N/A'), { icono: '⚠️', texto: 'Falló una actualización de datos' });
+  assert.equal(textoSync('foo bar', 'ERP').texto, `${ok} · ERP · foo bar`, 'estado desconocido real se queda');
+  assert.equal(textoSync('success', 'Inventario ERP').texto, `${ok} · Inventario ERP`);
+});
+
+test('resumenTorre(): estatus «cerrada» sin fecha de cierre ya no es abierta (4.19.28)', () => {
+  const ps = [{ estatus: 'generada' }, { estatus: 'cerrada' }, { estatus: ' Cerrada ' }, { estatus: 'generada', cerrado_at: '2026-11-30' }, { estatus: 'cerrada', cerrado_at: ' ' }];
+  const r = resumenTorre(ps, [], '2026-12-02');
+  assert.equal(r.abiertas, 1);
+  assert.equal(resumenTorre([{ estatus: 'generada', cerrado_at: ' ' }], [], '2026-12-02').abiertas, 1, 'cierre en blanco sin estatus cerrada sigue abierta');
+});
+
+test('resumenTorre(): los dos avisos de una línea («3dias» y «dia») cuentan un arribo (4.19.126)', () => {
+  const av = [
+    { linea_id: 'L1', tipo: '3dias', fecha_arribo: '2026-12-08', piezas_a_reservar: 10 }, { linea_id: 'L1', tipo: 'dia', fecha_arribo: '2026-12-08', piezas_a_reservar: 10 },
+    { linea_id: 'L2', tipo: 'dia', fecha_arribo: '2026-12-04', piezas_a_reservar: 4 }, { linea_id: ' L2 ', tipo: '3dias', fecha_arribo: '2026-12-04', piezas_a_reservar: 4 },
+    { tipo: 'dia', fecha_arribo: '2026-12-06', piezas_a_reservar: 1 }, { linea_id: '', tipo: 'dia', fecha_arribo: '2026-12-06', piezas_a_reservar: 1 },
+  ];
+  const r = resumenTorre([], av, '2026-12-05');
+  assert.equal(r.arribos7, 3, 'L1 una vez + los dos sin id'); assert.equal(r.atrasados, 1, 'L2 una vez'); assert.equal(r.piezas7, 16);
+  const f = resumenTorre([], [{ linea_id: 'L3', tipo: '3dias', fecha_arribo: '2026-12-20' }, { linea_id: 'L3', tipo: 'dia', fecha_arribo: '2026-12-07' }], '2026-12-05');
+  assert.equal(f.arribos7, 1, 'gana el aviso «dia», como Forecast');
+});
+
+test('nombrePersona(): nombre que es un correo se lee como correo (4.19.29)', () => {
+  assert.equal(nombrePersona({ nombre: 'juan.perez@acteck.com' }), 'Juan Pérez');
+  assert.equal(nombrePersona({ nombre: ' JOSE.LOPEZ@ACTECK.COM ' }), 'José López');
+  assert.equal(nombrePersona({ nombre: 'juan.perez@acteck.com', email: 'ana.gomez@acteck.com' }), 'Ana Gómez', 'el correo del perfil manda');
+  assert.equal(nombrePersona({ nombre: 'Ana López <ana@acteck.com>' }), 'Ana López');
+  assert.equal(nombrePersona({ nombre: 'Juan Pérez' }), 'Juan Pérez');
+  assert.equal(nombrePersona({ nombre: 'N/A', email: 'j.perez@acteck.com' }), 'J. Pérez');
+});
+
+test('nombreSucursal(): «EDO. MEX.» / «EDOMEX» es Estado de México (4.19.30)', () => {
+  for (const v of ['EDO. MEX. TOLUCA', 'EDO MEX TOLUCA', 'EDOMEX TOLUCA', 'EDO.MEX. TOLUCA', 'EDO. MEXICO TOLUCA'])
+    assert.equal(nombreSucursal(v), 'Estado de México Toluca', v);
+  assert.equal(nombreSucursal('TOLUCA, EDO DE MEX'), 'Toluca, Estado de México');
+  assert.equal(nombreSucursal('TOLUCA EDO. MEX.'), 'Toluca Estado de México');
+  assert.equal(nombreSucursal('MEXICALI'), 'Mexicali');
+  assert.equal(nombreSucursal('Edo. Mex. Toluca'), 'Edo. Mex. Toluca', 'en minúsculas se respeta');
+});
+test('ciudadDeSucursal(): Puerto Vallarta, Los Mochis, Tapachula, Uruapan, Cd. Victoria y Coatzacoalcos (4.19.33)', () => {
+  for (const [n, c] of [['PUERTO VALLARTA', 'PUERTO VALLARTA'], ['SUC. PTO. VALLARTA', 'PUERTO VALLARTA'], ['Nuevo Vallarta', 'PUERTO VALLARTA'], ['LOS MOCHIS CENTRO', 'LOS MOCHIS'],
+    ['Tapachula', 'TAPACHULA'], ['URUAPAN', 'URUAPAN'], ['CD. VICTORIA', 'CIUDAD VICTORIA'], ['COATZA', 'COATZACOALCOS'], ['Coatzacoalcos Plaza Forum', 'COATZACOALCOS']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('WALMART VALLARTA').ciudad, null, 'Av. Vallarta es de Guadalajara');
+  assert.equal(ciudadDeSucursal('CIUDAD').ciudad, 'CIUDAD DE MEXICO', 'la primera, como antes');
+  assert.equal(nombreCiudad('PUERTO VALLARTA'), 'Puerto Vallarta'); assert.equal(nombreCiudad('CIUDAD VICTORIA'), 'Ciudad Victoria');
+  for (const [e, c] of [['JALISCO', 'GUADALAJARA'], ['SINALOA', 'CULIACAN'], ['CHIAPAS', 'TUXTLA GUTIERREZ'], ['MICHOACAN', 'MORELIA'], ['VERACRUZ', 'VERACRUZ'], ['TAMAULIPAS', 'TAMPICO']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Nogales, Salamanca, San Juan del Río, Zamora, Córdoba, Poza Rica, Piedras Negras y Chilpancingo (4.19.34)', () => {
+  for (const [n, c] of [['WALMART NOGALES', 'NOGALES'], ['Nogales, Son.', 'NOGALES'], ['SALAMANCA', 'SALAMANCA'], ['SJR CENTRO', 'SAN JUAN DEL RIO'], ['SN. JUAN DEL RIO', 'SAN JUAN DEL RIO'],
+    ['ZAMORA DE HIDALGO MICH', 'ZAMORA'], ['HEB CORDOBA', 'CORDOBA'], ['Poza Rica de Hidalgo', 'POZA RICA'], ['PIEDRAS NEGRAS COAH', 'PIEDRAS NEGRAS'], ['CHILPANCINGO', 'CHILPANCINGO']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('LOS NOGALES ZAPOPAN').ciudad, 'GUADALAJARA', 'el alias más largo gana');
+  assert.equal(nombreCiudad('SAN JUAN DEL RIO'), 'San Juan del Río'); assert.equal(nombreCiudad('CORDOBA'), 'Córdoba');
+  for (const [e, c] of [['SONORA', 'HERMOSILLO'], ['GUANAJUATO', 'LEON'], ['QUERETARO', 'QUERETARO'], ['MICHOACAN', 'MORELIA'], ['VERACRUZ', 'VERACRUZ'], ['COAHUILA', 'SALTILLO'], ['GUERRERO', 'ACAPULCO']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Navojoa, Guaymas, Tehuacán, Orizaba, Tulancingo, Cuautla, Iguala y Comitán (4.19.35)', () => {
+  for (const [n, c] of [['COPPEL NAVOJOA', 'NAVOJOA'], ['Heroica Guaymas', 'GUAYMAS'], ['TEHUACAN PUE', 'TEHUACAN'], ['WALMART ORIZABA', 'ORIZABA'], ['TULANCINGO DE BRAVO HGO', 'TULANCINGO'],
+    ['CUAUTLA MOR', 'CUAUTLA'], ['Iguala de la Independencia', 'IGUALA'], ['COMITAN DE DOMINGUEZ', 'COMITAN']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('CUAUTLANCINGO').ciudad, 'PUEBLA', 'Cuautlancingo sigue en Puebla');
+  assert.equal(nombreCiudad('TEHUACAN'), 'Tehuacán'); assert.equal(nombreCiudad('COMITAN'), 'Comitán');
+  for (const [e, c] of [['SONORA', 'HERMOSILLO'], ['PUEBLA', 'PUEBLA'], ['VERACRUZ', 'VERACRUZ'], ['HIDALGO', 'PACHUCA'], ['MORELOS', 'CUERNAVACA'], ['GUERRERO', 'ACAPULCO'], ['CHIAPAS', 'TUXTLA GUTIERREZ']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Tecate, Parral, La Piedad, Zihuatanejo, Cd. Mante, Cd. Valles, Salina Cruz y Juchitán (4.19.36)', () => {
+  for (const [n, c] of [['CALIMAX TECATE', 'TECATE'], ['Hidalgo del Parral', 'PARRAL'], ['LA PIEDAD DE CABADAS MICH', 'LA PIEDAD'], ['Ixtapa Zihuatanejo', 'ZIHUATANEJO'],
+    ['CD. MANTE', 'CIUDAD MANTE'], ['El Mante', 'CIUDAD MANTE'], ['CD VALLES SLP', 'CIUDAD VALLES'], ['SALINA CRUZ OAX', 'SALINA CRUZ'], ['Juchitán de Zaragoza', 'JUCHITAN']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('IXTAPALUCA').ciudad === 'ZIHUATANEJO', false, 'Ixtapaluca no es Zihuatanejo');
+  assert.equal(ciudadDeSucursal('HIDALGO').ciudad === 'PARRAL', false, 'Hidalgo solo no es Parral');
+  assert.equal(nombreCiudad('JUCHITAN'), 'Juchitán'); assert.equal(nombreCiudad('LA PIEDAD'), 'La Piedad');
+  for (const [e, c] of [['BAJA CALIFORNIA', 'TIJUANA'], ['CHIHUAHUA', 'CHIHUAHUA'], ['MICHOACAN', 'MORELIA'], ['GUERRERO', 'ACAPULCO'], ['TAMAULIPAS', 'TAMPICO'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['OAXACA', 'OAXACA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+
+test('ciudadDeSucursal(): Fresnillo, Lagos de Moreno, Cd. Guzmán, Guasave, Cd. Acuña, Matehuala, y Cozumel (4.19.37)', () => {
+  for (const [n, c] of [['SORIANA FRESNILLO', 'FRESNILLO'], ['Lagos de Moreno', 'LAGOS DE MORENO'], ['CD. GUZMÁN', 'CIUDAD GUZMAN'], ['Zapotlán el Grande', 'CIUDAD GUZMAN'],
+    ['GUASAVE SIN', 'GUASAVE'], ['CD. ACUÑA', 'CIUDAD ACUNA'], ['Ciudad Acuña', 'CIUDAD ACUNA'], ['MATEHUALA SLP', 'MATEHUALA'], ['CHEDRAUI COZUMEL', 'COZUMEL']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('MATEHUALA').ciudad, 'MATEHUALA'); assert.equal(ciudadDeSucursal('SAN LUIS POTOSI CENTRO').ciudad, 'SAN LUIS POTOSI');
+  assert.equal(ciudadDeSucursal('LAGOS').ciudad === 'LAGOS DE MORENO', true, 'nombre parcial');
+  assert.equal(nombreCiudad('CIUDAD GUZMAN'), 'Ciudad Guzmán'); assert.equal(nombreCiudad('CIUDAD ACUNA'), 'Ciudad Acuña'); assert.equal(nombreCiudad('LAGOS DE MORENO'), 'Lagos de Moreno');
+  for (const [e, c] of [['ZACATECAS', 'ZACATECAS'], ['JALISCO', 'GUADALAJARA'], ['SINALOA', 'CULIACAN'], ['COAHUILA', 'SALTILLO'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['QUINTANA ROO', 'CANCUN'], ['SONORA', 'HERMOSILLO']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Tepatitlán, Silao, Apatzingán, Atlixco, Huatulco, Caborca, Agua Prieta y Puerto Escondido (4.19.38)', () => {
+  for (const [n, c] of [['SORIANA TEPATITLAN', 'TEPATITLAN'], ['Tepatitlán de Morelos', 'TEPATITLAN'], ['SILAO GTO', 'SILAO'], ['Silao de la Victoria', 'SILAO'],
+    ['APATZINGÁN', 'APATZINGAN'], ['ATLIXCO PUE', 'ATLIXCO'], ['Bahías de Huatulco', 'HUATULCO'], ['HEROICA CABORCA', 'CABORCA'],
+    ['AGUA PRIETA SON', 'AGUA PRIETA'], ['Pto. Escondido', 'PUERTO ESCONDIDO'], ['PUERTO ESCONDIDO OAX', 'PUERTO ESCONDIDO']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('PUERTO VALLARTA').ciudad, 'PUERTO VALLARTA'); assert.equal(ciudadDeSucursal('AGUASCALIENTES NORTE').ciudad, 'AGUASCALIENTES');
+  assert.equal(ciudadDeSucursal('PLAZA AV TULUM CANCUN').ciudad, 'CANCUN'); assert.equal(ciudadDeSucursal('LEON SILAO').ciudad === 'SILAO' || ciudadDeSucursal('LEON SILAO').ciudad === 'LEON', true);
+  assert.equal(nombreCiudad('TEPATITLAN'), 'Tepatitlán'); assert.equal(nombreCiudad('APATZINGAN'), 'Apatzingán'); assert.equal(nombreCiudad('AGUA PRIETA'), 'Agua Prieta');
+  for (const [e, c] of [['JALISCO', 'GUADALAJARA'], ['GUANAJUATO', 'LEON'], ['MICHOACAN', 'MORELIA'], ['PUEBLA', 'PUEBLA'], ['OAXACA', 'OAXACA'], ['SONORA', 'HERMOSILLO']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Montemorelos, Cananea, Puerto Peñasco, Huejutla, Ixmiquilpan y Tizimín (4.19.41)', () => {
+  for (const [n, c] of [['SORIANA MONTEMORELOS', 'MONTEMORELOS'], ['Montemorelos N.L.', 'MONTEMORELOS'], ['Heroica Cananea', 'CANANEA'], ['CANANEA SON', 'CANANEA'],
+    ['PUERTO PEÑASCO', 'PUERTO PENASCO'], ['Pto. Peñasco', 'PUERTO PENASCO'], ['Huejutla de Reyes', 'HUEJUTLA'], ['IXMIQUILPAN HGO', 'IXMIQUILPAN'],
+    ['TIZIMÍN', 'TIZIMIN'], ['AURRERA TIZIMIN YUC', 'TIZIMIN']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('PUERTO VALLARTA').ciudad, 'PUERTO VALLARTA'); assert.equal(ciudadDeSucursal('PUERTO').ciudad, 'PUERTO VALLARTA', '«Puerto» solo no cambia');
+  assert.equal(ciudadDeSucursal('MONTERREY CENTRO').ciudad, 'MONTERREY'); assert.equal(ciudadDeSucursal('PLAZA LINARES').ciudad, null);
+  assert.equal(nombreCiudad('PUERTO PENASCO'), 'Puerto Peñasco'); assert.equal(nombreCiudad('TIZIMIN'), 'Tizimín'); assert.equal(nombreCiudad('IXMIQUILPAN'), 'Ixmiquilpan');
+  for (const [e, c] of [['NUEVO LEON', 'MONTERREY'], ['SONORA', 'HERMOSILLO'], ['HIDALGO', 'PACHUCA'], ['YUCATAN', 'MERIDA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Delicias, Tulum, Ocotlán, Chapala, Jerez, Huatabampo y Tula (4.19.47)', () => {
+  for (const [n, c] of [['DELICIAS', 'DELICIAS'], ['Delicias Chih.', 'DELICIAS'], ['Cd. Delicias', 'DELICIAS'], ['Tulum Q. Roo', 'TULUM'], ['TULUM', 'TULUM'],
+    ['COPPEL TULUM', 'TULUM'], ['Ocotlán Jal.', 'OCOTLAN'], ['SORIANA OCOTLAN', 'OCOTLAN'], ['Chapala', 'CHAPALA'], ['AJIJIC', 'CHAPALA'],
+    ['Jerez de García Salinas', 'JEREZ'], ['JEREZ ZAC', 'JEREZ'], ['Huatabampo Son.', 'HUATABAMPO'],
+    ['Tula de Allende', 'TULA'], ['TULA HGO', 'TULA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('PLAZA AV TULUM CANCUN').ciudad, 'CANCUN'); assert.equal(ciudadDeSucursal('CHIHUAHUA CENTRO').ciudad, 'CHIHUAHUA');
+  assert.equal(ciudadDeSucursal('LAGOS').ciudad, 'LAGOS DE MORENO'); assert.equal(ciudadDeSucursal('SAN JUAN').ciudad, 'SAN JUAN DEL RIO');
+  assert.equal(ciudadDeSucursal('TULANCINGO').ciudad, 'TULANCINGO'); assert.equal(ciudadDeSucursal('TONALA').ciudad, 'GUADALAJARA');
+  assert.equal(nombreCiudad('OCOTLAN'), 'Ocotlán'); assert.equal(nombreCiudad('HUATABAMPO'), 'Huatabampo'); assert.equal(nombreCiudad('TULA'), 'Tula');
+  for (const [e, c] of [['CHIHUAHUA', 'CHIHUAHUA'], ['JALISCO', 'GUADALAJARA'], ['QUINTANA ROO', 'CANCUN'], ['ZACATECAS', 'ZACATECAS'], ['SONORA', 'HERMOSILLO'], ['HIDALGO', 'PACHUCA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Champotón, Calkiní, Las Choapas, Acaponeta, Tamazunchale, Amecameca y Huejotzingo (4.19.49)', () => {
+  for (const [n, c] of [['Champotón Camp.', 'CHAMPOTON'], ['CHAMPOTON', 'CHAMPOTON'], ['Calkiní Camp.', 'CALKINI'], ['COPPEL CALKINI', 'CALKINI'],
+    ['Las Choapas Ver.', 'LAS CHOAPAS'], ['CHOAPAS', 'LAS CHOAPAS'], ['Acaponeta Nay.', 'ACAPONETA'], ['TAMAZUNCHALE SLP', 'TAMAZUNCHALE'],
+    ['Tamazunchale', 'TAMAZUNCHALE'], ['Amecameca de Juárez', 'AMECAMECA'], ['AMECAMECA MEX', 'AMECAMECA'], ['Huejotzingo Pue.', 'HUEJOTZINGO'],
+    ['AURRERA HUEJOTZINGO', 'HUEJOTZINGO']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('CAMPECHE CENTRO').ciudad, 'CAMPECHE'); assert.equal(ciudadDeSucursal('SLP CENTRO').ciudad, 'SAN LUIS POTOSI');
+  assert.equal(ciudadDeSucursal('CD JUAREZ').ciudad, 'CIUDAD JUAREZ'); assert.equal(ciudadDeSucursal('CHOLULA').ciudad, 'PUEBLA');
+  assert.equal(ciudadDeSucursal('VALLE').ciudad, null);
+  assert.equal(nombreCiudad('CHAMPOTON'), 'Champotón'); assert.equal(nombreCiudad('CALKINI'), 'Calkiní'); assert.equal(nombreCiudad('LAS CHOAPAS'), 'Las Choapas');
+  for (const [e, c] of [['CAMPECHE', 'CAMPECHE'], ['VERACRUZ', 'VERACRUZ'], ['NAYARIT', 'TEPIC'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ESTADO DE MEXICO', 'TOLUCA'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Querétaro: Jalpan de Serra y Amealco al catálogo, Pedro Escobedo ya no en Monterrey (4.19.86)', () => {
+  for (const [n, c] of [['Amealco de Bonfil', 'AMEALCO'], ['Jalpan de Serra', 'JALPAN DE SERRA'], ['Jalpan Qro.', 'JALPAN DE SERRA'], ['Landa de Matamoros', 'JALPAN DE SERRA'], ['Pinal de Amoles', 'JALPAN DE SERRA'],
+    ['Peñamiller', 'JALPAN DE SERRA'], ['Arroyo Seco Qro.', 'JALPAN DE SERRA'], ['Pedro Escobedo', 'SAN JUAN DEL RIO'], ['Corregidora Qro.', 'QUERETARO'], ['El Pueblito', 'QUERETARO'], ['Huimilpan', 'QUERETARO'],
+    ['Ezequiel Montes', 'TEQUISQUIAPAN'], ['Cadereyta Qro.', 'TEQUISQUIAPAN'], ['Cadereyta de Montes', 'TEQUISQUIAPAN'], ['Colón Qro.', 'TEQUISQUIAPAN'], ['Tolimán Qro.', 'TEQUISQUIAPAN'], ['Tolimán Jal.', 'TUXCACUESCO'],
+    ['San Joaquín Qro.', 'ZIMAPAN'], ['Escobedo', 'MONTERREY'], ['Matamoros', 'MATAMOROS'], ['Querétaro', 'QUERETARO']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Corregidora', 'Jalpan', 'Serra', 'Tolimán', 'Cadereyta', 'Colón', 'Arroyo Seco', 'San Joaquín']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('JALPAN DE SERRA'), 'Jalpan de Serra'); assert.equal(CIUDAD_POR_ESTADO.QUERETARO, 'QUERETARO');
+});
+test('ciudadDeSucursal(): Zacatecas: Río Grande al catálogo; Guadalupe Zac. y Monte Escobedo ya no en Monterrey (4.19.87)', () => {
+  for (const [n, c] of [['Guadalupe Zac.', 'ZACATECAS'], ['Guadalupe Zacatecas', 'ZACATECAS'], ['Vetagrande', 'ZACATECAS'], ['Calera de Víctor Rosales', 'ZACATECAS'], ['Calera Zac.', 'ZACATECAS'],
+    ['Monte Escobedo', 'VALPARAISO'], ['Santa María de la Paz', 'JUCHIPILA'], ['Benito Juárez Zac.', 'TLALTENANGO'], ['Tepechitlán', 'TLALTENANGO'], ['Momax', 'TLALTENANGO'], ['Atolinga', 'TLALTENANGO'],
+    ['Jalpa Zac.', 'JUCHIPILA'], ['Tabasco Zac.', 'CALVILLO'], ['Villanueva Zac.', 'JEREZ'], ['Loreto Zac.', 'TEPEZALA'], ['Luis Moya', 'OJOCALIENTE'], ['Villa de Cos', 'FRESNILLO'],
+    ['Río Grande', 'RIO GRANDE'], ['SUC RIO GRANDE ZAC', 'RIO GRANDE'], ['Sain Alto', 'RIO GRANDE'], ['Miguel Auza', 'RIO GRANDE'], ['Juan Aldama Zac.', 'RIO GRANDE'], ['Nieves Zac.', 'RIO GRANDE'],
+    ['Guadalupe', 'MONTERREY'], ['Escobedo', 'MONTERREY'], ['La Paz', 'LA PAZ'], ['Benito Juárez', 'CIUDAD JUAREZ'], ['Apaseo el Grande', 'APASEO EL GRANDE']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Calera', 'Grande', 'Juan Aldama', 'Nieves', 'Loreto', 'Villanueva', 'Jalpa', 'Tabasco']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('RIO GRANDE'), 'Río Grande'); assert.equal(CIUDAD_POR_ESTADO.ZACATECAS, 'ZACATECAS');
+});
+test('ciudadDeSucursal(): Coahuila a la vecina más cercana; Matamoros Coah. ya no en Tamaulipas ni Juárez Coah. en Chihuahua (4.19.92)', () => {
+  for (const [n, c] of [['Matamoros Coah.', 'TORREON'], ['San Pedro de las Colonias', 'TORREON'], ['San Pedro Coah.', 'TORREON'], ['Francisco I. Madero Coah.', 'TORREON'],
+    ['Arteaga Coah.', 'SALTILLO'], ['General Cepeda', 'SALTILLO'], ['Frontera Coah.', 'MONCLOVA'], ['Castaños', 'MONCLOVA'], ['Nadadores', 'MONCLOVA'],
+    ['Escobedo Coah.', 'MONCLOVA'], ['Juárez Coah.', 'SABINAS'], ['Allende Coahuila', 'PIEDRAS NEGRAS'], ['Viesca', 'PARRAS'], ['Lamadrid', 'CUATRO CIENEGAS'],
+    ['Palaú', 'MUZQUIZ'], ['Hidalgo Coah.', 'NUEVO LAREDO'], ['Jiménez Coah.', 'CIUDAD ACUNA'], ['Sierra Mojada', 'TLAHUALILO'],
+    ['Matamoros', 'MATAMOROS'], ['Juárez', 'CIUDAD JUAREZ'], ['Escobedo NL', 'MONTERREY'], ['Ramos Arizpe', 'SALTILLO'], ['Jiménez Chih.', 'PARRAL']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Frontera', 'Allende', 'San Pedro', 'Arteaga', 'Nava', 'General']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
+test('ciudadDeSucursal(): Michoacán a la vecina más cercana; Gabriel Zamora ya no en Zamora ni Juárez Mich. en Chihuahua (4.19.93)', () => {
+  for (const [n, c] of [['Gabriel Zamora', 'URUAPAN'], ['Álvaro Obregón Mich.', 'MORELIA'], ['Juárez Mich.', 'ZITACUARO'], ['Ciudad Hidalgo Mich.', 'MARAVATIO'],
+    ['Hidalgo Michoacán', 'MARAVATIO'], ['Lázaro Cárdenas Mich.', 'ZIHUATANEJO'], ['Quiroga Mich.', 'PATZCUARO'], ['Santa Clara del Cobre', 'PATZCUARO'],
+    ['Los Reyes de Salgado', 'PERIBAN'], ['Los Reyes Mich.', 'PERIBAN'], ['COPPEL NUEVA ITALIA', 'APATZINGAN'], ['Briseñas', 'LA BARCA'], ['Pastor Ortiz', 'HUANIMARO'],
+    ['San José de Gracia Mich.', 'MAZAMITLA'], ['Tuxpan Mich.', 'ZITACUARO'], ['Coahuayana', 'TECOMAN'], ['Epitacio Huerta', 'CORONEO'], ['Cherán', 'PARACHO'],
+    ['Purépero', 'TANGANCICUARO'], ['Arteaga Mich.', 'APATZINGAN'], ['Arteaga Coah.', 'SALTILLO'], ['San José de Gracia Ags.', 'PABELLON DE ARTEAGA'],
+    ['Tuxpan Jal.', 'CIUDAD GUZMAN'], ['Álvaro Obregón', 'CIUDAD DE MEXICO']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Lázaro Cárdenas', 'Ciudad Hidalgo', 'Quiroga', 'Vasco de Quiroga', 'Charo', 'Tuxpan', 'San José de Gracia']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
+test('ciudadDeSucursal(): Nuevo León a la vecina más cercana; Juárez NL ya no en Chihuahua ni General Terán virtual (4.19.94)', () => {
+  for (const [n, c] of [['Juárez NL', 'MONTERREY'], ['Juárez N.L.', 'MONTERREY'], ['García Nuevo León', 'MONTERREY'], ['Cadereyta Jiménez', 'MONTERREY'], ['Cadereyta NL', 'MONTERREY'],
+    ['Santiago N.L.', 'MONTERREY'], ['Pesquería', 'MONTERREY'], ['Salinas Victoria', 'MONTERREY'], ['Ciénega de Flores', 'MONTERREY'], ['Gral. Zuazua', 'MONTERREY'],
+    ['General Terán', 'MONTEMORELOS'], ['General Bravo', 'MONTEMORELOS'], ['Linares N.L.', 'MONTEMORELOS'], ['Hualahuises', 'MONTEMORELOS'], ['Allende NL', 'MONTEMORELOS'],
+    ['Cerralvo', 'SABINAS HIDALGO'], ['Lampazos de Naranjo', 'SABINAS HIDALGO'], ['Anáhuac NL', 'NUEVO LAREDO'], ['Doctor Coss', 'REYNOSA'], ['Doctor Arroyo', 'MATEHUALA'],
+    ['Aramberri', 'CIUDAD VICTORIA'], ['Sabinas Hidalgo N.L.', 'SABINAS HIDALGO'], ['Sahuayo de Morelos Mich.', 'SAHUAYO'], ['Montemorelos N.L.', 'MONTEMORELOS'],
+    ['Cadereyta Qro.', 'TEQUISQUIAPAN'], ['Allende Coah.', 'PIEDRAS NEGRAS'], ['Juárez', 'CIUDAD JUAREZ']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['García', 'Santiago', 'Linares', 'Plaza Linares', 'China', 'Anáhuac', 'Dr. González', 'Mina', 'CADEREYTA']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(ciudadDeSucursal('General').virtual, true);
+});
+test('ciudadDeSucursal(): el nombre del estado ya no le gana a la ciudad (Mazatlán Sinaloa ya no en Culiacán) (4.19.96)', () => {
+  for (const [k, v] of Object.entries(CIUDADES)) assert.equal(ciudadDeSucursal(`${k} ${v.estado}`).ciudad, k, `${k} ${v.estado}`);
+  for (const [n, c] of [['Mazatlán Sinaloa', 'MAZATLAN'], ['Torreón, Coahuila', 'TORREON'], ['Puerto Vallarta Jalisco', 'PUERTO VALLARTA'], ['Fresnillo Zacatecas', 'FRESNILLO'],
+    ['Ciudad Valles San Luis Potosí', 'CIUDAD VALLES'], ['Xalapa Veracruz', 'XALAPA'], ['Mazatlán, Sinaloa, México', 'MAZATLAN'], ['Veracruz México', 'VERACRUZ'],
+    ['Toluca México', 'TOLUCA'], ['Sinaloa', 'CULIACAN'], ['Suc Sinaloa', 'CULIACAN'], ['Nuevo León', 'MONTERREY'], ['León Nuevo León', 'LEON'], ['SUC ESTADO DE MEXICO', 'TOLUCA'],
+    ['México', 'CIUDAD DE MEXICO'], ['Suc México', 'CIUDAD DE MEXICO'], ['Zacatecas Centro', 'ZACATECAS'], ['San Luis Potosí', 'SAN LUIS POTOSI'], ['Guadalajara Jalisco', 'GUADALAJARA']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+});
+test('ciudadDeSucursal(): Tlaxcala a la vecina más cercana; Tenancingo Tlax. ya no en Edomex (4.19.102)', () => {
+  for (const [n, c] of [['Tenancingo Tlax.', 'PUEBLA'], ['San Pablo del Monte', 'PUEBLA'], ['Benito Juárez Tlax.', 'CALPULALPAN'], ['Nanacamilpa', 'CALPULALPAN'],
+    ['Tetla', 'APIZACO'], ['Tetla de la Solidaridad', 'APIZACO'], ['Yauhquemehcan', 'APIZACO'], ['Contla de Juan Cuamatzi', 'TLAXCALA'], ['Panotla', 'TLAXCALA'],
+    ['Papalotla Tlaxcala', 'ZACATELCO'], ['Teolocholco', 'ZACATELCO'], ['Ixtacuixtla', 'TEXMELUCAN'], ['Tepetitla', 'TEXMELUCAN'], ['Ixtenco', 'HUAMANTLA'],
+    ['El Carmen Tequexquitla', 'HUAMANTLA'], ['Zitlaltepec Tlax.', 'HUAMANTLA'], ['Atlangatepec', 'TLAXCO'], ['Lázaro Cárdenas Tlax.', 'TLAXCO'],
+    ['Santa Ana Chiautempan', 'TLAXCALA'], ['Apizaco Tlaxcala', 'APIZACO'], ['Tenancingo', 'TENANCINGO']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Papalotla', 'Nativitas', 'Xaltocan', 'Zitlaltepec', 'Lázaro Cárdenas']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
+test('ciudadDeSucursal(): Estado de México a la vecina más cercana; La Paz, Coatepec Harinas y Almoloya de Juárez ya no en otros estados (4.19.110)', () => {
+  for (const [n, c] of [['La Paz Edomex', 'CIUDAD DE MEXICO'], ['Los Reyes La Paz', 'CIUDAD DE MEXICO'], ['La Paz', 'LA PAZ'], ['La Paz BCS', 'LA PAZ'],
+    ['Coatepec Harinas', 'IXTAPAN DE LA SAL'], ['Coatepec', 'COATEPEC'], ['Almoloya de Juárez', 'TOLUCA'], ['Juchitepec de Mariano Riva Palacio', 'AMECAMECA'],
+    ['Riva Palacio', 'CIUDAD CUAUHTEMOC'], ['Ixtapan del Oro', 'VALLE DE BRAVO'], ['Lerma', 'TOLUCA'], ['Ocoyoacac', 'TOLUCA'], ['Santiago Tianguistenco', 'TOLUCA'],
+    ['Tenango del Valle', 'TENANCINGO'], ['Malinalco', 'TENANCINGO'], ['Tonatico', 'IXTAPAN DE LA SAL'], ['Temascaltepec', 'TEJUPILCO'], ['Amanalco', 'VALLE DE BRAVO'],
+    ['Villa Victoria', 'IXTLAHUACA'], ['San Felipe del Progreso', 'ATLACOMULCO'], ['El Oro Edomex', 'TEMASCALCINGO'], ['El Oro de Hidalgo', 'TEMASCALCINGO'],
+    ['Aculco', 'ACAMBAY'], ['Polotitlán', 'SAN JUAN DEL RIO'], ['Villa del Carbón', 'JILOTEPEC'], ['Teoloyucan', 'TEPOTZOTLAN'], ['Coyotepec Edo. Méx.', 'TEPOTZOTLAN'],
+    ['Hueypoxtla', 'TIZAYUCA'], ['Apaxco', 'TULA'], ['San Juan Teotihuacán', 'OTUMBA'], ['Ozumba', 'AMECAMECA'], ['Tlalmanalco', 'AMECAMECA'],
+    ['Plaza Satélite', 'CIUDAD DE MEXICO'], ['Interlomas', 'CIUDAD DE MEXICO'], ['Ojo de Agua Edomex', 'CIUDAD DE MEXICO'], ['Ecatepec', 'CIUDAD DE MEXICO'],
+    ['Toluca', 'TOLUCA'], ['Metepec', 'TOLUCA'], ['Villa Guerrero Edomex', 'TENANCINGO']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['El Oro', 'Ojo de Agua', 'Tenango', 'Satélite']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
+test('ciudadDeSucursal(): CDMX — alcaldías y colonias; «Benito Juárez CDMX» y «Juárez CDMX» ya no en Cd. Juárez (4.19.111)', () => {
+  for (const [n, c] of [['Benito Juárez CDMX', 'CIUDAD DE MEXICO'], ['Del. Benito Juárez', 'CIUDAD DE MEXICO'], ['Alcaldía Benito Juárez', 'CIUDAD DE MEXICO'],
+    ['Juárez CDMX', 'CIUDAD DE MEXICO'], ['Col. Juárez CDMX', 'CIUDAD DE MEXICO'], ['Alcaldía Cuauhtémoc', 'CIUDAD DE MEXICO'], ['Miguel Hidalgo CDMX', 'CIUDAD DE MEXICO'],
+    ['Delegación Miguel Hidalgo', 'CIUDAD DE MEXICO'], ['Venustiano Carranza D.F.', 'CIUDAD DE MEXICO'], ['Magdalena Contreras', 'CIUDAD DE MEXICO'],
+    ['La Magdalena Contreras', 'CIUDAD DE MEXICO'], ['Milpa Alta', 'CIUDAD DE MEXICO'], ['D.F.', 'CIUDAD DE MEXICO'], ['Distrito Federal', 'CIUDAD DE MEXICO'],
+    ['Polanco', 'CIUDAD DE MEXICO'], ['Roma Norte', 'CIUDAD DE MEXICO'], ['Condesa', 'CIUDAD DE MEXICO'], ['San Ángel', 'CIUDAD DE MEXICO'], ['Tlatelolco', 'CIUDAD DE MEXICO'],
+    ['Coyoacán', 'CIUDAD DE MEXICO'], ['Juárez', 'CIUDAD JUAREZ'], ['Cd. Juárez', 'CIUDAD JUAREZ'], ['Juárez NL', 'MONTERREY'], ['Benito Juárez Q. Roo', 'CANCUN'],
+    ['Ciudad Cuauhtémoc Chih.', 'CIUDAD CUAUHTEMOC'], ['Toluca', 'TOLUCA']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Cuauhtémoc', 'Miguel Hidalgo', 'Venustiano Carranza', 'Guerrero', 'Morelos', 'Santa Fe', 'Centro Histórico']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
+test('ciudadDeSucursal(): Veracruz a la vecina más cercana; Tuxpan y Martínez de la Torre al catálogo (4.19.109)', () => {
+  for (const [n, c] of [['Tuxpan Ver.', 'TUXPAN'], ['Tuxpan Veracruz', 'TUXPAN'], ['Tuxpan de Rodríguez Cano', 'TUXPAN'], ['Suc. Tuxpan Ver', 'TUXPAN'],
+    ['Tuxpan Jal.', 'CIUDAD GUZMAN'], ['Tuxpan Nay.', 'SANTIAGO IXCUINTLA'], ['Tuxpan Mich.', 'ZITACUARO'], ['Martínez de la Torre', 'MARTINEZ DE LA TORRE'],
+    ['Mtz. de la Torre', 'MARTINEZ DE LA TORRE'], ['Nogales Ver.', 'ORIZABA'], ['Nogales', 'NOGALES'], ['Gutiérrez Zamora', 'PAPANTLA'], ['Zamora', 'ZAMORA'],
+    ['Santiago Tuxtla', 'SAN ANDRES TUXTLA'], ['Sayula de Alemán', 'ACAYUCAN'], ['Sayula', 'SAYULA'], ['Actopan Ver.', 'NAOLINCO'], ['Actopan', 'ACTOPAN'],
+    ['Jilotepec Ver.', 'NAOLINCO'], ['Mariano Escobedo Ver.', 'ORIZABA'], ['Benito Juárez Ver.', 'CHICONTEPEC'], ['Fortín de las Flores', 'CORDOBA'],
+    ['Río Blanco Ver.', 'ORIZABA'], ['Ciudad Mendoza', 'ORIZABA'], ['Ixtaczoquitlán', 'ORIZABA'], ['Banderilla', 'XALAPA'], ['Xico', 'COATEPEC'],
+    ['Boca del Río', 'VERACRUZ'], ['Medellín de Bravo', 'VERACRUZ'], ['José Cardel', 'VERACRUZ'], ['Alvarado', 'TLACOTALPAN'], ['Salvador Alvarado', 'GUAMUCHIL'],
+    ['Álamo Temapache', 'CERRO AZUL'], ['Naranjos', 'CERRO AZUL'], ['Tihuatlán', 'POZA RICA'], ['Pueblo Viejo Ver.', 'TAMPICO'], ['Nanchital', 'COATZACOALCOS'],
+    ['Agua Dulce', 'LAS CHOAPAS'], ['Cosoleacaque', 'MINATITLAN'], ['Tres Valles', 'TIERRA BLANCA'], ['Vega de Alatorre', 'MISANTLA'], ['Coscomatepec', 'HUATUSCO']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Tuxpan', 'Sucursal Tuxpan', 'Martínez', 'Río Blanco', 'Pueblo Viejo']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('MARTINEZ DE LA TORRE'), 'Martínez de la Torre');
+});
+test('ciudadDeSucursal(): Guerrero a la vecina más cercana; Zumpango del Río, San Luis Acatlán y Juchitán Gro. ya no en otros estados (4.19.108)', () => {
+  for (const [n, c] of [['Zumpango del Río', 'CHILPANCINGO'], ['Zumpango Gro.', 'CHILPANCINGO'], ['Zumpango', 'CIUDAD DE MEXICO'], ['San Luis Acatlán', 'OMETEPEC'],
+    ['San Miguel Totolapan', 'ARCELIA'], ['Totolapan', 'TEPOZTLAN'], ['Juchitán Gro.', 'OMETEPEC'], ['Juchitán', 'JUCHITAN'], ['Benito Juárez Gro.', 'ATOYAC DE ALVAREZ'],
+    ['Coyuca de Catalán', 'CIUDAD ALTAMIRANO'], ['Coyuca de Benítez', 'COYUCA DE BENITEZ'], ['Tlapehuala', 'CIUDAD ALTAMIRANO'], ['Tlalchapa', 'ARCELIA'],
+    ['La Unión Gro.', 'ZIHUATANEJO'], ['Tierra Colorada', 'CHILPANCINGO'], ['Chichihualco', 'CHILPANCINGO'], ['Mochitlán', 'TIXTLA'], ['Ayutla de los Libres', 'CHILAPA'],
+    ['Cruz Grande', 'OMETEPEC'], ['Cuajinicuilapa', 'OMETEPEC'], ['Marquelia', 'OMETEPEC'], ['Malinaltepec', 'TLAPA'], ['Tepecoacuilco', 'IGUALA'],
+    ['Cocula Gro.', 'IGUALA'], ['Apaxtla', 'TELOLOAPAN'], ['Tetipac', 'TAXCO'], ['Copalillo', 'HUITZUCO'], ['Pie de la Cuesta', 'ACAPULCO'], ['San Marcos Guerrero', 'ACAPULCO'],
+    ['Acapulco Gro.', 'ACAPULCO'], ['Iguala de la Independencia', 'IGUALA']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['La Unión', 'San Marcos', 'Copala']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
+test('ciudadDeSucursal(): Oaxaca a la vecina más cercana; Ocotlán, Ixtlán, Zacatepec y Río Grande Oax. ya no en otros estados (4.19.107)', () => {
+  for (const [n, c] of [['Ocotlán de Morelos', 'EJUTLA'], ['Ocotlán Oax.', 'EJUTLA'], ['Ocotlán Oaxaca', 'EJUTLA'], ['Ocotlán', 'OCOTLAN'], ['Ocotlán Jal.', 'OCOTLAN'],
+    ['Ixtlán de Juárez', 'OAXACA'], ['Zacatepec Oax.', 'PUTLA'], ['Zacatepec', 'ZACATEPEC'], ['Río Grande Oax.', 'PUERTO ESCONDIDO'], ['Río Grande', 'RIO GRANDE'],
+    ['Santa Cruz Xoxocotlán', 'OAXACA'], ['Santa Lucía del Camino', 'OAXACA'], ['Villa de Etla', 'OAXACA'], ['El Tule Oax.', 'OAXACA'], ['El Tule Chih.', 'PARRAL'],
+    ['Cuilápam de Guerrero', 'ZAACHILA'], ['Mitla', 'TLACOLULA'], ['Sola de Vega', 'EJUTLA'], ['Cuicatlán', 'NOCHIXTLAN'], ['Tamazulapan', 'HUAJUAPAN'],
+    ['Juxtlahuaca', 'PUTLA'], ['Huautla de Jiménez', 'TEHUACAN'], ['Cosolapa', 'TEZONAPA'], ['Valle Nacional', 'TUXTEPEC'], ['Temascal Oax.', 'TUXTEPEC'],
+    ['Unión Hidalgo', 'JUCHITAN'], ['Asunción Ixtaltepec', 'IXTEPEC'], ['San Blas Atempa', 'TEHUANTEPEC'], ['Zanatepec', 'ARRIAGA'], ['Chahuites', 'ARRIAGA'],
+    ['Barrio de la Soledad', 'MATIAS ROMERO'], ['Jamiltepec', 'PINOTEPA'], ['Juquila', 'PUERTO ESCONDIDO'], ['Mazunte', 'POCHUTLA'], ['Puerto Ángel', 'POCHUTLA'],
+    ['Oaxaca', 'OAXACA'], ['Juchitán de Zaragoza', 'JUCHITAN'], ['Temascalcingo', 'TEMASCALCINGO']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Temascal', 'Tule', 'San Blas', 'Espinal']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
+test('ciudadDeSucursal(): Chiapas a la vecina más cercana; San Cristóbal de las Casas al catálogo (4.19.106)', () => {
+  for (const [n, c] of [['San Cristóbal de las Casas', 'SAN CRISTOBAL'], ['San Cristóbal', 'SAN CRISTOBAL'], ['San Cristóbal Chis.', 'SAN CRISTOBAL'],
+    ['Suc. San Cristóbal Chiapas', 'SAN CRISTOBAL'], ['SCLC', 'SAN CRISTOBAL'], ['San Cristóbal Ecatepec', 'CIUDAD DE MEXICO'], ['San Cristóbal Edomex', 'CIUDAD DE MEXICO'],
+    ['San Cristóbal de la Barranca', 'IXTLAHUACAN DEL RIO'], ['Zinacantán', 'SAN CRISTOBAL'], ['San Juan Chamula', 'SAN CRISTOBAL'], ['Teopisca', 'SAN CRISTOBAL'],
+    ['Berriozábal', 'TUXTLA GUTIERREZ'], ['Suchiapa', 'TUXTLA GUTIERREZ'], ['Tecpatán', 'OCOZOCOAUTLA'], ['Acala', 'CHIAPA DE CORZO'], ['Jiquipilas', 'CINTALAPA'],
+    ['Villa Corzo', 'VILLAFLORES'], ['Tonalá Chis.', 'ARRIAGA'], ['Tonalá Chiapas', 'ARRIAGA'], ['Puerto Arista', 'ARRIAGA'], ['Yajalón', 'OCOSINGO'],
+    ['Altamirano Chis.', 'OCOSINGO'], ['Salto de Agua', 'PALENQUE'], ['Las Margaritas', 'COMITAN'], ['La Trinitaria', 'COMITAN'], ['Chicomuselo', 'FRONTERA COMALAPA'],
+    ['Siltepec', 'MOTOZINTLA'], ['Tuxtla Chico', 'TAPACHULA'], ['Cacahoatán', 'TAPACHULA'], ['Ciudad Hidalgo Chis.', 'TAPACHULA'], ['Mazatán Chiapas', 'TAPACHULA'],
+    ['Puerto Madero', 'TAPACHULA'], ['Huehuetán', 'HUIXTLA'], ['Acapetahua', 'ESCUINTLA'], ['Reforma Chis.', 'VILLAHERMOSA'], ['Juárez Chis.', 'PICHUCALCO'],
+    ['Tuxtla Gutiérrez', 'TUXTLA GUTIERREZ'], ['Tonalá', 'GUADALAJARA'], ['Ecatepec', 'CIUDAD DE MEXICO'], ['Ciudad Hidalgo Mich.', 'MARAVATIO'], ['Altamirano Gro.', 'CIUDAD ALTAMIRANO']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Cristóbal', 'Reforma', 'Ciudad Hidalgo', 'Las Rosas']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('SAN CRISTOBAL'), 'San Cristóbal');
+});
+test('ciudadDeSucursal(): Yucatán y Quintana Roo a la vecina más cercana; Valladolid y Carrillo Puerto al catálogo (4.19.105)', () => {
+  for (const [n, c] of [['Valladolid', 'VALLADOLID'], ['Valladolid Yuc.', 'VALLADOLID'], ['Progreso Yuc.', 'MERIDA'], ['Progreso Yucatán', 'MERIDA'],
+    ['Hunucmá', 'MERIDA'], ['Chicxulub Puerto', 'MERIDA'], ['Tixkokob', 'MOTUL'], ['Maxcanú', 'CALKINI'], ['Muna', 'TICUL'], ['Peto', 'TEKAX'],
+    ['Teabo', 'OXKUTZCAB'], ['Sotuta', 'IZAMAL'], ['Espita', 'TIZIMIN'], ['San Felipe Yuc.', 'TIZIMIN'], ['Chemax', 'VALLADOLID'], ['Tihosuco', 'VALLADOLID'],
+    ['Felipe Carrillo Puerto', 'CARRILLO PUERTO'], ['Carrillo Puerto', 'CARRILLO PUERTO'], ['F. Carrillo Puerto', 'CARRILLO PUERTO'], ['Carrillo Puerto Q. Roo', 'CARRILLO PUERTO'],
+    ['José María Morelos', 'CARRILLO PUERTO'], ['Morelos Q. Roo', 'CARRILLO PUERTO'], ['Puerto Morelos', 'CANCUN'], ['Benito Juárez Q. Roo', 'CANCUN'],
+    ['Álvaro Obregón QRoo', 'CHETUMAL'], ['Lázaro Cárdenas Quintana Roo', 'KANTUNILKIN'], ['Holbox', 'KANTUNILKIN'], ['Solidaridad Q. Roo', 'PLAYA DEL CARMEN'],
+    ['Puerto Aventuras', 'PLAYA DEL CARMEN'], ['Akumal', 'TULUM'], ['Mahahual', 'BACALAR'], ['Othón P. Blanco', 'CHETUMAL'], ['Mérida', 'MERIDA'],
+    ['Cancún Q. Roo', 'CANCUN'], ['Álvaro Obregón', 'CIUDAD DE MEXICO'], ['San Felipe Gto.', 'DOLORES HIDALGO']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Progreso', 'Felipe', 'Morelos', 'San Felipe', 'Solidaridad']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('CARRILLO PUERTO'), 'Carrillo Puerto');
+});
+test('ciudadDeSucursal(): Tabasco y Campeche a la vecina más cercana; Heroica Cárdenas al catálogo (4.19.104)', () => {
+  for (const [n, c] of [['Cárdenas Tab.', 'HEROICA CARDENAS'], ['Cárdenas Tabasco', 'HEROICA CARDENAS'], ['H. Cárdenas', 'HEROICA CARDENAS'],
+    ['Heroica Cárdenas', 'HEROICA CARDENAS'], ['Sucursal Cárdenas Tabasco', 'HEROICA CARDENAS'], ['Cárdenas SLP', 'RIOVERDE'], ['Lázaro Cárdenas Mich.', 'ZIHUATANEJO'],
+    ['Paraíso Tab.', 'COMALCALCO'], ['Nacajuca', 'VILLAHERMOSA'], ['Frontera Tab.', 'VILLAHERMOSA'], ['Frontera Coah.', 'MONCLOVA'], ['Centla', 'VILLAHERMOSA'],
+    ['Jalpa de Méndez', 'CUNDUACAN'], ['Jalpa Zac.', 'JUCHIPILA'], ['Jalapa Tab.', 'MACUSPANA'], ['Tacotalpa', 'TEAPA'], ['Emiliano Zapata Tab.', 'PALENQUE'],
+    ['Balancán', 'TENOSIQUE'], ['Jonuta', 'MACUSPANA'], ['Candelaria Camp.', 'ESCARCEGA'], ['Carmen Camp.', 'CIUDAD DEL CARMEN'], ['Playa del Carmen', 'PLAYA DEL CARMEN'],
+    ['Palizada', 'CIUDAD DEL CARMEN'], ['Isla Aguada', 'CIUDAD DEL CARMEN'], ['Xpujil', 'BACALAR'], ['Seybaplaya', 'CAMPECHE'], ['Tenabo', 'HECELCHAKAN'],
+    ['Dzitbalché', 'CALKINI'], ['Sabancuy', 'ESCARCEGA'], ['Lerma Camp.', 'CAMPECHE'], ['Villahermosa Tabasco', 'VILLAHERMOSA'], ['Tabasco Zac.', 'CALVILLO']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Cárdenas', 'Lázaro Cárdenas', 'Paraíso', 'Jalapa', 'Emiliano Zapata', 'Candelaria']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('HEROICA CARDENAS'), 'Heroica Cárdenas');
+});
+test('ciudadDeSucursal(): Puebla a la vecina más cercana; Tlaltenango y Tlaxco Pue. ya no en Zac./Tlax. (4.19.103)', () => {
+  for (const [n, c] of [['Tlaltenango Pue.', 'HUEJOTZINGO'], ['Tlaltenango Zac.', 'TLALTENANGO'], ['Tlaxco Pue.', 'XICOTEPEC'], ['Tlaxco Tlax.', 'TLAXCO'],
+    ['Santiago Miahuatlán', 'TEHUACAN'], ['Tlacotepec de Benito Juárez', 'TECAMACHALCO'], ['Guadalupe Victoria Pue.', 'PEROTE'], ['Guadalupe Santa Ana', 'TECAMACHALCO'],
+    ['Mixtla Pue.', 'TEPEACA'], ['Amozoc', 'PUEBLA'], ['Amozoc Puebla', 'PUEBLA'], ['Ciudad Serdán', 'TECAMACHALCO'], ['Libres Pue.', 'HUAMANTLA'],
+    ['Chignautla', 'TEZIUTLAN'], ['Nuevo Necaxa', 'HUAUCHINANGO'], ['Acatlán de Osorio', 'IZUCAR'], ['Altepexi', 'AJALPAN'], ['Hueytamalco', 'TLAPACOYAN'],
+    ['Esperanza Pue.', 'ORIZABA'], ['Esperanza Son.', 'CIUDAD OBREGON'], ['Tepexco', 'JONACATEPEC'], ['Tetela de Ocampo', 'ZACATLAN'], ['Tetela del Volcán', 'JONACATEPEC'],
+    ['Hueyapan Pue.', 'TEZIUTLAN'], ['Hueyapan Mor.', 'JONACATEPEC'], ['Coxcatlán Pue.', 'AJALPAN'], ['Coxcatlán SLP', 'XILITLA'], ['Calpan Pue.', 'HUEJOTZINGO'],
+    ['Aquiles Serdán Chih.', 'CHIHUAHUA'], ['Cholula', 'PUEBLA'], ['Jalpan Pue.', 'XICOTEPEC'], ['Acatlán Pue.', 'IZUCAR']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Libres', 'Oriental', 'Honey', 'Tetela', 'Pantepec', 'Tilapa', 'Xochitlán']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
+test('ciudadDeSucursal(): Morelos a la vecina más cercana; Tlalnepantla Mor. ya no en CDMX (4.19.101)', () => {
+  for (const [n, c] of [['Tlalnepantla Mor.', 'TEPOZTLAN'], ['Ayala Mor.', 'CUAUTLA'], ['Ciudad Ayala', 'CUAUTLA'], ['Yecapixtla', 'CUAUTLA'], ['Atlatlahucan', 'CUAUTLA'],
+    ['Oaxtepec', 'YAUTEPEC'], ['Cocoyoc', 'YAUTEPEC'], ['Tlayacapan', 'YAUTEPEC'], ['Huitzilac', 'CUERNAVACA'], ['Emiliano Zapata Morelos', 'XOCHITEPEC'],
+    ['Miacatlán', 'XOCHITEPEC'], ['Hueyapan Mor.', 'JONACATEPEC'], ['Zacualpan de Amilpas', 'JONACATEPEC'], ['Jantetelco', 'JONACATEPEC'], ['Tlaquiltenango', 'JOJUTLA'],
+    ['Amacuzac', 'PUENTE DE IXTLA'], ['Coatlán del Río', 'PUENTE DE IXTLA'], ['Xoxocotla', 'ZACATEPEC'], ['Cuernavaca Morelos', 'CUERNAVACA'],
+    ['Tlalnepantla', 'CIUDAD DE MEXICO'], ['Tlalnepantla de Baz', 'CIUDAD DE MEXICO'], ['Emiliano Zapata Hgo.', 'CALPULALPAN'], ['Morelia', 'MORELIA']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Ayala', 'Hueyapan', 'Zacualpan', 'Morelos', 'Emiliano Zapata']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
+test('ciudadDeSucursal(): Hidalgo a la vecina más cercana; Zapotlán de Juárez y Juárez Hgo. ya no en Cd. Juárez (4.19.100)', () => {
+  for (const [n, c] of [['Real del Monte', 'PACHUCA'], ['Mineral del Chico', 'PACHUCA'], ['Huasca de Ocampo', 'PACHUCA'], ['Atotonilco el Grande', 'PACHUCA'],
+    ['Ciudad Sahagún', 'TEPEAPULCO'], ['Cd. Sahagún', 'TEPEAPULCO'], ['Zempoala Hgo.', 'TEPEAPULCO'], ['Zapotlán de Juárez', 'TIZAYUCA'], ['Tolcayuca', 'TIZAYUCA'],
+    ['Juárez Hgo.', 'MOLANGO'], ['Juárez Hidalgo', 'MOLANGO'], ['Metepec Hgo.', 'TULANCINGO'], ['Cuautepec de Hinojosa', 'TULANCINGO'], ['Santiago Tulantepec', 'TULANCINGO'],
+    ['La Misión Hgo.', 'XILITLA'], ['Yahualica Hgo.', 'HUEJUTLA'], ['San Felipe Orizatlán', 'HUEJUTLA'], ['Acaxochitlán', 'HUAUCHINANGO'], ['Tenango de Doria', 'HUAUCHINANGO'],
+    ['Huautla Hgo.', 'CHICONTEPEC'], ['Emiliano Zapata Hgo.', 'CALPULALPAN'], ['Almoloya Hgo.', 'APAN'], ['Tepatepec', 'MIXQUIAHUALA'], ['Progreso de Obregón', 'MIXQUIAHUALA'],
+    ['Francisco I. Madero Hgo.', 'MIXQUIAHUALA'], ['Atitalaquia', 'TLAXCOAPAN'], ['El Arenal Hgo.', 'ACTOPAN'], ['Tasquillo', 'IXMIQUILPAN'], ['Jacala', 'ZIMAPAN'],
+    ['Chapulhuacán', 'TAMAZUNCHALE'], ['Tlanchinol', 'MOLANGO'], ['Nopala Hgo.', 'HUICHAPAN'], ['Tepetitlán', 'TULA'], ['Pachuca Hidalgo', 'PACHUCA'],
+    ['Metepec', 'TOLUCA'], ['La Misión', 'ENSENADA'], ['Yahualica', 'YAHUALICA'], ['Francisco I. Madero Coah.', 'TORREON'], ['Ciudad Juárez', 'CIUDAD JUAREZ'],
+    ['Dolores Hidalgo', 'DOLORES HIDALGO'], ['Atotonilco el Alto', 'ATOTONILCO EL ALTO']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Hidalgo', 'Acatlán', 'Emiliano Zapata', 'Progreso', 'El Arenal', 'Huautla', 'Nopala', 'Cuautepec']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(ciudadDeSucursal('Tenango del Valle').ciudad, 'TENANCINGO'); // 4.19.110: Edomex, no Tenango de Doria
+});
+test('ciudadDeSucursal(): Baja California y BCS: San Quintín y Ciudad Constitución al catálogo; Guadalupe BC ya no en Monterrey (4.19.99)', () => {
+  for (const [n, c] of [['San Quintín', 'SAN QUINTIN'], ['San Quintín, B.C.', 'SAN QUINTIN'], ['Sucursal San Quintín', 'SAN QUINTIN'], ['Vicente Guerrero BC', 'SAN QUINTIN'],
+    ['Camalú', 'SAN QUINTIN'], ['El Rosario BC', 'SAN QUINTIN'], ['Lázaro Cárdenas BC', 'SAN QUINTIN'], ['Bahía de los Ángeles', 'SAN QUINTIN'],
+    ['Guadalupe BC', 'ENSENADA'], ['Valle de Guadalupe B.C.', 'ENSENADA'], ['Maneadero', 'ENSENADA'], ['San Vicente BC', 'ENSENADA'], ['Primo Tapia', 'TIJUANA'],
+    ['La Rumorosa', 'TECATE'], ['San Felipe BC', 'MEXICALI'], ['Guadalupe Victoria BC', 'MEXICALI'], ['Los Algodones', 'MEXICALI'], ['Ciudad Morelos BC', 'MEXICALI'],
+    ['Ciudad Constitución', 'CIUDAD CONSTITUCION'], ['Cd. Constitución', 'CIUDAD CONSTITUCION'], ['Comondú', 'CIUDAD CONSTITUCION'], ['Loreto BCS', 'CIUDAD CONSTITUCION'],
+    ['Ciudad Insurgentes', 'CIUDAD CONSTITUCION'], ['Guerrero Negro', 'SANTA ROSALIA'], ['Mulegé', 'SANTA ROSALIA'], ['San Ignacio BCS', 'SANTA ROSALIA'],
+    ['Todos Santos', 'LOS CABOS'], ['Los Barriles', 'LOS CABOS'], ['Santiago BCS', 'LOS CABOS'], ['El Sargento', 'LA PAZ'], ['La Paz BCS', 'LA PAZ'],
+    ['Loreto Zac.', 'TEPEZALA'], ['San Felipe Gto.', 'DOLORES HIDALGO'], ['Guadalupe Victoria Dgo.', 'CUENCAME'], ['Valle de Guadalupe', 'VALLE DE GUADALUPE'],
+    ['Apatzingán de la Constitución', 'APATZINGAN'], ['Av. Constitución Monterrey', 'MONTERREY'], ['Guadalupe', 'MONTERREY']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Constitución', 'Suc Constitución', 'Quintín', 'Loreto', 'San Felipe', 'Santiago', 'San Ignacio', 'Vicente Guerrero', 'Insurgentes']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('SAN QUINTIN'), 'San Quintín'); assert.equal(nombreCiudad('CIUDAD CONSTITUCION'), 'Ciudad Constitución');
+  assert.equal(CIUDAD_POR_ESTADO['BAJA CALIFORNIA'], 'TIJUANA'); assert.equal(CIUDAD_POR_ESTADO['BAJA CALIFORNIA SUR'], 'LA PAZ');
+});
+test('ciudadDeSucursal(): Chihuahua: Ciudad Cuauhtémoc al catálogo; Guadalupe y Calvo ya no en Monterrey (4.19.98)', () => {
+  for (const [n, c] of [['Ciudad Cuauhtémoc', 'CIUDAD CUAUHTEMOC'], ['Cd. Cuauhtémoc', 'CIUDAD CUAUHTEMOC'], ['Cuauhtémoc Chih.', 'CIUDAD CUAUHTEMOC'], ['Anáhuac Chihuahua', 'CIUDAD CUAUHTEMOC'],
+    ['Creel', 'CIUDAD CUAUHTEMOC'], ['Ciudad Cuauhtémoc Chis.', 'FRONTERA COMALAPA'], ['Cuauhtémoc Col.', 'COLIMA'], ['Camargo Chih.', 'DELICIAS'], ['Meoqui', 'DELICIAS'],
+    ['Ciudad Jiménez', 'PARRAL'], ['Jiménez Chih.', 'PARRAL'], ['Guadalupe y Calvo', 'GUACHOCHI'], ['Batopilas', 'GUACHOCHI'], ['Guadalupe D.B.', 'CIUDAD JUAREZ'],
+    ['Práxedis G. Guerrero', 'CIUDAD JUAREZ'], ['Villa Ahumada', 'CIUDAD JUAREZ'], ['Colonia Juárez Chih.', 'NUEVO CASAS GRANDES'], ['Madera Chih.', 'NUEVO CASAS GRANDES'],
+    ['Janos', 'NUEVO CASAS GRANDES'], ['Coyame', 'OJINAGA'], ['Matamoros Chih.', 'PARRAL'], ['Aldama Chihuahua', 'CHIHUAHUA'], ['Camargo Tamps.', 'REYNOSA'],
+    ['Galeana NL', 'MONTEMORELOS'], ['San Buenaventura', 'MONCLOVA'], ['Matamoros', 'MATAMOROS'], ['Guadalupe', 'MONTERREY'], ['Cuauhtemoc CDMX', 'CIUDAD DE MEXICO']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Cuauhtémoc', 'Suc Cuauhtémoc', 'Camargo', 'Jiménez', 'Madera', 'Galeana', 'Anáhuac', 'Aldama', 'Santa Bárbara']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('CIUDAD CUAUHTEMOC'), 'Ciudad Cuauhtémoc'); assert.equal(CIUDAD_POR_ESTADO.CHIHUAHUA, 'CHIHUAHUA');
+});
+test('ciudadDeSucursal(): Sonora a la vecina más cercana; San Luis Río Colorado ya no en San Luis Potosí (4.19.97)', () => {
+  for (const [n, c] of [['San Luis Río Colorado', 'MEXICALI'], ['San Luis Río Colorado, Sonora', 'MEXICALI'], ['San Luis R.C.', 'MEXICALI'], ['SLRC', 'MEXICALI'],
+    ['Empalme', 'GUAYMAS'], ['Empalme Escobedo', 'CELAYA'], ['Cajeme', 'CIUDAD OBREGON'], ['Esperanza Son.', 'CIUDAD OBREGON'], ['Pueblo Yaqui', 'CIUDAD OBREGON'],
+    ['Villa Juárez Son.', 'ETCHOJOA'], ['Benito Juárez Sonora', 'ETCHOJOA'], ['Álamos Son.', 'NAVOJOA'], ['Magdalena de Kino', 'CANANEA'], ['Magdalena Son.', 'CANANEA'],
+    ['Santa Ana Son.', 'NOGALES'], ['Ímuris', 'NOGALES'], ['Altar Son.', 'CABORCA'], ['Sonoyta', 'PUERTO PENASCO'], ['General Plutarco Elías Calles Son.', 'PUERTO PENASCO'],
+    ['Ures', 'HERMOSILLO'], ['Bahía de Kino', 'HERMOSILLO'], ['Nacozari de García', 'CANANEA'], ['Naco Son.', 'AGUA PRIETA'], ['Bavispe', 'AGUA PRIETA'],
+    ['San Carlos Son.', 'GUAYMAS'], ['Magdalena Jal.', 'TEQUILA'], ['San Luis', 'SAN LUIS POTOSI'], ['Ramos Arizpe', 'SALTILLO'], ['Hermosillo Sonora', 'HERMOSILLO']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Esperanza', 'Álamos', 'Magdalena', 'Santa Ana', 'Altar', 'Moctezuma', 'Naco', 'Rayón', 'Arizpe', 'Plutarco Elías Calles', 'General Plutarco Elías Calles'])
+    assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(ciudadDeSucursal('General Plutarco Elías Calles').virtual, false);
+  assert.equal(CIUDAD_POR_ESTADO.SONORA, 'HERMOSILLO');
+});
+test('ciudadDeSucursal(): Sinaloa a la vecina más cercana; Sinaloa de Leyva ya no en Culiacán (4.19.96)', () => {
+  for (const [n, c] of [['Sinaloa de Leyva', 'GUASAVE'], ['Rosario Sin.', 'ESCUINAPA'], ['Rosario Sinaloa', 'ESCUINAPA'], ['Concordia Sin.', 'MAZATLAN'], ['Cosalá', 'ELOTA'],
+    ['Angostura Sin.', 'GUAMUCHIL'], ['San Ignacio Sinaloa', 'ELOTA'], ['Eldorado', 'CULIACAN'], ['Costa Rica Sin.', 'CULIACAN'], ['Juan José Ríos', 'LOS MOCHIS'],
+    ['Topolobampo', 'LOS MOCHIS'], ['Villa Unión Sin.', 'MAZATLAN'], ['La Cruz Sin.', 'ELOTA'], ['Teacapán', 'ESCUINAPA'], ['San Blas Sin.', 'EL FUERTE'], ['San Blas Nay.', 'SANTIAGO IXCUINTLA']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Rosario', 'El Rosario', 'Concordia', 'Angostura', 'San Ignacio', 'El Dorado', 'Costa Rica', 'Villa Unión']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
+test('ciudadDeSucursal(): Tamaulipas a la vecina más cercana; Tula Tamps. ya no en Hidalgo (4.19.95)', () => {
+  for (const [n, c] of [['Tula Tamps.', 'CIUDAD MANTE'], ['Mante Tamps.', 'CIUDAD MANTE'], ['Río Bravo', 'REYNOSA'], ['Valle Hermoso Tamps.', 'MATAMOROS'],
+    ['San Fernando Tamps.', 'MATAMOROS'], ['Ciudad Miguel Alemán', 'REYNOSA'], ['Camargo Tamaulipas', 'REYNOSA'], ['Gustavo Díaz Ordaz', 'REYNOSA'], ['Nuevo Guerrero', 'NUEVO LAREDO'],
+    ['Xicoténcatl Tamps.', 'CIUDAD MANTE'], ['Estación Manuel', 'CIUDAD MANTE'], ['Antiguo Morelos', 'CIUDAD MANTE'], ['Aldama Tamps.', 'TAMPICO'], ['Madero Tamps.', 'TAMPICO'],
+    ['Soto la Marina', 'CIUDAD VICTORIA'], ['Llera', 'CIUDAD VICTORIA'], ['Jaumave', 'CIUDAD VICTORIA'], ['Hidalgo Tamps.', 'CIUDAD VICTORIA'], ['San Nicolás Tamps.', 'CIUDAD VICTORIA'],
+    ['Mainero', 'MONTEMORELOS'], ['Tula', 'TULA'], ['San Nicolás', 'MONTERREY'], ['Ciudad Madero', 'TAMPICO'], ['Matamoros Tamps.', 'MATAMOROS']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Madero', 'San Fernando', 'Camargo', 'Xicoténcatl', 'Padilla', 'Gómez Farías', 'Aldama', 'Jiménez', 'Mier', 'Palmillas']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
+test('ciudadDeSucursal(): Durango a la vecina más cercana; San Juan del Río Dgo. ya no en Querétaro ni Pánuco de Coronado en Veracruz (4.19.91)', () => {
+  for (const [n, c] of [['Ciudad Lerdo', 'TORREON'], ['Lerdo Dgo.', 'TORREON'], ['San Juan del Río Dgo.', 'CANATLAN'], ['Pánuco de Coronado', 'CANATLAN'],
+    ['San Luis del Cordero', 'MAPIMI'], ['Guadalupe Victoria Dgo.', 'CUENCAME'], ['Nombre de Dios', 'DURANGO'], ['El Salto Dgo.', 'DURANGO'],
+    ['Tepehuanes', 'SANTIAGO PAPASQUIARO'], ['Santa María del Oro Dgo.', 'SANTIAGO PAPASQUIARO'], ['Peñón Blanco', 'CUENCAME'], ['Nazas', 'CUENCAME'],
+    ['Poanas', 'SOMBRERETE'], ['Súchil', 'CHALCHIHUITES'], ['Mezquital Dgo.', 'CHALCHIHUITES'], ['Tamazula Dgo.', 'CULIACAN'], ['Bermejillo', 'MAPIMI'],
+    ['General Simón Bolívar', 'CUENCAME'], ['Gral. Simón Bolívar', 'CUENCAME'], ['Hidalgo Dgo.', 'PARRAL'], ['Tayoltita', 'ELOTA'], ['Nuevo Ideal', 'SANTIAGO PAPASQUIARO'],
+    ['San Juan del Río', 'SAN JUAN DEL RIO'], ['El Salto Jal.', 'GUADALAJARA'], ['Pánuco', 'PANUCO'], ['Gómez Palacio', 'TORREON'], ['General Escobedo', 'MONTERREY']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Lerdo', 'El Oro', 'Mezquital', 'Hidalgo', 'Rodeo', 'Tamazula', 'Ceballos', 'San Dimas', 'General']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
+test('ciudadDeSucursal(): San Luis Potosí a la vecina más cercana; Villa de Arriaga ya no en Chiapas ni Tolentino en Monterrey (4.19.90)', () => {
+  for (const [n, c] of [['Villa de Arriaga', 'OJUELOS'], ['Villa Juárez SLP', 'RIOVERDE'], ['Villa de Guadalupe S.L.P.', 'MATEHUALA'], ['San Nicolás Tolentino', 'SAN LUIS POTOSI'],
+    ['Santa Catarina SLP', 'CIUDAD VALLES'], ['Tanquián de Escobedo', 'TEMPOAL'], ['Huehuetlán SLP', 'XILITLA'], ['Lagunillas S.L.P.', 'JALPAN DE SERRA'], ['Ébano', 'PANUCO'],
+    ['Venado SLP', 'CHARCAS'], ['Real de Catorce', 'CEDRAL'], ['Moctezuma San Luis Potosí', 'CHARCAS'], ['Cd. del Maíz', 'RIOVERDE'], ['Ciudad Fernández', 'RIOVERDE'],
+    ['Mexquitic de Carmona', 'SAN LUIS POTOSI'], ['Cerro de San Pedro', 'SAN LUIS POTOSI'], ['Santa María del Río', 'VILLA DE REYES'], ['Tamasopo', 'CIUDAD VALLES'],
+    ['Aquismón', 'XILITLA'], ['Matlapa', 'TAMAZUNCHALE'], ['El Naranjo SLP', 'CIUDAD MANTE'], ['Zaragoza SLP', 'SAN LUIS POTOSI'],
+    ['Arriaga', 'ARRIAGA'], ['Ciudad Juárez', 'CIUDAD JUAREZ'], ['Santa Catarina', 'MONTERREY'], ['Villa de Reyes', 'VILLA DE REYES'], ['Tamuín', 'TAMUIN']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Catorce', 'Venado', 'Cárdenas', 'Rayón', 'San Antonio', 'Lagunillas']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
+test('ciudadDeSucursal(): Colima y Nayarit a la vecina más cercana; Comala ya no en Chiapas (4.19.89)', () => {
+  for (const [n, c] of [['Comala', 'COLIMA'], ['SUC COMALA COLIMA', 'COLIMA'], ['Coquimatlán', 'COLIMA'], ['Cuauhtémoc Col.', 'COLIMA'], ['Minatitlán Col.', 'COLIMA'],
+    ['Ixtlahuacán Col.', 'TECOMAN'], ['Xalisco', 'TEPIC'], ['Bahía de Banderas', 'PUERTO VALLARTA'], ['Bucerías', 'PUERTO VALLARTA'], ['Sayulita', 'PUERTO VALLARTA'],
+    ['San Blas Nay.', 'SANTIAGO IXCUINTLA'], ['Ahuacatlán Nay.', 'IXTLAN DEL RIO'], ['Amatlán de Cañas', 'IXTLAN DEL RIO'], ['Jala Nay.', 'IXTLAN DEL RIO'],
+    ['San Pedro Lagunillas', 'COMPOSTELA'], ['Las Varas Nay.', 'COMPOSTELA'], ['La Peñita de Jaltemba', 'COMPOSTELA'], ['Rincón de Guayabitos', 'COMPOSTELA'],
+    ['Rosamorada', 'SANTIAGO IXCUINTLA'], ['Ruiz Nay.', 'SANTIAGO IXCUINTLA'], ['Tuxpan Nay.', 'SANTIAGO IXCUINTLA'], ['Huajicori', 'ACAPONETA'], ['La Yesca', 'HOSTOTIPAQUILLO'],
+    ['Minatitlán', 'MINATITLAN'], ['Ixtlahuacán', 'IXTLAHUACAN'], ['Frontera Comalapa', 'FRONTERA COMALAPA'], ['Comalapa Chis.', 'FRONTERA COMALAPA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Cuauhtémoc', 'San Blas', 'Ahuacatlán', 'Jala', 'Tuxpan', 'Las Varas', 'Del Nayar']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
+test('ciudadDeSucursal(): municipios de Aguascalientes a la vecina más cercana (4.19.88)', () => {
+  for (const [n, c] of [['San Francisco de los Romo', 'AGUASCALIENTES'], ['San Fco. de los Romo', 'AGUASCALIENTES'], ['Cosío', 'RINCON DE ROMOS'], ['Cosío Ags.', 'RINCON DE ROMOS'],
+    ['Asientos Ags.', 'TEPEZALA'], ['Asientos Aguascalientes', 'TEPEZALA'], ['San José de Gracia Ags.', 'PABELLON DE ARTEAGA'], ['Pabellón Ags.', 'PABELLON DE ARTEAGA'],
+    ['Jesús María Ags.', 'AGUASCALIENTES'], ['El Llano Ags.', 'AGUASCALIENTES'], ['Rincón de Romos', 'RINCON DE ROMOS'], ['Calvillo', 'CALVILLO']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Jesús María', 'Asientos', 'El Llano', 'San José de Gracia', 'Pabellón', 'Romo']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
+test('ciudadDeSucursal(): municipios de Guanajuato a la vecina más cercana; San Luis de la Paz ya no en SLP (4.19.85)', () => {
+  for (const [n, c] of [['San Luis de la Paz', 'SAN JOSE ITURBIDE'], ['SUC SAN LUIS DE LA PAZ GTO.', 'SAN JOSE ITURBIDE'], ['San Miguel de Allende Gto.', 'DOLORES HIDALGO'], ['Sn. Miguel de Allende', 'DOLORES HIDALGO'],
+    ['San Diego de la Unión', 'DOLORES HIDALGO'], ['San Felipe Gto.', 'DOLORES HIDALGO'], ['San Francisco del Rincón', 'PURISIMA DEL RINCON'], ['San Fco. del Rincón', 'PURISIMA DEL RINCON'],
+    ['Doctor Mora', 'SAN JOSE ITURBIDE'], ['Santa Catarina Gto.', 'SAN JOSE ITURBIDE'], ['Tierra Blanca Gto.', 'SAN JOSE ITURBIDE'], ['Victoria Gto.', 'SAN JOSE ITURBIDE'],
+    ['Abasolo Gto.', 'HUANIMARO'], ['Comonfort Gto.', 'CELAYA'], ['Villagrán Gto.', 'CORTAZAR'], ['Jaral del Progreso', 'VALLE DE SANTIAGO'], ['Pueblo Nuevo Gto.', 'IRAPUATO'],
+    ['Guanajuato Capital', 'SILAO'], ['Santa Catarina', 'MONTERREY'], ['San Luis', 'SAN LUIS POTOSI'], ['Tierra Blanca', 'TIERRA BLANCA'], ['Victoria', 'CIUDAD VICTORIA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Comonfort', 'Abasolo', 'Allende', 'San Miguel', 'Villagrán', 'San Felipe', 'Pueblo Nuevo', 'San Francisco', 'Guanajuato', 'San Diego']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(CIUDAD_POR_ESTADO.GUANAJUATO, 'LEON');
+});
+test('ciudadDeSucursal(): Santa María del Oro sólo con estado (Jal. → Quitupan, Nay. → Tepic) (4.19.84)', () => {
+  for (const [n, c] of [['Santa María del Oro Jal.', 'QUITUPAN'], ['SUC SANTA MARIA DEL ORO JALISCO', 'QUITUPAN'], ['Sta. María del Oro Jal.', 'QUITUPAN'], ['Manuel M. Diéguez', 'QUITUPAN'],
+    ['Santa María del Oro Nay.', 'TEPIC'], ['Santa Maria del Oro Nayarit', 'TEPIC'], ['Quitupan', 'QUITUPAN'], ['Tepic', 'TEPIC']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Santa María del Oro', 'Del Oro', 'Santa María', 'El Oro']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
+test('ciudadDeSucursal(): municipios de Jalisco que faltaban, San Juanito de Escobedo ya no en Monterrey (4.19.83)', () => {
+  for (const [n, c] of [['San Juan de los Lagos', 'JALOSTOTITLAN'], ['SUC SAN JUAN DE LOS LAGOS JAL.', 'JALOSTOTITLAN'], ['San Juanito de Escobedo', 'AHUALULCO DE MERCADO'],
+    ['Tamazula de Gordiano', 'TAMAZULA DE GORDIANO'], ['Tamazula Jal.', 'TAMAZULA DE GORDIANO'], ['Zapotitlán de Vadillo', 'TUXCACUESCO'], ['San Ignacio Cerro Gordo', 'ARANDAS'],
+    ['San Cristóbal de la Barranca', 'IXTLAHUACAN DEL RIO'], ['Santa María de los Ángeles', 'COLOTLAN'], ['Cocula Jal.', 'VILLA CORONA'], ['Atoyac Jalisco', 'SAYULA'],
+    ['Degollado Jal.', 'AYOTLAN'], ['El Arenal Jal.', 'AMATITAN'], ['Gómez Farías Jal.', 'CIUDAD GUZMAN'], ['Jesús María Jal.', 'ARANDAS'], ['La Huerta Jal.', 'CASIMIRO CASTILLO'],
+    ['Magdalena Jal.', 'TEQUILA'], ['San Gabriel Jal.', 'TUXCACUESCO'], ['Tuxpan Jal.', 'CIUDAD GUZMAN'], ['Tolimán Jal.', 'TUXCACUESCO'], ['Villa Guerrero Jal.', 'TOTATICHE'],
+    ['Villa Hidalgo Jal.', 'TEOCALTICHE'], ['Cuautla Jal.', 'ATENGO'], ['Ayutla Jal.', 'ATENGO'], ['San Marcos Jal.', 'ETZATLAN'], ['El Limón Jal.', 'EL GRULLO'],
+    ['Escobedo', 'MONTERREY'], ['Lagos de Moreno', 'LAGOS DE MORENO'], ['Cuautla', 'CUAUTLA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['Tamazula', 'Gordiano', 'Cocula', 'Atoyac', 'Magdalena', 'Jesús María', 'Tuxpan', 'Villa Guerrero', 'San Gabriel', 'San Marcos', 'Cerro Gordo']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(CIUDADES['TAMAZULA DE GORDIANO'].estado, 'JALISCO'); assert.equal(nombreCiudad('TAMAZULA DE GORDIANO'), 'Tamazula de Gordiano');
+  assert.equal(CIUDAD_POR_ESTADO.JALISCO, 'GUADALAJARA');
+});
+test('ciudadDeSucursal(): San Sebastián del Oeste, Concepción de Buenos Aires, La Manzanilla de la Paz y San Diego de Alejandría (4.19.82)', () => {
+  for (const [n, c] of [['San Sebastián del Oeste', 'MASCOTA'], ['SAN SEBASTIAN DEL OESTE JAL.', 'MASCOTA'], ['Concepción de Buenos Aires', 'MAZAMITLA'],
+    ['Concepcion de Buenos Aires Jal', 'MAZAMITLA'], ['La Manzanilla de la Paz', 'MAZAMITLA'], ['La Manzanilla Jal.', 'MAZAMITLA'],
+    ['San Diego de Alejandría', 'SAN JULIAN'], ['San Diego de Alejandria Jal.', 'SAN JULIAN'], ['La Paz', 'LA PAZ'], ['Manzanillo', 'MANZANILLO']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['San Sebastián', 'Buenos Aires', 'San Diego', 'Alejandría', 'Concepción', 'Oeste', 'La Manzanilla']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+});
+test('ciudadDeSucursal(): Cuautitlán de García Barragán y Ejutla (Jal.) ya no caen en CDMX / Oaxaca (4.19.81)', () => {
+  for (const [n, c] of [['Cuautitlán de García Barragán', 'CASIMIRO CASTILLO'], ['SUC CUAUTITLAN DE GARCIA BARRAGAN JAL', 'CASIMIRO CASTILLO'], ['Cuautitlán Jal.', 'CASIMIRO CASTILLO'],
+    ['Ejutla Jal.', 'EL GRULLO'], ['EJUTLA JALISCO', 'EL GRULLO'], ['Cuautitlán Izcalli', 'CIUDAD DE MEXICO'], ['CUAUTITLAN', 'CIUDAD DE MEXICO'],
+    ['Ejutla de Crespo', 'EJUTLA'], ['EJUTLA', 'EJUTLA'], ['Ejutla Oax.', 'EJUTLA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(CIUDAD_POR_ESTADO.JALISCO, 'GUADALAJARA');
+});
+test('ciudadDeSucursal(): Ixtlahuacán del Río, Ahualulco de Mercado, Bolaños y Teocuitatlán (4.19.80)', () => {
+  for (const [n, c] of [['Ixtlahuacán del Río', 'IXTLAHUACAN DEL RIO'], ['IXTLAHUACAN DEL RIO JAL', 'IXTLAHUACAN DEL RIO'], ['Ixtlahuacán de los Membrillos', 'IXTLAHUACAN'],
+    ['Ahualulco de Mercado', 'AHUALULCO DE MERCADO'], ['Ahualulco Jal.', 'AHUALULCO DE MERCADO'], ['Bolaños Jal.', 'BOLANOS'], ['BOLANOS', 'BOLANOS'],
+    ['Teocuitatlán de Corona', 'TEOCUITATLAN'], ['TEOCUITATLAN JAL', 'TEOCUITATLAN'], ['GUADALAJARA', 'GUADALAJARA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['AHUALULCO', 'MERCADO']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('IXTLAHUACAN DEL RIO'), 'Ixtlahuacán del Río'); assert.equal(nombreCiudad('BOLANOS'), 'Bolaños');
+  assert.equal(nombreCiudad('TEOCUITATLAN'), 'Teocuitatlán'); assert.equal(nombreCiudad('AHUALULCO DE MERCADO'), 'Ahualulco de Mercado');
+  assert.equal(CIUDAD_POR_ESTADO.JALISCO, 'GUADALAJARA');
+});
+test('ciudadDeSucursal(): Huejúcar, Chimaltitán, Mixtlán, Guachinango, Cabo Corrientes, Atemajac de Brizuela, Juchitlán y Atengo (4.19.79)', () => {
+  for (const [n, c] of [['Huejúcar Jal.', 'HUEJUCAR'], ['CHIMALTITAN', 'CHIMALTITAN'], ['Mixtlán', 'MIXTLAN'], ['Guachinango Jal.', 'GUACHINANGO'], ['Cabo Corrientes', 'CABO CORRIENTES'],
+    ['El Tuito', 'CABO CORRIENTES'], ['SUC EL TUITO JAL', 'CABO CORRIENTES'], ['Atemajac de Brizuela', 'ATEMAJAC DE BRIZUELA'], ['Atemajac Jal.', 'ATEMAJAC DE BRIZUELA'],
+    ['Juchitlán Jal.', 'JUCHITLAN'], ['ATENGO', 'ATENGO'], ['JUCHITAN', 'JUCHITAN'], ['Juchitán de Zaragoza', 'JUCHITAN'], ['AMECA', 'AMECA'], ['GUADALAJARA', 'GUADALAJARA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['CABO', 'CORRIENTES', 'ATEMAJAC', 'BRIZUELA']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('MIXTLAN'), 'Mixtlán'); assert.equal(nombreCiudad('JUCHITLAN'), 'Juchitlán'); assert.equal(nombreCiudad('HUEJUCAR'), 'Huejúcar');
+  assert.equal(nombreCiudad('CHIMALTITAN'), 'Chimaltitán'); assert.equal(nombreCiudad('ATEMAJAC DE BRIZUELA'), 'Atemajac de Brizuela');
+  assert.equal(CIUDAD_POR_ESTADO.JALISCO, 'GUADALAJARA');
+});
+test('ciudadDeSucursal(): Tonaya, Tuxcacuesco, Atenguillo, Zapotlán del Rey, Unión de San Antonio, Cañadas de Obregón, Valle de Guadalupe, Casimiro Castillo y Villa Purificación (4.19.78)', () => {
+  for (const [n, c] of [['Tonaya Jal.', 'TONAYA'], ['TUXCACUESCO', 'TUXCACUESCO'], ['Atenguillo', 'ATENGUILLO'], ['Zapotlán del Rey', 'ZAPOTLAN DEL REY'], ['ZAPOTLAN DEL REY JAL', 'ZAPOTLAN DEL REY'],
+    ['Unión de San Antonio', 'UNION DE SAN ANTONIO'], ['Cañadas de Obregón', 'CANADAS DE OBREGON'], ['Cañadas Jal.', 'CANADAS DE OBREGON'], ['SUC VALLE DE GUADALUPE', 'VALLE DE GUADALUPE'],
+    ['Casimiro Castillo Jal.', 'CASIMIRO CASTILLO'], ['La Resolana', 'CASIMIRO CASTILLO'], ['Villa Purificación', 'VILLA PURIFICACION'], ['Purificación Jal.', 'VILLA PURIFICACION'],
+    ['CIUDAD OBREGON', 'CIUDAD OBREGON'], ['OBREGON', 'CIUDAD OBREGON'], ['ZAPOTLANEJO', 'ZAPOTLANEJO'], ['CD GUZMAN', 'CIUDAD GUZMAN'], ['VALLE DE JUAREZ', 'VALLE DE JUAREZ'], ['GUADALAJARA', 'GUADALAJARA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('GUADALUPE').ciudad, 'MONTERREY');
+  for (const n of ['SAN ANTONIO', 'ANTONIO', 'DEL REY', 'CASTILLO', 'CASIMIRO', 'PURIFICACION', 'DE OBREGON']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('CANADAS DE OBREGON'), 'Cañadas de Obregón'); assert.equal(nombreCiudad('ZAPOTLAN DEL REY'), 'Zapotlán del Rey');
+  assert.equal(nombreCiudad('UNION DE SAN ANTONIO'), 'Unión de San Antonio'); assert.equal(nombreCiudad('VILLA PURIFICACION'), 'Villa Purificación');
+  assert.equal(CIUDAD_POR_ESTADO.JALISCO, 'GUADALAJARA');
+});
+test('ciudadDeSucursal(): Mexticacán, Techaluta, Amacueca, Chiquilistlán, Mezquitic, Totatiche, Quitupan, Valle de Juárez, Jilotlán y El Salto (4.19.77)', () => {
+  for (const [n, c] of [['Mexticacán Jal.', 'MEXTICACAN'], ['Techaluta de Montenegro', 'TECHALUTA'], ['AMACUECA', 'AMACUECA'], ['Chiquilistlán Jal.', 'CHIQUILISTLAN'],
+    ['Mezquitic', 'MEZQUITIC'], ['COPPEL TOTATICHE', 'TOTATICHE'], ['Quitupan Jal.', 'QUITUPAN'], ['Valle de Juárez', 'VALLE DE JUAREZ'], ['SUC VALLE DE JUAREZ', 'VALLE DE JUAREZ'],
+    ['Valle de Juárez Jal.', 'VALLE DE JUAREZ'], ['Jilotlán de los Dolores', 'JILOTLAN'], ['JILOTLAN JAL', 'JILOTLAN'], ['El Salto Jal.', 'GUADALAJARA'],
+    ['CD JUAREZ', 'CIUDAD JUAREZ'], ['JUAREZ', 'CIUDAD JUAREZ'], ['SUC JUAREZ', 'CIUDAD JUAREZ'], ['VALLE DE BRAVO', 'VALLE DE BRAVO'], ['TLAJOMULCO', 'GUADALAJARA'], ['GUADALAJARA', 'GUADALAJARA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['VALLE', 'VALLE DE', 'DOLORES', 'EL SALTO', 'ATEMAJAC']) assert.notEqual(ciudadDeSucursal(n).ciudad, 'VALLE DE JUAREZ', n);
+  assert.equal(ciudadDeSucursal('EL SALTO').ciudad, null); assert.equal(ciudadDeSucursal('ATEMAJAC').ciudad, null);
+  assert.equal(nombreCiudad('MEXTICACAN'), 'Mexticacán'); assert.equal(nombreCiudad('CHIQUILISTLAN'), 'Chiquilistlán');
+  assert.equal(nombreCiudad('VALLE DE JUAREZ'), 'Valle de Juárez'); assert.equal(nombreCiudad('JILOTLAN'), 'Jilotlán');
+  assert.equal(CIUDAD_POR_ESTADO.JALISCO, 'GUADALAJARA');
+});
+test('ciudadDeSucursal(): Amatitán, Hostotipaquillo, Acatlán de Juárez, Villa Corona, San Martín Hidalgo, Unión de Tula, Tenamaxtlán, Ixtlahuacán de los Membrillos, Juanacatlán, Ayotlán, Ojocaliente y Moyahua (4.19.76)', () => {
+  for (const [n, c] of [['Amatitán Jal.', 'AMATITAN'], ['Hostotipaquillo', 'HOSTOTIPAQUILLO'], ['Acatlán de Juárez', 'ACATLAN DE JUAREZ'], ['Acatlán Jal.', 'ACATLAN DE JUAREZ'],
+    ['Villa Corona Jal.', 'VILLA CORONA'], ['San Martín Hidalgo', 'SAN MARTIN HIDALGO'], ['Unión de Tula', 'UNION DE TULA'], ['Tenamaxtlán Jal.', 'TENAMAXTLAN'],
+    ['Ixtlahuacán de los Membrillos', 'IXTLAHUACAN'], ['Ixtlahuacán Jal.', 'IXTLAHUACAN'], ['IXTLAHUACAN', 'IXTLAHUACAN'], ['COPPEL JUANACATLAN', 'JUANACATLAN'],
+    ['Ayotlán Jal.', 'AYOTLAN'], ['Ojocaliente Zac.', 'OJOCALIENTE'], ['Moyahua de Estrada', 'MOYAHUA'],
+    ['TULA', 'TULA'], ['TULA HGO', 'TULA'], ['CD JUAREZ', 'CIUDAD JUAREZ'], ['SAN MARTIN TEXMELUCAN', 'TEXMELUCAN'], ['IXTLAHUACA', 'IXTLAHUACA'],
+    ['GUADALAJARA', 'GUADALAJARA'], ['ZACATECAS', 'ZACATECAS']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['ACATLAN', 'MEMBRILLOS', 'UNION', 'SAN MARTIN', 'CORONA']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('ACATLAN DE JUAREZ'), 'Acatlán de Juárez'); assert.equal(nombreCiudad('UNION DE TULA'), 'Unión de Tula');
+  assert.equal(nombreCiudad('IXTLAHUACAN'), 'Ixtlahuacán'); assert.equal(nombreCiudad('SAN MARTIN HIDALGO'), 'San Martín Hidalgo');
+  for (const [e, c] of [['JALISCO', 'GUADALAJARA'], ['ZACATECAS', 'ZACATECAS']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Tala, Encarnación de Díaz, Tizapán el Alto, Huejuquilla, Cuquío, Jerécuaro, Tarandacuao, Manuel Doblado, Purísima del Rincón, Juventino Rosas y Villa de Reyes (4.19.75)', () => {
+  for (const [n, c] of [['Tala Jal.', 'TALA'], ['COPPEL TALA', 'TALA'], ['Encarnación de Díaz', 'ENCARNACION DE DIAZ'], ['Encarnación Jal.', 'ENCARNACION DE DIAZ'],
+    ['Tizapán el Alto', 'TIZAPAN EL ALTO'], ['Tizapán Jal.', 'TIZAPAN EL ALTO'], ['Huejuquilla', 'HUEJUQUILLA EL ALTO'], ['Cuquío Jal.', 'CUQUIO'],
+    ['Jerécuaro Gto.', 'JERECUARO'], ['Tarandacuao', 'TARANDACUAO'], ['Cd. Manuel Doblado', 'MANUEL DOBLADO'], ['Purísima del Rincón', 'PURISIMA DEL RINCON'],
+    ['Purísima Gto.', 'PURISIMA DEL RINCON'], ['Santa Cruz de Juventino Rosas', 'JUVENTINO ROSAS'], ['Villa de Reyes SLP', 'VILLA DE REYES'],
+    ['TIZAPAN EL ALTO JAL', 'TIZAPAN EL ALTO'], ['ATIZAPAN', 'CIUDAD DE MEXICO'], ['SALINA CRUZ', 'SALINA CRUZ'], ['GUADALAJARA', 'GUADALAJARA'], ['CELAYA', 'CELAYA'],
+    ['SAN LUIS POTOSI', 'SAN LUIS POTOSI']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['TIZAPAN', 'DIAZ', 'MANUEL', 'ROSAS', 'REYES', 'VILLA', 'VILLA DE', 'DEL RINCON', 'SANTA CRUZ']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('ENCARNACION DE DIAZ'), 'Encarnación de Díaz'); assert.equal(nombreCiudad('PURISIMA DEL RINCON'), 'Purísima del Rincón');
+  assert.equal(nombreCiudad('TIZAPAN EL ALTO'), 'Tizapán el Alto'); assert.equal(nombreCiudad('CUQUIO'), 'Cuquío'); assert.equal(nombreCiudad('JERECUARO'), 'Jerécuaro');
+  for (const [e, c] of [['JALISCO', 'GUADALAJARA'], ['GUANAJUATO', 'LEON'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Apaseo el Grande/el Alto, Coroneo, Santiago Ixcuintla, Tuxcueca, Tonila, Atotonilco el Alto y San Julián (4.19.74)', () => {
+  for (const [n, c] of [['Apaseo el Grande', 'APASEO EL GRANDE'], ['APASEO GTO', 'APASEO EL GRANDE'], ['Apaseo', 'APASEO EL GRANDE'], ['COPPEL APASEO EL ALTO', 'APASEO EL ALTO'],
+    ['Coroneo Gto.', 'CORONEO'], ['Santiago Ixcuintla Nay.', 'SANTIAGO IXCUINTLA'], ['Stgo. Ixcuintla', 'SANTIAGO IXCUINTLA'], ['Tuxcueca Jal.', 'TUXCUECA'],
+    ['Tonila', 'TONILA'], ['Atotonilco el Alto', 'ATOTONILCO EL ALTO'], ['Atotonilco Jal.', 'ATOTONILCO EL ALTO'], ['San Julián Jal.', 'SAN JULIAN'],
+    ['ZAPOTLAN EL GRANDE', 'CIUDAD GUZMAN'], ['SAN MIGUEL EL ALTO', 'SAN MIGUEL EL ALTO'], ['TULA HGO', 'TULA'], ['CELAYA', 'CELAYA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['GRANDE', 'EL GRANDE', 'JULIAN', 'ATOTONILCO']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('APASEO EL GRANDE'), 'Apaseo el Grande'); assert.equal(nombreCiudad('SAN JULIAN'), 'San Julián'); assert.equal(nombreCiudad('SANTIAGO IXCUINTLA'), 'Santiago Ixcuintla');
+  for (const [e, c] of [['JALISCO', 'GUADALAJARA'], ['GUANAJUATO', 'LEON'], ['NAYARIT', 'TEPIC']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Tecolotlán, Tomatlán, Pihuamo, Acatic, Teuchitlán, Tarimoro, Cuerámaro y Huanímaro (4.19.73)', () => {
+  for (const [n, c] of [['Tecolotlán Jal.', 'TECOLOTLAN'], ['Tomatlán Jal.', 'TOMATLAN'], ['COPPEL TOMATLAN', 'TOMATLAN'], ['Pihuamo Jal.', 'PIHUAMO'],
+    ['Acatic Jal.', 'ACATIC'], ['Teuchitlán', 'TEUCHITLAN'], ['Tarimoro Gto.', 'TARIMORO'], ['Cuerámaro Gto.', 'CUERAMARO'], ['Huanímaro', 'HUANIMARO'],
+    ['GUADALAJARA', 'GUADALAJARA'], ['CELAYA', 'CELAYA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(nombreCiudad('TECOLOTLAN'), 'Tecolotlán'); assert.equal(nombreCiudad('CUERAMARO'), 'Cuerámaro'); assert.equal(nombreCiudad('HUANIMARO'), 'Huanímaro');
+  for (const [e, c] of [['JALISCO', 'GUADALAJARA'], ['GUANAJUATO', 'LEON']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Peribán, Tocumbo, Tepalcingo, Jonacatepec, Huitzuco, Otumba, Metztitlán, Molango y Kantunilkín (4.19.72)', () => {
+  for (const [n, c] of [['Peribán Mich.', 'PERIBAN'], ['Peribán de Ramos', 'PERIBAN'], ['Tocumbo Mich.', 'TOCUMBO'], ['Tepalcingo Mor.', 'TEPALCINGO'],
+    ['Jonacatepec de Leandro Valle', 'JONACATEPEC'], ['Huitzuco de los Figueroa', 'HUITZUCO'], ['Huitzuco Gro.', 'HUITZUCO'], ['Otumba Edo. Mex.', 'OTUMBA'],
+    ['Otumba de Gómez Farías', 'OTUMBA'], ['Metztitlán Hgo.', 'METZTITLAN'], ['Molango de Escamilla', 'MOLANGO'], ['Kantunilkín Q. Roo', 'KANTUNILKIN'],
+    ['COPPEL MOLANGO', 'MOLANGO'], ['CUERNAVACA', 'CUERNAVACA'], ['CANCUN', 'CANCUN']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(nombreCiudad('METZTITLAN'), 'Metztitlán'); assert.equal(nombreCiudad('KANTUNILKIN'), 'Kantunilkín'); assert.equal(nombreCiudad('PERIBAN'), 'Peribán');
+  for (const [e, c] of [['MICHOACAN', 'MORELIA'], ['ESTADO DE MEXICO', 'TOLUCA'], ['GUERRERO', 'ACAPULCO']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Ozuluama, Tamiahua, Tempoal, Chicontepec, Tlalixcoyan, Badiraguato, Choix, Etchojoa y Tancítaro (4.19.71)', () => {
+  for (const [n, c] of [['Ozuluama Ver.', 'OZULUAMA'], ['Ozuluama de Mascareñas', 'OZULUAMA'], ['Tamiahua Ver.', 'TAMIAHUA'], ['COPPEL TAMIAHUA', 'TAMIAHUA'],
+    ['Tempoal de Sánchez', 'TEMPOAL'], ['Chicontepec de Tejeda', 'CHICONTEPEC'], ['Chicontepec Ver.', 'CHICONTEPEC'], ['Tlalixcoyan Ver.', 'TLALIXCOYAN'],
+    ['Badiraguato Sin.', 'BADIRAGUATO'], ['Choix Sin.', 'CHOIX'], ['Etchojoa Son.', 'ETCHOJOA'], ['Tancítaro Mich.', 'TANCITARO'],
+    ['VERACRUZ', 'VERACRUZ'], ['CULIACAN', 'CULIACAN']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(nombreCiudad('TANCITARO'), 'Tancítaro'); assert.equal(nombreCiudad('CHICONTEPEC'), 'Chicontepec');
+  for (const [e, c] of [['VERACRUZ', 'VERACRUZ'], ['SINALOA', 'CULIACAN'], ['MICHOACAN', 'MORELIA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Huamuxtitlán, Coyuca de Benítez, Atoyac de Álvarez, Tixtla, Cd. Altamirano, Chietla, Ajalpan, Coalcomán y Tlalpujahua (4.19.70)', () => {
+  for (const [n, c] of [['Huamuxtitlán Gro.', 'HUAMUXTITLAN'], ['Coyuca de Benítez', 'COYUCA DE BENITEZ'], ['Atoyac de Álvarez', 'ATOYAC DE ALVAREZ'], ['Atoyac Gro.', 'ATOYAC DE ALVAREZ'],
+    ['Tixtla de Guerrero', 'TIXTLA'], ['COPPEL TIXTLA', 'TIXTLA'], ['Cd. Altamirano', 'CIUDAD ALTAMIRANO'], ['Pungarabato', 'CIUDAD ALTAMIRANO'], ['Chietla Pue.', 'CHIETLA'],
+    ['Ajalpan', 'AJALPAN'], ['Coalcomán de Vázquez Pallares', 'COALCOMAN'], ['Tlalpujahua de Rayón', 'TLALPUJAHUA'], ['Villa de Álvarez', 'COLIMA'], ['ALTAMIRA', 'TAMPICO'],
+    ['ACAPULCO', 'ACAPULCO'], ['CIUDAD', 'CIUDAD DE MEXICO']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['ATOYAC', 'COYUCA', 'ALTAMIRANO', 'ALVAREZ', 'BENITEZ']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(ciudadDeSucursal('Coyuca de Catalán').ciudad, 'CIUDAD ALTAMIRANO'); // 4.19.108
+  assert.equal(nombreCiudad('COYUCA DE BENITEZ'), 'Coyuca de Benítez'); assert.equal(nombreCiudad('HUAMUXTITLAN'), 'Huamuxtitlán'); assert.equal(nombreCiudad('COALCOMAN'), 'Coalcomán');
+  for (const [e, c] of [['GUERRERO', 'ACAPULCO'], ['PUEBLA', 'PUEBLA'], ['MICHOACAN', 'MORELIA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Axochiapan, Tlaltizapán, Puente de Ixtla, Tlaxco, Tepeapulco, Teocelo, Mapastepec, Escuintla, Frontera Comalapa, Olinalá y Chalco (4.19.69)', () => {
+  for (const [n, c] of [['Axochiapan Mor.', 'AXOCHIAPAN'], ['Tlaltizapán de Zapata', 'TLALTIZAPAN'], ['Puente de Ixtla', 'PUENTE DE IXTLA'], ['Puente de Ixtla Mor.', 'PUENTE DE IXTLA'],
+    ['Tlaxco', 'TLAXCO'], ['Tlaxco Tlax.', 'TLAXCO'], ['TLAXCOAPAN', 'TLAXCOAPAN'], ['Tlaxcoapan Hgo.', 'TLAXCOAPAN'], ['Tepeapulco Hgo.', 'TEPEAPULCO'], ['Teocelo Ver.', 'TEOCELO'],
+    ['Mapastepec Chis.', 'MAPASTEPEC'], ['Escuintla Chis.', 'ESCUINTLA'], ['Frontera Comalapa', 'FRONTERA COMALAPA'], ['Comalapa Chis.', 'FRONTERA COMALAPA'], ['Olinalá Gro.', 'OLINALA'],
+    ['Chalco', 'CIUDAD DE MEXICO'], ['Valle de Chalco', 'CIUDAD DE MEXICO'], ['TLAXCALA CENTRO', 'TLAXCALA'], ['CUERNAVACA', 'CUERNAVACA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['FRONTERA', 'PUENTE', 'PUENTE DE']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('OLINALA'), 'Olinalá'); assert.equal(nombreCiudad('TLALTIZAPAN'), 'Tlaltizapán'); assert.equal(nombreCiudad('PUENTE DE IXTLA'), 'Puente de Ixtla');
+  for (const [e, c] of [['MORELOS', 'CUERNAVACA'], ['TLAXCALA', 'TLAXCALA'], ['CHIAPAS', 'TUXTLA GUTIERREZ'], ['GUERRERO', 'ACAPULCO']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Misantla, Tierra Blanca, San Andrés Tuxtla, Loma Bonita, Matías Romero, Zaachila, Ejutla, Putla y Metepec (4.19.68)', () => {
+  for (const [n, c] of [['Misantla Ver.', 'MISANTLA'], ['COPPEL MISANTLA', 'MISANTLA'], ['Tierra Blanca Ver.', 'TIERRA BLANCA'], ['San Andrés Tuxtla', 'SAN ANDRES TUXTLA'],
+    ['SAN ANDRES TUXTLA CENTRO', 'SAN ANDRES TUXTLA'], ['Sn. Andrés Tuxtla', 'SAN ANDRES TUXTLA'], ['Loma Bonita Oax.', 'LOMA BONITA'], ['Cd. Matías Romero', 'MATIAS ROMERO'],
+    ['Matías Romero Avendaño', 'MATIAS ROMERO'], ['Villa de Zaachila', 'ZAACHILA'], ['Ejutla de Crespo', 'EJUTLA'], ['Putla Villa de Guerrero', 'PUTLA'], ['Metepec', 'TOLUCA'],
+    ['GALERIAS METEPEC', 'TOLUCA'], ['TUXTLA', 'TUXTLA GUTIERREZ'], ['TUXTLA GTZ', 'TUXTLA GUTIERREZ'], ['NICOLAS ROMERO', 'CIUDAD DE MEXICO'], ['OAXACA CENTRO', 'OAXACA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['TIERRA', 'BLANCA', 'LOMA', 'BONITA', 'ROMERO', 'MATIAS', 'SAN ANDRES', 'ANDRES']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('SAN ANDRES TUXTLA'), 'San Andrés Tuxtla'); assert.equal(nombreCiudad('MATIAS ROMERO'), 'Matías Romero'); assert.equal(nombreCiudad('TIERRA BLANCA'), 'Tierra Blanca');
+  for (const [e, c] of [['VERACRUZ', 'VERACRUZ'], ['OAXACA', 'OAXACA'], ['ESTADO DE MEXICO', 'TOLUCA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Jamay, Chalchihuites, Tecozautla, Altotonga, Naolinco, Zongolica y Cuetzalan (4.19.67)', () => {
+  for (const [n, c] of [['Jamay Jal.', 'JAMAY'], ['COPPEL JAMAY', 'JAMAY'], ['Chalchihuites Zac.', 'CHALCHIHUITES'], ['Tecozautla Hgo.', 'TECOZAUTLA'], ['Altotonga Ver.', 'ALTOTONGA'],
+    ['Naolinco de Victoria', 'NAOLINCO'], ['Zongolica Ver.', 'ZONGOLICA'], ['Cuetzalan del Progreso', 'CUETZALAN'], ['Cuetzalan Pue.', 'CUETZALAN'],
+    ['GUADALAJARA CENTRO', 'GUADALAJARA'], ['XALAPA CENTRO', 'XALAPA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['PROGRESO', 'VICTORIA']) assert.notEqual(ciudadDeSucursal(n).ciudad, n === 'PROGRESO' ? 'CUETZALAN' : 'NAOLINCO', n);
+  for (const [e, c] of [['JALISCO', 'GUADALAJARA'], ['VERACRUZ', 'VERACRUZ'], ['PUEBLA', 'PUEBLA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+  for (const [e, c] of [['ZACATECAS', 'CHALCHIHUITES'], ['HIDALGO', 'TECOZAUTLA']]) assert.notEqual(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Tlacotalpan, Tezonapa, Ixtepec, Mocorito, Zacatelco, Acatzingo, Cuitzeo y Tlaxcoapan (4.19.66)', () => {
+  for (const [n, c] of [['Tlacotalpan Ver.', 'TLACOTALPAN'], ['COPPEL TLACOTALPAN', 'TLACOTALPAN'], ['Tezonapa Ver.', 'TEZONAPA'], ['Ciudad Ixtepec', 'IXTEPEC'], ['Cd. Ixtepec Oax.', 'IXTEPEC'],
+    ['Ixtepec Oax.', 'IXTEPEC'], ['Mocorito Sin.', 'MOCORITO'], ['Zacatelco Tlax.', 'ZACATELCO'], ['Acatzingo de Hidalgo', 'ACATZINGO'], ['Acatzingo Pue.', 'ACATZINGO'],
+    ['Cuitzeo del Porvenir', 'CUITZEO'], ['Cuitzeo Mich.', 'CUITZEO'], ['Tlaxcoapan Hgo.', 'TLAXCOAPAN'],
+    ['VERACRUZ CENTRO', 'VERACRUZ'], ['OAXACA CENTRO', 'OAXACA'], ['PUEBLA CENTRO', 'PUEBLA'], ['CIUDAD ACUNA', 'CIUDAD ACUNA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['SERDAN', 'AQUILES SERDAN', 'PORVENIR']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  for (const [e, c] of [['VERACRUZ', 'VERACRUZ'], ['PUEBLA', 'PUEBLA'], ['SINALOA', 'CULIACAN']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+  for (const [e, c] of [['OAXACA', 'IXTEPEC'], ['TLAXCALA', 'ZACATELCO'], ['MICHOACAN', 'CUITZEO'], ['HIDALGO', 'TLAXCOAPAN']]) assert.notEqual(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Zacapoaxtla, Tlatlauquitepec, Tototlán, San Miguel el Alto, Ojuelos, Jocotitlán, Temoaya, Guachochi y Arriaga (4.19.65)', () => {
+  for (const [n, c] of [['Zacapoaxtla Pue.', 'ZACAPOAXTLA'], ['COPPEL ZACAPOAXTLA', 'ZACAPOAXTLA'], ['Tlatlauquitepec Pue.', 'TLATLAUQUITEPEC'], ['Tototlán Jal.', 'TOTOTLAN'],
+    ['San Miguel el Alto Jal.', 'SAN MIGUEL EL ALTO'], ['AURRERA SAN MIGUEL EL ALTO', 'SAN MIGUEL EL ALTO'], ['Ojuelos de Jalisco', 'OJUELOS'], ['Jocotitlán Edo. Mex.', 'JOCOTITLAN'],
+    ['Temoaya Edo. Mex.', 'TEMOAYA'], ['Guachochi Chih.', 'GUACHOCHI'], ['Arriaga Chis.', 'ARRIAGA'], ['COPPEL ARRIAGA', 'ARRIAGA'],
+    ['GUADALAJARA CENTRO', 'GUADALAJARA'], ['TOLUCA CENTRO', 'TOLUCA'], ['PUEBLA CENTRO', 'PUEBLA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['SAN MIGUEL', 'ALTO', 'EL ALTO', 'MIGUEL', 'CIUDAD HIDALGO', 'LORETO']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('TOTOTLAN'), 'Tototlán'); assert.equal(nombreCiudad('JOCOTITLAN'), 'Jocotitlán'); assert.equal(nombreCiudad('SAN MIGUEL EL ALTO'), 'San Miguel el Alto');
+  for (const [e, c] of [['PUEBLA', 'PUEBLA'], ['JALISCO', 'GUADALAJARA'], ['ESTADO DE MEXICO', 'TOLUCA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+  for (const [e, c] of [['CHIHUAHUA', 'GUACHOCHI'], ['CHIAPAS', 'ARRIAGA']]) assert.notEqual(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Sabinas Hidalgo, Sabinas, Nueva Rosita, Cuatro Ciénegas, El Fuerte, Arandas, Colotlán y Cuencamé (4.19.64)', () => {
+  for (const [n, c] of [['Sabinas Hidalgo N.L.', 'SABINAS HIDALGO'], ['COPPEL SABINAS HIDALGO', 'SABINAS HIDALGO'], ['Sabinas Coah.', 'SABINAS'], ['AURRERA SABINAS', 'SABINAS'],
+    ['Nueva Rosita Coah.', 'NUEVA ROSITA'], ['San Juan de Sabinas', 'NUEVA ROSITA'], ['Cuatro Ciénegas de Carranza', 'CUATRO CIENEGAS'], ['Cuatrociénegas', 'CUATRO CIENEGAS'],
+    ['El Fuerte Sin.', 'EL FUERTE'],
+    ['Arandas Jal.', 'ARANDAS'], ['COPPEL ARANDAS', 'ARANDAS'], ['Colotlán Jal.', 'COLOTLAN'], ['Cuencamé de Ceniceros', 'CUENCAME'], ['Cuencamé Dgo.', 'CUENCAME'],
+    ['SAN LUIS POTOSI CENTRO', 'SAN LUIS POTOSI'], ['MONTERREY CUMBRES', 'MONTERREY']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['FRONTERA', 'EMPALME', 'CADEREYTA', 'TECOLOTLAN', 'LINARES']) assert.notEqual(ciudadDeSucursal(n).ciudad, n === 'TECOLOTLAN' ? 'COLOTLAN' : n, n);
+  assert.equal(nombreCiudad('CUATRO CIENEGAS'), 'Cuatro Ciénegas'); assert.equal(nombreCiudad('CUENCAME'), 'Cuencamé'); assert.equal(nombreCiudad('COLOTLAN'), 'Colotlán');
+  for (const [e, c] of [['NUEVO LEON', 'MONTERREY'], ['COAHUILA', 'SALTILLO'], ['SONORA', 'HERMOSILLO'], ['SINALOA', 'CULIACAN'], ['JALISCO', 'GUADALAJARA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+  assert.notEqual(CIUDAD_POR_ESTADO.DURANGO, 'CUENCAME', 'DURANGO no cambia');
+});
+test('ciudadDeSucursal(): Tepotzotlán, Acambay, Temascalcingo, Tangancícuaro, Tlahualilo, Mapimí, Charcas, Cedral y Elota (4.19.63)', () => {
+  for (const [n, c] of [['TEPOTZOTLAN', 'TEPOTZOTLAN'], ['Tepotzotlán Edo. Mex.', 'TEPOTZOTLAN'], ['Acambay de Ruiz Castañeda', 'ACAMBAY'], ['COPPEL ACAMBAY', 'ACAMBAY'], ['Temascalcingo Mex.', 'TEMASCALCINGO'],
+    ['Tangancícuaro de Arista', 'TANGANCICUARO'], ['Tangancícuaro Mich.', 'TANGANCICUARO'], ['Tlahualilo de Zaragoza', 'TLAHUALILO'], ['Mapimí Dgo.', 'MAPIMI'], ['Charcas SLP', 'CHARCAS'], ['CEDRAL SLP', 'CEDRAL'],
+    ['La Cruz de Elota', 'ELOTA'], ['Elota Sin.', 'ELOTA'], ['TOLUCA CENTRO', 'TOLUCA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['XICOTENCATL', 'LA CRUZ']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('TEPOTZOTLAN'), 'Tepotzotlán'); assert.equal(nombreCiudad('TANGANCICUARO'), 'Tangancícuaro'); assert.equal(nombreCiudad('MAPIMI'), 'Mapimí');
+  for (const [e, c] of [['ESTADO DE MEXICO', 'TOLUCA'], ['SINALOA', 'CULIACAN']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+  for (const [e, c] of [['MICHOACAN', 'TANGANCICUARO'], ['DURANGO', 'MAPIMI'], ['SAN LUIS POTOSI', 'CHARCAS']]) assert.notEqual(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Actopan, Zacualtipán, Jáltipan, Cerro Azul, Tepoztlán, Xochitepec, Múzquiz, Jilotepec, Santiago Papasquiaro y Canatlán (4.19.62)', () => {
+  for (const [n, c] of [['ACTOPAN', 'ACTOPAN'], ['Actopan Hgo.', 'ACTOPAN'], ['Zacualtipán de Ángeles', 'ZACUALTIPAN'], ['COPPEL ZACUALTIPAN', 'ZACUALTIPAN'], ['Jáltipan de Morelos', 'JALTIPAN'], ['Jáltipan Ver.', 'JALTIPAN'],
+    ['Cerro Azul Ver.', 'CERRO AZUL'], ['AURRERA CERRO AZUL', 'CERRO AZUL'], ['Tepoztlán Mor.', 'TEPOZTLAN'], ['Xochitepec Mor.', 'XOCHITEPEC'], ['Cd. Melchor Múzquiz', 'MUZQUIZ'], ['Múzquiz Coah.', 'MUZQUIZ'],
+    ['Jilotepec Edo. Mex.', 'JILOTEPEC'], ['Jilotepec de Molina Enríquez', 'JILOTEPEC'], ['Santiago Papasquiaro', 'SANTIAGO PAPASQUIARO'], ['Stgo. Papasquiaro Dgo.', 'SANTIAGO PAPASQUIARO'], ['Canatlán Dgo.', 'CANATLAN'],
+    ['PACHUCA CENTRO', 'PACHUCA'], ['DURANGO NORTE', 'DURANGO']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['CERRO', 'AZUL', 'SANTIAGO', 'MELCHOR']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(nombreCiudad('JALTIPAN'), 'Jáltipan'); assert.equal(nombreCiudad('SANTIAGO PAPASQUIARO'), 'Santiago Papasquiaro'); assert.equal(nombreCiudad('CANATLAN'), 'Canatlán'); assert.equal(nombreCiudad('MUZQUIZ'), 'Múzquiz');
+  for (const [e, c] of [['HIDALGO', CIUDAD_POR_ESTADO.HIDALGO], ['VERACRUZ', 'VERACRUZ'], ['ESTADO DE MEXICO', 'TOLUCA'], ['COAHUILA', 'SALTILLO']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+  assert.notEqual(CIUDAD_POR_ESTADO.HIDALGO, 'ACTOPAN'); assert.notEqual(CIUDAD_POR_ESTADO.DURANGO, 'CANATLAN'); assert.notEqual(CIUDAD_POR_ESTADO.MORELOS, 'TEPOZTLAN');
+});
+test('ciudadDeSucursal(): Calvillo, Rincón de Romos, Pabellón, Tepezalá, Juchipila, Valparaíso, Xilitla e Ixtlán del Río (4.19.61)', () => {
+  for (const [n, c] of [['CALVILLO', 'CALVILLO'], ['Calvillo Ags.', 'CALVILLO'], ['COPPEL CALVILLO', 'CALVILLO'], ['Rincón de Romos', 'RINCON DE ROMOS'], ['RINCON DE ROMOS AGS', 'RINCON DE ROMOS'],
+    ['Pabellón de Arteaga', 'PABELLON DE ARTEAGA'], ['PABELLON AGS', 'PABELLON DE ARTEAGA'], ['Tepezalá Ags.', 'TEPEZALA'], ['Juchipila Zac.', 'JUCHIPILA'], ['VALPARAISO ZAC', 'VALPARAISO'],
+    ['Xilitla SLP', 'XILITLA'], ['IXTLAN DEL RIO', 'IXTLAN DEL RIO'], ['Ixtlán Nay.', 'IXTLAN DEL RIO'], ['AGUASCALIENTES NORTE', 'AGUASCALIENTES']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['RINCON', 'PABELLON', 'ARTEAGA', 'DEL RIO', 'IXTLAN']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(ciudadDeSucursal('PABELLON POLANCO').ciudad, 'CIUDAD DE MEXICO'); // 4.19.111: centro comercial de CDMX, no Pabellón de Arteaga
+  assert.equal(nombreCiudad('PABELLON DE ARTEAGA'), 'Pabellón de Arteaga'); assert.equal(nombreCiudad('IXTLAN DEL RIO'), 'Ixtlán del Río'); assert.equal(nombreCiudad('TEPEZALA'), 'Tepezalá');
+  for (const [e, c] of [['AGUASCALIENTES', 'AGUASCALIENTES'], ['ZACATECAS', 'ZACATECAS'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['NAYARIT', 'TEPIC']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Tequila, Jalostotitlán, Poncitlán, Tapalpa, Mazamitla, Romita, Arcelia y Tecuala (4.19.60)', () => {
+  for (const [n, c] of [['TEQUILA', 'TEQUILA'], ['Tequila Jal.', 'TEQUILA'], ['Santiago de Tequila', 'TEQUILA'], ['Jalostotitlán Jal.', 'JALOSTOTITLAN'], ['COPPEL JALOSTOTITLAN', 'JALOSTOTITLAN'],
+    ['Poncitlán Jal.', 'PONCITLAN'], ['Tapalpa Jal.', 'TAPALPA'], ['AURRERA MAZAMITLA', 'MAZAMITLA'], ['Mazamitla Jal.', 'MAZAMITLA'], ['Romita Gto.', 'ROMITA'], ['COPPEL ROMITA', 'ROMITA'],
+    ['Arcelia Gro.', 'ARCELIA'], ['Tecuala Nay.', 'TECUALA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('GUADALAJARA CENTRO').ciudad, 'GUADALAJARA'); assert.equal(ciudadDeSucursal('SANTIAGO').ciudad, null);
+  assert.equal(nombreCiudad('JALOSTOTITLAN'), 'Jalostotitlán'); assert.equal(nombreCiudad('PONCITLAN'), 'Poncitlán'); assert.equal(nombreCiudad('TECUALA'), 'Tecuala');
+  for (const [e, c] of [['JALISCO', 'GUADALAJARA'], ['GUANAJUATO', 'LEON'], ['NAYARIT', 'TEPIC'], ['GUERRERO', CIUDAD_POR_ESTADO.GUERRERO]]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+  assert.notEqual(CIUDAD_POR_ESTADO.GUERRERO, 'ARCELIA');
+});
+test('ciudadDeSucursal(): La Barca, Jocotepec, Zapotiltic, Tecalitlán, Pochutla, Nochixtlán, Teloloapan, Cotija y Tepalcatepec (4.19.59)', () => {
+  for (const [n, c] of [['LA BARCA', 'LA BARCA'], ['La Barca Jal.', 'LA BARCA'], ['COPPEL LA BARCA', 'LA BARCA'], ['Jocotepec Jal.', 'JOCOTEPEC'], ['AURRERA JOCOTEPEC', 'JOCOTEPEC'],
+    ['Zapotiltic Jal.', 'ZAPOTILTIC'], ['Tecalitlán Jal.', 'TECALITLAN'], ['San Pedro Pochutla', 'POCHUTLA'], ['POCHUTLA OAX', 'POCHUTLA'], ['Asunción Nochixtlán', 'NOCHIXTLAN'],
+    ['Nochixtlán Oax.', 'NOCHIXTLAN'], ['Teloloapan Gro.', 'TELOLOAPAN'], ['Cotija de la Paz', 'COTIJA'], ['COTIJA MICH', 'COTIJA'], ['Tepalcatepec Mich.', 'TEPALCATEPEC']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('GUADALAJARA CENTRO').ciudad, 'GUADALAJARA'); assert.equal(ciudadDeSucursal('OAXACA CENTRO').ciudad, 'OAXACA');
+  assert.equal(nombreCiudad('LA BARCA'), 'La Barca'); assert.equal(nombreCiudad('NOCHIXTLAN'), 'Nochixtlán'); assert.equal(nombreCiudad('TECALITLAN'), 'Tecalitlán');
+  for (const [e, c] of [['JALISCO', 'GUADALAJARA'], ['OAXACA', CIUDAD_POR_ESTADO.OAXACA], ['GUERRERO', CIUDAD_POR_ESTADO.GUERRERO], ['MICHOACAN', 'MORELIA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+  for (const [e, c] of [['OAXACA', 'POCHUTLA'], ['OAXACA', 'NOCHIXTLAN'], ['GUERRERO', 'TELOLOAPAN']]) assert.notEqual(CIUDAD_POR_ESTADO[e], c);
+});
+test('ciudadDeSucursal(): Isla Mujeres, Santa Rosalía, Zapotlanejo, Armería, Etzatlán, Hopelchén, Talpa y El Grullo (4.19.58)', () => {
+  for (const [n, c] of [['ISLA MUJERES', 'ISLA MUJERES'], ['Isla Mujeres Q. Roo', 'ISLA MUJERES'], ['OXXO ISLA MUJERES', 'ISLA MUJERES'], ['Santa Rosalía BCS', 'SANTA ROSALIA'],
+    ['STA. ROSALIA', 'SANTA ROSALIA'], ['Zapotlanejo Jal.', 'ZAPOTLANEJO'], ['COPPEL ZAPOTLANEJO', 'ZAPOTLANEJO'], ['Armería Col.', 'ARMERIA'], ['Cd. de Armería', 'ARMERIA'],
+    ['Etzatlán Jal.', 'ETZATLAN'], ['Hopelchén Camp.', 'HOPELCHEN'], ['Talpa de Allende', 'TALPA'], ['TALPA JAL', 'TALPA'], ['El Grullo Jal.', 'EL GRULLO'], ['AURRERA EL GRULLO', 'EL GRULLO']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  for (const n of ['ISLA', 'SANTA', 'ZAPOTLAN']) assert.equal(ciudadDeSucursal(n).ciudad, null, n);
+  assert.equal(ciudadDeSucursal('Zapotlán el Grande').ciudad, 'CIUDAD GUZMAN'); assert.equal(ciudadDeSucursal('CANCUN CENTRO').ciudad, 'CANCUN');
+  assert.equal(nombreCiudad('HOPELCHEN'), 'Hopelchén'); assert.equal(nombreCiudad('SANTA ROSALIA'), 'Santa Rosalía'); assert.equal(nombreCiudad('ARMERIA'), 'Armería'); assert.equal(nombreCiudad('EL GRULLO'), 'El Grullo');
+  for (const [e, c] of [['QUINTANA ROO', 'CANCUN'], ['JALISCO', 'GUADALAJARA'], ['COLIMA', CIUDAD_POR_ESTADO.COLIMA], ['CAMPECHE', 'CAMPECHE']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+  assert.notEqual(CIUDAD_POR_ESTADO.COLIMA, 'ARMERIA'); assert.notEqual(CIUDAD_POR_ESTADO['BAJA CALIFORNIA SUR'], 'SANTA ROSALIA');
+});
+test('ciudadDeSucursal(): Huimanguillo, Catemaco, Bacalar, Calpulalpan, Yautepec, Zimapán, Pijijiapan, Zinapécuaro; Chiautempan y Umán conurbadas (4.19.57)', () => {
+  for (const [n, c] of [['HUIMANGUILLO', 'HUIMANGUILLO'], ['Huimanguillo Tab.', 'HUIMANGUILLO'], ['COPPEL CATEMACO', 'CATEMACO'], ['Catemaco Ver.', 'CATEMACO'],
+    ['Bacalar Q. Roo', 'BACALAR'], ['AURRERA BACALAR', 'BACALAR'], ['Calpulalpan Tlax.', 'CALPULALPAN'], ['Yautepec de Zaragoza', 'YAUTEPEC'], ['YAUTEPEC MOR', 'YAUTEPEC'],
+    ['Zimapán Hgo.', 'ZIMAPAN'], ['Pijijiapan Chis.', 'PIJIJIAPAN'], ['Zinapécuaro de Figueroa', 'ZINAPECUARO'], ['ZINAPECUARO MICH', 'ZINAPECUARO'],
+    ['Santa Ana Chiautempan', 'TLAXCALA'], ['CHIAUTEMPAN', 'TLAXCALA'], ['Umán Yuc.', 'MERIDA'], ['BODEGA UMAN', 'MERIDA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('VILLAHERMOSA CENTRO').ciudad, 'VILLAHERMOSA'); assert.equal(ciudadDeSucursal('CHETUMAL').ciudad, 'CHETUMAL');
+  assert.equal(ciudadDeSucursal('HUMANO').ciudad, null);
+  assert.equal(nombreCiudad('ZIMAPAN'), 'Zimapán'); assert.equal(nombreCiudad('ZINAPECUARO'), 'Zinapécuaro'); assert.equal(nombreCiudad('HUIMANGUILLO'), 'Huimanguillo');
+  for (const [e, c] of [['TABASCO', 'VILLAHERMOSA'], ['VERACRUZ', 'VERACRUZ'], ['QUINTANA ROO', 'CANCUN'], ['TLAXCALA', 'TLAXCALA'], ['MORELOS', 'CUERNAVACA'], ['HIDALGO', 'PACHUCA'], ['CHIAPAS', 'TUXTLA GUTIERREZ'], ['MICHOACAN', 'MORELIA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Valle de Bravo, Tenancingo, Tejupilco, Ixtapan de la Sal, Tequisquiapan, Dolores Hidalgo, San José Iturbide, Valle de Santiago y Yuriria (4.19.56)', () => {
+  for (const [n, c] of [['VALLE DE BRAVO', 'VALLE DE BRAVO'], ['Valle de Bravo Méx.', 'VALLE DE BRAVO'], ['Tenancingo de Degollado', 'TENANCINGO'],
+    ['COPPEL TEJUPILCO', 'TEJUPILCO'], ['Ixtapan de la Sal', 'IXTAPAN DE LA SAL'], ['IXTAPAN MEX', 'IXTAPAN DE LA SAL'], ['Tequisquiapan Qro.', 'TEQUISQUIAPAN'],
+    ['Dolores Hidalgo Gto.', 'DOLORES HIDALGO'], ['DOLORES HIDALGO', 'DOLORES HIDALGO'], ['San José Iturbide Gto.', 'SAN JOSE ITURBIDE'],
+    ['AURRERA VALLE DE SANTIAGO', 'VALLE DE SANTIAGO'], ['Valle de Santiago Gto.', 'VALLE DE SANTIAGO'], ['YURIRIA GTO', 'YURIRIA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('TOLUCA CENTRO').ciudad, 'TOLUCA'); assert.equal(ciudadDeSucursal('QRO').ciudad, 'QUERETARO');
+  assert.equal(ciudadDeSucursal('ZIHUATANEJO').ciudad, 'ZIHUATANEJO');
+  for (const w of ['HIDALGO', 'VALLE', 'SANTIAGO', 'BRAVO', 'DOLORES', 'SAN JOSE', 'JOSE', 'VALLE DE', 'DE LA SAL']) assert.equal(ciudadDeSucursal(w).ciudad, null, `${w} solo`);
+  assert.equal(ciudadDeSucursal('IXTAPA').ciudad, 'ZIHUATANEJO'); assert.equal(ciudadDeSucursal('TENANCI').ciudad, 'TENANCINGO');
+  assert.equal(nombreCiudad('SAN JOSE ITURBIDE'), 'San José Iturbide'); assert.equal(nombreCiudad('IXTAPAN DE LA SAL'), 'Ixtapan de la Sal');
+  for (const [e, c] of [['ESTADO DE MEXICO', 'TOLUCA'], ['QUERETARO', 'QUERETARO'], ['GUANAJUATO', 'LEON']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Tacámbaro, Maravatío, Yurécuaro, Paracho, Apan, Tizayuca, Mixquiahuala, Chignahuapan y Huatusco (4.19.55)', () => {
+  for (const [n, c] of [['Tacámbaro de Codallos', 'TACAMBARO'], ['TACAMBARO MICH', 'TACAMBARO'], ['Maravatío de Ocampo', 'MARAVATIO'],
+    ['COPPEL MARAVATIO', 'MARAVATIO'], ['Yurécuaro Mich.', 'YURECUARO'], ['Paracho Mich.', 'PARACHO'], ['Apan Hgo.', 'APAN'], ['AURRERA APAN', 'APAN'],
+    ['Tizayuca Hgo.', 'TIZAYUCA'], ['Mixquiahuala de Juárez', 'MIXQUIAHUALA'], ['Chignahuapan Pue.', 'CHIGNAHUAPAN'],
+    ['Huatusco de Chicuellar', 'HUATUSCO'], ['HUATUSCO VER', 'HUATUSCO'], ['Jacona Mich.', 'ZAMORA'], ['JACONA', 'ZAMORA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('CD JUAREZ').ciudad, 'CIUDAD JUAREZ'); assert.equal(ciudadDeSucursal('ZAMORA').ciudad, 'ZAMORA');
+  assert.equal(ciudadDeSucursal('PACHUCA CENTRO').ciudad, 'PACHUCA'); assert.equal(ciudadDeSucursal('PLAZA APANTLE').ciudad, null);
+  assert.equal(nombreCiudad('TACAMBARO'), 'Tacámbaro'); assert.equal(nombreCiudad('MARAVATIO'), 'Maravatío'); assert.equal(nombreCiudad('YURECUARO'), 'Yurécuaro');
+  for (const [e, c] of [['MICHOACAN', 'MORELIA'], ['HIDALGO', 'PACHUCA'], ['PUEBLA', 'PUEBLA'], ['VERACRUZ', 'VERACRUZ']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Cintalapa, Villaflores, Pichucalco, Motozintla, Ocozocoautla y Chiapa de Corzo (4.19.54)', () => {
+  for (const [n, c] of [['Cintalapa de Figueroa', 'CINTALAPA'], ['CINTALAPA CHIS', 'CINTALAPA'], ['Villaflores Chiapas', 'VILLAFLORES'],
+    ['COPPEL PICHUCALCO', 'PICHUCALCO'], ['Motozintla de Mendoza', 'MOTOZINTLA'], ['Ocozocoautla de Espinosa', 'OCOZOCOAUTLA'],
+    ['Chiapa de Corzo', 'CHIAPA DE CORZO'], ['AURRERA CHIAPA DE CORZO', 'CHIAPA DE CORZO']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('TONALA').ciudad, 'GUADALAJARA'); assert.equal(ciudadDeSucursal('TUXTLA GUTIERREZ').ciudad, 'TUXTLA GUTIERREZ');
+  assert.equal(nombreCiudad('CHIAPA DE CORZO'), 'Chiapa de Corzo'); assert.equal(nombreCiudad('OCOZOCOAUTLA'), 'Ocozocoautla');
+  assert.equal(CIUDAD_POR_ESTADO.CHIAPAS, 'TUXTLA GUTIERREZ', 'CHIAPAS no cambia');
+});
+test('ciudadDeSucursal(): Pinotepa, Miahuatlán, Tlacolula, Ometepec, Petatlán y Tecpan (4.19.53)', () => {
+  for (const [n, c] of [['Pinotepa Nacional', 'PINOTEPA'], ['Santiago Pinotepa Nacional', 'PINOTEPA'], ['COPPEL PINOTEPA', 'PINOTEPA'],
+    ['Miahuatlán de Porfirio Díaz', 'MIAHUATLAN'], ['Tlacolula de Matamoros', 'TLACOLULA'], ['TLACOLULA OAX', 'TLACOLULA'], ['Ometepec Gro.', 'OMETEPEC'],
+    ['Petatlán Gro.', 'PETATLAN'], ['Tecpan de Galeana', 'TECPAN'], ['AURRERA TECPAN', 'TECPAN']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('MATAMOROS TAMPS').ciudad, 'MATAMOROS'); assert.equal(ciudadDeSucursal('OAXACA CENTRO').ciudad, 'OAXACA');
+  assert.equal(nombreCiudad('PETATLAN'), 'Petatlán'); assert.equal(nombreCiudad('MIAHUATLAN'), 'Miahuatlán'); assert.equal(nombreCiudad('PINOTEPA'), 'Pinotepa');
+  assert.equal(CIUDAD_POR_ESTADO.OAXACA, 'OAXACA'); assert.ok(!['OMETEPEC', 'PETATLAN', 'TECPAN'].includes(CIUDAD_POR_ESTADO.GUERRERO), 'GUERRERO no cambia');
+});
+test('ciudadDeSucursal(): Salvatierra, Cortázar, Puruándiro, Parras, Huichapan, Zacatepec y Tlapacoyan (4.19.52)', () => {
+  for (const [n, c] of [['Salvatierra Gto.', 'SALVATIERRA'], ['SALVATIERRA', 'SALVATIERRA'], ['Cortázar Gto.', 'CORTAZAR'], ['COPPEL CORTAZAR', 'CORTAZAR'],
+    ['Puruándiro Mich.', 'PURUANDIRO'], ['Puruándiro de Calderón', 'PURUANDIRO'], ['Parras de la Fuente', 'PARRAS'], ['PARRAS COAH', 'PARRAS'],
+    ['Huichapan Hgo.', 'HUICHAPAN'], ['Zacatepec de Hidalgo', 'ZACATEPEC'], ['ZACATEPEC MOR', 'ZACATEPEC'], ['Tlapacoyan Ver.', 'TLAPACOYAN'],
+    ['AURRERA TLAPACOYAN', 'TLAPACOYAN']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('PACHUCA CENTRO').ciudad, 'PACHUCA'); assert.equal(ciudadDeSucursal('CELAYA NORTE').ciudad, 'CELAYA');
+  assert.equal(nombreCiudad('CORTAZAR'), 'Cortázar'); assert.equal(nombreCiudad('PURUANDIRO'), 'Puruándiro'); assert.equal(nombreCiudad('TLAPACOYAN'), 'Tlapacoyan');
+  for (const [e, c] of [['GUANAJUATO', 'LEON'], ['COAHUILA', 'SALTILLO'], ['VERACRUZ', 'VERACRUZ']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+  for (const e of ['MICHOACAN', 'HIDALGO', 'MORELOS']) assert.ok(!['PURUANDIRO', 'HUICHAPAN', 'ZACATEPEC'].includes(CIUDAD_POR_ESTADO[e]), `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Sayula, Teocaltiche, Yahualica, Cihuatlán, Mascota y Zacoalco (4.19.51)', () => {
+  for (const [n, c] of [['Sayula Jal.', 'SAYULA'], ['SAYULA', 'SAYULA'], ['Teocaltiche Jal.', 'TEOCALTICHE'], ['Yahualica de González Gallo', 'YAHUALICA'],
+    ['YAHUALICA JAL', 'YAHUALICA'], ['Cihuatlán Jal.', 'CIHUATLAN'], ['Barra de Navidad', 'CIHUATLAN'], ['COPPEL MASCOTA', 'MASCOTA'],
+    ['Zacoalco de Torres', 'ZACOALCO'], ['ZACOALCO JAL', 'ZACOALCO']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('COATZACOALCOS').ciudad, 'COATZACOALCOS'); assert.equal(ciudadDeSucursal('GUADALAJARA CENTRO').ciudad, 'GUADALAJARA');
+  assert.equal(nombreCiudad('CIHUATLAN'), 'Cihuatlán'); assert.equal(nombreCiudad('TEOCALTICHE'), 'Teocaltiche');
+  assert.equal(CIUDAD_POR_ESTADO.JALISCO, 'GUADALAJARA', 'JALISCO no cambia');
+});
+test('ciudadDeSucursal(): Tekax, Oxkutzcab, Izamal, Hecelchakán, Tamuín, Tlaltenango y Nochistlán (4.19.50)', () => {
+  for (const [n, c] of [['Tekax Yuc.', 'TEKAX'], ['TEKAX', 'TEKAX'], ['Tekax de Álvaro Obregón', 'TEKAX'], ['Oxkutzcab Yuc.', 'OXKUTZCAB'],
+    ['AURRERA OXKUTZCAB', 'OXKUTZCAB'], ['Izamal Yuc.', 'IZAMAL'], ['Hecelchakán Camp.', 'HECELCHAKAN'], ['COPPEL HECELCHAKAN', 'HECELCHAKAN'],
+    ['Tamuín SLP', 'TAMUIN'], ['TAMUIN', 'TAMUIN'], ['Tlaltenango de Sánchez Román', 'TLALTENANGO'], ['TLALTENANGO ZAC', 'TLALTENANGO'],
+    ['Nochistlán de Mejía', 'NOCHISTLAN'], ['NOCHISTLAN ZAC', 'NOCHISTLAN']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('MERIDA NORTE').ciudad, 'MERIDA'); assert.equal(ciudadDeSucursal('SLP CENTRO').ciudad, 'SAN LUIS POTOSI');
+  assert.equal(ciudadDeSucursal('CAMPECHE CENTRO').ciudad, 'CAMPECHE'); assert.equal(ciudadDeSucursal('ZACATECAS CENTRO').ciudad, 'ZACATECAS');
+  assert.equal(nombreCiudad('HECELCHAKAN'), 'Hecelchakán'); assert.equal(nombreCiudad('TAMUIN'), 'Tamuín'); assert.equal(nombreCiudad('NOCHISTLAN'), 'Nochistlán');
+  for (const [e, c] of [['YUCATAN', 'MERIDA'], ['CAMPECHE', 'CAMPECHE'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['ZACATECAS', 'ZACATECAS']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Teapa, Cunduacán, Pánuco, Tantoyuca, Motul, Ticul y Huetamo (4.19.48)', () => {
+  for (const [n, c] of [['TEAPA', 'TEAPA'], ['Teapa Tab.', 'TEAPA'], ['COPPEL CUNDUACAN', 'CUNDUACAN'], ['Cunduacán Tab.', 'CUNDUACAN'],
+    ['Pánuco Ver.', 'PANUCO'], ['PANUCO', 'PANUCO'], ['TANTOYUCA VER', 'TANTOYUCA'], ['Motul Yuc.', 'MOTUL'], ['Motul de Carrillo Puerto', 'MOTUL'],
+    ['TICUL YUC', 'TICUL'], ['AURRERA TICUL', 'TICUL'], ['Huetamo de Núñez', 'HUETAMO'], ['HUETAMO MICH', 'HUETAMO']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('VILLAHERMOSA CENTRO').ciudad, 'VILLAHERMOSA'); assert.equal(ciudadDeSucursal('MERIDA NORTE').ciudad, 'MERIDA');
+  assert.equal(ciudadDeSucursal('VERACRUZ PUERTO').ciudad, 'VERACRUZ'); assert.equal(ciudadDeSucursal('MORELIA CENTRO').ciudad, 'MORELIA');
+  assert.equal(ciudadDeSucursal('TEPEACA PUE').ciudad, 'TEPEACA');
+  assert.equal(nombreCiudad('PANUCO'), 'Pánuco'); assert.equal(nombreCiudad('CUNDUACAN'), 'Cunduacán'); assert.equal(nombreCiudad('TANTOYUCA'), 'Tantoyuca');
+  for (const [e, c] of [['TABASCO', 'VILLAHERMOSA'], ['VERACRUZ', 'VERACRUZ'], ['YUCATAN', 'MERIDA'], ['MICHOACAN', 'MORELIA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Jojutla, Atlacomulco, Ixtlahuaca, Tepeaca, Izúcar, Comalcalco, Macuspana y Huixtla (4.19.46)', () => {
+  for (const [n, c] of [['JOJUTLA', 'JOJUTLA'], ['Jojutla de Juárez', 'JOJUTLA'], ['JOJUTLA MOR', 'JOJUTLA'], ['Atlacomulco de Fabela', 'ATLACOMULCO'],
+    ['AURRERA ATLACOMULCO', 'ATLACOMULCO'], ['Ixtlahuaca de Rayón', 'IXTLAHUACA'], ['IXTLAHUACA', 'IXTLAHUACA'], ['Tepeaca Pue.', 'TEPEACA'],
+    ['Izúcar de Matamoros', 'IZUCAR'], ['IZUCAR PUE', 'IZUCAR'], ['COPPEL COMALCALCO', 'COMALCALCO'], ['Comalcalco Tab.', 'COMALCALCO'],
+    ['Macuspana Tab.', 'MACUSPANA'], ['HUIXTLA CHIS', 'HUIXTLA'], ['Huixtla', 'HUIXTLA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('MATAMOROS CENTRO').ciudad, 'MATAMOROS'); assert.equal(ciudadDeSucursal('CD JUAREZ').ciudad, 'CIUDAD JUAREZ');
+  assert.equal(ciudadDeSucursal('TOLUCA METEPEC').ciudad !== 'ATLACOMULCO', true); assert.equal(ciudadDeSucursal('VILLAHERMOSA CENTRO').ciudad, 'VILLAHERMOSA');
+  assert.equal(nombreCiudad('IZUCAR'), 'Izúcar'); assert.equal(nombreCiudad('JOJUTLA'), 'Jojutla'); assert.equal(nombreCiudad('IXTLAHUACA'), 'Ixtlahuaca');
+  for (const [e, c] of [['PUEBLA', 'PUEBLA'], ['ESTADO DE MEXICO', 'TOLUCA'], ['TABASCO', 'VILLAHERMOSA'], ['CHIAPAS', 'TUXTLA GUTIERREZ']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Zacatlán, Tecamachalco, Chilapa, Coatepec, Sombrerete, Compostela y Xicotepec (4.19.45)', () => {
+  for (const [n, c] of [['ZACATLAN', 'ZACATLAN'], ['Zacatlán de las Manzanas', 'ZACATLAN'], ['Zacatlán Pue.', 'ZACATLAN'], ['AURRERA TECAMACHALCO', 'TECAMACHALCO'],
+    ['Tecamachalco Pue.', 'TECAMACHALCO'], ['Chilapa de Álvarez', 'CHILAPA'], ['CHILAPA GRO', 'CHILAPA'], ['COATEPEC VER', 'COATEPEC'], ['Coatepec', 'COATEPEC'],
+    ['SOMBRERETE ZAC', 'SOMBRERETE'], ['COPPEL COMPOSTELA', 'COMPOSTELA'], ['Compostela Nay.', 'COMPOSTELA'], ['Xicotepec de Juárez', 'XICOTEPEC'], ['XICOTEPEC PUE', 'XICOTEPEC']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('CD JUAREZ').ciudad, 'CIUDAD JUAREZ'); assert.equal(ciudadDeSucursal('ZACATECAS CENTRO').ciudad, 'ZACATECAS');
+  assert.equal(ciudadDeSucursal('PUEBLA ANGELOPOLIS').ciudad, 'PUEBLA'); assert.equal(ciudadDeSucursal('XALAPA CENTRO').ciudad, 'XALAPA');
+  assert.equal(nombreCiudad('ZACATLAN'), 'Zacatlán'); assert.equal(nombreCiudad('XICOTEPEC'), 'Xicotepec'); assert.equal(nombreCiudad('COMPOSTELA'), 'Compostela');
+  for (const [e, c] of [['PUEBLA', 'PUEBLA'], ['GUERRERO', 'ACAPULCO'], ['VERACRUZ', 'VERACRUZ'], ['ZACATECAS', 'ZACATECAS'], ['NAYARIT', 'TEPIC']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Tehuantepec, Taxco, Tlapa, Tlaxiaco, Ocosingo, Jiquilpan y Tepeji (4.19.44)', () => {
+  for (const [n, c] of [['TEHUANTEPEC OAX', 'TEHUANTEPEC'], ['Santo Domingo Tehuantepec', 'TEHUANTEPEC'], ['TAXCO', 'TAXCO'], ['Taxco de Alarcón', 'TAXCO'],
+    ['Taxco Gro.', 'TAXCO'], ['TLAPA DE COMONFORT', 'TLAPA'], ['Tlaxiaco Oax.', 'TLAXIACO'], ['Heroica Ciudad de Tlaxiaco', 'TLAXIACO'],
+    ['AURRERA OCOSINGO', 'OCOSINGO'], ['Jiquilpan de Juárez', 'JIQUILPAN'], ['JIQUILPAN MICH', 'JIQUILPAN'], ['Tepeji del Río', 'TEPEJI'], ['TEPEJI HGO', 'TEPEJI']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('CD JUAREZ').ciudad, 'CIUDAD JUAREZ'); assert.equal(ciudadDeSucursal('PLAZA ARANDA').ciudad, null);
+  assert.equal(ciudadDeSucursal('OAXACA CENTRO').ciudad, 'OAXACA'); assert.equal(ciudadDeSucursal('ACAPULCO DIAMANTE').ciudad, 'ACAPULCO');
+  assert.equal(nombreCiudad('TEHUANTEPEC'), 'Tehuantepec'); assert.equal(nombreCiudad('TAXCO'), 'Taxco'); assert.equal(nombreCiudad('JIQUILPAN'), 'Jiquilpan');
+  for (const [e, c] of [['OAXACA', 'OAXACA'], ['GUERRERO', 'ACAPULCO'], ['CHIAPAS', 'TUXTLA GUTIERREZ'], ['MICHOACAN', 'MORELIA'], ['HIDALGO', 'PACHUCA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Navolato, Pátzcuaro, Zacapu, Huamantla, Apizaco, Cosamaloapan y Perote (4.19.43)', () => {
+  for (const [n, c] of [['SORIANA NAVOLATO', 'NAVOLATO'], ['Navolato Sin.', 'NAVOLATO'], ['PÁTZCUARO', 'PATZCUARO'], ['Pátzcuaro Mich.', 'PATZCUARO'],
+    ['ZACAPU MICH', 'ZACAPU'], ['Huamantla Tlax.', 'HUAMANTLA'], ['Cd. Apizaco', 'APIZACO'], ['APIZACO TLAX', 'APIZACO'],
+    ['Cosamaloapan de Carpio', 'COSAMALOAPAN'], ['AURRERA PEROTE VER', 'PEROTE'], ['Perote Ver.', 'PEROTE']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('TLAXCALA CENTRO').ciudad, 'TLAXCALA'); assert.equal(ciudadDeSucursal('VERACRUZ CENTRO').ciudad, 'VERACRUZ');
+  assert.equal(ciudadDeSucursal('SANTIAGO DE QUERETARO').ciudad, 'QUERETARO');
+  assert.equal(nombreCiudad('PATZCUARO'), 'Pátzcuaro'); assert.equal(nombreCiudad('COSAMALOAPAN'), 'Cosamaloapan'); assert.equal(nombreCiudad('APIZACO'), 'Apizaco');
+  for (const [e, c] of [['SINALOA', 'CULIACAN'], ['MICHOACAN', 'MORELIA'], ['TLAXCALA', 'TLAXCALA'], ['VERACRUZ', 'VERACRUZ']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Ojinaga, Nuevo Casas Grandes, Guamúchil, Escuinapa, Huauchinango, Palenque, Escárcega, Tenosique y Ameca (4.19.42)', () => {
+  for (const [n, c] of [['OJINAGA CHIH', 'OJINAGA'], ['Ojinaga', 'OJINAGA'], ['NVO CASAS GRANDES', 'NUEVO CASAS GRANDES'], ['Nuevo Casas Grandes Chih.', 'NUEVO CASAS GRANDES'],
+    ['GUAMÚCHIL SIN', 'GUAMUCHIL'], ['Salvador Alvarado', 'GUAMUCHIL'], ['ESCUINAPA', 'ESCUINAPA'], ['HUAUCHINANGO PUE', 'HUAUCHINANGO'],
+    ['AURRERA PALENQUE', 'PALENQUE'], ['ESCÁRCEGA CAMP', 'ESCARCEGA'], ['Tenosique de Pino Suárez', 'TENOSIQUE'], ['AMECA JAL', 'AMECA']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('CHIHUAHUA CENTRO').ciudad, 'CHIHUAHUA'); assert.equal(ciudadDeSucursal('CHIH').ciudad, 'CHIHUAHUA');
+  assert.equal(ciudadDeSucursal('NUEVO LAREDO').ciudad, 'NUEVO LAREDO'); assert.equal(ciudadDeSucursal('CONSTITUCION').ciudad, null);
+  assert.equal(nombreCiudad('GUAMUCHIL'), 'Guamúchil'); assert.equal(nombreCiudad('ESCARCEGA'), 'Escárcega'); assert.equal(nombreCiudad('NUEVO CASAS GRANDES'), 'Nuevo Casas Grandes');
+  for (const [e, c] of [['CHIHUAHUA', 'CHIHUAHUA'], ['SINALOA', 'CULIACAN'], ['PUEBLA', 'PUEBLA'], ['CHIAPAS', 'TUXTLA GUTIERREZ'], ['CAMPECHE', 'CAMPECHE'], ['TABASCO', 'VILLAHERMOSA'], ['JALISCO', 'GUADALAJARA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Acámbaro, Moroleón/Uriangato, Sahuayo, Rioverde, Teziutlán, Texmelucan y Acayucan (4.19.40)', () => {
+  for (const [n, c] of [['ACÁMBARO GTO', 'ACAMBARO'], ['SORIANA MOROLEON', 'MOROLEON'], ['Uriangato', 'MOROLEON'], ['SAHUAYO MICH', 'SAHUAYO'],
+    ['Rioverde SLP', 'RIOVERDE'], ['RIO VERDE SLP', 'RIOVERDE'], ['TEZIUTLÁN', 'TEZIUTLAN'], ['San Martín Texmelucan', 'TEXMELUCAN'],
+    ['TEXMELUCAN PUE', 'TEXMELUCAN'], ['AURRERA ACAYUCAN', 'ACAYUCAN']])
+    assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('SAN LUIS POTOSI CENTRO').ciudad, 'SAN LUIS POTOSI'); assert.equal(ciudadDeSucursal('SLP').ciudad, 'SAN LUIS POTOSI');
+  assert.equal(nombreCiudad('ACAMBARO'), 'Acámbaro'); assert.equal(nombreCiudad('MOROLEON'), 'Moroleón'); assert.equal(nombreCiudad('TEZIUTLAN'), 'Teziutlán');
+  assert.equal(nombreCiudad('TEXMELUCAN'), 'Texmelucan'); assert.equal(nombreCiudad('SAHUAYO'), 'Sahuayo');
+  for (const [e, c] of [['GUANAJUATO', 'LEON'], ['MICHOACAN', 'MORELIA'], ['SAN LUIS POTOSI', 'SAN LUIS POTOSI'], ['PUEBLA', 'PUEBLA'], ['VERACRUZ', 'VERACRUZ'], ['SONORA', 'HERMOSILLO']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+test('ciudadDeSucursal(): Minatitlán, Tuxtepec, Autlán, Zitácuaro, Pénjamo, Tecomán, Papantla y Huajuapan (4.19.39)', () => {
+  for (const [n, c] of [['SORIANA MINATITLAN', 'MINATITLAN'], ['Minatitlán Ver.', 'MINATITLAN'], ['TUXTEPEC OAX', 'TUXTEPEC'], ['San Juan Bautista Tuxtepec', 'TUXTEPEC'],
+    ['Autlán de Navarro', 'AUTLAN'], ['H. ZITÁCUARO', 'ZITACUARO'], ['Heroica Zitácuaro', 'ZITACUARO'], ['PÉNJAMO GTO', 'PENJAMO'], ['AURRERA TECOMAN', 'TECOMAN'],
+    ['Papantla de Olarte', 'PAPANTLA'], ['HUAJUAPAN DE LEÓN', 'HUAJUAPAN'], ['Huajuapan', 'HUAJUAPAN']]) assert.equal(ciudadDeSucursal(n).ciudad, c, n);
+  assert.equal(ciudadDeSucursal('LEON CENTRO').ciudad, 'LEON'); assert.equal(ciudadDeSucursal('TUXTLA').ciudad, 'TUXTLA GUTIERREZ');
+  assert.equal(ciudadDeSucursal('HIDALGO').ciudad, null, '«Hidalgo» solo no cae en ninguna ciudad nueva');
+  assert.equal(nombreCiudad('ZITACUARO'), 'Zitácuaro'); assert.equal(nombreCiudad('PENJAMO'), 'Pénjamo'); assert.equal(nombreCiudad('TECOMAN'), 'Tecomán'); assert.equal(nombreCiudad('MINATITLAN'), 'Minatitlán');
+  for (const [e, c] of [['VERACRUZ', 'VERACRUZ'], ['OAXACA', 'OAXACA'], ['JALISCO', 'GUADALAJARA'], ['MICHOACAN', 'MORELIA'], ['GUANAJUATO', 'LEON'], ['COLIMA', 'COLIMA']]) assert.equal(CIUDAD_POR_ESTADO[e], c, `${e} no cambia`);
+});
+
+test('ciudadDeSucursal(): cada ciudad del catálogo cae en sí misma con su estado; las siglas QRO/SLP/CHIH/AGS no le ganan (4.19.112)', () => {
+  const SIG = { AGUASCALIENTES: 'AGS', 'BAJA CALIFORNIA': 'BC', 'BAJA CALIFORNIA SUR': 'BCS', CAMPECHE: 'CAMP', CHIAPAS: 'CHIS', CHIHUAHUA: 'CHIH', COAHUILA: 'COAH', COLIMA: 'COL', DURANGO: 'DGO', GUANAJUATO: 'GTO', GUERRERO: 'GRO', HIDALGO: 'HGO', JALISCO: 'JAL', MICHOACAN: 'MICH', MORELOS: 'MOR', NAYARIT: 'NAY', 'NUEVO LEON': 'NL', OAXACA: 'OAX', PUEBLA: 'PUE', QUERETARO: 'QRO', 'QUINTANA ROO': 'Q ROO', 'SAN LUIS POTOSI': 'SLP', SINALOA: 'SIN', SONORA: 'SON', TABASCO: 'TAB', TAMAULIPAS: 'TAMPS', TLAXCALA: 'TLAX', VERACRUZ: 'VER', YUCATAN: 'YUC', ZACATECAS: 'ZAC', 'ESTADO DE MEXICO': 'EDO MEX', 'CIUDAD DE MEXICO': 'CDMX' };
+  for (const [k, v] of Object.entries(CIUDADES)) {
+    for (const p of [`${k}, ${v.estado}`, `${k} ${SIG[v.estado] ?? ''}`.trim(), ...(k === 'TUXPAN' ? [] : [k, `SUC ${k}`])]) assert.equal(ciudadDeSucursal(p)?.ciudad, k, p);
+  }
+  assert.equal(ciudadDeSucursal('SAN JUAN DEL RIO QRO').ciudad, 'SAN JUAN DEL RIO'); // antes Querétaro
+  assert.equal(ciudadDeSucursal('PARRAL CHIH').ciudad, 'PARRAL'); // antes Chihuahua
+  assert.equal(ciudadDeSucursal('CIUDAD VALLES SLP').ciudad, 'CIUDAD VALLES'); // antes San Luis Potosí
+  assert.equal(ciudadDeSucursal('SUC ACATLAN DE JUAREZ').ciudad, 'ACATLAN DE JUAREZ'); // antes Cd. Juárez
+  for (const [s, c] of [['QRO', 'QUERETARO'], ['SLP', 'SAN LUIS POTOSI'], ['CHIH', 'CHIHUAHUA'], ['AGS', 'AGUASCALIENTES'], ['SUC QRO', 'QUERETARO'], ['PLAZA SLP 2', 'SAN LUIS POTOSI']]) assert.equal(ciudadDeSucursal(s).ciudad, c, `${s} sola sigue en la capital`);
+  assert.equal(ciudadDeSucursal('SUC TUXPAN').ciudad, null); // homónimos: sólo con estado
+  assert.equal(ciudadDeSucursal('JUAREZ').ciudad, 'CIUDAD JUAREZ'); assert.equal(ciudadDeSucursal('SAN ANDRES TUXTLA').ciudad, 'SAN ANDRES TUXTLA');
+});
+
+test('ciudadDeSucursal(): cada alias cae en su ciudad, solo, con «SUC», número o calle; ningún «General …» con alias sale virtual (4.19.113)', () => {
+  for (const [k, v] of Object.entries(ALIAS)) {
+    assert.ok(CIUDADES[v], `${k} → ${v} no está en el catálogo`);
+    for (const p of [k, `SUC ${k}`, `${k} 2`, `TIENDA ${k} CENTRO`]) assert.equal(ciudadDeSucursal(p)?.ciudad, v, p);
+  }
+  assert.deepEqual(ciudadDeSucursal('GENERAL HELIODORO CASTILLO'), { ciudad: 'CHILPANCINGO', virtual: false }); // antes virtual
+  assert.equal(ciudadDeSucursal('SUC GENERAL ESCOBEDO').ciudad, 'MONTERREY');
+  for (const s of ['ALMACEN GENERAL', 'GENERAL', 'SUC GENERAL 2', 'GENERAL BRAVOS', 'PUBLICO GENERAL']) assert.equal(ciudadDeSucursal(s)?.virtual, true, s);
+});
+
+test('ciudadDeSucursal(): siglas con puntos y abreviaturas sueltas caen en su ciudad; lo que ya caía no cambia (4.19.114)', () => {
+  assert.equal(expandirAbrev('SUC S.L.P. CENTRO'), 'SUC SLP CENTRO'); assert.equal(expandirAbrev('SN PEDRO N L'), 'SAN PEDRO NL');
+  assert.equal(expandirAbrev('GUSTAVO A MADERO'), 'GUSTAVO A MADERO', 'una letra suelta no se junta');
+  for (const [s, c] of [['S.L.P.', 'SAN LUIS POTOSI'], ['SN LUIS POTOSI', 'SAN LUIS POTOSI'], ['EDOMEX', 'TOLUCA'], ['GPE NL', 'MONTERREY'], ['SN PEDRO NL', 'MONTERREY'],
+    ['STA. ANA SON', 'NOGALES'], ['SN CRISTOBAL', 'SAN CRISTOBAL'], ['JALAPA VER', 'XALAPA'], ['Jalapa-Enríquez', 'XALAPA'], ['DGO', 'DURANGO'], ['SUC ZAC 2', 'ZACATECAS'],
+    ['TIJ', 'TIJUANA'], ['TIJ OTAY', 'TIJUANA'], ['FRESNILLO ZAC', 'FRESNILLO'], ['GOMEZ PALACIO DGO', 'TORREON'], ['Suc. Cd. Lerdo, Dgo.', 'TORREON']]) assert.equal(ciudadDeSucursal(s)?.ciudad, c, s);
+  assert.equal(ciudadDeSucursal('JALAPA TAB').ciudad, 'MACUSPANA', 'Jalapa, Tab. sigue en su vecina');
+  assert.equal(ciudadDeSucursal('SUC TUXPAN').ciudad, null); assert.equal(ciudadDeSucursal('STO DOMINGO').ciudad, null, 'homónimo sin estado sigue sin ciudad');
+  assert.equal(ciudadDeSucursal('AMAZON S.A. DE C.V.')?.virtual, true);
+});
+
+test('ciudadDeSucursal(): memo da lo mismo que la primera vez, devuelve copias y no se ensucia (4.19.115)', () => {
+  for (const s of ['SUC ZAPOPAN 3', 'S.L.P.', 'AMAZON', 'SUC TUXPAN', '  suc  zapopan 3 ']) {
+    const a = ciudadDeSucursal(s), b = ciudadDeSucursal(s);
+    assert.deepEqual(a, b, s); assert.notEqual(a, b, `${s}: copia, no el mismo objeto`);
+  }
+  const a = ciudadDeSucursal('SUC ZAPOPAN 3'); a.ciudad = 'X'; a.virtual = true;
+  assert.deepEqual(ciudadDeSucursal('SUC ZAPOPAN 3'), { ciudad: 'GUADALAJARA', virtual: false }, 'mutar la copia no cambia el memo');
+  assert.equal(ciudadDeSucursal(''), null); assert.equal(ciudadDeSucursal(null), null);
+  for (let i = 0; i < 5200; i++) ciudadDeSucursal(`SUC ZAPOPAN ${i}`); // pasa el tope: se vacía y sigue respondiendo
+  assert.equal(ciudadDeSucursal('S.L.P.').ciudad, 'SAN LUIS POTOSI');
+  const ks = Object.keys(ALIAS).slice(0, 1500).map((k) => `SUC ${k} 12`); ks.forEach((k) => ciudadDeSucursal(k));
+  const t0 = performance.now(); ks.forEach((k) => ciudadDeSucursal(k)); assert.ok(performance.now() - t0 < 30, 'repetidas salen del memo');
+});
+
+test('etiquetasSinEncimar(): rejilla igual a todas contra todas; fuera de pantalla y medida 0 no compiten (4.19.116)', () => {
+  const fuerza = (cajas, m = 4) => { const pri = (c) => Number(c.prioridad) || 0; const ord = cajas.map((_, i) => i).sort((a, b) => pri(cajas[b]) - pri(cajas[a]) || a - b); const v = cajas.map(() => false), p = []; for (const i of ord) { const c = cajas[i]; if (!p.some((q) => Math.abs(q.x - c.x) * 2 < q.w + c.w + m * 2 && Math.abs(q.y - c.y) * 2 < q.h + c.h + m * 2)) { v[i] = true; p.push(c); } } return v; };
+  let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let k = 0; k < 40; k++) {
+    const cajas = Array.from({ length: 5 + Math.floor(r() * 120) }, () => ({ x: (r() - .5) * 1600, y: (r() - .5) * 900, w: 10 + r() * 240, h: 8 + r() * 40, prioridad: Math.floor(r() * 4) }));
+    for (const m of [0, 4, 20]) assert.deepEqual(etiquetasSinEncimar(cajas, m), fuerza(cajas, m), `caso ${k}, margen ${m}`);
+  }
+  const c = (x, y, prioridad = 0) => ({ x, y, w: 100, h: 20, prioridad });
+  const pant = { w: 800, h: 600 };
+  assert.deepEqual(etiquetasSinEncimar([c(470, 0, 9), c(380, 0)], 4, pant), [false, true], 'la de fuera de cuadro ya no tapa a la que se ve');
+  assert.deepEqual(etiquetasSinEncimar([c(440, 0, 9), c(340, 0)], 4, pant), [true, false], 'asomada a medias sí cuenta');
+  assert.deepEqual(etiquetasSinEncimar([c(0, -400), c(0, 400)], 4, pant), [false, false], 'arriba y abajo del cuadro');
+  assert.deepEqual(etiquetasSinEncimar([{ x: 0, y: 0, w: 0, h: 0, prioridad: 9 }, c(0, 0)]), [false, true], 'medida 0 no ocupa lugar');
+  assert.deepEqual(etiquetasSinEncimar([{ x: 0, y: 0, w: -50, h: 20 }, c(0, 0)]), [false, true], 'medida negativa tampoco');
+  for (const p of [null, {}, { w: 0, h: 600 }, { w: NaN, h: 1 }, 'x']) assert.deepEqual(etiquetasSinEncimar([c(5000, 0), c(0, 0)], 4, p), [true, true], `pantalla ${JSON.stringify(p)} → sin recorte`);
+  const muchas = Array.from({ length: 1500 }, (_, i) => c((i % 50) * 30 - 750, Math.floor(i / 50) * 12 - 180, i % 3));
+  const t0 = performance.now(); for (let i = 0; i < 20; i++) etiquetasSinEncimar(muchas, 4, { w: 1600, h: 900 }); assert.ok(performance.now() - t0 < 200, '1 500 etiquetas × 20 cuadros en < 200 ms');
+});
+
+test('robustez: ninguna función exportada del modelo lanza error ni devuelve «NaN/undefined/[object Object]» con entradas raras (4.19.117)', () => {
+  const raros = [undefined, null, NaN, Infinity, -Infinity, -1, 0, 1e15, -0.4, '', 'abc', '  ', '12,5', '$1,000', {}, [], [null], [{}], true, '2026-13-45', new Date('x'), { x: NaN }, { nombre: { a: 1 } }, { titulo: {} }];
+  const opciones = [undefined, null, NaN, 'x', {}, []];
+  const feo = /NaN|undefined|\[object Object\]/;
+  const busca = (v, d = 0, vistos = new Set()) => { if (d > 4 || v == null) return null; if (typeof v === 'string') return feo.test(v) ? v : null; if (typeof v !== 'object' || vistos.has(v)) return null; vistos.add(v); for (const x of Object.values(v)) { const r = busca(x, d + 1, vistos); if (r) return r; } return null; };
+  const fallas = [];
+  for (const [k, f] of Object.entries(MODELO)) {
+    if (typeof f !== 'function') continue;
+    for (const a of raros) for (const b of opciones) {
+      let r; try { r = f(a, b); } catch (e) { fallas.push(`${k}(${String(a)}, ${String(b)}) lanzó: ${e.message}`); continue; }
+      const m = busca(r); if (m) fallas.push(`${k}(${String(a)}, ${String(b)}) → «${m.slice(0, 60)}»`);
+    }
+  }
+  assert.deepEqual(fallas.slice(0, 5), []);
+  assert.equal(globoPersona({ actividad: 'Cotizar' }, null), 'ahora: Cotizar'); assert.equal(globoPersona({ actividad: 'Cotizar' }, 'x'), 'ahora: Cotizar');
+  assert.equal(globoPersona({ actividad: 'Cotizar' }, { dentro: 1 }), 'pendiente principal: Cotizar');
+});
+
+test('CEDIS: «Agotados con demanda» como Inicio (4.19.118)', () => {
+  const { agotadosCedis } = MODELO;
+  assert.equal(agotadosCedis(12), 12); assert.equal(agotadosCedis('12'), 12); assert.equal(agotadosCedis(0), 0); assert.equal(agotadosCedis(3.6), 4);
+  for (const v of [null, undefined, '', ' ', 'n/d', -2, NaN, Infinity, {}, []]) assert.equal(agotadosCedis(v), null, String(v));
+  const hoy = new Date(2026, 11, 5, 12);
+  const con = construirModelo({ inventario: [{ inv_actual: 1e6, dias_inv: 60, skus_con_stock: 80, skus_agotados: 7 }] }, hoy);
+  assert.equal(con.cedis.agotados, 7);
+  assert.deepEqual(tarjetaDe({ tipo: 'cedis' }, con).numeros[3], ['SKUs con stock', '80 · 7 agotados con demanda']);
+  const sin = construirModelo({ inventario: [{ inv_actual: 1e6, dias_inv: 60, skus_con_stock: 80 }] }, hoy);
+  assert.equal(sin.cedis.agotados, null);
+  assert.deepEqual(tarjetaDe({ tipo: 'cedis' }, sin).numeros[3], ['SKUs con stock', '80'], 'sin dato, como antes');
+  assert.deepEqual(tarjetaDe({ tipo: 'cedis' }, { cedis: { valor: 1, dias: 40, skus: 5, agotados: 'x' } }).numeros[3], ['SKUs con stock', '5']);
+});
+
+test('Cadena, cintas y KPI del puerto sobre todos los contenedores (4.19.133)', () => {
+  const { cadenaSuministro, cintasCadena } = MODELO;
+  const hoy = new Date(2026, 11, 5, 12);
+  const f = (n) => { const x = new Date(2026, 11, 5 + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+  const contenedores = [];
+  for (let i = 0; i < 20; i++) contenedores.push({ contenedor: `C${i}`, estatus: 'NAVEGANDO', piezas: 10, etd: f(-30), eta_puerto: f(i < 3 ? -5 : i < 5 ? 0 : 25) });
+  for (let i = 0; i < 11; i++) contenedores.push({ contenedor: `T${i}`, estatus: 'EN CEDIS', piezas: 10, etd: f(-40), eta_puerto: f(-5), arribo_cedis: f(-1) });
+  const m = construirModelo({ contenedores }, hoy);
+  assert.equal(m.puerto.barcos.length, 12, 'se siguen dibujando 12');
+  assert.equal(m.kpis.barcos, 15, 'el KPI «Contenedores» cuenta todos los que siguen en el mar (no los 12 dibujados; 4.19.160: sin los 5 que ya llegaron al puerto, como «En el mar» y la tarjeta)');
+  assert.equal(m.kpis.barcos, Number(Object.fromEntries(MODELO.tarjetaDe({ tipo: 'puerto' }, m).numeros).Navegando), 'KPI = «Navegando» de la tarjeta');
+  const t = Object.fromEntries(cadenaSuministro(m).tramos.map((x) => [x.clave, x]));
+  assert.equal(t.mar.volumen, '15 barcos · 150 pz');
+  assert.equal(t.puerto.volumen, '3 con ETA vencida · 2 llegan hoy · 11 recién llegados');
+  assert.equal(t.puerto.estado, 'rojo');
+  assert.equal(cintasCadena(m)[0].peso, 4, 'cinta del mar con los 20');
+  // Sin `conteo` (modelo armado a mano) sigue contando las listas que trae.
+  const a = cadenaSuministro({ puerto: { barcos: [{ llegaEnDias: '-2', piezas: 5 }, { llegaEnDias: 3, piezas: '1,000' }], tarimas: [{}] } });
+  assert.equal(a.tramos[0].volumen, '1 barco · 1,000 pz'); assert.equal(a.tramos[1].volumen, '1 con ETA vencida · 1 recién llegado');
+});
+
+test('Puerto: conteos sobre todos los contenedores, no sólo los 12 dibujados (4.19.119)', () => {
+  const { conteoPuerto } = MODELO;
+  assert.deepEqual(conteoPuerto(), { navegando: 0, tarde: 0, pronto7: 0, pronto3: 0, sinEta: 0, descargando: 0, mar: 0, piezasMar: 0, vencidos: 0, programados: 0, hoyPuerto: 0, muyTarde: 0 });
+  assert.deepEqual(conteoPuerto([{ llegaEnDias: -2 }, { llegaEnDias: 2 }, { llegaEnDias: 6 }, { llegaEnDias: -1, arribo: '2026-12-01' }, {}, null, 'x'], [{}, null]),
+    { navegando: 5, tarde: 1, pronto7: 2, pronto3: 1, sinEta: 1, descargando: 1, mar: 3, piezasMar: 0, vencidos: 2, programados: 1, hoyPuerto: 0, muyTarde: 0 });
+  // 4.19.161: `alPuerto` manda en la cadena (como rumboBarcos): ETA del puerto vencida con arribo al CEDIS en 3 días = en el puerto, no en el mar;
+  // con arribo programado no es «más de 3 días de atraso»; sin arribo sí. Sin `alPuerto`, `llegaEnDias` como antes.
+  {
+    const bs = [{ alPuerto: -5, llegaEnDias: 3, arribo: '2026-12-09', piezas: 100 }, { alPuerto: -5, llegaEnDias: -5, piezas: 50 }, { alPuerto: 4, llegaEnDias: 9, arribo: '2026-12-15', piezas: 30 }, { alPuerto: 0, llegaEnDias: 2, arribo: '2026-12-08', piezas: 20 }];
+    const c = conteoPuerto(bs, []);
+    assert.equal(c.mar, 1); assert.equal(c.piezasMar, 30); assert.equal(c.vencidos, 2); assert.equal(c.hoyPuerto, 1); assert.equal(c.muyTarde, 1);
+    const r = MODELO.rumboBarcos(bs); assert.equal(r.filter((x) => x.modo !== 'navegando' && x.modo !== 'llegando').length, bs.length - c.mar);
+  }
+  const hoy = new Date(2026, 11, 5, 12);
+  const f = (n) => { const x = new Date(2026, 11, 5 + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+  const contenedores = [];
+  for (let i = 0; i < 20; i++) contenedores.push({ contenedor: `C${i}`, estatus: 'NAVEGANDO', piezas: 10, etd: f(-30), eta_puerto: f(i < 3 ? -2 : i < 8 ? 5 : 25) });
+  for (let i = 0; i < 11; i++) contenedores.push({ contenedor: `T${i}`, estatus: 'EN CEDIS', piezas: 10, etd: f(-40), eta_puerto: f(-5), arribo_cedis: f(-1) });
+  const m = construirModelo({ contenedores }, hoy);
+  assert.equal(m.puerto.barcos.length, 12, 'se siguen dibujando 12');
+  assert.equal(m.puerto.tarimas.length, 8, 'y 8 tarimas');
+  const v = Object.fromEntries(tarjetaDe({ tipo: 'puerto' }, m).numeros);
+  assert.equal(v.Navegando, '17', 'sin los 3 de ETA vencida, como «En el mar» (4.19.156)'); assert.equal(v['ETA vencida'], '3'); assert.equal(v['Llegan en 7 días'], '5'); assert.equal(v.Descargando, '11');
+  assert.equal(burbujasAtencion(m).find((x) => x.lugar === 'puerto')?.texto, '3 contenedores con ETA vencida');
+  // Sin `conteo` (modelo viejo o armado a mano) cuenta las listas que trae, como antes.
+  assert.equal(Object.fromEntries(tarjetaDe({ tipo: 'puerto' }, { puerto: { barcos: [{ llegaEnDias: 1 }], conteo: 'x' } }).numeros).Navegando, '1');
+});
+
+test('4.19.121 · sala de juntas: la ventana de 4 reuniones incluye la que está en curso', () => {
+  const { ventanaAgenda } = MODELO;
+  const r = (h, estado) => ({ hora: `${h}:00`, titulo: `R${h}`, estado });
+  const ag = [r(8, 'hecha'), r(9, 'hecha'), r(10, 'hecha'), r(11, 'hecha'), r(12, 'hecha'), r(13, 'hecha'), r(14, 'en curso'), r(15, 'próxima'), r(16, 'próxima'), r(17, 'próxima'), r(18, 'próxima')];
+  assert.deepEqual(ventanaAgenda(ag).map((x) => x.titulo), ['R13', 'R14', 'R15', 'R16', 'R17']);
+  assert.deepEqual(ventanaAgenda(ag, 3).map((x) => x.titulo), ['R13', 'R14', 'R15']);
+  // Al final de la lista no se pasa: se completa hacia atrás.
+  assert.deepEqual(ventanaAgenda(ag.slice(0, 8)).map((x) => x.titulo), ['R11', 'R12', 'R13', 'R14', 'R15']);
+  assert.deepEqual(ventanaAgenda(ag.map((x) => ({ ...x, estado: 'hecha' }))).map((x) => x.titulo), ['R14', 'R15', 'R16', 'R17', 'R18']);
+  assert.deepEqual(ventanaAgenda(ag.map((x) => ({ ...x, estado: 'próxima' }))).map((x) => x.titulo), ['R8', 'R9', 'R10', 'R11', 'R12']);
+  assert.deepEqual(ventanaAgenda(ag.slice(0, 3)).length, 3);
+  assert.deepEqual(ventanaAgenda(null), []);
+  const m = { oficina: { agenda: ag } };
+  const filas = tarjetaDe({ tipo: 'sala' }, m).numeros.map((x) => x[0]);
+  assert.ok(filas.includes('14:00 · ahora'), filas.join(', '));
+  assert.deepEqual(filas, ['13:00 · ✓', '14:00 · ahora', '15:00', '16:00']);
+});
+
+test('Tarjeta de la ciudad: «Tiendas activas» sin el reparto, como los KPIs (4.19.122)', () => {
+  const { tiendasCiudad } = MODELO;
+  const ts = [{ vendio: true, importe: 100 }, { vendio: false, importe: 0 }, { vendio: false, importe: 0, reparto: true }, { vendio: true, importe: 50, reparto: true }, null];
+  assert.deepEqual(tiendasCiudad(ts), { activas: 1, total: 2, venta: 150 });
+  assert.deepEqual(tiendasCiudad([{ vendio: true, importe: 5, reparto: true }, { vendio: false, reparto: true }]), { activas: 1, total: 2, venta: 5 });
+  for (const v of [null, undefined, [], {}, 'x']) assert.deepEqual(tiendasCiudad(v), { activas: 0, total: 0, venta: 0 });
+  const m = { distritos: [{ ciudad: 'LEON', tiendas: ts.filter(Boolean), cuentas: ['a'], vendedores: [] }] };
+  const t = tarjetaDe({ tipo: 'ciudad', ciudad: 'LEON' }, m);
+  assert.deepEqual(t.numeros[0], ['Tiendas activas', '1 de 2']);
+  assert.equal(t.estado, 'ambar');
+});
+test('4.19.123 · vendedores de la tienda: los del mes, no el máximo de todo el año', () => {
+  const dd = { ...d, sucursales: [
+    { cuenta: 'ct', anio: 2025, mes: 3, sucursal: 'HERMOSILLO', importe: 100, vendedores: 9 },
+    { cuenta: 'ct', anio: 2026, mes: 9, sucursal: 'HERMOSILLO', importe: 800000, vendedores: 3 },
+    { cuenta: 'ct', anio: 2026, mes: 10, sucursal: 'HERMOSILLO', importe: 500000, vendedores: 2 },
+    { cuenta: 'ct', anio: 2025, mes: 5, sucursal: 'CIUDAD JUAREZ', importe: 100, vendedores: 7 },
+    { cuenta: 'ct', anio: 2026, mes: 9, sucursal: 'CIUDAD JUAREZ', importe: 300000, vendedores: 4 },
+  ] };
+  const m = construirModelo(dd, hoy), ts = m.distritos.flatMap((x) => x.tiendas);
+  const he = ts.find((t) => t.sucursal === 'HERMOSILLO'), ju = ts.find((t) => t.sucursal === 'CIUDAD JUAREZ');
+  assert.equal(he.vendedores, 2); assert.equal(he.vendedoresPrevio, false);
+  assert.equal(ju.vendedores, 4); assert.equal(ju.vendedoresPrevio, true);
+  const dj = m.distritos.find((x) => x.tiendas.includes(ju));
+  const t = tarjetaDe({ tipo: 'tienda', ciudad: dj.ciudad, cuenta: 'ct', titulo: MODELO.nombreTienda(ju) }, m);
+  assert.ok(t.numeros.some((x) => x[0] === 'Vendedores (mes anterior)' && x[1] === '4'));
+  assert.deepEqual(MODELO.vendedoresTienda({ actual: 5, vendMes: -2 }), { vendedores: 0, vendedoresPrevio: false });
+  assert.deepEqual(MODELO.vendedoresTienda(null), { vendedores: 0, vendedoresPrevio: false });
+});
+
+test('4.19.124 · camión: la clave del envío/factura encuentra su cuenta sin importar mayúsculas ni su clave ERP', () => {
+  const cuentas = new Map([['pcel', { cuenta: 'pcel', nombre: 'Pcel', erp_cliente: 'C-77' }], ['ct', { cuenta: 'ct', nombre: 'CT Internacional' }]]);
+  const porErp = new Map([['C-77', 'pcel']]);
+  assert.equal(cuentaDeClave('PCEL', cuentas, porErp), 'pcel');
+  assert.equal(cuentaDeClave(' ct ', cuentas, porErp), 'ct');
+  assert.equal(cuentaDeClave('C-77', cuentas, porErp), 'pcel');
+  assert.equal(cuentaDeClave('XYZ', cuentas, porErp), null);
+  assert.equal(cuentaDeClave(null, cuentas, porErp), null);
+  assert.equal(cuentaDeClave('pcel', null, null), null);
+  const d = { cuentas: [{ cuenta: 'pcel', nombre: 'Pcel' }], envios: [{ fecha_surtida: '2026-10-01', guia_rastreo: 'G-2', oc_clientes: { cliente_key: ' PCEL ' } }] };
+  const m = construirModelo(d, new Date('2026-10-03T12:00:00'));
+  const c = m.camiones.find((x) => x.envio);
+  assert.equal(c.ciudad, 'MONTERREY', 'sede de Pcel, no CDMX'); assert.equal(c.cliente, 'Pcel');
+});
+
+test('pensamientos: la cartera se empata sin mayúsculas y suma renglones, como la capa (4.19.128)', () => {
+  const T = (cuenta, sucursal) => ({ cuenta, sucursal, importe: 100, previo: 100 });
+  const m = { hoyIso: '2026-10-20', kpis: { cartera: [{ cuenta: 'pcel', vencido: 10, saldo: 100 }, { cuenta: ' PCEL ', vencido: 10, saldo: 100 }, { cuenta: 'poco', vencido: 5, saldo: 100 }] },
+    distritos: [{ ciudad: 'MTY', tiendas: [T('PCEL', 'Valle')] }, { ciudad: 'GDL', tiendas: [T('Poco', 'Centro')] }] };
+  const p = pensamientos(m, 10);
+  assert.deepEqual(p.map((x) => [x.ciudad, x.tono, x.texto]), [['MTY', 'ambar', 'Tengo algo de cartera vencida'], ['GDL', 'ambar', 'Tengo algo de cartera vencida']]);
+  const capa = capaCiudades(m, 'cartera');
+  if (capa) for (const c of ['MTY', 'GDL']) assert.equal(capa.porCiudad.get(c)?.tono, 'ambar', `capa ${c}`);
+  m.kpis.cartera[1].vencido = 50; // 60 de 200 = 30 % → rojo en ambos
+  assert.equal(pensamientos(m, 10)[0].texto, 'Tengo pagos vencidos');
+});
+
+test('tarjeta de la tienda: con cuota y vendedores no se cae la cartera vencida', () => {
+  const m = {
+    hoyIso: '2026-12-05', cuotas: new Map([['ct', { venta: 50, cuota: 100 }]]),
+    distritos: [{ ciudad: 'GDL', tiendas: [{ cuenta: 'ct', nombreCuenta: 'CT', sucursal: 'Matriz', importe: 5, previo: 4, vendio: true, vendioMes: true, vendedores: 3, cartera: { vencido: 500, saldo: 1000 } }] }],
+  };
+  const ti = tarjetaDe({ tipo: 'tienda', ciudad: 'GDL', cuenta: 'ct', titulo: 'CT · Matriz' }, m);
+  assert.deepEqual(ti.numeros.map((x) => x[0]), ['Este mes', 'Mes anterior', 'Cuota de la cuenta', 'Cartera vencida'], JSON.stringify(ti.numeros));
+  assert.equal(ti.estado, 'rojo');
+  m.distritos[0].tiendas[0].cartera = null; // sin cartera vencida, «Vendedores» vuelve a caber
+  assert.deepEqual(tarjetaDe({ tipo: 'tienda', ciudad: 'GDL', cuenta: 'ct', titulo: 'CT · Matriz' }, m).numeros.map((x) => x[0]), ['Este mes', 'Mes anterior', 'Cuota de la cuenta', 'Vendedores']);
+});
+
+test('tareas de hoy de la persona: misma regla que «Su día» de Equipo', () => {
+  const { tareasDeHoy } = MODELO;
+  const cerradoHoy = new Date(2026, 11, 5, 10, 0).toISOString(), cerradoAyer = new Date(2026, 11, 4, 10, 0).toISOString();
+  const items = [
+    { propietario: 'u1', estado: 'abierta', cuando: '2026-12-05' },
+    { propietario: 'u1', estado: 'arrastrada', fecha_limite: '2026-12-05' },
+    { propietario: 'u1', estado: 'abierta', cuando: '2026-12-06', fecha_limite: '2026-12-05' }, // planeada mañana: no es de hoy
+    { responsables: ['u1'], estado: 'hecha', cuando: '2026-12-03', completado_en: cerradoHoy }, // cerrada hoy aunque era de otro día
+    { propietario: 'u1', estado: 'hecha', cuando: '2026-12-05', completado_en: cerradoAyer }, // cerrada ayer: no cuenta hoy
+    { propietario: 'u2', estado: 'abierta', cuando: '2026-12-05' },
+    null,
+  ];
+  const r = tareasDeHoy(items, 'u1', '2026-12-05');
+  assert.equal(r.abiertas.length, 2);
+  assert.equal(r.hechas.length, 1);
+  assert.deepEqual(tareasDeHoy(null, 'u1', '2026-12-05'), { abiertas: [], hechas: [] });
+  const m = MODELO.construirModelo({ perfiles: [{ user_id: 'u1', nombre: 'Ana', activo: true }], agendaHoy: items }, new Date(2026, 11, 5, 12));
+  const p = m.oficina.personas.find((x) => x.id === 'u1');
+  assert.equal(p.pendientes, 2); assert.equal(p.hechas, 1);
+});
+
+test('puerto: las 8 tarimas dibujadas son las que llegaron más recientemente (4.19.134)', () => {
+  const contenedores = [];
+  for (let i = 0; i < 9; i++) contenedores.push({ contenedor: `V${i}`, estatus: 'EN CEDIS', arribo_cedis: '2026-12-03', piezas: 1 });
+  contenedores.push({ contenedor: 'HOY1', estatus: 'EN CEDIS', arribo_cedis: '2026-12-05', piezas: 4 });
+  const m = MODELO.construirModelo({ contenedores }, new Date(2026, 11, 5, 12));
+  assert.equal(m.puerto.tarimas.length, 8);
+  assert.equal(m.puerto.tarimas[0].id, 'HOY1');
+  assert.equal(m.puerto.conteo.descargando, 10);
+  assert.ok(MODELO.bitacoraEventos(m, new Date(2026, 11, 5, 12)).some((e) => /HOY1/.test(e.texto)));
+});
+
+test('4.19.135 · camiones: KPI, cadena, cintas y pines cuentan todos, no sólo los 14 dibujados', () => {
+  const { camionesEnRuta, cadenaSuministro, cintasCadena } = MODELO;
+  const hoy = new Date(2026, 11, 5, 12);
+  const facturas = []; for (let i = 0; i < 20; i++) facturas.push({ cliente_key: 'x', folio: `F${i}`, fecha: '2026-12-03', piezas: 10, monto: 1000 + i });
+  facturas.push({ cliente_key: 'x', folio: 'VIEJA', fecha: '2026-11-01', piezas: 99, monto: 9e9 });
+  const m = construirModelo({ facturas }, hoy);
+  assert.equal(m.camiones.length, 14, 'se siguen dibujando 14');
+  assert.equal(m.camiones[0].folio, 'F19', 'los de más monto');
+  assert.equal(m.kpis.camiones, 20);
+  assert.equal(camionesEnRuta(m).length, 20);
+  assert.equal(cadenaSuministro(m).tramos.find((t) => t.clave === 'camion').volumen, '20 en ruta · 200 pz');
+  assert.ok(!camionesEnRuta(m).some((c) => c.folio === 'VIEJA'), 'más de 10 días no cuenta');
+  const ciudad = m.camionesTodos[0].ciudad;
+  assert.equal(MODELO.pinCiudad({ ciudad, tiendas: [] }, camionesEnRuta(m)).llegando, 20);
+  const m2 = { ...m, distritos: [{ ciudad, tiendas: [] }] };
+  assert.ok(cintasCadena(m2).some((c) => c.a === ciudad));
+  // Sin `camionesTodos` (modelo viejo o a mano) cuenta los dibujados; basura fuera.
+  assert.equal(camionesEnRuta({ camiones: [{ piezas: 1 }, null, 'x'] }).length, 1);
+  assert.equal(camionesEnRuta({ camiones: [{}], camionesTodos: 'x' }).length, 1);
+  assert.deepEqual(camionesEnRuta(null), []);
+});
+
+test('4.19.136 · bitácora: la factura chica de hoy sale aunque no esté entre los 14 camiones dibujados', () => {
+  const hoy = new Date(2026, 11, 5, 12);
+  const facturas = []; for (let i = 0; i < 20; i++) facturas.push({ cliente_key: 'x', folio: `G${i}`, fecha: '2026-11-28', piezas: 10, monto: 100000 + i });
+  facturas.push({ cliente_key: 'x', folio: 'CHICAHOY', fecha: '2026-12-05', piezas: 1, monto: 50 });
+  const m = construirModelo({ facturas }, hoy);
+  assert.ok(!m.camiones.some((c) => c.folio === 'CHICAHOY'), 'no se dibuja');
+  const b = bitacoraEventos(m, hoy);
+  assert.equal(b[0].id, 'factura-CHICAHOY', 'la más reciente va primero');
+  // Sin `camionesTodos` sigue con los dibujados.
+  assert.ok(bitacoraEventos({ hoyIso: '2026-12-05', camiones: [{ folio: 'A1', fecha: '2026-12-05', monto: 1 }] }, hoy).some((e) => e.id === 'factura-A1'));
+});
+
+test('4.19.137 · tarjeta de la ciudad: «Vendedores» cuenta todos, no sólo los 6 dibujados', () => {
+  const hoy = new Date(2026, 11, 5, 12);
+  const vendedoresMayoristas = []; for (let i = 0; i < 9; i++) vendedoresMayoristas.push({ anio: 2026, mes: 12, cuenta: 'pcel', vendedor: `Vendedor Numero ${'ABCDEFGHI'[i]}`, sucursal: 'Leon', importe: 1000 + i });
+  const m = construirModelo({ vendedoresMayoristas }, hoy);
+  const d = m.distritos.find((x) => x.vendedores.length);
+  assert.equal(d.vendedores.length, 6, 'se siguen dibujando 6');
+  assert.equal(d.nVendedores, 9);
+  const tj = tarjetaDe({ tipo: 'ciudad', ciudad: d.ciudad }, m);
+  assert.deepEqual(tj.numeros.find(([l]) => l === 'Vendedores'), ['Vendedores', '9']);
+  // Sin `nVendedores` (modelo viejo o a mano) cuenta los que trae; basura no rompe.
+  assert.deepEqual(tarjetaDe({ tipo: 'ciudad', ciudad: 'X' }, { distritos: [{ ciudad: 'X', tiendas: [], vendedores: [{}, {}] }] }).numeros.find(([l]) => l === 'Vendedores'), ['Vendedores', '2']);
+  assert.deepEqual(tarjetaDe({ tipo: 'ciudad', ciudad: 'X' }, { distritos: [{ ciudad: 'X', tiendas: [], vendedores: 'x', nVendedores: 'abc' }] }).numeros.find(([l]) => l === 'Vendedores'), ['Vendedores', '0']);
+});
+
+test('4.19.138 · piso de la ciudad y buscador: cuentan como la tarjeta (sin reparto, todos los vendedores)', () => {
+  const { pisoCiudadTexto } = MODELO;
+  const d = { ciudad: 'MERIDA', cuentas: ['A', 'B'], nVendedores: 9, vendedores: [{}, {}, {}, {}, {}, {}],
+    tiendas: [{ vendio: true }, { vendio: false, reparto: true }, { vendio: true, reparto: true }, { vendio: false }] };
+  assert.deepEqual(pisoCiudadTexto(d), { tiendas: '2 tiendas', sub: '1 de 2 tiendas vendieron este mes · 2 clientes · 9 vendedores' });
+  // Sólo reparto: cuenta ésas (como la tarjeta); sin vendedores no dice nada de ellos; basura no rompe.
+  assert.equal(pisoCiudadTexto({ tiendas: [{ vendio: true, reparto: true }], cuentas: ['A'], vendedores: [] }).sub, '1 de 1 tienda vendieron este mes · 1 cliente');
+  assert.equal(pisoCiudadTexto(null).sub, '0 de 0 tiendas vendieron este mes · 0 clientes');
+  assert.equal(pisoCiudadTexto({ tiendas: 'x', vendedores: [{}], nVendedores: 'abc' }).sub, '0 de 0 tiendas vendieron este mes · 0 clientes · 1 vendedor');
+});
+
+test('4.19.139 · tarjeta del vendedor: por su lugar, no por el nombre corto', () => {
+  const { vendedorDeTag } = MODELO;
+  const lista = [{ nombre: 'Juan Pérez', totalMes: 100, total: 900 }, { nombre: 'Juan Pérez', totalMes: 5, total: 50 }];
+  assert.equal(vendedorDeTag(lista, { titulo: 'Juan Pérez', idx: 1 }), lista[1]);
+  const t = tarjetaDe({ tipo: 'vendedorErp', titulo: 'Juan Pérez', idx: 1 }, { vendedoresRuta: lista });
+  assert.equal(t.numeros[0][0], 'Ventas del mes'); assert.notEqual(t.numeros[0][1], tarjetaDe({ tipo: 'vendedorErp', titulo: 'Juan Pérez', idx: 0 }, { vendedoresRuta: lista }).numeros[0][1]);
+  // Lugar que no cuadra (lista recargada), sin idx o basura: por nombre como antes.
+  assert.equal(vendedorDeTag(lista, { titulo: 'Ana', idx: 0 }), undefined);
+  assert.equal(vendedorDeTag([{ nombre: 'Ana' }, lista[0]], { titulo: 'Juan Pérez', idx: 0 }), lista[0]);
+  assert.equal(vendedorDeTag(lista, { titulo: 'Juan Pérez' }), lista[0]);
+  assert.equal(vendedorDeTag('x', { titulo: 'A', idx: 0 }), undefined); assert.equal(vendedorDeTag(lista, null), undefined);
+  assert.equal(vendedorDeTag([{ nombre: '' }], { titulo: 'Vendedor', idx: 0 }).nombre, '');
+});
+
+test('Clientes finales: el que compró los 2 meses cuenta una vez y sólo mes + anterior (4.19.140)', () => {
+  const { clientesFinalesPorCiudad } = MODELO;
+  const op = { anio: 2027, mes: 1, anioPrev: 2026, mesPrev: 12 };
+  const filas = [
+    { cuenta: 'cva', anio: 2027, mes: 1, cliente_final: 'Juan  Pérez', estado: 'JALISCO', importe: 100 },
+    { cuenta: 'cva', anio: 2026, mes: 12, cliente_final: 'JUAN PEREZ', estado: 'JALISCO', importe: 50 },
+    { cuenta: 'ct', anio: 2026, mes: 12, cliente_final: 'JUAN PEREZ', estado: 'JALISCO', importe: 10 }, // otra cuenta: otro cliente
+    { cuenta: 'cva', anio: 2026, mes: 1, cliente_final: 'VIEJO', estado: 'JALISCO', importe: 999 }, // enero del año pasado: fuera
+    { cuenta: 'cva', anio: 2027, mes: 1, estado: 'NUEVO LEON', importe: 5 }, { cuenta: 'cva', anio: 2027, mes: 1, estado: 'NUEVO LEON', importe: 5 }, // sin nombre: cada renglón
+    { cuenta: 'cva', anio: 2027, mes: 1, cliente_final: 'X', estado: 'SIN ESTADO', importe: 1 }, null, 'x',
+  ];
+  const r = clientesFinalesPorCiudad(filas, op);
+  assert.equal(r.get('GUADALAJARA').n, 2); assert.equal(r.get('GUADALAJARA').importe, 160); assert.deepEqual(r.get('GUADALAJARA').cuentas.sort(), ['ct', 'cva']);
+  assert.equal(r.get('MONTERREY').n, 2);
+  assert.equal(r.size, 2);
+  assert.equal(clientesFinalesPorCiudad('x', op).size, 0); assert.equal(clientesFinalesPorCiudad(filas, null).size, 0);
+  const m = construirModelo({ clientesFinales: filas.slice(0, 4) }, new Date(2027, 0, 15, 12));
+  assert.equal(m.kpis.clientesFinales, 2);
+});
+
+test('Torre: `confirmado` son piezas y manda `estado`, como Forecast (4.19.141)', () => {
+  const props = [{ estatus: 'enviada', forecast_propuesta_lineas: [
+    { confirmado: 500, estado: 'confirmado' }, { confirmado: 120, estado: 'parcial' }, { confirmado: 0, estado: 'pend_confirmar' },
+    { confirmado: 300, estado: 'comprado' }, { confirmado: 80, estado: 'arribado', comprado_at: '2026-11-20' }, { confirmado: 40, estado: 'subido_crm' },
+    { confirmado: 900, estado: 'propuesta' }, { confirmado: 250 }, { confirmado: '75' }, { confirmado: 0 }, { confirmado: true }] }];
+  const r = resumenTorre(props, [], '2026-12-06');
+  assert.equal(r.lineas, 11);
+  assert.equal(r.confirmadas, 8, '5 por estado + 250, «75» y true sin estado; propuesta/pendiente/0 no');
+  assert.equal(r.compradas, 2, 'comprado y arribado (con o sin comprado_at)');
+  assert.equal(tarjetaDe({ tipo: 'torre' }, { torre: r }).numeros[1][1], '8 de 11');
+});
+
+test('Oficina: una tarea compartida cuenta una vez en «Pendientes»/«Hechas» (4.19.142)', () => {
+  const { tareasOficina } = MODELO;
+  const hoy = '2026-12-06';
+  const items = [
+    { propietario: 'a', responsables: ['b', 'c'], estado: 'abierta', cuando: hoy },
+    { propietario: 'a', responsables: [], estado: 'abierta', fecha_limite: hoy },
+    { propietario: 'b', responsables: ['a'], estado: 'hecha', completado_en: '2026-12-06T10:00:00' },
+    { propietario: 'z', responsables: [], estado: 'abierta', cuando: hoy },
+    { propietario: 'c', responsables: [], estado: 'abierta', cuando: '2026-12-07' }];
+  assert.deepEqual(tareasOficina(items, ['a', 'b', 'c'], hoy), { pendientes: 2, hechas: 1 });
+  assert.deepEqual(tareasOficina(null, ['a'], hoy), { pendientes: 0, hechas: 0 });
+  assert.deepEqual(tareasOficina(items, null, hoy), { pendientes: 0, hechas: 0 });
+  const m = construirModelo({ perfiles: [{ user_id: 'a', nombre: 'Ana', activo: true }, { user_id: 'b', nombre: 'Beto', activo: true }, { user_id: 'c', nombre: 'Caro', activo: true }], agendaHoy: items }, new Date(2026, 11, 6, 12));
+  assert.equal(m.oficina.personas.reduce((s, p) => s + p.pendientes, 0), 4, 'por persona sigue igual');
+  const t = tarjetaDe({ tipo: 'oficina' }, m);
+  assert.equal(t.numeros[2][1], '2'); assert.equal(t.numeros[3][1], '1');
+  assert.equal(tarjetaDe({ tipo: 'oficina' }, { oficina: { personas: [{ pendientes: 2, hechas: 1 }, { pendientes: 3 }] } }).numeros[2][1], '5', 'modelo viejo suma');
+});
+
+test('4.19.143 · coche del vendedor: el destino encuentra la cuenta y su sede como el camión', () => {
+  const cuentas = new Map([['pcel', { cuenta: 'pcel', nombre: 'Pcel', erp_cliente: 'C-77' }], ['ct', { cuenta: 'ct', nombre: 'CT Internacional' }]]);
+  const porErp = new Map([['C-77', 'pcel']]);
+  assert.deepEqual(MODELO.destinoVendedor({ cliente_key: 'PCEL', nombre: 'PCEL SA DE CV', fact: 10 }, cuentas, porErp), { cliente: 'Pcel', ciudad: 'MONTERREY', fact: 10 });
+  assert.equal(MODELO.destinoVendedor({ cliente_key: 'C-77' }, cuentas, porErp).ciudad, 'MONTERREY');
+  assert.equal(MODELO.destinoVendedor({ cliente_key: 'Z9', nombre: 'ct internacional' }, cuentas, porErp).cliente, 'CT Internacional', 'por nombre');
+  assert.deepEqual(MODELO.destinoVendedor({ cliente_key: 'Z9', nombre: 'Otro Cliente', fact: 'x' }, cuentas, porErp), { cliente: 'Otro Cliente', ciudad: 'CIUDAD DE MEXICO', fact: 0 });
+  assert.equal(MODELO.destinoVendedor({ cliente_key: 'constructor' }, cuentas, porErp).ciudad, 'CIUDAD DE MEXICO', 'sin leer el prototipo');
+  assert.deepEqual(MODELO.destinoVendedor(null, null, null), { cliente: null, ciudad: 'CIUDAD DE MEXICO', fact: 0 });
+});
+
+test('4.19.144 · cuota de la cuenta sin mayúsculas, como la cartera', () => {
+  const q = new Map([['pcel', { venta: 100, cuota: 200 }]]);
+  assert.equal(MODELO.claveCuota(q, 'PCEL'), 'pcel'); assert.equal(MODELO.claveCuota(q, ' Pcel '), 'pcel'); assert.equal(MODELO.claveCuota(q, 'otra'), 'otra'); assert.equal(MODELO.claveCuota(null, null), '');
+  const m = { hoyIso: '2026-10-15', cuotas: q, distritos: [{ ciudad: 'GUADALAJARA', tiendas: [{ cuenta: 'PCEL', nombreCuenta: 'PCEL', sucursal: 'S1', importe: 5, previo: 0, vendio: true, vendioMes: true }] }] };
+  assert.deepEqual(cuotaRitmo(m, ['PCEL', 'pcel']), { tono: 'verde', pct: 50, ritmo: 48, n: 1, venta: 100, cuota: 200 }, 'una vez aunque llegue en dos formas');
+  assert.equal(capaCiudades(m, 'cuota').porCiudad.get('GUADALAJARA').tono, 'verde');
+  assert.match(pensamientos(m)[0]?.texto || '', /buen ritmo con mi cuota \(50/);
+  assert.match(tarjetaDe({ tipo: 'tienda', ciudad: 'GUADALAJARA', cuenta: 'PCEL', titulo: nombreTienda(m.distritos[0].tiendas[0]) }, m).numeros.map((r) => r.join(' ')).join('|'), /Cuota de la cuenta 50/);
+});
+
+test('4.19.145 · piezas en el mar de la tarjeta del puerto = tira «Cadena»', () => {
+  const barcos = [{ id: 'A', llegaEnDias: 5, piezas: 700 }, { id: 'H', llegaEnDias: 0, piezas: 300 }];
+  const m = { hoyIso: '2026-12-06', puerto: { barcos, tarimas: [], conteo: MODELO.conteoPuerto(barcos, []), totalPiezas: 1000 } };
+  assert.equal(Object.fromEntries(tarjetaDe({ tipo: 'puerto' }, m).numeros)['Piezas en el mar'], '700', 'el que llega hoy ya está en el puerto');
+  assert.match(cadenaSuministro(m).tramos[0].volumen, /700 pz/);
+  assert.equal(Object.fromEntries(tarjetaDe({ tipo: 'puerto' }, m).numeros).Navegando, '1', '4.19.156: navegando = barcos en el mar de la Cadena');
+  assert.match(cadenaSuministro(m).tramos[0].volumen, /^1 barco/);
+  assert.equal(Object.fromEntries(tarjetaDe({ tipo: 'puerto' }, { puerto: { totalPiezas: 900, barcos: [{ llegaEnDias: 5 }] } }).numeros)['Piezas en el mar'], '900', 'sin conteo, el total');
+});
+
+test('pensamientos: la cartera la piensa sólo la tienda que la lleva, como su tarjeta (4.19.146)', () => {
+  const T = (cuenta, sucursal, cartera) => ({ cuenta, sucursal, importe: 100, previo: 100, vendio: true, vendioMes: true, ...(cartera ? { cartera } : {}) });
+  const cart = { vencido: 50, saldo: 100 };
+  const m = { hoyIso: '2026-10-20', kpis: { cartera: [{ cuenta: 'pcel', ...cart }] },
+    distritos: [{ ciudad: 'MTY', tiendas: [T('PCEL', 'Centro'), T('PCEL', 'Valle', cart)] }, { ciudad: 'GDL', tiendas: [T('pcel', 'Norte')] }] };
+  const p = pensamientos(m, 10);
+  const mty = p.find((x) => x.ciudad === 'MTY'), gdl = p.find((x) => x.ciudad === 'GDL');
+  assert.equal(mty?.texto, 'Tengo pagos vencidos'); assert.equal(mty?.sucursal, 'Valle', 'la de la bandera');
+  assert.ok(!gdl || !/cartera|vencid/i.test(gdl.texto), JSON.stringify(gdl));
+  // la tarjeta de la otra tienda tampoco la muestra (coherente)
+  assert.ok(!tarjetaDe({ tipo: 'tienda', ciudad: 'GDL', cuenta: 'pcel', titulo: nombreTienda({ cuenta: 'pcel', sucursal: 'Norte' }) }, m).numeros.some(([l]) => l === 'Cartera vencida'));
+  // sin `cartera` en ninguna tienda (modelo viejo): todas como antes
+  const viejo = { ...m, distritos: [{ ciudad: 'GDL', tiendas: [T('pcel', 'Norte')] }] };
+  assert.equal(pensamientos(viejo, 10)[0].texto, 'Tengo pagos vencidos');
+});
+
+test('cartera: la bandera se pega a una tienda aunque la cuenta no tenga tienda en su sede (4.19.147)', () => {
+  const A = { cuenta: 'PCEL', sucursal: 'Norte', importe: 100, previo: 0 }, B = { cuenta: 'pcel', sucursal: 'Sur', importe: 300, previo: 0 }, R = { cuenta: 'pcel', sucursal: 'Clientes en X', importe: 900, reparto: true };
+  const M = { cuenta: 'pcel', sucursal: 'Matriz', importe: 0 };
+  const pc = new Map([['MONTERREY', { tiendas: [A, R] }], ['MERIDA', { tiendas: [B, { cuenta: 'otra', importe: 5000 }] }]]);
+  assert.equal(tiendaDeCartera(pc, 'pcel', 'CDMX'), B); // sin tienda en la sede: la de más venta, nunca el reparto
+  pc.set('CDMX', { tiendas: [M] }); assert.equal(tiendaDeCartera(pc, ' PCEL ', 'CDMX'), M); // en la sede gana, como antes
+  assert.equal(tiendaDeCartera(pc, 'nadie', 'CDMX'), null); assert.equal(tiendaDeCartera(null, 'pcel', 'CDMX'), null); assert.equal(tiendaDeCartera(pc, '', 'CDMX'), null);
+  const empate = new Map([['A', { tiendas: [{ cuenta: 'x', importe: 0, previo: 1 }, { cuenta: 'x', importe: 0, previo: 7 }] }]]);
+  assert.equal(tiendaDeCartera(empate, 'x', 'B').previo, 7);
+});
+
+test('Pulido · «Hoy en Acteck»: los 🏬 van por actividad como el acceso rápido, no por importe', () => {
+  const { hoyCiudadesFilas, ciudadesTop } = MODELO;
+  const mod = { distritos: [
+    { ciudad: 'MONTERREY', importe: 900, tiendas: [{ vendio: false }, { vendio: false }] },
+    { ciudad: 'MERIDA', importe: 100, tiendas: [{ vendio: true }, { vendio: true }, { vendio: false }] },
+    { ciudad: 'LEON', importe: 500, tiendas: [{ vendio: true }] },
+    { ciudad: 'CIUDAD DE MEXICO', importe: 50, tiendas: [{ vendio: true }, { vendio: true }, { vendio: true }, { vendio: false, reparto: true }] },
+  ] };
+  const f = hoyCiudadesFilas(mod);
+  assert.deepEqual(f.map((c) => c.ciudad), ciudadesTop(mod, 3).map((c) => c.ciudad), 'mismo orden que el minimapa');
+  assert.deepEqual(f.map((c) => c.ciudad), ['CIUDAD DE MEXICO', 'MERIDA', 'LEON'], 'la de más importe sin actividad no sale');
+  assert.deepEqual(f[0], { ciudad: 'CIUDAD DE MEXICO', nombre: 'CDMX', texto: '3 de 3 tiendas activas' });
+  assert.equal(f[1].texto, '2 de 3 tiendas activas');
+  assert.equal(hoyCiudadesFilas(mod, 1).length, 1);
+  assert.deepEqual(hoyCiudadesFilas(null), []);
+});
+
+test('Pulido · «Hoy en Acteck»: «🏬 y N ciudades más» cuenta las que tienen actividad fuera de las 3', () => {
+  const { hoyCiudadesResto, ciudadesTop } = MODELO;
+  const ds = ['A', 'B', 'C', 'D', 'E'].map((c) => ({ ciudad: c, tiendas: [{ vendio: true }] }));
+  ds.push({ ciudad: 'F', tiendas: [{ vendio: false }] }); // sin actividad: no cuenta
+  const mod = { distritos: ds };
+  assert.equal(hoyCiudadesResto(mod), 2);
+  assert.equal(hoyCiudadesResto(mod, 3) + ciudadesTop(mod, 3).length, 5);
+  assert.equal(hoyCiudadesResto(mod, 10), 0);
+  assert.equal(hoyCiudadesResto(mod, 'x'), 2, 'n ilegible → 3');
+  assert.equal(hoyCiudadesResto(null), 0);
+});
+
+test('Pulido · «Hoy en Acteck»: 🚚 los camiones más recientes sobre todos, con destino y «y N más»', () => {
+  const { hoyCamionesFilas } = MODELO;
+  const todos = [
+    { folio: 'F1', cliente: 'Pcel', ciudad: 'MONTERREY', fecha: '2026-12-01' },
+    { folio: 'guía 9', cliente: 'Ct', ciudad: 'MERIDA', fecha: '2026-12-06', envio: true },
+    { folio: 'F2', cliente: 'N/A', ciudad: 'N/A', fecha: '2026-12-05' },
+    { folio: 'F3', cliente: 'Liverpool', ciudad: 'CIUDAD DE MEXICO', fecha: '2026-12-03' },
+    null,
+  ];
+  const m = { camiones: todos.slice(0, 2), camionesTodos: todos };
+  const h = hoyCamionesFilas(m);
+  assert.deepEqual(h.filas.map((f) => f.cliente), ['Ct', 'Cliente', 'Liverpool'], 'más reciente primero; cliente de relleno → «Cliente»');
+  assert.equal(h.filas[0].texto, 'rumbo a Mérida');
+  assert.equal(h.filas[1].texto, 'en ruta', 'sin ciudad legible');
+  assert.equal(h.resto, 1, 'sobre camionesTodos, no la lista dibujada');
+  assert.equal(new Set(h.filas.map((f) => f.id)).size, 3);
+  assert.equal(hoyCamionesFilas({ camiones: todos.slice(0, 1) }).filas.length, 1, 'sin camionesTodos: la lista dibujada');
+  assert.equal(hoyCamionesFilas(m, 'x').filas.length, 3, 'max ilegible → 3');
+  assert.deepEqual(hoyCamionesFilas(null), { filas: [], resto: 0, restoLentos: 0 });
+});
+
+test('Pulido · «Hoy en Acteck»: 🚚 camiones al mismo cliente y destino en un renglón', () => {
+  const { hoyCamionesFilas } = MODELO;
+  const todos = [
+    { folio: 'A', cliente: 'Liverpool', ciudad: 'MERIDA', fecha: '2026-12-06' },
+    { folio: 'B', cliente: 'LIVERPOOL', ciudad: 'MERIDA', fecha: '2026-12-05' },
+    { folio: 'C', cliente: 'Ct', ciudad: 'MONTERREY', fecha: '2026-12-04' },
+    { folio: 'D', cliente: 'Liverpool', ciudad: 'MERIDA', fecha: '2026-12-01' },
+    { folio: 'E', cliente: 'Liverpool', ciudad: 'MONTERREY', fecha: '2026-12-03' },
+    { folio: 'F', cliente: 'Pcel', ciudad: 'TIJUANA', fecha: '2026-11-30' },
+  ];
+  const h = hoyCamionesFilas({ camionesTodos: todos });
+  assert.deepEqual(h.filas.map((f) => [f.cliente, f.texto]), [['Liverpool', 'rumbo a Mérida · 3 camiones'], ['Ct', 'rumbo a Monterrey'], ['Liverpool', 'rumbo a Monterrey']]);
+  assert.equal(h.resto, 1, 'cuenta camiones fuera, no grupos');
+  assert.equal(new Set(h.filas.map((f) => f.id)).size, 3);
+  assert.equal(hoyCamionesFilas({ camionesTodos: todos }, 1).resto, 3);
+  assert.deepEqual(hoyCamionesFilas({ camionesTodos: todos }, 0), { filas: [], resto: 6, restoLentos: 0 });
+});
+
+test('Pulido · «Hoy en Acteck»: 🚚 avisa los envíos con más de 5 días en camino, como la Cadena', () => {
+  const { hoyCamionesFilas, cadenaSuministro } = MODELO;
+  const todos = [
+    { folio: 'A', cliente: 'Ct', ciudad: 'MERIDA', fecha: '2026-11-28', envio: true },
+    { folio: 'B', cliente: 'Ct', ciudad: 'MERIDA', fecha: '2026-11-27', envio: true },
+    { folio: 'C', cliente: 'Ct', ciudad: 'MERIDA', fecha: '2026-11-26' },
+    { folio: 'D', cliente: 'Pcel', ciudad: 'TIJUANA', fecha: '2026-11-25', envio: true },
+    { folio: 'E', cliente: 'Liverpool', ciudad: 'LEON', fecha: '2026-12-05', envio: true },
+  ];
+  const m = { camionesTodos: todos, hoyIso: '2026-12-07' };
+  const h = hoyCamionesFilas(m);
+  assert.deepEqual(h.filas.map((f) => f.texto), ['rumbo a León', 'rumbo a Mérida · 3 camiones · 2 con más de 5 días', 'rumbo a Tijuana · más de 5 días en camino']);
+  assert.equal(h.filas.reduce((s, f) => s + f.lentos, 0), 3);
+  assert.match(cadenaSuministro(m).tramos.find((t) => t.clave === 'camion').motivo, /^3 envíos/, 'mismo conteo que la Cadena');
+  assert.equal(hoyCamionesFilas({ camionesTodos: todos }).filas[2].texto, 'rumbo a Tijuana', 'sin hoyIso no se marca');
+});
+
+test('Pulido · «Hoy en Acteck»: 🚚 «y N camiones más» cuenta los envíos lentos que quedan fuera', () => {
+  const { hoyCamionesFilas } = MODELO;
+  const todos = [
+    { folio: 'A', cliente: 'Ct', ciudad: 'MERIDA', fecha: '2026-12-06', envio: true },
+    { folio: 'B', cliente: 'Pcel', ciudad: 'TIJUANA', fecha: '2026-12-05', envio: true },
+    { folio: 'C', cliente: 'Liverpool', ciudad: 'LEON', fecha: '2026-12-04', envio: true },
+    { folio: 'D', cliente: 'Sears', ciudad: 'MONTERREY', fecha: '2026-11-25', envio: true },
+    { folio: 'E', cliente: 'Coppel', ciudad: 'PUEBLA', fecha: '2026-11-20' },
+    { folio: 'F', cliente: 'Walmart', ciudad: 'TOLUCA', fecha: '2026-11-24', envio: true },
+  ];
+  const h = hoyCamionesFilas({ camionesTodos: todos, hoyIso: '2026-12-07' });
+  assert.equal(h.resto, 3);
+  assert.equal(h.restoLentos, 2, 'D y F (E no es del Tracking)');
+  assert.equal(hoyCamionesFilas({ camionesTodos: todos, hoyIso: '2026-12-07' }, 6).restoLentos, 0, 'todos en renglones');
+  assert.equal(hoyCamionesFilas({ camionesTodos: todos }).restoLentos, 0, 'sin hoyIso no se marca');
+});
+
+test('4.19.148 · «Hoy en Acteck»: el renglón de la ciudad cuenta como la tarjeta (sin reparto)', () => {
+  const { hoyCiudadTexto, tarjetaDe } = MODELO;
+  const d = { ciudad: 'MERIDA', tiendas: [{ vendio: true }, { vendio: false, reparto: true }, { vendio: true, reparto: true }, { vendio: false }] };
+  assert.equal(hoyCiudadTexto(d), '1 de 2 tiendas activas');
+  const t = tarjetaDe({ tipo: 'ciudad', ciudad: 'MERIDA' }, { distritos: [d] }).numeros.find(([l]) => l === 'Tiendas activas');
+  assert.deepEqual(t, ['Tiendas activas', '1 de 2']);
+  assert.equal(hoyCiudadTexto({ tiendas: [{ vendio: true, reparto: true }] }), '1 de 1 tienda activa');
+  assert.equal(hoyCiudadTexto(null), '0 de 0 tiendas activas');
+  assert.equal(hoyCiudadTexto({ tiendas: 'x' }), '0 de 0 tiendas activas');
+});
+
+test('vendedorMayoristaActivo: este mes o el anterior; en enero cuenta enero', () => {
+  assert.equal(vendedorMayoristaActivo(12, 12), true);
+  assert.equal(vendedorMayoristaActivo(11, 12), true);
+  assert.equal(vendedorMayoristaActivo(10, 12), false);
+  assert.equal(vendedorMayoristaActivo(1, 1), true); // antes: 1 >= 12 → falso
+  assert.equal(vendedorMayoristaActivo(0, 1), false);
+  assert.equal(vendedorMayoristaActivo(0, 2), false);
+  assert.equal(vendedorMayoristaActivo(1, 2), true);
+  assert.equal(vendedorMayoristaActivo('x', 5), false);
+});
+test('4.19.151 pin y acceso rápido cuentan tiendas como la tarjeta (sin reparto)', () => {
+  const dist = { ciudad: 'MERIDA', tiendas: [{ vendio: true }, { vendio: true, reparto: true }, { vendio: false }] };
+  assert.equal(pinCiudad(dist).activas, 1);
+  assert.equal(pinCiudad({ ciudad: 'MERIDA', tiendas: [{ vendio: true, reparto: true }] }).activas, 1, 'sólo reparto: cuenta como la tarjeta');
+});
+
+test('4.19.154 subtítulo del puerto con las piezas en el mar como la tarjeta', () => {
+  const { subPuerto, conteoPuerto } = MODELO;
+  const barcos = [{ llegaEnDias: 0, piezas: 500 }, { llegaEnDias: 4, piezas: 1200 }, { llegaEnDias: 9, piezas: 300 }];
+  const p = { barcos: barcos.slice(0, 2), tarimas: [], conteo: conteoPuerto(barcos, []), totalPiezas: 2000 };
+  assert.equal(subPuerto(p), '2 contenedores navegando · 1,500 pz', 'navegando sobre todos los del mar, sin el que llega hoy (4.19.156)');
+  assert.equal(subPuerto({ barcos: [{}], totalPiezas: 40 }), '1 contenedor navegando · 40 pz', 'sin conteo: como antes');
+  assert.equal(subPuerto(null), '0 contenedores navegando · 0 pz');
+});
+
+test('4.19.155 «Hoy en Acteck»: los barcos que llegan antes primero', () => {
+  const { barcosProximos } = MODELO;
+  const bs = [{ id: 'A', llegaEnDias: 10, progreso: .9 }, { id: 'B', llegaEnDias: 1, progreso: .5 }, { id: 'C', llegaEnDias: null }, { id: 'D', llegaEnDias: -2 }, { id: 'E', llegaEnDias: 5 }];
+  assert.deepEqual(barcosProximos(bs).map((b) => b.id), ['D', 'B', 'E']);
+  assert.deepEqual(barcosProximos(bs, 10).map((b) => b.id), ['D', 'B', 'E', 'A', 'C'], 'sin fecha al final');
+  assert.deepEqual(barcosProximos([{ id: 'Z', llegaEnDias: 2 }, { id: 'Y', llegaEnDias: 2 }]).map((b) => b.id), ['Y', 'Z'], 'empate por id');
+  assert.deepEqual(barcosProximos(null), []);
+  assert.deepEqual(barcosProximos([null, 3, { id: 'X' }]).map((b) => b.id), ['X']);
+});
+
+test('Pulido «Hoy en Acteck»: 🚢 con «y N contenedores más»', () => {
+  const { hoyBarcosFilas, conteoPuerto } = MODELO;
+  const todos = Array.from({ length: 20 }, (_, i) => ({ id: `C${String(i).padStart(2, '0')}`, llegaEnDias: i + 1 }));
+  const r = hoyBarcosFilas({ barcos: todos.slice(0, 12), conteo: conteoPuerto(todos, []) });
+  assert.deepEqual(r.filas.map((b) => b.id), ['C00', 'C01', 'C02']);
+  assert.equal(r.resto, 17, 'resto sobre todos, no sólo los 12 dibujados');
+  assert.equal(hoyBarcosFilas({ barcos: todos.slice(0, 2) }).resto, 0, 'sin conteo: sobre la lista');
+  assert.equal(hoyBarcosFilas({ barcos: todos.slice(0, 5) }, 2).resto, 3);
+  assert.deepEqual(hoyBarcosFilas(null), { filas: [], resto: 0, restoVencidos: 0 });
+  assert.equal(hoyBarcosFilas({ barcos: todos.slice(0, 3), conteo: { navegando: 1 } }).resto, 0, 'conteo menor que las filas: nunca negativo');
+  assert.equal(r.restoVencidos, 0, 'nadie vencido');
+});
+
+test('Pulido «Hoy en Acteck»: 🚢 «y N más» dice cuántos traen ETA vencida', () => {
+  const { hoyBarcosFilas, conteoPuerto } = MODELO;
+  const todos = [
+    ...Array.from({ length: 5 }, (_, i) => ({ id: `V${i}`, llegaEnDias: -(i + 1) })),
+    ...Array.from({ length: 4 }, (_, i) => ({ id: `N${i}`, llegaEnDias: i + 2 })),
+  ];
+  const r = hoyBarcosFilas({ barcos: todos, conteo: conteoPuerto(todos, []) });
+  assert.deepEqual(r.filas.map((b) => b.id), ['V4', 'V3', 'V2']);
+  assert.equal(r.resto, 6);
+  assert.equal(r.restoVencidos, 2, 'los 5 vencidos menos los 3 listados');
+  const conAlPuerto = todos.map((b) => (b.id === 'N0' ? { ...b, alPuerto: -1, arribo: true } : b));
+  assert.equal(hoyBarcosFilas({ barcos: conAlPuerto, conteo: conteoPuerto(conAlPuerto, []) }).restoVencidos, 3, 'por alPuerto, como la Cadena');
+  assert.equal(hoyBarcosFilas({ barcos: todos.slice(5) }).restoVencidos, 0);
+  assert.equal(hoyBarcosFilas({ barcos: todos.slice(0, 2), conteo: { navegando: 2, vencidos: 9 } }).restoVencidos, 0, 'nunca más que el resto');
+});
+
+test('Pulido «Hoy en Acteck»: contenedor en el puerto con arribo programado', () => {
+  const { hoyBarcoTexto } = MODELO;
+  assert.equal(hoyBarcoTexto({ alPuerto: -3, arribo: '2026-12-17', llegaEnDias: 10 }), 'en el puerto · al CEDIS en 10 d');
+  assert.equal(hoyBarcoTexto({ alPuerto: 0, arribo: '2026-12-08', llegaEnDias: 1 }), 'en el puerto · al CEDIS mañana');
+  assert.equal(hoyBarcoTexto({ alPuerto: -1, arribo: '2026-12-07', llegaEnDias: 0 }), 'en el puerto · al CEDIS hoy');
+  assert.equal(hoyBarcoTexto({ alPuerto: 4, arribo: '2026-12-20', llegaEnDias: 13 }), 'llega en 13 d', 'aún en el mar: como antes');
+  assert.equal(hoyBarcoTexto({ alPuerto: -2, llegaEnDias: -2 }), '2 d tarde', 'sin arribo: ETA vencida como antes');
+  assert.equal(hoyBarcoTexto({ llegaEnDias: 5 }), 'llega en 5 d', 'sin alPuerto: como antes');
+  assert.equal(hoyBarcoTexto(null), 'sin ETA');
+});
+
+test('4.19.162 Puerto: barcosProximos ordena por la ETA del puerto (como la escena y la Cadena)', () => {
+  const { barcosProximos } = MODELO;
+  const bs = [{ id: 'CEDIS3', alPuerto: 2, llegaEnDias: 3 }, { id: 'ADUANA', alPuerto: -5, llegaEnDias: 10 }, { id: 'SINPUERTO', llegaEnDias: 1 }, { id: 'NADA', alPuerto: null, llegaEnDias: null }];
+  assert.deepEqual(barcosProximos(bs, 10).map((b) => b.id), ['ADUANA', 'SINPUERTO', 'CEDIS3', 'NADA']);
+  assert.deepEqual(barcosProximos([{ id: 'B', alPuerto: 0, llegaEnDias: 6 }, { id: 'A', alPuerto: 0, llegaEnDias: 4 }]).map((b) => b.id), ['A', 'B'], 'empate en el puerto: el que llega antes al CEDIS');
+  const hoy = new Date(2026, 11, 5, 12);
+  const f = (n) => { const x = new Date(2026, 11, 5 + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+  const contenedores = [];
+  for (let i = 0; i < 14; i++) contenedores.push({ contenedor: `L${String(i).padStart(2, '0')}`, estatus: 'NAVEGANDO', piezas: 10, etd: f(-60), eta_puerto: f(3), arribo_cedis: f(5) });
+  contenedores.push({ contenedor: 'ADUANA', estatus: 'EN ADUANA', piezas: 10, etd: f(-60), eta_puerto: f(-4), arribo_cedis: f(9) });
+  const m = construirModelo({ contenedores }, hoy);
+  assert.ok(m.puerto.barcos.some((b) => b.id === 'ADUANA'), 'el que ya está en el puerto se dibuja (atracado)');
+  assert.equal(m.puerto.conteo.mar, 14);
+});
+
+test('4.19.157 Puerto: los 12 dibujados son los que llegan antes, no los de más avance', () => {
+  const hoy = new Date(2026, 11, 5, 12);
+  const f = (n) => { const x = new Date(2026, 11, 5 + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+  const contenedores = [];
+  for (let i = 0; i < 14; i++) contenedores.push({ contenedor: `L${String(i).padStart(2, '0')}`, estatus: 'NAVEGANDO', piezas: 10, etd: f(-60), eta_puerto: f(20) });
+  contenedores.push({ contenedor: 'PRONTO', estatus: 'NAVEGANDO', piezas: 10, eta_puerto: f(2) }); // sin ETD: avance 0.5
+  const m = construirModelo({ contenedores }, hoy);
+  assert.equal(m.puerto.barcos.length, 12);
+  assert.ok(m.puerto.barcos.some((b) => b.id === 'PRONTO'), 'el que llega en 2 días se dibuja');
+  assert.equal(MODELO.barcosProximos(m.puerto.barcos)[0].id, 'PRONTO', 'y encabeza «Hoy en Acteck»');
+  const p = m.puerto.barcos.map((b) => b.progreso);
+  assert.deepEqual(p, [...p].sort((a, b) => b - a), 'la escena los recibe por avance, como antes');
+  assert.equal(m.kpis.barcos, 15);
+});
+
+test('4.19.158 «Sin movimiento registrado hoy» cuenta los contenedores descargando en el CEDIS', () => {
+  const { sinMovimientoHoy } = MODELO;
+  assert.equal(sinMovimientoHoy({ camiones: [], puerto: { barcos: [], tarimas: [] } }), true);
+  assert.equal(sinMovimientoHoy({ camiones: [], puerto: { barcos: [], tarimas: [{ id: 'MSCU1' }] } }), false, 'tarimas = movimiento');
+  assert.equal(sinMovimientoHoy({ camiones: [], puerto: { barcos: [], tarimas: [], conteo: { navegando: 0, descargando: 3 } } }), false, 'conteo completo');
+  assert.equal(sinMovimientoHoy({ camiones: [{ id: 'f' }], puerto: {} }), false);
+  assert.equal(sinMovimientoHoy({ camiones: [], puerto: { barcos: [{ id: 'B' }] } }), false);
+  assert.equal(sinMovimientoHoy({ camiones: null, puerto: { barcos: 'x', tarimas: [null], conteo: { navegando: '0' } } }), true, 'datos raros no truenan');
+  assert.equal(sinMovimientoHoy(null), true);
+});
+
+test('4.19.159 Envíos: se dibujan los 10 más recientes, los conteos siguen con todos', () => {
+  const { enviosDibujados } = MODELO;
+  const es = [{ folio: 'a', fecha: '2026-12-01' }, { folio: 'b', fecha: '2026-12-05' }, { folio: 'c', fecha: null }, { folio: 'd', fecha: '2026-12-05' }, { folio: 'e', fecha: '2026-12-03' }];
+  assert.deepEqual(enviosDibujados(es, 3).map((e) => e.folio), ['b', 'd', 'e']);
+  assert.deepEqual(enviosDibujados(es).map((e) => e.folio), ['b', 'd', 'e', 'a', 'c'], 'sin fecha al final');
+  assert.deepEqual(enviosDibujados(null), []);
+  assert.deepEqual(enviosDibujados([null, 3, { folio: 'x' }]).map((e) => e.folio), ['x']);
+  const hoy = new Date(2026, 11, 5, 12);
+  const envios = [];
+  for (let i = 0; i < 25; i++) envios.push({ fecha_envio_erp: `2026-12-${String(1 + (i % 4)).padStart(2, '0')}`, guia_rastreo: `G${i}`, oc_clientes: { cliente_key: 'digitalife' } });
+  const m = construirModelo({ envios }, hoy);
+  assert.equal(m.camiones.filter((c) => c.envio).length, 10, 'tope de dibujados');
+  assert.equal(m.camionesTodos.length, 25, 'conteo completo');
+  assert.ok(m.camiones.filter((c) => c.envio).every((c) => c.fecha >= '2026-12-03'), 'los más recientes');
+});
+
+test('4.19.163 Cadena: «con ETA vencida» como la tarjeta del puerto; los de arribo programado van aparte', () => {
+  const { cadenaSuministro, conteoPuerto, tarjetaDe } = MODELO;
+  const bs = [{ alPuerto: -5, llegaEnDias: 3, arribo: '2026-12-09', piezas: 100 }, { alPuerto: -2, llegaEnDias: 4, arribo: '2026-12-10' }, { alPuerto: -1, llegaEnDias: -1 }, { alPuerto: 6, llegaEnDias: 6 }];
+  const puerto = { barcos: bs, tarimas: [], conteo: conteoPuerto(bs, []) };
+  assert.equal(puerto.conteo.programados, 2);
+  const p = cadenaSuministro({ puerto }).tramos.find((x) => x.clave === 'puerto');
+  assert.equal(p.volumen, '1 con ETA vencida · 2 con arribo programado');
+  assert.equal(Number(Object.fromEntries(tarjetaDe({ tipo: 'puerto' }, { puerto }).numeros)['ETA vencida']), 1, 'mismo número que la tarjeta');
+  const s = cadenaSuministro({ puerto: { barcos: [{ alPuerto: -3, llegaEnDias: 2, arribo: '2026-12-09' }], tarimas: [] } }).tramos.find((x) => x.clave === 'puerto');
+  assert.equal(s.volumen, '1 con arribo programado'); assert.equal(s.estado, 'ambar');
+});
+
+test('cinta mar → puerto pesa sólo los contenedores en el mar, como «En el mar» de la Cadena', () => {
+  const barcos = [...Array(8)].map((_, i) => ({ id: `C${i}`, alPuerto: i < 6 ? -1 : 5, llegaEnDias: i < 6 ? -1 : 5, piezas: 10 }));
+  const m = { puerto: { barcos, tarimas: [] }, distritos: [] };
+  const mar = cadenaSuministro(m).tramos.find((x) => x.clave === 'mar');
+  assert.match(mar.volumen, /^2 barcos/);
+  const c = cintasCadena(m);
+  assert.equal(c[0].peso, 2, 'mar → puerto con 2 en el mar (antes 4, con los 8)');
+  assert.equal(c[1].peso, 4, 'puerto → CEDIS sigue con todos');
+  assert.equal(cintasCadena({ puerto: { barcos: [{ alPuerto: -2, llegaEnDias: -2 }], tarimas: [] }, distritos: [] })[0].peso, 1, 'ninguno en el mar: el mínimo');
+});
+
+test('motivo de «Tiendas» en la Cadena: con la gracia de 10 días dice «ni el anterior»', () => {
+  const ts = [{ vendio: true, vendioMes: false }, { vendio: false, vendioMes: false }, { vendio: false, vendioMes: false }, { vendio: true, vendioMes: true }];
+  const t = (tiendas) => cadenaSuministro({ distritos: [{ ciudad: 'LEON', tiendas }] }).tramos.find((x) => x.clave === 'tienda');
+  assert.equal(t(ts).motivo, '2 tiendas sin venta este mes ni el anterior');
+  assert.equal(t(ts.slice(1)).motivo, '2 tiendas sin venta este mes', 'sin gracia, como antes');
+  assert.equal(t([{ vendio: true }, { vendio: false }, { vendio: false }]).motivo, '2 tiendas sin venta este mes', 'modelo sin vendioMes: como antes');
+});
+
+test('KPI y Cadena «Tiendas» = suma de las tarjetas de ciudad (ciudad sólo con reparto)', () => {
+  const { tiendasQueCuentan, tiendasCiudad } = MODELO;
+  const leon = [{ vendio: true }, { vendio: false }, { vendio: true, reparto: true }], merida = [{ vendio: true, reparto: true }, { vendio: false, reparto: true }];
+  assert.equal(tiendasQueCuentan(leon).length, 2, 'con tiendas reales, sin reparto'); assert.equal(tiendasQueCuentan(merida).length, 2, 'sólo reparto: ésas');
+  for (const v of [null, undefined, 'x', {}]) assert.deepEqual(tiendasQueCuentan(v), []);
+  const dis = [{ ciudad: 'LEON', tiendas: leon }, { ciudad: 'MERIDA', tiendas: merida }];
+  const suma = dis.reduce((s, d) => ({ a: s.a + tiendasCiudad(d.tiendas).activas, t: s.t + tiendasCiudad(d.tiendas).total }), { a: 0, t: 0 });
+  assert.deepEqual(suma, { a: 2, t: 4 });
+  assert.equal(cadenaSuministro({ distritos: dis }).tramos.find((x) => x.clave === 'tienda').volumen, '2 de 4 vendieron', 'Cadena = suma de tarjetas');
+});
+
+test('cinta de la ciudad sólo con reparto: tono como su tarjeta', () => {
+  const sinVenta = [{ vendio: false, reparto: true }, { vendio: false, reparto: true }, { vendio: false, reparto: true }];
+  const c = cintasCadena({ distritos: [{ ciudad: 'MERIDA', tiendas: sinVenta }, { ciudad: 'LEON', tiendas: [{ vendio: true }, { vendio: true, reparto: false }, { vendio: false, reparto: true }] }] });
+  const de = (k) => c.find((x) => x.a === k);
+  assert.equal(de('MERIDA')?.tono, 'rojo', '0 de 3 activas: rojo (antes salía sin cinta)');
+  assert.equal(de('MERIDA').tono, MODELO.tonoActivas(MODELO.tiendasCiudad(sinVenta).activas, MODELO.tiendasCiudad(sinVenta).total), 'mismo semáforo que la tarjeta');
+  assert.equal(de('LEON').tono, 'verde', 'con tiendas reales el reparto sigue fuera');
+});
+
+test('Pulido · «Hoy en Acteck»: 🚩 de cartera por vencido, máximo 3, con el nombre de la cuenta', () => {
+  const { hoyCarteraFilas } = MODELO;
+  const c = [{ cuenta: 'pcel', vencido: 10, dso: 40 }, { cuenta: 'ct', nombre: 'CT Internacional', vencido: 500 }, { cuenta: 'x', vencido: 0 }, { cuenta: 'digitalife', nombre: 'Digitalife', vencido: 90 }, { cuenta: 'mayo', vencido: 30 }, null];
+  const r = hoyCarteraFilas(c);
+  assert.deepEqual(r.filas.map((f) => f.nombre), ['CT Internacional', 'Digitalife', 'Mayo']);
+  assert.equal(r.resto, 1);
+  assert.equal(hoyCarteraFilas(c, 10).filas.at(-1).nombre, 'Pcel');
+  assert.equal(hoyCarteraFilas(c, 10).filas.at(-1).dso, 40);
+  assert.deepEqual(hoyCarteraFilas(null), { filas: [], resto: 0, restoVencido: 0 });
+  assert.deepEqual(hoyCarteraFilas('x', NaN), { filas: [], resto: 0, restoVencido: 0 });
+  assert.equal(r.restoVencido, 10, 'el resto dice cuánto suma lo que quedó fuera');
+  assert.equal(hoyCarteraFilas(c, 1).restoVencido, 130);
+  assert.equal(hoyCarteraFilas(c, 10).restoVencido, 0);
+  const m = construirModelo({ cuentas: [{ cuenta: 'pcel', nombre: 'PCEL Online' }], cartera: [{ cliente: 'PCEL', saldo_vencido: 5, saldo_actual: 10 }] });
+  assert.equal(m.kpis.cartera[0].nombre, 'PCEL Online');
+});
+
+test('Pulido · «Hoy en Acteck»: 👤 con el texto del globo, nombre de pila sin título, máximo 4', () => {
+  const { hoyPersonasFilas, globoPersona } = MODELO;
+  const ps = [
+    { id: 'a', nombre: 'Lic. Juan Pérez García', actividad: 'Cotizar PCEL' },
+    { id: 'b', nombre: 'Juan López', actividad: 'Revisar cartera', presencia: { estado: 'Reunión', titulo: 'Comité' } },
+    { id: 'c', nombre: 'Ana Ruiz', actividad: null },
+    { id: 'd', nombre: 'Equipo', actividad: 'x', generico: true },
+    { id: 'e', nombre: 'Karolina M', actividad: '   ' },
+    { id: 'f', nombre: 'Millán R', actividad: 'Pagos' }, { id: 'g', nombre: 'Rosa T', actividad: 'Altas' }, { id: 'h', nombre: 'Luis V', actividad: 'Fletes' }, null,
+  ];
+  const r = hoyPersonasFilas(ps);
+  assert.deepEqual(r.filas.map((f) => f.nombre), ['Juan Pérez', 'Juan López', 'Millán', 'Rosa']);
+  assert.equal(r.filas[0].texto, 'Cotizar PCEL');
+  assert.equal(r.filas[1].texto, 'en reunión: Comité');
+  assert.equal(r.filas[1].texto, globoPersona(ps[1]));
+  assert.equal(r.resto, 1);
+  assert.equal(hoyPersonasFilas([ps[0]]).filas[0].nombre, 'Juan');
+  { // como la etiqueta del escritorio: el otro «Juan» sin tarea también cuenta para desambiguar
+    const dos = [{ id: 'a', nombre: 'Juan Pérez', actividad: 'Cotizar' }, { id: 'b', nombre: 'Juan López', actividad: null }];
+    assert.deepEqual(hoyPersonasFilas(dos).filas.map((f) => f.nombre), ['Juan Pérez']);
+    assert.equal(hoyPersonasFilas(dos).filas[0].nombre, MODELO.nombresEscritorio(dos)[0]);
+  }
+  assert.deepEqual(hoyPersonasFilas(null), { filas: [], resto: 0 });
+  assert.deepEqual(hoyPersonasFilas('x', NaN), { filas: [], resto: 0 });
+});
+
+test('Pulido · etiquetas de escritorio: nombre de pila sin título, nombre y apellido si se repite', () => {
+  const { nombresEscritorio } = MODELO;
+  assert.deepEqual(nombresEscritorio([{ nombre: 'Lic. Juan Pérez García' }, { nombre: 'Juan López' }, { nombre: 'Ing. ANA RUIZ' }, null, { nombre: '' }]),
+    ['Juan Pérez', 'Juan López', 'Ana', '', '']);
+  assert.deepEqual(nombresEscritorio([{ nombre: 'Lic. Juan Pérez' }]), ['Juan']);
+  assert.deepEqual(nombresEscritorio(null), []);
 });

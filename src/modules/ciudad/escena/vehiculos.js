@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { ACC } from './luz-clima.js';
 import { instanciar, geo } from './instancias.js';
-import { circuitoVendedor, pesosCorto, tramoActual, rumboBarcos, camionesTemporada, nombreCiudad, plural, llegaBarco, unirTexto, numero, piezasTexto, tituloCamion, vaA, fechaCorta } from '../modelo.js';
+import { circuitoVendedor, pesosCorto, tramoActual, rumboBarcos, camionesTemporada, nombreCiudad, plural, llegaBarco, unirTexto, numero, piezasTexto, tituloCamion, vaA, fechaCorta, tituloContenedor } from '../modelo.js';
 
 // Barcos: entran desde el suroeste hacia el muelle según su progreso.
 export function barcos(ctx, puertoPos) {
@@ -20,7 +20,7 @@ export function barcos(ctx, puertoPos) {
     else { const a = Math.min(ru.avance, .9); g.position.set(ini.x + lx * a, 0, ini.z + lz * a); }
     g.rotation.y = -Math.atan2(lz, lx);
     const estado = ru.modo === 'atracado' ? 'en el puerto · descargando' : ru.modo === 'esperando' ? 'en el puerto · esperando muelle' : llegaBarco(b.llegaEnDias);
-    add(g, { tipo: 'barco', id: b.id, titulo: `Contenedor ${b.id ?? ''}`.trim(), sub: unirTexto(b.naviera || b.supplier, piezasTexto(b.piezas), estado), pagina: 'inventarioGlobal', barco: b });
+    add(g, { tipo: 'barco', id: b.id, titulo: tituloContenedor(b.id), sub: unirTexto(b.naviera || b.supplier, piezasTexto(b.piezas), estado), pagina: 'inventarioGlobal', barco: b });
     g.traverse((o) => { if (o.isMesh) instanciar(ctx, o, null, true); }); // 3.90.22: piezas del barco como instancias dinámicas (tag de su contenedor)
     const base = g.position.clone();
     const quieto = ru.muelle != null; // atracado o en fila: no deriva
@@ -64,7 +64,7 @@ export function vendedoresRuta(ctx, rutas) {
     [[-.55, .45], [-.55, -.45], [.55, .45], [.55, -.45]].forEach(([x, z]) => { const r = new THREE.Mesh(geo(ctx, 'ruedaCoche', () => new THREE.CylinderGeometry(.22, .22, .2, 10)), M(0x222222)); r.rotation.x = Math.PI / 2; r.position.set(x, .22, z); g.add(r); });
     g.traverse((o) => { if (o.isMesh) instanciar(ctx, o, null, true); });
     const subDe = (k) => `Equipo comercial · ${plural(v.clientes, 'cliente')} · ${k < paradas.length ? vaA(paradas[k]) || 'en ruta' : 'regresa al CEDIS'}`;
-    const tag = { tipo: 'vendedorErp', titulo: unirTexto(v.nombre) || 'Vendedor', sub: subDe(0), pagina: 'sellIn' }; let tramoVisto = 0;
+    const tag = { tipo: 'vendedorErp', titulo: unirTexto(v.nombre) || 'Vendedor', idx: i, sub: subDe(0), pagina: 'sellIn' }; let tramoVisto = 0;
     add(g, tag);
     animados.push((t) => {
       const { i: k, q } = tramoActual((v.fase + t * .04 + i * .03) / tramos.length, paradas.length); // misma velocidad por tramo que antes
