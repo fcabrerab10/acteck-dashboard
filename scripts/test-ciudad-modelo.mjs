@@ -5099,3 +5099,14 @@ test('motivo de «Tiendas» en la Cadena: con la gracia de 10 días dice «ni el
   assert.equal(t(ts.slice(1)).motivo, '2 tiendas sin venta este mes', 'sin gracia, como antes');
   assert.equal(t([{ vendio: true }, { vendio: false }, { vendio: false }]).motivo, '2 tiendas sin venta este mes', 'modelo sin vendioMes: como antes');
 });
+
+test('KPI y Cadena «Tiendas» = suma de las tarjetas de ciudad (ciudad sólo con reparto)', () => {
+  const { tiendasQueCuentan, tiendasCiudad } = MODELO;
+  const leon = [{ vendio: true }, { vendio: false }, { vendio: true, reparto: true }], merida = [{ vendio: true, reparto: true }, { vendio: false, reparto: true }];
+  assert.equal(tiendasQueCuentan(leon).length, 2, 'con tiendas reales, sin reparto'); assert.equal(tiendasQueCuentan(merida).length, 2, 'sólo reparto: ésas');
+  for (const v of [null, undefined, 'x', {}]) assert.deepEqual(tiendasQueCuentan(v), []);
+  const dis = [{ ciudad: 'LEON', tiendas: leon }, { ciudad: 'MERIDA', tiendas: merida }];
+  const suma = dis.reduce((s, d) => ({ a: s.a + tiendasCiudad(d.tiendas).activas, t: s.t + tiendasCiudad(d.tiendas).total }), { a: 0, t: 0 });
+  assert.deepEqual(suma, { a: 2, t: 4 });
+  assert.equal(cadenaSuministro({ distritos: dis }).tramos.find((x) => x.clave === 'tienda').volumen, '2 de 4 vendieron', 'Cadena = suma de tarjetas');
+});

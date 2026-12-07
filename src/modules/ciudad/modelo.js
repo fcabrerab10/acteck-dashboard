@@ -1288,7 +1288,7 @@ export function cadenaSuministro(m, hoyIso = m?.hoyIso) {
   const cam = camionesEnRuta(m); // 4.19.135: todos, no sólo los 14 dibujados
   const lentos = cam.filter((x) => x.envio && hoyIso && x.fecha && dias(x.fecha, hoyIso) > 5).length;
   const distritos = comoLista(m.distritos).filter(Boolean);
-  const tiendas = distritos.flatMap((x) => comoLista(x.tiendas)).filter((t) => t && !t.reparto);
+  const tiendas = distritos.flatMap((x) => tiendasQueCuentan(x?.tiendas)); // como la suma de las tarjetas de ciudad
   const activas = tiendas.filter((t) => t.vendio).length, ratio = tiendas.length ? activas / tiendas.length : 1;
   // Pulido: los primeros 10 días del mes una tienda que sólo vendió el mes pasado cuenta como activa («vendió el mes pasado; este mes
   // aún no», su globo), así que las que faltan no vendieron ni este mes ni el anterior: el motivo lo dice (antes «sin venta este mes»
@@ -2559,8 +2559,14 @@ const COLA_INV = /\s+de\s+(?:inventario|inv\.?|cobertura|stock|existencias?)\.?\
 // null, vacío, ilegible o negativo → null (sin renglón en la tarjeta); texto «12 SKUs» se lee.
 // 4.19.122: «Tiendas activas» de la tarjeta de la ciudad sin los «Clientes en …» (reparto de clientes finales, 3.90.56), como los KPIs
 // y la cinta de la ciudad (`cintasCiudad`); la venta sí los suma (es venta real en esa ciudad). Si la ciudad sólo tiene reparto, cuenta ésos.
+// Pulido: las tiendas que cuenta la tarjeta de una ciudad (sin reparto; si sólo hay reparto, ésas). El KPI «Tiendas» y el tramo
+// «Tiendas» de la Cadena sumaban siempre sin reparto: con una ciudad que sólo tiene «Clientes en …» las tarjetas sumaban más que el KPI.
+export function tiendasQueCuentan(tiendas) {
+  const todas = comoLista(tiendas).filter((t) => t && typeof t === 'object'), reales = todas.filter((t) => !t.reparto);
+  return reales.length ? reales : todas;
+}
 export function tiendasCiudad(tiendas) {
-  const todas = comoLista(tiendas).filter((t) => t && typeof t === 'object'), reales = todas.filter((t) => !t.reparto), ts = reales.length ? reales : todas;
+  const todas = comoLista(tiendas).filter((t) => t && typeof t === 'object'), ts = tiendasQueCuentan(todas);
   return { activas: ts.filter((t) => t.vendio).length, total: ts.length, venta: todas.reduce((s, t) => s + numero(t.importe), 0) };
 }
 // 4.19.138: el globo del piso de la ciudad (hover) y el buscador decían «3 de 5 tiendas vendieron» contando las de reparto
@@ -4293,7 +4299,7 @@ export function construirModelo(d, hoy = new Date()) {
   });
 
   const clientesFinales = distritos.reduce((s, x) => s + (x.clientesFinales?.n || 0), 0);
-  const kpis = { clientesFinales, cartera: [...carteraPor.entries()].map(([k, c]) => ({ cuenta: k, ...c })), tiendas: distritos.reduce((s, x) => s + x.tiendas.filter((t) => !t.reparto).length, 0), tiendasVendieron: distritos.reduce((s, x) => s + x.tiendas.filter((t) => t.vendio && !t.reparto).length, 0), ciudades: distritos.length, barcos: navegandoDe(puerto.conteo) /* 4.19.133: todos, no los 12 dibujados; 4.19.160: sólo los que siguen en el mar, como la tarjeta y la Cadena */, camiones: camionesTodos.length /* 4.19.135: todos, no los 14 dibujados */, vendedores: vendedoresRuta.length, enLinea: virtuales.length };
+  const kpis = { clientesFinales, cartera: [...carteraPor.entries()].map(([k, c]) => ({ cuenta: k, ...c })), tiendas: distritos.reduce((s, x) => s + tiendasCiudad(x.tiendas).total, 0), tiendasVendieron: distritos.reduce((s, x) => s + tiendasCiudad(x.tiendas).activas, 0) /* = suma de las tarjetas de ciudad */, ciudades: distritos.length, barcos: navegandoDe(puerto.conteo) /* 4.19.133: todos, no los 12 dibujados; 4.19.160: sólo los que siguen en el mar, como la tarjeta y la Cadena */, camiones: camionesTodos.length /* 4.19.135: todos, no los 14 dibujados */, vendedores: vendedoresRuta.length, enLinea: virtuales.length };
   const banco = resumenBanco(kpis.cartera, d.pagos, hoyIso, d.reglasPagos); const torre = resumenTorre(d.forecast, d.avisosForecast, hoyIso);
   return { hoyIso, anio, mes, oficina, cedis, puerto, ocDetenidas: (d.alertasOc || []).length, banco, torre, distritos, camiones, camionesTodos, vendedoresRuta, kpis, origen: posDe(ORIGEN), puertoPos: posDe(CIUDADES.MANZANILLO) };
 }
