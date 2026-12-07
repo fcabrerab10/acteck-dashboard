@@ -138,7 +138,7 @@ export default function TablaCompacta({ columnas: columnasTodas, filas, rowKey =
             {columnas.map((c) => {
               const sortable = c.sort && onSort; const active = orden?.col === c.key;
               return (
-                <th key={c.key} onClick={sortable ? () => onSort(c.key) : undefined}
+                <th key={c.key} title={c.title} onClick={sortable ? () => onSort(c.key) : undefined}
                   style={{ ...th, textAlign: alignOf(c), width: c.width, cursor: sortable ? 'pointer' : 'default', color: active ? theme.text : th.color, ...(fijar ? { zIndex: c === columnas[0] ? 4 : 2 } : null), ...(fijar && c === columnas[0] ? { left: 0, background: theme.surface, backdropFilter: 'none', WebkitBackdropFilter: 'none', boxShadow: fija.boxShadow } : null) }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
                     {c.label}

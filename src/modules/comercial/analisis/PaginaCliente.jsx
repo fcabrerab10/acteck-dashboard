@@ -32,7 +32,7 @@ import FrenteAlRestoPanel from '../sellout/FrenteAlRestoPanel';
 import { useCuentas, useMensual, useDias, useCuotas, useDrillSkus, CUENTA_POR_ERP } from '../sellout/datos';
 import { construirFilas, ultimoMesConVenta as ultimoMesSellOut, ultimoDiaConVenta } from '../sellout/calculo';
 import { useDetalleCliente, useSellInDia } from './useAnalisisData';
-import { MESES, N, idxMes, serie12, pctDe, yoyDe, mcDe, cuotaPeriodo, alcanceCuota } from './calc';
+import { MESES, N, idxMes, serie12, pctDe, yoyDe, mcDe, margenDe, cuotaPeriodo, alcanceCuota } from './calc';
 import { money, moneyFull, int, pct, signo, toneDe, toneCanal, labelCanal } from './formato';
 import { libroCliente } from './excelCliente';
 
@@ -57,11 +57,13 @@ export default function PaginaCliente({ cliente, anio, mesMax, modo, verSensible
   const excel = () => libroCliente({ cliente, anio, mesMax, verSensible, cuotas, detalleSku, skuSellOut, roadmap: roadmapExp });
 
   const mes = cliente.mensual.get(idxMes(anio, mesMax)) || {}, mesPrev = cliente.mensual.get(idxMes(anio - 1, mesMax)) || {};
-  const yoyMes = yoyDe(N(mes.fact_neta), N(mesPrev.fact_neta)), yoyYtd = yoyDe(cliente.ytd.fact_neta, cliente.ytdPrev.fact_neta);
+  // El hero habla en VENTA NETA (bruta − devoluciones − notas de crédito − bonificaciones) y margen real; la cuota y la pestaña
+  // Sell In siguen en Fact Neta (lo que compró), que es contra lo que el director mide el alcance · 2026-12-07.
+  const yoyMes = yoyDe(N(mes.venta_neta), N(mesPrev.venta_neta)), yoyYtd = yoyDe(cliente.ytd.venta_neta, cliente.ytdPrev.venta_neta);
   const cuotaYtd = cuotaPeriodo(cuotas, cliente.cliente, anio, mesMax, 'ytd');
   const pctYtd = cuotaYtd == null ? null : alcanceCuota(cliente.ytd.fact_neta, cuotaYtd);
   const titular = cliente.ytd.fact_neta > 0
-    ? `${cliente.nombre} lleva ${money(cliente.ytd.fact_neta)} en ${anio}${yoyYtd != null ? `, ${signo(yoyYtd, 0)} contra ${anio - 1}` : ''}.`
+    ? `${cliente.nombre} lleva ${money(cliente.ytd.venta_neta)} de venta neta en ${anio}${yoyYtd != null ? `, ${signo(yoyYtd, 0)} contra ${anio - 1}` : ''}.`
     : `${cliente.nombre} no ha facturado en ${anio}.`;
   const sub = [
     cliente.ultimaCompra ? `Última compra ${MESES[cliente.ultimaCompra.mes - 1]} ${cliente.ultimaCompra.anio}` : 'Sin compras recientes',
@@ -100,11 +102,11 @@ export default function PaginaCliente({ cliente, anio, mesMax, modo, verSensible
 
       <Hero eyebrow={`Análisis por cliente · ${cliente.nombre} · Nº ${cliente.cliente}`} dot={false} titulo={titular} sub={sub}
         stats={[
-          { k: `Fact Neta ${mesLbl}`, medida: tooltip('fact_neta', mesLbl), v: money(N(mes.fact_neta)), sub: yoyMes != null ? `${signo(yoyMes)} vs ${anio - 1}` : `sin ${anio - 1}` },
-          { k: `YTD ${anio}`, medida: tooltip('fact_neta', `YTD ${anio}`), v: money(cliente.ytd.fact_neta), sub: yoyYtd != null ? `${signo(yoyYtd)} vs ${anio - 1}` : `sin ${anio - 1}` },
+          { k: `Venta neta ${mesLbl}`, medida: tooltip('venta_neta', mesLbl), v: money(N(mes.venta_neta)), sub: yoyMes != null ? `${signo(yoyMes)} vs ${anio - 1}` : `sin ${anio - 1}` },
+          { k: `YTD ${anio}`, medida: tooltip('venta_neta', `YTD ${anio}`), v: money(cliente.ytd.venta_neta), sub: yoyYtd != null ? `${signo(yoyYtd)} vs ${anio - 1}` : `sin ${anio - 1}` },
           { k: 'Piezas YTD', v: int(cliente.ytd.piezas_venta_neta), sub: `${int(cliente.ytdPrev.piezas_venta_neta)} en ${anio - 1}` },
           verSensible
-            ? { k: '% MC · YTD', medida: tooltip('pct_mc'), v: pct(mcDe(cliente.ytd)), sub: `contribución ${money(cliente.ytd.contribucion)}` }
+            ? { k: 'Margen real · YTD', medida: tooltip('pct_muc'), v: pct(margenDe(cliente.ytd)), sub: `antes de NC y bonif. ${pct(mcDe(cliente.ytd))}` }
             : { k: 'Cuota YTD', v: pctYtd == null ? '—' : pct(pctYtd, 0), sub: cuotaYtd == null ? 'sin cuota' : moneyFull(cuotaYtd) },
         ]} />
 

@@ -159,12 +159,14 @@ test('libroCliente · mismas hojas que la web; MC y contribución sólo con perm
   assert.equal(si.filas[0].m11, 600); assert.equal(si.filas[0].m10, 400); assert.equal(si.filas[0].descripcion, 'Monitor Vivid 27');
   assert.equal(si.filas[0].mc, 20);
   assert.ok(si.columnas.some((c) => c.key === 'mc'));
-  assert.ok(con.hojas[0].filas.some((f) => f.k === '% MC YTD'));
+  assert.ok(con.hojas[0].filas.some((f) => /^Margen real YTD/.test(f.k)), 'con permiso: margen real (utilidad ÷ venta neta)');
+  assert.ok(con.hojas[0].filas.some((f) => /^% MC YTD/.test(f.k)));
+  assert.ok(con.hojas[0].filas.some((f) => /^Venta neta YTD 2026/.test(f.k)));
   assert.equal(con.hojas[2].filas[0].total, 900);
 
   const sin = libroCliente({ cliente, anio: 2026, mesMax: 9, verSensible: false, cuotas, detalleSku, skuSellOut, roadmap });
   assert.ok(!sin.hojas[1].columnas.some((c) => c.key === 'mc'));
-  assert.ok(!sin.hojas[0].filas.some((f) => /MC|Contribución/.test(f.k)));
+  assert.ok(!sin.hojas[0].filas.some((f) => /MC|Contribución|Margen|Utilidad/.test(f.k)));
   assert.ok(sin.hojas[1].filas.every((f) => !('mc' in f) && !('contribucion' in f)), 'sin permiso las filas no llevan contribución');
 
   // Cliente sin cuenta de sell out: dos hojas.

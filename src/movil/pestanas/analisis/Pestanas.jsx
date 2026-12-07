@@ -163,7 +163,9 @@ export function SellInVista({ codigo, mensual, detalle = [], diario = [], cuotas
   const ytd = [...mensual.entries()].filter(([k]) => Math.floor(k / 12) === anio && (k % 12) + 1 <= mes).reduce((s, [, a]) => s + N(a[campo]), 0);
   const ytdPrev = [...mensual.entries()].filter(([k]) => Math.floor(k / 12) === anio - 1 && (k % 12) + 1 <= mes).reduce((s, [, a]) => s + N(a[campo]), 0) - get(kMes - 12) * (1 - factor);
   const ytdMonto = [...mensual.entries()].filter(([k]) => Math.floor(k / 12) === anio && (k % 12) + 1 <= mes).reduce((s, [, a]) => s + N(a.fact_neta), 0);
-  const contribYtd = [...mensual.entries()].filter(([k]) => Math.floor(k / 12) === anio && (k % 12) + 1 <= mes).reduce((s, [, a]) => s + N(a.contribucion), 0);
+  // Margen real (2026-12-07) = utilidad comercial ÷ venta neta: ya descuenta notas de crédito y bonificaciones (igual que la web).
+  const delYtd = [...mensual.entries()].filter(([k]) => Math.floor(k / 12) === anio && (k % 12) + 1 <= mes).map(([, a]) => a);
+  const ventaNetaYtd = delYtd.reduce((s, a) => s + N(a.venta_neta), 0), utilidadYtd = delYtd.reduce((s, a) => s + N(a.utilidad), 0);
   const mapa = useMemo(() => mapaCuotas(cuotasRows), [cuotasRows]);
   const cuotaYtd = cuotaPeriodo(mapa, codigo, anio, mes, 'ytd'), pctYtd = alcanceCuota(ytdMonto, cuotaYtd);
   const f = fmtDe(unidad);
@@ -189,7 +191,7 @@ export function SellInVista({ codigo, mensual, detalle = [], diario = [], cuotas
       <KpiGrid data-entrada-kpis>
         <KpiM eyebrow={`${mesL} a mismo día`} big={f(mtd)} sub={mtdPrev > 0 ? <><span style={{ color: mtd >= mtdPrev ? theme.green : theme.red }}>{deltaPct(yoyCalc(mtd, mtdPrev))}</span> vs {anio - 1}</> : `sin ${anio - 1}`} />
         <KpiM eyebrow={`YTD ${anio}`} big={f(ytd)} sub={<>{ytdPrev > 0 ? <><span style={{ color: ytd >= ytdPrev ? theme.green : theme.red }}>{deltaPct(yoyCalc(ytd, ytdPrev))}</span></> : `sin ${anio - 1}`}{pctYtd != null ? ` · ${Math.round(pctYtd)} % de cuota` : ''}</>} />
-        {sensible && <KpiM eyebrow="MC % · YTD" big={ytdMonto ? pct((contribYtd / ytdMonto) * 100, 1) : '—'} sub={`contribución ${moneyCompact(contribYtd)}`} />}
+        {sensible && <KpiM eyebrow="Margen real · YTD" big={ventaNetaYtd ? pct((utilidadYtd / ventaNetaYtd) * 100, 1) : '—'} sub={`venta neta ${moneyCompact(ventaNetaYtd)} · ya sin bonificaciones`} />}
       </KpiGrid>
       {codigo && <ZoomDiarioM titulo="Sell in por día" filas={diario.map((r) => ({ anio: r.anio, mes: r.mes, dia: r.dia, valor: unidad === 'piezas' ? r.piezas : r.fact_neta }))} anio={anio} mes={mes} cargando={cargandoDia} formato={f} hoy={hoy} />}
       {codigo && <CuotasTrimestreM mensual={mensual} cuotasRows={cuotasRows} codigo={codigo} anio={anio} mes={mes} />}

@@ -42,7 +42,7 @@ export function useClienteMes(codigo, anio) {
     queryKey: ['movil', 'analisis-cliente-mes', codigo, anio], staleTime: STALE, enabled: !!codigo,
     queryFn: async () => {
       const { data, error } = await cachedQuery(supabase.from('v_analisis_cliente_mes')
-        .select('anio,mes,cliente,cliente_nombre,cliente_key,canal,fact_bruta,devoluciones,rmas,bonificaciones,fact_neta,contribucion,piezas_venta_neta')
+        .select('anio,mes,cliente,cliente_nombre,cliente_key,canal,fact_bruta,devoluciones,rmas,bonificaciones,fact_neta,venta_neta,contribucion,utilidad_comercial,piezas_venta_neta')
         .eq('cliente', codigo).in('anio', [anio - 1, anio]));
       if (error) throw error;
       return data || [];

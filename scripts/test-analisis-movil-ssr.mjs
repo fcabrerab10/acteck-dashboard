@@ -106,8 +106,8 @@ test('vista · ListaVista renderiza hero, KPIs, chips y filas por canal', () => 
 
 // ── Ficha · mensual del cliente, diario, sell out de la cuenta ──
 const mensual = new Map();
-for (let m = 1; m <= 12; m += 1) mensual.set(2025 * 12 + m - 1, { fact_neta: 3_800_000, contribucion: 600_000, piezas: 4000, fact_bruta: 3_900_000, devoluciones: -100_000, rmas: 0, bonificaciones: 0 });
-for (let m = 1; m <= 10; m += 1) mensual.set(2026 * 12 + m - 1, { fact_neta: m === 10 ? 480_000 : 4_100_000, contribucion: m === 10 ? 70_000 : 650_000, piezas: m === 10 ? 500 : 4200, fact_bruta: 4_200_000, devoluciones: -100_000, rmas: 0, bonificaciones: 0 });
+for (let m = 1; m <= 12; m += 1) mensual.set(2025 * 12 + m - 1, { fact_neta: 3_800_000, venta_neta: 3_500_000, utilidad: 420_000, contribucion: 600_000, piezas: 4000, fact_bruta: 3_900_000, devoluciones: -100_000, rmas: 0, bonificaciones: 0 });
+for (let m = 1; m <= 10; m += 1) mensual.set(2026 * 12 + m - 1, { fact_neta: m === 10 ? 480_000 : 4_100_000, venta_neta: m === 10 ? 440_000 : 3_700_000, utilidad: m === 10 ? 40_000 : 450_000, contribucion: m === 10 ? 70_000 : 650_000, piezas: m === 10 ? 500 : 4200, fact_bruta: 4_200_000, devoluciones: -100_000, rmas: 0, bonificaciones: 0 });
 const DIARIO = [
   { anio: 2026, mes: 9, dia: 2, fact_neta: 400_000, piezas: 400, facturas: 3 }, { anio: 2026, mes: 9, dia: 11, fact_neta: 1_500_000, piezas: 1500, facturas: 4 },
   { anio: 2026, mes: 9, dia: 20, fact_neta: 2_200_000, piezas: 2300, facturas: 4 }, { anio: 2026, mes: 9, dia: 29, fact_neta: 0, piezas: 0, facturas: 0 },
@@ -174,11 +174,11 @@ test('vista · ResumenVista renderiza hero, 4 KPIs, gráfica, movimiento, catego
 test('vista · SellInVista: Piezas · \$, KPIs, zoom, cuotas por Q, evolución y productos × 12 m (sensible y no)', () => {
   const s = render(SellInVista, { codigo: '00417', mensual, detalle: DETALLE, diario: DIARIO, cuotasRows: CUOTAS, anio: 2026, mes: 10, sensible: true, rd: RD, onSku() {}, hoy: HOY });
   sano(s, 'SellInVista');
-  assert.match(s, /Todo el bloque en/); assert.match(s, /Piezas/); assert.match(s, /Oct a mismo día/); assert.match(s, /YTD 2026/); assert.match(s, /MC % · YTD/);
+  assert.match(s, /Todo el bloque en/); assert.match(s, /Piezas/); assert.match(s, /Oct a mismo día/); assert.match(s, /YTD 2026/); assert.match(s, /Margen real · YTD/);
   assert.match(s, /Sell in por día/); assert.match(s, /Cuotas por trimestre/); assert.match(s, /Evolución · 12 meses/); assert.match(s, /Productos · 12 meses/);
   assert.match(s, /AC-943154/); assert.match(s, /Monitor Vivid 27/);
   const s2 = render(SellInVista, { codigo: '00417', mensual, detalle: [], diario: [], cuotasRows: [], anio: 2026, mes: 10, sensible: false, rd: RD, hoy: HOY }, 'claro');
-  sano(s2, 'SellInVista no sensible'); assert.ok(!/MC %/.test(s2), 'sin permiso sensible no hay margen'); assert.match(s2, /Sin movimiento en los últimos 12 meses/);
+  sano(s2, 'SellInVista no sensible'); assert.ok(!/MC %|Margen real/.test(s2), 'sin permiso sensible no hay margen'); assert.match(s2, /Sin movimiento en los últimos 12 meses/);
 });
 
 // ── Sell Out · CVA (receta rica) y Arroba (sólo sucursal) ──

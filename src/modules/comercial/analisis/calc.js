@@ -18,6 +18,10 @@ export const idxMes = (anio, mes) => N(anio) * 12 + (N(mes) - 1);
 export const pctDe = (a, b) => (b ? (a / b) * 100 : null);
 export const yoyDe = (cur, prev) => (prev > 0 ? ((cur - prev) / prev) * 100 : null);
 export const mcDe = (a) => (a.fact_neta ? (a.contribucion / a.fact_neta) * 100 : null);
+// Margen real (2026-12-07, Fernando: «a la facturación neta no le estás restando las bonificaciones… para ver el margen real»).
+// Es la medida [% MUC] del director: Utilidad Comercial / Venta Neta, donde Venta Neta = Fact Bruta − devoluciones −
+// notas de crédito − bonificaciones. El % MC de siempre (Contribucion / Fact Neta) no descuenta ni NC ni bonificaciones.
+export const margenDe = (a) => (a && a.venta_neta ? (N(a.utilidad_comercial) / a.venta_neta) * 100 : null);
 export const ajustesDe = (a) => (a.fact_bruta ? ((a.devoluciones + a.rmas + a.bonificaciones) / a.fact_bruta) * -100 : null);
 
 export const enPeriodo = (r, anio, mesMax, modo) => N(r.anio) === anio && (modo === 'mes' ? N(r.mes) === mesMax : N(r.mes) <= mesMax);
@@ -146,7 +150,9 @@ export function filaOtros(hijos) {
 /** Aplana un cliente a la forma que consume TablaCompacta (sum:true por columna). */
 export function aplanar(c) {
   const a = c.cur;
-  return { ...c, id: c.cliente, fact_bruta: a.fact_bruta, devoluciones: a.devoluciones, rmas: a.rmas, bonificaciones: a.bonificaciones, fact_neta: a.fact_neta, venta_neta: a.venta_neta, piezas: a.piezas_venta_neta, contribucion: a.contribucion };
+  // La cifra de la tabla es la VENTA NETA (ya sin notas de crédito ni bonificaciones): el YoY y el margen van sobre ella.
+  return { ...c, id: c.cliente, fact_bruta: a.fact_bruta, devoluciones: a.devoluciones, rmas: a.rmas, bonificaciones: a.bonificaciones, fact_neta: a.fact_neta, venta_neta: a.venta_neta, piezas: a.piezas_venta_neta, contribucion: a.contribucion,
+    utilidad: a.utilidad_comercial, prevVn: c.prev.venta_neta, yoy: yoyDe(a.venta_neta, c.prev.venta_neta), margen: margenDe(a) };
 }
 
 /** Pareto sobre fact_neta del periodo: orden desc, % acumulado y corte 80 %. */
@@ -170,6 +176,6 @@ export function serie12(mensual, anio, mesMax) {
   return Array.from({ length: 12 }, (_, i) => {
     const k = fin - 11 + i, a = mensual.get(k), p = mensual.get(k - 12);
     const y = Math.floor(k / 12), m = (k % 12) + 1;
-    return { k, anio: y, mes: m, label: `${MESES[m - 1]}${m === 1 || i === 0 ? ` ${String(y).slice(2)}` : ''}`, fact_neta: a?.fact_neta ?? 0, contribucion: a?.contribucion ?? 0, anterior: p?.fact_neta ?? null };
+    return { k, anio: y, mes: m, label: `${MESES[m - 1]}${m === 1 || i === 0 ? ` ${String(y).slice(2)}` : ''}`, fact_neta: a?.fact_neta ?? 0, venta_neta: a?.venta_neta ?? 0, contribucion: a?.contribucion ?? 0, anterior: p?.fact_neta ?? null };
   });
 }

@@ -94,7 +94,7 @@ Trece slugs no son una de las 17 cuentas de Sell Out y sólo salen en Análisis 
 | Pantalla | Dónde |
 |---|---|
 | Sell Out consolidado (web) | Columna **Cuota** por cuenta (las semanas de inventario se fundieron en la celda de "Inv. cliente" para no pasarse de ancho) · stat del Hero "Cuentas en cuota" · caja **Cuota sell in** en el Resumen del drill · Excel y texto de "Compartir resumen del mes" |
-| Análisis por Cliente (web) | Columna **Cuota** (del mes o del YTD según el modo; "Venta neta" se movió al drill) · stat del Hero "Clientes en cuota" · KpiCard del drill · Excel |
+| Análisis por Cliente (web) | Columna **Cuota** (del mes o del YTD según el modo; alcance sobre `[Fact Neta]`) · stat del Hero "Clientes en cuota" · KpiCard del drill · Excel. **Desde 2026-12-07 la cifra de la tabla, el hero y las tarjetas es `[Venta Neta]`** (bruta − devoluciones − NC − bonificaciones) y el margen es `[% MUC]` ("Margen real"); `[Fact Neta]` y `[% MC]` quedan en el Excel y como dato chico. |
 | Sell Out consolidado (celular) | `cuota 104 %` en el sub de cada cuenta · sub del Hero · Dato **Cuota sell in** en el Resumen de la cuenta · texto para compartir |
 | Análisis por cliente (celular) | `cuota 104 %` en el sub de cada cliente (mes o YTD según el orden elegido) |
 

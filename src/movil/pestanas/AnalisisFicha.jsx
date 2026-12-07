@@ -142,7 +142,7 @@ export default function AnalisisFicha({ codigo: codigoProp, clienteNombre, canal
 
   const mensual = useMemo(() => {
     const m = new Map();
-    rows.forEach((r) => { const k = idxMes(r.anio, r.mes); const o = m.get(k) || { fact_neta: 0, contribucion: 0, piezas: 0, fact_bruta: 0, devoluciones: 0, rmas: 0, bonificaciones: 0 }; o.fact_neta += N(r.fact_neta); o.contribucion += N(r.contribucion); o.piezas += N(r.piezas_venta_neta); o.fact_bruta += N(r.fact_bruta); o.devoluciones += N(r.devoluciones); o.rmas += N(r.rmas); o.bonificaciones += N(r.bonificaciones); m.set(k, o); });
+    rows.forEach((r) => { const k = idxMes(r.anio, r.mes); const o = m.get(k) || { fact_neta: 0, venta_neta: 0, contribucion: 0, utilidad: 0, piezas: 0, fact_bruta: 0, devoluciones: 0, rmas: 0, bonificaciones: 0 }; o.fact_neta += N(r.fact_neta); o.venta_neta += N(r.venta_neta); o.utilidad += N(r.utilidad_comercial); o.contribucion += N(r.contribucion); o.piezas += N(r.piezas_venta_neta); o.fact_bruta += N(r.fact_bruta); o.devoluciones += N(r.devoluciones); o.rmas += N(r.rmas); o.bonificaciones += N(r.bonificaciones); m.set(k, o); });
     return m;
   }, [rows]);
   const mapa = useMemo(() => mapaCuotas(cuotasRows), [cuotasRows]);

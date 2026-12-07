@@ -13,7 +13,7 @@ import { Cargando, KpiCard, HeatCell, Pill, Panel, GraficaLineas, Boton } from '
 import { useDetalleCliente } from './useAnalisisData';
 import ResumenSellOut from '../sellout/ResumenSellOut';
 import { CUENTA_POR_ERP } from '../sellout/datos';
-import { MESES, N, idxMes, enPeriodo, serie12, pctDe } from './calc';
+import { MESES, N, idxMes, enPeriodo, serie12, pctDe, mcDe, margenDe } from './calc';
 import { money, moneyFull, int, pct, signo } from './formato';
 import { useApoyoCliente } from '../sellin/datos';
 import { useMensual } from '../sellout/datos';
@@ -84,7 +84,8 @@ export default function DrillCliente({ cliente, anio, mesMax, modo, verSensible,
   if (!completa) {
     const periodo = modo === 'mes' ? `${MESES[mesMax - 1]} ${anio}` : `ene–${MESES[mesMax - 1].toLowerCase()} ${anio}`;
     const yoyCur = cliente.yoy;
-    const yoyYtd = cliente.ytdPrev?.fact_neta > 0 ? ((cliente.ytd.fact_neta - cliente.ytdPrev.fact_neta) / cliente.ytdPrev.fact_neta) * 100 : null;
+    // Venta neta (ya sin notas de crédito ni bonificaciones) y margen real sobre ella · 2026-12-07.
+    const yoyYtd = cliente.ytdPrev?.venta_neta > 0 ? ((cliente.ytd.venta_neta - cliente.ytdPrev.venta_neta) / cliente.ytdPrev.venta_neta) * 100 : null;
     // Sell out: último mes con venta (≤ mes elegido) de v_sellout_cuenta_mes; inventario y semanas si la fuente lo trae.
     const so = cuentaSellOut ? mensualSO.filter((r) => r.cuenta === cuentaSellOut && N(r.anio) === anio && N(r.mes) <= mesMax && N(r.importe) > 0).sort((a, b) => N(b.mes) - N(a.mes))[0] : null;
     const soSi = so && N(so.sell_in) > 0 ? (N(so.importe) / N(so.sell_in)) * 100 : null;
@@ -102,16 +103,16 @@ export default function DrillCliente({ cliente, anio, mesMax, modo, verSensible,
       <div style={{ padding: '10px 14px', background: theme.mode === 'dark' ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.015)', display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', fontFamily: TYPO.fontText }}>
         {/* Las cifras se reparten solas; el trazo y el botón van aparte con su ancho (en el Duo el botón quedaba recortado dentro de una celda de 104 px). */}
         <div style={{ flex: '1 1 440px', minWidth: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(104px, 1fr))', gap: 12, alignItems: 'center' }}>
-        <Cifra k={`Fact Neta ${periodo}`} v={money(cliente.cur.fact_neta)} s={yoyCur != null ? `${signo(yoyCur, 0)} vs ${anio - 1}` : `sin ${anio - 1}`} color={tono(yoyCur)} />
-        <Cifra k={`YTD ${anio}`} v={money(cliente.ytd.fact_neta)} s={yoyYtd != null ? `${signo(yoyYtd, 0)} vs ${anio - 1}` : `sin ${anio - 1}`} color={tono(yoyYtd)} />
+        <Cifra k={`Venta neta ${periodo}`} v={money(cliente.cur.venta_neta)} s={yoyCur != null ? `${signo(yoyCur, 0)} vs ${anio - 1}` : `sin ${anio - 1}`} color={tono(yoyCur)} />
+        <Cifra k={`YTD ${anio}`} v={money(cliente.ytd.venta_neta)} s={yoyYtd != null ? `${signo(yoyYtd, 0)} vs ${anio - 1}` : `sin ${anio - 1}`} color={tono(yoyYtd)} />
         <Cifra k={`Cuota ${modo === 'mes' ? MESES[mesMax - 1] : 'YTD'}`} v={cliente.cuota == null ? '—' : pct(cliente.pctCuota, 0)} s={cliente.cuota != null ? `de ${moneyFull(cliente.cuota)}` : 'sin cuota cargada'} />
         <Cifra k={so ? `Sell out ${MESES[N(so.mes) - 1]}` : 'Sell out'} v={so ? money(N(so.importe)) : '—'} s={so ? (soSi != null ? `SO/SI ${pct(soSi, 0)}` : 'sin sell in ese mes') : cuentaSellOut ? 'sin venta este año' : 'no reporta'} />
         <Cifra k="Inventario" v={so && so.inv_piezas != null ? `${int(N(so.inv_piezas))} pz` : '—'} s={so && so.inv_piezas != null ? (semInv != null ? `${semInv.toFixed(1)} semanas` : 'sin ritmo') : 'no reporta'} />
         {verSensible
-          ? <Cifra k={`MC % · YTD`} v={pct(cliente.ytd.fact_neta ? (cliente.ytd.contribucion / cliente.ytd.fact_neta) * 100 : null)} s={`${cliente.mesesCompra12} de 12 meses con compra`} />
+          ? <Cifra k="Margen real · YTD" v={pct(margenDe(cliente.ytd))} s={`antes de NC y bonif. ${pct(mcDe(cliente.ytd))}`} />
           : <Cifra k="Última compra" v={cliente.ultimaCompra ? `${MESES[cliente.ultimaCompra.mes - 1]} ${String(cliente.ultimaCompra.anio).slice(2)}` : '—'} s={`${cliente.mesesCompra12} de 12 meses con compra`} />}
         </div>
-        <div title="Fact. neta · últimos 12 meses" style={{ flex: '0 0 110px' }}><GraficaLineas mini alto={38} datos={serie.map((d) => ({ x: d.label, v: d.fact_neta }))} series={[{ key: 'v', label: 'Fact. neta', tipo: 'principal' }]} formato={money} /></div>
+        <div title="Venta neta · últimos 12 meses" style={{ flex: '0 0 110px' }}><GraficaLineas mini alto={38} datos={serie.map((d) => ({ x: d.label, v: d.venta_neta }))} series={[{ key: 'v', label: 'Venta neta', tipo: 'principal' }]} formato={money} /></div>
         {onAbrir && <span style={{ flex: '0 0 auto', marginLeft: 'auto' }}><Boton primario icon={ArrowUpRight} onClick={(e) => { e.stopPropagation(); onAbrir(cliente); }}>Ver página completa</Boton></span>}
       </div>
     );
