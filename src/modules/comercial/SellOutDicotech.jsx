@@ -7,6 +7,7 @@
 // ─ Sin split por marca (Dicotech es single-brand Acteck)
 
 import { compacto } from '../../lib/format.js';
+import { useCajaTactil, filasIniciales } from '../../lib/useCajaTactil';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useUnidadDetalle, fmtUnidad, SelectorUnidad } from './sellin/unidad.jsx';
 import { useRoadmap, useInventarioCliente } from '../../lib/queries';
@@ -1297,9 +1298,10 @@ function HeatmapMesEntidadCard({ theme, P, isDark, selloutGeneral, anio, mesActu
       <div style={{ overflowX: 'auto' }}>
         <div style={{
           display: 'grid',
-          gridTemplateColumns: `minmax(160px, 220px) repeat(12, minmax(46px, 1fr)) minmax(78px, 90px)`,
+          // Mínimos que caben en el iPhone Duo abierto (≈ 750 px de tarjeta); en pantallas anchas las columnas crecen igual que antes.
+          gridTemplateColumns: `minmax(118px, 220px) repeat(12, minmax(43px, 1fr)) minmax(70px, 90px)`,
           fontFamily: TYPO.fontText, fontSize: 11,
-          minWidth: 780,
+          minWidth: 700,
         }}>
           {/* Header */}
           <div style={headHeatFirst(theme)}>{dimTitle}</div>
@@ -1520,7 +1522,8 @@ function SucursalesRankingCard({ theme, P, sucursales, drillSucursal, onSelectSu
 
 // ═══════════════ Tabla SKU (sin marca column · single-brand Acteck) + drill inline ═══════════════
 function TablaSKU({ clienteKey, theme, P, isDark, apoyosSku, rows, busqueda, onChangeBusqueda, orden, onToggleSort, maxCelda, mesActual, unidad = 'piezas', onUnidad = () => {}, familiaFilter, onClearFamilia, skuOpen, onToggleSku, anio, anioPrev, selloutGeneral, inventarioSucursalMap }) {
-  const [tope, setTope] = useState(120); // rendimiento: se montan 120 filas y «Mostrar más» añade de 200 en 200
+  const [tope, setTope] = useState(filasIniciales); // rendimiento: se montan 120 filas (40 con dedo) y «Mostrar más» añade de 200 en 200
+  const cajaRef = useCajaTactil();
   const fmtU = fmtUnidad(unidad);
   const heatCell = (v) => {
     if (v == null || v === 0) return null;
@@ -1556,7 +1559,7 @@ function TablaSKU({ clienteKey, theme, P, isDark, apoyosSku, rows, busqueda, onC
         </span>
         <SelectorUnidad unidad={unidad} onChange={onUnidad} />
       </div>
-      <div className="tabla-sku" data-ocultar="3" style={{ overflow: 'auto', maxHeight: '65vh' }}>
+      <div ref={cajaRef} className="tabla-sku" data-ocultar="3" style={{ overflow: 'auto', maxHeight: '65vh' }}>
         <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 0, fontVariantNumeric: 'tabular-nums' }}>
           <thead>
             <tr>

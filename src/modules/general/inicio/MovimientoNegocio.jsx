@@ -13,18 +13,22 @@ import { movimientos } from '../../comercial/analisis/movimiento';
 const N = (v) => Number(v) || 0;
 const cap = (s) => String(s || '').toLowerCase().replace(/(^|\s)\S/g, (x) => x.toUpperCase());
 
+// La consulta va aparte para que Inicio la ADELANTE (prefetch) junto con su primera tanda: antes salía cuando el resto
+// ya había llegado y la pantalla esperaba una segunda vuelta a la red (2026-12-07).
+export const consultaMovimiento = (anio) => ({
+  queryKey: ['inicio', 'movimiento', anio], staleTime: 5 * 60 * 1000,
+  queryFn: async () => {
+    const [cli, dim] = await Promise.all([
+      cachedQuery(supabase.from('v_analisis_cliente_mes').select('anio,mes,cliente,cliente_nombre,fact_neta,piezas_venta_neta').in('anio', [anio - 1, anio])),
+      cachedQuery(supabase.from('v_vision_factura_dimension_mes').select('anio,mes,dimension,valor,venta,piezas').eq('dimension', 'categoria').in('anio', [anio - 1, anio])),
+    ]);
+    return { clientes: cli.data || [], categorias: dim.data || [] };
+  },
+});
+
 export default function MovimientoNegocio({ anio, mes, hoy = new Date(), onNavegar }) {
   const { theme } = useTheme();
-  const { data, isLoading } = useQuery({
-    queryKey: ['inicio', 'movimiento', anio], staleTime: 5 * 60 * 1000,
-    queryFn: async () => {
-      const [cli, dim] = await Promise.all([
-        cachedQuery(supabase.from('v_analisis_cliente_mes').select('anio,mes,cliente,cliente_nombre,fact_neta,piezas_venta_neta').in('anio', [anio - 1, anio])),
-        cachedQuery(supabase.from('v_vision_factura_dimension_mes').select('anio,mes,dimension,valor,venta,piezas').eq('dimension', 'categoria').in('anio', [anio - 1, anio])),
-      ]);
-      return { clientes: cli.data || [], categorias: dim.data || [] };
-    },
-  });
+  const { data, isLoading } = useQuery(consultaMovimiento(anio));
   const movs = useMemo(() => {
     if (!data) return null;
     const pocoMes = anio === hoy.getFullYear() && mes === hoy.getMonth() + 1 && hoy.getDate() < 10;

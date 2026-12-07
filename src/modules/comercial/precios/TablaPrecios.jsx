@@ -1,6 +1,9 @@
 // Tabla SKU × listas (kit TablaCompacta): orden por columna (default = orden del roadmap), un SKU abierto a la vez
 // (renderExpandido → DrillSku). Mayoreo AAA siempre primero; promo del mes como pill; flecha ↑/↓ cuando el precio
 // cambió este mes (v_precios_cambios_mes); margen por lista en tooltip y columna "Margen AAA" sólo con permiso sensible.
+// En pantallas angostas (iPhone Duo abierto, iPad vertical) salen Marca, Roadmap y «Mi precio» (`desde`): así la matriz
+// cabe sin desplazarse de lado; la marca la dice el prefijo del SKU, el roadmap está en el drill y para probar un
+// precio está la calculadora.
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
 import { useTheme } from '../../../lib/themeContext';
@@ -16,7 +19,7 @@ export default function TablaPrecios({ filas, listas, sensible, orden, onSort, s
   const tonoMargen = (m) => (m == null ? theme.textMuted : m < 10 ? red : m < 20 ? orange : theme.text);
 
   const columnas = [
-    { key: 'marca', label: 'Marca', align: 'left', sort: true, width: 70, render: (r) => <span style={{ color: theme.textMuted, fontSize: 10.5, fontWeight: 500 }}>{r.marca || '—'}</span> },
+    { key: 'marca', label: 'Marca', align: 'left', sort: true, width: 70, desde: 1000, render: (r) => <span style={{ color: theme.textMuted, fontSize: 10.5, fontWeight: 500 }}>{r.marca || '—'}</span> },
     { key: 'sku', label: 'SKU', align: 'left', sort: true, mono: true, width: 110, render: (r) => (
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontWeight: 600, fontSize: 10.5 }}>
         <ChevronRight size={11} strokeWidth={2.4} style={{ color: theme.accent || '#007AFF', flexShrink: 0, transform: skuAbierto === r.sku ? 'rotate(90deg)' : 'none', transition: 'transform 120ms' }} />
@@ -24,7 +27,7 @@ export default function TablaPrecios({ filas, listas, sensible, orden, onSort, s
       </span>
     ) },
     { key: 'descripcion', label: 'Descripción', align: 'left', sort: true, maxWidth: 320, render: (r) => <span title={r.descripcion} style={{ fontFamily: TYPO.fontDisplay, fontWeight: 500 }}>{r.descripcion || '—'}</span> },
-    { key: 'rdmp', label: 'Roadmap', align: 'center', sort: true, width: 70, render: (r) => (r.rdmp ? <Pill tone={roadmapTone(r.rdmp)} size="xs">{r.rdmp}</Pill> : <span style={{ color: theme.textSubtle }}>—</span>) },
+    { key: 'rdmp', label: 'Roadmap', align: 'center', sort: true, width: 70, desde: 1000, render: (r) => (r.rdmp ? <Pill tone={roadmapTone(r.rdmp)} size="xs">{r.rdmp}</Pill> : <span style={{ color: theme.textSubtle }}>—</span>) },
     { key: 'bajo', label: 'Precio bajo', align: 'right', sort: true, width: 96, render: (r) => (r.bajo
       ? <span title={`${r.bajo.cliente} · ${fmtInt(r.bajo.piezas)} pz · lista ${listaLbl(r.bajo.lista)} ${fmtMoney(r.bajo.precioLista)} (${fmtPctDelta(r.bajo.difPct)})`} style={{ color: orange, fontWeight: 600 }}>{fmtMoney(r.bajo.real)}</span>
       : <span style={{ color: theme.textSubtle }}>—</span>) },
@@ -50,10 +53,10 @@ export default function TablaPrecios({ filas, listas, sensible, orden, onSort, s
     })),
     // Margen contra la lista elegida arriba del panel (Fernando, 2026-09-13) y "Mi precio": un precio que el usuario
     // teclea por SKU para ver el margen que quedaría; se guarda sólo en su navegador, nunca es precio oficial.
-    ...(sensible ? [{ key: 'margenAAA', label: `Margen ${listaLbl(listaMargen)}`, align: 'right', sort: true, width: 90, render: (r) => {
+    ...(sensible ? [{ key: 'margenAAA', label: `Margen ${listaLbl(listaMargen)}`, align: 'right', sort: true, width: 90, envolver: true, render: (r) => {
       const m = r.margen[listaMargen];
       return m == null ? <span style={{ color: theme.textSubtle }} title={r.costo > 0 ? `sin precio en ${listaLbl(listaMargen)}` : 'sin costo promedio'}>—</span> : <span title={`costo promedio ${fmtMoney(r.costo)}`} style={{ color: tonoMargen(m), fontWeight: 600 }}>{fmtPct(m, 1)}</span>;
-    } }, { key: 'miPrecio', label: 'Mi precio · margen', align: 'right', sort: true, width: 150, render: (r) => {
+    } }, { key: 'miPrecio', label: 'Mi precio · margen', align: 'right', sort: true, width: 150, desde: 860, render: (r) => {
       const v = miPrecio[r.sku];
       const m = margenDe(v, r.costo);
       return (

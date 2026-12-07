@@ -97,8 +97,9 @@ export default function TablaAnual({
   return (
     <div style={{ background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, overflow: 'hidden' }}>
       {filas.length === 0 && <div style={{ padding: 18, fontSize: 12.5, color: theme.textMuted, textAlign: 'center' }}>{vacio}</div>}
+      {/* touch-action explícito: el navegador mueve la tabla de lado sin esperar a ningún código de la página. */}
       {filas.length > 0 && (
-        <div ref={cont} style={{ overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', overscrollBehaviorX: 'contain' }}>
+        <div ref={cont} style={{ overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', overscrollBehaviorX: 'contain', touchAction: 'pan-x pan-y' }}>
           <table style={{ borderCollapse: 'separate', borderSpacing: 0, width: '100%', minWidth: 132 + columnas.length * 56 + extras * 66 }}>
             <thead>
               <tr>

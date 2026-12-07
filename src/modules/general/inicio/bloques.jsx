@@ -424,7 +424,7 @@ export function MixPanel({ r, onNavegar }) {
   return (
     <Panel titulo={`Mix de sell in · ${periodo}`} meta={`${filas.length} ${dim === 'canal' ? 'canales' : dim === 'marca' ? 'marcas' : 'categorías'}${hayCuota ? ' · cuota por canal' : ''}`}
       acciones={<div style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Segmented size="sm" value={dim} onChange={setDim} options={[{ id: 'canal', label: 'Canal' }, { id: 'marca', label: 'Marca' }, { id: 'categoria', label: 'Categoría' }]} />{onNavegar && <Boton size="sm" onClick={onNavegar}>Sell In</Boton>}</div>}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 360, overflowY: 'auto' }}>
+      <div className="caja-alta" style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 360, overflowY: 'auto' }}>
         {filas.slice(0, 14).map((x) => (
           <div key={x.key} style={{ display: 'grid', gridTemplateColumns: 'minmax(120px, 1.2fr) minmax(0, 2fr) 70px 64px 60px', gap: 10, alignItems: 'center', fontSize: 11.5 }}>
             <span style={{ fontWeight: 500, color: theme.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={x.key}>{dim === 'canal' ? canalLabel(x.key) : x.key}</span>

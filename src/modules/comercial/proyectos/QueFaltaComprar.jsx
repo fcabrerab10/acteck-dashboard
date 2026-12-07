@@ -22,7 +22,7 @@ export default function QueFaltaComprar({ compras, onAbrirSku, onMandarSop, onEx
         </div>
       )}
 
-      <div style={{ maxHeight: 420, overflowY: 'auto' }}>
+      <div className="caja-alta" style={{ maxHeight: 420, overflowY: 'auto' }}>
         {compras.map((c, i) => (
           <button key={c.sku} type="button" onClick={() => onAbrirSku?.(c.sku)}
             style={{

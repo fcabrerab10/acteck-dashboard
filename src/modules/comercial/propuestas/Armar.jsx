@@ -141,32 +141,38 @@ export default function Armar({ cliente, contexto, skus, propuesta, setPropuesta
   }, []);
   // Nivel 3 (2026-12-07 · iPhone Duo abierto, < 900 px): además se recorta la descripción y sale la columna Total
   // (el total de la propuesta vive en la franja «Mi propuesta»), para que Piezas y Precio queden a la vista.
+  // Desde 2026-12-07 (tarde) en nivel 3 el apoyo de cada dato va DEBAJO y no al lado (inventario bajo la venta del mes,
+  // días bajo las piezas, disponible bajo el total): las columnas piden la mitad de ancho y toda la fila cabe sin
+  // desplazarse de lado. En laptop sigue el renglón de una sola línea.
   const nivelCompacto = anchoCat === 0 ? 0 : anchoCat < 900 ? 3 : anchoCat < 1000 ? 2 : anchoCat < 1320 ? 1 : 0;
   const mono = { fontFamily: TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums' };
   const muted = (v) => (v ? int(v) : <span style={{ color: theme.textSubtle || theme.textMuted }}>—</span>);
   // Renglón de una sola línea (Fernando, 2026-12-01: «más compacta»): dato y, pegado en chico, su apoyo.
-  const enLinea = (a, b, title) => <span title={title} style={{ display: 'inline-flex', alignItems: 'baseline', gap: 4, whiteSpace: 'nowrap' }}>{a}{b ? <span style={{ fontSize: 9.5, ...mono }}>{b}</span> : null}</span>;
+  const apilar = nivelCompacto >= 3;
+  const enLinea = (a, b, title, apilable = false) => (apilar && apilable
+    ? <span title={title} style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-end', lineHeight: 1.15, whiteSpace: 'nowrap' }}>{a}{b ? <span style={{ fontSize: 9.5, ...mono }}>{b}</span> : null}</span>
+    : <span title={title} style={{ display: 'inline-flex', alignItems: 'baseline', gap: 4, whiteSpace: 'nowrap' }}>{a}{b ? <span style={{ fontSize: 9.5, ...mono }}>{b}</span> : null}</span>);
   const rojo = theme.red || '#FF3B30', naranja = theme.orange || '#FF9500';
-  const celda = (r, key, actual) => <CeldaMes venta={r.selloutMes?.[key]} inv={r.invMes?.[key]} ritmo={refs.get(r.sku)?.ritmo} actual={actual} />;
-  const fmtArribo = (a) => (a?.fecha ? `${fechaCorta(a.fecha)} · ${int(a.piezas)} pz` : '—');
+  const celda = (r, key, actual) => <CeldaMes venta={r.selloutMes?.[key]} inv={r.invMes?.[key]} ritmo={refs.get(r.sku)?.ritmo} actual={actual} apilada={apilar} />;
+  const fmtArribo = (a) => (a?.fecha ? `${fechaCorta(a.fecha)} · ${int(a.piezas)}${apilar ? '' : ' pz'}` : '—');
 
   const columnas = [
     { key: 'sku', label: 'SKU', align: 'left', width: 96, sort: true, mono: true, render: (r) => <span style={{ ...mono, fontWeight: 600, color: r.sku in propuesta ? accent : theme.text }}>{r.sku}</span> },
     { key: 'descripcion', label: 'Descripción', align: 'left', maxWidth: nivelCompacto >= 3 ? 112 : nivelCompacto ? 170 : 260, sort: true, render: (r) => <span title={r.descripcion}>{r.descripcion || '—'}</span> },
     { key: 'familia', label: 'Familia', align: 'left', width: 100, sort: true, render: (r) => <span style={{ color: theme.textMuted, fontSize: 10.5 }}>{r.familia || '—'}{r.rdmp ? <Pill tone={roadmapTone(r.rdmp)} size="xs" style={{ marginLeft: 5 }}>{r.rdmp}</Pill> : null}</span> },
-    { key: 'invCliente', label: 'Inv cli', width: 70, sort: true, render: (r) => {
+    { key: 'invCliente', label: 'Inv cli', width: apilar ? 52 : 70, sort: true, render: (r) => {
       // Piezas en el cliente y, pegado, los días que le duran contra su objetivo (60 d; Digitalife 90): rojo < la mitad · naranja < objetivo.
       const x = refs.get(r.sku); const t = tonoDias(x?.dias, objetivo);
       const col = t === 'red' ? rojo : t === 'orange' ? naranja : theme.textMuted;
       return enLinea(<span style={{ color: t === 'red' ? col : theme.text, fontWeight: t === 'red' ? 600 : 400 }}>{x?.dias != null || r.invCliente ? int(N(r.invCliente)) : '—'}</span>,
-        x?.dias != null ? <span style={{ color: col }}>{x.dias > 999 ? '+999 d' : `${int(x.dias)} d`}</span> : null, `${x?.porQue || ''} · objetivo ${objetivo} d`);
+        x?.dias != null ? <span style={{ color: col }}>{x.dias > 999 ? '+999 d' : `${int(x.dias)} d`}</span> : null, `${x?.porQue || ''} · objetivo ${objetivo} d`, true);
     } },
-    ...[2, 1, 0].map((idx) => ({ key: `m${idx}`, label: mesLbl(mesesKeys[idx]), width: 58, render: (r) => celda(r, mesesKeys[idx], false) })),
-    ...(mesActualKey ? [{ key: 'mAct', label: `${mesLbl(mesActualKey)}·`, width: 58, render: (r) => celda(r, mesActualKey, true) }] : []),
-    { key: 'invActeck', label: 'Inv Ack · disp', width: 92, sort: true, render: (r) => enLinea(muted(r.invActeck),
+    ...[2, 1, 0].map((idx) => ({ key: `m${idx}`, label: mesLbl(mesesKeys[idx]), width: apilar ? 42 : 58, render: (r) => celda(r, mesesKeys[idx], false) })),
+    ...(mesActualKey ? [{ key: 'mAct', label: `${mesLbl(mesActualKey)}·`, width: apilar ? 42 : 58, render: (r) => celda(r, mesActualKey, true) }] : []),
+    { key: 'invActeck', label: apilar ? 'Inv Ack' : 'Inv Ack · disp', title: 'Inventario en almacenes comerciales y, en chico, lo disponible para vender', width: apilar ? 58 : 92, sort: true, render: (r) => enLinea(muted(r.invActeck),
       r.invActeck || r.dispActeck ? <span style={{ color: N(r.dispActeck) > 0 ? theme.textMuted : rojo }}>{int(N(r.dispActeck))}</span> : null,
-      `${int(N(r.invActeck))} pz en almacenes comerciales · ${int(N(r.dispActeck))} disponibles para vender`) },
-    { key: 'arribo', label: 'Llega', width: 96, render: (r) => (r.arribo?.fecha ? <span title={`${r.arribo.po ? `${r.arribo.po} · ` : ''}${r.arribo.estatus ? String(r.arribo.estatus).toLowerCase() + ' · ' : ''}${int(r.arribo.total)} pz en camino en total`} style={{ ...mono, fontSize: 10.5, color: theme.textMuted, whiteSpace: 'nowrap' }}>{fmtArribo(r.arribo)}</span> : <span style={{ color: theme.textSubtle || theme.textMuted }}>—</span>) },
+      `${int(N(r.invActeck))} pz en almacenes comerciales · ${int(N(r.dispActeck))} disponibles para vender`, true) },
+    { key: 'arribo', label: 'Llega', width: apilar ? 82 : 96, render: (r) => (r.arribo?.fecha ? <span title={`${r.arribo.po ? `${r.arribo.po} · ` : ''}${r.arribo.estatus ? String(r.arribo.estatus).toLowerCase() + ' · ' : ''}${int(r.arribo.total)} pz en camino en total`} style={{ ...mono, fontSize: 10.5, color: theme.textMuted, whiteSpace: 'nowrap' }}>{fmtArribo(r.arribo)}</span> : <span style={{ color: theme.textSubtle || theme.textMuted }}>—</span>) },
     { key: 'spiff', label: 'SPIFF', width: 60, sort: true, render: (r) => (r.spiff > 0 ? <Pill tone="yellow" size="xs">${r.spiff}/pz</Pill> : <span style={{ color: theme.textSubtle || theme.textMuted }}>—</span>) },
     { key: 'piezas', label: 'Piezas', width: 104, render: (r) => (r.sku in propuesta ? (() => {
       // Pegado al campo, en chico, en cuántos días queda el cliente con estas piezas (referencia discreta).

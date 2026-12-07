@@ -283,6 +283,21 @@ html[data-modo="plegable"][data-entrada] [data-stagger] > [data-entrada-kpis] > 
    perdía de vista a qué producto pertenecía cada renglón) y la descripción se recorta más. En pantallas anchas no
    cambia nada. */
 .tabla-sku { overscroll-behavior-x: contain; }
+/* Con dedo (iPhone Duo abierto, iPad) la tabla no tiene desplazamiento vertical propio: atrapaba el dedo y la página
+   no avanzaba hasta acabar la tabla. Si además cabe a lo ancho (`data-cabe`, lib/useCajaTactil.js) la caja deja de
+   ser contenedor de desplazamiento y su encabezado se pega arriba de la página. */
+html[data-tactil] .tabla-sku { max-height: none !important; overflow-y: hidden !important; }
+html[data-tactil] .tabla-sku[data-cabe] { overflow: clip !important; }
+/* Lo mismo para cualquier caja con alto fijo dentro de una pantalla (clase `caja-alta`): con dedo crece a su alto y
+   la página es la que se desplaza. No se usa en hojas, menús ni ventanas (ahí la caja es lo único que se mueve). */
+html[data-tactil] .caja-alta { max-height: none !important; }
+html[data-tactil] .caja-alta[data-cabe] { overflow: clip !important; }
+/* Celdas de calor más apretadas en contenido angosto/medio: doce meses piden menos ancho. */
+html:is([data-contenido="angosto"], [data-contenido="medio"]) .kit-heat { padding: 2px 4px !important; min-width: 0 !important; }
+/* Textos con versión corta para contenido angosto/medio («1,059 en ensambles» → «1,059 ens», «Inv. Digitalife» → «Inv.»). */
+.tsku-corta { display: none; }
+html:is([data-contenido="angosto"], [data-contenido="medio"]) .tsku-larga { display: none; }
+html:is([data-contenido="angosto"], [data-contenido="medio"]) .tsku-corta { display: inline; }
 html[data-contenido="angosto"] .tabla-sku > table > thead th,
 html[data-contenido="medio"] .tabla-sku > table > thead th { z-index: 2 !important; }
 html[data-contenido="angosto"] .tabla-sku > table > thead > tr:first-child > th:first-child,

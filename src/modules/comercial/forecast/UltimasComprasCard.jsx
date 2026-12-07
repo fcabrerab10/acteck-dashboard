@@ -7,6 +7,7 @@ import { TYPO } from '../../../lib/themeTokens';
 import { EASE, DUR } from '../../../lib/motion';
 import { Pill, Segmented } from '../../../components/kit';
 import { fmtInt, fmtCompact, MONO } from '../inventario/constantes';
+import { esTactil } from '../../../lib/tactil';
 
 const MES_CORTO = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const usd0 = (n) => `$${Math.round(n || 0).toLocaleString('es-MX')}`;
@@ -74,6 +75,9 @@ export default function UltimasComprasCard({ embarques, sensible }) {
   const [filtroGrupo, setFiltroGrupo] = useState('todos');
   const [filtroMes, setFiltroMes] = useState(null);
   const [poAbierta, setPoAbierta] = useState(null);
+  // Con dedo la lista no tiene desplazamiento propio (atrapaba el dedo): va por tandas en la página.
+  const tactil = esTactil();
+  const [tope, setTope] = useState(12);
   const hair = `1px solid ${theme.divider || theme.border}`;
 
   const posAgrupadas = useMemo(() => agruparPorPO(embarques), [embarques]);
@@ -131,9 +135,9 @@ export default function UltimasComprasCard({ embarques, sensible }) {
 
       <Segmented value={filtroGrupo} onChange={setFiltroGrupo} options={[{ id: 'todos', label: 'Todos', badge: posAgrupadas.length }, ...grupos.slice(0, 6).map(([g, n]) => ({ id: g, label: abreviaGrp(g), badge: n }))]} style={{ maxWidth: '100%', overflowX: 'auto' }} />
 
-      <div style={{ background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, overflow: 'hidden', maxHeight: 460, overflowY: 'auto' }}>
+      <div style={{ background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, overflow: 'hidden', ...(tactil ? null : { maxHeight: 460, overflowY: 'auto' }) }}>
         {posFiltradas.length === 0 && <div style={{ padding: '22px 16px', textAlign: 'center', color: theme.textMuted, fontSize: 11.5 }}>Sin compras que coincidan con los filtros</div>}
-        {posFiltradas.map((p, i) => {
+        {(tactil ? posFiltradas.slice(0, tope) : posFiltradas).map((p, i) => {
           const abierto = poAbierta === p.po;
           const st = chipStatus(p.estatus);
           return (
@@ -183,6 +187,11 @@ export default function UltimasComprasCard({ embarques, sensible }) {
             </React.Fragment>
           );
         })}
+        {tactil && posFiltradas.length > tope && (
+          <button type="button" onClick={() => setTope((t) => t + 24)} style={{ display: 'block', width: '100%', minHeight: 40, border: 0, borderTop: `1px solid ${theme.border}`, background: 'transparent', color: theme.accent || '#007AFF', fontFamily: TYPO.fontText, fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}>
+            Mostrar {Math.min(24, posFiltradas.length - tope)} más · {tope} de {posFiltradas.length}
+          </button>
+        )}
       </div>
     </div>
   );

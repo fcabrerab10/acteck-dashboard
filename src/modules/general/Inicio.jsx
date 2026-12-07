@@ -10,7 +10,7 @@
 //     panel abierto (PaginaContenido → vistaInicial='anio').
 // Carga en inicio/useInicioData.js (sólo lib/queries), cálculos en inicio/calc.js, bloques en inicio/bloques.jsx.
 // Se monta lazy desde App.jsx en paginaActiva === 'inicio' con props { onNavegar(clienteKey|null, pagina) }.
-import React, { lazy, Suspense, useMemo, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { estadoCobertura, PERFILES, TONOS } from '../../lib/cobertura.js';
 import { useTheme } from '../../lib/themeContext';
 import { TYPO } from '../../lib/themeTokens';
@@ -29,10 +29,10 @@ import { FUENTES_INICIO, PAGINAS, MAX_ALERTAS, MESES, abrirNotificaciones, CLIEN
 import { useInicioData } from './inicio/useInicioData';
 import { calcular } from './inicio/calc';
 import { DecisionPanel, ClientesGrid, AgendaPanel, HoyPanel, ComparativoAnual, SelectorPeriodo, BarraCuota, SellOutPanel, MixPanel, InventarioPanel, SeccionTitulo, TarjetaNarrativa } from './inicio/bloques';
-import MovimientoNegocio from './inicio/MovimientoNegocio';
+import MovimientoNegocio, { consultaMovimiento } from './inicio/MovimientoNegocio';
 import InicioTarjetas from './inicio/InicioTarjetas';
 import { usePrefsDispositivo } from '../../lib/dispositivo';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchAll } from '../../lib/queries';
 
 const signo = (v, d = 0) => (v == null ? null : `${v >= 0 ? '+' : ''}${v.toFixed(d)}%`);
@@ -47,6 +47,7 @@ export default function Inicio({ onNavegar, vistaInicial = 'hoy' }) {
   const [anio, setAnio] = useState(anioHoy);
   const [mes, setMes] = useState(vistaInicial === 'anio' ? 'anio' : mesHoy);   // 1..12 | 'anio'
   const [verDetalleAnio, setVerDetalleAnio] = useState(vistaInicial === 'anio');
+  const [verRentabilidad, setVerRentabilidad] = useState(false);   // el bloque se monta (y consulta) sólo al abrir su panel
   // Diseño C (2026-11-11): Inicio en tarjetas si este dispositivo lo eligió; «Ver todo» abre la página completa.
   const prefsDisp = usePrefsDispositivo();
   const [verTodo, setVerTodo] = useState(vistaInicial === 'anio');
@@ -63,6 +64,10 @@ export default function Inicio({ onNavegar, vistaInicial = 'hoy' }) {
   // Permisos: lo sensible (márgenes, contribución, utilidad, costos) sólo con el permiso; los bloques
   // globales sólo si el usuario ve esa pestaña; las tarjetas de cliente sólo de los clientes que ve.
   const sensible = puedeVerSensible(perfil);
+  // Primera carga sin segunda vuelta (2026-12-07): «qué se movió» pedía sus datos cuando el resto ya había llegado y
+  // la pantalla esperaba otra ida a la red. Se adelanta junto con la primera tanda (misma llave: el bloque la encuentra lista).
+  const qc = useQueryClient();
+  useEffect(() => { if (sensible) qc.prefetchQuery(consultaMovimiento(anio)); }, [qc, sensible, anio]);
   const ve = useMemo(() => ({
     visionGeneral: puedeVerPestanaGlobal(perfil, 'vision_general'),
     cobranza: puedeVerPestanaGlobal(perfil, 'cobranza_global'),
@@ -200,8 +205,8 @@ export default function Inicio({ onNavegar, vistaInicial = 'hoy' }) {
           <DecisionPanel r={r} onNavegar={onNavegar} onNotificaciones={() => abrirNotificaciones(onNavegar, perfil)} max={MAX_ALERTAS} />
         </div>
       </Panel>
-      <Panel titulo={`Rentabilidad ${anio === anioHoy ? 'YTD' : ''} ${anio}`} meta="medidas del director · cascada Fact Bruta → Utilidad Comercial" plegable abiertoInicial={false}>
-        <Suspense fallback={<Cargando minHeight={200} />}><RentabilidadBloque anio={anio} mesMax={mesActual} /></Suspense>
+      <Panel titulo={`Rentabilidad ${anio === anioHoy ? 'YTD' : ''} ${anio}`} meta="medidas del director · cascada Fact Bruta → Utilidad Comercial" plegable abiertoInicial={false} onToggle={setVerRentabilidad}>
+        {verRentabilidad && <Suspense fallback={<Cargando minHeight={200} />}><RentabilidadBloque anio={anio} mesMax={mesActual} /></Suspense>}
       </Panel>
       {ve.visionGeneral && (
         <Panel titulo={`Detalle del año ${anio}`} meta="mix por cliente dentro de cada bloque, tendencia 3 años, sell out por canal y promociones" plegable abiertoInicial={verDetalleAnio} onToggle={setVerDetalleAnio}>

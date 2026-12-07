@@ -8,6 +8,7 @@ import { TYPO } from '../../../lib/themeTokens';
 import { EASE, DUR } from '../../../lib/motion';
 import { int } from '../../../lib/format';
 import { TONOS } from './textos';
+import { useCajaTactil } from '../../../lib/useCajaTactil';
 
 // FONDO y TINTA se exportan para la Matriz del celular (src/movil/pestanas/forecast/TableroMatrizM.jsx · 2026-11-18).
 export const FONDO = {
@@ -24,6 +25,7 @@ export const TINTA = {
 export default function MatrizSkuMes({ filas, horizonte, medida = 'necesidad', onAbrirSku }) {
   const { theme } = useTheme();
   const hair = `1px solid ${theme.border}`;
+  const cajaRef = useCajaTactil();
   const th = { padding: '6px 8px', fontFamily: TYPO.fontDisplay, fontSize: 9.5, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: theme.textMuted, borderBottom: hair, position: 'sticky', top: 0, background: theme.surface, zIndex: 1, whiteSpace: 'nowrap' };
 
   if (!filas.length) {
@@ -31,7 +33,7 @@ export default function MatrizSkuMes({ filas, horizonte, medida = 'necesidad', o
   }
 
   return (
-    <div style={{ overflow: 'auto', maxHeight: 520, borderRadius: 10, border: hair, background: theme.surface }}>
+    <div ref={cajaRef} className="caja-alta" style={{ overflow: 'auto', maxHeight: 520, borderRadius: 10, border: hair, background: theme.surface }}>
       <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 0 }}>
         <thead>
           <tr>

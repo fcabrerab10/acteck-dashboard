@@ -6,6 +6,7 @@
 // ─ Tabla SKU con Sell In + Sell Out + Roadmap chip + Heat
 
 import { compacto } from '../../lib/format.js';
+import { useCajaTactil, filasIniciales } from '../../lib/useCajaTactil';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useUnidadDetalle, fmtUnidad, etiquetaUnidad, SelectorUnidad } from './sellin/unidad.jsx';
 import { useAnchoMes } from './sellin/ajuste.js';
@@ -770,10 +771,11 @@ function anioColor(y, aniosSel, P) {
 }
 
 function TablaSKU({ theme, P, rows, busqueda, onChangeBusqueda, orden, onToggleSort, familiaFilter, onClearFamilia, aniosSel = [], aniosDisponibles = [], onToggleAnio = () => {}, anio, unidad = 'piezas', onUnidad = () => {}, consolidado = false, onToggleConsolidado = () => {}, facturacion = [], facturacionAll = [], pdfRef, clienteKey }) {
-  const [tope, setTope] = useState(120); // rendimiento: se montan 120 filas y «Mostrar más» añade de 200 en 200
+  const [tope, setTope] = useState(filasIniciales); // rendimiento: se montan 120 filas (40 con dedo) y «Mostrar más» añade de 200 en 200
   const [skuAbierto, setSkuAbierto] = useState(null);
   // Regla de ancho: las columnas de mes se reparten el espacio del contenedor (ver sellin/ajuste.js).
   const contRef = useRef(null);
+  useCajaTactil(contRef);
   const { anchoMes, compacto, desc: descMax } = useAnchoMes(contRef, aniosSel.length * 12, 118 + 68 + 54 + 62);
   const clienteLabel = clienteKey ? clienteKey.charAt(0).toUpperCase() + clienteKey.slice(1) : '';
   // Excel con las columnas visibles (años seleccionados / consolidado)

@@ -15,7 +15,7 @@ function HeatCellBase({ v, max, fmt = (n) => Math.round(n).toLocaleString('es-MX
   const bg = lv === 5 ? (dark ? '#64D2FF' : theme.accent || '#007AFF') : `rgba(${base},${alpha})`;
   const col = lv >= 3 ? (dark ? '#000' : '#FFF') : theme.text;
   return (
-    <span style={{ display: 'inline-block', padding: '2px 7px', borderRadius: 999, background: bg, color: col, fontFamily: TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums', fontSize: 11, fontWeight: lv >= 4 ? 700 : 500, letterSpacing: '-0.01em', minWidth: 32, textAlign: 'center', lineHeight: 1.3 }}>{fmt(v)}</span>
+    <span className="kit-heat" style={{ display: 'inline-block', padding: '2px 7px', borderRadius: 999, background: bg, color: col, fontFamily: TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums', fontSize: 11, fontWeight: lv >= 4 ? 700 : 500, letterSpacing: '-0.01em', minWidth: 32, textAlign: 'center', lineHeight: 1.3 }}>{fmt(v)}</span>
   );
 }
 // 2026-10-02: memo — las tablas SKU × 12 meses pintan miles de celdas; al ordenar o filtrar sólo cambian las filas afectadas.

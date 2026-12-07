@@ -121,7 +121,12 @@ function SellInGlobal({ sensible }) {
   const diasRestantes = enCurso ? Math.max(0, diasMes - hoy.getDate()) : 0;
 
   // ── Estado ──
-  const [aniosSel, setAniosSel] = useState(() => new Set([anioPrev, anio]));
+  // En pantalla angosta (iPhone Duo abierto, ventana chica) abre sólo con el año en curso: veinticuatro meses obligan a
+  // recorrer la tabla de lado el doble; el otro año se agrega con su ficha (2026-12-07, igual que Sell In de Digitalife).
+  const [aniosSel, setAniosSel] = useState(() => {
+    const c = typeof document !== 'undefined' ? document.documentElement.dataset.contenido : '';
+    return new Set(c === 'angosto' || c === 'medio' ? [anio] : [anioPrev, anio]);
+  });
   const [consolidado, setConsolidado] = useState(true); // true = todos los canales · false = sólo clientes clave (digitalife/pcel/dicotech)
   const [busqueda, setBusqueda] = useState('');
   const [sel, setSel] = useState({ marca: new Set(), categoria: new Set(), rdmp: new Set(), canal: new Set() });
@@ -358,19 +363,19 @@ function SellInGlobal({ sensible }) {
       { key: 'marca', label: 'Marca', align: 'left', width: 70, sort: true, maxWidth: 80, desde: 900, render: (r) => r.marca || '—' },   // angosto: la marca ya va en el prefijo del SKU, que queda como columna fija
       { key: 'sku', label: 'SKU', align: 'left', width: 96, sort: true, mono: true, bold: true },
       { key: 'descripcion', label: 'Descripción', align: 'left', sort: true, maxWidth: 300, render: (r) => <span title={r.descripcion}>{r.descripcion || '—'}</span> },
-      { key: 'rdmp', label: 'Roadmap', align: 'center', width: 64, sort: true, render: (r) => (r.rdmp ? <Pill tone={roadmapTone(r.rdmp)} size="xs">{r.rdmp}</Pill> : <span style={{ color: theme.textSubtle }}>—</span>) },
+      { key: 'rdmp', label: 'Roadmap', align: 'center', width: 64, sort: true, desde: 900, render: (r) => (r.rdmp ? <Pill tone={roadmapTone(r.rdmp)} size="xs">{r.rdmp}</Pill> : <span style={{ color: theme.textSubtle }}>—</span>) },
     ];
     for (const y of aniosSelOrd) for (let i = 0; i < 12; i++) {
       const key = `m_${y}_${i}`;
       cols.push({ key, label: MESES[i], align: 'right', width: 44, sort: true, render: (r) => <HeatCell v={r[key]} max={maxCelda} />, renderTotal: (v) => (v ? fmtInt(v) : '—') });
     }
-    cols.push({ key: 'promedio', label: `Prom ${String(anio).slice(2)}`, align: 'right', width: 58, sort: true, render: (r) => (r.promedio ? fmtInt(r.promedio) : '—'), renderTotal: (v) => (v ? fmtInt(v) : '—') });
+    cols.push({ key: 'promedio', label: `Prom ${String(anio).slice(2)}`, align: 'right', width: 58, sort: true, desde: 900, render: (r) => (r.promedio ? fmtInt(r.promedio) : '—'), renderTotal: (v) => (v ? fmtInt(v) : '—') });
     cols.push({ key: 'total', label: 'Total', align: 'right', width: 64, sort: true, bold: true, render: (r) => fmtInt(r.total), renderTotal: (v) => fmtInt(v) });
     cols.push({ key: 'yoy', label: 'Δ YoY', align: 'right', width: 70, sort: true, render: (r) => (r.ytdPz || r.ytdPzPrev ? <span title={`ene–${MESES[mesActual - 1]}: ${fmtInt(r.ytdPz)} vs ${fmtInt(r.ytdPzPrev)} pz`}><DeltaPill value={r.yoy} /></span> : <span style={{ color: theme.textSubtle }}>—</span>), renderTotal: (v) => <DeltaPill value={v} /> });
-    cols.push({ key: 'd12', label: 'Δ 12 m', align: 'right', width: 70, sort: true,
+    cols.push({ key: 'd12', label: 'Δ 12 m', align: 'right', width: 70, sort: true, desde: 900,
       render: (r) => (r.d12 == null ? <span style={{ color: theme.textSubtle }}>—</span> : <span title={`${ventana12}: ${fmtInt(r.pz12)} vs ${fmtInt(r.pz12Prev)} pz un año antes`}><DeltaPill value={r.d12} /></span>),
       renderTotal: (v) => (v == null ? '—' : <DeltaPill value={v} />) });
-    if (sensible) cols.push({ key: 'mc', label: `MC % ${String(anio).slice(2)}`, align: 'right', width: 62, sort: true, render: (r) => (r.mc == null ? <span style={{ color: theme.textSubtle }}>{lErp ? '…' : '—'}</span> : <span style={{ color: r.mc >= 25 ? green : r.mc >= 15 ? theme.text : orange, fontWeight: 600 }}>{fmtPct(r.mc, 1)}</span>), renderTotal: (v) => (v == null ? '—' : fmtPct(v, 1)) });
+    if (sensible) cols.push({ key: 'mc', label: `MC % ${String(anio).slice(2)}`, align: 'right', width: 62, sort: true, desde: 900, render: (r) => (r.mc == null ? <span style={{ color: theme.textSubtle }}>{lErp ? '…' : '—'}</span> : <span style={{ color: r.mc >= 25 ? green : r.mc >= 15 ? theme.text : orange, fontWeight: 600 }}>{fmtPct(r.mc, 1)}</span>), renderTotal: (v) => (v == null ? '—' : fmtPct(v, 1)) });
     return cols;
   }, [aniosSelOrd, maxCelda, sensible, anio, mesActual, theme, lErp, ventana12]);
   const grupos2 = useMemo(() => [

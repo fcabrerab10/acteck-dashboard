@@ -68,7 +68,8 @@ export default function TiemposProveedores({ ltPromedio, sensible }) {
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
           <Pill tone={tot.totalMed && lt > 0 && tot.totalMed > lt * 1.1 ? 'orange' : 'gray'} size="xs" dot>{nota}</Pill>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 12, minWidth: 0 }}>
+        {/* 400 px por tabla: la de proveedores pide ~410 con sus 8 columnas; en el iPhone Duo abierto se apilan en vez de desplazarse. */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 400px), 1fr))', gap: 12, minWidth: 0 }}>
           <div style={{ minWidth: 0 }}>
             <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 11.5, fontWeight: 600, color: theme.text, margin: '0 2px 4px' }}>Por proveedor</div>
             <TablaCompacta columnas={colsProv} filas={proveedores} rowKey={(r) => r.supplier} dense maxHeight={300}

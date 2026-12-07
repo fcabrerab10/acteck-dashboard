@@ -4,6 +4,7 @@
 //   2. Cuota simple: cuando mín === ideal, se muestra una sola línea "Cuota"
 
 import { compacto } from '../../lib/format.js';
+import { useCajaTactil, filasIniciales } from '../../lib/useCajaTactil';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useUnidadDetalle, fmtUnidad, SelectorUnidad } from './sellin/unidad.jsx';
 import { supabase } from '../../lib/supabase';
@@ -628,7 +629,8 @@ function FamiliaCard({ theme, P, familias, totalYTD, selected, onSelect }) {
 
 // ═══════════════ Tabla SKU ═══════════════
 function TablaSKU({ theme, P, rows, busqueda, onChangeBusqueda, orden, onToggleSort, familiaFilter, onClearFamilia, unidad = 'piezas', onUnidad = () => {} }) {
-  const [tope, setTope] = useState(120); // rendimiento: se montan 120 filas y «Mostrar más» añade de 200 en 200
+  const [tope, setTope] = useState(filasIniciales); // rendimiento: se montan 120 filas (40 con dedo) y «Mostrar más» añade de 200 en 200
+  const cajaRef = useCajaTactil();
   const fmtU = fmtUnidad(unidad);
   const isDark = theme.mode === 'dark';
   const maxCelda = useMemo(() => {
@@ -706,7 +708,7 @@ function TablaSKU({ theme, P, rows, busqueda, onChangeBusqueda, orden, onToggleS
         </span>
         <SelectorUnidad unidad={unidad} onChange={onUnidad} />
       </div>
-      <div className="tabla-sku" data-ocultar="3 4" style={{ overflow: 'auto', maxHeight: '65vh' }}>
+      <div ref={cajaRef} className="tabla-sku" data-ocultar="3 4" style={{ overflow: 'auto', maxHeight: '65vh' }}>
         <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 0, fontVariantNumeric: 'tabular-nums' }}>
           <thead>
             <tr>

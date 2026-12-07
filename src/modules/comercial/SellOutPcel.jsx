@@ -13,6 +13,7 @@
 // ─ Tabla SKU con Roadmap chip + 12 meses heat + Inv. PCEL
 
 import { compacto } from '../../lib/format.js';
+import { useCajaTactil, filasIniciales } from '../../lib/useCajaTactil';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useUnidadDetalle, fmtUnidad, SelectorUnidad } from './sellin/unidad.jsx';
 import { useRoadmap, useInventarioCliente } from '../../lib/queries';
@@ -858,7 +859,8 @@ function MarcaCard({ theme, P, marcas, totalYTD, selected, onSelect }) {
 
 // ═══════════════ Tabla SKU ═══════════════
 function TablaSKU({ clienteKey, theme, P, isDark, apoyosSku, rows, busqueda, onChangeBusqueda, orden, onToggleSort, maxCelda, mesActual, unidad = 'piezas', onUnidad = () => {}, marcaFilter, onClearMarca, familiaFilter, onClearFamilia, skuOpen, onToggleSku, anio, anioPrev, inventarioSucursalMap, skuMesRaw }) {
-  const [tope, setTope] = useState(120); // rendimiento: se montan 120 filas y «Mostrar más» añade de 200 en 200
+  const [tope, setTope] = useState(filasIniciales); // rendimiento: se montan 120 filas (40 con dedo) y «Mostrar más» añade de 200 en 200
+  const cajaRef = useCajaTactil();
   const fmtU = fmtUnidad(unidad);
   // Heat pill · idéntico a SI V2 (4 niveles Apple iOS blue)
   const heatCell = (v) => {
@@ -901,7 +903,7 @@ function TablaSKU({ clienteKey, theme, P, isDark, apoyosSku, rows, busqueda, onC
         </span>
         <SelectorUnidad unidad={unidad} onChange={onUnidad} />
       </div>
-      <div className="tabla-sku" data-ocultar="3" style={{ overflowX: 'auto', maxHeight: '65vh' }}>
+      <div ref={cajaRef} className="tabla-sku" data-ocultar="3" style={{ overflowX: 'auto', maxHeight: '65vh' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11 }}>
           <thead>
             <tr>

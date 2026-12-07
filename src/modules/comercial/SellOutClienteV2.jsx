@@ -7,6 +7,7 @@
 // ─ Tabla SKU con Roadmap chip + 12 meses heat + Inv. Digitalife
 
 import { compacto } from '../../lib/format.js';
+import { useCajaTactil, filasIniciales } from '../../lib/useCajaTactil';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import EnsamblesResumen from './sellout/EnsamblesResumen';
 import { useUnidadDetalle, fmtUnidad, SelectorUnidad } from './sellin/unidad.jsx';
@@ -893,7 +894,8 @@ function MarcaCard({ theme, P, marcas, totalYTD, selected, onSelect }) {
 
 // ═══════════════ Tabla SKU ═══════════════
 function TablaSKU({ clienteKey, theme, P, isDark, apoyosSku, ensPorSku, rows, busqueda, onChangeBusqueda, orden, onToggleSort, maxCelda, mesActual, unidad = 'piezas', onUnidad = () => {}, marcaFilter, onClearMarca, familiaFilter, onClearFamilia, skuOpen, onToggleSku, anio, anioPrev, inventarioSucursalMap, skuMesRaw }) {
-  const [tope, setTope] = useState(120); // rendimiento: se montan 120 filas y «Mostrar más» añade de 200 en 200
+  const [tope, setTope] = useState(filasIniciales); // rendimiento: se montan 120 filas (40 con dedo) y «Mostrar más» añade de 200 en 200
+  const cajaRef = useCajaTactil();
   const fmtU = fmtUnidad(unidad);
   // Heat pill · idéntico a SI V2 (4 niveles Apple iOS blue)
   const heatCell = (v) => {
@@ -936,7 +938,7 @@ function TablaSKU({ clienteKey, theme, P, isDark, apoyosSku, ensPorSku, rows, bu
         </span>
         <SelectorUnidad unidad={unidad} onChange={onUnidad} />
       </div>
-      <div className="tabla-sku" data-ocultar="3" style={{ overflowX: 'auto', maxHeight: '65vh' }}>
+      <div ref={cajaRef} className="tabla-sku" data-ocultar="3" style={{ overflowX: 'auto', maxHeight: '65vh' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11 }}>
           <thead>
             <tr>
@@ -948,7 +950,7 @@ function TablaSKU({ clienteKey, theme, P, isDark, apoyosSku, ensPorSku, rows, bu
               ))}
               <SortableHeader theme={theme} col="promedio" label="Prom." orden={orden} onToggleSort={onToggleSort} align="right" />
               <SortableHeader theme={theme} col="total" label="Total" orden={orden} onToggleSort={onToggleSort} align="right" />
-              <SortableHeader theme={theme} col="invStock" label={<>Inv.<br/>Digitalife</>} orden={orden} onToggleSort={onToggleSort} align="right" />
+              <SortableHeader theme={theme} col="invStock" label={<>Inv.<span className="tsku-larga"><br/>Digitalife</span></>} orden={orden} onToggleSort={onToggleSort} align="right" />
             </tr>
           </thead>
           <tbody>
@@ -974,9 +976,9 @@ function TablaSKU({ clienteKey, theme, P, isDark, apoyosSku, ensPorSku, rows, bu
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                       {clickable && <ChevronRight size={11} style={{ color: isOpen ? P.accent : theme.textSubtle, transform: isOpen ? 'rotate(90deg)' : 'none', transition: 'transform 280ms cubic-bezier(.4,0,.2,1)' }} />}
                       {r.sku}
-                      {r.marca && <span title={r.marca} style={{ fontSize: 8.5, fontWeight: 700, letterSpacing: '0.04em', color: marcaColor(r.marca), textTransform: 'uppercase' }}>{String(r.marca).slice(0, 2)}</span>}
+                      {r.marca && <span title={r.marca} className="tsku-larga" style={{ fontSize: 8.5, fontWeight: 700, letterSpacing: '0.04em', color: marcaColor(r.marca), textTransform: 'uppercase' }}>{String(r.marca).slice(0, 2)}</span>}
                       <PillApoyoSku a={apoyosSku?.get?.(r.sku)} />
-                      {ensPorSku?.get?.(r.sku) > 0 && <Pill tone="purple" size="xs" title={`${fmt.int(ensPorSku.get(r.sku))} pz salieron dentro de PCs armadas este año (ya sumadas)`}>{fmt.int(ensPorSku.get(r.sku))} en ensambles</Pill>}
+                      {ensPorSku?.get?.(r.sku) > 0 && <Pill tone="purple" size="xs" title={`${fmt.int(ensPorSku.get(r.sku))} pz salieron dentro de PCs armadas este año (ya sumadas)`}>{fmt.int(ensPorSku.get(r.sku))}<span className="tsku-larga"> en ensambles</span><span className="tsku-corta"> ens</span></Pill>}
                     </span>
                   </td>
                   <td style={{ ...cellStyle(theme), color: theme.textMuted, maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={r.descripcion}>{r.descripcion}</td>

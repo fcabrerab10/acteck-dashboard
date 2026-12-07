@@ -331,6 +331,8 @@ export default function App() {
   const anchoMax = disp.modo === 'panoramico' ? (Number(prefsDisp.anchoMax) || 0) : disp.modo === 'plegable' ? 0 : 1600;
   // Modo de pantalla en <html data-modo> para el CSS (plegable: paddings y safe-areas afinados).
   useEffect(() => { try { document.documentElement.dataset.modo = disp.modo; } catch { /* sin DOM */ } }, [disp.modo]);
+  // ¿Con dedo? Lo lee index.css para quitar el desplazamiento vertical propio de las tablas (la página es la que se mueve).
+  useEffect(() => { try { if (disp.touch) document.documentElement.dataset.tactil = '1'; else delete document.documentElement.dataset.tactil; } catch { /* sin DOM */ } }, [disp.touch]);
 
   // Arranque en frío (3.68.0): «acteck.» con el punto latiendo mientras se comprueba la sesión; se queda al menos
   // 1.1 s y, si hay sesión, se desvanece mientras las tarjetas ya entran (iniciarEntrada). Sin sesión → login.

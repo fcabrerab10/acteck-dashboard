@@ -7,6 +7,7 @@ import { useTheme } from '../../lib/themeContext';
 import { TYPO } from '../../lib/themeTokens';
 import { EASE, DUR } from '../../lib/motion';
 import { elevation } from '../../lib/elevation';
+import { esTactil } from '../../lib/tactil';
 
 export default function Panel({ titulo, meta, acciones, children, plegable = false, abiertoInicial = true, elevable = false, padding = 'var(--dens-panel-pad, 10px 12px)', style, id, onToggle }) {
   const { theme } = useTheme();
@@ -30,8 +31,11 @@ export default function Panel({ titulo, meta, acciones, children, plegable = fal
           {acciones && <div onClick={(e) => e.stopPropagation()} style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end', marginLeft: 'auto', minWidth: 0, maxWidth: '100%' }}>{acciones}</div>}
         </div>
       )}
-      <div style={{ display: 'grid', gridTemplateRows: open ? '1fr' : '0fr', transition: `grid-template-rows ${DUR.content}ms ${EASE}` }}>
-        <div style={{ overflow: 'hidden' }}><div style={{ padding }}>{children}</div></div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gridTemplateRows: open ? '1fr' : '0fr', transition: `grid-template-rows ${DUR.content}ms ${EASE}` }}>
+        {/* Con dedo `clip` (no crea contenedor de desplazamiento): el encabezado de una tabla de adentro se pega a la página.
+            Como `clip` no pone el mínimo en 0 (lo hacía `hidden`), la columna y el mínimo van explícitos: sin ellos el
+            contenido ancho ensanchaba el panel en vez de caber en él. */}
+        <div style={{ overflow: esTactil() ? 'clip' : 'hidden', minHeight: 0, minWidth: 0 }}><div style={{ padding }}>{children}</div></div>
       </div>
     </div>
   );
