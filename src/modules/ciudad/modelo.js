@@ -2602,7 +2602,10 @@ export function hoyCiudadTexto(d) {
 // `n` de `ciudadesTop()` y en su orden; sin actividad no salen. Texto como la tarjeta (`hoyCiudadTexto`).
 export function hoyCiudadesFilas(modelo, n = 3) {
   const ds = comoLista(modelo?.distritos).filter(Boolean);
-  return ciudadesTop(modelo, n).map((c) => { const d = ds.find((x) => x.ciudad === c.ciudad); return { ciudad: c.ciudad, nombre: c.nombre, texto: hoyCiudadTexto(d) }; });
+  // 4.20.3: el orden cuenta los camiones llegando pero el texto no; una ciudad arriba sólo por camiones decía «0 de 5 tiendas
+  // activas» sin razón visible. Ahora agrega «· N camiones llegando» (como el título del acceso rápido y el pin).
+  return ciudadesTop(modelo, n).map((c) => { const d = ds.find((x) => x.ciudad === c.ciudad);
+    return { ciudad: c.ciudad, nombre: c.nombre, texto: hoyCiudadTexto(d) + (c.llegando ? ` · ${plural(c.llegando, 'camión', 'camiones')} llegando` : '') }; });
 }
 // Pulido: los 🏬 de «Hoy en Acteck» salían las 3 con más actividad sin decir cuántas más tenían actividad (👤, 🚢 y 🚩 ya dicen
 // «y N más»); con 12 ciudades vendiendo parecía que sólo había 3. Cuenta, con el mismo criterio que `ciudadesTop()`, las que quedan fuera.
@@ -2666,10 +2669,12 @@ export function hoyPersonasFilas(personas, max = 4) {
   // quienes tenían actividad, así que con dos «Juan» (uno sin tarea) el panel decía «Juan» y su escritorio «Juan Pérez».
   const lista = comoLista(personas), nombres = nombresEscritorio(lista);
   const con = lista.map((p, i) => [p, nombres[i]]).filter(([p]) => p && typeof p === 'object' && !p.generico && tituloTarea(textoGlobo(p.actividad)))
-    .map(([p, nom]) => ({ id: p.id, nombre: nom || 'Alguien', texto: globoPersona(p).replace(/^ahora:\s*/, '') }))
+    .map(([p, nom]) => ({ id: p.id, nombre: nom || 'Alguien', texto: globoPersona(p).replace(/^ahora:\s*/, ''), reunion: estadoPresencia(p) === 'reunion' }))
     .filter((f) => f.texto);
   const filas = con.slice(0, lim).map((f, i) => ({ id: f.id ?? `p${i}`, nombre: f.nombre, texto: f.texto }));
-  return { filas, resto: Math.max(0, con.length - lim) };
+  // Pulido: «👤 y N personas más trabajando» no decía si alguna de ésas estaba en reunión (su globo sí: «en reunión: …»); con los
+  // 4 renglones en su tarea parecía que nadie estaba en junta. `restoReunion` = las que quedan fuera y están en reunión.
+  return { filas, resto: Math.max(0, con.length - lim), restoReunion: con.slice(lim).filter((f) => f.reunion).length };
 }
 export function agotadosCedis(v) { const k = leeNum(v); return k == null || !Number.isFinite(k) || k < 0 ? null : Math.round(k) + 0; }
 export function diasCedis(v) { const k = leeDias(typeof v === 'string' ? v.replace(COLA_INV, '') : v); return k == null || !Number.isFinite(k) || k < 0 ? null : Math.round(k) + 0; }

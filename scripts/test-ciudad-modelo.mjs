@@ -5290,8 +5290,34 @@ test('Pulido · «Hoy en Acteck»: 👤 con el texto del globo, nombre de pila s
     assert.deepEqual(hoyPersonasFilas(dos).filas.map((f) => f.nombre), ['Juan Pérez']);
     assert.equal(hoyPersonasFilas(dos).filas[0].nombre, MODELO.nombresEscritorio(dos)[0]);
   }
-  assert.deepEqual(hoyPersonasFilas(null), { filas: [], resto: 0 });
-  assert.deepEqual(hoyPersonasFilas('x', NaN), { filas: [], resto: 0 });
+  assert.deepEqual(hoyPersonasFilas(null), { filas: [], resto: 0, restoReunion: 0 });
+  assert.deepEqual(hoyPersonasFilas('x', NaN), { filas: [], resto: 0, restoReunion: 0 });
+});
+test('Pulido · «Hoy en Acteck»: «👤 y N personas más» dice cuántas de ésas están en reunión', () => {
+  const { hoyPersonasFilas } = MODELO;
+  const reu = { estado: 'Reunión', titulo: 'Comité' };
+  const ps = [
+    { id: 'a', nombre: 'Ana R', actividad: 'Uno', presencia: reu }, { id: 'b', nombre: 'Beto S', actividad: 'Dos' },
+    { id: 'c', nombre: 'Caro T', actividad: 'Tres' }, { id: 'd', nombre: 'Dani U', actividad: 'Cuatro' },
+    { id: 'e', nombre: 'Eva V', actividad: 'Cinco', presencia: reu }, { id: 'f', nombre: 'Fer W', actividad: 'Seis' },
+    { id: 'g', nombre: 'Gil X', actividad: 'Siete', presencia: reu },
+  ];
+  const r = hoyPersonasFilas(ps);
+  assert.equal(r.resto, 3);
+  assert.equal(r.restoReunion, 2); // la de los renglones (Ana) no cuenta
+  assert.equal(hoyPersonasFilas(ps, 10).restoReunion, 0);
+  assert.equal(hoyPersonasFilas(ps.map((p) => ({ ...p, presencia: null }))).restoReunion, 0);
+});
+
+test('Pulido · «Hoy en Acteck»: el 🏬 dice los camiones llegando que cuentan en su orden', () => {
+  const { hoyCiudadesFilas } = MODELO;
+  const mod = { distritos: [
+    { ciudad: 'MONTERREY', tiendas: [{ vendio: false }, { vendio: false }] },
+    { ciudad: 'LEON', tiendas: [{ vendio: true }] },
+  ], camionesTodos: [{ ciudad: 'Monterrey' }, { ciudad: 'MONTERREY' }, { ciudad: 'León' }, null] };
+  const f = hoyCiudadesFilas(mod);
+  assert.deepEqual(f.map((c) => c.texto), ['0 de 2 tiendas activas · 2 camiones llegando', '1 de 1 tienda activa · 1 camión llegando']);
+  assert.equal(hoyCiudadesFilas({ distritos: mod.distritos })[0].texto, '1 de 1 tienda activa');
 });
 
 test('Pulido · etiquetas de escritorio: nombre de pila sin título, nombre y apellido si se repite', () => {
