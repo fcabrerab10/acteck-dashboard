@@ -5023,6 +5023,23 @@ test('Pulido · «Hoy en Acteck»: 🚚 camiones al mismo cliente y destino en u
   assert.deepEqual(hoyCamionesFilas({ camionesTodos: todos }, 0), { filas: [], resto: 6 });
 });
 
+test('Pulido · «Hoy en Acteck»: 🚚 avisa los envíos con más de 5 días en camino, como la Cadena', () => {
+  const { hoyCamionesFilas, cadenaSuministro } = MODELO;
+  const todos = [
+    { folio: 'A', cliente: 'Ct', ciudad: 'MERIDA', fecha: '2026-11-28', envio: true },
+    { folio: 'B', cliente: 'Ct', ciudad: 'MERIDA', fecha: '2026-11-27', envio: true },
+    { folio: 'C', cliente: 'Ct', ciudad: 'MERIDA', fecha: '2026-11-26' },
+    { folio: 'D', cliente: 'Pcel', ciudad: 'TIJUANA', fecha: '2026-11-25', envio: true },
+    { folio: 'E', cliente: 'Liverpool', ciudad: 'LEON', fecha: '2026-12-05', envio: true },
+  ];
+  const m = { camionesTodos: todos, hoyIso: '2026-12-07' };
+  const h = hoyCamionesFilas(m);
+  assert.deepEqual(h.filas.map((f) => f.texto), ['rumbo a León', 'rumbo a Mérida · 3 camiones · 2 con más de 5 días', 'rumbo a Tijuana · más de 5 días en camino']);
+  assert.equal(h.filas.reduce((s, f) => s + f.lentos, 0), 3);
+  assert.match(cadenaSuministro(m).tramos.find((t) => t.clave === 'camion').motivo, /^3 envíos/, 'mismo conteo que la Cadena');
+  assert.equal(hoyCamionesFilas({ camionesTodos: todos }).filas[2].texto, 'rumbo a Tijuana', 'sin hoyIso no se marca');
+});
+
 test('4.19.148 · «Hoy en Acteck»: el renglón de la ciudad cuenta como la tarjeta (sin reparto)', () => {
   const { hoyCiudadTexto, tarjetaDe } = MODELO;
   const d = { ciudad: 'MERIDA', tiendas: [{ vendio: true }, { vendio: false, reparto: true }, { vendio: true, reparto: true }, { vendio: false }] };

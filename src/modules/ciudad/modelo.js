@@ -2614,14 +2614,18 @@ export function hoyCamionesFilas(m, max = 3) {
   // Pulido: varios camiones al mismo cliente y destino salían en renglones idénticos («🚚 Liverpool rumbo a Mérida» ×3) y
   // tapaban a los demás. Se agrupan por cliente + destino (en el orden del más reciente), con «· N camiones», y `resto` cuenta
   // los camiones (no los grupos) que quedan fuera.
+  // Pulido: un envío con más de 5 días en camino sale ámbar en su tarjeta y en la Cadena («N envíos con más de 5 días en
+  // camino»), pero aquí no se notaba. Mismo criterio que `cadenaSuministro` (sólo envíos del Tracking, días desde que salió > 5).
+  const hoyIso = m && typeof m === 'object' ? m.hoyIso : null;
+  const lento = (c) => !!(c.envio && hoyIso && c.fecha && dias(c.fecha, hoyIso) > 5);
   const grupos = new Map();
   for (const c of enviosDibujados(todos, todos.length)) {
-    const cliente = sinRelleno(c.cliente) || 'Cliente', destino = nombreCiudad(c.ciudad), k = `${norm(cliente)}|${destino}`;
-    const g = grupos.get(k); if (g) g.n += 1; else grupos.set(k, { folio: unirTexto(c.folio), cliente, destino, n: 1 });
+    const cliente = sinRelleno(c.cliente) || 'Cliente', destino = nombreCiudad(c.ciudad), k = `${norm(cliente)}|${destino}`, l = lento(c) ? 1 : 0;
+    const g = grupos.get(k); if (g) { g.n += 1; g.lentos += l; } else grupos.set(k, { folio: unirTexto(c.folio), cliente, destino, n: 1, lentos: l });
   }
   const filas = [...grupos.values()].slice(0, lim).map((g, i) => ({
-    id: `${g.folio || 'camion'}-${i}`, cliente: g.cliente, n: g.n,
-    texto: `${g.destino ? `rumbo a ${g.destino}` : 'en ruta'}${g.n > 1 ? ` · ${plural(g.n, 'camión', 'camiones')}` : ''}`,
+    id: `${g.folio || 'camion'}-${i}`, cliente: g.cliente, n: g.n, lentos: g.lentos,
+    texto: `${g.destino ? `rumbo a ${g.destino}` : 'en ruta'}${g.n > 1 ? ` · ${plural(g.n, 'camión', 'camiones')}` : ''}${!g.lentos ? '' : g.n > 1 ? ` · ${g.lentos.toLocaleString('es-MX')} con más de 5 días` : ' · más de 5 días en camino'}`,
   }));
   return { filas, resto: Math.max(0, todos.length - filas.reduce((a, f) => a + f.n, 0)) };
 }

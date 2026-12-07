@@ -178,6 +178,7 @@ Principios que no se rompen en ninguna etapa:
   - [x] (3.90.81) Pruebas de coherencia: proyección (GDL en el origen, rumbos de Monterrey/Mérida/Tijuana), coordenadas del catálogo dentro de México, cada cuenta con color y sede existente, `CIUDAD_POR_ESTADO` válido, `hexCss` y `norm`.
   - [x] (3.90.82) Legibilidad de nombres: `nombreCiudad()` puro y probado (acentos «San Luis Potosí», «Ciudad Juárez», conectores en minúscula «Lagos de Moreno», CDMX) en etiquetas, pines, tarjetas de ciudad/camión/vendedor, buscador y minimapa.
   - [x] (4.12.1) Tarjeta de la oficina: pendientes/hechas/genéricos en texto o negativos ya no se concatenan ni restan.
+  - [x] (4.19.178) 2026-12-07 04:55 · «Hoy en Acteck»: los 🚚 no avisaban de los envíos con más de 5 días en camino, que su tarjeta pinta ámbar y la Cadena cuenta («N envíos con más de 5 días en camino»). `hoyCamionesFilas()` usa el mismo criterio: «rumbo a Tijuana · más de 5 días en camino» y, agrupados, «· 3 camiones · 2 con más de 5 días». +1 prueba (467); sin prueba visual (el harness no dibuja `Ciudad.jsx`).
   - [x] (4.19.176) 2026-12-07 04:16 · «Hoy en Acteck»: no listaba ningún camión; con sólo camiones en ruta el panel quedaba vacío (sin «Sin movimiento», que sí los ve). `hoyCamionesFilas()` pura y probada: los 3 que salieron más recientemente sobre todos (`camionesEnRuta`), «🚚 Cliente rumbo a Ciudad» y «🚚 y N camiones más en ruta». +1 prueba (465); sin prueba visual (el harness no dibuja `Ciudad.jsx`).
   - [x] (4.19.175) 2026-12-07 03:55 · «Hoy en Acteck»: los 🏬 salían las 3 ciudades con más actividad sin decir cuántas más tenían actividad (👤, 🚢 y 🚩 ya dicen «y N más»). `hoyCiudadesResto()` pura y probada (mismo criterio que `ciudadesTop()`) y «🏬 y N ciudades más con actividad». +1 prueba (464); sin prueba visual (el harness no dibuja `Ciudad.jsx`).
   - [x] (4.19.174) 2026-12-07 03:35 · «Hoy en Acteck»: los 🚢 salían los 3 más próximos sin decir cuántos más venían (👤 y 🚩 ya dicen «y N más»); con 20 contenedores parecía que sólo venían 3. `hoyBarcosFilas()` pura y probada: `resto` sobre todos (`conteo.navegando`, la lista dibujada se recorta a 12) y «🚢 y N contenedores más en camino». +1 prueba (463); sin prueba visual (el harness no dibuja `Ciudad.jsx`).
@@ -725,6 +726,7 @@ Principios que no se rompen en ninguna etapa:
 
 ## Hecho
 
+- 2026-12-07 04:55 · v4.19.178 · Pulido: «Hoy en Acteck» avisa en los 🚚 los envíos con más de 5 días en camino («más de 5 días en camino» / «2 con más de 5 días»), como la tarjeta y la Cadena; +1 prueba.
 - 2026-12-07 04:36 · v4.19.177 · Pulido: «Hoy en Acteck» junta en un renglón los 🚚 al mismo cliente y destino («rumbo a Mérida · 3 camiones»); «y N más» cuenta camiones; +1 prueba.
 - 2026-12-07 03:55 · v4.19.175 · «Hoy en Acteck»: «🏬 y N ciudades más con actividad» (`hoyCiudadesResto()`); +1 prueba.
 - 2026-12-07 00:56 · v4.19.165 · Pulido: el pin de la ciudad cuenta la tienda en línea de la sede como su tarjeta.
