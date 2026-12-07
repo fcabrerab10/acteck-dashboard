@@ -4987,3 +4987,18 @@ test('4.19.155 «Hoy en Acteck»: los barcos que llegan antes primero', () => {
   assert.deepEqual(barcosProximos(null), []);
   assert.deepEqual(barcosProximos([null, 3, { id: 'X' }]).map((b) => b.id), ['X']);
 });
+
+test('4.19.157 Puerto: los 12 dibujados son los que llegan antes, no los de más avance', () => {
+  const hoy = new Date(2026, 11, 5, 12);
+  const f = (n) => { const x = new Date(2026, 11, 5 + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+  const contenedores = [];
+  for (let i = 0; i < 14; i++) contenedores.push({ contenedor: `L${String(i).padStart(2, '0')}`, estatus: 'NAVEGANDO', piezas: 10, etd: f(-60), eta_puerto: f(20) });
+  contenedores.push({ contenedor: 'PRONTO', estatus: 'NAVEGANDO', piezas: 10, eta_puerto: f(2) }); // sin ETD: avance 0.5
+  const m = construirModelo({ contenedores }, hoy);
+  assert.equal(m.puerto.barcos.length, 12);
+  assert.ok(m.puerto.barcos.some((b) => b.id === 'PRONTO'), 'el que llega en 2 días se dibuja');
+  assert.equal(MODELO.barcosProximos(m.puerto.barcos)[0].id, 'PRONTO', 'y encabeza «Hoy en Acteck»');
+  const p = m.puerto.barcos.map((b) => b.progreso);
+  assert.deepEqual(p, [...p].sort((a, b) => b - a), 'la escena los recibe por avance, como antes');
+  assert.equal(m.kpis.barcos, 15);
+});

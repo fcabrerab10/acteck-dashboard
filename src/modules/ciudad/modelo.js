@@ -4124,7 +4124,10 @@ export function construirModelo(d, hoy = new Date()) {
   // 4.19.134: las tarimas (llegaron en los últimos 3 días) se recortan a 8 para dibujar; antes en el orden de la consulta, y con
   // más de 8 el contenedor que llegó HOY podía quedar fuera del patio, de «Hoy en Acteck» y de la bitácora. Ahora la más reciente primero.
   tarimas.sort((a, b) => (a.arribo < b.arribo ? 1 : a.arribo > b.arribo ? -1 : 0) || String(a.id ?? '').localeCompare(String(b.id ?? '')));
-  const puerto = { barcos: barcos.slice(0, 12), tarimas: tarimas.slice(0, 8), conteo: conteoPuerto(barcos, tarimas), totalPiezas: barcos.reduce((s, b) => s + b.piezas, 0), totalFob: barcos.reduce((s, b) => s + b.fob, 0) };
+  // 4.19.157: los 12 que se dibujan son los que llegan antes (`barcosProximos`), luego en orden de avance para la escena. Antes se
+  // recortaban por avance: un contenedor sin ETD (avance 0.5) que llega en 2 días quedaba fuera del mar, de su tarjeta y de «Hoy en Acteck».
+  const dibujar = barcosProximos(barcos, 12).sort((a, b) => b.progreso - a.progreso);
+  const puerto = { barcos: dibujar, tarimas: tarimas.slice(0, 8), conteo: conteoPuerto(barcos, tarimas), totalPiezas: barcos.reduce((s, b) => s + b.piezas, 0), totalFob: barcos.reduce((s, b) => s + b.fob, 0) };
 
   // ── Distritos (ciudades) con tiendas por cuenta ──
   const porCiudad = new Map();
