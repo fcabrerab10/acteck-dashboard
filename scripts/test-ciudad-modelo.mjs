@@ -5111,8 +5111,25 @@ test('Pulido «Hoy en Acteck»: 🚢 con «y N contenedores más»', () => {
   assert.equal(r.resto, 17, 'resto sobre todos, no sólo los 12 dibujados');
   assert.equal(hoyBarcosFilas({ barcos: todos.slice(0, 2) }).resto, 0, 'sin conteo: sobre la lista');
   assert.equal(hoyBarcosFilas({ barcos: todos.slice(0, 5) }, 2).resto, 3);
-  assert.deepEqual(hoyBarcosFilas(null), { filas: [], resto: 0 });
+  assert.deepEqual(hoyBarcosFilas(null), { filas: [], resto: 0, restoVencidos: 0 });
   assert.equal(hoyBarcosFilas({ barcos: todos.slice(0, 3), conteo: { navegando: 1 } }).resto, 0, 'conteo menor que las filas: nunca negativo');
+  assert.equal(r.restoVencidos, 0, 'nadie vencido');
+});
+
+test('Pulido «Hoy en Acteck»: 🚢 «y N más» dice cuántos traen ETA vencida', () => {
+  const { hoyBarcosFilas, conteoPuerto } = MODELO;
+  const todos = [
+    ...Array.from({ length: 5 }, (_, i) => ({ id: `V${i}`, llegaEnDias: -(i + 1) })),
+    ...Array.from({ length: 4 }, (_, i) => ({ id: `N${i}`, llegaEnDias: i + 2 })),
+  ];
+  const r = hoyBarcosFilas({ barcos: todos, conteo: conteoPuerto(todos, []) });
+  assert.deepEqual(r.filas.map((b) => b.id), ['V4', 'V3', 'V2']);
+  assert.equal(r.resto, 6);
+  assert.equal(r.restoVencidos, 2, 'los 5 vencidos menos los 3 listados');
+  const conAlPuerto = todos.map((b) => (b.id === 'N0' ? { ...b, alPuerto: -1, arribo: true } : b));
+  assert.equal(hoyBarcosFilas({ barcos: conAlPuerto, conteo: conteoPuerto(conAlPuerto, []) }).restoVencidos, 3, 'por alPuerto, como la Cadena');
+  assert.equal(hoyBarcosFilas({ barcos: todos.slice(5) }).restoVencidos, 0);
+  assert.equal(hoyBarcosFilas({ barcos: todos.slice(0, 2), conteo: { navegando: 2, vencidos: 9 } }).restoVencidos, 0, 'nunca más que el resto');
 });
 
 test('Pulido «Hoy en Acteck»: contenedor en el puerto con arribo programado', () => {

@@ -1139,8 +1139,13 @@ const navegandoDe = (c) => (Number.isFinite(c?.mar) ? c.mar : numero(c?.navegand
 export function hoyBarcosFilas(p, max = 3) {
   const lim = Number.isFinite(numero(max)) && numero(max) >= 0 ? Math.floor(numero(max)) : 3;
   const filas = barcosProximos(p && typeof p === 'object' ? p.barcos : [], lim);
-  const total = Math.max(numero(conteoDe(p && typeof p === 'object' ? p : null).navegando), filas.length);
-  return { filas, resto: Math.max(0, total - filas.length) };
+  const c = conteoDe(p && typeof p === 'object' ? p : null), total = Math.max(numero(c.navegando), filas.length);
+  // Pulido: «y N contenedores más» no decía si entre ésos había ETA vencida (la Cadena los cuenta: `conteo.vencidos`, por `alPuerto`);
+  // con los 3 renglones a tiempo parecía que nada venía atrasado. `restoVencidos` = vencidos de todos menos los ya listados.
+  const e = (x) => (x.alPuerto !== undefined && x.alPuerto !== null ? leeDias(x.alPuerto) : leeDias(x.llegaEnDias));
+  const venc = filas.filter((x) => { const d = e(x); return d != null && d < 0; }).length;
+  const resto = Math.max(0, total - filas.length);
+  return { filas, resto, restoVencidos: Math.min(resto, Math.max(0, (Number.isFinite(numero(c.vencidos)) ? numero(c.vencidos) : 0) - venc)) };
 }
 export function subPuerto(p) {
   const c = conteoDe(p && typeof p === 'object' ? p : null), pz = Number.isFinite(p?.conteo?.piezasMar) ? p.conteo.piezasMar : numero(p?.totalPiezas);
