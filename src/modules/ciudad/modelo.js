@@ -1122,7 +1122,7 @@ export function conteoPuerto(barcos = [], tarimas = []) {
     // al CEDIS en unos días (aduana) ya está atracado o en fila en la escena, pero `llegaEnDias` (días al CEDIS) lo dejaba «En el mar»,
     // en «Navegando» y en el KPI. «Más de 3 días de atraso» (rojo) no cuenta los que ya tienen arribo al CEDIS programado (como `tarde`).
     ...(() => { const e = (x) => (x.alPuerto !== undefined ? leeDias(x.alPuerto) : leeDias(x.llegaEnDias)), mar = bs.filter((x) => !(e(x) != null && e(x) <= 0)), pu = bs.filter((x) => e(x) != null && e(x) <= 0);
-      return { mar: mar.length, piezasMar: mar.reduce((s, x) => s + numero(x.piezas), 0), vencidos: pu.filter((x) => e(x) < 0).length, hoyPuerto: pu.filter((x) => e(x) === 0).length, muyTarde: pu.filter((x) => e(x) < -3 && !x.arribo).length }; })(),
+      return { mar: mar.length, piezasMar: mar.reduce((s, x) => s + numero(x.piezas), 0), vencidos: pu.filter((x) => e(x) < 0).length, programados: pu.filter((x) => e(x) < 0 && x.arribo).length, hoyPuerto: pu.filter((x) => e(x) === 0).length, muyTarde: pu.filter((x) => e(x) < -3 && !x.arribo).length }; })(),
   };
 }
 // El conteo guardado por `construirModelo` (lista completa) o, si no viene, el de las listas dibujadas (como antes).
@@ -1268,6 +1268,9 @@ export function cadenaSuministro(m, hoyIso = m?.hoyIso) {
   const cp = conteoDe(m.puerto), marN = numero(cp.mar), tarde = numero(cp.muyTarde);
   // 4.12.31: el que llega hoy (ETA 0) ya no cuenta «con ETA vencida» ni pinta ámbar (como `llegaBarco()`: «llega hoy»).
   const vencidos = numero(cp.vencidos), hoyPuerto = numero(cp.hoyPuerto);
+  // 4.19.163: «N con ETA vencida» ya no cuenta los que tienen arribo al CEDIS programado (aduana): la tarjeta del puerto («ETA vencida»)
+  // y su burbuja (`tarde`) no los cuentan; ahora salen aparte, «N con arribo programado». Sin `programados` (modelo viejo), como antes.
+  const programados = Math.min(vencidos, numero(cp.programados)), etaVencida = vencidos - programados;
   // 4.12.50: el puerto ya no dice «0 con ETA vencida» / «0 recién llegados»: sólo lo que hay; vacío, «Sin movimiento».
   const recien = numero(cp.descargando);
   const c = m.cedis || {}, d = diasCedis(c.dias);
@@ -1280,7 +1283,7 @@ export function cadenaSuministro(m, hoyIso = m?.hoyIso) {
   // 4.12.66: mar, camiones, tiendas y clientes vacíos dicen «Sin …» (antes «0 barcos · 0 pz», «0 de 0 vendieron»), como el puerto.
   const tramos = [
     { clave: 'mar', titulo: 'En el mar', icono: '🚢', volumen: marN ? `${plural(marN, 'barco')} · ${pz(cp.piezasMar)}` : 'Sin barcos en el mar', estado: marN ? 'verde' : 'gris', motivo: null },
-    { clave: 'puerto', titulo: 'Puerto', icono: '⚓', volumen: [vencidos ? `${vencidos.toLocaleString('es-MX')} con ETA vencida` : '', hoyPuerto ? `${plural(hoyPuerto, 'llega', 'llegan')} hoy` : '', recien ? plural(recien, 'recién llegado') : ''].filter(Boolean).join(' · ') || 'Sin movimiento', estado: tarde ? 'rojo' : vencidos ? 'ambar' : 'verde', motivo: tarde ? `${plural(tarde, 'barco')} con más de 3 días de atraso` : vencidos ? `${plural(vencidos, 'barco')} esperando muelle` : null }, // 4.12.36: cuenta los barcos (antes «Barcos» con uno solo)
+    { clave: 'puerto', titulo: 'Puerto', icono: '⚓', volumen: [etaVencida ? `${etaVencida.toLocaleString('es-MX')} con ETA vencida` : '', programados ? `${programados.toLocaleString('es-MX')} con arribo programado` : '', hoyPuerto ? `${plural(hoyPuerto, 'llega', 'llegan')} hoy` : '', recien ? plural(recien, 'recién llegado') : ''].filter(Boolean).join(' · ') || 'Sin movimiento', estado: tarde ? 'rojo' : vencidos ? 'ambar' : 'verde', motivo: tarde ? `${plural(tarde, 'barco')} con más de 3 días de atraso` : vencidos ? `${plural(vencidos, 'barco')} esperando muelle` : null }, // 4.12.36: cuenta los barcos (antes «Barcos» con uno solo)
     { clave: 'cedis', titulo: 'CEDIS', icono: '🏭', volumen: `${pz(c.piezas)} · ${diasTexto(d)}`, estado: tonoDias(d) || 'gris', motivo: motivoDias(d) },
     { clave: 'camion', titulo: 'Camiones', icono: '🚚', volumen: cam.length ? `${cam.length.toLocaleString('es-MX')} en ruta · ${pz(cam.reduce((s, x) => s + n(x.piezas), 0))}` : 'Sin camiones en ruta', estado: lentos ? 'ambar' : cam.length ? 'verde' : 'gris', motivo: lentos ? `${plural(lentos, 'envío')} con más de 5 días en camino` : null },
     { clave: 'tienda', titulo: 'Tiendas', icono: '🏬', volumen: tiendas.length ? `${activas.toLocaleString('es-MX')} de ${tiendas.length.toLocaleString('es-MX')} vendieron` : 'Sin tiendas', estado: tonoActivas(activas, tiendas.length) || 'gris', motivo: tiendas.length && ratio < 0.7 ? `${plural(tiendas.length - activas, 'tienda')} sin venta este mes` : null },

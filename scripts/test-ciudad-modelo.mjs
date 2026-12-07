@@ -4624,9 +4624,9 @@ test('Cadena, cintas y KPI del puerto sobre todos los contenedores (4.19.133)', 
 
 test('Puerto: conteos sobre todos los contenedores, no sólo los 12 dibujados (4.19.119)', () => {
   const { conteoPuerto } = MODELO;
-  assert.deepEqual(conteoPuerto(), { navegando: 0, tarde: 0, pronto7: 0, pronto3: 0, sinEta: 0, descargando: 0, mar: 0, piezasMar: 0, vencidos: 0, hoyPuerto: 0, muyTarde: 0 });
+  assert.deepEqual(conteoPuerto(), { navegando: 0, tarde: 0, pronto7: 0, pronto3: 0, sinEta: 0, descargando: 0, mar: 0, piezasMar: 0, vencidos: 0, programados: 0, hoyPuerto: 0, muyTarde: 0 });
   assert.deepEqual(conteoPuerto([{ llegaEnDias: -2 }, { llegaEnDias: 2 }, { llegaEnDias: 6 }, { llegaEnDias: -1, arribo: '2026-12-01' }, {}, null, 'x'], [{}, null]),
-    { navegando: 5, tarde: 1, pronto7: 2, pronto3: 1, sinEta: 1, descargando: 1, mar: 3, piezasMar: 0, vencidos: 2, hoyPuerto: 0, muyTarde: 0 });
+    { navegando: 5, tarde: 1, pronto7: 2, pronto3: 1, sinEta: 1, descargando: 1, mar: 3, piezasMar: 0, vencidos: 2, programados: 1, hoyPuerto: 0, muyTarde: 0 });
   // 4.19.161: `alPuerto` manda en la cadena (como rumboBarcos): ETA del puerto vencida con arribo al CEDIS en 3 días = en el puerto, no en el mar;
   // con arribo programado no es «más de 3 días de atraso»; sin arribo sí. Sin `alPuerto`, `llegaEnDias` como antes.
   {
@@ -5052,4 +5052,16 @@ test('4.19.159 Envíos: se dibujan los 10 más recientes, los conteos siguen con
   assert.equal(m.camiones.filter((c) => c.envio).length, 10, 'tope de dibujados');
   assert.equal(m.camionesTodos.length, 25, 'conteo completo');
   assert.ok(m.camiones.filter((c) => c.envio).every((c) => c.fecha >= '2026-12-03'), 'los más recientes');
+});
+
+test('4.19.163 Cadena: «con ETA vencida» como la tarjeta del puerto; los de arribo programado van aparte', () => {
+  const { cadenaSuministro, conteoPuerto, tarjetaDe } = MODELO;
+  const bs = [{ alPuerto: -5, llegaEnDias: 3, arribo: '2026-12-09', piezas: 100 }, { alPuerto: -2, llegaEnDias: 4, arribo: '2026-12-10' }, { alPuerto: -1, llegaEnDias: -1 }, { alPuerto: 6, llegaEnDias: 6 }];
+  const puerto = { barcos: bs, tarimas: [], conteo: conteoPuerto(bs, []) };
+  assert.equal(puerto.conteo.programados, 2);
+  const p = cadenaSuministro({ puerto }).tramos.find((x) => x.clave === 'puerto');
+  assert.equal(p.volumen, '1 con ETA vencida · 2 con arribo programado');
+  assert.equal(Number(Object.fromEntries(tarjetaDe({ tipo: 'puerto' }, { puerto }).numeros)['ETA vencida']), 1, 'mismo número que la tarjeta');
+  const s = cadenaSuministro({ puerto: { barcos: [{ alPuerto: -3, llegaEnDias: 2, arribo: '2026-12-09' }], tarimas: [] } }).tramos.find((x) => x.clave === 'puerto');
+  assert.equal(s.volumen, '1 con arribo programado'); assert.equal(s.estado, 'ambar');
 });
