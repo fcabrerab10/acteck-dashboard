@@ -6,6 +6,7 @@
 // ─ Tabla SKU con Sell In + Sell Out + Roadmap chip + Heat
 
 import { compacto } from '../../lib/format.js';
+import Monto, { CajaMonto, MontoAuto, HERO_REJILLA } from '../../components/kit/Monto';
 import { useCajaTactil, filasIniciales } from '../../lib/useCajaTactil';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useUnidadDetalle, fmtUnidad, etiquetaUnidad, SelectorUnidad } from './sellin/unidad.jsx';
@@ -420,7 +421,7 @@ export default function SellInClienteV2({ clienteKey }) {
   return (
     <div ref={rootRef} style={{ fontFamily: TYPO.fontText, color: theme.text, display: 'flex', flexDirection: 'column', gap: 10 }}>
       {/* Hero */}
-      <div style={{
+      <CajaMonto opciones={HERO_REJILLA} style={{
         background: heroBg, color: '#FFF', borderRadius: 12, padding: '14px 18px',
         display: 'grid', gridTemplateColumns: '1fr auto auto auto', gap: 20, alignItems: 'center',
       }}>
@@ -436,10 +437,10 @@ export default function SellInClienteV2({ clienteKey }) {
             {subnarrativa(mesActualData.monto, mesActualData.cuota?.ideal, familiasYTD[0], yoyDisplay)}
           </p>
         </div>
-        <HeroStat k={`MTD ${MESES[mesActual - 1]}`} v={fmt.money(mesActualData.monto)} sub={pctMTD != null ? `${Math.round(pctMTD)}% cuota` : ''} />
-        <HeroStat k={`YTD ${anio}`} v={fmt.money(totalYTD.monto)} sub={pctYTD != null ? `${Math.round(pctYTD)}% cuota` : ''} />
+        <HeroStat k={`MTD ${MESES[mesActual - 1]}`} v={<Monto v={mesActualData.monto} />} sub={pctMTD != null ? `${Math.round(pctMTD)}% cuota` : ''} />
+        <HeroStat k={`YTD ${anio}`} v={<Monto v={totalYTD.monto} />} sub={pctYTD != null ? `${Math.round(pctYTD)}% cuota` : ''} />
         <HeroStat k={yoyEsProyectado ? "YoY proy." : "YoY"} v={yoyDisplay != null ? `${yoyDisplay >= 0 ? '+' : ''}${yoyDisplay.toFixed(0)}%` : '—'} sub={yoyEsProyectado ? `vs ${anioPrev} · fin de mes` : `vs ${anioPrev}`} valColor={yoyDisplay == null ? undefined : yoyDisplay >= 0 ? P.green : P.red} />
-      </div>
+      </CajaMonto>
 
       {/* KPI cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8 }}>
@@ -447,7 +448,7 @@ export default function SellInClienteV2({ clienteKey }) {
           eyebrow={`MTD · ${MESES[mesActual - 1]}`}
           badge={pctMTD != null ? { l: `${Math.round(pctMTD)}% ideal`, tone: pctMTD >= 100 ? 'good' : pctMTD >= 85 ? 'neutral' : 'warn' } : null}
           title="vs cuota mensual"
-          big={fmt.money(mesActualData.monto)}
+          big={<Monto v={mesActualData.monto} />}
           bigSmall={mesActualData.cuota?.min ? `/ ${fmt.money(mesActualData.cuota.min)} mín · ${fmt.money(mesActualData.cuota.ideal)} ideal` : ''}
           sub={<>{fmt.int(mesActualData.piezas)} pzs · {pctMTDmin != null ? <><strong style={{ color: pctMTDmin >= 100 ? P.green : pctMTDmin >= 85 ? theme.text : P.orange, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{Math.round(pctMTDmin)}%</strong> mín</> : ''}{yoyPiezasDelta != null ? <> · <strong style={{ color: yoyPiezasDelta >= 0 ? P.green : P.red, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{yoyPiezasDelta >= 0 ? '+' : ''}{fmt.int(yoyPiezasDelta)}</strong>pz vs {anioPrev}</> : ''}</>}
           progress={pctMTD}
@@ -457,7 +458,7 @@ export default function SellInClienteV2({ clienteKey }) {
           eyebrow={`YTD Sell In · ${anio}`}
           badge={pctYTD != null ? { l: `${Math.round(pctYTD)}% ideal`, tone: pctYTD >= 100 ? 'good' : pctYTD >= 85 ? 'neutral' : 'warn' } : null}
           title="Facturación acumulada"
-          big={fmt.money(totalYTD.monto)}
+          big={<Monto v={totalYTD.monto} />}
           bigSmall={cuotaYTD.min ? `/ ${fmt.money(cuotaYTD.min)} mín · ${fmt.money(cuotaYTD.ideal)} ideal` : ''}
           sub={<>{fmt.int(totalYTD.piezas)} pzs · {filasSKU.length} SKUs · {pctYTDmin != null ? <><strong style={{ color: pctYTDmin >= 100 ? P.green : pctYTDmin >= 85 ? theme.text : P.orange, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{Math.round(pctYTDmin)}%</strong> mín</> : ''}</>}
           progress={pctYTD}
@@ -552,7 +553,7 @@ function KpiCard({ theme, P, eyebrow, badge, title, big, bigSmall, bigColor, sub
   const badgeCol = badgeTone === 'good' ? P.green : badgeTone === 'warn' ? P.orange : theme.textMuted;
   const progColor = progress == null ? theme.textMuted : progress >= 100 ? P.green : progress >= 85 ? theme.text : P.orange;
   return (
-    <div
+    <CajaMonto
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       style={{
@@ -585,7 +586,7 @@ function KpiCard({ theme, P, eyebrow, badge, title, big, bigSmall, bigColor, sub
           <div title="vs cuota ideal" style={{ position: 'absolute', bottom: 0, left: 0, height: 3, width: `${Math.min(100, Math.max(0, progress))}%`, background: progColor, borderRadius: 999, transition: 'width 400ms' }} />
         </div>
       )}
-    </div>
+    </CajaMonto>
   );
 }
 
@@ -714,7 +715,7 @@ function FamiliaCard({ theme, P, familias, totalYTD, selected, onSelect }) {
               })() : (
                 <>
                   <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 10.5, textTransform: 'uppercase', letterSpacing: '0.09em', color: theme.textMuted, fontWeight: 600 }}>YTD</div>
-                  <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 28, fontWeight: 700, letterSpacing: '-0.025em', color: theme.text, marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>{fmt.money(totalYTD.monto)}</div>
+                  <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 28, fontWeight: 700, letterSpacing: '-0.025em', color: theme.text, marginTop: 2, fontVariantNumeric: 'tabular-nums' }}><MontoAuto v={totalYTD.monto} /></div>
                   <div style={{ fontFamily: '"SF Mono", ui-monospace, monospace', fontSize: 12, color: theme.textMuted, marginTop: 2 }}>{familias.length} familias</div>
                 </>
               )}

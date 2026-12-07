@@ -19,6 +19,7 @@ import {
   construirFilas, skusDeCuenta, alertasDeCuenta, ritmoProyectado, composicion, ultimoDiaConVenta, toneCuota, MESES,
 } from './calculo';
 import { fmtMoney, fmtInt, fmtPct, fmtSigno, capitalizarEstado } from './textos';
+import { MontoAuto } from '../../../components/kit/Monto';
 
 function Caja({ titulo, children, ancho = 1, style }) {
   const { theme } = useTheme();
@@ -91,7 +92,7 @@ export default function ResumenSellOut({ cuenta, anio, mes, corteDia, compacto =
   return (
     <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap: 8, fontFamily: TYPO.fontText, minWidth: 0 }}>
       <Caja titulo={`Sell out · ${MESES[mes - 1]} ${anio}`} ancho={compacto ? 1 : 1}>
-        <Cifra v={fmtMoney(fila.importe)}
+        <Cifra v={<MontoAuto v={fila.importe} />}
           sub={`${fmtInt(fila.cantidad)} pz · ${fila.yoy == null ? 'sin comparativo' : `${fmtSigno(fila.yoy)} vs ${MESES[mes - 1].toLowerCase()} ${anio - 1} a mismo día`}`} />
         {proyeccion != null && corte < 28 && (
           <div style={{ fontSize: 10, color: theme.textMuted, marginTop: 2 }}>ritmo del mes ≈ {fmtMoney(proyeccion)}</div>
@@ -102,7 +103,7 @@ export default function ResumenSellOut({ cuenta, anio, mes, corteDia, compacto =
           si la fuente no lo reporta, lo dice en vez de desaparecer. */}
       <Caja titulo="Inventario del cliente">
         {hayInv ? (
-          <Cifra v={fmtMoney(fila.invValor)}
+          <Cifra v={<MontoAuto v={fila.invValor} />}
             sub={`${fmtInt(fila.invPiezas)} pz · ${fmtInt(fila.invSkus)} SKUs con stock${fila.invSemanas != null ? ` · ${fila.invSemanas.toFixed(1)} semanas` : ''}`} />
         ) : (
           <Cifra v="—" sub="esta fuente no reporta inventario" color={theme.textMuted} />
@@ -111,7 +112,7 @@ export default function ResumenSellOut({ cuenta, anio, mes, corteDia, compacto =
 
       <Caja titulo="Ticket promedio">
         {fila.ticket != null ? (
-          <Cifra v={fmtMoney(fila.ticket)} sub={`${fmtInt(fila.facturas)} facturas en ${MESES[mes - 1].toLowerCase()}`} />
+          <Cifra v={<MontoAuto v={fila.ticket} />} sub={`${fmtInt(fila.facturas)} facturas en ${MESES[mes - 1].toLowerCase()}`} />
         ) : (
           <Cifra v="—" sub="esta fuente no trae folio de factura" color={theme.textMuted} />
         )}

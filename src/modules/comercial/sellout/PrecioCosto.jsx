@@ -15,7 +15,7 @@ import { GraficaLineas, Pill, Boton } from '../../../components/kit';
 import { useApoyosPorSku } from '../pagosv3/datosApoyos';
 import { puedeEditarPagos } from '../pagosv3/datos';
 import { usePerfil } from '../../../lib/perfilContext';
-import { isoLocal, fechaCorta } from '../../../lib/format';
+import { isoLocal, fechaCorta, money } from '../../../lib/format';
 
 const mxn2 = (n) => (n == null || !isFinite(n) ? '—' : new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n));
 const N = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
@@ -110,7 +110,7 @@ export default function BloquePrecioCosto({ clienteKey, sku, anio, P = {}, isDar
             <Cifra theme={theme} k="Costo prom. facturado" v={mxn2(data?.promFacturado)} borde={P.accent || '#007AFF'} s={data?.promPz ? `${data.promPz.toLocaleString('es-MX')} pz ${data.promBase}` : null} />
             <Cifra theme={theme} k="Última factura" v={mxn2(ultima?.precio)} s={ultima ? `${fechaAnio(ultima.fecha)} · ${ultima.pz.toLocaleString('es-MX')} pz` : 'sin facturas'} />
             <Cifra theme={theme} k="Lista" v={ultima?.lista || '—'} s="de la última factura" />
-            <Cifra theme={theme} k="Apoyos en Pagos" v={apoyo ? mxn2(apoyo.monto) : '—'} s={apoyo ? `${apoyo.n} apoyo${apoyo.n === 1 ? '' : 's'} · ${apoyo.piezas.toLocaleString('es-MX')} pz` : 'sin apoyos registrados'} color={apoyo ? green : undefined} />
+            <Cifra theme={theme} k="Apoyos en Pagos" v={apoyo ? money(apoyo.monto) : '—'} s={apoyo ? `${apoyo.n} apoyo${apoyo.n === 1 ? '' : 's'} · ${apoyo.piezas.toLocaleString('es-MX')} pz` : 'sin apoyos registrados'} color={apoyo ? green : undefined} />
           </>
         )}
       </div>

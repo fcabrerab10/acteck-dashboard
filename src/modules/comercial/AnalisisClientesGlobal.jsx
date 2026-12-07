@@ -233,8 +233,8 @@ export default function AnalisisClientesGlobal({ inicial = null }) {
         titulo={`${money(modo === 'mes' ? global.mes.venta_neta : global.ytd.venta_neta)} de venta neta en ${int(agg.clientes.filter((c) => c.cur.fact_neta > 0).length)} clientes.`}
         sub={`Los 10 primeros concentran el ${pct(agg.concentracion10, 0)} · ${int(agg.clientes.filter((c) => c.ocasional).length)} clientes de compra ocasional (< ${OCASIONAL.MIN_MESES} meses con compra en ${OCASIONAL.VENTANA} o < ${(OCASIONAL.PCT_MIN * 100).toFixed(1)} % del YTD) van agrupados en "Otros".`}
         stats={[
-          { k: `Venta neta ${mesLbl}`, medida: tooltip('venta_neta', mesLbl), v: money(global.mes.venta_neta), sub: global.yoyMes != null ? `${signo(global.yoyMes)} vs ${anio - 1}` : `sin ${anio - 1}` },
-          { k: `YTD ${anio}`, medida: tooltip('venta_neta', `YTD ${anio}`), v: money(global.ytd.venta_neta), sub: global.yoyYtd != null ? `${signo(global.yoyYtd)} vs ${anio - 1}` : `sin ${anio - 1}` },
+          { k: `Venta neta ${mesLbl}`, medida: tooltip('venta_neta', mesLbl), monto: global.mes.venta_neta, sub: global.yoyMes != null ? `${signo(global.yoyMes)} vs ${anio - 1}` : `sin ${anio - 1}` },
+          { k: `YTD ${anio}`, medida: tooltip('venta_neta', `YTD ${anio}`), monto: global.ytd.venta_neta, sub: global.yoyYtd != null ? `${signo(global.yoyYtd)} vs ${anio - 1}` : `sin ${anio - 1}` },
           { k: `Clientes activos ${mesLbl}`, v: int(agg.activosMes), sub: `de ${int(agg.clientes.length)} en el año` },
           { k: 'Clientes en cuota', v: `${int(totales.clientesEnCuota)} de ${int(totales.clientesConCuota)}`,
             sub: totales.pctCuota == null ? 'sin cuota cargada' : `${pct(totales.pctCuota, 0)} de su cuota · ${periodoLbl}` },
@@ -243,9 +243,9 @@ export default function AnalisisClientesGlobal({ inicial = null }) {
       {/* Seis tarjetas: en una fila si caben a 210 px (contenido ≥ 1300 px); si no, tres por fila (antes 5 + 1 huérfana en la laptop). */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(max(210px, min(calc(33.33% - 6px), calc((1300px - 100%) * 999))), 1fr))', gap: 8 }}>
         <KpiCard medida={tooltip('venta_neta')} eyebrow={`Venta neta · ${mesLbl} ${anio}`} badge={global.yoyMes != null ? { l: `${signo(global.yoyMes)} YoY`, tone: toneDe(global.yoyMes) } : undefined}
-          big={money(global.mes.venta_neta)} bigSmall={`vs ${money(global.mesPrev.venta_neta)}`} sub={`${mesLbl} ${anio - 1} · antes de NC y bonif. ${money(global.mes.fact_neta)}`} />
+          monto={global.mes.venta_neta} bigSmall={`vs ${money(global.mesPrev.venta_neta)}`} sub={`${mesLbl} ${anio - 1} · antes de NC y bonif. ${money(global.mes.fact_neta)}`} />
         <KpiCard medida={tooltip('venta_neta', 'YTD')} eyebrow={`Venta neta · YTD ene–${mesLbl.toLowerCase()}`} badge={global.yoyYtd != null ? { l: `${signo(global.yoyYtd)} YoY`, tone: toneDe(global.yoyYtd) } : undefined}
-          big={money(global.ytd.venta_neta)} bigSmall={`vs ${money(global.ytdPrev.venta_neta)}`} sub={`mismo periodo ${anio - 1} · antes de NC y bonif. ${money(global.ytd.fact_neta)}`} />
+          monto={global.ytd.venta_neta} bigSmall={`vs ${money(global.ytdPrev.venta_neta)}`} sub={`mismo periodo ${anio - 1} · antes de NC y bonif. ${money(global.ytd.fact_neta)}`} />
         <KpiCard medida={`${tooltip('devoluciones')} · ${tooltip('rmas')} · ${tooltip('bonificaciones')}`} eyebrow={`Dev + RMA's + bonif · ${mesLbl}`} badge={global.ajustesMes != null && global.ajustesMesPrev != null ? { l: `${signo(global.ajustesMes - global.ajustesMesPrev)} pp`, tone: global.ajustesMes - global.ajustesMesPrev <= 0 ? 'green' : 'red' } : undefined}
           big={pct(global.ajustesMes)} bigSmall="de la fact. bruta" bigColor={global.ajustesMes > 5 ? theme.red : undefined}
           sub={`dev ${money(global.mes.devoluciones)} · NC ${money(global.mes.rmas)} · bonif ${money(global.mes.bonificaciones)}`} />

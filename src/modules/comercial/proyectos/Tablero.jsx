@@ -6,6 +6,7 @@ import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { EASE, DUR } from '../../../lib/motion';
 import { int, moneyCompact } from '../../../lib/format';
+import { MontoAuto } from '../../../components/kit/Monto';
 import { CLIENTE_LABEL, CLIENTES } from './calculo';
 import TarjetaProyecto from './TarjetaProyecto';
 
@@ -44,7 +45,7 @@ export default function Tablero({ columnas, onAbrir, onMoverAMes, onMoverRelativ
             </header>
             {col.monto > 0 && (
               <div style={{ padding: '0 4px 2px' }} title={`Propuesto ${moneyCompact(col.montoPorProb?.prospecto || 0)} · probable ${moneyCompact(col.montoPorProb?.probable || 0)} · confirmado ${moneyCompact(col.montoPorProb?.confirmado || 0)}`}>
-                <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 17, fontWeight: 700, letterSpacing: '-0.02em', color: theme.text, fontVariantNumeric: 'tabular-nums', lineHeight: 1.1 }}>{moneyCompact(col.monto)}</div>
+                <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 17, fontWeight: 700, letterSpacing: '-0.02em', color: theme.text, fontVariantNumeric: 'tabular-nums', lineHeight: 1.1 }}><MontoAuto v={col.monto} /></div>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 3 }}>
                   {CLIENTES.filter((c) => col.montoPorCliente?.[c.key] > 0).map((c) => (
                     <span key={c.key} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 10, color: theme.textMuted, fontFamily: TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums' }}>

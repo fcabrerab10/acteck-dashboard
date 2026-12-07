@@ -7,6 +7,7 @@
 // ─ Sin split por marca (Dicotech es single-brand Acteck)
 
 import { compacto } from '../../lib/format.js';
+import Monto, { CajaMonto, MontoAuto, HERO_REJILLA } from '../../components/kit/Monto';
 import { useCajaTactil, filasIniciales } from '../../lib/useCajaTactil';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useUnidadDetalle, fmtUnidad, SelectorUnidad } from './sellin/unidad.jsx';
@@ -738,7 +739,7 @@ export default function SellOutDicotech({ clienteKey = 'dicotech' }) {
   return (
     <div style={{ fontFamily: TYPO.fontText, color: theme.text, display: 'flex', flexDirection: 'column', gap: 10 }}>
       {/* Hero — 4 stats (agregamos Clientes YTD) */}
-      <div style={{
+      <CajaMonto opciones={HERO_REJILLA} style={{
         background: heroBg, color: '#FFF', borderRadius: 12, padding: '14px 18px',
         display: 'grid', gridTemplateColumns: '1fr auto auto auto auto', gap: 18, alignItems: 'center',
       }}>
@@ -754,13 +755,13 @@ export default function SellOutDicotech({ clienteKey = 'dicotech' }) {
             {subnarrativa()}
           </p>
         </div>
-        <HeroStat k={`MTD ${MESES[mesActual - 1]}`} v={fmt.money(kpis.mtdMonto)} sub={kpis.mtdTx > 0 ? `${fmt.int(kpis.mtdTx)} tx` : `${fmt.int(kpis.mtdPiezas)} pz`} />
-        <HeroStat k={`YTD ${anio}`} v={fmt.money(kpis.ytdMonto)} sub={kpis.ytdTx > 0 ? `${fmt.int(kpis.ytdTx)} tx` : `${fmt.int(kpis.ytdPiezas)} pz`} />
+        <HeroStat k={`MTD ${MESES[mesActual - 1]}`} v={<Monto v={kpis.mtdMonto} />} sub={kpis.mtdTx > 0 ? `${fmt.int(kpis.mtdTx)} tx` : `${fmt.int(kpis.mtdPiezas)} pz`} />
+        <HeroStat k={`YTD ${anio}`} v={<Monto v={kpis.ytdMonto} />} sub={kpis.ytdTx > 0 ? `${fmt.int(kpis.ytdTx)} tx` : `${fmt.int(kpis.ytdPiezas)} pz`} />
         <HeroStat k={`YoY ${MESES[mesActual - 1]}`} v={kpis.yoyMtd != null ? `${kpis.yoyMtd >= 0 ? '+' : ''}${kpis.yoyMtd.toFixed(0)}%` : '—'} sub={`vs ${anioPrev}`} valColor={kpis.yoyMtd == null ? undefined : kpis.yoyMtd >= 0 ? P.green : P.red} />
         {kpis.mtdClientes > 0 && (
           <HeroStat k="Clientes MTD" v={fmt.int(kpis.mtdClientes)} sub="distintos" />
         )}
-      </div>
+      </CajaMonto>
 
       {/* KPI cards — MTD, YTD, Ticket promedio (NUEVO), Clientes activos (NUEVO) */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 8 }}>
@@ -768,7 +769,7 @@ export default function SellOutDicotech({ clienteKey = 'dicotech' }) {
           eyebrow={`MTD · ${MESES[mesActual - 1]}${kpis.esProyectado ? ` · ${kpis.diasTranscurridos}/${kpis.diasDelMes}d` : ''}`}
           badge={kpis.yoyMtdDisplay != null ? { l: `${kpis.yoyMtdDisplay >= 0 ? '+' : ''}${Math.round(kpis.yoyMtdDisplay)}% YoY${kpis.esProyectado ? ' proy.' : ''}`, tone: kpis.yoyMtdDisplay >= 0 ? 'good' : 'warn' } : null}
           title="Sell Out del mes"
-          big={fmt.money(kpis.mtdMonto)}
+          big={<Monto v={kpis.mtdMonto} />}
           bigColor={P.teal}
           bigSmall={kpis.mtdTx > 0 ? `${fmt.int(kpis.mtdTx)} tx` : `${fmt.int(kpis.mtdPiezas)} pz`}
           sub={<>
@@ -787,7 +788,7 @@ export default function SellOutDicotech({ clienteKey = 'dicotech' }) {
           eyebrow={`YTD · ${anio}`}
           badge={kpis.yoyYtd != null ? { l: `${kpis.yoyYtd >= 0 ? '+' : ''}${Math.round(kpis.yoyYtd)}% YoY`, tone: kpis.yoyYtd >= 0 ? 'good' : 'warn' } : null}
           title="Facturado a consumidor"
-          big={fmt.money(kpis.ytdMonto)}
+          big={<Monto v={kpis.ytdMonto} />}
           bigSmall={kpis.ytdTx > 0 ? `${fmt.int(kpis.ytdTx)} tx` : `${fmt.int(kpis.ytdPiezas)} pz`}
           sub={<>{filas.length} SKUs vendidos · {familiasSOYTD.length} familias{sucursalesYTD[0] ? <> · Top <strong style={{ color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{sucursalesYTD[0].label}</strong> {fmt.money(sucursalesYTD[0].monto)}</> : null}</>}
         />
@@ -916,7 +917,7 @@ function KpiCard({ theme, P, eyebrow, badge, title, big, bigSmall, bigColor, sub
     return { bg: 'rgba(0,113,227,0.12)', color: P.accent };
   };
   return (
-    <div style={{ background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '12px 14px' }}>
+    <CajaMonto style={{ background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '12px 14px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div>
           <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 9.5, textTransform: 'uppercase', letterSpacing: '0.09em', color: theme.textMuted, fontWeight: 600 }}>{eyebrow}</div>
@@ -932,7 +933,7 @@ function KpiCard({ theme, P, eyebrow, badge, title, big, bigSmall, bigColor, sub
         {bigSmall && <span style={{ fontFamily: TYPO.fontText, fontSize: 12, color: theme.textMuted, fontWeight: 500, marginLeft: 4 }}>{bigSmall}</span>}
       </div>
       <div style={{ fontSize: 11, color: theme.textMuted, marginTop: 2 }}>{sub}</div>
-    </div>
+    </CajaMonto>
   );
 }
 
@@ -1047,7 +1048,7 @@ function FamiliaSOCard({ theme, P, familias, totalMonto, totalPiezas, selected, 
               })() : (
                 <>
                   <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 9.5, textTransform: 'uppercase', letterSpacing: '0.09em', color: theme.textMuted, fontWeight: 600 }}>YTD SO</div>
-                  <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 24, fontWeight: 700, letterSpacing: '-0.025em', color: theme.text, marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>{fmt.money(totalMonto)}</div>
+                  <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 24, fontWeight: 700, letterSpacing: '-0.025em', color: theme.text, marginTop: 2, fontVariantNumeric: 'tabular-nums' }}><MontoAuto v={totalMonto} /></div>
                   <div style={{ fontFamily: '"SF Mono", ui-monospace, monospace', fontSize: 11, color: theme.textMuted, marginTop: 2 }}>{familias.length} familias</div>
                 </>
               )}

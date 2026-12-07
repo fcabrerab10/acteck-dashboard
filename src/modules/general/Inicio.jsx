@@ -128,7 +128,7 @@ export default function Inicio({ onNavegar, vistaInicial = 'hoy' }) {
     cart.vencido > 0 ? `cartera vencida ${$c(cart.vencido)}` : null,
   ].filter(Boolean).join(' · ');
   const _statsSinUso = [
-    { k: `Sell in · ${labelPeriodo}`, medida: tooltip('fact_neta', labelPeriodo), v: $c(c.fact_neta), sub: r.yoy != null ? `${signo(r.yoy)} ${r.yoyLabel}` : 'sin comparativo' },
+    { k: `Sell in · ${labelPeriodo}`, medida: tooltip('fact_neta', labelPeriodo), monto: c.fact_neta, sub: r.yoy != null ? `${signo(r.yoy)} ${r.yoyLabel}` : 'sin comparativo' },
     { k: 'Sell out', v: so.total > 0 ? $c(so.total) : '—', sub: so.total > 0 ? `${so.nCuentas} cuenta${so.nCuentas === 1 ? '' : 's'}${so.soSi != null ? ` · SO/SI ${so.soSi.toFixed(2)}` : ''}` : 'sin sell out en el período' },
     { k: enCurso ? 'Margen al momento' : 'Margen', medida: tooltip('pct_mc'), v: c.mc != null ? pct(c.mc) : '—', sub: r.dMc != null ? `${pp(r.dMc)} vs ${anio - 1}` : 'MC sobre Fact Neta' },
   ];
@@ -162,11 +162,11 @@ export default function Inicio({ onNavegar, vistaInicial = 'hoy' }) {
       <SeccionTitulo n="1" titulo={esMes ? `Cómo vamos en ${r.mesL.toLowerCase()}` : `Cómo va ${anio}`} sub={enCurso ? 'a mismo día del año anterior' : undefined} />
       <div data-entrada-kpis style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
         <TarjetaNarrativa eyebrow={`Sell in · ${labelPeriodo}`} medida={tooltip('pct_cuota_neta')} badge={r.yoy != null ? { l: `${signo(r.yoy)} ${r.yoyLabel}`, tone: toneDe(r.yoy) } : undefined}
-          big={$c(c.fact_neta)} small={r.pctCuota != null ? `${Math.round(r.pctCuota)} % de cuota` : 'sin cuota'} color={theme.accent}
+          monto={c.fact_neta} small={r.pctCuota != null ? `${Math.round(r.pctCuota)} % de cuota` : 'sin cuota'} color={theme.accent}
           serie={r.serie.map((m) => ({ x: m.label, v: m.fn || null }))}
           frase={`${r.pctCuota != null ? `Venta neta ${$c(c.venta_neta)} de ${$c(r.cuotaPeriodo)} de cuota` : $c(c.fact_neta)}${r.yoy != null ? `, ${signo(r.yoy)} ${r.yoyLabel}` : ''}${esMes && r.pctOtro != null ? `. El año lleva ${$c(r.otro?.venta_neta)} netos, ${Math.round(r.pctOtro)} % de la cuota a la fecha.` : '.'}`} onClick={ir(null, PAGINAS.sellIn)} />
         <TarjetaNarrativa eyebrow={`Sell out · ${labelPeriodo}`} badge={so.yoy != null ? { l: `${signo(so.yoy)} vs ${anio - 1}`, tone: toneDe(so.yoy) } : undefined}
-          big={so.total > 0 ? $c(so.total) : '—'} small={so.soSi != null ? `SO/SI ${so.soSi.toFixed(2)}` : ''} color={theme.purple || '#AF52DE'}
+          monto={so.total > 0 ? so.total : null} small={so.soSi != null ? `SO/SI ${so.soSi.toFixed(2)}` : ''} color={theme.purple || '#AF52DE'}
           serie={so.serie.map((m) => ({ x: m.label, v: m.so || null }))}
           frase={so.total > 0 ? `${so.nCuentas} cuenta${so.nCuentas === 1 ? '' : 's'} con venta${so.cuentas[0] ? `; ${so.cuentas[0].nombre.split(' ')[0]} concentra el ${Math.round((so.cuentas[0].cur / so.total) * 100)} %` : ''}. Inventario en cuentas ${$c(so.invValor)} en ${so.invCuentas} que reportan.` : 'Sin sell out cargado en el período.'} onClick={ir(null, 'sellOut')} />
         <TarjetaNarrativa eyebrow={`Margen · ${labelPeriodo}`} medida={tooltip('pct_mc')} badge={r.dMc != null ? { l: `${pp(r.dMc)} MC`, tone: r.dMc >= 0 ? 'green' : 'red' } : undefined}
@@ -174,15 +174,15 @@ export default function Inicio({ onNavegar, vistaInicial = 'hoy' }) {
           serie={r.serie.map((m) => ({ x: m.label, v: m.mc }))}
           frase={`${r.dMc != null ? `${Math.abs(r.dMc).toFixed(1)} pp ${r.dMc >= 0 ? 'arriba' : 'abajo'} de ${anio - 1}; ` : ''}lost profit ${$c(c.lost)}${c.lostPct != null ? ` (${pct(c.lostPct)} de la bruta)` : ''} · utilidad comercial ${$c(c.utilidad_comercial)}.`} />
         {ve.inventario && <TarjetaNarrativa eyebrow="Inventario comercial" medida={`${tooltip('inv_actual')} — ${tooltip('dias_inv')}`} badge={{ l: inv.cobertura != null ? `${inv.cobertura} d` : 'sin ritmo', tone: coberturaTone }}
-          big={$c(inv.valor)} small={`${int(inv.piezas)} pz`} color={theme.orange}
+          monto={inv.valor} small={`${int(inv.piezas)} pz`} color={theme.orange}
           serie={(cvMes || []).map((m) => ({ x: `${MESES[m.mes - 1]}`, v: m.inv_cierre_mes != null ? Number(m.inv_cierre_mes) : null }))}
           frase={`${inv.cobertura != null ? `${inv.cobertura} días al ritmo de los 3 meses cerrados; ` : ''}${int(inv.skus)} SKUs con stock${inv.skusAgotados != null ? `, ${int(inv.skusAgotados)} agotados con demanda` : ''}${cambioMes ? `. ${cambioMes}` : '.'}`} onClick={ir(null, PAGINAS.inventario)} />}
         {ve.inventario && <TarjetaNarrativa eyebrow="En camino" badge={ec.atrasados.pos > 0 ? { l: `${ec.atrasados.pos} PO con ETA vencida`, tone: 'red' } : ec.proximos[0] ? { l: `próximo ${fecha(ec.proximos[0].eta)}`, tone: 'blue' } : undefined}
-          big={$c(ec.valor)} small={`${ec.pos} PO`} color={theme.accent}
+          monto={ec.valor} small={`${ec.pos} PO`} color={theme.accent}
           serie={ec.porMes.slice(0, 6).map((m) => ({ x: m.label, v: m.valor }))}
           frase={`${ec.porMes[0] ? `${ec.porMes[0].label} ${$c(ec.porMes[0].valor)}` : 'nada este mes'}${ec.porMes[1] ? ` · ${ec.porMes[1].label} ${$c(ec.porMes[1].valor)}` : ''}${ec.proximos[0] ? ` · el próximo arribo es el ${fecha(ec.proximos[0].eta)}` : ''}${ec.atrasados.pos > 0 ? ` · ${ec.atrasados.pos} PO ya pasaron su ETA` : ''}.`} onClick={ir(null, PAGINAS.inventario)} />}
         {ve.cobranza && <TarjetaNarrativa eyebrow={cart.corte ? `Cartera · corte ${fecha(cart.corte)}` : 'Cartera'} badge={cart.vencido > 0 ? { l: `${$c(cart.vencido)} vencido`, tone: cart.pctVencido > 15 ? 'red' : 'orange' } : { l: 'al corriente', tone: 'green' }}
-          big={$c(cart.saldo)} small={`${cart.filas.length} cliente${cart.filas.length === 1 ? '' : 's'}`} color={theme.red}
+          monto={cart.saldo} small={`${cart.filas.length} cliente${cart.filas.length === 1 ? '' : 's'}`} color={theme.red}
           frase={`${cart.vencido > 0 ? `${$c(cart.vencido)} vencido (${Math.round(cart.pctVencido)} % del saldo)` : 'Sin saldo vencido'}${cart.dso != null ? ` · DSO ${cart.dso} días` : ''}${cart.mas90 > 0 ? ` · ${$c(cart.mas90)} con más de 90 días` : ''}${cart.filas[0] ? ` · el más vencido: ${CLIENTE_NOMBRE_LOCAL[cart.filas[0].cliente] || cart.filas[0].cliente}` : ''}.`} onClick={ir(null, PAGINAS.cobranza)} />}
       </div>
 

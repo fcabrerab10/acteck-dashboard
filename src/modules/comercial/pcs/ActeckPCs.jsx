@@ -79,9 +79,9 @@ export function ActeckPcsVista({ datos, hoy, sensible = false, movil = false, on
 
       <div data-entrada-kpis style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(${movil ? 150 : 200}px, 1fr))`, gap: 10, padding: pad }}>
         <KpiCard eyebrow="Equipos vendidos" big={int(r.equipos)} sub={`${r.pedidos} pedido${r.pedidos === 1 ? '' : 's'} · ${int(r.enProduccion)} en producción`} />
-        <KpiCard eyebrow="Venta" big={moneyCompact(r.venta)} sub={r.ticket ? `ticket ⌀ ${money(r.ticket)} por equipo` : 'sin pedidos'} />
-        <KpiCard eyebrow="Por cobrar" big={moneyCompact(r.porCobrar)} badge={r.vencido ? { tone: 'red', l: `${moneyCompact(r.vencido)} vencido` } : null} sub={`cobrado ${moneyCompact(r.cobrado)} · sin facturar ${moneyCompact(r.sinFacturar)}`} />
-        <KpiCard eyebrow="Por pagar a DECME" big={moneyCompact(r.porPagar)} sub={`pagado ${moneyCompact(r.pagado)}`} />
+        <KpiCard eyebrow="Venta" monto={r.venta} sub={r.ticket ? `ticket ⌀ ${money(r.ticket)} por equipo` : 'sin pedidos'} />
+        <KpiCard eyebrow="Por cobrar" monto={r.porCobrar} badge={r.vencido ? { tone: 'red', l: `${moneyCompact(r.vencido)} vencido` } : null} sub={`cobrado ${moneyCompact(r.cobrado)} · sin facturar ${moneyCompact(r.sinFacturar)}`} />
+        <KpiCard eyebrow="Por pagar a DECME" monto={r.porPagar} sub={`pagado ${moneyCompact(r.pagado)}`} />
       </div>
 
       <div style={{ padding: pad }}>

@@ -227,9 +227,9 @@ export default function Armar({ cliente, contexto, skus, propuesta, setPropuesta
         titulo={`${int(skus.length)} SKUs disponibles · ${propuestaLista.length} en la propuesta.`}
         sub={`Nada se marca solo. Ves la venta mes a mes, lo que tiene el cliente y los días que le duran contra su objetivo de ${objetivo} días; en gris, las piezas que le faltan para llegar. Tú decides cuánto.`}
         stats={contexto ? [
-          { k: `Cuota ${MES_LABEL[MES_ACTUAL.mes - 1]}`, v: moneyCompact(contexto.cuota), sub: contexto.cuota > 0 ? 'meta del mes' : 'sin capturar' },
-          { k: 'Facturado', v: moneyCompact(contexto.facturado), sub: `${cuotaPct}% de la cuota` },
-          { k: 'Total propuesta', v: totalPropuesta > 0 ? moneyCompact(totalPropuesta) : '$0', sub: `${propuestaLista.length} SKUs · ${int(piezasTotal)} pz`, color: totalPropuesta > 0 ? (theme.green || '#34C759') : undefined },
+          { k: `Cuota ${MES_LABEL[MES_ACTUAL.mes - 1]}`, monto: contexto.cuota, sub: contexto.cuota > 0 ? 'meta del mes' : 'sin capturar' },
+          { k: 'Facturado', monto: contexto.facturado, sub: `${cuotaPct}% de la cuota` },
+          { k: 'Total propuesta', monto: totalPropuesta > 0 ? totalPropuesta : 0, sub: `${propuestaLista.length} SKUs · ${int(piezasTotal)} pz`, color: totalPropuesta > 0 ? (theme.green || '#34C759') : undefined },
           { k: 'Días', v: `${contexto.diasRestantes}d`, sub: 'hasta corte' },
         ] : []}>
         {warnings.length > 0 && (

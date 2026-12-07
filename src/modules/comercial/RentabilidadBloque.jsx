@@ -4,6 +4,7 @@
 // Global (Visión General): v_erp_medidas_mes. Por cliente (Sell In): v_erp_medidas_cliente_mes.
 // Información sensible: sólo se renderiza con puedeVerSensible(perfil) (super admin o permisos.sensible).
 import { compacto } from '../../lib/format.js';
+import { MontoAuto } from '../../components/kit/Monto';
 import React, { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { cachedQuery } from '../../lib/queries';
@@ -109,9 +110,9 @@ export default function RentabilidadBloque({ anio, mesMax, clienteKey = null, ti
   ];
 
   const tiles = [
-    { k: 'Contribucion', m: 'pct_mc', big: money(ytd.contribucion), sub: `MC ${pct(ytd.mc)}`, delta: ytd.mc != null && ytdPrev.mc != null ? ytd.mc - ytdPrev.mc : null, col: blue },
-    { k: 'Utilidad Comercial', m: 'pct_muc', big: money(ytd.utilidad_comercial), sub: `MUC ${pct(ytd.muc)}`, delta: ytd.muc != null && ytdPrev.muc != null ? ytd.muc - ytdPrev.muc : null, col: green },
-    { k: 'Lost Profit', m: 'pct_lost_profit_bonif', big: money(ytd.lost), sub: `${pct(ytd.lostPct)} de la bruta`, delta: null, col: red,
+    { k: 'Contribucion', m: 'pct_mc', big: <MontoAuto v={ytd.contribucion} />, sub: `MC ${pct(ytd.mc)}`, delta: ytd.mc != null && ytdPrev.mc != null ? ytd.mc - ytdPrev.mc : null, col: blue },
+    { k: 'Utilidad Comercial', m: 'pct_muc', big: <MontoAuto v={ytd.utilidad_comercial} />, sub: `MUC ${pct(ytd.muc)}`, delta: ytd.muc != null && ytdPrev.muc != null ? ytd.muc - ytdPrev.muc : null, col: green },
+    { k: 'Lost Profit', m: 'pct_lost_profit_bonif', big: <MontoAuto v={ytd.lost} />, sub: `${pct(ytd.lostPct)} de la bruta`, delta: null, col: red,
       deltaTxt: ytd.lostPct != null && ytdPrev.lostPct != null ? pp(ytd.lostPct - ytdPrev.lostPct) : null,
       deltaOk: ytd.lostPct != null && ytdPrev.lostPct != null ? ytd.lostPct <= ytdPrev.lostPct : true },
     { k: 'Ticket Promedio', m: 'ticket_promedio', big: ytd.ticket != null ? `$${Math.round(ytd.ticket).toLocaleString('es-MX')}` : '—', sub: `${Math.round(ytd.piezas).toLocaleString('es-MX')} pzs netas`, delta: null, col: theme.textMuted, deltaTxt: ytd.ticket && ytdPrev.ticket ? `${ytd.ticket >= ytdPrev.ticket ? '↑' : '↓'} ${Math.abs(((ytd.ticket - ytdPrev.ticket) / ytdPrev.ticket) * 100).toFixed(1)}%` : null, deltaOk: ytd.ticket >= ytdPrev.ticket },

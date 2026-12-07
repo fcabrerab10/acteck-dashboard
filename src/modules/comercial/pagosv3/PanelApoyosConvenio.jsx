@@ -45,7 +45,7 @@ export default function PanelApoyosConvenio({ clienteKey, nombre, puedeEditar = 
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8 }}>
         <KpiCard eyebrow="SKUs con apoyo en convenio" big={int(v.vigentes.length)} bigSmall={`de ${int(filas.length)}`} sub={`${foto} · apoyo = factura − convenio`} />
-        <KpiCard eyebrow="Apoyo sobre inventario en piso" big={mxn(v.apoyoInventario)} sub={`${int(v.piezas)} pz con apoyo · ${mxn(v.apoyoPorPieza)} prom/pz`} />
+        <KpiCard eyebrow="Apoyo sobre inventario en piso" monto={v.apoyoInventario} sub={`${int(v.piezas)} pz con apoyo · ${mxn(v.apoyoPorPieza)} prom/pz`} />
         <KpiCard eyebrow="Por registrar en Pagos" big={int(v.pendientes)} bigColor={v.pendientes ? theme.orange : theme.green} sub={v.pendientes ? `${mxn(v.apoyoPendiente)} sobre inventario sin pago registrado` : 'todos los apoyos del convenio ya tienen pago'} />
         <KpiCard eyebrow="Convenio arriba de la factura" big={int(v.compraronCaro)} sub="compraron a un precio anterior más alto; no es apoyo" />
       </div>

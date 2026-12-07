@@ -1,9 +1,10 @@
 // Bloques (Panel) de Inicio · presentación pura sobre el resultado de calc.js. Sólo kit + theme/TYPO.
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef } from 'react';
 import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { moneyCompact as $c, money as $, int, pct, pp, fechaCorta, relativo } from '../../../lib/format';
 import { Panel, TablaCompacta, Pill, Boton, toast, GraficaLineas, Segmented } from '../../../components/kit';
+import Monto, { CabeCtx, MontoAuto, useCabe } from '../../../components/kit/Monto';
 import { useBandejaHoy, completarItem } from '../../agenda5/base/datos';
 import { FilaItem } from '../../agenda5/base/comun';
 import { isoDia as isoDiaAgenda } from '../../agenda5/base/calculo';
@@ -124,7 +125,7 @@ export function ClientesGrid({ r, onNavegar }) {
                 : <Pill size="xs" tone="green">sin alertas</Pill>}
             </div>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-              <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 22, fontWeight: 600, letterSpacing: '-0.025em', lineHeight: 1, color: theme.text, fontVariantNumeric: 'tabular-nums' }}>{$c(c.fact)}</span>
+              <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 22, fontWeight: 600, letterSpacing: '-0.025em', lineHeight: 1, color: theme.text, fontVariantNumeric: 'tabular-nums' }}><MontoAuto v={c.fact} /></span>
               <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 12, fontWeight: 600, color: col, fontVariantNumeric: 'tabular-nums' }}>{c.pct != null ? `${Math.round(c.pct)}% cuota` : 'sin cuota'}</span>
             </div>
             <div style={{ fontSize: 10.5, color: theme.textMuted, marginTop: 3, fontVariantNumeric: 'tabular-nums' }}>
@@ -500,23 +501,28 @@ export function SeccionTitulo({ n, titulo, sub }) {
 }
 
 /** Tarjeta que cuenta un tema por sí sola: cifra, dato chico, frase y su trazo de 12 meses. */
-export function TarjetaNarrativa({ eyebrow, badge, big, small, frase, serie = [], color, formato = $c, onClick, medida }) {
+// `monto` (pesos) en vez de `big`: completo y sin centavos si cabe (kit/Monto.jsx). El dato chico va debajo de la cifra
+// y el trazo se encoge (110 → 48 px) para dejarle lugar al número completo en tarjetas angostas (Duo abierto).
+export function TarjetaNarrativa(props) {
+  const { eyebrow, badge, big, monto, small, frase, serie = [], color, formato = $c, onClick, medida } = props;
   const { theme } = useTheme();
+  const raiz = useRef(null);
+  const cabe = useCabe(raiz, { alto: false });
   const datos = (serie || []).filter((p) => p && p.v != null).map((p) => ({ x: p.x, v: p.v }));
   return (
-    <div role={onClick ? 'button' : undefined} onClick={onClick} title={medida}
+    <div ref={raiz} role={onClick ? 'button' : undefined} onClick={onClick} title={medida}
       style={{ background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '12px 14px', minWidth: 0, cursor: onClick ? 'pointer' : 'default', display: 'flex', flexDirection: 'column', gap: 6 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
         <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 9.5, textTransform: 'uppercase', letterSpacing: '0.08em', color: theme.textMuted, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{eyebrow}</span>
         {badge && <Pill tone={badge.tone || 'gray'} size="xs">{badge.l}</Pill>}
       </div>
-      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10 }}>
-        <div style={{ minWidth: 0 }}>
-          <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 24, fontWeight: 600, letterSpacing: '-0.025em', lineHeight: 1, color: theme.text, fontVariantNumeric: 'tabular-nums' }}>{big}</span>
-          {small && <span style={{ fontSize: 12, color: theme.textMuted, marginLeft: 6 }}>{small}</span>}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+        <div style={{ minWidth: 0, flex: '0 1 auto', display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 24, fontWeight: 600, letterSpacing: '-0.025em', lineHeight: 1, color: theme.text, fontVariantNumeric: 'tabular-nums' }}>{'monto' in props ? <CabeCtx.Provider value={cabe}><Monto v={monto} /></CabeCtx.Provider> : big}</span>
+          {small && <span style={{ fontSize: 12, color: theme.textMuted, lineHeight: 1.2 }}>{small}</span>}
         </div>
         {datos.length > 1 && (
-          <div style={{ width: 110, flexShrink: 0 }}>
+          <div style={{ flex: '1 1 48px', minWidth: 48, maxWidth: 110 }}>
             <GraficaLineas mini alto={28} datos={datos} series={[{ key: 'v', tipo: 'principal', color }]} formato={formato} />
           </div>
         )}

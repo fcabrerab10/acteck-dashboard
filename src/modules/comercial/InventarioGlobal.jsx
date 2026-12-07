@@ -17,6 +17,7 @@ import FrescuraPill from '../../components/FrescuraPill';
 import { usePerfil } from '../../lib/perfilContext';
 import { puedeVerPestanaGlobal, puedeVerSensible } from '../../lib/permisos';
 import { Hero, KpiCard, Pill, Segmented, TablaCompacta, Panel, Boton, Filtros, SkeletonPantalla, toast, elevation, AccionesCabecera, ControlesCabecera, useEnCabecera } from '../../components/kit';
+import Monto from '../../components/kit/Monto';
 import { EASE, DUR } from '../../lib/motion';
 import { inventarioDesdeVista, tooltip } from '../../lib/medidas';
 import useInventarioDatos from './inventario/useInventarioDatos';
@@ -412,13 +413,13 @@ function InventarioGlobalPantalla({ sensible }) {
       <Hero eyebrow={`Inventario Acteck · ${alcanceLabel}`} titulo={hero.titulo} sub={hero.sub}
         stats={[
           sensible
-            ? { k: 'Inv Actual', medida: tooltip('inv_actual'), v: fmtCompact(resumen.valor), sub: subHistorico || `${fmtInt(resumen.piezas)} pz a costo` }
+            ? { k: 'Inv Actual', medida: tooltip('inv_actual'), monto: resumen.valor, sub: subHistorico || `${fmtInt(resumen.piezas)} pz a costo` }
             : { k: 'Piezas', medida: tooltip('inv_actual', 'piezas'), v: fmtInt(resumen.piezas), sub: subHistorico || `${fmtInt(resumen.disponible)} disponibles` },
           { k: 'SKUs con stock', v: fmtInt(resumen.conStock), sub: `de ${fmtInt(resumen.nSkus)} SKUs` },
           // Apartado = inventario − disponible: comprometido a órdenes en curso, no vendible otra vez.
           {
             k: 'Apartado', medida: 'Apartado = inventario − disponible dentro de [Inv Actual]. Producto comprometido a órdenes en curso: no se puede volver a vender.',
-            v: sensible ? fmtCompact(resumen.valorReservado) : fmtInt(resumen.reservado),
+            ...(sensible ? { monto: resumen.valorReservado } : { v: fmtInt(resumen.reservado) }),
             sub: sensible ? `${fmtInt(resumen.reservado)} pz · ${resumen.pctReservado.toFixed(1)}% del inventario` : `pz · ${resumen.pctReservado.toFixed(1)}% del inventario`,
             color: resumen.pctReservado > 20 ? theme.orange : undefined,
           },
@@ -436,7 +437,7 @@ function InventarioGlobalPantalla({ sensible }) {
           sub={resumen.agotados > 0 ? `${fmtInt(resumen.demandaPerdida)} pz/mes de demanda sin stock` : 'ningún SKU con demanda en cero'}
           onClick={() => soloEstado('Agotado')} style={kpiActivo('Agotado')} />
         <KpiCard eyebrow="En tránsito" badge={{ tone: 'blue', l: `${fmtInt(resumen.transitoPos)} PO${resumen.transitoPos === 1 ? '' : 's'}` }}
-          big={sensible ? fmtCompact(resumen.transitoValor) : fmtInt(resumen.transitoPz)} bigSmall={sensible ? `${fmtInt(resumen.transitoPz)} pz` : 'pz'}
+          {...(sensible ? { monto: resumen.transitoValor } : { big: fmtInt(resumen.transitoPz) })} bigSmall={sensible ? `${fmtInt(resumen.transitoPz)} pz` : 'pz'}
           sub={resumen.enTransito > 0 ? `${fmtInt(resumen.enTransito)} SKUs · próximo arribo ${fmtFechaCorta(resumen.transitoEta)}${resumen.riesgo > 0 ? ` · ${fmtInt(resumen.riesgo)} en riesgo` : ''}` : 'sin embarques pendientes'}
           onClick={() => setFiltros((p) => ({ ...p, soloTransito: !p.soloTransito }))} style={filtros.soloTransito ? { borderColor: theme.accent } : undefined} />
         <KpiCard eyebrow={`Sobre-stock > ${COBERTURA_SOBRESTOCK} días`} badge={{ tone: resumen.sobrestock > 0 ? 'orange' : 'green', l: resumen.sobrestock > 0 ? 'Inmovilizado' : 'OK' }}
@@ -446,7 +447,7 @@ function InventarioGlobalPantalla({ sensible }) {
             : 'sin SKUs con exceso de cobertura'}
           onClick={() => soloEstado('Sobre-stock')} style={kpiActivo('Sobre-stock')} />
         <KpiCard eyebrow={`Cambio vs cierre de ${cambioMes.mesLabel}`} badge={cambioMes.valor == null ? { tone: 'gray', l: 'sin cierre' } : { tone: cambioMes.valor > 0 ? 'orange' : 'green', l: cambioMes.valor > 0 ? 'creció' : 'bajó' }}
-          big={cambioMes.valor == null ? '—' : `${cambioMes.valor > 0 ? '+' : '−'}${sensible ? fmtCompact(Math.abs(cambioMes.valor)) : fmtInt(Math.abs(cambioMes.valor))}`} bigSmall={cambioMes.pct == null ? '' : `${cambioMes.pct > 0 ? '+' : ''}${cambioMes.pct.toFixed(1)} %`}
+          big={cambioMes.valor == null ? '—' : sensible ? <Monto v={cambioMes.valor} signo /> : `${cambioMes.valor > 0 ? '+' : '−'}${fmtInt(Math.abs(cambioMes.valor))}`} bigSmall={cambioMes.pct == null ? '' : `${cambioMes.pct > 0 ? '+' : ''}${cambioMes.pct.toFixed(1)} %`}
           bigColor={cambioMes.valor == null ? theme.textMuted : cambioMes.valor > 0 ? theme.orange : theme.green}
           sub={cambioMes.fechaCierre ? `Inv Actual de hoy contra la foto del ${fmtFechaCorta(cambioMes.fechaCierre)}` : 'aún no hay foto del cierre del mes pasado'} />
         <KpiCard eyebrow="Vueltas de inventario del año" medida={tooltip('vueltas_inv')} big={medidas?.vueltas_inv != null ? `${Number(medidas.vueltas_inv).toFixed(1)}×` : '—'}

@@ -1140,12 +1140,12 @@ function InventarioSection({ inventario, caminoResumen }) {
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 10 }}>
-        <KpiCard medida={tooltip('inv_actual')} eyebrow="Inv Actual" big={fmtCompact(valorInv)} sub={`${fmtInt(piezas)} piezas a costo`} />
+        <KpiCard medida={tooltip('inv_actual')} eyebrow="Inv Actual" monto={valorInv} sub={`${fmtInt(piezas)} piezas a costo`} />
         <KpiCard eyebrow="SKUs con stock" big={fmtInt(skus)} sub="con existencia en almacenes comerciales" />
         <KpiCard medida={tooltip('dias_inv')} eyebrow="Días de Inv" big={diasCob != null ? `${fmtInt(diasCob)} d` : '—'} bigColor={cob.col}
           badge={diasCob != null ? { tone: cob.tone, l: cob.l } : undefined}
           sub={m.cv_ultimos_3_meses ? `Inv Actual / CV 3 meses (${fmtCompact(m.cv_ultimos_3_meses)}) × 90` : 'sin CV de 3 meses'} />
-        <KpiCard eyebrow="En tránsito" big={fmtCompact(valorTransito)} bigSmall={`${fmtInt(posTransito)} POs`}
+        <KpiCard eyebrow="En tránsito" monto={valorTransito} bigSmall={`${fmtInt(posTransito)} POs`}
           sub={`${fmtInt(piezasTransito)} pzs · producción, por zarpar y en mar${pctStock != null ? ` · ${pctStock}% del stock` : ''}`} />
         <KpiCard eyebrow="Agotados con demanda" big={fmtInt(agotados)} bigColor={agotados > 0 ? red : undefined}
           badge={agotados > 0 ? { tone: 'red', l: 'atender' } : { tone: 'green', l: 'ok' }}

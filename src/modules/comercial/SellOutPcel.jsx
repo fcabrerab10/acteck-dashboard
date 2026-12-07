@@ -13,6 +13,7 @@
 // ─ Tabla SKU con Roadmap chip + 12 meses heat + Inv. PCEL
 
 import { compacto } from '../../lib/format.js';
+import Monto, { CajaMonto, MontoAuto, HERO_REJILLA } from '../../components/kit/Monto';
 import { useCajaTactil, filasIniciales } from '../../lib/useCajaTactil';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useUnidadDetalle, fmtUnidad, SelectorUnidad } from './sellin/unidad.jsx';
@@ -483,7 +484,7 @@ export default function SellOutPcel({ clienteKey = 'pcel' }) {
   return (
     <div style={{ fontFamily: TYPO.fontText, color: theme.text, display: 'flex', flexDirection: 'column', gap: 10 }}>
       {/* Hero */}
-      <div style={{
+      <CajaMonto opciones={HERO_REJILLA} style={{
         background: heroBg, color: '#FFF', borderRadius: 12, padding: '14px 18px',
         display: 'grid', gridTemplateColumns: '1fr auto auto auto', gap: 20, alignItems: 'center',
       }}>
@@ -499,10 +500,10 @@ export default function SellOutPcel({ clienteKey = 'pcel' }) {
             {subnarrativa()}
           </p>
         </div>
-        <HeroStat k={`MTD ${MESES[mesActual - 1]}`} v={fmt.money(kpis.mtdMonto)} sub={`${fmt.int(kpis.mtdPiezas)} pzs`} />
-        <HeroStat k={`YTD ${anio}`} v={fmt.money(kpis.ytdMonto)} sub={`${fmt.int(kpis.ytdPiezas)} pzs`} />
+        <HeroStat k={`MTD ${MESES[mesActual - 1]}`} v={<Monto v={kpis.mtdMonto} />} sub={`${fmt.int(kpis.mtdPiezas)} pzs`} />
+        <HeroStat k={`YTD ${anio}`} v={<Monto v={kpis.ytdMonto} />} sub={`${fmt.int(kpis.ytdPiezas)} pzs`} />
         <HeroStat k={`YoY ${MESES[mesActual - 1]}`} v={kpis.yoyMtd != null ? `${kpis.yoyMtd >= 0 ? '+' : ''}${kpis.yoyMtd.toFixed(1)}%` : '—'} sub={`vs ${anioPrev}`} valColor={kpis.yoyMtd == null ? undefined : kpis.yoyMtd >= 0 ? P.green : P.red} />
-      </div>
+      </CajaMonto>
 
       {/* Aviso: PCEL manda códigos propios; los que no tienen mapeo a SKU Acteck se
           muestran con su código (ya no se descartan) pero no cruzan con roadmap ni precios. */}
@@ -519,7 +520,7 @@ export default function SellOutPcel({ clienteKey = 'pcel' }) {
           eyebrow={`MTD · ${MESES[mesActual - 1]}`}
           badge={kpis.yoyMtd != null ? { l: `${kpis.yoyMtd >= 0 ? '+' : ''}${Math.round(kpis.yoyMtd)}%`, tone: kpis.yoyMtd >= 0 ? 'good' : 'warn' } : null}
           title="sell out del mes"
-          big={fmt.money(kpis.mtdMonto)}
+          big={<Monto v={kpis.mtdMonto} />}
           bigSmall={`${fmt.int(kpis.mtdPiezas)} pz`}
           sub={<>{kpis.mtdPrev > 0 ? <><strong style={{ color: kpis.yoyMtd >= 0 ? P.green : P.red, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{kpis.yoyMtd >= 0 ? '+' : ''}{fmt.money(kpis.mtdMonto - kpis.mtdPrev)}</strong> vs {MESES[mesActual - 1]} {anioPrev}</> : `vs ${anioPrev} sin datos`} · {filas.length} SKUs</>}
         />
@@ -527,7 +528,7 @@ export default function SellOutPcel({ clienteKey = 'pcel' }) {
           eyebrow={`YTD · ${anio}`}
           badge={kpis.yoyYtd != null ? { l: `${kpis.yoyYtd >= 0 ? '+' : ''}${Math.round(kpis.yoyYtd)}%`, tone: kpis.yoyYtd >= 0 ? 'good' : 'warn' } : null}
           title="acumulado del año"
-          big={fmt.money(kpis.ytdMonto)}
+          big={<Monto v={kpis.ytdMonto} />}
           bigSmall={`${fmt.int(kpis.ytdPiezas)} pz`}
           sub={<>{marcaYTD.length} marcas · {familiasInvYTD.length} familias</>}
         />
@@ -598,7 +599,7 @@ function KpiCard({ theme, P, eyebrow, badge, title, big, bigSmall, bigColor, sub
     return { bg: 'rgba(0,113,227,0.12)', color: P.accent };
   };
   return (
-    <div style={{ background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '12px 14px' }}>
+    <CajaMonto style={{ background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '12px 14px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div>
           <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 9.5, textTransform: 'uppercase', letterSpacing: '0.09em', color: theme.textMuted, fontWeight: 600 }}>{eyebrow}</div>
@@ -614,7 +615,7 @@ function KpiCard({ theme, P, eyebrow, badge, title, big, bigSmall, bigColor, sub
         {bigSmall && <span style={{ fontFamily: TYPO.fontText, fontSize: 12, color: theme.textMuted, fontWeight: 500, marginLeft: 4 }}>{bigSmall}</span>}
       </div>
       <div style={{ fontSize: 11, color: theme.textMuted, marginTop: 2 }}>{sub}</div>
-    </div>
+    </CajaMonto>
   );
 }
 
@@ -728,7 +729,7 @@ function InvFamiliaCard({ theme, P, familias, totalStock, totalValor, selected, 
               })() : (
                 <>
                   <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 10.5, textTransform: 'uppercase', letterSpacing: '0.09em', color: theme.textMuted, fontWeight: 600 }}>{hayValor && totalValor > 0 ? 'Costo total' : 'Inventario'}</div>
-                  <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 28, fontWeight: 700, letterSpacing: '-0.025em', color: theme.text, marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>{hayValor && totalValor > 0 ? fmt.money(totalValor) : fmt.int(totalStock)}</div>
+                  <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 28, fontWeight: 700, letterSpacing: '-0.025em', color: theme.text, marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>{hayValor && totalValor > 0 ? <MontoAuto v={totalValor} /> : fmt.int(totalStock)}</div>
                   <div style={{ fontFamily: '"SF Mono", ui-monospace, monospace', fontSize: 12, color: theme.textMuted, marginTop: 2 }}>{hayValor && totalValor > 0 ? `${fmt.int(totalStock)} pz` : 'pz'} · {familias.length}</div>
                 </>
               )}
@@ -842,7 +843,7 @@ function MarcaCard({ theme, P, marcas, totalYTD, selected, onSelect }) {
                 )}
               </div>
               <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 15, fontWeight: 700, letterSpacing: '-0.02em' }}>{m.name}</div>
-              <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 22, fontWeight: 600, letterSpacing: '-0.025em', marginTop: 2 }}>{fmt.money(m.monto)}</div>
+              <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 22, fontWeight: 600, letterSpacing: '-0.025em', marginTop: 2 }}><MontoAuto v={m.monto} /></div>
               <div style={{ fontFamily: TYPO.fontText, fontSize: 10.5, color: 'rgba(255,255,255,0.75)', marginTop: 1 }}>
                 {pct.toFixed(0)}% de la mezcla · {fmt.int(m.piezas)} pz{m.skus ? ` · ${m.skus} SKUs` : ''}
               </div>

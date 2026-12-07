@@ -327,9 +327,9 @@ export default function MarketingCliente({ cliente, clienteKey }) {
         titulo={heroTitulo}
         sub={heroSub}
         stats={[
-          { k: 'Invertido YTD', v: money(anual.ytd), sub: `${anio}` },
+          { k: 'Invertido YTD', monto: anual.ytd, sub: `${anio}` },
           { k: 'Actividades', v: `${anual.total} · ${anual.activas}`, sub: 'total · activas' },
-          { k: 'Inversión del mes', v: money(totales.inversion), sub: `${totales.actividades} en ${MESES_CORTOS[mesSel - 1]}` },
+          { k: 'Inversión del mes', monto: totales.inversion, sub: `${totales.actividades} en ${MESES_CORTOS[mesSel - 1]}` },
         ]}
       />
 
@@ -337,14 +337,14 @@ export default function MarketingCliente({ cliente, clienteKey }) {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: 8 }}>
         <KpiCard
           eyebrow="Sell-out en promo" badge={{ l: 'Global', tone: 'gray' }}
-          big={promo.loading ? '…' : promoOn ? money(enPromo) : '—'}
+          {...(promo.loading ? { big: '…' } : { monto: promoOn ? enPromo : null })}
           bigSmall={promo.loading ? '' : promoOn ? `vs ${money(fueraPromo)} fuera` : 'sin campaña activa'}
           sub={promo.loading ? 'Cargando…' : promoOn ? `${p.campania || 'Campaña'} · ${fmtNum(p.skus_campania)} SKUs · mes actual` : `Fuera de promo ${money(fueraPromo)} · mes actual`}
           progress={promoOn ? sharePromo : undefined} progressColor={theme.accent}
         />
         <KpiCard
           eyebrow="Costo por actividad" badge={{ l: `${anio}`, tone: 'gray' }}
-          big={anual.costoPorActividad != null ? money(anual.costoPorActividad) : '—'}
+          monto={anual.costoPorActividad ?? null}
           bigSmall={anual.total ? `${anual.total} act.` : ''}
           sub={anual.total ? `${fmtMXN(anual.inversion)} ÷ ${anual.total} ${anual.total === 1 ? 'actividad' : 'actividades'}` : 'Sin actividades en el año'}
         />

@@ -180,7 +180,7 @@ export default function ProyectosAbasto({ inicial = null }) {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: 10 }}>
         <KpiCard eyebrow="Proyectos activos" big={int(r.proyectos)} bigSmall={r.enRiesgo ? `· ${r.enRiesgo} en riesgo` : null}
           sub={`${r.confirmados} confirmados · ${horizonte[0].label}–${horizonte.at(-1).label}`} />
-        <KpiCard eyebrow="Monto comprometido" big={moneyCompact(r.monto || 0)} bigSmall={r.montoMesActual ? `· ${moneyCompact(r.montoMesActual)} este mes` : null} sub={`${int(r.piezas)} pz · ${moneyCompact(r.montoConfirmado || 0)} confirmado${r.sinPrecio ? ` · ${r.sinPrecio} línea${r.sinPrecio === 1 ? '' : 's'} sin precio` : ''}`} />
+        <KpiCard eyebrow="Monto comprometido" monto={r.monto || 0} bigSmall={r.montoMesActual ? `· ${moneyCompact(r.montoMesActual)} este mes` : null} sub={`${int(r.piezas)} pz · ${moneyCompact(r.montoConfirmado || 0)} confirmado${r.sinPrecio ? ` · ${r.sinPrecio} línea${r.sinPrecio === 1 ? '' : 's'} sin precio` : ''}`} />
         <KpiCard eyebrow="% cubierto" big={pctCorto(r.cubiertoPct)} progress={r.cubiertoPct ?? 0}
           sub="Inventario disponible + tránsito que llega a tiempo" />
         <KpiCard eyebrow="SKUs por comprar" big={int(r.skusPorComprar)} bigSmall={r.piezasPorComprar ? `· ${int(r.piezasPorComprar)} pz` : null}

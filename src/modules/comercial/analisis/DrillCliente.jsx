@@ -142,11 +142,11 @@ export default function DrillCliente({ cliente, anio, mesMax, modo, verSensible,
       )}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: 8 }}>
         {/* Venta neta ya no va en la tabla (cabía a costa del ancho): vive aquí y en el Excel. */}
-        <KpiCard eyebrow={`Venta neta · ${periodoLbl}`} big={money(cliente.cur.venta_neta)}
+        <KpiCard eyebrow={`Venta neta · ${periodoLbl}`} monto={cliente.cur.venta_neta}
           bigSmall={cliente.cur.fact_neta ? `${pct(pctDe(cliente.cur.venta_neta, cliente.cur.fact_neta), 0)} de la fact. neta` : ''}
           sub={cliente.pctCuota == null ? 'sin cuota cargada' : `cuota ${moneyFull(cliente.cuota)} · ${pct(cliente.pctCuota, 0)} de alcance`} />
-        <KpiCard eyebrow="Mejor mes · últimos 12" big={kpis.mejor ? money(kpis.mejor.fact_neta) : '—'} bigSmall={kpis.mejor ? `${MESES[kpis.mejor.mes - 1]} ${kpis.mejor.anio}` : ''} sub="fact. neta" />
-        <KpiCard eyebrow="Promedio mensual" big={money(kpis.prom)} bigSmall={`${kpis.mesesConCompra} de 12 meses con compra`} sub={cliente.ocasional ? 'compra ocasional' : 'cliente recurrente'} />
+        <KpiCard eyebrow="Mejor mes · últimos 12" monto={kpis.mejor ? kpis.mejor.fact_neta : null} bigSmall={kpis.mejor ? `${MESES[kpis.mejor.mes - 1]} ${kpis.mejor.anio}` : ''} sub="fact. neta" />
+        <KpiCard eyebrow="Promedio mensual" monto={kpis.prom} bigSmall={`${kpis.mesesConCompra} de 12 meses con compra`} sub={cliente.ocasional ? 'compra ocasional' : 'cliente recurrente'} />
         <KpiCard eyebrow="Último mes con compra" big={cliente.ultimaCompra ? `${MESES[cliente.ultimaCompra.mes - 1]} ${cliente.ultimaCompra.anio}` : '—'} sub={cliente.ultimaCompra ? `${money(cliente.mensual.get(idxMes(cliente.ultimaCompra.anio, cliente.ultimaCompra.mes))?.fact_neta)} ese mes` : 'sin compras'} />
       </div>
 

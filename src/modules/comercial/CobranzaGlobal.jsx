@@ -51,15 +51,15 @@ export default function CobranzaGlobal({ onNavegar }) {
       <Hero eyebrow={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>Cobranza · {t.corte ? `corte ${fechaCorta(t.corte)}` : 'sin corte'}<span style={{ textTransform: 'none', letterSpacing: 0 }}><FrescuraPill fuentes={['estados_cuenta']} inverso /></span></span>}
         titulo={fraseCobranza(t, $c)} sub={`${cls.filter((c) => !c.sinDatos).length} clientes con estado de cuenta · ${int(t.nVencidas)} facturas vencidas · ${$c(t.porVencer30)} por vencer en 30 días`}
         stats={[
-          { k: 'Cartera total', v: $c(t.saldo), sub: t.dSaldo != null ? `${signo(t.dSaldo)} vs corte anterior` : '' },
-          { k: 'Vencido', v: $c(t.vencido), sub: `${Math.round(t.pctVencido)} % de la cartera${t.dVencido != null ? ` · ${signo(t.dVencido)}` : ''}`, color: t.vencido > 0 ? '#FF6961' : undefined },
+          { k: 'Cartera total', monto: t.saldo, sub: t.dSaldo != null ? `${signo(t.dSaldo)} vs corte anterior` : '' },
+          { k: 'Vencido', monto: t.vencido, sub: `${Math.round(t.pctVencido)} % de la cartera${t.dVencido != null ? ` · ${signo(t.dVencido)}` : ''}`, color: t.vencido > 0 ? '#FF6961' : undefined },
           { k: 'DSO', v: t.dso != null ? `${t.dso} d` : '—', sub: 'edad ponderada por saldo' },
-          { k: 'Vence en 7 días', v: $c(t.porVencer7), sub: `${$c(t.porVencer30)} en 30 días` },
+          { k: 'Vence en 7 días', monto: t.porVencer7, sub: `${$c(t.porVencer30)} en 30 días` },
         ]} />
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 8 }}>
         {cls.map((c) => (
-          <KpiCard key={c.key} eyebrow={`${c.nombre}${c.corte ? ` · ${fechaCorta(c.corte)}` : ''}`} big={c.sinDatos ? '—' : $c(c.saldo)} bigColor={c.pctVencido > 25 ? theme.red : undefined}
+          <KpiCard key={c.key} eyebrow={`${c.nombre}${c.corte ? ` · ${fechaCorta(c.corte)}` : ''}`} monto={c.sinDatos ? null : c.saldo} bigColor={c.pctVencido > 25 ? theme.red : undefined}
             badge={c.sinDatos ? { l: 'sin estado de cuenta', tone: 'gray' } : c.vencido > 0 ? { l: `${$c(c.vencido)} vencido · ${Math.round(c.pctVencido)}%`, tone: c.pctVencido > 15 ? 'red' : 'orange' } : { l: 'al corriente', tone: 'green' }}
             progress={c.usoLinea ?? undefined}
             sub={c.sinDatos ? 'carga el estado de cuenta en el importador' : [c.dso != null ? `DSO ${c.dso} d (plazo ${c.plazo})` : null, c.lineaMxn ? `línea ${$c(c.lineaMxn)} · ${Math.round(c.usoLinea)} % usada` : 'sin línea cargada', c.porVencer7 > 0 ? `${$c(c.porVencer7)} vencen en 7 d` : null].filter(Boolean).join(' · ')}
@@ -69,7 +69,7 @@ export default function CobranzaGlobal({ onNavegar }) {
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 8 }}>
         {TRAMOS.map((tr) => { const b = t.aging[tr.id]; const on = tramo === tr.id; return (
-          <KpiCard key={tr.id} eyebrow={`Vencido ${tr.label}`} big={$c(b.monto)} bigSmall={`${int(b.n)} fact.`} badge={{ l: t.vencido > 0 ? `${Math.round((b.monto / t.vencido) * 100)} % del vencido` : '—', tone: b.monto > 0 ? tr.tone : 'gray' }}
+          <KpiCard key={tr.id} eyebrow={`Vencido ${tr.label}`} monto={b.monto} bigSmall={`${int(b.n)} fact.`} badge={{ l: t.vencido > 0 ? `${Math.round((b.monto / t.vencido) * 100)} % del vencido` : '—', tone: b.monto > 0 ? tr.tone : 'gray' }}
             progress={t.vencido > 0 ? (b.monto / t.vencido) * 100 : 0} sub={on ? 'filtrando la tabla · toca para quitar' : 'toca para filtrar la tabla'} onClick={() => { setTramo(on ? null : tr.id); setVista('vencidas'); }} style={on ? { outline: `2px solid ${theme.accent}` } : undefined} />
         ); })}
       </div>

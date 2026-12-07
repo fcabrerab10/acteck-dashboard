@@ -268,8 +268,8 @@ export default function SellOutGlobal() {
         titulo={fraseHero(totalesGlobal, anio, mes, activas, conFuente)}
         sub={subHero(canales, totalesGlobal, activas, conFuente, caen, conInvNombres)}
         stats={[
-          { k: `Sell out ${mesLbl}`, v: fmtMoney(totalesGlobal.importe), sub: `${totalesGlobal.yoy == null ? 'sin comparativo' : `${fmtSigno(totalesGlobal.yoy)} vs ${anio - 1}`} · ${fmtInt(totalesGlobal.cantidad)} pz` },
-          { k: `YTD ${anio}`, v: fmtMoney(totalesGlobal.ytd), sub: totalesGlobal.yoyYtd == null ? `sin ${anio - 1}` : `${fmtSigno(totalesGlobal.yoyYtd)} vs ${anio - 1}` },
+          { k: `Sell out ${mesLbl}`, monto: totalesGlobal.importe, sub: `${totalesGlobal.yoy == null ? 'sin comparativo' : `${fmtSigno(totalesGlobal.yoy)} vs ${anio - 1}`} · ${fmtInt(totalesGlobal.cantidad)} pz` },
+          { k: `YTD ${anio}`, monto: totalesGlobal.ytd, sub: totalesGlobal.yoyYtd == null ? `sin ${anio - 1}` : `${fmtSigno(totalesGlobal.yoyYtd)} vs ${anio - 1}` },
           { k: 'Sell out / sell in', v: totalesGlobal.soSi == null ? '—' : fmtPct(totalesGlobal.soSi), sub: 'del mes' },
           { k: 'Cuentas en cuota', v: `${fmtInt(totalesGlobal.enCuota)} de ${fmtInt(totalesGlobal.conCuota)}`,
             sub: totalesGlobal.pctCuota == null ? 'sin cuota cargada' : `${fmtPct(totalesGlobal.pctCuota)} de su cuota · con venta neta` },
@@ -282,7 +282,7 @@ export default function SellOutGlobal() {
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 8 }}>
         <KpiCard eyebrow="Inventario en clientes" badge={{ l: `${totalesGlobal.conInventario} clientes`, tone: 'blue' }}
-          big={fmtMoney(totalesGlobal.invValor)} bigSmall={`${fmtInt(totalesGlobal.invPiezas)} pz`}
+          monto={totalesGlobal.invValor} bigSmall={`${fmtInt(totalesGlobal.invPiezas)} pz`}
           sub={semanasTexto(filasBase)} />
         <KpiCard eyebrow={`Clientes finales · ${mesLbl}`} badge={kpiBadge(filasBase, 'cfNuevos', '+', 'nuevos')}
           big={fmtInt(sumar(filasBase, 'clientesFinales'))} bigSmall="en el mes"
@@ -292,7 +292,7 @@ export default function SellOutGlobal() {
           sub={`${fmtInt(sumar(filasBase, 'vendRecurrentes'))} venden los últimos 3 meses · ${fmtInt(sumar(filasBase, 'vendNuevos'))} nuevos · ${fmtInt(sumar(filasBase, 'vendPerdidos'))} perdidos`} />
         <KpiCard eyebrow="Sin estado / sin cliente final"
           badge={totalesGlobal.pctSinEstado != null ? { l: fmtPct(totalesGlobal.pctSinEstado), tone: totalesGlobal.pctSinEstado > 25 ? 'orange' : 'gray' } : undefined}
-          big={fmtMoney(totalesGlobal.sinEstado)} bigSmall="del mayoreo"
+          monto={totalesGlobal.sinEstado} bigSmall="del mayoreo"
           bigColor={totalesGlobal.pctSinEstado > 25 ? theme.orange : undefined}
           sub={sinDatoTexto(filasBase)} />
       </div>

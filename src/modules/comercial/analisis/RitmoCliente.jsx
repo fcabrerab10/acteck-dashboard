@@ -56,7 +56,7 @@ export function RitmoClienteVista({ r, meta, cargando = false, ocasional = false
           sub={`${r.prevDias} día${r.prevDias === 1 ? '' : 's'} con compra en ${r.mesPrevLbl}`} />
         <KpiCard eyebrow="Lleva sin comprar" badge={{ l: est.label, tone: est.tone }} big={`${c.lleva} d`} bigColor={tonoColor[est.tone] || theme.text}
           bigSmall={fraseEstado(c)} sub={`última: ${fechaCorta(c.ultima)}, ${money(r.ultimaMonto)}`} />
-        <KpiCard eyebrow="Ticket ⌀ por día de compra" big={money(c.ticket)} bigSmall={`${c.compras} días con compra`}
+        <KpiCard eyebrow="Ticket ⌀ por día de compra" monto={c.ticket} bigSmall={`${c.compras} días con compra`}
           sub={r.ticketPrev != null ? `ticket de ${r.mesPrevLbl}: ${money(r.ticketPrev)}` : `sin compras en ${r.mesPrevLbl}`} />
         <KpiCard eyebrow={`${cap(r.mesLbl)} a mismo día vs ${r.mesPrevLbl}`} big={c.vsPrev == null ? '—' : signo(c.vsPrev, 0)} bigColor={c.vsPrev == null ? undefined : c.vsPrev >= 0 ? theme.green : theme.red}
           bigSmall={c.vsPrev == null ? (c.prev > 0 ? '' : `en ${r.mesPrevLbl} nada a mismo día`) : ''}

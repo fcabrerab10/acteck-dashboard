@@ -46,9 +46,9 @@ export default function HomeClienteV3({ cliente, clienteKey, onUploadComplete, o
   const dias = r.diasInv;
 
   const stats = [
-    { k: `MTD · ${MESES[mesActual - 1]}`, v: $c(r.siMes), sub: r.pctCuota != null ? `${Math.round(r.pctCuota)}% de cuota ideal` : 'sin cuota' },
-    { k: `YTD ${anio}`, v: $c(r.ytd), sub: [r.pctYtd != null ? `${Math.round(r.pctYtd)}% cuota` : null, signo(r.yoyYtd, 1) ? `${signo(r.yoyYtd, 1)} YoY` : null].filter(Boolean).join(' · ') || '—' },
-    { k: r.soCerrado ? `Sell Out · ${MESES[r.soCerrado.mes - 1]}` : 'Sell Out', v: r.soCerrado ? $c(r.soCerrado.monto) : '—', sub: r.soCerrado?.yoy != null ? `${signo(r.soCerrado.yoy, 1)} YoY` : 'último mes cerrado', color: r.soCerrado?.yoy == null ? undefined : r.soCerrado.yoy >= 0 ? theme.green : theme.red },
+    { k: `MTD · ${MESES[mesActual - 1]}`, monto: r.siMes, sub: r.pctCuota != null ? `${Math.round(r.pctCuota)}% de cuota ideal` : 'sin cuota' },
+    { k: `YTD ${anio}`, monto: r.ytd, sub: [r.pctYtd != null ? `${Math.round(r.pctYtd)}% cuota` : null, signo(r.yoyYtd, 1) ? `${signo(r.yoyYtd, 1)} YoY` : null].filter(Boolean).join(' · ') || '—' },
+    { k: r.soCerrado ? `Sell Out · ${MESES[r.soCerrado.mes - 1]}` : 'Sell Out', monto: r.soCerrado ? r.soCerrado.monto : null, sub: r.soCerrado?.yoy != null ? `${signo(r.soCerrado.yoy, 1)} YoY` : 'último mes cerrado', color: r.soCerrado?.yoy == null ? undefined : r.soCerrado.yoy >= 0 ? theme.green : theme.red },
   ];
 
   const bloques = {
@@ -77,11 +77,11 @@ export default function HomeClienteV3({ cliente, clienteKey, onUploadComplete, o
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8 }}>
         <KpiCard eyebrow={`Cuota · ${MESES[mesActual - 1]}`} badge={{ l: r.pctCuota != null ? `${Math.round(r.pctCuota)}% ideal` : 'sin cuota', tone: pctCuotaTone }}
-          big={$c(r.siMes)} bigSmall={r.cuota.ideal ? `de ${$c(r.cuota.ideal)}` : ''}
+          monto={r.siMes} bigSmall={r.cuota.ideal ? `de ${$c(r.cuota.ideal)}` : ''}
           sub={r.cuota.min ? `mín ${$c(r.cuota.min)} (${r.pctMin != null ? Math.round(r.pctMin) : 0}%) · ${r.siMes >= r.cuota.ideal ? 'cuota ideal cumplida' : `faltan ${$c(r.cuota.ideal - r.siMes)}`}` : 'sin cuota mínima cargada'}
           progress={r.pctCuota ?? 0} progressSecondary={r.pctMin ?? undefined} onClick={ir('sellIn')} />
         <KpiCard eyebrow={r.soCerrado ? `Sell Out · ${MESES[r.soCerrado.mes - 1]}` : 'Sell Out'} badge={r.soCerrado?.yoy != null ? { l: `${signo(r.soCerrado.yoy)} YoY`, tone: toneDe(r.soCerrado.yoy) } : undefined}
-          big={r.soCerrado ? $c(r.soCerrado.monto) : '—'} bigSmall={`MTD ${$c(r.soMtd)}`}
+          monto={r.soCerrado ? r.soCerrado.monto : null} bigSmall={`MTD ${$c(r.soMtd)}`}
           sub={`YTD ${$c(r.soYtd)}${r.ratio != null ? ` · ratio SO/SI ${Math.round(r.ratio)}%` : ''}${r.soMtdPrev > 0 ? ` · MTD ${anio - 1}: ${$c(r.soMtdPrev)}` : ''}`}
           onClick={ir('estrategia')} />
         <KpiCard eyebrow="Inventario del cliente" badge={{ l: dias == null ? 'sin datos' : dias > META_INV_DIAS ? `▲${dias - META_INV_DIAS}d vs meta` : 'en meta', tone: dias == null ? 'gray' : dias > META_INV_DIAS ? 'orange' : 'green' }}
@@ -89,7 +89,7 @@ export default function HomeClienteV3({ cliente, clienteKey, onUploadComplete, o
           sub={`${$c(r.inv.valor)} · ${r.inv.skus} SKUs${r.inv.semana ? ` · semana ${r.inv.semana}` : ''}${r.criticos.length ? ` · ${r.criticos.length} críticos` : ''}`}
           progress={dias != null ? Math.min(100, (dias / META_INV_DIAS) * 100) : undefined} progressColor={dias != null && dias > META_INV_DIAS ? theme.orange : theme.green} onClick={ir('estrategia')} />
         <KpiCard eyebrow="Pagos y rebates" badge={r.pagos.vencidos.length ? { l: `${r.pagos.vencidos.length} vencido${r.pagos.vencidos.length > 1 ? 's' : ''}`, tone: 'red' } : { l: `${r.pagos.n} pendiente${r.pagos.n === 1 ? '' : 's'}`, tone: r.pagos.n ? 'orange' : 'green' }}
-          big={$c(r.pagos.total)} bigSmall="por pagar"
+          monto={r.pagos.total} bigSmall="por pagar"
           sub={r.pagos.proximo ? `próximo ${fecha(r.pagos.proximo.fecha_compromiso)} · ${r.pagos.proximo.concepto || r.pagos.proximo.categoria} ${$c(r.pagos.proximo.monto)}` : r.pagos.n ? 'sin fecha compromiso' : 'sin pagos pendientes'}
           onClick={ir('pagos')} />
       </div>

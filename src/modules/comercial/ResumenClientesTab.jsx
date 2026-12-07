@@ -90,7 +90,7 @@ export default function ResumenClientesTab({ onDrillDown }) {
           sub={narrativaHero(consolidado, resumenes, periodo)}
           dot={consolidado.cumplIdeal != null && consolidado.cumplIdeal < 80}
           stats={[
-            { k: 'YTD acumulado', v: fmtCompact(consolidado.siYTD), sub: `${periodo.anio} a ${labelPeriodo(periodo).split(' ')[0]}` },
+            { k: 'YTD acumulado', monto: consolidado.siYTD, sub: `${periodo.anio} a ${labelPeriodo(periodo).split(' ')[0]}` },
             ...(consolidado.cumplYTDIdeal != null ? [{ k: 'Cuota YTD', v: fmtPct(consolidado.cumplYTDIdeal), sub: consolidado.algunaDoble && consolidado.cumplYTDMin != null ? `${fmtPct(consolidado.cumplYTDMin)} de la mínima` : 'de la ideal', color: colCumpl(consolidado.cumplYTDIdeal) }] : []),
             ...(share.shareMes != null ? [{ k: 'Share vs empresa', v: fmtPct(share.shareMes), sub: share.shareYTD != null ? `YTD ${fmtPct(share.shareYTD)}` : null }] : []),
           ]}
@@ -100,10 +100,10 @@ export default function ResumenClientesTab({ onDrillDown }) {
           sub={<><strong style={{ color: theme.text }}>{fmtCompact(consolidado.siMes)}</strong> / {fmtCompact(consolidado.cuotaIdeal)}{consolidado.algunaDoble && consolidado.cumplMin != null && <> · {fmtPct(consolidado.cumplMin)} de la mínima</>}</>}
           progress={consolidado.cumplIdeal ?? undefined} progressSecondary={consolidado.algunaDoble && consolidado.cumplMin != null ? Math.min(100, consolidado.cumplMin) : undefined} />
         <KpiCard eyebrow="Cobranza" badge={consolidado.saldoVencido > 0 ? { l: `${fmtPct(consolidado.pctVencido, 1)} vencido`, tone: consolidado.pctVencido > 15 ? 'red' : 'orange' } : { l: 'al día', tone: 'green' }}
-          big={fmtCompact(consolidado.saldoVencido)} bigColor={consolidado.saldoVencido > 100000 ? red : theme.text}
+          monto={consolidado.saldoVencido} bigColor={consolidado.saldoVencido > 100000 ? red : theme.text}
           sub={<><strong style={{ color: theme.text }}>{fmtInt(consolidado.facturasAbiertas)} facturas</strong> abiertas · saldo {fmtCompact(consolidado.saldoActual)}</>} />
         <KpiCard eyebrow="Sell Out del mes" badge={consolidado.soYoY != null ? { l: `${consolidado.soYoY >= 0 ? '↑' : '↓'} ${Math.abs(consolidado.soYoY).toFixed(0)}% YoY`, tone: consolidado.soYoY >= 0 ? 'green' : 'red' } : null}
-          big={fmtCompact(consolidado.soMes)}
+          monto={consolidado.soMes}
           sub={consolidado.siMes > 0 && consolidado.soMes > 0 ? <><strong style={{ color: theme.text }}>{fmtPct((consolidado.soMes / consolidado.siMes) * 100)}</strong> del sell in mensual</> : 'Sin sell out registrado aún'} />
         <KpiCard eyebrow="Cobertura" big={consolidado.coberturaProm != null ? `${consolidado.coberturaProm}d` : '—'}
           bigColor={consolidado.coberturaProm == null ? theme.text : consolidado.coberturaProm < 30 ? red : theme.text}

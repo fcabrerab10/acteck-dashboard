@@ -322,3 +322,7 @@ html:is([data-contenido="angosto"], [data-contenido="medio"]) .tabla-sku > table
 html:is([data-contenido="angosto"], [data-contenido="medio"]) .tabla-sku > table > tbody > tr > td:nth-child(n+3):not([colspan]) > span { padding-left: 3px !important; padding-right: 3px !important; min-width: 0 !important; }
 html:is([data-contenido="angosto"], [data-contenido="medio"]) .tabla-sku > table > thead > tr:first-child > th:first-child { width: 98px !important; }
 html:is([data-contenido="angosto"], [data-contenido="medio"]) .tabla-sku > table > thead th button > svg { display: none; }
+
+/* Cifra completa si cabe (kit/Monto.jsx): mientras se prueba el número completo, la fila de la tarjeta deja bajar
+   de renglón el dato chico, igual que cuando el número completo se queda. */
+[data-probando] .kit-kpi-fila { flex-wrap: wrap !important; }
