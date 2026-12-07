@@ -4997,6 +4997,17 @@ test('4.19.155 «Hoy en Acteck»: los barcos que llegan antes primero', () => {
   assert.deepEqual(barcosProximos([null, 3, { id: 'X' }]).map((b) => b.id), ['X']);
 });
 
+test('Pulido «Hoy en Acteck»: contenedor en el puerto con arribo programado', () => {
+  const { hoyBarcoTexto } = MODELO;
+  assert.equal(hoyBarcoTexto({ alPuerto: -3, arribo: '2026-12-17', llegaEnDias: 10 }), 'en el puerto · al CEDIS en 10 d');
+  assert.equal(hoyBarcoTexto({ alPuerto: 0, arribo: '2026-12-08', llegaEnDias: 1 }), 'en el puerto · al CEDIS mañana');
+  assert.equal(hoyBarcoTexto({ alPuerto: -1, arribo: '2026-12-07', llegaEnDias: 0 }), 'en el puerto · al CEDIS hoy');
+  assert.equal(hoyBarcoTexto({ alPuerto: 4, arribo: '2026-12-20', llegaEnDias: 13 }), 'llega en 13 d', 'aún en el mar: como antes');
+  assert.equal(hoyBarcoTexto({ alPuerto: -2, llegaEnDias: -2 }), '2 d tarde', 'sin arribo: ETA vencida como antes');
+  assert.equal(hoyBarcoTexto({ llegaEnDias: 5 }), 'llega en 5 d', 'sin alPuerto: como antes');
+  assert.equal(hoyBarcoTexto(null), 'sin ETA');
+});
+
 test('4.19.162 Puerto: barcosProximos ordena por la ETA del puerto (como la escena y la Cadena)', () => {
   const { barcosProximos } = MODELO;
   const bs = [{ id: 'CEDIS3', alPuerto: 2, llegaEnDias: 3 }, { id: 'ADUANA', alPuerto: -5, llegaEnDias: 10 }, { id: 'SINPUERTO', llegaEnDias: 1 }, { id: 'NADA', alPuerto: null, llegaEnDias: null }];

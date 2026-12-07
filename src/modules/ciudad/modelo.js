@@ -1160,6 +1160,15 @@ export function barcosProximos(barcos, n = 3) {
     .slice(0, Math.max(0, n)).map(([b]) => b);
 }
 
+// Pulido: «Hoy en Acteck» decía «llega en 10 d» (días al CEDIS) de un contenedor con la ETA del puerto vencida y arribo al CEDIS
+// programado (aduana), que `barcosProximos()` pone arriba y la escena ya atraca; parecía el más lejano encabezando la lista. Ahora
+// «en el puerto · al CEDIS en 10 d». Sin `alPuerto` o sin arribo, como antes (`llegaBarco(llegaEnDias)`).
+export function hoyBarcoTexto(b) {
+  const ap = b?.alPuerto, d = b?.llegaEnDias;
+  if (b && b.arribo && Number.isFinite(ap) && ap <= 0 && Number.isFinite(d) && d >= 0) return `en el puerto · ${llegaBarco(d).replace(/^llega /, 'al CEDIS ')}`;
+  return llegaBarco(d);
+}
+
 // 4.19.158: «Sin movimiento registrado hoy» de «Hoy en Acteck» sólo miraba camiones y barcos: con contenedores descargando en el
 // CEDIS (y ni camiones ni barcos) decía que no había movimiento mientras el letrero del CEDIS y las misiones «Descargar …» sí.
 // Cuenta también las tarimas y el conteo completo del puerto (las listas vienen recortadas para dibujar).
