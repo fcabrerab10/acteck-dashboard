@@ -4266,7 +4266,7 @@ export function construirModelo(d, hoy = new Date()) {
   });
 
   const clientesFinales = distritos.reduce((s, x) => s + (x.clientesFinales?.n || 0), 0);
-  const kpis = { clientesFinales, cartera: [...carteraPor.entries()].map(([k, c]) => ({ cuenta: k, ...c })), tiendas: distritos.reduce((s, x) => s + x.tiendas.filter((t) => !t.reparto).length, 0), tiendasVendieron: distritos.reduce((s, x) => s + x.tiendas.filter((t) => t.vendio && !t.reparto).length, 0), ciudades: distritos.length, barcos: puerto.conteo.navegando /* 4.19.133: todos, no los 12 dibujados */, camiones: camionesTodos.length /* 4.19.135: todos, no los 14 dibujados */, vendedores: vendedoresRuta.length, enLinea: virtuales.length };
+  const kpis = { clientesFinales, cartera: [...carteraPor.entries()].map(([k, c]) => ({ cuenta: k, ...c })), tiendas: distritos.reduce((s, x) => s + x.tiendas.filter((t) => !t.reparto).length, 0), tiendasVendieron: distritos.reduce((s, x) => s + x.tiendas.filter((t) => t.vendio && !t.reparto).length, 0), ciudades: distritos.length, barcos: navegandoDe(puerto.conteo) /* 4.19.133: todos, no los 12 dibujados; 4.19.160: sólo los que siguen en el mar, como la tarjeta y la Cadena */, camiones: camionesTodos.length /* 4.19.135: todos, no los 14 dibujados */, vendedores: vendedoresRuta.length, enLinea: virtuales.length };
   const banco = resumenBanco(kpis.cartera, d.pagos, hoyIso, d.reglasPagos); const torre = resumenTorre(d.forecast, d.avisosForecast, hoyIso);
   return { hoyIso, anio, mes, oficina, cedis, puerto, ocDetenidas: (d.alertasOc || []).length, banco, torre, distritos, camiones, camionesTodos, vendedoresRuta, kpis, origen: posDe(ORIGEN), puertoPos: posDe(CIUDADES.MANZANILLO) };
 }

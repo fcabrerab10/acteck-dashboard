@@ -4610,7 +4610,8 @@ test('Cadena, cintas y KPI del puerto sobre todos los contenedores (4.19.133)', 
   for (let i = 0; i < 11; i++) contenedores.push({ contenedor: `T${i}`, estatus: 'EN CEDIS', piezas: 10, etd: f(-40), eta_puerto: f(-5), arribo_cedis: f(-1) });
   const m = construirModelo({ contenedores }, hoy);
   assert.equal(m.puerto.barcos.length, 12, 'se siguen dibujando 12');
-  assert.equal(m.kpis.barcos, 20, 'el KPI «Contenedores» cuenta los 20');
+  assert.equal(m.kpis.barcos, 15, 'el KPI «Contenedores» cuenta todos los que siguen en el mar (no los 12 dibujados; 4.19.160: sin los 5 que ya llegaron al puerto, como «En el mar» y la tarjeta)');
+  assert.equal(m.kpis.barcos, Number(Object.fromEntries(MODELO.tarjetaDe({ tipo: 'puerto' }, m).numeros).Navegando), 'KPI = «Navegando» de la tarjeta');
   const t = Object.fromEntries(cadenaSuministro(m).tramos.map((x) => [x.clave, x]));
   assert.equal(t.mar.volumen, '15 barcos · 150 pz');
   assert.equal(t.puerto.volumen, '3 con ETA vencida · 2 llegan hoy · 11 recién llegados');
