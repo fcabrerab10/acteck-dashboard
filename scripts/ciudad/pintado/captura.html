@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Captura · Acteck Ciudad</title>
+<style>html,body{margin:0;background:#222;color:#eee;font:13px -apple-system,sans-serif}#e{position:fixed;top:8px;left:8px;z-index:2;background:#000a;padding:6px 10px;border-radius:6px}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://esm.sh/three@0.170.0",
+  "three/addons/": "https://esm.sh/three@0.170.0/examples/jsm/",
+  "3d-tiles-renderer": "https://esm.sh/3d-tiles-renderer@0.5.4?external=three",
+  "3d-tiles-renderer/plugins": "https://esm.sh/3d-tiles-renderer@0.5.4/plugins?external=three",
+  "3d-tiles-renderer/core/plugins": "https://esm.sh/3d-tiles-renderer@0.5.4/core/plugins?external=three"
+} }
+</script>
+</head>
+<body>
+<div id="e">Preparando…</div>
+<script type="module">
+// Cámara ortográfica como la de Mini World: azimut 36° (horario), elevación 45°, 4 px por metro, cuadros de 1024 px.
+// Cuadro (r, c) centrado en el pixel global ((c + .5) * 1024, (r + .5) * 1024) respecto al ancla.
+import * as THREE from 'three';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { TilesRenderer } from '3d-tiles-renderer';
+import { GoogleCloudAuthPlugin } from '3d-tiles-renderer/core/plugins';
+import { GLTFExtensionsPlugin, ReorientationPlugin } from '3d-tiles-renderer/plugins';
+
+const LLAVE = '__GOOGLE_KEY__';
+const LUGARES = {
+  acteck: { lat: 20.73884, lon: -103.38790, h: 1580 },
+  manzanillo: { lat: 19.0706, lon: -104.2898, h: 0 },
+};
+const q = new URLSearchParams(location.search);
+const L = LUGARES[q.get('lugar') || 'acteck'];
+const R0 = +(q.get('r0') ?? -1), R1 = +(q.get('r1') ?? 1), C0 = +(q.get('c0') ?? -1), C1 = +(q.get('c1') ?? 1);
+const PX = 1024, PPM = 4, AZ = 36 * Math.PI / 180, EL = 45 * Math.PI / 180;
+const e = (t) => { document.getElementById('e').textContent = t; };
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(PX, PX); renderer.setClearColor(0x6f8fa8);
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.add(new THREE.AmbientLight(0xffffff, 3));
+const m = PX / PPM / 2;   // media anchura del cuadro en metros
+const cam = new THREE.OrthographicCamera(-m, m, m, -m, 1, 6000);
+
+const tiles = new TilesRenderer();
+tiles.registerPlugin(new GoogleCloudAuthPlugin({ apiToken: LLAVE, autoRefreshToken: true }));
+tiles.registerPlugin(new GLTFExtensionsPlugin({ dracoLoader: new DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/') }));
+tiles.registerPlugin(new ReorientationPlugin({ lat: L.lat * THREE.MathUtils.DEG2RAD, lon: L.lon * THREE.MathUtils.DEG2RAD, height: L.h, up: '+y', recenter: true }));
+tiles.errorTarget = 2;
+tiles.setCamera(cam); tiles.setResolutionFromRenderer(cam, renderer);
+scene.add(tiles.group);
+
+// Marco local tras reorientar: x = Este, y = arriba, z = Sur (Norte = -z).
+const R = [Math.cos(AZ), Math.sin(AZ)], F = [-Math.sin(AZ), Math.cos(AZ)];   // (E, N)
+function colocar(r, c) {
+  const sx = (c + .5) * PX, sy = (r + .5) * PX;
+  const a = sx / PPM, b = -sy / PPM / Math.sin(EL);
+  const E = a * R[0] + b * F[0], N = a * R[1] + b * F[1];
+  const objetivo = new THREE.Vector3(E, 0, -N);
+  const dir = new THREE.Vector3(F[0] * Math.cos(EL), -Math.sin(EL), -F[1] * Math.cos(EL)).normalize();
+  cam.position.copy(objetivo).addScaledVector(dir, -3000);
+  cam.up.set(0, 1, 0); cam.lookAt(objetivo);
+  cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+}
+const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+async function hastaCargar() {
+  let quieto = 0;
+  for (let i = 0; i < 600 && quieto < 8; i++) {
+    tiles.update(); renderer.render(scene, cam);
+    const s = tiles.stats || {};
+    const ocupado = (s.downloading || 0) + (s.parsing || 0) + (s.queued || 0);
+    quieto = ocupado === 0 ? quieto + 1 : 0;
+    await espera(250);
+  }
+}
+const lista = [];
+for (let r = R0; r <= R1; r++) for (let c = C0; c <= C1; c++) lista.push([r, c]);
+for (const [i, [r, c]] of lista.entries()) {
+  colocar(r, c); e(`Cuadro ${i + 1}/${lista.length} (r${r} c${c}) · cargando el 3D…`);
+  await hastaCargar(); renderer.render(scene, cam);
+  const nombre = `${q.get('lugar') || 'acteck'}_r${r}_c${c}.png`;
+  await fetch('/guardar?nombre=' + nombre, { method: 'POST', body: renderer.domElement.toDataURL('image/png') });
+}
+e(`Listo: ${lista.length} cuadros guardados`); document.title = 'LISTO';
+</script>
+</body>
+</html>
