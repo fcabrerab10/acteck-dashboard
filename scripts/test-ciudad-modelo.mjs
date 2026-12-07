@@ -5309,6 +5309,17 @@ test('Pulido · «Hoy en Acteck»: «👤 y N personas más» dice cuántas de �
   assert.equal(hoyPersonasFilas(ps.map((p) => ({ ...p, presencia: null }))).restoReunion, 0);
 });
 
+test('Pulido · «Hoy en Acteck»: el 🏬 dice los camiones llegando que cuentan en su orden', () => {
+  const { hoyCiudadesFilas } = MODELO;
+  const mod = { distritos: [
+    { ciudad: 'MONTERREY', tiendas: [{ vendio: false }, { vendio: false }] },
+    { ciudad: 'LEON', tiendas: [{ vendio: true }] },
+  ], camionesTodos: [{ ciudad: 'Monterrey' }, { ciudad: 'MONTERREY' }, { ciudad: 'León' }, null] };
+  const f = hoyCiudadesFilas(mod);
+  assert.deepEqual(f.map((c) => c.texto), ['0 de 2 tiendas activas · 2 camiones llegando', '1 de 1 tienda activa · 1 camión llegando']);
+  assert.equal(hoyCiudadesFilas({ distritos: mod.distritos })[0].texto, '1 de 1 tienda activa');
+});
+
 test('Pulido · etiquetas de escritorio: nombre de pila sin título, nombre y apellido si se repite', () => {
   const { nombresEscritorio } = MODELO;
   assert.deepEqual(nombresEscritorio([{ nombre: 'Lic. Juan Pérez García' }, { nombre: 'Juan López' }, { nombre: 'Ing. ANA RUIZ' }, null, { nombre: '' }]),

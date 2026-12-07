@@ -2602,7 +2602,10 @@ export function hoyCiudadTexto(d) {
 // `n` de `ciudadesTop()` y en su orden; sin actividad no salen. Texto como la tarjeta (`hoyCiudadTexto`).
 export function hoyCiudadesFilas(modelo, n = 3) {
   const ds = comoLista(modelo?.distritos).filter(Boolean);
-  return ciudadesTop(modelo, n).map((c) => { const d = ds.find((x) => x.ciudad === c.ciudad); return { ciudad: c.ciudad, nombre: c.nombre, texto: hoyCiudadTexto(d) }; });
+  // 4.20.3: el orden cuenta los camiones llegando pero el texto no; una ciudad arriba sólo por camiones decía «0 de 5 tiendas
+  // activas» sin razón visible. Ahora agrega «· N camiones llegando» (como el título del acceso rápido y el pin).
+  return ciudadesTop(modelo, n).map((c) => { const d = ds.find((x) => x.ciudad === c.ciudad);
+    return { ciudad: c.ciudad, nombre: c.nombre, texto: hoyCiudadTexto(d) + (c.llegando ? ` · ${plural(c.llegando, 'camión', 'camiones')} llegando` : '') }; });
 }
 // Pulido: los 🏬 de «Hoy en Acteck» salían las 3 con más actividad sin decir cuántas más tenían actividad (👤, 🚢 y 🚩 ya dicen
 // «y N más»); con 12 ciudades vendiendo parecía que sólo había 3. Cuenta, con el mismo criterio que `ciudadesTop()`, las que quedan fuera.
