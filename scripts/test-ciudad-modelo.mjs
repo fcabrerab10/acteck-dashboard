@@ -807,7 +807,7 @@ test('cintas de la cadena: mar, puerto y ciudades con grosor y tono', () => {
     camiones: [{ ciudad: 'MONTERREY', fecha: '2026-10-07' }, { ciudad: 'MONTERREY', fecha: '2026-10-07' }, { ciudad: 'PUEBLA', envio: true, fecha: '2026-09-30' }],
     distritos: [{ ciudad: 'MONTERREY', tiendas: [{ vendio: true }] }, { ciudad: 'PUEBLA', tiendas: [{ vendio: true }] }, { ciudad: 'LEON', tiendas: [{ vendio: false }, { vendio: false }] }, { ciudad: 'MERIDA', tiendas: [{ reparto: true, vendio: true }] }] };
   const c = cintasCadena(m);
-  assert.deepEqual(c.map((x) => [x.de, x.a, x.tono, x.peso]), [['mar', 'puerto', 'rojo', 2], ['puerto', 'cedis', 'rojo', 2], ['cedis', 'MONTERREY', 'verde', 4], ['cedis', 'PUEBLA', 'ambar', 3], ['cedis', 'LEON', 'rojo', 1]]);
+  assert.deepEqual(c.map((x) => [x.de, x.a, x.tono, x.peso]), [['mar', 'puerto', 'rojo', 1], ['puerto', 'cedis', 'rojo', 2], ['cedis', 'MONTERREY', 'verde', 4], ['cedis', 'PUEBLA', 'ambar', 3], ['cedis', 'LEON', 'rojo', 1]]);
   assert.equal(cintasCadena(m, 1).length, 3); assert.deepEqual(cintasCadena(null), []);
 });
 
@@ -5079,4 +5079,15 @@ test('4.19.163 Cadena: «con ETA vencida» como la tarjeta del puerto; los de ar
   assert.equal(Number(Object.fromEntries(tarjetaDe({ tipo: 'puerto' }, { puerto }).numeros)['ETA vencida']), 1, 'mismo número que la tarjeta');
   const s = cadenaSuministro({ puerto: { barcos: [{ alPuerto: -3, llegaEnDias: 2, arribo: '2026-12-09' }], tarimas: [] } }).tramos.find((x) => x.clave === 'puerto');
   assert.equal(s.volumen, '1 con arribo programado'); assert.equal(s.estado, 'ambar');
+});
+
+test('cinta mar → puerto pesa sólo los contenedores en el mar, como «En el mar» de la Cadena', () => {
+  const barcos = [...Array(8)].map((_, i) => ({ id: `C${i}`, alPuerto: i < 6 ? -1 : 5, llegaEnDias: i < 6 ? -1 : 5, piezas: 10 }));
+  const m = { puerto: { barcos, tarimas: [] }, distritos: [] };
+  const mar = cadenaSuministro(m).tramos.find((x) => x.clave === 'mar');
+  assert.match(mar.volumen, /^2 barcos/);
+  const c = cintasCadena(m);
+  assert.equal(c[0].peso, 2, 'mar → puerto con 2 en el mar (antes 4, con los 8)');
+  assert.equal(c[1].peso, 4, 'puerto → CEDIS sigue con todos');
+  assert.equal(cintasCadena({ puerto: { barcos: [{ alPuerto: -2, llegaEnDias: -2 }], tarimas: [] }, distritos: [] })[0].peso, 1, 'ninguno en el mar: el mínimo');
 });

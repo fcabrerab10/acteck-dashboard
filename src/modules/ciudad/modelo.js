@@ -1312,7 +1312,9 @@ export function cintasCadena(m, max = 8) {
   // 4.7.70: barcos, tarimas, camiones, distritos y tiendas que no son lista ya no lanzan error; el camión empata su ciudad con
   // norm() (« leon » = «LEON», como el pin) y un camión o distrito sin ciudad no hace cinta (antes «cedis → undefined»).
   const cp = conteoDe(m.puerto), barcos = numero(cp.navegando); // 4.19.133: todos, no sólo los 12 dibujados
-  const out = [{ de: 'mar', a: 'puerto', tono: est.puerto === 'rojo' ? 'rojo' : est.mar, peso: peso(barcos, 8) }, { de: 'puerto', a: 'cedis', tono: est.puerto, peso: peso(barcos + numero(cp.descargando), 8) }];
+  // Pulido: la cinta mar → puerto pesaba con todos los contenedores, también los que ya están en el puerto (ETA vencida o de hoy),
+  // mientras el tramo «En el mar» de la Cadena, la tarjeta y el KPI cuentan sólo los que siguen navegando (`navegandoDe`, 4.19.156).
+  const out = [{ de: 'mar', a: 'puerto', tono: est.puerto === 'rojo' ? 'rojo' : est.mar, peso: peso(navegandoDe(cp), 8) }, { de: 'puerto', a: 'cedis', tono: est.puerto, peso: peso(barcos + numero(cp.descargando), 8) }];
   const cam = new Map(); for (const c of camionesEnRuta(m)) { const k = norm(c?.ciudad); if (!k) continue; const o = cam.get(k) || { n: 0, lento: false }; o.n += 1; if (c.envio && m.hoyIso && c.fecha && dias(c.fecha, m.hoyIso) > 5) o.lento = true; cam.set(k, o); }
   const ciudades = comoLista(m.distritos).filter((d) => d && norm(d.ciudad)).map((d) => { const ts = comoLista(d.tiendas).filter((t) => t && !t.reparto); const r = ts.length ? ts.filter((t) => t.vendio).length / ts.length : 1; const c = cam.get(norm(d.ciudad)) || { n: 0, lento: false };
     return { ciudad: d.ciudad, n: c.n, tiendas: ts.length, tono: tonoActivas(r * ts.length, ts.length) === 'rojo' ? 'rojo' : c.lento || tonoActivas(r * ts.length, ts.length) === 'ambar' ? 'ambar' : c.n || ts.length ? 'verde' : 'gris' }; })
