@@ -684,6 +684,41 @@ export function kit(E, T, raiz) {
     return g;
   }
 
+  function arcada(L, x, z, ry, p, { h = 2.5, n = 3, c = 0xf3e6cc, cantera = 0xd8c79a } = {}) {
+    const g = grupo(x, 0, z, ry, p), paso = L / n, rr = paso / 2 - .12;
+    for (let i = 0; i <= n; i++) { const a = -L / 2 + i * paso; caja(.32, .18, .32, cantera, a, 0, 0, g, LS); cil(.13, .15, h, cantera, a, .18, 0, g); caja(.32, .12, .32, cantera, a, h + .1, 0, g, LS); }
+    for (let i = 0; i < n; i++) { const a = -L / 2 + paso * (i + .5); const ar = T.malla(new THREE.TorusGeometry(rr, .13, 6, 14, Math.PI), cantera, a, h + .22, 0, g, { crudo: false }); ar.scale.z = 1.6; }
+    caja(L + .32, .5, .3, c, 0, h + .22 + rr - .05, 0, g, LS); caja(L + .4, .08, .36, cantera, 0, h + .22 + rr + .45, 0, g, LS);
+    return g;
+  }
+  function casaColonial({ x = 0, z = 0, ry = 0, W = 17, muro = 0xe3a35f, r = semilla(71), p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p), D = W, h = 4, ala = 3.4, pas = 1.6, pat = W - 2 * (ala + pas), BAR = 0xc77b52, CANT = 0xd8c79a, IN = 0xf3e6cc;
+    cuerpo(W, h, ala, 'casa', muro, 0xc9553b, 0, 0, -D / 2 + ala / 2, g); cuerpo(W, h, ala, 'casa', muro, 0xc9553b, 0, 0, D / 2 - ala / 2, g);
+    [-1, 1].forEach((s) => cuerpo(ala, h, D - 2 * ala, 'casa', muro, 0xc9553b, s * (W / 2 - ala / 2), 0, 0, g));
+    pretil(W, D, h, CANT, g, .4); [-1, 1].forEach((s) => { caja(W + .3, .14, .3, CANT, 0, h - .3, s * D / 2, g, LS); caja(.3, .14, D + .3, CANT, s * W / 2, h - .3, 0, g, LS); });
+    // pasillo techado alrededor del patio, con arcos
+    const yi = W / 2 - ala - pas / 2, Li = W - 2 * ala;
+    caja(Li, .05, Li, 0xb7a58c, 0, 0, 0, g, LS);
+    [-1, 1].forEach((s) => { caja(Li, .2, pas, 0xc9553b, 0, h - .2, s * yi, g, LS); caja(pas, .2, Li - 2 * pas, 0xc9553b, s * yi, h - .2, 0, g, LS); });
+    [-1, 1].forEach((s) => { arcada(pat, 0, s * pat / 2, 0, g, { c: IN, cantera: CANT }); arcada(pat, s * pat / 2, 0, Math.PI / 2, g, { c: IN, cantera: CANT }); });
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => caja(.4, h - .2, .4, CANT, a * pat / 2, 0, b * pat / 2, g, LS));
+    // patio de barro con fuente, macetas y árbol
+    caja(pat - .3, .07, pat - .3, BAR, 0, 0, 0, g, LS); for (let i = 1; i < 6; i++) { const a = -pat / 2 + .15 + i * (pat - .3) / 6; caja(.03, .075, pat - .3, 0xa8603c, a, 0, 0, g, { liso: true, crudo: true }); caja(pat - .3, .075, .03, 0xa8603c, 0, 0, a, g, { liso: true, crudo: true }); }
+    cil(1.2, 1.25, .5, CANT, 0, .05, 0, g); cil(1.05, 1.05, .52, AGUA, 0, .05, 0, g); cil(.18, .22, .9, CANT, 0, .05, 0, g); cil(.5, .3, .15, CANT, 0, .95, 0, g); cil(.42, .42, .16, AGUA, 0, .97, 0, g); cil(.06, .06, .3, CANT, 0, 1.1, 0, g);
+    for (let i = 0; i < 4; i++) { const t = i * Math.PI / 2 + Math.PI / 4; const q = grupo(Math.cos(t) * (pat / 2 - .6), 0, Math.sin(t) * (pat / 2 - .6), 0, g); cil(.32, .24, .5, BAR, 0, 0, 0, q); esf(.42, i % 2 ? 0x55902f : 0x3c6c29, 0, .75, 0, q); if (i % 2) esf(.12, 0xe8513a, .2, 1, .15, q, { crudo: true }); }
+    [-1, 1].forEach((s) => [-1.6, 0, 1.6].forEach((a) => { planta(a, s * (yi + .5), g, r, .55); planta(s * (yi + .5), a, g, r, .55); }));
+    bugambilia(pat / 2 - .5, -pat / 2 + .5, g, 3.3, r);
+    [[-1.2, 1.4], [1.3, -1.6]].forEach(([a, b], k) => { const bc = grupo(a, 0, b, k * Math.PI / 2, g); caja(1.3, .08, .4, 0x8a5a3a, 0, .42, 0, bc, LS); [-.5, .5].forEach((u) => caja(.08, .42, .35, 0x3a3330, u, 0, 0, bc, LS)); });
+    // fachada: portón de madera con marco de cantera, balcones de herrería, faroles
+    const zf = D / 2; caja(2.8, 3.4, .2, CANT, 0, 0, zf + .05, g, LS); caja(2, 2.9, .06, 0x6e4529, 0, 0, zf + .16, g, LS); caja(.04, 2.9, .07, 0x4a2e1a, 0, 0, zf + .17, g, LS);
+    for (let i = 0; i < 4; i++) [-1, 1].forEach((s) => esf(.04, 0x2b2b2e, s * .5, .6 + i * .6, zf + .2, g, { crudo: true }));
+    [-5.5, -3, 3, 5.5].forEach((a) => { caja(1.3, .1, .55, CANT, a, 1.1, zf + .27, g, LS); herreria(1.3, .8, a, 1.2, zf + .52, g, { paso: .12 }); caja(1, 1.9, .04, 0x3b5b7b, a, 1.2, zf + .01, g, LS); caja(1.25, .2, .08, CANT, a, 3.1, zf + .04, g, LS); });
+    [-1.8, 1.8].forEach((a) => { caja(.05, .5, .3, 0x2b2b2e, a, 2.7, zf + .2, g, LS); caja(.22, .32, .22, 0xffe39a, a, 2.45, zf + .4, g, { liso: true, crudo: true }); caja(.28, .06, .28, 0x2b2b2e, a, 2.77, zf + .4, g, LS); });
+    caja(W + 1, .16, 2.2, BANQ, 0, 0, zf + 1.1, g, LS); [-7.4, 7.4].forEach((a) => frondoso(a, zf + 1.2, { s: .7, r, p: g }));
+    personaMW({ x: -1.6, z: -.2, ry: Math.PI / 2, i: 4, atuendo: 6, peinado: 2, pose: 'parado', p: g }); personaMW({ x: 1.8, z: 1.9, ry: -Math.PI * .7, i: 9, atuendo: 3, peinado: 7, pose: 'camina', p: g });
+    return g;
+  }
+
   // ── Manzana: lotes alrededor del perímetro, frente a la calle, con patios al centro ─────────────────────────
   function manzana({ x0, z0, x1, z1, r = Math.random, p = raiz, mezcla = .15, evitar = () => false, especial = null }) {
     const w = x1 - x0, d = z1 - z0, hondo = Math.min(13, d / 2 - .2);
@@ -706,5 +741,5 @@ export function kit(E, T, raiz) {
     });
   }
 
-  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia };
+  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada };
 }
