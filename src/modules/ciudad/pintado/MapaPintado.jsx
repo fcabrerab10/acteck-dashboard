@@ -181,6 +181,31 @@ function Mexico({ modelo, t, onTag, irZona }) {
     return (modelo?.camiones || []).filter((c) => CIUDADES[c.ciudad] && c.ciudad !== 'GUADALAJARA' && !vistas.has(c.ciudad) && vistas.add(c.ciudad)).slice(0, 14);
   }, [modelo]);
   const conCamion = useMemo(() => new Set((modelo?.camiones || []).map((c) => c.ciudad)), [modelo]);
+  // Zoom y arrastre (rueda, pellizco, doble clic): 1× a 5×, siempre con el país dentro del cuadro; arrastrar no abre fichas
+  const caja = useRef(null); const [vista, setVista] = useState({ x: 0, y: 0, z: 1 });
+  const ptr = useRef(new Map()); const arr = useRef(null); const movido = useRef(false);
+  const limitar = (v) => { const el = caja.current; if (!el) return v; const W = el.offsetWidth, H = el.offsetHeight, z = Math.min(Math.max(v.z, 1), 5); return { z, x: Math.min(0, Math.max(W - W * z, v.x)), y: Math.min(0, Math.max(H - H * z, v.y)) }; };
+  const zoomEn = (px, py, f) => setVista((v) => { const z2 = Math.min(Math.max(v.z * f, 1), 5); return limitar({ z: z2, x: px - (px - v.x) * z2 / v.z, y: py - (py - v.y) * z2 / v.z }); });
+  const local = (e) => { const r = caja.current.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  useEffect(() => {
+    const el = caja.current; if (!el) return undefined;
+    const rueda = (e) => { e.preventDefault(); zoomEn(...local(e), Math.exp(-e.deltaY * 0.0015)); };
+    el.addEventListener('wheel', rueda, { passive: false }); return () => el.removeEventListener('wheel', rueda);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const abajo = (e) => { ptr.current.set(e.pointerId, [e.clientX, e.clientY]); arr.current = { x: e.clientX, y: e.clientY, v: vista, d: null }; movido.current = false; };
+  const mover = (e) => {
+    if (!ptr.current.has(e.pointerId) || !arr.current) return;
+    ptr.current.set(e.pointerId, [e.clientX, e.clientY]); const ps = [...ptr.current.values()];
+    if (ps.length === 2) { // pellizco
+      const d = Math.hypot(ps[0][0] - ps[1][0], ps[0][1] - ps[1][1]); movido.current = true;
+      if (!arr.current.d) { arr.current.d = d; arr.current.v = vista; return; }
+      const [cx, cy] = local({ clientX: (ps[0][0] + ps[1][0]) / 2, clientY: (ps[0][1] + ps[1][1]) / 2 }), v0 = arr.current.v, z2 = Math.min(Math.max(v0.z * d / arr.current.d, 1), 5);
+      setVista(limitar({ z: z2, x: cx - (cx - v0.x) * z2 / v0.z, y: cy - (cy - v0.y) * z2 / v0.z })); return;
+    }
+    const dx = e.clientX - arr.current.x, dy = e.clientY - arr.current.y; if (Math.hypot(dx, dy) > 5) movido.current = true;
+    if (movido.current) { const v0 = arr.current.v; setVista(limitar({ ...v0, x: v0.x + dx, y: v0.y + dy })); }
+  };
+  const arriba = (e) => { ptr.current.delete(e.pointerId); if (!ptr.current.size) arr.current = null; };
   const origenMar = aPx(-121, 14.5), angMar = Math.atan2(mzo.Y - origenMar.Y, mzo.X - origenMar.X) * 180 / Math.PI;
   const barcos = (modelo?.puerto?.barcos || []).slice(0, 8);
   const tocar = (tag) => (e) => { e.stopPropagation(); onTag(tag, { x: e.clientX, y: e.clientY }); };
@@ -189,7 +214,9 @@ function Mexico({ modelo, t, onTag, irZona }) {
   const elegir = (r, e) => { setBusca(''); if (r.zona) irZona(r.zona, e); else onTag({ tipo: 'ciudad', ciudad: r.ciudad, titulo: r.nombre }, e ? { x: e.clientX, y: e.clientY } : null); };
   const etiquetaHover = hover && (() => { const w = hover.texto.length * 5.6 + 22; return <g pointerEvents="none" transform={`translate(${hover.x - w / 2} ${hover.y - 28})`}><rect width={w} height="17" rx="5" fill="#fbf7e6" stroke="#cfc496" /><circle cx="9" cy="8.5" r="2.6" fill="#2f5d47" /><text x="16" y="12.2" fontSize="9.5" fontWeight="600" fill="#2b3a2c">{hover.texto}</text></g>; })();
   return <>
-    <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 40%, #6fb7b2 0%, #4f9ca3 45%, #2f7486 100%)', perspective: '1400px', overflow: 'hidden' }}>
+    <div ref={caja} onPointerDown={abajo} onPointerMove={mover} onPointerUp={arriba} onPointerCancel={arriba} onClickCapture={(e) => { if (movido.current) { e.stopPropagation(); e.preventDefault(); movido.current = false; } }}
+      onDoubleClick={(e) => zoomEn(...local(e), 2)} style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 40%, #6fb7b2 0%, #4f9ca3 45%, #2f7486 100%)', perspective: '1400px', overflow: 'hidden', touchAction: 'none', cursor: vista.z > 1 ? 'grab' : 'default' }}>
+      <div style={{ position: 'absolute', inset: 0, perspective: '1400px', transformOrigin: '0 0', transform: `translate(${vista.x}px, ${vista.y}px) scale(${vista.z})` }}>
       <svg viewBox="-10 0 1020 640" preserveAspectRatio="xMidYMid meet" style={{ position: 'absolute', inset: '-4% -2% -2%', width: '104%', height: '106%', transform: 'rotateX(20deg)', transformOrigin: '50% 70%' }} role="img" aria-label="Mapa de México con ciudades, camiones y barcos de Acteck" onMouseLeave={() => setHover(null)}>
         <defs>
           <filter id="mxHalo" x="-10%" y="-10%" width="120%" height="120%">
@@ -253,7 +280,9 @@ function Mexico({ modelo, t, onTag, irZona }) {
         ))}
         {etiquetaHover}
       </svg>
+      </div>
     </div>
+    {vista.z > 1.01 && <button type="button" onClick={() => setVista({ x: 0, y: 0, z: 1 })} style={{ position: 'absolute', right: 12, bottom: 30, zIndex: 2, border: 0, borderRadius: 999, padding: '7px 13px', font: '600 12.5px -apple-system, sans-serif', cursor: 'pointer', background: PAPEL.crema, color: PAPEL.texto, boxShadow: '0 2px 10px rgba(0,0,0,.18)' }}>Ver todo México</button>}
     <div style={{ position: 'absolute', left: 14, bottom: 16, width: 'min(320px, 70%)', zIndex: 2 }}>
       {resultados.length > 0 && <div style={{ marginBottom: 6, background: 'rgba(251,247,230,.97)', borderRadius: 14, padding: 4, boxShadow: '0 6px 24px rgba(0,0,0,.2)' }}>
         {resultados.map((r) => <button key={r.ciudad} type="button" onClick={(e) => elegir(r, e)} style={{ display: 'block', width: '100%', textAlign: 'left', border: 0, background: 'transparent', padding: '7px 10px', borderRadius: 10, font: '600 13px -apple-system, sans-serif', color: '#2b3a2c', cursor: 'pointer' }}>{r.nombre}</button>)}

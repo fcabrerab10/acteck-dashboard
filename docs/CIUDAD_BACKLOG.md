@@ -147,7 +147,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 - [x] (4.28.41) Transición al entrar a una zona: acercamiento desde la ficha del mapa de México hacia la imagen pintada (zoom + nubes), y al volver, alejarse.
 - [x] (4.28.42) Sombras de nubes que pasan lentas sobre el mapa de México y sobre las zonas pintadas (manchas suaves animadas, muy sutiles).
 - [x] (4.28.43) Fichas de ciudad más ricas en el mapa de México: mini edificios distintos según la actividad (tienda, bodega, oficina), anillo de color por cuota (verde/ámbar/rojo con los mismos datos de la capa Cuota) y nombre al pasar el mouse.
-- [ ] Zoom y arrastre en el mapa de México (rueda, pellizco y doble clic), con límites para no perder el país.
+- [x] (4.28.44) Zoom y arrastre en el mapa de México (rueda, pellizco y doble clic), con límites para no perder el país.
 - [ ] Base pintada: más vida (camiones entrando y saliendo de los andenes del CEDIS según facturas de hoy, montacargas, gente en la entrada) y etiquetas de oficina/CEDIS ajustadas al edificio real de Acteck.
 - [ ] Manzanillo pintado: barcos atracando con giro y estela, contenedores de Acteck descargando (puerto.tarimas) como pilas tocables en el patio.
 - [ ] Panel «Acteck hoy» (misiones del día) y barra de recursos dentro de la vista pintada, con «Ir» que vuela a la zona/ficha correspondiente.
@@ -847,6 +847,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-08 02:20 · v4.28.44 · Vista pintada, mapa de México: zoom con rueda, pellizco y doble clic (×2 hacia el punto) de 1× a 5×, y arrastre; siempre con el país dentro del cuadro. Arrastrar no abre fichas (se cancela el clic si hubo movimiento) y aparece «Ver todo México» para regresar. Probado en el harness `pintado-dev` (rueda, doble clic, arrastre al límite y alejar de más), sin errores.
 - 2026-12-08 02:18 · v4.28.43 · Vista pintada, mapa de México: cada ficha de ciudad trae un mini edificio según su actividad (`MiniEdificio`: torre de oficinas + local con 5 o más tiendas activas, bodega si hoy le va un camión del CEDIS, local con toldo si tiene alguna tienda activa, casita si no), anillo verde/ámbar/rojo con `cuotaRitmo()` (la misma cuenta de la capa «Cuota», sin tiendas de reparto; si falla, sin anillo) y la cuota en el nombre al pasar el mouse. Probado en el harness `pintado-dev` con cuotas de prueba, sin errores.
 - 2026-12-08 02:14 · v4.28.42 · Vista pintada: `SombrasNubes` en `MapaPintado.jsx`, cinco manchas oscuras difusas que cruzan despacio (con el mismo reloj de la vista) el mapa de México y las zonas pintadas, por debajo de botones y buscador, sin capturar toques; quietas con «reducir movimiento». Probado en el harness `pintado-dev` sin errores.
 - 2026-12-08 02:11 · v4.28.41 · Vista pintada: transición entre niveles en `MapaPintado.jsx`. Al tocar la ficha de una zona en el mapa de México se acerca hacia ese punto (escala 2.4) mientras se desvanece a blanco nube y la zona llega desde más cerca abriéndose las nubes; al volver a México la zona se aleja y el mapa llega acercado a la ficha de donde se entró. Respeta «reducir movimiento»; `Visor` mide con `offsetWidth` para no confundirse con la escala. Probado en el harness `pintado-dev` (Vite + Chrome sin ventana): entrar a Base y volver, sin errores.
