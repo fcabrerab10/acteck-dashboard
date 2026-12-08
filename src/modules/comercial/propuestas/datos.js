@@ -22,9 +22,9 @@ export async function fetchSellout(clienteKey, mm) {
   const anios = Array.from(new Set(mm.map((m) => m.anio)));
   let data = [];
   if (clienteKey === 'digitalife' || clienteKey === 'dicotech') {
-    data = await fetchAllQ(() => supabase.from('v_sellout_detalle_sku_mes').select('sku,piezas,anio,mes,ultima_fecha').eq('cliente', clienteKey).in('anio', anios), { label: 'propuestas' });
+    data = await fetchAllQ(() => supabase.from('v_sellout_detalle_sku_mes').select('sku,piezas,anio,mes,ultima_fecha').eq('cliente', clienteKey).in('anio', anios), { label: 'propuestas', fresco: true });
   } else if (clienteKey === 'pcel') {
-    data = await fetchAllQ(() => supabase.from('v_sellout_pcel_sku_mes').select('sku,piezas,anio,mes').in('anio', anios), { label: 'propuestas' });
+    data = await fetchAllQ(() => supabase.from('v_sellout_pcel_sku_mes').select('sku,piezas,anio,mes').in('anio', anios), { label: 'propuestas', fresco: true });
   }
   return (data || [])
     .filter((r) => r.sku && mesesSet.has(`${r.anio}-${String(r.mes).padStart(2, '0')}`))
@@ -91,7 +91,7 @@ export async function fetchCatalogo(clienteKey) {
     fetchSpiffsActivos(),
     cachedQuery(supabase.from('v_transito_sku').select('sku,cantidad,eta_mas_cercana,embarques_detalle')),
     // Con cuánto arrancó el cliente cada mes y hasta cuánto subió (fotos semanales): para leer la venta con su inventario.
-    fetchAllQ(() => supabase.from('v_inventario_cliente_sku_mes').select('sku,anio,mes,inv_inicio,inv_max').eq('cliente', clienteKey).in('anio', [...new Set(mmTodos.map((m) => m.anio))]), { label: 'propuestas' }).catch(() => []),
+    fetchAllQ(() => supabase.from('v_inventario_cliente_sku_mes').select('sku,anio,mes,inv_inicio,inv_max').eq('cliente', clienteKey).in('anio', [...new Set(mmTodos.map((m) => m.anio))]), { label: 'propuestas', fresco: true }).catch(() => []),
   ]);
 
   // INV ACK = Σ inventario sobre almacenes comerciales (misma lista que almacenes_config.comercial / v_inventario_comercial).

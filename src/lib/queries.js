@@ -191,7 +191,9 @@ async function fetchAll(table, select, extra = (q) => q) {
 //   fetchAllQ(() => supabase.from('t').select('a,b').eq('x', 1), { pageSize, orderCol })
 // La factory NO debe incluir .range(). Si trae .order() se respeta; si no y
 // se pasa orderCol, se añade. Paralelo + cache igual que fetchAll.
-export async function fetchAllQ(qFactory, { pageSize = 5000, orderCol = null, label = 'query' } = {}) {
+// `fresco: true` = siempre va a la red (y deja el resultado en la caché): para lo que debe verse recién cargado,
+// como el sell out del armador de Propuestas (2026-12-08).
+export async function fetchAllQ(qFactory, { pageSize = 5000, orderCol = null, label = 'query', fresco = false } = {}) {
   const makePage = (from, to, withCount) => {
     let q = qFactory();
     if (orderCol) {
@@ -205,6 +207,7 @@ export async function fetchAllQ(qFactory, { pageSize = 5000, orderCol = null, la
   const key = cacheKeyFromBuilder(makePage(0, pageSize - 1, false));
   const run = () => fetchPaged(makePage, { pageSize, label });
   if (!key) return run();
+  if (fresco) return queryClient.fetchQuery({ queryKey: ['fetchAll', key], queryFn: run, staleTime: 0, gcTime: CACHE_GC_MS });
   return fetchSWR(['fetchAll', key], run);
 }
 
