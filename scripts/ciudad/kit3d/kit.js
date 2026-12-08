@@ -450,6 +450,97 @@ export function kit(E, T, raiz) {
     return g;
   }
 
+  // ── Vendedores: en ruta con portafolio/laptop/muestrario, camioneta utilitaria Acteck y visita a tienda ─────────
+  const BLANCO = 0xf6f3ec;
+  function vendedor({ x = 0, z = 0, ry = 0, i = 0, objeto = 'portafolio', pose = 'parado', p = raiz } = {}) {
+    const ATV = [0, 9, 3, 0, 4, 9], g = grupo(x, 0, z, ry, p);
+    personaMW({ i, atuendo: ATV[i % ATV.length], peinado: [0, 6, 1, 4, 3, 7][i % 6], pose, lentes: i % 3 === 1, gorra: false, logo: true, p: g });
+    const ax = pose === 'camina' ? .4 : 0, yh = 1.37 - .6 * Math.cos(ax), zh = -.6 * Math.sin(ax);
+    if (objeto === 'portafolio') {
+      const q = grupo(-.25, yh, zh, 0, g); caja(.04, .07, .02, 0x231b16, -.05, -.07, 0, q, LS); caja(.04, .07, .02, 0x231b16, .05, -.07, 0, q, LS); caja(.14, .02, .025, 0x231b16, 0, -.02, 0, q, LS);
+      caja(.44, .32, .1, 0x5a3a26, 0, -.4, 0, q, LS); caja(.45, .04, .11, 0x3f2a1c, 0, -.2, 0, q, LS); [-.12, .12].forEach((a) => caja(.04, .03, .005, 0xd8c070, a, -.18, .053, q, { liso: true, crudo: true }));
+    } else if (objeto === 'laptop') {
+      const c = caja(.03, .78, .02, 0x2b2b2e, -.02, .9, .11, g, LS); c.rotation.z = .62;
+      const b = grupo(-.27, .72, .02, 0, g); b.rotation.z = -.08; caja(.08, .3, .38, GRAF, 0, 0, 0, b, LS); caja(.085, .03, .3, ROJO, 0, .2, 0, b, LS); caja(.082, .12, .2, 0x4a4c52, 0, .05, 0, b, LS);
+    } else if (objeto === 'muestrario') {
+      const q = grupo(-.25, yh, zh - .1, 0, g); q.rotation.x = -.45;
+      [-.1, .1].forEach((a) => cil(.012, .012, .55, 0x9aa0a6, a, -.55, 0, q)); caja(.24, .03, .03, 0x2b2b2e, 0, -.02, 0, q, LS);
+      caja(.42, .62, .26, ROJO, 0, -1.15, 0, q, LS); caja(.43, .06, .27, 0xb8372a, 0, -.62, 0, q, LS); caja(.3, .08, .005, 0xffffff, 0, -.82, .132, q, { liso: true, crudo: true });
+      [-.16, .16].forEach((a) => T.malla(E.cil(.05, .05, .04), 0x232326, a, -1.18, -.1, q, { rz: Math.PI / 2 }));
+    }
+    return g;
+  }
+  function llantaV(x, z, p, rr = .36) { const q = grupo(x, rr, z, 0, p); T.malla(E.cil(rr, rr, .26), 0x232326, 0, 0, 0, q, { rz: Math.PI / 2 }); T.malla(E.cil(rr * .55, rr * .55, .28), 0xc9c6bf, 0, 0, 0, q, { rz: Math.PI / 2 }); return q; }
+  function camionetaActeck({ x = 0, z = 0, ry = 0, abierta = false, p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p), W = 2, VID = 0x7fa8c4;
+    caja(W - .1, .2, 5.1, 0x2b2b2e, 0, .25, -.1, g, LS);
+    caja(W, 1.95, 3.7, BLANCO, 0, .42, -.85, g, LS); caja(W - .06, .05, 3.6, 0xdedad2, 0, 2.37, -.85, g, LS);
+    caja(W, .8, 1.1, BLANCO, 0, .42, 1.55, g, LS); caja(W - .04, .9, .8, BLANCO, 0, 1.22, 1.35, g, LS);
+    const pa = caja(W - .12, .78, .05, VID, 0, 1.3, 1.78, g, LS); pa.rotation.x = -.42;
+    caja(W - .04, .5, .65, BLANCO, 0, .42, 2.4, g, LS); const co = caja(W - .06, .06, .55, BLANCO, 0, .9, 2.32, g, LS); co.rotation.x = .12;
+    caja(1.2, .26, .04, 0x3a3c42, 0, .58, 2.73, g, LS); [-.72, .72].forEach((a) => caja(.32, .14, .04, 0xfff2c4, a, .74, 2.73, g, { liso: true, crudo: true }));
+    caja(W + .02, .18, .16, 0x5a5d63, 0, .3, 2.78, g, LS); caja(.5, .14, .02, 0xf4f1ea, 0, .36, 2.87, g, LS);
+    [-1, 1].forEach((s) => {
+      caja(.03, .52, .62, VID, s * (W / 2 + .005), 1.32, 1.4, g, LS); caja(.12, .18, .08, 0x2b2b2e, s * (W / 2 + .1), 1.55, 1.85, g, LS);
+      caja(.02, .38, 3.7, ROJO, s * (W / 2 + .005), .78, -.85, g, LS); caja(.02, .08, 3.7, 0xb8372a, s * (W / 2 + .005), 1.18, -.85, g, LS);
+      T.letrero('acteck.', 2.3, .62, s * (W / 2 + .02), 1.62, -1, s * Math.PI / 2, g, { fondo: null, color: '#e8513a' });
+      T.letrero('Tecnología para tu día', 2.2, .24, s * (W / 2 + .02), .96, -1, s * Math.PI / 2, g, { fondo: null, color: '#ffffff' });
+      caja(.02, .03, .3, 0x5a5d63, s * (W / 2 + .01), 1.05, .55, g, LS);
+      [1.75, -1.95].forEach((b) => caja(.04, .5, 1.05, 0x2b2b2e, s * (W / 2 - .01), .18, b, g, LS));
+      caja(.12, .3, .05, 0xe0563f, s * .92, 1.7, -2.72, g, { liso: true, crudo: true });
+    });
+    [[-.92, 1.75], [.92, 1.75], [-.92, -1.95], [.92, -1.95]].forEach(([a, b]) => llantaV(a, b, g));
+    caja(W, .14, .18, 0x5a5d63, 0, .3, -2.78, g, LS); caja(.5, .14, .02, 0xf4f1ea, 0, .5, -2.71, g, LS);
+    if (!abierta) { caja(W - .04, 1.85, .04, BLANCO, 0, .48, -2.72, g, LS); caja(.02, 1.8, .05, 0xcac6bd, 0, .5, -2.73, g, LS); [-.45, .45].forEach((a) => caja(W / 2 - .3, .5, .02, VID, a, 1.6, -2.75, g, LS)); T.letrero('acteck.', 1.2, .34, 0, 1.15, -2.76, Math.PI, g, { fondo: null, color: '#e8513a' }); }
+    else {
+      caja(W - .1, .04, 3.6, 0x8a8f96, 0, .44, -.85, g, LS);
+      [-1, 1].forEach((s) => { const pu = grupo(s * (W / 2 - .02), .48, -2.74, -s * 1.75, g); caja(W / 2 - .04, 1.85, .04, BLANCO, -s * (W / 2 - .02) / 2, 0, 0, pu, LS); caja(.6, .5, .02, VID, -s * .5, 1.1, -.03, pu, LS); });
+      [-1, 1].forEach((s) => { anaquel(s * .62, -1.6, -s * Math.PI / 2, g, { w: 1.9, prof: .5, niveles: [.48, .9, 1.32, 1.74], llenar: (k, y, q, aw) => { const n = 3; for (let j = 0; j < n; j++) { const a = -aw / 2 + aw / n * (j + .5); (k % 2 ? cajaCarton(a, y, 0, .36, q, j * .3) : [mochila, audifonos, teclado, bocina][(k + j) % 4](a, y, 0, [ROJO, 0x2b2b2e, 0x2f6db0][j % 3], q)); } } }); });
+    }
+    return g;
+  }
+  function muestrario({ x = 0, z = 0, ry = 0, p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p);
+    [-.75, .75].forEach((a) => [-.3, .3].forEach((b) => cil(.02, .02, .72, 0x77797f, a, 0, b, g)));
+    caja(1.8, .04, .8, 0xf4f1ea, 0, .72, 0, g, LS); caja(1.84, .45, .02, ROJO, 0, .32, .41, g, LS); caja(.02, .45, .82, ROJO, .92, .32, 0, g, LS); caja(.02, .45, .82, ROJO, -.92, .32, 0, g, LS);
+    T.letrero('acteck.', .9, .26, 0, .55, .425, 0, g, { fondo: null, color: '#ffffff' });
+    const m = grupo(-.35, .76, -.05, 0, g); caja(.9, .08, .55, 0x2b2b2e, 0, 0, 0, m, LS); caja(.86, .03, .51, 0x5b2b2b, 0, .05, 0, m, LS);
+    const tapa = caja(.9, .55, .06, 0x2b2b2e, 0, .05, -.3, m, LS); tapa.rotation.x = -.15; caja(.8, .45, .01, 0x5b2b2b, 0, .1, -.26, m, LS);
+    audifonos(-.25, .08, .05, ROJO, m); bocina(.05, .08, .08, 0x2b2b2e, m); caja(.1, .03, .16, 0x2b2b2e, .27, .08, .05, m, LS); caja(.02, .01, .05, ROJO, .27, .11, .1, m, LS);
+    teclado(.42, .76, .15, ROJO, g); mochila(.6, .76, -.15, 0x2f6db0, g);
+    caja(.3, .02, .22, 0xf4f1ea, .1, .76, .25, g, LS); caja(.26, .021, .08, ROJO, .1, .765, .2, g, LS);
+    const t = grupo(1.25, 0, -.1, 0, g); caja(.5, .05, .35, GRAF, 0, 0, 0, t, LS); caja(.45, 1.6, .05, BLANCO, 0, .05, 0, t, LS); caja(.47, .3, .06, ROJO, 0, 1.4, 0, t, LS);
+    T.letrero('acteck.', .42, .14, 0, 1.55, .035, 0, t, { fondo: null, color: '#ffffff' }); [.5, .9].forEach((y, k) => { caja(.4, .02, .18, 0xdedad2, 0, y + .05, .1, t, LS); (k ? audifonos : teclado)(0, y + .08, .1, k ? 0x2b2b2e : ROJO, t); });
+    return g;
+  }
+  function exhibidorActeck({ x = 0, z = 0, ry = 0, p = raiz, w = 1.3 } = {}) {
+    const g = grupo(x, 0, z, ry, p), d = .55, COL = [ROJO, 0x2b2b2e, 0x2f6db0, 0x7a8088];
+    caja(w, .18, d, ROJO, 0, 0, 0, g, LS); caja(w, 1.75, .06, BLANCO, 0, .18, -d / 2 + .03, g, LS); [-1, 1].forEach((s) => caja(.05, 1.95, d, 0xdedad2, s * (w / 2 - .025), 0, 0, g, LS));
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 9; j++) caja(.02, .02, .01, 0xc9c6bf, -w / 2 + .12 + j * (w - .24) / 8, .5 + i * .22, -d / 2 + .065, g, { liso: true, crudo: true });
+    const cop = caja(w + .1, .42, .18, ROJO, 0, 1.95, -d / 2 + .12, g, LS); T.letrero('acteck.', w * .8, .3, 0, 2.16, -d / 2 + .215, 0, g, { fondo: null, color: '#ffffff' });
+    T.letrero('Ofertas', w * .5, .14, 0, .1, d / 2 + .005, 0, g, { fondo: '#f4f1ea', color: '#e8513a' });
+    [.2, .62, 1.04, 1.46].forEach((y, k) => { caja(w - .1, .03, d - .08, 0xf4f1ea, 0, y, .02, g, LS); caja(w - .1, .06, .01, ROJO, 0, y - .02, d / 2 - .02, g, LS);
+      const n = k === 1 ? 4 : 3; for (let j = 0; j < n; j++) { const a = -w / 2 + .15 + (w - .3) / n * (j + .5), c = COL[(k + j) % 4]; [mochila, audifonos, teclado, bocina][k](a, y + .03, .02, c, g); } });
+    return g;
+  }
+  function visitaTienda({ x = 0, z = 0, ry = 0, p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p);
+    caja(22, .14, 3, BANQ, 0, 0, 1.5, g, LS); caja(22, .06, 7, ASF, 0, 0, 6.5, g, LS); for (let a = -10; a < 11; a += 2.5) caja(.12, .015, 2.4, 0xf4f1ea, a, .06, 6.2, g, { liso: true, crudo: true });
+    const t = grupo(-2, 0, -5, 0, g); cuerpo(12, 4.2, 10, 'local', 0xeadfcf, 0xd9cdb8, 0, 0, 0, t); pretil(12, 10, 4.2, 0xd9cfc0, t); tinaco(3.5, 4.2, -2.5, t);
+    caja(12.2, .9, .3, 0x2f6db0, 0, 3.4, 5.05, t, LS); T.letrero('Electrónica y Cómputo', 7, .7, 0, 3.85, 5.21, 0, t, { fondo: null, color: '#ffffff' });
+    const to = caja(12, .08, 1.3, 0xe3a13a, 0, 3.05, 5.6, t, LS); to.rotation.x = .2;
+    caja(3, 2.7, .06, 0x3b5b7b, -1.5, .14, 5.02, t, LS); caja(3.1, .08, .1, 0xd9cfc0, -1.5, 2.84, 5.03, t, LS);
+    exhibidorActeck({ x: 1.4, z: 5.9, ry: 0, p: t });
+    const mo = grupo(-4, 0, 5.9, 0, t); caja(1.8, 1, .6, 0xf4f1ea, 0, .14, 0, mo, LS); caja(1.85, .05, .65, 0x6e4529, 0, 1.14, 0, mo, LS); caja(.36, .25, .3, 0x2b2b2e, -.4, 1.19, 0, mo, LS); caja(.3, .2, .02, 0x7fa8c4, -.4, 1.22, -.16, mo, LS);
+    personaMW({ x: 2.6, z: 6.6, ry: -Math.PI * .6, i: 2, atuendo: 1, peinado: 5, pose: 'parado', p: t });
+    vendedor({ x: 1.7, z: 7.4, ry: Math.PI * .85, i: 1, objeto: 'portafolio', pose: 'senala', p: t });
+    personaMW({ x: -4, z: 5.2, ry: 0, i: 4, atuendo: 8, peinado: 1, pose: 'telefono', p: t });
+    camionetaActeck({ x: 4, z: 6.6, ry: Math.PI / 2, abierta: false, p: g });
+    vendedor({ x: 6.6, z: 4.6, ry: Math.PI * .1, i: 3, objeto: 'muestrario', pose: 'camina', p: g });
+    planta(-7.2, 1.2, g, semilla(3), .9); planta(4.2, 1.2, g, semilla(4), .9);
+    return g;
+  }
+
   // ── Manzana: lotes alrededor del perímetro, frente a la calle, con patios al centro ─────────────────────────
   function manzana({ x0, z0, x1, z1, r = Math.random, p = raiz, mezcla = .15, evitar = () => false, especial = null }) {
     const w = x1 - x0, d = z1 - z0, hondo = Math.min(13, d / 2 - .2);
@@ -472,5 +563,5 @@ export function kit(E, T, raiz) {
     });
   }
 
-  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES };
+  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda };
 }

@@ -51,7 +51,7 @@ Reglas de cada corrida de esta etapa:
 **Prioridad (Fernando 2026-12-07: «avanza con la oficina, las personas, vendedores»)**
 - [x] (4.27.1) Oficina Acteck por dentro a detalle: recepción con logo, área de ventas con escritorios en isla, dirección con vidrio, sala de juntas con pantalla, comedor, sala de exhibición de productos (mochilas, audífonos, teclados en anaqueles), bodega chica y baños; muros cortados para verse desde arriba
 - [x] (4.27.2) Personas con más detalle y variedad: cuerpo con proporciones Mini World (cabeza 1:6.5), 8 peinados, 10 combinaciones de ropa, lentes, gorras, camisa con logo Acteck; poses: caminar, sentado al escritorio, hablando por teléfono, cargando caja, señalando
-- [ ] Vendedores: con portafolio/laptop, camioneta utilitaria con logo Acteck (sin marca de auto real), muestrario de productos, visita a tienda de cliente (vendedor + encargado + exhibidor)
+- [x] (4.27.3) Vendedores: con portafolio/laptop, camioneta utilitaria con logo Acteck (sin marca de auto real), muestrario de productos, visita a tienda de cliente (vendedor + encargado + exhibidor)
 - [ ] Tienda de cliente genérica (mayorista de electrónica / papelería / cómputo) con exhibidor de productos Acteck en la entrada, letrero genérico sin marca real
 
 **Vivienda**
@@ -847,6 +847,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-07 22:30 · v4.27.3 · Catálogo 3D, grupo «Vendedores» (4 tarjetas): `vendedor()` (portafolio, maletín de laptop o muestrario rodante), `camionetaActeck()` (van genérica con franja y logo; `abierta` muestra anaqueles con producto), `muestrario()` (mesa con maleta de productos y tótem), `exhibidorActeck()` (punta de góndola roja) y `visitaTienda()` (tienda genérica «Electrónica y Cómputo» con exhibidor, vendedor + encargado y camioneta).
 - 2026-12-07 22:27 · v4.27.2 · Catálogo 3D, grupo «Personas» (3 tarjetas): `personaMW()` con cabeza de 1/6.5, rodillas y codos articulados, 8 peinados (`PEINADOS`), 10 atuendos (`ATUENDOS`: camisa Acteck con logo, saco, vestido, chaleco…), lentes, gorra Acteck y 6 poses (`POSES`: parado, camina, sentado, teléfono, caja, señala).
 - 2026-12-07 22:19 · v4.27.1 · Catálogo 3D, grupo «Oficina Acteck por dentro» (6 tarjetas): `recepcion`, `areaVentas` (4 islas de 4), `direccion` (cancel de vidrio), `salaJuntas` (pantalla), `comedor`, `banos`, `exhibicion` (anaqueles con mochilas, audífonos, teclados, bocinas), `bodegaChica` y `oficinaActeck` (todo junto en un piso de 31×21 m); `muros()` corta a 1.3 m para ver adentro.
 - 2026-12-07 04:55 · v4.19.178 · Pulido: «Hoy en Acteck» avisa en los 🚚 los envíos con más de 5 días en camino («más de 5 días en camino» / «2 con más de 5 días»), como la tarjeta y la Cadena; +1 prueba.
