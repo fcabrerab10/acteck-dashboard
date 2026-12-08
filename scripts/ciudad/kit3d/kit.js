@@ -1292,6 +1292,91 @@ export function kit(E, T, raiz) {
     return g;
   }
 
+  // ── Energía: celosía de acero, torres de alta tensión con cables colgando y subestación ─────────────────────
+  // celosia: 4 patas que se angostan de `bas` a `top` (medias anchuras) con anillos y riostras en X en las 4 caras.
+  function celosia(g, alto, bas, top, n = 5, c = 0x9aa0a6, gr = .22) {
+    const at = (y) => bas - (bas - top) * y / alto;
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([s, t]) => { const dx = (bas - top) * s, dz = (bas - top) * t, Lp = Math.hypot(alto, Math.hypot(dx, dz)); const m = caja(gr, Lp, gr, c, s * (bas + top) / 2, alto / 2 - Lp / 2, t * (bas + top) / 2, g, LS); m.rotation.z = Math.atan2(dx, alto); m.rotation.x = -Math.atan2(dz, alto); caja(gr * 3, .4, gr * 3, 0xb9b4aa, s * bas, 0, t * bas, g, LS); });
+    for (let k = 1; k <= n; k++) { const y = alto * k / n, a = at(y), y0 = alto * (k - 1) / n, aa = (a + at(y0)) / 2, h = alto / n, Lx = Math.hypot(2 * aa, h), ang = Math.atan2(2 * aa, h);
+      [[0, a, 2 * a, .12], [a, 0, .12, 2 * a], [0, -a, 2 * a, .12], [-a, 0, .12, 2 * a]].forEach(([px, pz, lx, lz]) => caja(lx, .12, lz, c, px, y, pz, g, LS));
+      [[0, 1], [1, 0], [0, -1], [-1, 0]].forEach(([u, v]) => [-1, 1].forEach((q) => { const br = caja(.06, Lx, .06, tonoN(c, .85), u * aa, y0 + h / 2 - Lx / 2, v * aa, g, LS); if (u) br.rotation.x = q * ang; else br.rotation.z = q * ang; })); }
+  }
+  function aislador(x, y, z, p, n = 5) { const g = grupo(x, y, z, 0, p); for (let i = 0; i < n; i++) cil(.16, .16, .07, 0x6f8fa8, 0, -i * .17 - .17, 0, g); cil(.03, .03, n * .17 + .1, 0x5a5d63, 0, -n * .17 - .1, 0, g); return g; }
+  // Torre de alta tensión: celosía + 3 crucetas (circuito a cada lado) + punta para el hilo de guarda.
+  // Devuelve el grupo con `userData.puntos`: los 7 puntos (locales) de donde cuelgan los cables.
+  function torreAltaTension({ x = 0, z = 0, ry = 0, alto = 24, p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p), bas = 2.4, top = .7, cuerpo = alto * .9;
+    celosia(g, cuerpo, bas, top, 7);
+    const cp = grupo(0, cuerpo, 0, 0, g); celosia(cp, alto - cuerpo + .2, top, .12, 2);
+    const puntos = [[0, alto + .2, 0]];
+    [[.66, 3.6], [.76, 4.4], [.86, 3.6]].forEach(([f, L]) => { const y = alto * f; caja(2 * L, .25, .5, 0x9aa0a6, 0, y, 0, g, LS);
+      [-1, 1].forEach((s) => { const br = caja(.08, Math.hypot(L, 1.4), .08, 0x8f949a, s * L / 2, y + .7 - Math.hypot(L, 1.4) / 2, 0, g, LS); br.rotation.z = s * Math.atan2(L, 1.4); aislador(s * (L - .2), y, 0, g); puntos.push([s * (L - .2), y - 1.1, 0]); }); });
+    // placa de peligro y antiescalatorio
+    caja(1.2, .06, .06, 0x5a5d63, 0, 3.2, bas - .3, g, LS); T.letrero('PELIGRO', 1, .5, 0, 2.6, bas - .6, 0, g, { fondo: '#f2c23a', color: '#2b2b2e' });
+    g.userData.puntos = puntos; return g;
+  }
+  // Cable con catenaria entre dos puntos (coordenadas del mismo grupo); `caida` = cuánto cuelga al centro.
+  function cable(a, b, p = raiz, caida = 1.6, gr = .05, c = 0x3a3c42) {
+    const pts = []; for (let i = 0; i <= 16; i++) { const t = i / 16; pts.push(new THREE.Vector3(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - caida * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t)); }
+    return T.malla(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, gr, 4), c, 0, 0, 0, p, { crudo: true });
+  }
+  // Línea de torres a lo largo de z (cada `paso` m) con los 7 cables colgando entre torre y torre.
+  function lineaAltaTension({ x = 0, z = 0, ry = 0, n = 3, paso = 34, alto = 24, p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p), ts = [];
+    for (let i = 0; i < n; i++) ts.push(torreAltaTension({ z: -i * paso, alto, p: g }));
+    for (let i = 0; i < n - 1; i++) ts[i].userData.puntos.forEach((q, k) => { const b = ts[i + 1].userData.puntos[k]; cable([q[0], q[1], q[2] - i * paso], [b[0], b[1], b[2] - (i + 1) * paso], g, k ? 2.2 : 1.6, k ? .06 : .04); });
+    g.userData.torres = ts; g.userData.paso = paso; return g;
+  }
+  function transformador(x, z, p, ry = 0) {
+    const g = grupo(x, 0, z, ry, p); caja(4.6, .5, 3.4, 0xb9b4aa, 0, 0, 0, g, LS);
+    caja(3.2, 2.8, 2.2, 0x8a9a8c, 0, .5, 0, g, LS); caja(3.4, .15, 2.4, 0x7a8a7c, 0, 3.3, 0, g, LS);
+    [-1, 1].forEach((s) => { for (let i = 0; i < 7; i++) caja(.06, 2.2, .7, 0x7a8a7c, -1.4 + i * .46, .8, s * 1.45, g, LS); });
+    cil(.5, .5, 1.6, 0x8a9a8c, -1.1, 3.6, 0, g).rotation.z = Math.PI / 2; // tanque conservador
+    [-1, 0, 1].forEach((k) => { const b = grupo(k * .9 + .3, 3.45, .5, 0, g); for (let i = 0; i < 6; i++) cil(.16 - i * .01, .16 - i * .01, .14, 0xa8643a, 0, i * .17, 0, b); cil(.04, .04, .3, 0x5a5d63, 0, 1.02, 0, b); });
+    [-1, 0, 1].forEach((k) => { const b = grupo(k * .9 + .3, 3.45, -.6, 0, g); for (let i = 0; i < 3; i++) cil(.11, .11, .12, 0xa8643a, 0, i * .15, 0, b); });
+    T.letrero('T1', .7, .45, 1.2, 2.2, 1.11, 0, g, { fondo: '#f4f1ea', color: '#2b2b2e' });
+    return g;
+  }
+  // Subestación: patio de grava con barda de malla, marcos de llegada, interruptores, barras, 2 transformadores
+  // y caseta de control. `userData.llegada` = puntos (locales) de los 7 remates del marco para colgar la línea.
+  function subestacion({ x = 0, z = 0, ry = 0, p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p), W = 26, D = 22, AC = 0x9aa0a6;
+    caja(W + 6, .06, D + 8, 0x93ad55, 0, 0, 0, g, LS); caja(W, .08, D, 0xc4bfb5, 0, 0, 0, g, LS);
+    for (let i = 0; i < 90; i++) caja(.12, .03, .12, 0x9a958c, (Math.sin(i * 12.9) * .5) * W, .08, (Math.sin(i * 7.3) * .5) * D, g, LS);
+    // barda de malla con alambre de púas y portón
+    const borde = [[-W / 2, -D / 2, W / 2, -D / 2], [W / 2, -D / 2, W / 2, D / 2], [W / 2, D / 2, 3, D / 2], [-3, D / 2, -W / 2, D / 2], [-W / 2, D / 2, -W / 2, -D / 2]];
+    borde.forEach(([a, b, c, d]) => { const L = Math.hypot(c - a, d - b), n = Math.max(1, Math.round(L / 2.5)), ang = Math.atan2(d - b, c - a);
+      for (let i = 0; i <= n; i++) cil(.06, .06, 2.6, 0x77797f, a + (c - a) * i / n, 0, b + (d - b) * i / n, g);
+      [.3, .8, 1.3, 1.8, 2.25, 2.4, 2.55].forEach((h) => { const w = caja(L, .03, .03, 0x5a5d63, (a + c) / 2, h, (b + d) / 2, g, LS); w.rotation.y = -ang; }); });
+    [-1, 1].forEach((s) => { for (let i = 0; i < 8; i++) caja(.05, 2.2, .05, 0x8f949a, s * 1.5 - 1.3 + i * .37, .1, D / 2 + .1, g, LS); caja(2.9, .08, .08, 0x77797f, s * 1.5, 2.3, D / 2 + .1, g, LS); });
+    T.letrero('PELIGRO · ALTA TENSIÓN', 4, .7, -6.5, 1.2, D / 2 + .05, 0, g, { fondo: '#f2c23a', color: '#2b2b2e' });
+    // marco de llegada (pórtico de celosía) al fondo, con aisladores en los remates
+    const mz = -D / 2 + 2.5, mh = 13, llegada = [];
+    [-5, 5].forEach((s) => { const c = grupo(s, 0, mz, 0, g); celosia(c, mh, .7, .45, 5, AC, .16); });
+    const vg = grupo(0, mh, mz, 0, g); caja(10.8, .9, .9, AC, 0, -.45, 0, vg, LS); for (let i = -5; i <= 5; i++) { const br = caja(.06, 1.2, .06, 0x8f949a, i, -.45, .45, vg, LS); br.rotation.z = (i % 2 ? 1 : -1) * .7; }
+    [-3.4, 0, 3.4].forEach((a) => { aislador(a, mh - .9, 0, grupo(0, 0, mz, 0, g)); llegada.push([a, mh - 2, mz]); });
+    llegada.unshift([0, mh + .2, mz]);
+    // bajantes a interruptores, cuchillas y barras colectoras
+    [-3.4, 0, 3.4].forEach((a) => { cable([a, mh - 2, mz], [a, 4.2, mz + 5], g, .3, .04);
+      const it = grupo(a, 0, mz + 5, 0, g); caja(.8, .3, .8, 0xb9b4aa, 0, 0, 0, it, LS); cil(.12, .12, 2.4, 0x8f949a, 0, .3, 0, it); caja(1, .8, .6, 0x8f949a, 0, 2.7, 0, it, LS); for (let i = 0; i < 4; i++) cil(.18, .18, .12, 0xa8643a, 0, 3.5 + i * .18, 0, it);
+      const cu = grupo(a, 0, mz + 8.5, 0, g); [-1, 1].forEach((s) => { cil(.1, .1, 3.2, 0x8f949a, s * .6, 0, 0, cu); for (let i = 0; i < 4; i++) cil(.14, .14, .1, 0xa8643a, s * .6, 3.2 + i * .14, 0, cu); }); caja(1.3, .06, .06, 0xc9ced2, 0, 3.8, 0, cu, LS); });
+    [mz + 11.5].forEach((bz) => { [-6, 6].forEach((a) => { const c = grupo(a, 0, bz, 0, g); celosia(c, 6, .4, .3, 3, AC, .12); }); caja(12.6, .3, .3, AC, 0, 6, bz, g, LS); [-3.4, 0, 3.4].forEach((a) => { aislador(a, 6, 0, grupo(0, 0, bz, 0, g), 3); cable([a, 4.1, mz + 8.5], [a, 5.4, bz], g, .4, .04); }); });
+    // transformadores con muro cortafuego y caseta de control
+    const tz = mz + 15.5; transformador(-4.5, tz, g); transformador(4.5, tz, g); caja(.4, 4.2, 4, 0xb9b4aa, 0, 0, tz, g, LS);
+    [-4.5, 4.5].forEach((a) => [-1, 0, 1].forEach((k) => cable([k * 3.4, 5.4, mz + 11.5], [a + k * .9 + .3, 4.5, tz + .5], g, .6, .03)));
+    const cc = grupo(W / 2 - 4, 0, D / 2 - 3.5, 0, g); caja(6, 3, 4, 0xf4f1ea, 0, 0, 0, cc, LS); caja(6.4, .25, 4.4, 0x2f6db0, 0, 3, 0, cc, LS); caja(.9, 2, .04, 0x5a5d63, -1.6, 0, 2.01, cc, LS); caja(1.8, .9, .04, 0x5a7f98, 1, 1.3, 2.01, cc, LS); caja(1, .7, .8, 0x8f949a, 1.5, 3.25, 0, cc, LS);
+    T.letrero('CONTROL', 2, .45, 0, 2.45, 2.03, 0, cc, { fondo: '#2f6db0', color: '#ffffff' });
+    // luminarias del patio
+    [[-W / 2 + 1, D / 2 - 1], [W / 2 - 1, -D / 2 + 1]].forEach(([a, b]) => { cil(.08, .08, 8, 0x5a5d63, a, 0, b, g); caja(.8, .2, .4, 0x2b2b2e, a, 8, b, g, LS); });
+    g.userData.llegada = llegada; return g;
+  }
+  // Escena completa: subestación + línea de 3 torres que remata en su marco de llegada.
+  function subestacionConLinea({ x = 0, z = 0, ry = 0, n = 3, paso = 34, p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p), s = subestacion({ p: g }), ll = s.userData.llegada, z0 = -11 + 2.5 - 26;
+    const ln = lineaAltaTension({ z: z0, n, paso, p: g }); const pt = ln.userData.torres[0].userData.puntos; [0, 1, 3, 5].forEach((k, i) => { const q = pt[k]; cable([q[0], q[1], q[2] + z0], ll[i], g, k ? 1.4 : 1, k ? .06 : .04); });
+    return g;
+  }
+
   // ── Manzana: lotes alrededor del perímetro, frente a la calle, con patios al centro ─────────────────────────
   function manzana({ x0, z0, x1, z1, r = Math.random, p = raiz, mezcla = .15, evitar = () => false, especial = null }) {
     const w = x1 - x0, d = z1 - z0, hondo = Math.min(13, d / 2 - .2);
@@ -1314,5 +1399,5 @@ export function kit(E, T, raiz) {
     });
   }
 
-  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera, llanta, pilaLlantas, carrito, sombrilla, tallerMecanico, plazaComercial, supermercado, restauranteTerraza, motel, hastial, muroLamina, cortinaAnden, eolico, NAVES, naveIndustrial, naveDientes, cajaSeca, patioManiobras, basculaCamiones, tanqueElevado };
+  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera, llanta, pilaLlantas, carrito, sombrilla, tallerMecanico, plazaComercial, supermercado, restauranteTerraza, motel, hastial, muroLamina, cortinaAnden, eolico, NAVES, naveIndustrial, naveDientes, cajaSeca, patioManiobras, basculaCamiones, tanqueElevado, celosia, aislador, torreAltaTension, cable, lineaAltaTension, transformador, subestacion, subestacionConLinea };
 }
