@@ -866,6 +866,35 @@ export function kit(E, T, raiz) {
     return g;
   }
 
+  // ── Comercio de barrio ───────────────────────────────────────────────────────────────────────────────────
+  function tiendaConveniencia({ x = 0, z = 0, ry = 0, w = 12, d = 9, c1 = 0x1f9e9a, c2 = 0xf2c23a, nom = 'Súper 24', r = semilla(141), p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p), H = 4, zf = d / 2, xf = w / 2, BL = 0xf4f1ea;
+    caja(w + 9, .06, d + 9, 0x6a6b70, 2, 0, 2, g, LS); caja(w + .4, .16, d + .4, BANQ, 0, 0, 0, g, LS);
+    cuerpo(w, H, d, 'barda', BL, 0xd9cdb8, 0, .16, 0, g); pretil(w, d, H + .16, 0xe9e5dc, g, .5);
+    // franjas de color en las dos fachadas a la calle (frente y costado: esquina)
+    [[w + .1, .25, .3, 0, zf + .05, 0], [.3, .25, d + .1, xf + .05, 0, 1]].forEach(([a, b, cc, px, pz, k]) => { caja(a, 1, cc, c1, px, H - .8, pz, g, LS); caja(k ? .32 : w + .12, .2, k ? d + .12 : .32, c2, px, H - .95, pz, g, LS); });
+    T.letrero(nom, 4.2, .7, -1.5, H - .3, zf + .21, 0, g, { fondo: null, color: '#ffffff' }); T.letrero(nom, 3.6, .7, xf + .21, H - .3, 0, Math.PI / 2, g, { fondo: null, color: '#ffffff' });
+    T.letrero('ABIERTO 24 H', 1.8, .3, 3, H - .55, zf + .21, 0, g, { fondo: null, color: '#' + new THREE.Color(c2).getHexString() });
+    // escaparates de vidrio en esquina con carteles
+    caja(w - 1, 2.5, .05, 0x5a7f98, -.3, .3, zf + .01, g, LS); caja(.05, 2.5, d - 1.5, 0x5a7f98, xf + .01, .3, -.5, g, LS);
+    for (let a = -w / 2 + .5; a <= w / 2 - 1; a += 1.6) caja(.08, 2.6, .08, 0x5a5d63, a, .25, zf + .03, g, LS); for (let b = -d / 2 + .5; b <= d / 2 - 1.5; b += 1.6) caja(.08, 2.6, .08, 0x5a5d63, xf + .03, .25, b, g, LS);
+    [[-4, 0xe8513a], [-2.4, 0xf2c23a], [-.8, 0x2f6db0]].forEach(([a, cc]) => caja(.9, .7, .02, cc, a, 1.6, zf + .05, g, LS));
+    caja(1.8, 2.3, .04, 0x3b5b7b, 4.4, .25, zf + .05, g, LS); caja(.02, 2.3, .05, 0x8a8f96, 4.4, .25, zf + .07, g, LS); caja(2.2, .1, 1, c1, 4.4, 2.75, zf + .5, g, LS);
+    // adentro (se ve por el vidrio): anaqueles y refris
+    [-3, -1].forEach((b) => anaquel(-1.5, b, 0, g, { w: 5, prof: .5, niveles: [.2, .6, 1.0, 1.4], llenar: (i, y, q, aw) => { for (let j = 0; j < 8; j++) caja(.3, .25, .3, elegir(r, [0xe8513a, 0xf2c23a, 0x2f6db0, 0x3f8a33, 0xf4f1ea]), -aw / 2 + .3 + j * (aw - .6) / 7, y, 0, q, LS); } }));
+    caja(4, 2.1, .7, 0xe9e5dc, -1.5, .16, -d / 2 + .5, g, LS); for (let i = 0; i < 4; i++) caja(.9, 1.7, .02, 0x9cc3da, -3 + i * 1, .35, -d / 2 + .86, g, LS);
+    caja(2, 1, .6, BL, 3, .16, 1.6, g, LS); caja(2.05, .05, .65, 0x5a5d63, 3, 1.16, 1.6, g, LS); caja(.36, .25, .3, 0x2b2b2e, 2.6, 1.21, 1.6, g, LS);
+    personaMW({ x: 3, z: 1, ry: Math.PI, i: 3, atuendo: 1, peinado: 4, pose: 'parado', p: g }); personaMW({ x: 5.6, z: zf + 1.6, ry: Math.PI * .8, i: 8, atuendo: 5, peinado: 6, pose: 'camina', p: g });
+    // azotea: anuncio espectacular de la tienda, clima
+    caja(2, 1, 1.2, 0xd6d1c6, -3, H + .16, -1, g, LS); caja(1.2, .8, 1, 0xd6d1c6, 1, H + .16, -2, g, LS);
+    // estacionamiento de 3 cajones al costado y poste con anuncio
+    const xe = xf + 3.4; for (let i = 0; i <= 3; i++) caja(4.6, .07, .1, BL, xe, 0, -3.6 + i * 2.7, g, { liso: true, crudo: true }); caja(.1, .07, 8.2, BL, xe - 2.3, 0, -.6, g, { liso: true, crudo: true });
+    for (let i = 0; i < 3; i++) { caja(.25, .15, 1.6, 0xf2c23a, xe - 1.9, 0, -2.25 + i * 2.7, g, LS); if (i !== 1) T.carro(xe, -2.25 + i * 2.7, -Math.PI / 2, elegir(r, AUTOS), i ? 'pickup' : 'sedan', g); }
+    const po = grupo(xe + 1.8, 0, zf + 2.2, 0, g); cil(.12, .12, 5, 0x5a5d63, 0, 0, 0, po); caja(1.8, 1.4, .3, c1, 0, 5, 0, po, LS); caja(1.82, .3, .32, c2, 0, 5, 0, po, LS); T.letrero('24', 1, .7, 0, 5.9, .16, 0, po, { fondo: null, color: '#ffffff' });
+    caja(.6, .9, .6, 0x2f6db0, -xf + .8, .16, zf + .9, g, LS); caja(.5, .5, .4, 0x9a9690, -xf + 1.8, .16, zf + .8, g, LS); planta(xf - .4, zf + 1, g, r, .6);
+    return g;
+  }
+
   // ── Manzana: lotes alrededor del perímetro, frente a la calle, con patios al centro ─────────────────────────
   function manzana({ x0, z0, x1, z1, r = Math.random, p = raiz, mezcla = .15, evitar = () => false, especial = null }) {
     const w = x1 - x0, d = z1 - z0, hondo = Math.min(13, d / 2 - .2);
@@ -888,5 +917,5 @@ export function kit(E, T, raiz) {
     });
   }
 
-  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta };
+  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia };
 }
