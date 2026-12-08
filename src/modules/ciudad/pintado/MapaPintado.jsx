@@ -108,10 +108,22 @@ const Persona = ({ x, y, color = '#2f6db0', paso = 0, k = 0, titulo, onClick }) 
 const PLAYERAS = ['#d8432c', '#2f6db0', '#e3a13a', '#3f8a33', '#7a4fa0', '#f4f1ea', '#1f9e9a'];
 
 // ── Visor de imagen pintada con zoom y arrastre (como Mini World) ────────────────────────────────────────────────────
+// Botones grandes + / − (celular e iPad, 4.28.50): 44 px, abajo a la izquierda; no arrastran la vista.
+const esTactil = () => { try { return typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches; } catch { return false; } };
+function BotonesZoom({ onZoom }) {
+  const b = { width: 44, height: 44, border: 0, borderRadius: 22, background: PAPEL.crema, color: PAPEL.texto, font: '700 22px -apple-system, sans-serif', boxShadow: '0 2px 10px rgba(0,0,0,.2)', cursor: 'pointer', touchAction: 'manipulation' };
+  const para = (e) => e.stopPropagation();
+  return <div onPointerDown={para} onDoubleClick={para} style={{ position: 'absolute', left: 12, bottom: 28, zIndex: 3, display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <button type="button" aria-label="Acercar" title="Acercar" style={b} onClick={() => onZoom(1.6)}>+</button>
+    <button type="button" aria-label="Alejar" title="Alejar" style={b} onClick={() => onZoom(1 / 1.6)}>−</button>
+  </div>;
+}
+
 function Visor({ zona, children }) {
   const caja = useRef(null);
   const [vista, setVista] = useState(null); // { x, y, z }: traslación en px de pantalla y zoom
-  const arrastre = useRef(null); const punteros = useRef(new Map());
+  const arrastre = useRef(null); const punteros = useRef(new Map()); const movido = useRef(false); const actual = useRef(null);
+  actual.current = vista;
   useEffect(() => {
     const el = caja.current; if (!el) return;
     const width = el.offsetWidth, height = el.offsetHeight;
@@ -130,27 +142,42 @@ function Visor({ zona, children }) {
     setVista((v) => { const z2 = v.z * Math.exp(-e.deltaY * 0.0015); return limitar({ z: z2, x: px - (px - v.x) * z2 / v.z, y: py - (py - v.y) * z2 / v.z }); });
   };
   useEffect(() => { const el = caja.current; el?.addEventListener('wheel', rueda, { passive: false }); return () => el?.removeEventListener('wheel', rueda); });
-  const abajo = (e) => { punteros.current.set(e.pointerId, [e.clientX, e.clientY]); arrastre.current = { x: e.clientX, y: e.clientY, v: vista, d: null }; };
+  // Zoom ×f alrededor de un punto de la pantalla (doble toque, botones + / −)
+  const zoomEn = (px, py, f) => setVista((v) => { if (!v) return v; const g = limitar({ ...v, z: v.z * f }).z / v.z; return limitar({ z: v.z * g, x: px - (px - v.x) * g, y: py - (py - v.y) * g }); });
+  const centro = (f) => { const el = caja.current; if (el) zoomEn(el.offsetWidth / 2, el.offsetHeight / 2, f); };
+  const abajo = (e) => { punteros.current.set(e.pointerId, [e.clientX, e.clientY]); arrastre.current = { x: e.clientX, y: e.clientY, v: actual.current, d: null }; if (punteros.current.size === 1) movido.current = false; };
   const mover = (e) => {
     if (!punteros.current.has(e.pointerId) || !arrastre.current) return;
     punteros.current.set(e.pointerId, [e.clientX, e.clientY]);
     const ps = [...punteros.current.values()];
+    if (Math.hypot(e.clientX - arrastre.current.x, e.clientY - arrastre.current.y) > 6) movido.current = true;
     if (ps.length === 2) { // pellizco
+      movido.current = true;
       const d = Math.hypot(ps[0][0] - ps[1][0], ps[0][1] - ps[1][1]), cx = (ps[0][0] + ps[1][0]) / 2, cy = (ps[0][1] + ps[1][1]) / 2;
-      if (!arrastre.current.d) { arrastre.current.d = d; arrastre.current.v = vista; return; }
-      const r = caja.current.getBoundingClientRect(), v0 = arrastre.current.v, z2 = v0.z * d / arrastre.current.d;
+      if (!arrastre.current.d) { arrastre.current.d = d; arrastre.current.v = actual.current; return; }
+      const r = caja.current.getBoundingClientRect(), v0 = arrastre.current.v, z2 = limitar({ ...v0, z: v0.z * d / arrastre.current.d }).z; // zoom ya topado: sin topar, la vista se corría al llegar al límite
       setVista(limitar({ z: z2, x: (cx - r.left) - ((cx - r.left) - v0.x) * z2 / v0.z, y: (cy - r.top) - ((cy - r.top) - v0.y) * z2 / v0.z }));
       return;
     }
+    if (!movido.current) return;
     const v0 = arrastre.current.v; setVista(limitar({ ...v0, x: v0.x + e.clientX - arrastre.current.x, y: v0.y + e.clientY - arrastre.current.y }));
   };
-  const arriba = (e) => { punteros.current.delete(e.pointerId); if (!punteros.current.size) arrastre.current = null; };
+  // Al soltar un dedo del pellizco, el que queda sigue arrastrando desde donde está (antes la vista brincaba)
+  const arriba = (e) => {
+    punteros.current.delete(e.pointerId);
+    const resto = [...punteros.current.values()];
+    arrastre.current = resto.length ? { x: resto[0][0], y: resto[0][1], v: actual.current, d: null } : null;
+  };
   return (
-    <div ref={caja} onPointerDown={abajo} onPointerMove={mover} onPointerUp={arriba} onPointerCancel={arriba} style={{ position: 'absolute', inset: 0, overflow: 'hidden', touchAction: 'none', cursor: 'grab', background: zona.fondo }}>
+    <div ref={caja} onPointerDown={abajo} onPointerMove={mover} onPointerUp={arriba} onPointerCancel={arriba}
+      onClickCapture={(e) => { if (movido.current) { e.stopPropagation(); e.preventDefault(); movido.current = false; } }}
+      onDoubleClick={(e) => { const r = caja.current.getBoundingClientRect(); zoomEn(e.clientX - r.left, e.clientY - r.top, 2); }}
+      style={{ position: 'absolute', inset: 0, overflow: 'hidden', touchAction: 'none', cursor: 'grab', background: zona.fondo }}>
       {vista && <div style={{ position: 'absolute', left: 0, top: 0, width: zona.ancho, height: zona.alto, transformOrigin: '0 0', transform: `translate(${vista.x}px, ${vista.y}px) scale(${vista.z})` }}>
         <img src={zona.imagen} alt={zona.nombre} draggable={false} style={{ width: '100%', height: '100%', display: 'block', userSelect: 'none', imageRendering: 'pixelated' }} />
         {children(vista.z)}
       </div>}
+      <BotonesZoom onZoom={centro} />
     </div>
   );
 }
@@ -222,7 +249,7 @@ function Mexico({ modelo, t, onTag, irZona }) {
     const dx = e.clientX - arr.current.x, dy = e.clientY - arr.current.y; if (Math.hypot(dx, dy) > 5) movido.current = true;
     if (movido.current) { const v0 = arr.current.v; setVista(limitar({ ...v0, x: v0.x + dx, y: v0.y + dy })); }
   };
-  const arriba = (e) => { ptr.current.delete(e.pointerId); if (!ptr.current.size) arr.current = null; };
+  const arriba = (e) => { ptr.current.delete(e.pointerId); const resto = [...ptr.current.values()]; arr.current = resto.length ? { x: resto[0][0], y: resto[0][1], v: vista, d: null } : null; };
   const origenMar = aPx(-121, 14.5), angMar = Math.atan2(mzo.Y - origenMar.Y, mzo.X - origenMar.X) * 180 / Math.PI;
   const barcos = (modelo?.puerto?.barcos || []).slice(0, 8);
   const tocar = (tag) => (e) => { e.stopPropagation(); onTag(tag, { x: e.clientX, y: e.clientY }); };
@@ -427,7 +454,7 @@ function PanelHoy({ misiones, onIr }) {
   const lista = Array.isArray(misiones) ? misiones : [];
   const punto = (n) => (n === 'rojo' ? '#d0453a' : n === 'ambar' ? '#e39a2c' : '#c9bfa6');
   return (
-    <div style={{ position: 'absolute', right: 10, bottom: 28, zIndex: 2, width: 'min(290px, 44%)', maxHeight: '48%', display: 'flex', flexDirection: 'column', background: PAPEL.crema, borderRadius: 14, boxShadow: '0 4px 18px rgba(0,0,0,.22)', font: '12.5px -apple-system, sans-serif', color: PAPEL.texto, overflow: 'hidden' }}>
+    <div style={{ position: 'absolute', right: 10, bottom: 28, zIndex: 2, width: 'min(290px, calc(100% - 80px))', maxHeight: '48%', display: 'flex', flexDirection: 'column', background: PAPEL.crema, borderRadius: 14, boxShadow: '0 4px 18px rgba(0,0,0,.22)', font: '12.5px -apple-system, sans-serif', color: PAPEL.texto, overflow: 'hidden' }}>
       <button type="button" onClick={() => setAbierto((a) => !a)} title={abierto ? 'Plegar' : 'Ver las misiones del día'} style={{ border: 0, background: 'transparent', padding: '8px 12px', display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', font: '700 10.5px -apple-system, sans-serif', letterSpacing: '.08em', textTransform: 'uppercase', color: '#2f5d47' }}>
         <span style={{ flex: 1, textAlign: 'left' }}>Acteck hoy{lista.length ? ` · ${lista.length}` : ''}</span><span aria-hidden>{abierto ? '▾' : '▸'}</span>
       </button>
@@ -478,7 +505,8 @@ export default function MapaPintado({ modelo, onTag, onCerrar, misiones, barra }
       if (tag) setTimeout(() => onTag(tag, null), dest === nivel ? 0 : SALIDA_MS + 120);
     } catch (err) { console.warn('[ciudad] ir desde la vista pintada', err); }
   };
-  const boton = (activo) => ({ border: 0, borderRadius: 999, padding: '7px 13px', font: '600 12.5px -apple-system, sans-serif', cursor: 'pointer', background: activo ? '#2f5d47' : PAPEL.crema, color: activo ? '#fff' : PAPEL.texto, boxShadow: '0 2px 10px rgba(0,0,0,.18)' });
+  const tactil = useMemo(esTactil, []);
+  const boton = (activo) => ({ border: 0, borderRadius: 999, padding: tactil ? '11px 16px' : '7px 13px', minHeight: tactil ? 44 : undefined, font: `600 ${tactil ? 14.5 : 12.5}px -apple-system, sans-serif`, touchAction: 'manipulation', cursor: 'pointer', background: activo ? '#2f5d47' : PAPEL.crema, color: activo ? '#fff' : PAPEL.texto, boxShadow: '0 2px 10px rgba(0,0,0,.18)' });
   return (
     <div ref={caja} style={{ position: 'absolute', inset: 0, zIndex: 15, background: salida ? '#eef3f5' : PAPEL.mar, transition: 'background 300ms', overflow: 'hidden' }}>
       <Nubes key={nivel} />

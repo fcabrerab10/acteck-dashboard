@@ -155,7 +155,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
   - [x] (4.28.47) El último barco atracado llega desde la bocana frenando, con estela, gira hacia su muelle y queda atracado (ciclo de 60 s).
   - [x] (4.28.48) Contenedores de Acteck descargando: la grúa del muelle baja contenedores del barco atracado y un tractocamión/straddle los lleva a las pilas tocables del patio (`puerto.tarimas`); sin barco atracado, sólo las pilas.
 - [x] (4.28.49) Panel «Acteck hoy» (misiones del día) y barra de recursos dentro de la vista pintada, con «Ir» que vuela a la zona/ficha correspondiente.
-- [ ] Celular/iPad: la vista pintada con gestos táctiles y botones grandes.
+- [x] (4.28.50) Celular/iPad: la vista pintada con gestos táctiles y botones grandes.
 
 
 ### Etapa 1 · Cimientos: ordenar y hacerla rápida (antes de crecer)
@@ -852,6 +852,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-08 03:13 · v4.28.50 · Vista pintada en celular/iPad: botones + / − de 44 px abajo a la izquierda en Base y Manzanillo, doble toque = acercar ×2, arrastrar ya no abre fichas, al soltar un dedo del pellizco la vista sigue sin brincar (también en México), el pellizco respeta el zoom máximo sin correr la vista, botones de nivel de 44 px con `pointer: coarse` y panel «Acteck hoy» que cabe en el celular. Probado con Chrome sin ventana emulando un celular de 390 px (pellizco, botones y límites), sin errores.
 - 2026-12-08 03:08 · v4.28.49 · Vista pintada: panel plegable «Acteck hoy» abajo a la derecha (las mismas `misionesDelDia()` de la Ciudad 3D) y la barra de recursos de Inicio arriba a la derecha; «Ir» y cada recurso vuelan con la transición a su zona pintada (`zonaPintadaDe()`: contenedores/puerto → Manzanillo, oficina/CEDIS/banco/sala → Base, ciudades → México) y abren su tarjeta. +1 prueba. Probado en `pintado-dev?atracar` con Chrome sin ventana, sin errores.
 - 2026-12-08 03:04 · v4.28.48 · Manzanillo pintado, descarga: con algún barco atracado, hasta 2 contenedores de Acteck (`puerto.tarimas`) bajan colgando de la grúa del muelle a un tractocamión que los lleva a su pila del patio y los deja (`faseDescarga()`, ciclo de 30 s desfasado); el camión es tocable (abre el contenedor) y dice si va bajando, rumbo al patio o en su pila. Sin barco atracado, sólo las pilas. +1 prueba. Probado en `pintado-dev?atracar` con Chrome sin ventana, sin errores.
 - 2026-12-08 03:01 · v4.28.47 · Manzanillo pintado: el último barco atracado (progreso ≥ 0.75) repite su llegada cada minuto: sale de la bocana frenando con estela blanca (6 trazos que se desvanecen), gira por el lado corto hacia el ángulo del muelle (`faseAtraque()`, `anguloEntre()`) y queda atracado; el resto igual (muelles y fondeo). +1 prueba. Probado en `pintado-dev?atracar` con Chrome sin ventana, sin errores.
