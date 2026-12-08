@@ -97,14 +97,14 @@ function Visor({ zona, children }) {
   const arrastre = useRef(null); const punteros = useRef(new Map());
   useEffect(() => {
     const el = caja.current; if (!el) return;
-    const { width, height } = el.getBoundingClientRect();
+    const width = el.offsetWidth, height = el.offsetHeight;
     const z = Math.max(width / zona.ancho, height / zona.alto) * 1.6;
     const [fx, fy] = zona.inicio;
     setVista({ z, x: width / 2 - fx * z, y: height / 2 - fy * z });
   }, [zona]);
   const limitar = (v) => {
     const el = caja.current; if (!el) return v;
-    const { width, height } = el.getBoundingClientRect();
+    const width = el.offsetWidth, height = el.offsetHeight;
     const zMin = Math.max(width / zona.ancho, height / zona.alto), z = Math.min(Math.max(v.z, zMin), 1.1);
     return { z, x: Math.min(0, Math.max(width - zona.ancho * z, v.x)), y: Math.min(0, Math.max(height - zona.alto * z, v.y)) };
   };
@@ -165,7 +165,7 @@ function Mexico({ modelo, t, onTag, irZona }) {
   const tocar = (tag) => (e) => { e.stopPropagation(); onTag(tag, { x: e.clientX, y: e.clientY }); };
   const resultados = busca.trim().length < 2 ? [] : [{ ciudad: 'ACTECK', zona: 'acteck', nombre: 'Acteck · Guadalajara' }, { ciudad: 'MANZANILLO', zona: 'manzanillo', nombre: 'Manzanillo' }, ...ciudades.map((d) => ({ ciudad: d.ciudad, nombre: nombreCiudad(d.ciudad) }))]
     .filter((r) => r.nombre.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(busca.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''))).slice(0, 6);
-  const elegir = (r, e) => { setBusca(''); if (r.zona) irZona(r.zona); else onTag({ tipo: 'ciudad', ciudad: r.ciudad, titulo: r.nombre }, e ? { x: e.clientX, y: e.clientY } : null); };
+  const elegir = (r, e) => { setBusca(''); if (r.zona) irZona(r.zona, e); else onTag({ tipo: 'ciudad', ciudad: r.ciudad, titulo: r.nombre }, e ? { x: e.clientX, y: e.clientY } : null); };
   const etiquetaHover = hover && (() => { const w = hover.texto.length * 5.6 + 22; return <g pointerEvents="none" transform={`translate(${hover.x - w / 2} ${hover.y - 28})`}><rect width={w} height="17" rx="5" fill="#fbf7e6" stroke="#cfc496" /><circle cx="9" cy="8.5" r="2.6" fill="#2f5d47" /><text x="16" y="12.2" fontSize="9.5" fontWeight="600" fill="#2b3a2c">{hover.texto}</text></g>; })();
   return <>
     <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 40%, #6fb7b2 0%, #4f9ca3 45%, #2f7486 100%)', perspective: '1400px', overflow: 'hidden' }}>
@@ -219,7 +219,7 @@ function Mexico({ modelo, t, onTag, irZona }) {
         })}
         {/* Fichas especiales: base y puerto, con su propia imagen pintada */}
         {[['acteck', gdl, 'Acteck · Guadalajara (base)'], ['manzanillo', mzo, 'Manzanillo · puerto']].map(([z, q, txt]) => (
-          <g key={z} onClick={(e) => { e.stopPropagation(); irZona(z); }} onMouseEnter={() => setHover({ x: q.X, y: q.Y - 6, texto: txt })} style={{ cursor: 'pointer' }}>
+          <g key={z} onClick={(e) => { e.stopPropagation(); irZona(z, e); }} onMouseEnter={() => setHover({ x: q.X, y: q.Y - 6, texto: txt })} style={{ cursor: 'pointer' }}>
             <ellipse cx={q.X} cy={q.Y + 2.5} rx="17.5" ry="15" fill="rgba(40,60,30,.3)" />
             <circle cx={q.X} cy={q.Y} r="17" fill={`url(#fx-${z})`} stroke="#fff" strokeWidth="2.2" />
             <circle cx={q.X} cy={q.Y} r="19.2" fill="none" stroke="#c8462c" strokeWidth="1.4" />
@@ -282,20 +282,51 @@ function ZonaManzanillo({ modelo, t, onTag }) {
   </>}</Visor>;
 }
 
+// Transición entre niveles: al entrar se acerca hacia la ficha tocada y se cubre de nubes; el nivel nuevo llega
+// desde un poco más cerca. Al volver a México la zona se aleja y el mapa llega acercado a la ficha y se abre.
+const SALIDA_MS = 420;
+const sinMovimiento = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
 export default function MapaPintado({ modelo, onTag, onCerrar }) {
   const [nivel, setNivel] = useState('mexico');
+  const [salida, setSalida] = useState(null); // { tipo: 'acercar' | 'alejar', o: 'x% y%' } mientras se va el nivel actual
+  const [llegada, setLlegada] = useState(null); // igual, durante el primer cuadro del nivel nuevo
+  const caja = useRef(null); const origenes = useRef({}); const reloj = useRef(null);
   const t = useReloj();
+  useEffect(() => () => clearTimeout(reloj.current), []);
+  useEffect(() => { // el nivel nuevo se pinta ya escalado y en el siguiente cuadro se suelta hacia su tamaño normal
+    if (!llegada) return undefined; // temporizador (no rAF): con la pestaña oculta el nivel igual queda en su tamaño normal
+    const k = setTimeout(() => setLlegada(null), 50);
+    return () => clearTimeout(k);
+  }, [llegada]);
+  const ir = (dest, e) => {
+    if (dest === nivel || salida) return;
+    const r = caja.current?.getBoundingClientRect(), tipo = dest === 'mexico' ? 'alejar' : 'acercar';
+    if (tipo === 'acercar' && e?.clientX != null && r?.width) origenes.current[dest] = `${((e.clientX - r.left) / r.width * 100).toFixed(1)}% ${((e.clientY - r.top) / r.height * 100).toFixed(1)}%`;
+    const o = tipo === 'acercar' ? (origenes.current[dest] || '50% 50%') : (origenes.current[nivel] || '50% 50%');
+    if (sinMovimiento()) { setNivel(dest); return; }
+    setSalida({ tipo, o });
+    clearTimeout(reloj.current);
+    reloj.current = setTimeout(() => { setNivel(dest); setSalida(null); setLlegada({ tipo, o }); }, SALIDA_MS);
+  };
+  const escena = salida
+    ? { transformOrigin: salida.tipo === 'acercar' ? salida.o : '50% 50%', transform: `scale(${salida.tipo === 'acercar' ? 2.4 : .7})`, opacity: 0, transition: `transform ${SALIDA_MS}ms ease-in, opacity ${SALIDA_MS}ms ease-in` }
+    : llegada
+      ? { transformOrigin: llegada.o, transform: `scale(${llegada.tipo === 'acercar' ? 1.3 : 2})`, opacity: .4, transition: 'none' }
+      : { transformOrigin: '50% 50%', transform: 'none', opacity: 1, transition: 'transform 700ms cubic-bezier(.2,.7,.3,1), opacity 400ms ease-out' };
   const boton = (activo) => ({ border: 0, borderRadius: 999, padding: '7px 13px', font: '600 12.5px -apple-system, sans-serif', cursor: 'pointer', background: activo ? '#2f5d47' : PAPEL.crema, color: activo ? '#fff' : PAPEL.texto, boxShadow: '0 2px 10px rgba(0,0,0,.18)' });
   return (
-    <div style={{ position: 'absolute', inset: 0, zIndex: 15, background: PAPEL.mar }}>
+    <div ref={caja} style={{ position: 'absolute', inset: 0, zIndex: 15, background: salida ? '#eef3f5' : PAPEL.mar, transition: 'background 300ms', overflow: 'hidden' }}>
       <Nubes key={nivel} />
-      {nivel === 'mexico' && <Mexico modelo={modelo} t={t} onTag={onTag} irZona={setNivel} />}
-      {nivel === 'acteck' && <ZonaActeck modelo={modelo} t={t} onTag={onTag} />}
-      {nivel === 'manzanillo' && <ZonaManzanillo modelo={modelo} t={t} onTag={onTag} />}
+      <div style={{ position: 'absolute', inset: 0, ...escena, pointerEvents: salida ? 'none' : 'auto' }}>
+        {nivel === 'mexico' && <Mexico modelo={modelo} t={t} onTag={onTag} irZona={ir} />}
+        {nivel === 'acteck' && <ZonaActeck modelo={modelo} t={t} onTag={onTag} />}
+        {nivel === 'manzanillo' && <ZonaManzanillo modelo={modelo} t={t} onTag={onTag} />}
+      </div>
       <div style={{ position: 'absolute', left: 12, top: 12, display: 'flex', gap: 6, flexWrap: 'wrap', zIndex: 2 }}>
-        <button type="button" style={boton(nivel === 'mexico')} onClick={() => setNivel('mexico')}>🗺 México</button>
-        <button type="button" style={boton(nivel === 'acteck')} onClick={() => setNivel('acteck')}>🏠 Base</button>
-        <button type="button" style={boton(nivel === 'manzanillo')} onClick={() => setNivel('manzanillo')}>⚓ Manzanillo</button>
+        <button type="button" style={boton(nivel === 'mexico')} onClick={() => ir('mexico')}>🗺 México</button>
+        <button type="button" style={boton(nivel === 'acteck')} onClick={() => ir('acteck')}>🏠 Base</button>
+        <button type="button" style={boton(nivel === 'manzanillo')} onClick={() => ir('manzanillo')}>⚓ Manzanillo</button>
         <button type="button" style={boton(false)} onClick={onCerrar} title="Volver a la Ciudad 3D de antes">Vista 3D</button>
       </div>
       <div style={{ position: 'absolute', right: 10, bottom: 8, font: '11px -apple-system, sans-serif', color: '#fff', textShadow: '0 1px 2px #000', zIndex: 2 }}>{nivel === 'mexico' ? 'Acteck Ciudad' : 'Imagen pintada a partir de Map data ©Google'}</div>
