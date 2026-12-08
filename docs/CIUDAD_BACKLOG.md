@@ -115,7 +115,7 @@ Reglas de cada corrida de esta etapa:
 
 **Vegetación y terreno**
 - [x] (4.28.20) Terreno baldío (tierra, hierba seca, escombro)
-- [ ] Sembradío con surcos y milpa
+- [x] (4.28.21) Sembradío con surcos y milpa
 - [ ] Bosque de encinos y de eucaliptos en fila
 - [ ] Huizache, mezquite, nopal y agave
 - [ ] Canal y río con orillas de piedra
@@ -847,6 +847,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-08 01:00 · v4.28.21 · Catálogo 3D, «Vegetación y terreno» (1 tarjeta más): `sembradio()` (4 parcelas con bordos y mojoneras: milpa, frijol, calabaza y tierra arada; `surcos()`, `mata()`, `tractor()` con arado, `espantapajaros()`, canal de riego con compuerta, terracería, troje de adobe, mezquite, burro y campesinos con sombrero). También se corrigió el eje del `tope()` de 4.28.19 (el lomo corría a lo ancho). Revisada en Chrome sin ventana: 92 tarjetas sin errores.
 - 2026-12-08 00:57 · v4.28.20 · Catálogo 3D, grupo nuevo «Vegetación y terreno» (1 tarjeta): `terrenoBaldio()` (lote de tierra entre dos casas con manchones, vereda en diagonal, `matojo()` de hierba seca, `escombro()` con ladrillo y varilla, árboles secos y pirul, llantas, tambo, colchón, bloques, cerca con alambre de púas y letrero de se vende). Revisada en Chrome sin ventana: 91 tarjetas sin errores.
 - 2026-12-08 00:54 · v4.28.19 · Catálogo 3D, «Movilidad» completo (1 tarjeta más): `cruceSenalizado()` con `senal()` (alto, ceda el paso, peatones, escuela, velocidad, no estacionarse, sentido), `tope()`, `boyas()`, `rejilla()` pluvial y `bocaTormenta()` en la guarnición, semáforos, vibradores, tráfico y gente. Revisada en Chrome sin ventana: 90 tarjetas sin errores.
 - 2026-12-08 00:52 · v4.28.18 · Catálogo 3D, «Movilidad» (1 tarjeta más): `casetaCobro()` (carretera 2+2 que se abre con `losa()` en una plaza de 8 carriles: isletas con defensas, casetas con cobrador, plumas, semáforos, carriles TAG, techo con franja roja, topes, filas de coches y tráileres, pórticos de aviso, edificio de administración con estacionamiento). Revisada en Chrome sin ventana: 89 tarjetas sin errores.
