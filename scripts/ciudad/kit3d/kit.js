@@ -1602,6 +1602,96 @@ export function kit(E, T, raiz) {
     return g;
   }
 
+  // ── Servicios: hospital con helipuerto, bomberos, policía y panteón ─────────────────────────────────────────
+  function torreta(x, y, z, p, c1 = 0xd8432c, c2 = 0x2f6db0) { caja(1.2, .14, .3, 0x2b2b2e, x, y, z, p, LS); caja(.5, .14, .28, c1, x - .32, y + .1, z, p, LS); caja(.5, .14, .28, c2, x + .32, y + .1, z, p, LS); }
+  function ambulancia(x, z, ry, p) { const g = grupo(x, 0, z, ry, p); T.camioneta(0, 0, 0, 0xf4f1ea, 0xd8432c, 'AMBULANCIA', g); torreta(0, 2.6, 1.9, g); caja(2.04, .12, 4.2, 0xf2c23a, 0, .7, -.6, g, LS); return g; }
+  function patrulla(x, z, ry, p) { const g = grupo(x, 0, z, ry, p); T.carro(0, 0, 0, 0xf4f1ea, 'sedan', g); [-1, 1].forEach((s) => caja(.02, .45, 1.6, 0x2b4f9a, s * .91, .4, .2, g, LS)); caja(1.82, .3, 1.2, 0x2b2b2e, 0, .32, 1.6, g, LS); torreta(0, 1.64, -.15, g); return g; }
+  function camionBomberos(x, z, ry, p) {
+    const g = grupo(x, 0, z, ry, p), R = 0xc8232b; caja(2.5, 2.4, 2.4, R, 0, .5, 3.6, g, LS); caja(2.4, .9, .05, 0x7fa8c4, 0, 1.8, 4.81, g, LS); caja(2.52, .9, 2.2, 0x7fa8c4, 0, 1.8, 3.7, g, { liso: true }); caja(2.5, 2.4, 6, R, 0, .5, -.6, g, LS);
+    for (let k = 0; k < 4; k++) caja(.02, 1.6, 1.3, 0xc9ced2, 1.26, .8, -3 + k * 1.45, g, LS); caja(2.54, .14, 8.4, 0xf4f1ea, 0, 1.4, .6, g, LS); caja(2.6, .3, .3, 0xc9ced2, 0, .4, 4.85, g, LS);
+    const es = grupo(0, 2.95, -.4, 0, g); [-.45, .45].forEach((a) => caja(.1, .12, 7.4, 0xc9ced2, a, 0, 0, es, LS)); for (let k = -3.5; k < 3.7; k += .4) caja(.9, .06, .06, 0xc9ced2, 0, .03, k, es, LS); es.rotation.x = -.05;
+    torreta(0, 2.9, 4.2, g); cil(.35, .35, .5, 0xc9ced2, -.9, 2.9, -3, g); [[-1.1, 3.4], [1.1, 3.4], [-1.1, -1.6], [1.1, -1.6], [-1.1, -2.8], [1.1, -2.8]].forEach(([a, b]) => llantaV(a, b, g, .5));
+    T.letrero('BOMBEROS', 3, .55, 1.27, 1.95, -.8, Math.PI / 2, g, { fondo: null, color: '#ffffff' }); return g;
+  }
+
+  function hospital({ x = 0, z = 0, ry = 0, p = raiz, r = semilla(53) } = {}) {
+    const g = grupo(x, 0, z, ry, p), W = 34, D = 18, PIS = 5, H = PIS * 3.5;
+    caja(W + 26, .06, D + 34, 0xb9b4aa, 0, 0, 8, g, LS);
+    // torre de hospitalización con franja azul, ventanas corridas y pretil
+    cuerpo(W, H, D, 'oficina', 0xf4f1ea, 0xd9dde0, 0, 0, 0, g, PIS); caja(W + .4, .6, D + .4, 0x2f6db0, 0, H, 0, g, LS); pretil(W, D, H + .6, 0xf4f1ea, g);
+    for (let k = 1; k < PIS; k++) caja(W + .3, .25, D + .3, 0xd9dde0, 0, k * 3.5, 0, g, LS);
+    T.letrero('H', 2.6, 2.6, W / 2 - 3, H - 2.2, D / 2 + .05, 0, g, { fondo: '#2f6db0', color: '#ffffff' }); T.letrero('HOSPITAL GENERAL', 10, 1.1, -4, H - 2, D / 2 + .05, 0, g, { fondo: null, color: '#2f6db0' });
+    // helipuerto en la azotea: plataforma, círculo, H y luces; cuarto de máquinas y climas
+    const hp = grupo(-W / 2 + 9, H + .6, 0, 0, g); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([s, t]) => caja(.4, 1.2, .4, 0x8f949a, s * 6, 0, t * 6, hp, LS)); caja(14, .3, 14, 0x5a5d63, 0, 1.2, 0, hp, LS);
+    T.malla(new THREE.RingGeometry(4.6, 5.2, 40), 0xf2c23a, 0, 1.52, 0, hp, { crudo: true, rx: -Math.PI / 2 }); T.letrero('H', 4, 4, 0, 1.53, 0, 0, hp, { fondo: null, color: '#ffffff' }).rotation.x = -Math.PI / 2;
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; esf(.12, 0x3f8a33, Math.cos(a) * 6.6, 1.55, Math.sin(a) * 6.6, hp); }
+    for (let a = -7; a <= 7; a += .5) [[a, 7], [a, -7], [7, a], [-7, a]].forEach(([u, v]) => caja(.04, .02, .04, 0xc9ced2, u, 1.5, v, hp, LS)); caja(14.6, .1, .1, 0xc9ced2, 0, 2.2, 7.2, hp, LS);
+    caja(5, 3, 4, 0xd9dde0, W / 2 - 5, H + .6, -2, g, LS); for (let i = 0; i < 4; i++) caja(1.4, 1, 1.4, 0xc9ced2, 4 + i * 2, H + .6, 5, g, LS);
+    // urgencias: cuerpo bajo con marquesina roja, rampa y ambulancias
+    const ur = grupo(W / 2 - 6, 0, D / 2 + 5, 0, g); cuerpo(12, 4, 10, 'oficina', 0xf4f1ea, 0xd9dde0, 0, 0, 0, ur); caja(12.4, .5, 10.4, 0xd8432c, 0, 4, 0, ur, LS);
+    caja(8, .35, 6, 0xd8432c, 0, 3.6, 8, ur, LS); [-1, 1].forEach((s) => cil(.18, .18, 3.6, 0xc9ced2, s * 3.6, 0, 10.6, ur)); caja(3, 2.4, .05, 0x5a7f98, 0, 0, 5.03, ur, LS);
+    T.letrero('URGENCIAS', 5, .8, 0, 4.2, 5.25, 0, ur, { fondo: '#d8432c', color: '#ffffff' }); caja(8, .15, 5, 0xd9cfc0, 0, 0, 7.8, ur, LS);
+    ambulancia(W / 2 - 8, D / 2 + 14, Math.PI, g); ambulancia(W / 2 - 3.6, D / 2 + 15, Math.PI, g);
+    // acceso principal, estacionamiento con cajones y árboles
+    caja(10, .4, 4, 0x2f6db0, -6, 3.5, D / 2 + 2, g, LS); [-1, 1].forEach((s) => cil(.2, .2, 3.5, 0xf4f1ea, -6 + s * 4.5, 0, D / 2 + 3.7, g)); caja(4, 2.6, .05, 0x5a7f98, -6, 0, D / 2 + .03, g, LS);
+    for (let i = 0; i < 9; i++) { caja(.1, .02, 5, 0xf6f3ec, -W / 2 - 4 + i * 2.6, .07, D / 2 + 20, g, { liso: true, crudo: true }); if (r() < .7) T.carro(-W / 2 - 2.7 + i * 2.6, D / 2 + 20, r() < .5 ? 0 : Math.PI, elegir(r, AUTOS), 'sedan', g); }
+    for (let i = 0; i < 5; i++) frondoso(-W / 2 - 3 + i * 5, D / 2 + 13, { s: .9, r, p: g });
+    personaMW({ x: -6, z: D / 2 + 6, ry: Math.PI, i: 1, atuendo: 2, pose: 'camina', p: g }); personaMW({ x: W / 2 - 5, z: D / 2 + 11, ry: 0, i: 6, atuendo: 9, pose: 'parado', p: g });
+    return g;
+  }
+
+  function estacionBomberos({ x = 0, z = 0, ry = 0, p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p), W = 24, D = 16, R = 0xc8232b; caja(W + 16, .06, D + 18, 0xb9b4aa, 0, 0, 5, g, LS); caja(W, .08, 10, 0x9a9690, 0, 0, D / 2 + 5, g, LS);
+    cuerpo(W, 8, D, 'ladrillo', 0xc9553b, 0xd9dde0, 0, 0, 0, g, 2); caja(W + .4, .6, D + .4, 0xf4f1ea, 0, 8, 0, g, LS);
+    [-7, 0, 7].forEach((a, k) => { caja(5.6, 5.4, .1, 0xf4f1ea, a, 0, D / 2 + .02, g, LS); if (k === 1) { caja(5, 5, .1, 0x2b2b2e, a, 0, D / 2 + .05, g, LS); camionBomberos(a, D / 2 + 1.5, 0, g); } else { caja(5, 5, .1, R, a, 0, D / 2 + .06, g, LS); for (let y = .5; y < 5; y += .5) caja(5, .04, .02, tonoN(R, .8), a, y, D / 2 + .12, g, LS); }
+      T.letrero(String(k + 1), .8, .8, a, 5.9, D / 2 + .03, 0, g, { fondo: '#f4f1ea', color: '#c8232b' }); });
+    T.letrero('ESTACIÓN DE BOMBEROS', 10, 1, 0, 6.9, D / 2 + .25, 0, g, { fondo: null, color: '#ffffff' });
+    // torre de prácticas con ventanas y escalera, asta y manguera secándose
+    const tp = grupo(-W / 2 - 4, 0, -2, 0, g); cuerpo(4, 15, 4, 'block', 0x9a9690, 0x5a5d63, 0, 0, 0, tp, 5); caja(4.4, .3, 4.4, R, 0, 15, 0, tp, LS); for (let k = 0; k < 5; k++) caja(1.4, 1.6, .05, 0x2b2b2e, 0, k * 3 + .8, 2.03, tp, LS); escaleraMarina(1.4, 0, 2.3, 0, 14, tp);
+    for (let k = 0; k < 6; k++) caja(.08, 6, .14, k % 2 ? 0xf2c23a : 0xf4f1ea, -W / 2 - 1.5 + k * .3, 9, 0, g, LS);
+    camionBomberos(8, D / 2 + 10, -Math.PI / 2, g); personaMW({ x: -3, z: D / 2 + 3, ry: Math.PI, i: 3, atuendo: 9, pose: 'parado', p: g });
+    return g;
+  }
+
+  function estacionPolicia({ x = 0, z = 0, ry = 0, p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p), W = 22, D = 14, AZ = 0x2b4f9a; caja(W + 14, .06, D + 18, 0xb9b4aa, 0, 0, 5, g, LS);
+    cuerpo(W, 7, D, 'oficina', 0xf4f1ea, 0xd9dde0, 0, 0, 0, g, 2); caja(W + .4, .8, D + .4, AZ, 0, 7, 0, g, LS); caja(W + .2, .4, D + .2, AZ, 0, 3.4, 0, g, LS);
+    caja(8, .35, 4, AZ, 0, 3.2, D / 2 + 2, g, LS); [-1, 1].forEach((s) => caja(.5, 3.2, .5, 0xf4f1ea, s * 3.6, 0, D / 2 + 3.6, g, LS)); caja(3, 2.6, .05, 0x5a7f98, 0, 0, D / 2 + .03, g, LS);
+    T.letrero('POLICÍA', 5, .9, 0, 7.4, D / 2 + .22, 0, g, { fondo: null, color: '#ffffff' }); T.letrero('SEGURIDAD PÚBLICA', 6, .5, 0, 3.8, D / 2 + 4.01, 0, g, { fondo: '#2b4f9a', color: '#ffffff' });
+    [[-W / 2 + 3, 0], [W / 2 - 3, 0]].forEach(([a]) => { caja(.3, 2, 6, 0x9a9690, a, 0, D / 2 + 6, g, LS); });
+    for (let i = 0; i < 4; i++) { caja(.1, .02, 5, 0xf6f3ec, -W / 2 + 1 + i * 2.8, .07, D / 2 + 11, g, { liso: true, crudo: true }); patrulla(-W / 2 + 2.4 + i * 2.8, D / 2 + 11, Math.PI, g); }
+    const as = grupo(W / 2 + 2, 0, D / 2 + 2, 0, g); cil(.07, .07, 9, 0xc9ced2, 0, 0, 0, as); [0x3f8a33, 0xf4f1ea, 0xd8432c].forEach((c, k) => caja(.03, 1.1, .7, c, .05, 7.9, .35 + k * .7, as, LS));
+    personaMW({ x: 2, z: D / 2 + 5, ry: 0, i: 9, atuendo: 9, pose: 'telefono', p: g });
+    return g;
+  }
+
+  // Panteón: barda con portada de arco, calzadas, tumbas, capillitas, cruces, cempasúchil y cipreses.
+  const cipres = (x, z, p, s = 1) => { const g = grupo(x, 0, z, 0, p); cil(.12, .15, .8 * s, 0x5a3e2a, 0, 0, 0, g); T.malla(new THREE.ConeGeometry(.75 * s, 6 * s, 10), 0x2f5a2a, 0, 3.6 * s, 0, g); return g; };
+  function tumba(x, z, p, r, ry = 0) {
+    const g = grupo(x, 0, z, ry, p), u = r(), gris = elegir(r, [0xc9c6bf, 0xb9b4aa, 0xe3ded4, 0x9a9690]);
+    if (u < .5) { caja(1.1, .35, 2.1, gris, 0, 0, 0, g, LS); caja(.9, 1 + r() * .4, .18, tonoN(gris, .95), 0, .35, -.9, g, LS); if (r() < .5) cruz(0, 1.5, -.9, g, .4, gris); }
+    else if (u < .8) { caja(1.1, .25, 2.1, gris, 0, 0, 0, g, LS); caja(.12, 1.4, .12, 0xf4f1ea, 0, .25, -.6, g, LS); caja(.7, .12, .12, 0xf4f1ea, 0, 1.2, -.6, g, LS); }
+    else { const c = elegir(r, [0xf0c9a8, 0xd3e2c6, 0xf2d3cb, 0xb8d0e6]); caja(1.5, 2.2, 2, c, 0, 0, 0, g, LS); caja(1.7, .2, 2.2, tonoN(c, .85), 0, 2.2, 0, g, LS); caja(.7, 1.4, .05, 0x2b2b2e, 0, 0, 1.01, g, LS); cruz(0, 2.4, 0, g, .5, tonoN(c, .7)); }
+    for (let k = 0; k < 3; k++) if (r() < .7) esf(.12, r() < .7 ? 0xf08a1a : 0xc23a6a, (r() - .5) * .8, .4, .6 + r() * .4, g);
+    return g;
+  }
+  function panteon({ x = 0, z = 0, ry = 0, p = raiz, r = semilla(61) } = {}) {
+    const g = grupo(x, 0, z, ry, p), W = 40, D = 34, c = 0xf3e6cc; caja(W + 10, .06, D + 12, 0xb9b4aa, 0, 0, 2, g, LS); caja(W, .07, D, 0xa9b56a, 0, 0, 0, g, LS);
+    [[-W / 2, D / 2, -3, D / 2], [3, D / 2, W / 2, D / 2], [W / 2, D / 2, W / 2, -D / 2], [W / 2, -D / 2, -W / 2, -D / 2], [-W / 2, -D / 2, -W / 2, D / 2]].forEach(([a, b, e, f]) => { const L = Math.hypot(e - a, f - b), m = caja(L, 2.4, .3, c, (a + e) / 2, 0, (b + f) / 2, g, LS); m.rotation.y = -Math.atan2(f - b, e - a); const t = caja(L + .2, .15, .45, 0xb4553b, (a + e) / 2, 2.4, (b + f) / 2, g, LS); t.rotation.y = m.rotation.y; });
+    // portada con arco, reja y letrero
+    [-1, 1].forEach((s) => caja(1.2, 4.6, 1.2, c, s * 3.2, 0, D / 2, g, LS)); caja(7.6, 1.2, 1.2, c, 0, 4.6, D / 2, g, LS); hastial(7.6, 1.4, 0, 5.8, D / 2 + .61, 0, c, g); cruz(0, 6.9, D / 2, g, .8);
+    T.malla(new THREE.TorusGeometry(2.6, .3, 6, 16, Math.PI), c, 0, 2, D / 2, g); for (let a = -2.4; a <= 2.4; a += .3) caja(.05, 2.6, .05, 0x3a3c42, a, 0, D / 2 + .2, g, LS); T.letrero('PANTEÓN MUNICIPAL', 6, .6, 0, 5.1, D / 2 + .61, 0, g, { fondo: null, color: '#5a3424' });
+    // calzadas en cruz con cipreses y capilla al centro
+    caja(4, .09, D, 0xd8c7a8, 0, 0, 0, g, LS); caja(W, .09, 3, 0xd8c7a8, 0, 0, 0, g, LS);
+    for (let k = -D / 2 + 3; k < D / 2 - 2; k += 4) if (Math.abs(k) > 3) [-1, 1].forEach((s) => cipres(s * 2.6, k, g, .9 + r() * .2));
+    const cp = grupo(0, 0, -D / 2 + 5, 0, g); caja(6, 4.5, 6, c, 0, 0, 0, cp, LS); cupula(2.6, 0xe3a13a, 0, 4.5, 0, cp); cruz(0, 7.1, 0, cp, .7); caja(1.6, 2.6, .05, 0x5a3424, 0, 0, 3.03, cp, LS);
+    // cuarteles de tumbas
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([s, t]) => { for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { const tx = s * (4.5 + i * 2.4), tz = t * (3.5 + j * 3.1); if (Math.abs(tx) < W / 2 - 1.2 && Math.abs(tz) < D / 2 - 1.5 && !(t < 0 && Math.abs(tx) < 5)) tumba(tx, tz, g, r, t > 0 ? 0 : Math.PI); } });
+    [[-W / 2 + 2, -D / 2 + 2], [W / 2 - 2, -D / 2 + 2], [-W / 2 + 2, D / 2 - 3], [W / 2 - 2, D / 2 - 3]].forEach(([a, b]) => cipres(a, b, g, 1.3));
+    personaMW({ x: 1, z: 4, ry: Math.PI, i: 4, atuendo: 5, pose: 'caja', p: g }); personaMW({ x: -6, z: 6.5, ry: Math.PI, i: 8, atuendo: 7, pose: 'parado', p: g });
+    return g;
+  }
+
   // ── Manzana: lotes alrededor del perímetro, frente a la calle, con patios al centro ─────────────────────────
   function manzana({ x0, z0, x1, z1, r = Math.random, p = raiz, mezcla = .15, evitar = () => false, especial = null }) {
     const w = x1 - x0, d = z1 - z0, hondo = Math.min(13, d / 2 - .2);
@@ -1624,5 +1714,5 @@ export function kit(E, T, raiz) {
     });
   }
 
-  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera, llanta, pilaLlantas, carrito, sombrilla, tallerMecanico, plazaComercial, supermercado, restauranteTerraza, motel, hastial, muroLamina, cortinaAnden, eolico, NAVES, naveIndustrial, naveDientes, cajaSeca, patioManiobras, basculaCamiones, tanqueElevado, celosia, aislador, torreAltaTension, cable, lineaAltaTension, transformador, subestacion, subestacionConLinea, silo, tolva, siloTolvas, concertina, bardaPerimetral, tarima, pilaTarimas, rolloCarton, tambo, contenedorBasura, patioMateriales, dosAguas, cupula, cruz, nino, escuela, iglesiaBarrio, catedral };
+  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera, llanta, pilaLlantas, carrito, sombrilla, tallerMecanico, plazaComercial, supermercado, restauranteTerraza, motel, hastial, muroLamina, cortinaAnden, eolico, NAVES, naveIndustrial, naveDientes, cajaSeca, patioManiobras, basculaCamiones, tanqueElevado, celosia, aislador, torreAltaTension, cable, lineaAltaTension, transformador, subestacion, subestacionConLinea, silo, tolva, siloTolvas, concertina, bardaPerimetral, tarima, pilaTarimas, rolloCarton, tambo, contenedorBasura, patioMateriales, dosAguas, cupula, cruz, nino, escuela, iglesiaBarrio, catedral, torreta, ambulancia, patrulla, camionBomberos, hospital, estacionBomberos, estacionPolicia, cipres, tumba, panteon };
 }
