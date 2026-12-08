@@ -66,7 +66,7 @@ Reglas de cada corrida de esta etapa:
 - [x] (4.27.13) Accesorios de azotea sueltos: calentador solar, antena parabólica, jaula de tendido, bodega de azotea, escalera marina
 
 **Comercio**
-- [x] (4.27.14) Tienda de conveniencia genérica en esquina (letrero de color sin marca real, estacionamiento de 3 cajones)
+- [x] (4.28.1) Tienda de conveniencia genérica en esquina (letrero de color sin marca real, estacionamiento de 3 cajones)
 - [ ] Tiendita de abarrotes con toldo y refrescos en la banqueta
 - [ ] Puesto de tacos con lona, comal y bancos
 - [ ] Tianguis: hilera de puestos con lonas de colores
@@ -847,7 +847,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
-- 2026-12-07 23:00 · v4.27.14 · Catálogo 3D, grupo nuevo «Comercio de barrio»: `tiendaConveniencia()` (esquina con franjas de color y letrero genérico «Súper 24» en dos fachadas, escaparates, anaqueles y refris visibles, cajero, poste con anuncio y 3 cajones).
+- 2026-12-07 23:00 · v4.28.1 · Catálogo 3D, grupo nuevo «Comercio de barrio»: `tiendaConveniencia()` (esquina con franjas de color y letrero genérico «Súper 24» en dos fachadas, escaparates, anaqueles y refris visibles, cajero, poste con anuncio y 3 cajones).
 - 2026-12-07 22:58 · v4.27.13 · Catálogo 3D, «Vivienda» (2 tarjetas): `calentadorSolar()`, `parabolica()`, `jaulaTendido()`, `bodegaAzotea()`, `escaleraMarina()` sueltos y `azoteaCompleta()` con todo arriba de una casa de 2 pisos.
 - 2026-12-07 22:55 · v4.27.12 · Catálogo 3D, «Vivienda»: `unidadHab({ pisos })` (pasillos al frente con ropa y macetas, 2 cubos de escalera exteriores con celosía, 10 tinacos en fila, tendederos en azotea, estacionamiento, jardín y columpios).
 - 2026-12-07 22:53 · v4.27.11 · Catálogo 3D, «Vivienda»: `condominio({ n })` (arco de cantera con letrero genérico, caseta con vigilante, pluma, topes, calle interna con `casaFracc` a ambos lados, barda perimetral y área común).
