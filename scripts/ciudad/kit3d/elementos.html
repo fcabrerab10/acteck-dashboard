@@ -68,6 +68,14 @@ const GRUPOS = [
     ['Torre de oficinas', 'Bandas de ventana corrida, remate escalonado, equipos y helipuerto en la azotea.', A(({ K, suelo }) => { suelo(26, 24, 0xd8cfc0); K.torreOficina({ w: 16, d: 14, pisos: 12 }); }, 24, [0, 18, 0])],
     ['Torre de cristal', 'Muro cortina con reflejos, base de piedra y corona clara.', A(({ K, suelo }) => { suelo(22, 22, 0xd8cfc0); K.torreCristal({ w: 12, d: 12, pisos: 24 }); }, 34, [0, 36, 0])],
   ]],
+  ['Oficina Acteck por dentro', [
+    ['Recepción con logo', 'Muro gris con el logo, mostrador blanco con franja roja, recepcionista, sala de espera con sillones y plantas; muros cortados para ver adentro.', A(({ K, suelo }) => { suelo(9, 11, 0xd9cfc0); K.recepcion({}); }, 5.6, [0, 1, 0])],
+    ['Área de ventas en islas', 'Cuatro islas de 4 escritorios con mampara roja, vendedores sentados, pizarrón de ventas, impresora y alguien caminando con su laptop.', A(({ K, suelo }) => { suelo(16, 14, 0xd9cfc0); K.areaVentas({}); }, 7.6, [0, 1, 0])],
+    ['Dirección y sala de juntas', 'Dirección con cancel de vidrio, escritorio de madera, libreros y sillón; sala de juntas con mesa larga, pantalla y alguien presentando.', A(({ K, suelo }) => { suelo(16.5, 9, 0xd9cfc0); K.direccion({ x: -4, vidrio: ['S', 'E'] }); K.salaJuntas({ x: 4, vidrio: ['S', 'O'] }); }, 6.2, [0, 1, 0])],
+    ['Comedor y baños', 'Cocineta con tarja, microondas y cafetera, refri, garrafón, mesas redondas con gente comiendo; baños de mujeres y hombres con cubículos y lavabos.', A(({ K, suelo }) => { suelo(11.5, 9, 0xd9cfc0); K.comedor({ x: -1.9 }); K.banos({ x: 3.6 }); }, 5.4, [0, 1, 0])],
+    ['Sala de exhibición y bodega chica', 'Anaqueles con mochilas, audífonos, teclados y bocinas, exhibidor central y tótems; bodega con racks de cajas, tarima y patín.', A(({ K, suelo }) => { suelo(15, 13, 0xd9cfc0); K.exhibicion({ x: -3 }); K.bodegaChica({ x: 4.2, z: -2 }); }, 7.4, [0, 1, 0])],
+    ['Oficina Acteck completa', 'Todo junto: recepción, ventas, dirección, juntas, comedor, baños, bodega y exhibición en un solo piso, con banqueta y letrero al frente.', A(({ K }) => { K.oficinaActeck({}); }, 13.5, [0, 0, 1])],
+  ]],
   ['Vegetación', [
     ['Árbol frondoso', 'Copa de muchas bolitas: sombra abajo, verde medio y brillos donde pega el sol.', A(({ K, suelo }) => { suelo(6, 6); K.frondoso(0, 0, { s: 1.2, r: semilla(6) }); }, 3.6, [0, 2.6, 0])],
     ['Jacaranda', 'La misma copa en morado, como en las avenidas en primavera.', A(({ K, suelo }) => { suelo(6, 6); K.jacaranda(0, 0, { s: 1.2, r: semilla(9) }); }, 3.6, [0, 2.6, 0])],
