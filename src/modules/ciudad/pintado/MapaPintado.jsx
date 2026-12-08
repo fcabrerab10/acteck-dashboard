@@ -8,7 +8,7 @@
 // Todo lo tocable abre la tarjeta de siempre (tarjetaDe en modelo.js) con onTag(tag, {x, y}).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import MEXICO from '../../comercial/sellout/mexico-estados.json';
-import { CIUDADES, aPx, nombreCiudad, tituloContenedor, plural, pesosCorto, cuotaRitmo, CAPA_TONOS, andenesHoy, faseAnden } from '../modelo';
+import { CIUDADES, aPx, nombreCiudad, tituloContenedor, plural, pesosCorto, cuotaRitmo, CAPA_TONOS, andenesHoy, faseAnden, entradaBase, faseVisita } from '../modelo';
 import { ZONAS, puntoEnZona } from './zonas';
 
 const PAPEL = { mar: '#5f8fa6', marClaro: '#7aa6ba', tierra: '#eadcb9', borde: '#b89c6c', texto: '#3a2f25', crema: 'rgba(255,253,248,.95)' };
@@ -66,6 +66,14 @@ const Montacargas = ({ x, y, ang, carga }) => (
     <rect x="0" y="1" width="11" height="8" fill="#e8b21f" /><rect x="0" y="1" width="11" height="2" fill="#f6cf4a" /><rect x="3" y="3" width="4" height="4" fill="#3a3f52" />
     <rect x="11" y="2" width="1" height="6" fill="#5a5f66" /><rect x="12" y="2" width="4" height="1" fill="#8a8f96" /><rect x="12" y="7" width="4" height="1" fill="#8a8f96" />
     {carga && <rect x="12" y="2" width="4" height="6" fill="#b98a55" />}
+  </svg>
+);
+// Caseta de vigilancia pixel (4.28.46): techo plano, ventana y pluma; ~18 × 14 px de la imagen.
+const Caseta = ({ x, y, ang, abierta }) => (
+  <svg viewBox="0 0 26 14" shapeRendering="crispEdges" style={sprite(x, y, ang, 26, 14)}>
+    <rect x="0" y="1" width="12" height="12" fill="#e9e2d4" /><rect x="0" y="0" width="12" height="3" fill="#7a5a3a" /><rect x="2" y="5" width="8" height="4" fill="#7fa8c4" /><rect x="2" y="5" width="8" height="1" fill="rgba(255,255,255,.5)" />
+    <rect x="12" y="9" width="2" height="4" fill="#5a5f66" />
+    {abierta ? <rect x="13" y="1" width="1" height="8" fill="#d8432c" /> : <><rect x="14" y="9" width="12" height="1" fill="#d8432c" /><rect x="17" y="9" width="3" height="1" fill="#f4f1ea" /><rect x="23" y="9" width="3" height="1" fill="#f4f1ea" /></>}
   </svg>
 );
 const COLORES_CONT =['#d8432c', '#2f6db0', '#e3a13a', '#3f8a33', '#7a4fa0', '#e9e2d4'];
@@ -310,6 +318,7 @@ function ZonaActeck({ modelo, t, onTag }) {
   const camiones = (modelo?.camiones || []).filter((c) => !enAnden.has(c?.folio)).slice(0, 6);
   const tocar = (tag) => (e) => { e.stopPropagation(); onTag(tag, { x: e.clientX, y: e.clientY }); };
   const ac = puntoEnZona(z, z.lat, z.lon);
+  const ent = entradaBase(); // guardia y visitas según la hora
   const ra = z.anguloAnden * Math.PI / 180, dir = [Math.cos(ra), Math.sin(ra)], hacia = [-Math.sin(ra), Math.cos(ra)]; // a lo largo de la avenida / hacia la nave
   return <Visor zona={z}>{(zoom) => <>
     {/* Carros en el Periférico, en ambos sentidos */}
@@ -329,6 +338,22 @@ function ZonaActeck({ modelo, t, onTag }) {
     })}
     {/* Peatones por la banqueta de la avenida (ida y vuelta) */}
     {Array.from({ length: 10 }, (_, i) => { const ida = i % 2 === 0, r = ida ? z.rutas.salida.slice(0, 3) : [...z.rutas.salida.slice(0, 3)].reverse(), q = aLoLargo(r, t * 0.004 + i / 10); return <Persona key={`p${i}`} x={q.x + (ida ? 34 : -34)} y={q.y + (ida ? 24 : -24)} color={PLAYERAS[i % PLAYERAS.length]} k={i} paso={Math.floor(t * 4 + i)} />; })}
+    {/* Entrada de la oficina: caseta con guardia (de noche con lámpara) y, en horario, visitas que llegan, se registran y entran */}
+    {(() => {
+      const cx = ac.x + hacia[0] * 22 + dir[0] * 24, cy = ac.y + hacia[1] * 22 + dir[1] * 24, frente = [ac.x + hacia[0] * 40 + dir[0] * 14, ac.y + hacia[1] * 40 + dir[1] * 14];
+      const vigila = tocar({ tipo: 'oficina', titulo: 'Oficina Acteck' });
+      return <>
+        <Caseta x={cx} y={cy} ang={z.anguloAnden} abierta={ent.visitas > 0} />
+        {ent.noche && <div style={{ position: 'absolute', left: cx + hacia[0] * 14, top: cy + hacia[1] * 14 - 10, width: 26, height: 26, transform: 'translate(-50%, -50%)', borderRadius: '50%', background: 'radial-gradient(rgba(255,226,140,.55), rgba(255,226,140,0) 70%)', pointerEvents: 'none' }} />}
+        <Persona x={cx + hacia[0] * 14 + Math.sin(t * 0.4) * 1.5} y={cy + hacia[1] * 14} color="#26324a" k={5} paso={Math.floor(t * 0.7) % 5 === 0 ? 1 : 0} titulo={ent.noche ? 'Guardia · turno de noche' : 'Guardia · entrada de la oficina'} onClick={vigila} />
+        {Array.from({ length: ent.visitas }, (_, i) => {
+          const fv = faseVisita(t, i), ini = [frente[0] - dir[0] * 190, frente[1] - dir[1] * 190];
+          const [px, py] = fv.estado === 'camina' ? [ini[0] + (frente[0] - ini[0]) * fv.f, ini[1] + (frente[1] - ini[1]) * fv.f] : fv.estado === 'registra' ? frente : [frente[0] + (ac.x - frente[0]) * fv.f, frente[1] + (ac.y - frente[1]) * fv.f];
+          const op = fv.estado === 'camina' ? Math.min(1, fv.f * 4) : fv.estado === 'entra' ? Math.min(1, (1 - fv.f) * 3) : 1;
+          return <div key={`v${i}`} style={{ opacity: op }}><Persona x={px - dir[0] * i * 9} y={py - dir[1] * i * 9} color={['#f4f1ea', '#7a4fa0'][i % 2]} k={i + 9} paso={fv.estado === 'registra' ? 0 : Math.floor(t * 4 + i)} titulo={fv.estado === 'registra' ? 'Visita · registrándose con el guardia' : 'Visita a Acteck'} onClick={vigila} /></div>;
+        })}
+      </>;
+    })()}
     {/* El equipo de hoy, afuera de la oficina: nombre al pasar el mouse, toca para abrir la oficina */}
     {(modelo?.oficina?.personas || []).slice(0, 14).map((pe, i) => <Persona key={pe.nombre || i} x={ac.x - 70 + (i % 7) * 16 + Math.sin(t * 0.6 + i) * 2} y={ac.y - 40 + Math.floor(i / 7) * 18} color={PLAYERAS[(i + 2) % PLAYERAS.length]} k={i + 3} paso={Math.floor(t * 1.5 + i) % 4 === 0 ? 1 : 0} titulo={pe.nombre} onClick={tocar({ tipo: 'oficina', titulo: 'Oficina Acteck' })} />)}
     <div style={{ position: 'absolute', left: ac.x - 40, top: ac.y - 150 }}><Etiqueta escala={1 / zoom} onClick={tocar({ tipo: 'oficina', titulo: 'Oficina Acteck' })}>acteck. · Oficina</Etiqueta></div>

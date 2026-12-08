@@ -5346,3 +5346,20 @@ test('Etapa 9 · andenes del CEDIS: facturas de hoy por folio, sin envíos, con 
   assert.equal(faseAnden(NaN).estado, 'llega');
   assert.ok(faseAnden(-5, 1).f >= 0 && faseAnden(-5, 1).f <= 1);
 });
+
+test('Etapa 9 · entrada de la Base: guardia siempre, visitas sólo en horario', () => {
+  const { entradaBase, faseVisita } = MODELO;
+  assert.deepEqual(entradaBase(new Date(2026, 11, 8, 3)), { abierta: false, noche: true, visitas: 0 });
+  assert.equal(entradaBase(new Date(2026, 11, 8, 12)).visitas, 2);
+  assert.equal(entradaBase(new Date(2026, 11, 8, 9, 30)).visitas, 1);
+  assert.equal(entradaBase(new Date(2026, 11, 8, 18, 30)).visitas, 1);
+  assert.equal(entradaBase(new Date(2026, 11, 12, 12)).visitas, 2);
+  assert.equal(entradaBase(new Date(2026, 11, 12, 15)).visitas, 0);
+  assert.equal(entradaBase(new Date(2026, 11, 13, 12)).abierta, false);
+  assert.equal(entradaBase(new Date(2026, 11, 8, 21)).noche, true);
+  assert.deepEqual(faseVisita(0, 0, 40), { estado: 'camina', f: 0 });
+  assert.equal(faseVisita(20, 0, 40).estado, 'registra');
+  assert.equal(faseVisita(30, 0, 40).estado, 'entra');
+  assert.equal(faseVisita(NaN).estado, 'camina');
+  assert.ok(faseVisita(-7, 1).f >= 0 && faseVisita(-7, 1).f <= 1);
+});

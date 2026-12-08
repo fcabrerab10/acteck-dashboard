@@ -4050,6 +4050,22 @@ export function faseAnden(t, i = 0, periodo = 48) {
   return { estado: 'sale', f: (u - 0.85) / 0.15 };
 }
 
+// Etapa 9 (4.28.46): entrada de la oficina en la Base pintada. El guardia siempre está (de noche, con lámpara); las visitas
+// sólo en horario de oficina (L–V 9–19 h, sábado 9–14 h): 2 a la vez, menos en las orillas del horario. Sin inventar datos.
+export function entradaBase(hoy = new Date()) {
+  const d = fechaHoy(hoy), h = d.getHours() + d.getMinutes() / 60, dia = d.getDay();
+  const cierre = dia === 0 ? 0 : dia === 6 ? 14 : 19, abierta = h >= 9 && h < cierre;
+  return { abierta, noche: h < 7 || h >= 20, visitas: !abierta ? 0 : (h < 10 || h >= cierre - 1 ? 1 : 2) };
+}
+// Recorrido de cada visita a los `t` segundos: camina por la banqueta (40 %), se registra en la caseta (25 %) y entra (35 %).
+export function faseVisita(t, i = 0, periodo = 40) {
+  const n = Number(t), p = Number(periodo) > 0 ? Number(periodo) : 40;
+  const u = ((((Number.isFinite(n) ? n : 0) / p + (Number(i) || 0) * 0.5) % 1) + 1) % 1;
+  if (u < 0.4) return { estado: 'camina', f: u / 0.4 };
+  if (u < 0.65) return { estado: 'registra', f: (u - 0.4) / 0.25 };
+  return { estado: 'entra', f: (u - 0.65) / 0.35 };
+}
+
 // Paso 3 (3.90.67): camiones de facturas que salieron durante la temporada en curso (Buen Fin ya empezado, o la semana del
 // cierre de mes) → Map folio → { id, texto } para pintarlos de promoción. Sólo facturas reales de `m.camiones`, sin inventar volumen.
 export function camionesTemporada(m, hoy = new Date()) {

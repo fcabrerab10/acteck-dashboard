@@ -148,9 +148,9 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 - [x] (4.28.42) Sombras de nubes que pasan lentas sobre el mapa de México y sobre las zonas pintadas (manchas suaves animadas, muy sutiles).
 - [x] (4.28.43) Fichas de ciudad más ricas en el mapa de México: mini edificios distintos según la actividad (tienda, bodega, oficina), anillo de color por cuota (verde/ámbar/rojo con los mismos datos de la capa Cuota) y nombre al pasar el mouse.
 - [x] (4.28.44) Zoom y arrastre en el mapa de México (rueda, pellizco y doble clic), con límites para no perder el país.
-- [ ] Base pintada: más vida (camiones entrando y saliendo de los andenes del CEDIS según facturas de hoy, montacargas, gente en la entrada) y etiquetas de oficina/CEDIS ajustadas al edificio real de Acteck.
+- [x] Base pintada: más vida (camiones entrando y saliendo de los andenes del CEDIS según facturas de hoy, montacargas, gente en la entrada) y etiquetas de oficina/CEDIS ajustadas al edificio real de Acteck.
   - [x] (4.28.45) Camiones en los andenes del CEDIS según las facturas de hoy (llegan, cargan con montacargas y salen) y letrero «Andenes · N facturas de hoy».
-  - [ ] Gente en la entrada (guardia, visitas) y etiquetas de oficina/CEDIS ajustadas al edificio real de Acteck.
+  - [x] (4.28.46) Gente en la entrada: caseta con pluma y guardia (de noche con lámpara) y visitas en horario de oficina que llegan por la banqueta, se registran y entran. Etiquetas ajustadas al edificio real → «Necesita a Fernando».
 - [ ] Manzanillo pintado: barcos atracando con giro y estela, contenedores de Acteck descargando (puerto.tarimas) como pilas tocables en el patio.
 - [ ] Panel «Acteck hoy» (misiones del día) y barra de recursos dentro de la vista pintada, con «Ir» que vuela a la zona/ficha correspondiente.
 - [ ] Celular/iPad: la vista pintada con gestos táctiles y botones grandes.
@@ -836,6 +836,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Necesita a Fernando (el agente no lo hace)
 
+- Base pintada (2026-12-08): ¿cuál edificio de la imagen `acteck.webp` es la oficina y cuál el CEDIS/andenes? Hoy la oficina está en el punto de lat/lon (2048, 2048) y los andenes al otro lado de la avenida; con un clic o captura marcada el agente mueve etiquetas, caseta y andenes.
 - Torre de pronóstico (2026-12-05): lee `forecast_propuestas` / `forecast_propuesta_lineas` / `forecast_avisos`, pero la pantalla de propuestas está archivada (`src/_archivo/sin-uso-4.0/.../ForecastReservas.jsx`); el forecast vivo es `forecast_crm` / `forecast_crm_lotes` (Proyectos → Forecast). ¿La torre debe mostrar lotes al CRM (exportados / cargados) en lugar de propuestas? El agente no cambia qué muestra sin tu visto bueno.
 - Nombres del personal de almacén/ventas que no está en el dashboard.
 - Cualquier vista o tabla nueva en Supabase (el agente no corre migraciones).
@@ -849,6 +850,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-08 02:58 · v4.28.46 · Base pintada, entrada de la oficina: `Caseta` (pluma abierta con visitas, cerrada sin ellas) con guardia tocable (abre la oficina) y halo de lámpara de noche; visitas (`entradaBase()`: L–V 9–19, sábado 9–14, 1–2 a la vez) que caminan por la banqueta, se registran con el guardia y entran (`faseVisita()`); +1 prueba. Probado en `pintado-dev` con Chrome sin ventana a las 03:00 y a mediodía, sin errores.
 - 2026-12-08 02:20 · v4.28.44 · Vista pintada, mapa de México: zoom con rueda, pellizco y doble clic (×2 hacia el punto) de 1× a 5×, y arrastre; siempre con el país dentro del cuadro. Arrastrar no abre fichas (se cancela el clic si hubo movimiento) y aparece «Ver todo México» para regresar. Probado en el harness `pintado-dev` (rueda, doble clic, arrastre al límite y alejar de más), sin errores.
 - 2026-12-08 02:27 · v4.28.45 · Base pintada: las facturas de hoy (una por folio, sin envíos de paquetería) ocupan hasta 4 andenes frente a la nave del CEDIS; cada camión llega por la avenida, carga con un montacargas que va y viene a la nave y sale (ciclo desfasado por andén, `andenesHoy()` y `faseAnden()` puros y probados). Letrero «🚚 Andenes · N facturas de hoy (M en fila)»; los camiones en andén ya no se repiten circulando.
 - 2026-12-08 02:18 · v4.28.43 · Vista pintada, mapa de México: cada ficha de ciudad trae un mini edificio según su actividad (`MiniEdificio`: torre de oficinas + local con 5 o más tiendas activas, bodega si hoy le va un camión del CEDIS, local con toldo si tiene alguna tienda activa, casita si no), anillo verde/ámbar/rojo con `cuotaRitmo()` (la misma cuenta de la capa «Cuota», sin tiendas de reparto; si falla, sin anillo) y la cuota en el nombre al pasar el mouse. Probado en el harness `pintado-dev` con cuotas de prueba, sin errores.
