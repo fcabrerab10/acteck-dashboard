@@ -121,6 +121,10 @@ const GRUPOS = [
     ['Estadio', 'Gradas en anillo de 11 escalones (rojo, blanco y azul) con pasillos y afición, cancha con pista de tartán, techo translúcido sobre 24 mástiles con ménsulas y tirantes, marcador electrónico, 4 torres de luz y accesos.', A(({ K, suelo }) => { suelo(140, 115, 0xb9b4aa); K.estadio({}); }, 52, [0, 6, 0])],
     ['Unidad deportiva', 'Cancha de fútbol con gradas techadas, torres de luz y partido; dos canchas de básquet con tableros, aros y zona pintada; dos canchas de pádel con muros de cristal y malla; vestidores, estacionamiento, andador para trotar y árboles.', A(({ K, suelo }) => { suelo(120, 82, 0xb9b4aa); K.unidadDeportiva({}); }, 46, [0, 2, 0])],
   ]],
+  ['Movilidad', [
+    ['Puente vehicular y paso a desnivel', 'Avenida con camellón que pasa por abajo; puente de dos carriles sobre dos columnas con cabezal y trabes; terraplenes con muro de contención y juntas, rampas con parapetos y luminarias; laterales a nivel de calle con cruces peatonales, coches, micro y peatones.', A(({ K }) => { K.puenteVehicular({}); }, 44, [0, 3, 0])],
+    ['Periférico', 'Cuatro carriles por sentido con raya discontinua, línea amarilla y blanca, acotamientos, muro central tipo New Jersey con luminarias de doble brazo, defensa metálica, pórtico con señalamiento verde, patrulla en el acotamiento y tráfico.', A(({ K }) => { K.periferico({}); }, 36, [0, 2, 0])],
+  ]],
   ['Oficina Acteck por dentro', [
     ['Recepción con logo', 'Muro gris con el logo, mostrador blanco con franja roja, recepcionista, sala de espera con sillones y plantas; muros cortados para ver adentro.', A(({ K, suelo }) => { suelo(9, 11, 0xd9cfc0); K.recepcion({}); }, 5.6, [0, 1, 0])],
     ['Área de ventas en islas', 'Cuatro islas de 4 escritorios con mampara roja, vendedores sentados, pizarrón de ventas, impresora y alguien caminando con su laptop.', A(({ K, suelo }) => { suelo(16, 14, 0xd9cfc0); K.areaVentas({}); }, 7.6, [0, 1, 0])],
