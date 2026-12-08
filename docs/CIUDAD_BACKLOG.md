@@ -125,7 +125,7 @@ Reglas de cada corrida de esta etapa:
 **Vehículos**
 - [x] (4.28.27) Camión urbano y camión foráneo
 - [x] (4.28.28) Camión rabón y torton de carga (sin marca real)
-- [ ] Pipa de agua y camión de basura
+- [x] (4.28.29) Pipa de agua y camión de basura
 - [ ] Ambulancia y patrulla genéricas
 - [ ] Moto, bicicleta y motocarro de reparto
 - [ ] Grúa, retroexcavadora y revolvedora
@@ -847,6 +847,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-08 01:24 · v4.28.29 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más): `camionCarga()` suma caja `pipa` (tanque cilíndrico con mamparas, pasarela, escalera, válvulas y manguera) y `basura` (caja compactadora con tolva, pistones y estribos); tarjeta de calle de colonia con la pipa surtiendo, recolector municipal, macheteros, bolsas y contenedor. Revisada en Chrome sin ventana: 102 tarjetas sin errores.
 - 2026-12-08 01:21 · v4.28.28 · Catálogo 3D, «Vehículos de la ciudad» (2 tarjetas más): `camionCarga()` de cofre sin marca real, rabón (un eje) o torton (tándem), con cabina, escape vertical, tanques, doble rodada y caja seca, de estacas con huacales o de volteo con tierra; `patioFletes()` (bodega con andén, cortinas y rampa, camiones en reversa, cargadores con cajas, tarimas y despachador). Revisada en Chrome sin ventana: 101 tarjetas sin errores.
 - 2026-12-08 01:18 · v4.28.27 · Catálogo 3D, grupo nuevo «Vehículos de la ciudad» (2 tarjetas): `camionForaneo()` (13.6 m, bodegas de equipaje con una abierta, ventanas polarizadas, franjas de línea genérica, espejos tipo oreja, letrero de destino, tándem trasero, rejilla del motor) y `maleta()` junto a urbanos verde y articulado; `andenCentral()` (central de autobuses con andén techado numerado, 4 foráneos en batería, terminal con taquillas, pasajeros con maletas y maletero). Revisada en Chrome sin ventana: 99 tarjetas sin errores.
 - 2026-12-08 01:13 · v4.28.26 · Catálogo 3D, «Vegetación y terreno» completo (1 tarjeta más): `cerro()` (curvas de nivel de pasto a tierra pelona, camino en espiral hasta la cruz y la antena, `roca()` y peñas, huizaches, encinos y mezquites en las laderas, matojos, vereda, terracería, pickup y caminantes). Revisada en Chrome sin ventana: 97 tarjetas sin errores.
