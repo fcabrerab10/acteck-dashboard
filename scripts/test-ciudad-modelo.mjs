@@ -5327,3 +5327,22 @@ test('Pulido · etiquetas de escritorio: nombre de pila sin título, nombre y ap
   assert.deepEqual(nombresEscritorio([{ nombre: 'Lic. Juan Pérez' }]), ['Juan']);
   assert.deepEqual(nombresEscritorio(null), []);
 });
+
+test('Etapa 9 · andenes del CEDIS: facturas de hoy por folio, sin envíos, con resto', () => {
+  const { andenesHoy, faseAnden } = MODELO;
+  const m = { hoyIso: '2026-12-08', camiones: [
+    { folio: 'F1', fecha: '2026-12-08', cliente: 'CT', ciudad: 'MONTERREY' }, { folio: 'F1', fecha: '2026-12-08' },
+    { folio: 'F2', fecha: '2026-12-07' }, { folio: 'E1', fecha: '2026-12-08', envio: true }, { folio: '', fecha: '2026-12-08' },
+    { folio: 'F3', fecha: '2026-12-08' }, { folio: 'F4', fecha: '2026-12-08' }, null ] };
+  const a = andenesHoy(m, new Date(2026, 11, 8), 2);
+  assert.deepEqual(a.andenes.map((x) => [x.folio, x.anden]), [['F1', 0], ['F3', 1]]);
+  assert.equal(a.resto, 1); assert.equal(a.total, 3); assert.equal(a.andenes[0].cliente, 'CT');
+  assert.deepEqual(andenesHoy(null).andenes, []);
+  assert.equal(andenesHoy({ camiones: 'x' }).total, 0);
+  assert.equal(andenesHoy({ camiones: [{ folio: 'H', fecha: '2026-12-08' }] }, new Date(2026, 11, 8, 3)).total, 1);
+  assert.deepEqual(faseAnden(0, 0, 100), { estado: 'llega', f: 0 });
+  assert.equal(faseAnden(50, 0, 100).estado, 'carga');
+  assert.equal(faseAnden(90, 0, 100).estado, 'sale');
+  assert.equal(faseAnden(NaN).estado, 'llega');
+  assert.ok(faseAnden(-5, 1).f >= 0 && faseAnden(-5, 1).f <= 1);
+});

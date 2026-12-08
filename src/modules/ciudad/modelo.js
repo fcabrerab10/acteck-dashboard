@@ -4029,6 +4029,27 @@ export function eventosCalendario(hoy = new Date()) {
   if (mo === 11 && d0.getDate() <= 25) { const n = 25 - d0.getDate(); out.push({ id: 'navidad', icono: '🎄', dias: n, nivel: null, texto: n === 0 ? '¡Feliz Navidad!' : n === 1 ? 'Temporada navideña · falta 1 día' : `Temporada navideña · faltan ${n} días` }); }
   return out.sort((a, b) => a.dias - b.dias);
 }
+// Etapa 9 (4.28.45): andenes del CEDIS en la Base pintada. Las facturas de HOY (no envíos de paquetería) ocupan los andenes,
+// una por folio, hasta `max`; `resto` cuenta las que no caben. Sin facturas de hoy → andenes vacíos (no se inventa nada).
+export function andenesHoy(m, hoy = new Date(), max = 4) {
+  max = cuantos(max, 4);
+  const hoyIso = fechaIso(m?.hoyIso) || isoLocal(fechaHoy(hoy)), vistos = new Set(), lista = [];
+  for (const c of camionesEnRuta(m)) {
+    const folio = unirTexto(c.folio); if (c.envio || !folio || vistos.has(folio) || fechaIso(c.fecha) !== hoyIso) continue;
+    vistos.add(folio); lista.push({ folio: c.folio, cliente: unirTexto(c.cliente), ciudad: c.ciudad });
+  }
+  return { andenes: lista.slice(0, max).map((c, i) => ({ ...c, anden: i })), resto: Math.max(0, lista.length - max), total: lista.length };
+}
+// Ciclo de cada andén a los `t` segundos: llega (15 %), carga con el montacargas (70 %) y sale (15 %); `f` ∈ [0, 1] dentro
+// de la fase. Cada andén va desfasado para que no lleguen todos juntos.
+export function faseAnden(t, i = 0, periodo = 48) {
+  const n = Number(t), p = Number(periodo) > 0 ? Number(periodo) : 48;
+  const u = ((((Number.isFinite(n) ? n : 0) / p + (Number(i) || 0) * 0.29) % 1) + 1) % 1;
+  if (u < 0.15) return { estado: 'llega', f: u / 0.15 };
+  if (u < 0.85) return { estado: 'carga', f: (u - 0.15) / 0.7 };
+  return { estado: 'sale', f: (u - 0.85) / 0.15 };
+}
+
 // Paso 3 (3.90.67): camiones de facturas que salieron durante la temporada en curso (Buen Fin ya empezado, o la semana del
 // cierre de mes) → Map folio → { id, texto } para pintarlos de promoción. Sólo facturas reales de `m.camiones`, sin inventar volumen.
 export function camionesTemporada(m, hoy = new Date()) {

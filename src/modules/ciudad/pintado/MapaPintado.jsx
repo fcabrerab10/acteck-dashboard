@@ -8,7 +8,7 @@
 // Todo lo tocable abre la tarjeta de siempre (tarjetaDe en modelo.js) con onTag(tag, {x, y}).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import MEXICO from '../../comercial/sellout/mexico-estados.json';
-import { CIUDADES, aPx, nombreCiudad, tituloContenedor, plural, pesosCorto, cuotaRitmo, CAPA_TONOS } from '../modelo';
+import { CIUDADES, aPx, nombreCiudad, tituloContenedor, plural, pesosCorto, cuotaRitmo, CAPA_TONOS, andenesHoy, faseAnden } from '../modelo';
 import { ZONAS, puntoEnZona } from './zonas';
 
 const PAPEL = { mar: '#5f8fa6', marClaro: '#7aa6ba', tierra: '#eadcb9', borde: '#b89c6c', texto: '#3a2f25', crema: 'rgba(255,253,248,.95)' };
@@ -59,7 +59,16 @@ const Carro = ({ x, y, ang, color }) => (
     <rect x="1" y="0" width="16" height="9" fill={color} /><rect x="5" y="1" width="8" height="7" fill="rgba(255,255,255,.35)" /><rect x="12" y="1" width="3" height="7" fill="#4b6a84" /><rect x="3" y="1" width="2" height="7" fill="#4b6a84" /><rect x="1" y="0" width="16" height="1" fill="rgba(255,255,255,.4)" />
   </svg>
 );
-const COLORES_CONT = ['#d8432c', '#2f6db0', '#e3a13a', '#3f8a33', '#7a4fa0', '#e9e2d4'];
+// Montacargas pixel (4.28.45): cuerpo amarillo, mástil y uñas con tarima; ~14 × 9 px de la imagen.
+const Montacargas = ({ x, y, ang, carga }) => (
+  <svg viewBox="0 0 16 10" shapeRendering="crispEdges" style={sprite(x, y, ang, 16, 10)}>
+    <rect x="1" y="0" width="3" height="2" fill="#2a2522" /><rect x="1" y="8" width="3" height="2" fill="#2a2522" /><rect x="7" y="0" width="3" height="2" fill="#2a2522" /><rect x="7" y="8" width="3" height="2" fill="#2a2522" />
+    <rect x="0" y="1" width="11" height="8" fill="#e8b21f" /><rect x="0" y="1" width="11" height="2" fill="#f6cf4a" /><rect x="3" y="3" width="4" height="4" fill="#3a3f52" />
+    <rect x="11" y="2" width="1" height="6" fill="#5a5f66" /><rect x="12" y="2" width="4" height="1" fill="#8a8f96" /><rect x="12" y="7" width="4" height="1" fill="#8a8f96" />
+    {carga && <rect x="12" y="2" width="4" height="6" fill="#b98a55" />}
+  </svg>
+);
+const COLORES_CONT =['#d8432c', '#2f6db0', '#e3a13a', '#3f8a33', '#7a4fa0', '#e9e2d4'];
 const Barco = ({ x, y, ang, escala = 1, onClick, titulo }) => (
   <svg onClick={onClick} viewBox="0 0 180 36" shapeRendering="crispEdges" style={{ ...sprite(x, y, ang, 180 * escala, 36 * escala), cursor: 'pointer' }}>{titulo && <title>{titulo}</title>}
     <path d="M0 18 L14 2 L172 2 L180 6 L180 30 L172 34 L14 34 Z" fill="#2c3a4f" /><path d="M14 31 L172 31 L180 30 L172 34 L14 34 Z" fill="#c5402c" />
@@ -295,21 +304,37 @@ function Mexico({ modelo, t, onTag, irZona }) {
 // ── Zonas pintadas ───────────────────────────────────────────────────────────────────────────────────────────────────
 function ZonaActeck({ modelo, t, onTag }) {
   const z = ZONAS.acteck;
-  const camiones = (modelo?.camiones || []).slice(0, 6);
+  // Andenes: facturas de hoy; si la cuenta falla, la base sigue sin andenes
+  const anden = useMemo(() => { try { return andenesHoy(modelo); } catch { return { andenes: [], resto: 0, total: 0 }; } }, [modelo]);
+  const enAnden = new Set(anden.andenes.map((c) => c.folio));
+  const camiones = (modelo?.camiones || []).filter((c) => !enAnden.has(c?.folio)).slice(0, 6);
   const tocar = (tag) => (e) => { e.stopPropagation(); onTag(tag, { x: e.clientX, y: e.clientY }); };
   const ac = puntoEnZona(z, z.lat, z.lon);
+  const ra = z.anguloAnden * Math.PI / 180, dir = [Math.cos(ra), Math.sin(ra)], hacia = [-Math.sin(ra), Math.cos(ra)]; // a lo largo de la avenida / hacia la nave
   return <Visor zona={z}>{(zoom) => <>
     {/* Carros en el Periférico, en ambos sentidos */}
     {Array.from({ length: 16 }, (_, i) => { const ida = i % 2 === 0, r = ida ? z.rutas.periferico : [...z.rutas.periferico].reverse(), q = aLoLargo(r, t * 0.018 + i / 16); return <Carro key={i} x={q.x + (ida ? 12 : -12)} y={q.y + (ida ? -9 : 9)} ang={q.ang} color={['#d8d4cc', '#2f4f7a', '#8c2a22', '#4a4a4a', '#e8e2d2'][i % 5]} />; })}
     {/* Camiones de Acteck: salen del CEDIS por la avenida y toman el Periférico */}
     {camiones.map((c, i) => { const q = aLoLargo(z.rutas.salida, t * 0.012 + i / camiones.length); return <Camion key={c.folio || i} x={q.x} y={q.y} ang={q.ang} escala={1} titulo={c.cliente} onClick={tocar({ tipo: 'camion', folio: c.folio })} />; })}
+    {/* Andenes del CEDIS: cada factura de hoy llega por la avenida, carga con su montacargas y sale */}
+    {anden.andenes.map((c) => {
+      const [sx, sy] = z.andenes[c.anden], fa = faseAnden(t, c.anden), d = fa.estado === 'llega' ? -((1 - fa.f) ** 2) * 260 : fa.estado === 'sale' ? fa.f ** 2 * 260 : 0;
+      const op = fa.estado === 'llega' ? Math.min(1, fa.f * 3) : fa.estado === 'sale' ? Math.min(1, (1 - fa.f) * 3) : 1;
+      const ida = fa.estado === 'carga' ? (Math.sin(fa.f * Math.PI * 8) + 1) / 2 : 0, mk = 14 + ida * 26; // montacargas: de la caja a la nave y de regreso
+      const titulo = `Andén ${c.anden + 1} · ${c.cliente || 'factura'}${c.ciudad ? ` → ${nombreCiudad(c.ciudad)}` : ''}`;
+      return <div key={c.folio} style={{ opacity: op }}>
+        <Camion x={sx + dir[0] * d} y={sy + dir[1] * d} ang={z.anguloAnden} titulo={titulo} onClick={tocar({ tipo: 'camion', folio: c.folio })} />
+        {fa.estado === 'carga' && <Montacargas x={sx - dir[0] * 10 + hacia[0] * mk} y={sy - dir[1] * 10 + hacia[1] * mk} ang={z.anguloAnden - 90} carga={Math.sin(fa.f * Math.PI * 8) < 0} />}
+      </div>;
+    })}
     {/* Peatones por la banqueta de la avenida (ida y vuelta) */}
     {Array.from({ length: 10 }, (_, i) => { const ida = i % 2 === 0, r = ida ? z.rutas.salida.slice(0, 3) : [...z.rutas.salida.slice(0, 3)].reverse(), q = aLoLargo(r, t * 0.004 + i / 10); return <Persona key={`p${i}`} x={q.x + (ida ? 34 : -34)} y={q.y + (ida ? 24 : -24)} color={PLAYERAS[i % PLAYERAS.length]} k={i} paso={Math.floor(t * 4 + i)} />; })}
     {/* El equipo de hoy, afuera de la oficina: nombre al pasar el mouse, toca para abrir la oficina */}
     {(modelo?.oficina?.personas || []).slice(0, 14).map((pe, i) => <Persona key={pe.nombre || i} x={ac.x - 70 + (i % 7) * 16 + Math.sin(t * 0.6 + i) * 2} y={ac.y - 40 + Math.floor(i / 7) * 18} color={PLAYERAS[(i + 2) % PLAYERAS.length]} k={i + 3} paso={Math.floor(t * 1.5 + i) % 4 === 0 ? 1 : 0} titulo={pe.nombre} onClick={tocar({ tipo: 'oficina', titulo: 'Oficina Acteck' })} />)}
     <div style={{ position: 'absolute', left: ac.x - 40, top: ac.y - 150 }}><Etiqueta escala={1 / zoom} onClick={tocar({ tipo: 'oficina', titulo: 'Oficina Acteck' })}>acteck. · Oficina</Etiqueta></div>
     <div style={{ position: 'absolute', left: ac.x + 140, top: ac.y - 40 }}><Etiqueta escala={1 / zoom} onClick={tocar({ tipo: 'cedis', titulo: 'CEDIS' })}>CEDIS · {pesosCorto(modelo?.cedis?.valor)}</Etiqueta></div>
-    {modelo?.ocDetenidas > 0 && <div style={{ position: 'absolute', left: ac.x + 140, top: ac.y - 110 }}><Etiqueta escala={1 / zoom} tono="#e3a13a" onClick={tocar({ tipo: 'cedis', titulo: 'CEDIS' })}>⚠ {plural(modelo.ocDetenidas, 'OC detenida', 'OCs detenidas')}</Etiqueta></div>}
+    {anden.total > 0 && <div style={{ position: 'absolute', left: z.andenes[0][0] - 30, top: z.andenes[0][1] + 70 }}><Etiqueta escala={1 / zoom} tono="#2f5d47" onClick={tocar({ tipo: 'cedis', titulo: 'CEDIS' })}>🚚 Andenes · {plural(anden.total, 'factura de hoy', 'facturas de hoy')}{anden.resto ? ` (${anden.resto} en fila)` : ''}</Etiqueta></div>}
+    {modelo?.ocDetenidas > 0 &&<div style={{ position: 'absolute', left: ac.x + 140, top: ac.y - 110 }}><Etiqueta escala={1 / zoom} tono="#e3a13a" onClick={tocar({ tipo: 'cedis', titulo: 'CEDIS' })}>⚠ {plural(modelo.ocDetenidas, 'OC detenida', 'OCs detenidas')}</Etiqueta></div>}
   </>}</Visor>;
 }
 
