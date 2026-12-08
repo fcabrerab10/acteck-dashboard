@@ -144,7 +144,11 @@ export default function Armar({ cliente, contexto, skus, propuesta, setPropuesta
   // Desde 2026-12-07 (tarde) en nivel 3 el apoyo de cada dato va DEBAJO y no al lado (inventario bajo la venta del mes,
   // días bajo las piezas, disponible bajo el total): las columnas piden la mitad de ancho y toda la fila cabe sin
   // desplazarse de lado. En laptop sigue el renglón de una sola línea.
-  const nivelCompacto = anchoCat === 0 ? 0 : anchoCat < 900 ? 3 : anchoCat < 1000 ? 2 : anchoCat < 1320 ? 1 : 0;
+  // Duo abierto en HORIZONTAL (contenido «medio» · Fernando, 2026-12-07: «el armador también completo en horizontal»):
+  // renglón completo como en la computadora — todas las columnas, cada dato con su apoyo al lado — y la tabla se
+  // desliza de lado con el SKU fijo. El nivel 3 queda sólo para el contenido angosto (Duo en vertical).
+  const contenido = typeof document !== 'undefined' ? (document.documentElement.dataset.contenido || '') : '';
+  const nivelCompacto = anchoCat === 0 || contenido === 'medio' ? 0 : anchoCat < 900 ? 3 : anchoCat < 1000 ? 2 : anchoCat < 1320 ? 1 : 0;
   const mono = { fontFamily: TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums' };
   const muted = (v) => (v ? int(v) : <span style={{ color: theme.textSubtle || theme.textMuted }}>—</span>);
   // Renglón de una sola línea (Fernando, 2026-12-01: «más compacta»): dato y, pegado en chico, su apoyo.
