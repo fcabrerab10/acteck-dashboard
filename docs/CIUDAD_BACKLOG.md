@@ -132,7 +132,7 @@ Reglas de cada corrida de esta etapa:
 - [x] (4.28.33) Tren de carga (locomotora + vagones)
 
 **Puerto (Manzanillo)**
-- [ ] Grúa pórtico de patio (RTG) y straddle carrier
+- [x] (4.28.34) Grúa pórtico de patio (RTG) y straddle carrier
 - [ ] Buques: portacontenedores grande, granelero y remolcador
 - [ ] Muelle con defensas, bitas y vías de grúa
 - [ ] Faro y rompeolas
@@ -847,6 +847,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-08 01:48 · v4.28.34 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más; abre el Puerto): `contenedorMar()` de 40 pies con paneles y puertas, `tractoChasis()` portacontenedor, `gruaRTG()` (marcos de patas sobre llantas, vigas, carro con cabina y spreader bajando un contenedor), `straddleCarrier()` (marco alto con ruedas en línea, cabina arriba, cargado o vacío) y la escena `patioContenedores()` (dos bloques de 6 filas con estibas de 1 a 4, carriles pintados, personal con chaleco). Revisada en Chrome sin ventana: 107 tarjetas sin errores.
 - 2026-12-08 01:43 · v4.28.33 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más): `vagonCarga()` suma `doble` (doble estiba de contenedores), `gondola` (con piedra) y `autos` (portaautos de dos pisos con coches); `plumaCruce()` (pluma rayada, luces rojas y cruz de San Andrés) y la escena `crucePaso()` (tren de carga cruzando una avenida con plumas bajadas, rayas de alto, coches y peatones esperando). Revisada en Chrome sin ventana: 106 tarjetas sin errores.
 - 2026-12-08 01:39 · v4.28.32 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más): `gruaTorre()` (mástil y pluma en celosía, cabina, contrapluma con contrapesos, tirantes, carro y bote de concreto colgando), `retroexcavadora()` (cargador frontal, cabina con operador, brazo trasero cavando, pistones y estabilizadores), `camionCarga()` suma caja `revolvedora` (olla inclinada con franjas en espiral, tolva, canalón, tanque de agua y escalera) y la escena `obraConstruccion()` (estructura de 3 pisos con varillas, arena, grava, block, varilla y trabajadores). Revisada en Chrome sin ventana: 105 tarjetas sin errores.
 - 2026-12-08 01:34 · v4.28.31 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más): `bicicleta()` (cuadro de tubos, rayos, ciclista sentado, canasta de pan opcional), `motoMW()` (con o sin piloto con casco, caja térmica «A DOMICILIO» de reparto), `motocarro()` (frente de moto y caja trasera con toldo, carga de garrafones, gas o cajas) y la escena `repartoColonia()`; ayudantes `tubo()`, `ruedaDelgada()` y `conductor()`. Revisada en Chrome sin ventana: 104 tarjetas sin errores.
