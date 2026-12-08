@@ -126,7 +126,7 @@ Reglas de cada corrida de esta etapa:
 - [x] (4.28.27) Camión urbano y camión foráneo
 - [x] (4.28.28) Camión rabón y torton de carga (sin marca real)
 - [x] (4.28.29) Pipa de agua y camión de basura
-- [ ] Ambulancia y patrulla genéricas
+- [x] (4.28.30) Ambulancia y patrulla genéricas
 - [ ] Moto, bicicleta y motocarro de reparto
 - [ ] Grúa, retroexcavadora y revolvedora
 - [ ] Tren de carga (locomotora + vagones)
@@ -847,6 +847,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-08 01:27 · v4.28.30 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más): `ambulanciaMW()` (cabina van y caja médica con cruz, franjas, barra de luces, torretas de esquina, puertas traseras que abren y `camilla()`), `patrullaMW()` sedán o pickup con barra antivuelco y policías atrás, `cono()` y la escena `atencionEmergencia()` (choque leve acordonado con paramédicos y curiosos). Revisada en Chrome sin ventana: 103 tarjetas sin errores.
 - 2026-12-08 01:24 · v4.28.29 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más): `camionCarga()` suma caja `pipa` (tanque cilíndrico con mamparas, pasarela, escalera, válvulas y manguera) y `basura` (caja compactadora con tolva, pistones y estribos); tarjeta de calle de colonia con la pipa surtiendo, recolector municipal, macheteros, bolsas y contenedor. Revisada en Chrome sin ventana: 102 tarjetas sin errores.
 - 2026-12-08 01:21 · v4.28.28 · Catálogo 3D, «Vehículos de la ciudad» (2 tarjetas más): `camionCarga()` de cofre sin marca real, rabón (un eje) o torton (tándem), con cabina, escape vertical, tanques, doble rodada y caja seca, de estacas con huacales o de volteo con tierra; `patioFletes()` (bodega con andén, cortinas y rampa, camiones en reversa, cargadores con cajas, tarimas y despachador). Revisada en Chrome sin ventana: 101 tarjetas sin errores.
 - 2026-12-08 01:18 · v4.28.27 · Catálogo 3D, grupo nuevo «Vehículos de la ciudad» (2 tarjetas): `camionForaneo()` (13.6 m, bodegas de equipaje con una abierta, ventanas polarizadas, franjas de línea genérica, espejos tipo oreja, letrero de destino, tándem trasero, rejilla del motor) y `maleta()` junto a urbanos verde y articulado; `andenCentral()` (central de autobuses con andén techado numerado, 4 foráneos en batería, terminal con taquillas, pasajeros con maletas y maletero). Revisada en Chrome sin ventana: 99 tarjetas sin errores.
