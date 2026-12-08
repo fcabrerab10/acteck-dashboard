@@ -111,7 +111,7 @@ Reglas de cada corrida de esta etapa:
 - [x] (4.28.16) Estacionamiento de varios pisos
 - [x] (4.28.17) Puente peatonal
 - [x] (4.28.18) Caseta de cobro de carretera
-- [ ] Señales, topes, boyas, rejillas y bocas de tormenta para las calles
+- [x] (4.28.19) Señales, topes, boyas, rejillas y bocas de tormenta para las calles
 
 **Vegetación y terreno**
 - [ ] Terreno baldío (tierra, hierba seca, escombro)
@@ -847,6 +847,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-08 00:54 · v4.28.19 · Catálogo 3D, «Movilidad» completo (1 tarjeta más): `cruceSenalizado()` con `senal()` (alto, ceda el paso, peatones, escuela, velocidad, no estacionarse, sentido), `tope()`, `boyas()`, `rejilla()` pluvial y `bocaTormenta()` en la guarnición, semáforos, vibradores, tráfico y gente. Revisada en Chrome sin ventana: 90 tarjetas sin errores.
 - 2026-12-08 00:52 · v4.28.18 · Catálogo 3D, «Movilidad» (1 tarjeta más): `casetaCobro()` (carretera 2+2 que se abre con `losa()` en una plaza de 8 carriles: isletas con defensas, casetas con cobrador, plumas, semáforos, carriles TAG, techo con franja roja, topes, filas de coches y tráileres, pórticos de aviso, edificio de administración con estacionamiento). Revisada en Chrome sin ventana: 89 tarjetas sin errores.
 - 2026-12-08 00:49 · v4.28.17 · Catálogo 3D, «Movilidad» (1 tarjeta más): `puentePeatonal()` (armadura azul en celosía sobre la avenida, piso, malla, techo rojo y letrero, columnas en las banquetas, descansos con barandal) y `escaleraRecta()` (peldaños, largueros, pasamanos y apoyos); gente cruzando y tráfico. Revisada en Chrome sin ventana: 88 tarjetas sin errores.
 - 2026-12-08 00:45 · v4.28.16 · Catálogo 3D, «Movilidad» (1 tarjeta más): `estacionamientoPisos()` (4 niveles con columnas en retícula, pretiles con franjas, cajones con coches, azotea con luminarias, rampas alternadas en una esquina con flechas, caseta con plumas, letrero de E, cajero y gente). Revisada en Chrome sin ventana: 87 tarjetas sin errores.

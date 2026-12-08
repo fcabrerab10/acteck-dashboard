@@ -2153,6 +2153,44 @@ export function kit(E, T, raiz) {
     return g;
   }
 
+  // ── Movilidad: señales, topes, boyas, rejillas y bocas de tormenta ───────────────────────────────────────────
+  const LC = { liso: true, crudo: true };
+  function disco(rad, lados, c, y, z, p, x = 0) { return T.malla(new THREE.CylinderGeometry(rad, rad, .03, lados), c, x, y, z, p, { rx: Math.PI / 2, ...LC }); }
+  function senal(tipo, x, z, ry, p, h = 2.5) {
+    const g = grupo(x, 0, z, ry, p); cil(.04, .05, h + .3, 0x9aa0a6, 0, 0, -.06, g); const y = h, f = .03;
+    if (tipo === 'alto') { const d = disco(.42, 8, 0xd8432c, y, f, g); d.rotation.y = Math.PI / 8; caja(.5, .1, .01, 0xf4f1ea, 0, y - .05, f + .02, g, LC); }
+    else if (tipo === 'ceda') { const d = disco(.5, 3, 0xd8432c, y, f, g); d.rotation.y = Math.PI / 2; const d2 = disco(.32, 3, 0xf4f1ea, y + .03, f + .02, g); d2.rotation.y = Math.PI / 2; }
+    else if (tipo === 'vel' || tipo === 'noEst') { disco(.36, 24, 0xd8432c, y, f, g); disco(.28, 24, 0xf4f1ea, y, f + .02, g); if (tipo === 'vel') [-.07, .07].forEach((a) => caja(.09, .22, .01, 0x2b2b2e, a, y - .11, f + .04, g, LC)); else { caja(.06, .26, .01, 0x2b2b2e, -.05, y - .13, f + .04, g, LC); [.1, 0, -.1].forEach((b) => caja(.14, .04, .01, 0x2b2b2e, .03, y + b - .02, f + .04, g, LC)); const dg = caja(.5, .05, .01, 0xd8432c, 0, y - .025, f + .05, g, LC); dg.rotation.z = Math.PI / 4; } }
+    else if (tipo === 'sentido') { caja(.9, .3, .02, 0x2b2b2e, 0, y - .15, f, g, LC); caja(.55, .06, .01, 0xf4f1ea, -.06, y - .03, f + .02, g, LC); const pu = disco(.11, 3, 0xf4f1ea, y, f + .025, g, .28); pu.rotation.y = 0; }
+    else if (tipo === 'peatones') { const d = caja(.55, .55, .02, 0xf2c23a, 0, y - .275, f, g, LC); d.rotation.z = Math.PI / 4; caja(.06, .2, .01, 0x2b2b2e, 0, y - .12, f + .02, g, LC); esf(.04, 0x2b2b2e, 0, y + .14, f + .02, g); }
+    else if (tipo === 'escuela') { const d = caja(.55, .55, .02, 0xf2c23a, 0, y - .275, f, g, LC); d.rotation.z = Math.PI / 4; [-.08, .08].forEach((a) => caja(.05, .16, .01, 0x2b2b2e, a, y - .1, f + .02, g, LC)); }
+    return g;
+  }
+  function tope(largo, x, z, p, eje = 'z') { const g = grupo(x, 0, z, eje === 'x' ? Math.PI / 2 : 0, p); T.malla(new THREE.CylinderGeometry(.45, .45, largo, 16, 1, false, 0, Math.PI), 0x8a8a8e, 0, 0, 0, g, { rx: Math.PI / 2, rz: Math.PI / 2, liso: true }).scale.set(1, 1, .3); for (let a = -largo / 2 + .4; a < largo / 2; a += .8) caja(.75, .02, .4, 0xf2c23a, 0, .12, a, g, LC); return g; }
+  function boyas(x0, x1, z, p, paso = 1.2) { for (let a = x0; a <= x1; a += paso) { const b = esf(.14, 0xc9ced2, a, .03, z, p); b.scale.set(1, .4, 1); esf(.05, 0xf2c23a, a, .08, z, p); } }
+  function rejilla(largo, x, z, p, eje = 'z') { const g = grupo(x, 0, z, eje === 'x' ? Math.PI / 2 : 0, p); caja(.7, .04, largo, 0x2b2b2e, 0, .03, 0, g, LC); caja(.7, .045, .08, 0x5a5d63, 0, .03, -largo / 2, g, LC); for (let a = -largo / 2 + .15; a < largo / 2; a += .2) caja(.66, .05, .05, 0x5a5d63, 0, .03, a, g, LC); return g; }
+  function bocaTormenta(x, z, ry, p) { const g = grupo(x, 0, z, ry, p); caja(1.4, .14, .08, 0x1a1a1c, 0, .02, 0, g, LC); caja(1.6, .03, .7, 0x5a5d63, 0, .17, .42, g, LC); for (let a = -.65; a <= .65; a += .13) caja(.05, .035, .6, 0x2b2b2e, a, .175, .42, g, LC); caja(1.4, .02, .5, 0x3a3c42, 0, .055, -.3, g, LC); return g; }
+  function cruceSenalizado({ x = 0, z = 0, ry = 0, p = raiz, r = semilla(167) } = {}) {
+    const g = grupo(x, 0, z, ry, p), A = 9, B = 2.6, L = 64, e = A / 2 + B;
+    caja(L + 6, .04, L + 6, 0xb9b4aa, 0, 0, 0, g, LS); calle({ largo: L, r, p: g, cortes: [[-e, e]] }); calle({ largo: L, eje: 'z', r, p: g, cortes: [[-e, e]] }); caja(A, .05, A, ASF, 0, 0, 0, g, LS);
+    [[0, -A / 2 - 1.6, 'x'], [0, A / 2 + 1.6, 'x'], [-A / 2 - 1.6, 0, 'z'], [A / 2 + 1.6, 0, 'z']].forEach(([u, v, ej]) => cebra(u, v, ej, A, g));
+    // esquinas: semáforos, alto, ceda el paso, peatones; a lo largo: velocidad, no estacionarse, sentido, escuela
+    [[1, 1], [-1, -1]].forEach(([s, t]) => T.semaforo(s * (A / 2 + .5), t * (A / 2 + .5), s > 0 ? 0 : Math.PI, g));
+    senal('alto', A / 2 + .5, -(A / 2 + .5), Math.PI / 2, g); senal('ceda', -(A / 2 + .5), A / 2 + .5, -Math.PI / 2, g);
+    senal('peatones', -14, -(A / 2 + .4), 0, g); senal('vel', -22, A / 2 + .4, Math.PI, g); senal('noEst', 16, -(A / 2 + .4), 0, g); senal('sentido', A / 2 + .4, 15, Math.PI / 2, g); senal('escuela', -(A / 2 + .4), -18, -Math.PI / 2, g); senal('vel', A / 2 + .4, -24, Math.PI / 2, g);
+    caja(10, .02, .14, 0xf2c23a, 16, .17, -(A / 2 + .1), g, LC);
+    // topes antes del cruce, boyas en la línea central y vibradores
+    tope(A / 2 - .2, -12, -A / 4, g); tope(A / 2 - .2, 12, A / 4, g); tope(A - .4, 0, -13, g, 'x');
+    boyas(-28, -e - 2, 0, g); boyas(e + 2, 28, 0, g); for (let a = 0; a < 5; a++) caja(.25, .03, A / 2 - .4, 0xf6f3ec, -20 - a * .6, .05, A / 4, g, LC);
+    // rejillas de lado a lado y bocas de tormenta en la guarnición
+    rejilla(A, 22, 0, g); rejilla(A, 0, 22, g, 'x');
+    [[-9, 1], [9, -1], [-26, -1], [26, 1]].forEach(([a, s]) => bocaTormenta(a, s * (A / 2 - .02), s > 0 ? Math.PI : 0, g)); [[1, 9], [-1, -26]].forEach(([s, a]) => bocaTormenta(s * (A / 2 - .02), a, s > 0 ? -Math.PI / 2 : Math.PI / 2, g));
+    // tráfico y gente
+    T.carro(-16, -2.2, Math.PI / 2, elegir(r, COCHES), 'sedan', g); T.carro(2.2, 16, Math.PI, elegir(r, COCHES), 'pickup', g); taxi(-2.2, -20, 0, g); T.carro(18, 2.2, -Math.PI / 2, elegir(r, COCHES), 'sedan', g);
+    for (let i = 0; i < 4; i++) personaMW({ x: [-6.6, 6.6, -6.6, 6.6][i], z: [-6, 6, 6, -6.4][i], ry: i * 1.5, i: i + 1, atuendo: (i * 3 + 4) % 10, pose: i % 2 ? 'camina' : 'parado', p: g });
+    return g;
+  }
+
   // ── Manzana: lotes alrededor del perímetro, frente a la calle, con patios al centro ─────────────────────────
   function manzana({ x0, z0, x1, z1, r = Math.random, p = raiz, mezcla = .15, evitar = () => false, especial = null }) {
     const w = x1 - x0, d = z1 - z0, hondo = Math.min(13, d / 2 - .2);
@@ -2175,5 +2213,5 @@ export function kit(E, T, raiz) {
     });
   }
 
-  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera, llanta, pilaLlantas, carrito, sombrilla, tallerMecanico, plazaComercial, supermercado, restauranteTerraza, motel, hastial, muroLamina, cortinaAnden, eolico, NAVES, naveIndustrial, naveDientes, cajaSeca, patioManiobras, basculaCamiones, tanqueElevado, celosia, aislador, torreAltaTension, cable, lineaAltaTension, transformador, subestacion, subestacionConLinea, silo, tolva, siloTolvas, concertina, bardaPerimetral, tarima, pilaTarimas, rolloCarton, tambo, contenedorBasura, patioMateriales, dosAguas, cupula, cruz, nino, escuela, iglesiaBarrio, catedral, torreta, ambulancia, patrulla, camionBomberos, hospital, estacionBomberos, estacionPolicia, cipres, tumba, panteon, kiosco, fuente, bancaHierro, farolPlaza, columpios, resbaladilla, subeBaja, aparatoGym, parque, plazaPrincipal, camastro, sillaSalvavidas, nadador, alberca, anillo, torreLuz, estadio, aro, canchaBasquet, canchaPadel, gradita, unidadDeportiva, luminaria, muroJersey, defensa, carrilesX, puenteVehicular, periferico, vagonLigero, trenLigero, vagonCarga, locomotora, viaTren, camionUrbano, parabus, estacionBRT, estacionamientoPisos, escaleraRecta, puentePeatonal, losa, casetaCobro };
+  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera, llanta, pilaLlantas, carrito, sombrilla, tallerMecanico, plazaComercial, supermercado, restauranteTerraza, motel, hastial, muroLamina, cortinaAnden, eolico, NAVES, naveIndustrial, naveDientes, cajaSeca, patioManiobras, basculaCamiones, tanqueElevado, celosia, aislador, torreAltaTension, cable, lineaAltaTension, transformador, subestacion, subestacionConLinea, silo, tolva, siloTolvas, concertina, bardaPerimetral, tarima, pilaTarimas, rolloCarton, tambo, contenedorBasura, patioMateriales, dosAguas, cupula, cruz, nino, escuela, iglesiaBarrio, catedral, torreta, ambulancia, patrulla, camionBomberos, hospital, estacionBomberos, estacionPolicia, cipres, tumba, panteon, kiosco, fuente, bancaHierro, farolPlaza, columpios, resbaladilla, subeBaja, aparatoGym, parque, plazaPrincipal, camastro, sillaSalvavidas, nadador, alberca, anillo, torreLuz, estadio, aro, canchaBasquet, canchaPadel, gradita, unidadDeportiva, luminaria, muroJersey, defensa, carrilesX, puenteVehicular, periferico, vagonLigero, trenLigero, vagonCarga, locomotora, viaTren, camionUrbano, parabus, estacionBRT, estacionamientoPisos, escaleraRecta, puentePeatonal, losa, casetaCobro, senal, tope, boyas, rejilla, bocaTormenta, cruceSenalizado };
 }
