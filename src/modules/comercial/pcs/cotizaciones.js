@@ -4,6 +4,7 @@
 // dos cotizaciones que piden lo mismo salvo una característica. El segundo importe del Sheet es la licencia.
 export const IVA = 1.16;
 export const VIGENCIA_DIAS = 30;
+export const FABRICACION = ['Sin iniciar', 'En fabricación', 'Terminado', 'Enviado', 'Entregado'];
 
 export const CARACTERISTICAS = [
   { id: 'procesador', label: 'Procesador' },
@@ -38,14 +39,14 @@ export function etapaCot(c) {
   return c.estado === 'enviada' ? 'enviada' : 'cotizada';
 }
 
-/** Costo sin IVA (equipo + licencia), precio con el margen sobre el precio y utilidad. Margen vacío = 0. */
+/** Costo sin IVA (equipo + licencia), precio = costo sin IVA × (1 + margen) —el margen se saca del precio de DECME sin IVA (Fernando, 2026-12-08)— y utilidad. Margen vacío = 0. */
 export function numerosCot(c) {
   const equipoIva = num(c.precio_decme_iva);
   if (equipoIva == null) return { costo: null, precio: null, utilidad: null, margen: num(c.margen_pct) || 0 };
   const licIva = num(c.licencia_iva) || 0;
   const costoEquipo = equipoIva / IVA, costoLicencia = licIva / IVA, costo = costoEquipo + costoLicencia;
-  const margen = Math.min(95, Math.max(0, num(c.margen_pct) || 0));
-  const precio = costo / (1 - margen / 100);
+  const margen = Math.max(0, num(c.margen_pct) || 0);
+  const precio = costo * (1 + margen / 100);
   const equipos = num(c.equipos) || 0;
   return { costoEquipo, costoLicencia, costo, margen, precio, utilidad: precio - costo, equipos, total: precio * equipos, utilidadTotal: (precio - costo) * equipos, costoTotal: costo * equipos };
 }
@@ -230,7 +231,7 @@ export function textoCliente(c, hoyISO) {
     `Precio por equipo: ${pesos(n.precio)} + IVA`,
     n.equipos ? `Total: ${pesos(n.total)} + IVA` : null,
     fecha ? `Vigencia: ${fecha}` : null,
-    'Entrega: por confirmar según el volumen',
+    num(c.dias_fabricacion) ? `Fabricación: ${num(c.dias_fabricacion)} día${num(c.dias_fabricacion) === 1 ? '' : 's'}, más el envío` : 'Entrega: por confirmar según el volumen',
   ].filter(Boolean).join('\n');
 }
 

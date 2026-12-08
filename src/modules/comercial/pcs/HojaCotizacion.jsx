@@ -8,10 +8,10 @@ import { Boton, Pill, Segmented, toast } from '../../../components/kit';
 import { money, int, fechaCorta, hoyISO } from '../../../lib/format.js';
 import { Campo, Entrada, AreaTexto, Selector } from '../proyectos/campos';
 import CampoNumero from '../propuestas/CampoNumero';
-import { CARACTERISTICAS, IVA, VIGENCIA_DIAS, etapaCot, numerosCot, vigenciaCot, leerCaracteristicas, estimar, textoCliente } from './cotizaciones.js';
+import { CARACTERISTICAS, FABRICACION, IVA, VIGENCIA_DIAS, etapaCot, numerosCot, vigenciaCot, leerCaracteristicas, estimar, textoCliente } from './cotizaciones.js';
 import { guardarCotizacion, eliminarCotizacion } from './datos';
 
-const VACIO = { folio: '', fecha: '', vigencia_dias: VIGENCIA_DIAS, cliente: '', vendedor: '', descripcion: '', equipos: null, precio_decme_iva: null, licencia_iva: null, margen_pct: 0, estado: 'solicitada', oc: '', fabricacion: '', guia: '', notas: '', sku_modelo: '' };
+const VACIO = { folio: '', fecha: '', vigencia_dias: VIGENCIA_DIAS, cliente: '', vendedor: '', descripcion: '', equipos: null, precio_decme_iva: null, licencia_iva: null, margen_pct: 0, estado: 'solicitada', oc: '', fabricacion: '', dias_fabricacion: null, guia: '', notas: '', sku_modelo: '' };
 const ESCALERA = [5, 8, 10, 12, 15, 18, 20, 25];
 const ESTADOS = [{ id: 'abierta', label: 'Abierta' }, { id: 'enviada', label: 'Propuesta enviada' }, { id: 'ganada', label: 'Ganada' }, { id: 'perdida', label: 'Perdida' }];
 
@@ -113,7 +113,7 @@ export default function HojaCotizacion({ cotizacion, armado, datos, sensible, pe
             {n.costo != null && (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 4, marginTop: 6 }} title="Cómo queda el precio sin IVA según el margen. Toca uno para ponerlo.">
                 {ESCALERA.map((m) => {
-                  const on = Number(c.margen_pct) === m, precio = n.costo / (1 - m / 100);
+                  const on = Number(c.margen_pct) === m, precio = n.costo * (1 + m / 100);
                   return (
                     <button key={m} type="button" onClick={() => set('margen_pct')(m)} style={{ textAlign: 'left', border: `1px solid ${on ? theme.accent : theme.border}`, borderRadius: 8, padding: '3px 7px', cursor: 'pointer', background: on ? `${theme.accent}22` : 'transparent', color: theme.text, fontVariantNumeric: 'tabular-nums', lineHeight: 1.25, minWidth: 0 }}>
                       <span style={{ display: 'block', fontSize: 10, color: on ? theme.accent : theme.textMuted }}>{m} %</span>
@@ -139,7 +139,8 @@ export default function HojaCotizacion({ cotizacion, armado, datos, sensible, pe
           <div style={{ overflowX: 'auto', paddingBottom: 6 }}><Segmented value={estadoVisible} onChange={cambiarEstado} options={ESTADOS} /></div>
           <div style={g(104)}>
             <Campo label="Orden de compra"><Entrada valor={c.oc} onChange={set('oc')} style={alto} /></Campo>
-            <Campo label="Fabricación"><Entrada valor={c.fabricacion} onChange={set('fabricacion')} style={alto} /></Campo>
+            <Campo label="Fabricación"><Selector valor={c.fabricacion} onChange={set('fabricacion')} opciones={[{ id: '', label: '—' }, ...Array.from(new Set([...FABRICACION, c.fabricacion].filter(Boolean))).map((x) => ({ id: x, label: x }))]} style={alto} /></Campo>
+            <Campo label="Días de fabricación"><N value={c.dias_fabricacion} onChange={(v) => set('dias_fabricacion')(v || null)} placeholder="—" /></Campo>
             <Campo label="Guía"><Entrada valor={c.guia} onChange={set('guia')} style={alto} /></Campo>
           </div>
           <div style={{ marginTop: 6 }}><Campo label="Notas"><AreaTexto valor={c.notas} onChange={set('notas')} filas={1} style={{ fontSize: 12, padding: '5px 8px' }} /></Campo></div>

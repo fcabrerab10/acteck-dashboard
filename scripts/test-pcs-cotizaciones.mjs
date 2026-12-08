@@ -8,11 +8,11 @@ import {
 
 const cerca = (a, b, t = 0.01) => assert.ok(Math.abs(a - b) <= t, `${a} ≈ ${b}`);
 
-test('DECME cotiza con IVA: se le quita, el margen va sobre el precio y arranca en 0', () => {
+test('DECME cotiza con IVA: se le quita, el margen se saca del precio de DECME sin IVA y arranca en 0', () => {
   const sin = numerosCot({ precio_decme_iva: 17899, equipos: 2 });
   cerca(sin.costo, 15430.17); cerca(sin.precio, 15430.17); assert.equal(sin.margen, 0); cerca(sin.utilidad, 0);
   const con = numerosCot({ precio_decme_iva: 17899, margen_pct: 10, equipos: 2 });
-  cerca(con.precio, 17144.64); cerca(con.utilidadTotal, (17144.64 - 15430.17) * 2, 0.05);
+  cerca(con.precio, 16973.19); cerca(con.utilidadTotal, 1543.02 * 2, 0.05);
   const lic = numerosCot({ precio_decme_iva: 20199, licencia_iva: 1899 });
   cerca(lic.costoLicencia, 1637.07); cerca(lic.costo, (20199 + 1899) / 1.16);
   assert.equal(numerosCot({}).precio, null);
@@ -101,8 +101,8 @@ test('alzas y bajas: misma configuración en otra fecha y cambios de precio de u
 
 test('texto para el cliente: precio sin IVA, nunca costo ni margen', () => {
   const t = textoCliente({ folio: '009', descripcion: 'Core i7 32GB', equipos: 98, precio_decme_iva: 11600, margen_pct: 20, fecha: '2026-12-01' }, '2026-12-07');
-  assert.ok(t.includes('Precio por equipo: $12,500 + IVA'), t);
-  assert.ok(t.includes('Total: $1,225,000 + IVA'));
+  assert.ok(t.includes('Precio por equipo: $12,000 + IVA'), t);
+  assert.ok(t.includes('Total: $1,176,000 + IVA'));
   assert.ok(!/margen|costo|10,000|11,600/i.test(t), t);
   assert.equal(textoCliente({ descripcion: 'x' }, '2026-12-07'), '');
 });

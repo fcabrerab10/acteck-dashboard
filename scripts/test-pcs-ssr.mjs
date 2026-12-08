@@ -67,10 +67,10 @@ const datosCot = {
 
 test('cotizaciones: con información sensible se ve costo, margen y precio sin IVA; sin ella no', () => {
   const con = ver(CotizacionesVista, { datos: datosCot, hoy: '2026-12-07', sensible: true });
-  for (const t of ['2 cotizaciones abiertas', '1 sin precio de DECME', 'Costo s/IVA', '$10,000', '20 %', '$12,500', 'sin cliente', 'Sin precio · 3 d', '≈ $6,465 costo']) assert.ok(con.includes(t), t);
+  for (const t of ['2 cotizaciones abiertas', '1 sin precio de DECME', 'Costo s/IVA', '$10,000', '20 %', '$12,000', 'sin cliente', 'Sin precio · 3 d', '≈ $6,465 costo']) assert.ok(con.includes(t), t);
   const sin = ver(CotizacionesVista, { datos: datosCot, hoy: '2026-12-07', sensible: false, movil: true });
   for (const t of ['Costo', 'Margen', '$10,000', '$11,600', '≈']) assert.ok(!sin.includes(t), t);
-  assert.ok(sin.includes('$12,500'));
+  assert.ok(sin.includes('$12,000'));
 });
 
 test('componentes: diferencia deducida entre dos modelos que sólo cambian en Windows', () => {

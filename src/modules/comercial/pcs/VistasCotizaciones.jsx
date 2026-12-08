@@ -119,7 +119,7 @@ export function CotizacionesVista({ datos, hoy, sensible = false, movil = false,
           ) : <TablaCompacta columnas={columnas} filas={lista} onRowClick={onAbrir} dividir={false} expandidoKey={renderDetalle ? abierta : undefined} renderExpandido={renderDetalle} vacio="Sin cotizaciones en esta vista. Captura una con «Nueva cotización»." />}
         </Panel>
       </div>
-      <div style={{ padding: pad, fontSize: 10.5, color: theme.textMuted }}>Precio al cliente = costo sin IVA ÷ (1 − margen). El segundo importe de DECME es la licencia. Vigencia de 30 días salvo que la cotización diga otra.</div>
+      <div style={{ padding: pad, fontSize: 10.5, color: theme.textMuted }}>Precio al cliente = precio de DECME sin IVA × (1 + margen). El segundo importe de DECME es la licencia. Vigencia de 30 días salvo que la cotización diga otra.</div>
     </div>
   );
 }

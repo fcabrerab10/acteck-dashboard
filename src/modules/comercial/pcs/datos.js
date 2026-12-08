@@ -94,7 +94,7 @@ export const agregarCosto = (sku, { vigente_desde, costo, desglose, nota }, perf
 export const eliminarCosto = (id) => hecho(supabase.from('pcs_costos').delete().eq('id', id));
 
 // ─── Cotizaciones con DECME ───
-const CAMPOS_COT = ['folio', 'fecha', 'vigencia_dias', 'cliente', 'vendedor', 'descripcion', 'caracteristicas', 'equipos', 'precio_decme_iva', 'licencia_iva', 'margen_pct', 'estado', 'enviada_at', 'oc', 'fabricacion', 'guia', 'notas', 'sku_modelo'];
+const CAMPOS_COT = ['folio', 'fecha', 'vigencia_dias', 'cliente', 'vendedor', 'descripcion', 'caracteristicas', 'equipos', 'precio_decme_iva', 'licencia_iva', 'margen_pct', 'estado', 'enviada_at', 'oc', 'fabricacion', 'dias_fabricacion', 'guia', 'notas', 'sku_modelo'];
 const filaCot = (c) => {
   const f = limpio(Object.fromEntries(CAMPOS_COT.filter((k) => k in c).map((k) => [k, c[k]])));
   if ('margen_pct' in f) f.margen_pct = Number(f.margen_pct) || 0;
