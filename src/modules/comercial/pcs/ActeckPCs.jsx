@@ -9,12 +9,12 @@ import { TYPO } from '../../../lib/themeTokens';
 import { usePerfil } from '../../../lib/perfilContext';
 import { puedeVerSensible } from '../../../lib/permisos';
 import { money, moneyCompact, int, pct, fechaCorta, hoyISO } from '../../../lib/format.js';
-import { Hero, KpiCard, Panel, Pill, Segmented, TablaCompacta, Boton, Cargando, AccionesCabecera, Monto } from '../../../components/kit';
-import { usePcs } from './datos';
+import { Hero, KpiCard, Panel, Pill, Segmented, TablaCompacta, Boton, Cargando, AccionesCabecera, Monto, toast } from '../../../components/kit';
+import { usePcs, guardarCotizacion } from './datos';
 import { armarCotizaciones } from './cotizaciones.js';
 import { CotizacionesVista, ComponentesVista } from './VistasCotizaciones';
 import HojaCotizacion from './HojaCotizacion';
-import { usePrefsDispositivo } from '../../../lib/dispositivo';
+import { usePrefsDispositivo, useDispositivo } from '../../../lib/dispositivo';
 import { pedidos as armarPedidos, resumen as armarResumen, frase, filasModelos, capacidad, ETAPAS, TARIMA } from './calculo.js';
 import HojaPedido from './HojaPedido';
 import HojaModelo from './HojaModelo';
@@ -175,13 +175,14 @@ export default function ActeckPCs({ movil = false }) {
   const armado = useMemo(() => (data ? armarCotizaciones(data, hoy) : null), [data, hoy]);
   // Vista dividida: el pedido se abre a la derecha de la lista; «Nuevo pedido» sigue en hoja.
   const dividida = usePrefsDispositivo().dividida && !movil;
+  const duo = useDispositivo().modo === 'plegable' && !movil;
   if (isLoading) return <Cargando pantalla="forecastReservas" />;
   if (error || !data) return <div style={{ padding: 24, color: theme.textMuted, fontFamily: TYPO.fontText }}>No se pudo cargar Acteck PCs. {String(error?.message || '')}</div>;
 
   const vistas = [{ id: 'cotizaciones', label: 'Cotizaciones' }, { id: 'pedidos', label: 'Pedidos y modelos' }, ...(sensible ? [{ id: 'componentes', label: 'Componentes' }] : [])];
   const botones = vista === 'pedidos'
     ? <Boton primario size="md" icon={Plus} onClick={() => setPedido('nuevo')}>Nuevo pedido</Boton>
-    : <Boton primario size="md" icon={Plus} onClick={() => setCot('nueva')}>{movil ? 'Cotización' : 'Nueva cotización'}</Boton>;
+    : <Boton primario size="md" icon={Plus} onClick={() => { setVista('cotizaciones'); setCot('nueva'); }}>{movil ? 'Cotización' : 'Nueva cotización'}</Boton>;
   return (
     <>
       {!movil && <AccionesCabecera>{botones}</AccionesCabecera>}
@@ -189,7 +190,14 @@ export default function ActeckPCs({ movil = false }) {
         <div style={{ overflowX: 'auto', maxWidth: '100%' }}><Segmented size="md" value={vista} onChange={setVista} options={vistas} /></div>
         {movil && <div style={{ display: 'flex', gap: 6 }}>{botones}</div>}
       </div>
-      {vista === 'cotizaciones' && <CotizacionesVista datos={data} hoy={hoy} sensible={sensible} movil={movil} onAbrir={setCot} />}
+      {vista === 'cotizaciones' && (
+        <CotizacionesVista datos={data} hoy={hoy} sensible={sensible} movil={movil} duo={duo}
+          onAbrir={(c) => setCot((a) => (a && a !== 'nueva' && a.id === c.id ? null : c))}
+          onGuardar={(c, cambios) => guardarCotizacion({ id: c.id, ...cambios }, c, perfil).catch((e) => toast.error(`No se guardó: ${e.message}`))}
+          abierta={cot && cot !== 'nueva' ? cot.id : null}
+          renderDetalle={(c) => <HojaCotizacion key={c.id} cotizacion={c} armado={armado} datos={data} sensible={sensible} perfil={perfil} onClose={() => setCot(null)} />}
+          arriba={cot === 'nueva' ? <div style={{ border: `1px solid ${theme.accent}`, borderRadius: 14, marginBottom: 10 }}><HojaCotizacion key="nueva" cotizacion={null} armado={armado} datos={data} sensible={sensible} perfil={perfil} onClose={() => setCot(null)} /></div> : null} />
+      )}
       {vista === 'componentes' && sensible && <ComponentesVista datos={data} hoy={hoy} movil={movil} />}
       {vista === 'pedidos' && (
         <ActeckPcsVista datos={data} hoy={hoy} sensible={sensible} movil={movil} conBoton={false} onPedido={(p) => setPedido((a) => (dividida && a && a !== 'nuevo' && a.id === p.id ? null : p))} onModelo={(m) => setModeloSku(m.sku)} onNuevo={movil ? undefined : () => setPedido('nuevo')}
@@ -198,7 +206,6 @@ export default function ActeckPCs({ movil = false }) {
       )}
       {pedido && (pedido === 'nuevo' || !dividida) && <HojaPedido pedido={pedido === 'nuevo' ? null : pedido} datos={data} sensible={sensible} perfil={perfil} onClose={() => setPedido(null)} />}
       {modeloSku && <HojaModelo sku={modeloSku} datos={data} sensible={sensible} perfil={perfil} onClose={() => setModeloSku(null)} />}
-      {cot && <HojaCotizacion key={cot === 'nueva' ? 'nueva' : cot.id} cotizacion={cot === 'nueva' ? null : cot} armado={armado} datos={data} sensible={sensible} perfil={perfil} onClose={() => setCot(null)} />}
     </>
   );
 }

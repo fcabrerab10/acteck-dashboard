@@ -1,11 +1,10 @@
-// Acteck PCs · hoja de una cotización (alta y edición). Arriba qué se pidió y para quién; en medio lo que contestó
+// Acteck PCs · formulario de una cotización (alta y edición), pintado en línea dentro de la lista. Arriba qué se pidió y para quién; en medio lo que contestó
 // DECME (con IVA) y el margen; abajo el precio que se regresa al cliente (sin IVA) con su texto para copiar.
 import React, { useMemo, useState } from 'react';
-import { Trash2, Copy, Send } from 'lucide-react';
+import { Trash2, Copy, Send, X } from 'lucide-react';
 import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { Boton, Pill, Segmented, toast } from '../../../components/kit';
-import { HojaLateral } from '../../../components/perfil/comun';
 import { money, int, fechaCorta, hoyISO } from '../../../lib/format.js';
 import { Campo, Entrada, AreaTexto, Selector } from '../proyectos/campos';
 import CampoNumero from '../propuestas/CampoNumero';
@@ -13,6 +12,7 @@ import { CARACTERISTICAS, IVA, VIGENCIA_DIAS, etapaCot, numerosCot, vigenciaCot,
 import { guardarCotizacion, eliminarCotizacion } from './datos';
 
 const VACIO = { folio: '', fecha: '', vigencia_dias: VIGENCIA_DIAS, cliente: '', vendedor: '', descripcion: '', equipos: null, precio_decme_iva: null, licencia_iva: null, margen_pct: 0, estado: 'solicitada', oc: '', fabricacion: '', guia: '', notas: '', sku_modelo: '' };
+const ESCALERA = [5, 8, 10, 12, 15, 18, 20, 25];
 const ESTADOS = [{ id: 'abierta', label: 'Abierta' }, { id: 'enviada', label: 'Propuesta enviada' }, { id: 'ganada', label: 'Ganada' }, { id: 'perdida', label: 'Perdida' }];
 
 export default function HojaCotizacion({ cotizacion, armado, datos, sensible, perfil, onClose }) {
@@ -61,15 +61,18 @@ export default function HojaCotizacion({ cotizacion, armado, datos, sensible, pe
   const caja = { margin: '12px 4px 0', background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 14, padding: '10px 12px' };
   const ren = { display: 'flex', justifyContent: 'space-between', gap: 12, padding: '5px 0', fontSize: 12.5, color: theme.text, fontVariantNumeric: 'tabular-nums' };
 
+  // Se edita EN la lista (debajo del renglón), no en una tarjeta lateral: Fernando, 2026-12-08.
   return (
-    <HojaLateral abierto onClose={onClose} theme={theme} ancho={600}
-      titulo={nuevo ? 'Nueva cotización' : `Cotización ${c.folio || ''}`.trim()}
-      sub={nuevo ? 'Lo que el cliente pidió y se le solicita a DECME' : `${c.cliente || 'sin cliente'} · ${vig.texto}`}>
+    <div style={{ padding: '12px 10px 16px', fontFamily: TYPO.fontText, textAlign: 'left', maxWidth: 980 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, padding: '0 4px 10px' }}>
+        <div><div style={{ fontFamily: TYPO.fontDisplay, fontSize: 15, fontWeight: 600, color: theme.text }}>{nuevo ? 'Nueva cotización' : `Editar cotización ${c.folio || ''}`.trim()}</div><div style={{ fontSize: 11.5, color: theme.textMuted }}>{nuevo ? 'Lo que el cliente pidió y se le solicita a DECME' : vig.texto}</div></div>
+        <Boton size="md" icon={X} onClick={onClose}>Cerrar</Boton>
+      </div>
       <div style={g2}>
         <Campo label="Cliente"><Entrada valor={c.cliente} onChange={set('cliente')} placeholder="CVA, CT, PCH…" style={alto} /></Campo>
         <Campo label="Folio (número de cotización)"><Entrada valor={c.folio} onChange={set('folio')} style={alto} /></Campo>
         <Campo label="Fecha"><Entrada tipo="date" valor={c.fecha} onChange={set('fecha')} style={alto} /></Campo>
-        <Campo label="Equipos"><CampoNumero value={c.equipos} onChange={set('equipos')} ancho="100%" alto={40} /></Campo>
+        <Campo label="Piezas"><CampoNumero value={c.equipos} onChange={set('equipos')} ancho="100%" alto={40} /></Campo>
         <Campo label="Vendedor"><Entrada valor={c.vendedor} onChange={set('vendedor')} style={alto} /></Campo>
       </div>
       {!!clientes.length && !c.cliente && (
@@ -105,9 +108,25 @@ export default function HojaCotizacion({ cotizacion, armado, datos, sensible, pe
             <div style={ren}><span>Costo sin IVA{n.costoLicencia ? ` (equipo ${money(n.costoEquipo)} + licencia ${money(n.costoLicencia)})` : ''}</span><span>{money(n.costo)}</span></div>
             <div style={ren}><span>Margen {n.margen} %</span><span>{money(n.utilidad)} por equipo</span></div>
             <div style={{ ...ren, borderTop: `1px solid ${theme.border}`, marginTop: 4, paddingTop: 9, fontSize: 14 }}><b>Precio al cliente · sin IVA</b><b>{money(n.precio)}</b></div>
-            <div style={{ ...ren, color: theme.textMuted, fontSize: 11.5 }}><span>con IVA {money(n.precio * IVA)}</span><span>{n.equipos ? `${int(n.equipos)} equipos · ${money(n.total)} · utilidad ${money(n.utilidadTotal)}` : 'falta la cantidad de equipos'}</span></div>
+            <div style={{ ...ren, color: theme.textMuted, fontSize: 11.5 }}><span>con IVA {money(n.precio * IVA)}</span><span>{n.equipos ? `${int(n.equipos)} piezas · ${money(n.total)} · utilidad ${money(n.utilidadTotal)}` : 'faltan las piezas'}</span></div>
           </>)}
         </div>
+        {n.costo != null && (
+          <div style={caja}>
+            <div style={{ fontSize: 10.5, color: theme.textMuted, marginBottom: 6 }}>Cómo queda el precio sin IVA según el margen · toca uno para ponerlo</div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(96px, 1fr))', gap: 6 }}>
+              {ESCALERA.map((m) => {
+                const on = Number(c.margen_pct) === m, precio = n.costo / (1 - m / 100);
+                return (
+                  <button key={m} type="button" onClick={() => set('margen_pct')(m)} style={{ textAlign: 'left', border: `1px solid ${on ? theme.accent : theme.border}`, borderRadius: 10, padding: '6px 9px', minHeight: 44, cursor: 'pointer', background: on ? `${theme.accent}22` : 'transparent', color: theme.text, fontVariantNumeric: 'tabular-nums' }}>
+                    <span style={{ display: 'block', fontSize: 10.5, color: on ? theme.accent : theme.textMuted }}>{m} % · +{money(precio - n.costo)}</span>
+                    <b style={{ fontSize: 13 }}>{money(precio)}</b>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
         {historial.length > 1 && (
           <div style={{ ...caja, fontSize: 12 }}>
             <div style={{ fontSize: 10.5, color: theme.textMuted, marginBottom: 4 }}>Precios que ha dado DECME (con IVA)</div>
@@ -138,6 +157,6 @@ export default function HojaCotizacion({ cotizacion, armado, datos, sensible, pe
         {nuevo ? <span /> : <Boton peligro size="md" icon={Trash2} disabled={ocupado} onClick={borrar} style={{ height: 44 }}>Eliminar</Boton>}
         <Boton primario size="md" disabled={ocupado} onClick={() => guardar()} style={{ height: 44, padding: '0 24px' }}>{ocupado ? 'Guardando…' : 'Guardar'}</Boton>
       </div>
-    </HojaLateral>
+    </div>
   );
 }
