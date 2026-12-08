@@ -48,6 +48,12 @@ Reglas de cada corrida de esta etapa:
 - Verificación de esta etapa (en lugar de las pruebas de la app): `node --check` de cada .js de `scripts/ciudad/kit3d/` y revisar que cada pieza nueva se llame desde `elementos.html`. `npm run build` igual debe pasar. Publica como siempre (versión + commit + push); el commit sólo toca `scripts/ciudad/kit3d/` y este backlog.
 - Marca cada pieza con [x] y la versión. No toques `src/` en esta etapa.
 
+**Prioridad (Fernando 2026-12-07: «avanza con la oficina, las personas, vendedores»)**
+- [ ] Oficina Acteck por dentro a detalle: recepción con logo, área de ventas con escritorios en isla, dirección con vidrio, sala de juntas con pantalla, comedor, sala de exhibición de productos (mochilas, audífonos, teclados en anaqueles), bodega chica y baños; muros cortados para verse desde arriba
+- [ ] Personas con más detalle y variedad: cuerpo con proporciones Mini World (cabeza 1:6.5), 8 peinados, 10 combinaciones de ropa, lentes, gorras, camisa con logo Acteck; poses: caminar, sentado al escritorio, hablando por teléfono, cargando caja, señalando
+- [ ] Vendedores: con portafolio/laptop, camioneta utilitaria con logo Acteck (sin marca de auto real), muestrario de productos, visita a tienda de cliente (vendedor + encargado + exhibidor)
+- [ ] Tienda de cliente genérica (mayorista de electrónica / papelería / cómputo) con exhibidor de productos Acteck en la entrada, letrero genérico sin marca real
+
 **Vivienda**
 - [ ] Casa de fraccionamiento en hilera (interés social, 2 pisos, fachadas pastel repetidas con variación de color y cochera)
 - [ ] Casa en obra negra (block gris, varillas saliendo del techo, tinaco, cubeta y arena)
