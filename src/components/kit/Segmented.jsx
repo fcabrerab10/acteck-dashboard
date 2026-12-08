@@ -11,10 +11,34 @@ export default function Segmented({ options, value, onChange, size = 'sm', style
   const dark = theme.mode === 'dark';
   const ref = useRef(null);
   const [thumb, setThumb] = useState({ left: 2, width: 0 });
+  // La pastilla se vuelve a medir cuando cambia el tamaño de cualquier opción (giro de pantalla, fuente que termina
+  // de cargar, contador que aparece): antes sólo se medía al cambiar el valor y podía quedar corrida (2026-12-07).
+  const firma = options.map((o) => `${o.id}:${typeof o.label === 'string' ? o.label : ''}:${o.badge ?? ''}`).join('|');
   useLayoutEffect(() => {
-    const el = ref.current?.querySelector(`[data-seg-id="${CSS.escape(String(value))}"]`);
-    if (el) setThumb({ left: el.offsetLeft, width: el.offsetWidth });
-  }, [value, options]);
+    const cont = ref.current;
+    if (!cont) return undefined;
+    const medir = () => {
+      const el = cont.querySelector(`[data-seg-id="${CSS.escape(String(value))}"]`);
+      if (!el) return null;
+      setThumb((p) => (p.left === el.offsetLeft && p.width === el.offsetWidth ? p : { left: el.offsetLeft, width: el.offsetWidth }));
+      return el;
+    };
+    const el = medir();
+    // Si el control se desplaza dentro de sí mismo, la opción elegida queda a la vista.
+    if (el && cont.scrollWidth > cont.clientWidth + 1) {
+      const izq = el.offsetLeft - 8, der = el.offsetLeft + el.offsetWidth + 8;
+      if (izq < cont.scrollLeft) cont.scrollLeft = Math.max(0, izq);
+      else if (der > cont.scrollLeft + cont.clientWidth) cont.scrollLeft = der - cont.clientWidth;
+    }
+    let ro;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(() => medir());
+      ro.observe(cont);
+      cont.querySelectorAll('[data-seg-id]').forEach((b) => ro.observe(b));
+    }
+    document.fonts?.ready?.then(() => medir()).catch(() => {});
+    return () => ro?.disconnect();
+  }, [value, firma]);
   const h = size === 'md' ? 34 : 30;
   return (
     <div ref={ref} role="tablist" style={{

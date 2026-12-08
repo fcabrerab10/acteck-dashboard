@@ -59,6 +59,9 @@ import { guardarSnapshotMensual, esPerfilInterno } from './forecast/snapshot';
 
 // El sugerido siempre se calcula sobre 3 meses (regla fija de la fórmula, Fase 4).
 const HORIZONTE = 3;
+// Filas del motor ya calculadas para un estado de datos (y un día): al volver a la pantalla con los mismos datos
+// no se recalcula el forecast.
+const FILAS_VISTAS = new WeakMap();
 const usd0 = (n) => `$${Math.round(n || 0).toLocaleString('es-MX')}`;
 
 export default function ForecastClientesTab() {
@@ -104,7 +107,15 @@ function ForecastPantalla({ perfil, sensible }) {
   }, [sol.borradores, borradorActivoId]);
 
   // ── Motor ──
-  const rowsAll = useMemo(() => (data.loading ? [] : indexar(calcularForecast(data, HORIZONTE))), [data]);
+  const rowsAll = useMemo(() => {
+    if (data.loading) return [];
+    const llave = data._estado, dia = new Date().toDateString();
+    const visto = llave ? FILAS_VISTAS.get(llave) : null;
+    if (visto && visto.dia === dia) return visto.filas;
+    const filas = indexar(calcularForecast(data, HORIZONTE));
+    if (llave) FILAS_VISTAS.set(llave, { dia, filas });
+    return filas;
+  }, [data]);
   const metaBySku = useMemo(() => Object.fromEntries((data.metadata || []).map((r) => [r.sku, r])), [data.metadata]);
 
   // Arribos por PO (mismo agrupado que el celular) desde el tránsito que ya bajó la pantalla.

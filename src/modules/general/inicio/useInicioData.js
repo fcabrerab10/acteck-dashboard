@@ -77,12 +77,28 @@ async function porRpc(anio, anios) {
   };
 }
 
+// Lo último que se vio de Inicio en esta sesión, por año (2026-12-07). Inicio trae una parte por RPC, que no pasa por
+// la caché, y por eso cada visita esperaba ~0.6 s con la silueta puesta aunque acabaras de estar ahí. Ahora, si ya se
+// vio, se pinta AL INSTANTE con ese dato y se vuelve a pedir por detrás: cuando llega, se cambia sin silueta.
+// Sólo en memoria (no va a disco) y se borra si cambia el usuario.
+const ULTIMO = new Map();
+let usuarioVisto;
+try {
+  supabase.auth?.onAuthStateChange?.((_e, sesion) => {
+    const uid = sesion?.user?.id || null;
+    if (usuarioVisto !== undefined && uid !== usuarioVisto) ULTIMO.clear();
+    usuarioVisto = uid;
+  });
+} catch { /* sin auth (pruebas) */ }
+const inicial = (anio) => { const d = ULTIMO.get(anio); return d ? { loading: false, error: null, data: d } : { loading: true, error: null, data: null }; };
+
 export function useInicioData(anio) {
-  const [st, setSt] = useState({ loading: true, error: null, data: null });
+  const [st, setSt] = useState(() => inicial(anio));
 
   useEffect(() => {
     let cancel = false;
-    setSt({ loading: true, error: null, data: null });
+    const previo = ULTIMO.get(anio);
+    setSt((p) => (previo ? (p.data === previo && !p.loading ? p : { loading: false, error: null, data: previo }) : { loading: true, error: null, data: null }));
     const anios = [anio - 1, anio];
     const hoy = new Date(); const hoyISO = iso(hoy);
     const limiteISO = iso(new Date(hoy.getTime() + DIAS_AGENDA * 86400000));
@@ -90,6 +106,7 @@ export function useInicioData(anio) {
       try {
         try {
           const rapido = await porRpc(anio, anios);
+          ULTIMO.set(anio, rapido);
           if (cancel) return;
           setSt({ loading: false, error: null, data: rapido });
           return;
@@ -121,16 +138,19 @@ export function useInicioData(anio) {
           opcional(supabase.from('auditoria_cambios').select('id,tabla,operacion,registro_id,cliente_key,usuario_email,cambios,creado_at').order('creado_at', { ascending: false }).limit(5)),
           negocio(anios),
         ]);
-        if (cancel) return;
-        setSt({ loading: false, error: null, data: {
+        const lento = {
           medidas: medidas.data || [], medidasCli: medidasCli.data || [], medidasCanal: medidasCanal.data || [],
           cuotasCanales: cuotasCanales.data || [], cuotasMensuales, factCli: factCli.data || [],
           sellout: { digitalife: soDl.data || [], pcel: soPcel.data || [], dicotech: soDico.data || [] },
           estados: estados.data || [], medInv: (medInv.data || [])[0] || null, inv, transito,
           pagos, marketing, eventosEquipo, eventosCliente, auditoria, ...neg,
-        } });
+        };
+        ULTIMO.set(anio, lento);
+        if (cancel) return;
+        setSt({ loading: false, error: null, data: lento });
       } catch (e) {
-        if (!cancel) setSt({ loading: false, error: e?.message || String(e), data: null });
+        // Si ya había algo en pantalla (lo último visto), se queda: un refresco fallido no la vacía.
+        if (!cancel && !ULTIMO.get(anio)) setSt({ loading: false, error: e?.message || String(e), data: null });
       }
     })();
     return () => { cancel = true; };

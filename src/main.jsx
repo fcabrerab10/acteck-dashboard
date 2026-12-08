@@ -1,4 +1,5 @@
 import './lib/maqueta'
+import { instalarGuardiaToque } from './lib/tactil'
 import { StrictMode, Component } from 'react'
 import { createRoot } from 'react-dom/client'
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
@@ -9,6 +10,9 @@ import { registerSW } from 'virtual:pwa-register'
 import { queryClient, createIDBPersister } from './lib/queryClient'
 import { CACHE_GEN } from './lib/version'
 import { toast } from './components/kit/Toast'
+
+// Con el dedo no hay «cursor encima»: nada se queda resaltado después de un toque (ver lib/tactil.js).
+instalarGuardiaToque()
 
 // Aviso de versión nueva (V3). El SW se registra en modo 'prompt' (vite.config.js):
 // cuando Vercel publica un build nuevo, onNeedRefresh muestra un toast persistente

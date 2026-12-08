@@ -193,7 +193,7 @@ function TablaEstado({ est, anio }) {
     return [f];
   });
   return (
-    <div style={{ overflowX: 'auto' }}>
+    <div className="tabla-fin" style={{ overflowX: 'auto' }}>
       <table style={s.tabla}>
         <thead><tr>
           <th style={{ ...s.th, ...s.thL, width: 300 }}>Concepto</th><th style={s.th}>{anio}</th><th style={s.th}>% venta</th><th style={s.th}>Presupuesto</th><th style={s.th}>Alcance</th><th style={s.th}>{anio - 1}</th><th style={s.th}>Δ {anio - 1}</th>
@@ -237,15 +237,16 @@ function TablaMeses({ mm, mes, onMes }) {
   const s = useEstilos();
   const cols = [...mm.columnas, ...(mm.acum ? [{ ...mm.acum, esAcum: true }] : [])];
   const celda = (c, v, extra) => <td key={c.label} style={{ ...s.td, ...(c.mes === mes && !c.esAcum ? { background: s.theme.mode === 'dark' ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.03)' } : null), ...(c.esAcum ? { borderLeft: `1px solid ${s.theme.text}33`, fontWeight: 700 } : null), ...extra }}>{v}</td>;
+  let renglon = 0;
   const fila = (label, f, { tipo = 'linea', tono } = {}) => (
-    <tr key={label} style={tipo === 'subtotal' ? s.sub : undefined}>
+    <tr key={`${renglon++}-${label}`} style={tipo === 'subtotal' ? s.sub : undefined}>
       <td style={{ ...s.td, ...s.tdL, ...(tipo === 'pct' ? { ...s.pct, paddingLeft: 26 } : null), fontWeight: tipo === 'subtotal' ? 700 : undefined }}>{label}</td>
       {cols.map((c) => celda(c, f(c), { ...(tipo === 'pct' ? s.pct : null), ...(tono ? s.tono(tono(c)) : null) }))}
     </tr>
   );
   const tonoA = (v, gasto = false) => (v == null ? null : gasto ? (v <= 1 ? 'ok' : v <= 1.1 ? 'casi' : 'mal') : (v >= 1 ? 'ok' : v >= 0.85 ? 'casi' : 'mal'));
   return (
-    <div style={{ overflowX: 'auto' }}>
+    <div className="tabla-fin" style={{ overflowX: 'auto' }}>
       <table style={s.tabla}>
         <thead><tr>
           <th style={{ ...s.th, ...s.thL, width: 200 }}>Concepto</th>
@@ -292,7 +293,7 @@ function TablaIndicadores({ ind, anio }) {
     return deltaTxt(i.delta);
   };
   return (
-    <div style={{ overflowX: 'auto' }}>
+    <div className="tabla-fin" style={{ overflowX: 'auto' }}>
       <table style={s.tabla}>
         <thead><tr><th style={{ ...s.th, ...s.thL, width: 300 }}>Indicador</th><th style={s.th}>{anio}</th><th style={s.th}>Meta</th><th style={s.th}>Alcance</th><th style={s.th}>{anio - 1}</th><th style={s.th}>Δ {anio - 1}</th><th style={{ ...s.th, ...s.thL }}></th></tr></thead>
         <tbody>
@@ -322,7 +323,7 @@ function TablaGastosCuenta({ grupos, meses }) {
   grupos.forEach((g) => rec(g, 0));
   const totales = meses.map((_, i) => grupos.reduce((acc, g) => acc + (g.meses[i] || 0), 0));
   return (
-    <div style={{ overflowX: 'auto' }}>
+    <div className="tabla-fin" style={{ overflowX: 'auto' }}>
       <table style={s.tabla}>
         <thead><tr><th style={{ ...s.th, ...s.thL, width: 260 }}>Cuenta</th>{meses.map((m) => <th key={m} style={s.th}>{MESES_LBL[m - 1]}</th>)}<th style={{ ...s.th, borderLeft: `1px solid ${s.theme.text}33` }}>Acum</th></tr></thead>
         <tbody>
@@ -346,7 +347,7 @@ function TablaCartera({ filas }) {
   const s = useEstilos();
   const k = (v) => (v == null ? '—' : Math.round(v).toLocaleString('es-MX'));
   return (
-    <div style={{ overflowX: 'auto' }}>
+    <div className="tabla-fin" style={{ overflowX: 'auto' }}>
       <table style={s.tabla}>
         <thead><tr><th style={{ ...s.th, ...s.thL, width: 120 }}>Mes</th><th style={s.th}>Por vencer</th><th style={s.th}>1–30</th><th style={s.th}>31–60</th><th style={s.th}>61–90</th><th style={s.th}>91–180</th><th style={s.th}>+180</th><th style={{ ...s.th, borderLeft: `1px solid ${s.theme.text}33` }}>Total</th><th style={s.th}>Reserva</th><th style={s.th}>Días</th><th style={s.th}>% vencido</th></tr></thead>
         <tbody>
@@ -364,7 +365,7 @@ function TablaCartera({ filas }) {
 function TablaBalance({ secciones }) {
   const s = useEstilos();
   return (
-    <div style={{ overflowX: 'auto' }}>
+    <div className="tabla-fin" style={{ overflowX: 'auto' }}>
       <table style={s.tabla}>
         <thead><tr><th style={{ ...s.th, ...s.thL, width: 300 }}>Concepto</th><th style={s.th}>Diciembre</th><th style={s.th}>Al cierre</th><th style={s.th}>Variación</th><th style={s.th}>Origen</th><th style={s.th}>Aplicación</th></tr></thead>
         <tbody>
@@ -386,7 +387,7 @@ function TablaBalance({ secciones }) {
 function TablaCinco({ filas, anio }) {
   const s = useEstilos();
   return (
-    <div style={{ overflowX: 'auto' }}>
+    <div className="tabla-fin" style={{ overflowX: 'auto' }}>
       <table style={s.tabla}>
         <thead><tr><th style={{ ...s.th, ...s.thL, width: 120 }}>Año</th><th style={s.th}>Ventas</th><th style={s.th}>Utilidad neta</th><th style={s.th}>Margen</th><th style={{ ...s.th, borderLeft: `1px solid ${s.theme.text}33` }}>Año completo · ventas</th><th style={s.th}>Utilidad</th><th style={s.th}>Margen</th></tr></thead>
         <tbody>

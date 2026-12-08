@@ -16,8 +16,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../../../lib/supabase';
 import { N } from './constantes';
 
-const chunkBy = (arr, n) => Array.from({ length: Math.ceil(arr.length / n) }, (_, i) => arr.slice(i * n, (i + 1) * n));
-
 // 3 meses cerrados anteriores al actual (regla de la casa: "un día sin cargar no afecta")
 export function mesesCerrados(hoy = new Date()) {
   return [1, 2, 3].map((i) => {
@@ -46,7 +44,7 @@ export default function useInventarioDatos() {
     let cancel = false;
     (async () => {
       setLoading(true);
-      const { fetchAll, fetchAllQ } = await import('../../../lib/queries');
+      const { fetchAll, fetchAllQ, cachedQuery } = await import('../../../lib/queries');
       let acc = [];
       try {
         // Sólo el universo de [Inv Actual]: es lo que pinta la pantalla al abrir.
@@ -62,31 +60,31 @@ export default function useInventarioDatos() {
       setFilas(acc);
       setLoading(false);
 
-      // Medidas oficiales del director (una fila). Es la cifra que manda en el hero.
-      supabase.from('v_medidas_inventario').select('*').maybeSingle()
+      // Medidas oficiales del director (una fila). Es la cifra que manda en el hero. Con caché: en una segunda visita
+      // llega al instante y se refresca por detrás.
+      cachedQuery(supabase.from('v_medidas_inventario').select('*').maybeSingle())
         .then(({ data }) => { if (!cancel) setMedidas(data || null); })
         .catch(() => {});
 
-      const skus = Array.from(new Set(acc.map((r) => r.articulo).filter(Boolean)));
       const meses = mesesCerrados();
       const setMeses = new Set(meses.map((m) => m.key));
 
-      // Descripciones · roadmap_sku (escrita por la app → directo, sin cache)
-      const pDesc = (async () => {
-        const mapDesc = new Map();
-        if (skus.length === 0) return mapDesc;
-        for (const chunk of chunkBy(skus, 200)) {
-          // v_skus_producto: roadmap + SKUs nuevos con forma de producto (traen su descripción del catálogo del ERP).
-          const { data } = await supabase.from('v_skus_producto').select('sku, descripcion, marca, familia, rdmp, categoria').in('sku', chunk);
-          (data || []).forEach((r) => {
-            if (!mapDesc.has(r.sku)) mapDesc.set(r.sku, {
+      // Descripciones · v_skus_producto (roadmap + SKUs nuevos con forma de producto, con su descripción del ERP).
+      // UNA lectura con caché, la misma de useRoadmap() (misma URL → mismo dato en memoria). Antes eran ~14 consultas
+      // en fila de 200 SKUs, sin caché, en CADA visita: 1.3 s con la pantalla de carga puesta aunque todo lo demás
+      // ya estuviera en memoria (2026-12-07).
+      const pDesc = fetchAll('v_skus_producto', 'sku,marca,categoria,familia,rdmp,descripcion,sort_order,en_roadmap,activo', (q) => q.order('sort_order', { ascending: true, nullsFirst: false }))
+        .then((rows) => {
+          const mapDesc = new Map();
+          (rows || []).forEach((r) => {
+            if (r.sku && !mapDesc.has(r.sku)) mapDesc.set(r.sku, {
               descripcion: r.descripcion || '', marca: r.marca || '', familia: r.familia || '',
               rdmp: r.rdmp || '', categoria: r.categoria || '',
             });
           });
-        }
-        return mapDesc;
-      })().catch(() => new Map());
+          return mapDesc;
+        })
+        .catch(() => new Map());
 
       // Tránsito · v_transito_sku (1 fila por sku; embarques_detalle = POs pendientes)
       const pTransito = fetchAll('v_transito_sku', 'sku,supplier,cantidad,eta_mas_cercana,eta_mas_lejana,embarques,embarques_detalle')

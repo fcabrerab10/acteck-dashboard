@@ -136,7 +136,7 @@ function SellInGlobal({ sensible }) {
   // recorrer la tabla de lado el doble; el otro año se agrega con su ficha (2026-12-07, igual que Sell In de Digitalife).
   const [aniosSel, setAniosSel] = useState(() => {
     const c = typeof document !== 'undefined' ? document.documentElement.dataset.contenido : '';
-    return new Set(c === 'angosto' || c === 'medio' ? [anio] : [anioPrev, anio]);
+    return new Set(c === 'angosto' ? [anio] : [anioPrev, anio]);   // en horizontal (medio) va completo: los dos años, deslizando de lado
   });
   const [consolidado, setConsolidado] = useState(true); // true = todos los canales · false = sólo clientes clave (digitalife/pcel/dicotech)
   const [busqueda, setBusqueda] = useState('');

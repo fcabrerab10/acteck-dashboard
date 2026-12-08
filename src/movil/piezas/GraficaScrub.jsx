@@ -49,9 +49,20 @@ export default function GraficaScrub({ series = [], datos = [], formato = (n) =>
   const mostrar = (k) => { if (k == null || k === i) return; setI(k); try { if (navigator.vibrate) navigator.vibrate(4); } catch { /* sin háptico */ } };
   const onDown = (e) => { moved.current = false; try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* ya capturado */ } mostrar(indiceDe(e)); };
   const onMove = (e) => { if (e.pointerType === 'mouse' && !e.buttons) { mostrar(indiceDe(e)); return; } moved.current = true; mostrar(indiceDe(e)); };
-  const onUp = (e) => { const k = indiceDe(e); if (!moved.current && k != null && onTocar) onTocar(k); setTimeout(() => setI(null), 900); };
+  // Al soltar, la lectura se queda (2026-12-07): antes se borraba a los 0.9 s y había que leer con el dedo encima.
+  // Se quita al tocar fuera de la gráfica; con mouse, al salir.
+  const onUp = (e) => { const k = indiceDe(e); if (!moved.current && k != null && onTocar) onTocar(k); };
+  const raiz = useRef(null);
+  useEffect(() => {
+    if (i == null || typeof document === 'undefined') return undefined;
+    const fuera = (e) => { if (raiz.current && !(e.target instanceof Node && raiz.current.contains(e.target))) setI(null); };
+    document.addEventListener('pointerdown', fuera, true);
+    return () => document.removeEventListener('pointerdown', fuera, true);
+  }, [i]);
   const sel = i != null ? datos[i] : null;
-  const tipX = i != null ? Math.max(78, Math.min(W - 78, x(i))) : 0;
+  // La burbuja se alinea en proporción a la posición del punto: pegada a la izquierda en el primer mes, centrada a la
+  // mitad y pegada a la derecha en el último. Así nunca se sale ni se corta en las orillas, mida lo que mida.
+  const tipPct = i != null ? Math.max(0, Math.min(100, (x(i) / W) * 100)) : 50;
   const principal = series.find((s) => s.area) || series[series.length - 1];
   const tipDefault = (f) => (
     <>
@@ -61,8 +72,8 @@ export default function GraficaScrub({ series = [], datos = [], formato = (n) =>
   );
 
   return (
-    <div style={{ position: 'relative', touchAction: 'pan-y', userSelect: 'none', WebkitUserSelect: 'none' }}
-      onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => setI(null)} onPointerLeave={() => setTimeout(() => setI(null), 500)}>
+    <div ref={raiz} style={{ position: 'relative', touchAction: 'pan-y', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', WebkitTapHighlightColor: 'transparent' }}
+      onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={(e) => { if (e.pointerType === 'mouse') setI(null); }}>
       <svg ref={ref} viewBox={`0 0 ${W} ${Hh}`} style={{ display: 'block', width: '100%', height: Hh }} preserveAspectRatio="none">
         <defs>
           {series.filter((s) => s.area).map((s) => (
@@ -81,7 +92,7 @@ export default function GraficaScrub({ series = [], datos = [], formato = (n) =>
         )}
         {datos.map((f, k) => <text key={k} x={x(k)} y={Hh - 6} textAnchor="middle" fontSize="9" fill={theme.textMuted} fontFamily={TYPO.fontText}>{etiqueta ? etiqueta(f, k) : String(f.label || '').slice(0, 1)}</text>)}
       </svg>
-      <div aria-live="polite" style={{ position: 'absolute', top: 0, left: `${(tipX / W) * 100}%`, transform: 'translateX(-50%)', background: theme.surfaceInverse || theme.text, color: theme.textOnInverse || theme.surface, borderRadius: 10, padding: '6px 10px', fontSize: 11, lineHeight: 1.35, whiteSpace: 'nowrap', pointerEvents: 'none', opacity: sel ? 1 : 0, transition: 'opacity 120ms', fontVariantNumeric: 'tabular-nums', fontFamily: TYPO.fontText, maxWidth: '96%', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+      <div aria-live="polite" style={{ position: 'absolute', top: 0, left: `${tipPct}%`, transform: `translateX(-${tipPct}%)`, background: theme.surfaceInverse || theme.text, color: theme.textOnInverse || theme.surface, borderRadius: 10, padding: '6px 10px', fontSize: 11, lineHeight: 1.35, width: 'max-content', maxWidth: '100%', boxSizing: 'border-box', whiteSpace: 'normal', textWrap: 'balance', pointerEvents: 'none', opacity: sel ? 1 : 0, transition: 'opacity 120ms', fontVariantNumeric: 'tabular-nums', fontFamily: TYPO.fontText }}>
         {sel && (tooltip ? tooltip(sel, i) : tipDefault(sel))}
       </div>
     </div>

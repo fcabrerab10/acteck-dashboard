@@ -131,8 +131,12 @@ body {
 :where(button, [role="button"], a.btn):not(:disabled):not(.no-scale-hover):not(.recharts-surface):not(.recharts-legend-item) {
   transition: transform 140ms cubic-bezier(0.4, 0, 0.2, 1);
 }
-:where(button, [role="button"], a.btn):not(:disabled):not(.no-scale-hover):not(.recharts-surface):not(.recharts-legend-item):hover {
-  transform: scale(1.03);
+/* Sólo con cursor de verdad (2026-12-07): con el dedo, :hover se queda pegado al último botón tocado y el botón
+ * quedaba 3 % más grande que su pastilla de vidrio (se veía chueco). */
+@media (hover: hover) {
+  :where(html:not([data-tactil]):not([data-dedo])) :where(button, [role="button"], a.btn):not(:disabled):not(.no-scale-hover):not(.recharts-surface):not(.recharts-legend-item):hover {
+    transform: scale(1.03);
+  }
 }
 :where(button, [role="button"], a.btn):not(:disabled):not(.no-scale-hover):not(.recharts-surface):not(.recharts-legend-item):active {
   transform: scale(0.98);
@@ -257,10 +261,14 @@ html[data-contenido="medio"] [style*="auto-fit"]:has(> :nth-child(4):last-child)
    pantalla ya visitada, aparecía y desaparecía en medio segundo («carga dos veces»). Ahora respira apenas (100 → 84 %),
    y dentro de la puerta de carga espera --arma-espera antes de empezar a armarse: si la pantalla abre antes, no se ve. */
 @keyframes kitRespira { 0%, 100% { opacity: 1; } 50% { opacity: 0.84; } }
-.kit-arma { animation: kitArma 340ms cubic-bezier(0.2, 0.8, 0.2, 1) both, kitRespira 2.4s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 50ms + var(--arma-espera, 0ms)), calc(var(--i, 0) * 50ms + var(--arma-espera, 0ms) + 340ms); will-change: transform, opacity; }
+/* 2026-12-07: se arma más rápido (240 ms por bloque, 28 ms de desfase: completa en ~0.45 s; antes ~0.75 s y la
+   puerta solía abrir con la silueta a medias) y al abrir se cruza con el contenido en vez de quitarse de golpe. */
+.kit-arma { animation: kitArma 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both, kitRespira 2.4s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 28ms + var(--arma-espera, 0ms)), calc(var(--i, 0) * 28ms + var(--arma-espera, 0ms) + 240ms); will-change: transform, opacity; }
 @keyframes puertaEntra { from { opacity: 0; } to { opacity: 1; } }
-.puerta-entra { animation: puertaEntra 200ms ease-out both; }
-@media (prefers-reduced-motion: reduce) { .kit-arma, .puerta-entra { animation: none; } }
+@keyframes puertaSale { from { opacity: 1; } to { opacity: 0; } }
+.puerta-entra { animation: puertaEntra 220ms ease-out both; }
+.puerta-sale { animation: puertaSale 220ms ease-in both; }
+@media (prefers-reduced-motion: reduce) { .kit-arma, .puerta-entra { animation: none; } .puerta-sale { animation: none; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .kit-sk::after, .kit-silueta::after { animation: none; content: none; } }
 
 /* Con dedo (iPhone Duo abierto, iPad): el contenido entra de una vez, sin escalonado ni esperas. La silueta se cambia por
@@ -292,12 +300,19 @@ html[data-tactil] .tabla-sku[data-cabe] { overflow: clip !important; }
    la página es la que se desplaza. No se usa en hojas, menús ni ventanas (ahí la caja es lo único que se mueve). */
 html[data-tactil] .caja-alta { max-height: none !important; }
 html[data-tactil] .caja-alta[data-cabe] { overflow: clip !important; }
-/* Celdas de calor más apretadas en contenido angosto/medio: doce meses piden menos ancho. */
-html:is([data-contenido="angosto"], [data-contenido="medio"]) .kit-heat { padding: 2px 4px !important; min-width: 0 !important; }
-/* Textos con versión corta para contenido angosto/medio («1,059 en ensambles» → «1,059 ens», «Inv. Digitalife» → «Inv.»). */
+/* Tablas por contenido (2026-12-07, Fernando con el Duo abierto: «en vertical está bien, pero en horizontal sí me
+   gustaría poder ver la información completa»).
+   · angosto (Duo en vertical, ≤ 680 px): la tabla se aprieta para caber sin moverse de lado: fuera columnas
+     secundarias, descripción recortada, celdas de mes más juntas, textos cortos.
+   · medio (Duo en horizontal, ≤ 900 px): la tabla va COMPLETA, como en la computadora, y se desliza de lado con la
+     primera columna fija. Nada se quita ni se recorta. */
+/* Celdas de calor más apretadas sólo en contenido angosto: doce meses piden menos ancho. */
+html[data-contenido="angosto"] .kit-heat { padding: 2px 4px !important; min-width: 0 !important; }
+/* Textos con versión corta para contenido angosto («1,059 en ensambles» → «1,059 ens», «Inv. Digitalife» → «Inv.»). */
 .tsku-corta { display: none; }
-html:is([data-contenido="angosto"], [data-contenido="medio"]) .tsku-larga { display: none; }
-html:is([data-contenido="angosto"], [data-contenido="medio"]) .tsku-corta { display: inline; }
+html[data-contenido="angosto"] .tsku-larga { display: none; }
+html[data-contenido="angosto"] .tsku-corta { display: inline; }
+/* Primera columna (SKU) fija al deslizar de lado: angosto y medio. */
 html[data-contenido="angosto"] .tabla-sku > table > thead th,
 html[data-contenido="medio"] .tabla-sku > table > thead th { z-index: 2 !important; }
 html[data-contenido="angosto"] .tabla-sku > table > thead > tr:first-child > th:first-child,
@@ -309,19 +324,29 @@ html[data-contenido="medio"] .tabla-sku > table > tbody > tr > td:first-child:no
   position: sticky; left: 0; z-index: 1; display: table-cell !important; white-space: nowrap;
   background: var(--t-surface, #fff); box-shadow: 1px 0 0 var(--t-border, rgba(128, 128, 128, 0.25));
 }
+/* Tablas del Estado de Resultados (`tabla-fin`): si se deslizan de lado, el concepto se queda a la vista. */
+html[data-contenido="angosto"] .tabla-fin, html[data-contenido="medio"] .tabla-fin { overscroll-behavior-x: contain; }
+html[data-contenido="angosto"] .tabla-fin > table > thead > tr > th:first-child,
+html[data-contenido="medio"] .tabla-fin > table > thead > tr > th:first-child,
+html[data-contenido="angosto"] .tabla-fin > table > tbody > tr > td:first-child:not([colspan]),
+html[data-contenido="medio"] .tabla-fin > table > tbody > tr > td:first-child:not([colspan]) {
+  position: sticky; left: 0; z-index: 1; background: var(--t-surface, #fff);
+  box-shadow: 1px 0 0 var(--t-border, rgba(128, 128, 128, 0.25));
+}
+html[data-contenido="angosto"] .tabla-fin > table > thead > tr > th:first-child { width: 150px !important; }
+html[data-contenido="angosto"] .tabla-fin > table > tbody > tr > td:first-child:not([colspan]) { max-width: 170px; overflow: hidden; text-overflow: ellipsis; }
 html[data-contenido="angosto"] .tabla-sku > table > tbody > tr > td:first-child:not([colspan]) > span,
 html[data-contenido="medio"] .tabla-sku > table > tbody > tr > td:first-child:not([colspan]) > span { margin: 0 5px 0 4px; }
-html[data-contenido="angosto"] .tabla-sku > table > tbody > tr > td:nth-child(2):not([colspan]),
-html[data-contenido="medio"] .tabla-sku > table > tbody > tr > td:nth-child(2):not([colspan]) { max-width: 86px !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* Columnas secundarias (categoría, roadmap) fuera y celdas de mes más apretadas, para que quepan los doce meses. */
-html:is([data-contenido="angosto"], [data-contenido="medio"]) .tabla-sku[data-ocultar~="3"] > table > :is(thead, tbody) > tr > :nth-child(3):not([colspan]),
-html:is([data-contenido="angosto"], [data-contenido="medio"]) .tabla-sku[data-ocultar~="4"] > table > :is(thead, tbody) > tr > :nth-child(4):not([colspan]) { display: none; }
-html:is([data-contenido="angosto"], [data-contenido="medio"]) .tabla-sku > table > tbody > tr > td:nth-child(n+3):not([colspan]) { padding-left: 2px !important; padding-right: 2px !important; }
-html:is([data-contenido="angosto"], [data-contenido="medio"]) .tabla-sku > table > thead > tr > th:nth-child(n+3) { padding-left: 3px !important; padding-right: 3px !important; }
-html:is([data-contenido="angosto"], [data-contenido="medio"]) .tabla-sku > table > tbody > tr > td:nth-child(n+3):not([colspan]) { font-size: 10.5px !important; }
-html:is([data-contenido="angosto"], [data-contenido="medio"]) .tabla-sku > table > tbody > tr > td:nth-child(n+3):not([colspan]) > span { padding-left: 3px !important; padding-right: 3px !important; min-width: 0 !important; }
-html:is([data-contenido="angosto"], [data-contenido="medio"]) .tabla-sku > table > thead > tr:first-child > th:first-child { width: 98px !important; }
-html:is([data-contenido="angosto"], [data-contenido="medio"]) .tabla-sku > table > thead th button > svg { display: none; }
+/* Sólo angosto: descripción recortada, columnas secundarias (categoría, roadmap) fuera y celdas de mes apretadas. */
+html[data-contenido="angosto"] .tabla-sku > table > tbody > tr > td:nth-child(2):not([colspan]) { max-width: 86px !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-contenido="angosto"] .tabla-sku[data-ocultar~="3"] > table > :is(thead, tbody) > tr > :nth-child(3):not([colspan]),
+html[data-contenido="angosto"] .tabla-sku[data-ocultar~="4"] > table > :is(thead, tbody) > tr > :nth-child(4):not([colspan]) { display: none; }
+html[data-contenido="angosto"] .tabla-sku > table > tbody > tr > td:nth-child(n+3):not([colspan]) { padding-left: 2px !important; padding-right: 2px !important; }
+html[data-contenido="angosto"] .tabla-sku > table > thead > tr > th:nth-child(n+3) { padding-left: 3px !important; padding-right: 3px !important; }
+html[data-contenido="angosto"] .tabla-sku > table > tbody > tr > td:nth-child(n+3):not([colspan]) { font-size: 10.5px !important; }
+html[data-contenido="angosto"] .tabla-sku > table > tbody > tr > td:nth-child(n+3):not([colspan]) > span { padding-left: 3px !important; padding-right: 3px !important; min-width: 0 !important; }
+html[data-contenido="angosto"] .tabla-sku > table > thead > tr:first-child > th:first-child { width: 98px !important; }
+html[data-contenido="angosto"] .tabla-sku > table > thead th button > svg { display: none; }
 
 /* Cifra completa si cabe (kit/Monto.jsx): mientras se prueba el número completo, la fila de la tarjeta deja bajar
    de renglón el dato chico, igual que cuando el número completo se queda. */

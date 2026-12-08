@@ -16,6 +16,8 @@ import { ArrowUp, ArrowDown, ArrowUpDown } from 'lucide-react';
 import { useTheme } from '../../lib/themeContext';
 import { TYPO } from '../../lib/themeTokens';
 import { esTactil } from '../../lib/tactil';
+
+const ANCHO_COMPLETA = 640;   // desde este ancho de caja la tabla no esconde columnas
 import Vacio from './Vacio';
 import { X } from 'lucide-react';
 import { usePrefsDispositivo } from '../../lib/dispositivo';
@@ -39,7 +41,10 @@ export default function TablaCompacta({ columnas: columnasTodas, filas, rowKey =
   const [tope, setTope] = useState(null);
   const topeRef = useRef({ w: 0, tope: null });
   const hayDesde = columnasTodas.some((c) => c.desde);
-  const columnas = hayDesde && anchoTabla > 0 ? columnasTodas.filter((c) => !c.desde || anchoTabla >= c.desde) : columnasTodas;
+  // 2026-12-07 (Fernando, Duo abierto: «en horizontal sí me gustaría poder ver la información completa»): con
+  // ANCHO_COMPLETA px o más de caja la tabla va con TODAS sus columnas y se desliza de lado (primera columna fija);
+  // `desde` sólo quita columnas en cajas más angostas que eso (el Duo en vertical, un panel de media pantalla).
+  const columnas = hayDesde && anchoTabla > 0 ? columnasTodas.filter((c) => !c.desde || anchoTabla >= Math.min(c.desde, ANCHO_COMPLETA)) : columnasTodas;
   // Los grupos de cabecera (un bloque por año…) se ajustan a las columnas que quedaron.
   const grupos = gruposTodos && columnas.length !== columnasTodas.length
     ? (() => { let i = 0; return gruposTodos.map((g) => { const tramo = columnasTodas.slice(i, i + g.colSpan); i += g.colSpan; return { ...g, colSpan: tramo.filter((c) => columnas.includes(c)).length }; }).filter((g) => g.colSpan > 0); })()
@@ -97,7 +102,11 @@ export default function TablaCompacta({ columnas: columnasTodas, filas, rowKey =
         if (Math.abs(w - t.w) > 8) { t.w = w; if (t.tope != null) { t.tope = null; setTope(null); return; } }
         const exceso = el.scrollWidth - w;
         if (exceso > 6) {
-          const nuevo = Math.max(96, Math.round((t.tope ?? maxTexto) - exceso));
+          // Si recortando el texto la tabla CABE entera, se recorta (hasta 96 px). Si ni así cabe y la caja es ancha,
+          // el texto sólo cede un poco (62 %): de todos modos habrá que deslizar de lado, y así se lee completo.
+          const justo = Math.round((t.tope ?? maxTexto) - exceso);
+          const piso = justo >= 96 || w < ANCHO_COMPLETA ? 96 : Math.max(140, Math.round(maxTexto * 0.62));
+          const nuevo = Math.max(piso, justo);
           if (nuevo < (t.tope ?? maxTexto)) { t.tope = nuevo; setTope(nuevo); return; }
         }
       }
@@ -118,7 +127,7 @@ export default function TablaCompacta({ columnas: columnasTodas, filas, rowKey =
   // `background` va SIEMPRE en el estilo: si sólo lo ponía la columna fija, al dejar de estarlo React quitaba el atajo
   // y con él el color de fondo (encabezado transparente sobre las filas).
   // Contenido angosto/medio (iPhone Duo abierto): las tablas densas llevan menos aire a los lados; con 12 columnas son ~50 px.
-  const angosta = dense && typeof document !== 'undefined' && /angosto|medio/.test(document.documentElement.dataset.contenido || '');
+  const angosta = dense && typeof document !== 'undefined' && (document.documentElement.dataset.contenido || '') === 'angosto';
   const th = { padding: angosta ? '4px 4px' : dense ? '4px 6px' : '6px 8px', fontFamily: TYPO.fontDisplay, fontSize: 9.5, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: theme.textMuted, borderBottom: hair, position: 'sticky', top: grupos ? GRUPO_H : 0, backgroundColor: theme.surface, ...(tactil ? { background: theme.surface } : { background: `color-mix(in srgb, ${theme.surface} 82%, transparent)`, backdropFilter: 'saturate(160%) blur(12px)', WebkitBackdropFilter: 'saturate(160%) blur(12px)' }), zIndex: 1, whiteSpace: 'nowrap' };
   const td = { padding: tactil ? (angosta ? '6px 4px' : dense ? '6px 6px' : '8px 8px') : angosta ? '3px 4px' : dense ? '3px 6px' : 'var(--dens-fila-pad, 5px 8px)', borderBottom: '1px solid transparent', fontFamily: TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums', fontSize: dense ? 11 : 11.5, color: theme.text, verticalAlign: 'middle' };
   const alignOf = (c) => c.align || 'right';

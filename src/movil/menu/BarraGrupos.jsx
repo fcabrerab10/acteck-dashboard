@@ -42,7 +42,9 @@ export default function BarraGrupos({ arbol, activo, onEntrada, perfil, badgeAge
   const alto = compacto ? 44 : ALTO_BARRA;
   return (
     <nav ref={res.refContenedor} data-entrada-abajo aria-label="Menú" style={{
-      position: 'fixed', left: '50%', transform: oculta ? 'translate(-50%, calc(100% + 40px + env(safe-area-inset-bottom)))' : 'translateX(-50%)', bottom: 'calc(12px + env(safe-area-inset-bottom))', zIndex: 60,
+      // Centrada con márgenes, no con transform: la animación de entrada (entradaSube) pisa el transform y la barra
+      // arrancaba corrida a la derecha un par de segundos, con la pastilla fuera de lugar (2026-12-07).
+      position: 'fixed', left: 0, right: 0, marginLeft: 'auto', marginRight: 'auto', transform: oculta ? 'translateY(calc(100% + 40px + env(safe-area-inset-bottom)))' : 'none', bottom: 'calc(12px + env(safe-area-inset-bottom))', zIndex: 60,
       width: compacto ? 'min(calc(100% - 64px), 380px)' : 'min(calc(100% - 24px), 440px)', height: alto, padding: '0 6px', borderRadius: 999, boxSizing: 'border-box',
       transition: `height ${DUR.page}ms ${EASE}, width ${DUR.page}ms ${EASE}, transform ${DUR.page}ms ${EASE}`,
       display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2,

@@ -85,7 +85,7 @@ export default function SellInClienteV2({ clienteKey }) {
   // la tarjeta y veinticuatro obligan a desplazarla de lado; el otro año se agrega con su ficha (2026-12-07).
   const [aniosSel, setAniosSel] = useState(() => {
     const c = typeof document !== 'undefined' ? document.documentElement.dataset.contenido : '';
-    return new Set(c === 'angosto' || c === 'medio' ? [anio] : [anioPrev, anio]);
+    return new Set(c === 'angosto' ? [anio] : [anioPrev, anio]);   // en horizontal (medio) va completo: los dos años, deslizando de lado
   });
   const aniosDisponibles = useMemo(() => {
     // Ventana fija: últimos 4 años ordenados ASC (izquierda → derecha).

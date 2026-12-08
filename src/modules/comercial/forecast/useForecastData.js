@@ -1,7 +1,7 @@
 // useForecastData — carga de datos del S&OP (escritorio). Extraído de ForecastClientesTab.jsx (V3).
 // Todo pasa por src/lib/queries.js (fetchAllQ paralelo + cache 5 min). Devuelve exactamente el `data`
 // que espera calcularForecast (forecast/calculo.js) más lo que usan el drill y las tarjetas secundarias.
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../../lib/supabase';
 import { fetchAllQ } from '../../../lib/queries';
 
@@ -36,14 +36,33 @@ const ESTADO_INICIAL = {
   comprasPendientesProveedor: [],
 };
 
+// Lo último cargado en esta sesión (sólo memoria; se borra si cambia el usuario). Al volver a la pantalla se pinta
+// con eso al instante y se vuelve a pedir por detrás; si nada cambió, el estado es EL MISMO objeto y ni la pantalla
+// ni el motor vuelven a calcular (antes cada visita recalculaba todo el forecast: 1–2 s).
+let ULTIMO = null;
+let usuarioVisto;
+try {
+  supabase.auth?.onAuthStateChange?.((_e, sesion) => {
+    const uid = sesion?.user?.id || null;
+    if (usuarioVisto !== undefined && uid !== usuarioVisto) ULTIMO = null;
+    usuarioVisto = uid;
+  });
+} catch { /* sin auth (pruebas) */ }
+
+// Misma referencia, o dos listas chicas con el mismo contenido (las consultas que no pasan por la caché devuelven
+// una lista nueva cada vez aunque no haya cambiado nada).
+const mismo = (a, b) => a === b || (Array.isArray(a) && Array.isArray(b) && a.length === b.length
+  && a.length <= 6000 && JSON.stringify(a) === JSON.stringify(b));
+
 export function useForecastData() {
-  const [state, setState] = useState(ESTADO_INICIAL);
+  const [state, setState] = useState(() => ULTIMO || ESTADO_INICIAL);
 
   // 2026-10-02: 5000 por página (facturacion_clientes eran 28 páginas de 1000 = 28 peticiones + count).
   const fetchAll = (qFactory, pageSize = 5000) => fetchAllQ(qFactory, { pageSize, label: 'sop' });
 
-  const reload = async () => {
-    setState((s) => ({ ...s, loading: true }));
+  const reload = useCallback(async () => {
+    // Con algo ya en pantalla el refresco va por detrás, sin silueta.
+    if (!ULTIMO) setState((s) => ({ ...s, loading: true }));
     const hoy = new Date();
     const anioActual = hoy.getFullYear();
     const anioCorte = new Date(hoy.getFullYear(), hoy.getMonth() - 6, 1).getFullYear();
@@ -98,7 +117,7 @@ export function useForecastData() {
 
     const [invRes, traRes, ltRes, metaRes, demData, sugRes, rmRes, embData, solRes, solLinRes, rsRes, cmRes, facData, paRes, catArtData, skuCfgRes, cpData, cpProvRes, facMesData] = queries;
 
-    setState({
+    const nuevo = {
       loading: false,
       inventario: invRes.data || [],
       transito: traRes.data || [],
@@ -119,9 +138,23 @@ export function useForecastData() {
       skuConfig: (skuCfgRes && skuCfgRes.data) || [],
       comprasPendientes: cpData || [],
       comprasPendientesProveedor: (cpProvRes && cpProvRes.data) || [],
-    });
-  };
+    };
+    const previo = ULTIMO;
+    if (previo) {
+      // Lo que no cambió conserva su referencia: sólo se recalcula lo que depende de lo que sí cambió.
+      let cambio = false;
+      for (const k of Object.keys(nuevo)) {
+        if (mismo(previo[k], nuevo[k])) nuevo[k] = previo[k]; else cambio = true;
+      }
+      if (!cambio) { setState((s) => (s === previo ? s : previo)); return; }
+    }
+    ULTIMO = nuevo;
+    setState(nuevo);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  useEffect(() => { reload(); /* eslint-disable-next-line */ }, []);
-  return { ...state, reload };
+  useEffect(() => { reload(); }, [reload]);
+  // El objeto que se entrega sólo cambia cuando cambia el estado: quien lo usa como dependencia (el motor del
+  // forecast) ya no recalcula en cada render. `_estado` es la llave para recordar las filas entre visitas.
+  return useMemo(() => ({ ...state, reload, _estado: state }), [state, reload]);
 }

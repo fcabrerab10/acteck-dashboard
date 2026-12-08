@@ -15,7 +15,7 @@ import { cargoDe } from '../perfil/comun';
 import { abrirPanelAvatar } from '../perfil/PanelAvatar';
 import { esNodoActivo, idActivo, irANodo, resolverFavoritos, CLIENTES_NAV } from './arbol';
 import { Kbd, BotonFav, PuntoCliente, TituloSeccion, Logotipo, Monograma, vidrio, hoverBg, hairline, esMidnight } from './comun';
-import { useResaltadoDeslizante } from './Resaltado';
+import { useResaltadoDeslizante, medirCaja } from './Resaltado';
 import { usePrefsDispositivo } from '../../lib/dispositivo';
 
 export const SIDEBAR_ANCHO = 232;
@@ -74,13 +74,33 @@ export default function SidebarIpad({ arbol, favoritos, toggleFavorito, estado, 
   // (rgba(0,0,0,.05) + luces internas), si no el vidrio translúcido no se lee sobre ella.
   // Si la pestaña activa también está en FAVORITOS, la pastilla se queda en la fila de Favoritos
   // (la de arriba); la copia de abajo conserva sólo el peso 600.
+  // Si la pestaña activa es de un cliente y sus filas NO están a la vista (riel de iconos, o el grupo del cliente
+  // cerrado), la pastilla va en la fila del cliente: antes se pintaba sobre la fila escondida y caía encima del
+  // cliente de abajo, angosta y corrida (2026-12-07).
   const activoNodo = idActivo(estado);
+  const clienteDelActivo = estado.vistaActual !== 'configuracion' ? (estado.clienteActivo || null) : null;
   const claveActiva = useMemo(() => {
     if (!activoNodo) return null;
     if (favs.some((n) => n.id === activoNodo)) return `fav-${activoNodo}`;
+    if (clienteDelActivo && (colapsada || clienteAbierto !== clienteDelActivo)) return `cliente-${clienteDelActivo}`;
     return activoNodo;
-  }, [activoNodo, favs]);
+  }, [activoNodo, favs, clienteDelActivo, colapsada, clienteAbierto]);
   const res = useResaltadoDeslizante(claveActiva, { theme, radio: 7, plano: true, deps: `${colapsada}-${compacta}-${clienteAbierto}-${favs.length}-${arbol.length}` });
+
+  // La pestaña activa siempre a la vista dentro del menú (en el riel del Duo la lista no cabe y quedaba fuera).
+  const refNav = res.refContenedor;
+  useEffect(() => {
+    const cont = refNav.current;
+    if (!cont || !claveActiva) return undefined;
+    const t = setTimeout(() => {
+      const caja = medirCaja(cont, cont.querySelector(`[data-nav-clave="${claveActiva}"]`));
+      if (!caja) return;
+      const arriba = cont.scrollTop, abajo = arriba + cont.clientHeight, margen = 28;
+      if (caja.y < arriba + margen) cont.scrollTo({ top: Math.max(0, caja.y - margen), behavior: 'smooth' });
+      else if (caja.y + caja.h > abajo - margen) cont.scrollTo({ top: caja.y + caja.h - cont.clientHeight + margen, behavior: 'smooth' });
+    }, DUR.content + 40);   // después de que el grupo del cliente termine de abrirse
+    return () => clearTimeout(t);
+  }, [claveActiva, colapsada, refNav]);
 
   const flotante = plegable && overlay;
   return (
@@ -124,7 +144,7 @@ export default function SidebarIpad({ arbol, favoritos, toggleFavorito, estado, 
         {favs.length > 0 && (
           <Seccion theme={theme} titulo="Favoritos" colapsada={colapsada}>
             {favs.map((n) => (
-              <Item key={`fav-${n.id}`} theme={theme} nodo={n} colapsada={colapsada} compacta={compacta} innerRef={res.refItem(`fav-${n.id}`)}
+              <Item key={`fav-${n.id}`} theme={theme} nodo={n} colapsada={colapsada} compacta={compacta} innerRef={res.refItem(`fav-${n.id}`)} clave={`fav-${n.id}`}
                 activo={esNodoActivo(n, estado)} fav={true} onFav={() => toggleFavorito(n.id)}
                 etiqueta={n.tipo === 'cliente' ? `${CLIENTES_NAV[n.clienteKey]?.label} · ${n.label}` : n.label}
                 onClick={() => irANodo(n, onNavegar)} />
@@ -137,7 +157,7 @@ export default function SidebarIpad({ arbol, favoritos, toggleFavorito, estado, 
             return (
               <div key={g.id} style={{ marginTop: favs.length ? 8 : 4 }}>
                 {g.nodos.map((n) => (
-                  <Item key={n.id} theme={theme} nodo={n} colapsada={colapsada} compacta={compacta} activo={esNodoActivo(n, estado)} innerRef={res.refItem(n.id)}
+                  <Item key={n.id} theme={theme} nodo={n} colapsada={colapsada} compacta={compacta} activo={esNodoActivo(n, estado)} innerRef={res.refItem(n.id)} clave={n.id}
                     fav={favoritos.includes(n.id)} onFav={() => toggleFavorito(n.id)} onClick={() => irANodo(n, onNavegar)} />
                 ))}
               </div>
@@ -146,7 +166,7 @@ export default function SidebarIpad({ arbol, favoritos, toggleFavorito, estado, 
           return (
             <Seccion key={g.id} theme={theme} titulo={g.label} colapsada={colapsada}>
               {g.nodos.map((n) => (
-                <Item key={n.id} theme={theme} nodo={n} colapsada={colapsada} compacta={compacta} activo={esNodoActivo(n, estado)} innerRef={res.refItem(n.id)}
+                <Item key={n.id} theme={theme} nodo={n} colapsada={colapsada} compacta={compacta} activo={esNodoActivo(n, estado)} innerRef={res.refItem(n.id)} clave={n.id}
                   fav={favoritos.includes(n.id)} onFav={() => toggleFavorito(n.id)} onClick={() => irANodo(n, onNavegar)} />
               ))}
               {(g.clientes || []).map((c) => {
@@ -154,7 +174,8 @@ export default function SidebarIpad({ arbol, favoritos, toggleFavorito, estado, 
                 const clienteActivo = estado.clienteActivo === c.key && estado.vistaActual !== 'configuracion';
                 return (
                   <div key={c.key}>
-                    <FilaBase theme={theme} colapsada={colapsada} compacta={compacta} title={c.label}
+                    <FilaBase theme={theme} colapsada={colapsada} compacta={compacta} title={c.label} innerRef={res.refItem(`cliente-${c.key}`)} clave={`cliente-${c.key}`}
+                      activo={claveActiva === `cliente-${c.key}`}
                       onClick={() => { if (colapsada) { onNavegar?.(c.key, c.nodos[0]?.pagina || 'home'); return; } setClienteAbierto(abierto ? null : c.key); }}
                       leading={<PuntoCliente color={c.color} size={colapsada ? 10 : 8} activo={clienteActivo} />}
                       label={c.label} peso={clienteActivo ? 600 : 500}
@@ -163,7 +184,7 @@ export default function SidebarIpad({ arbol, favoritos, toggleFavorito, estado, 
                       <div style={{ overflow: 'hidden' }}>
                         <div style={{ paddingLeft: 14, paddingBottom: 4 }}>
                           {c.nodos.map((n) => (
-                            <Item key={n.id} theme={theme} nodo={n} colapsada={false} compacta={compacta} activo={esNodoActivo(n, estado)} innerRef={res.refItem(n.id)}
+                            <Item key={n.id} theme={theme} nodo={n} colapsada={false} compacta={compacta} activo={esNodoActivo(n, estado)} innerRef={res.refItem(n.id)} clave={n.id}
                               fav={favoritos.includes(n.id)} onFav={() => toggleFavorito(n.id)} onClick={() => irANodo(n, onNavegar)} />
                           ))}
                         </div>
@@ -242,11 +263,11 @@ function Seccion({ theme, titulo, colapsada, children }) {
   );
 }
 
-function FilaBase({ theme, colapsada, compacta, leading, label, trailing, onClick, activo, peso = 500, title, disabled, hint, extra, innerRef }) {
+function FilaBase({ theme, colapsada, compacta, leading, label, trailing, onClick, activo, peso = 500, title, disabled, hint, extra, innerRef, clave }) {
   const [h, setH] = useState(false);
   const alto = compacta ? 26 : 30;
   return (
-    <button ref={innerRef} type="button" title={title || label} onClick={disabled ? undefined : onClick} disabled={disabled}
+    <button ref={innerRef} data-nav-clave={clave} type="button" title={title || label} onClick={disabled ? undefined : onClick} disabled={disabled}
       onMouseEnter={() => setH(true)} onMouseLeave={() => setH(false)}
       style={{
         position: 'relative',
@@ -266,13 +287,13 @@ function FilaBase({ theme, colapsada, compacta, leading, label, trailing, onClic
   );
 }
 
-function Item({ theme, nodo, colapsada, compacta, activo, fav, onFav, onClick, etiqueta, innerRef }) {
+function Item({ theme, nodo, colapsada, compacta, activo, fav, onFav, onClick, etiqueta, innerRef, clave }) {
   const Icon = nodo.icon;
   const leading = nodo.tipo === 'cliente' && !etiqueta && colapsada
     ? <PuntoCliente color={nodo.color} size={10} activo={activo} />
     : Icon ? <Icon size={colapsada ? 17 : 15} strokeWidth={1.9} style={{ flexShrink: 0, opacity: activo ? 1 : 0.9, color: nodo.color || 'currentColor' }} /> : null;
   return (
-    <FilaBase theme={theme} colapsada={colapsada} compacta={compacta} activo={activo} disabled={nodo.disabled} hint={nodo.hint} innerRef={innerRef}
+    <FilaBase theme={theme} colapsada={colapsada} compacta={compacta} activo={activo} disabled={nodo.disabled} hint={nodo.hint} innerRef={innerRef} clave={clave}
       leading={leading} label={etiqueta || nodo.label} title={etiqueta || nodo.label} onClick={onClick}
       extra={(hover) => (
         <BotonFav theme={theme} activo={fav} visible={hover} onToggle={onFav} size={11} />

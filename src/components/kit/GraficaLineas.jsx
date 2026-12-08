@@ -16,8 +16,11 @@
 // Cabecera de valores: pastillas con el mes bajo el cursor (o mesActivo, o el último con dato): principal (azul),
 // anterior (gris), cuota (verde), las demás series (gris) y Δ % vs anterior (DeltaPill). No hay tooltip flotante:
 // el cursor es una guía vertical punteada y la cabecera hace de lectura del mes.
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { ResponsiveContainer, ComposedChart, Area, Line, XAxis, YAxis, Tooltip, CartesianGrid, LabelList, useXAxisScale, usePlotArea, useActiveTooltipLabel } from 'recharts';
+// Con el dedo (2026-12-07): arrastrar de lado sobre la gráfica la recorre (la guía sigue al dedo y las pastillas leen
+// el mes más cercano); un toque fija la lectura en ese mes y se queda hasta tocar fuera. Deslizar hacia arriba o abajo
+// sigue moviendo la página (touch-action: pan-y) y mantener presionado ya no selecciona texto.
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { ResponsiveContainer, ComposedChart, Area, Line, XAxis, YAxis, Tooltip, CartesianGrid, LabelList, useXAxisScale, usePlotArea } from 'recharts';
 import { useTheme } from '../../lib/themeContext';
 import { TYPO } from '../../lib/themeTokens';
 import { moneyCompact } from '../../lib/format';
@@ -40,11 +43,14 @@ function estiloSerie(theme, s, i) {
 
 /** Mide la zona de los meses atenuados y la reporta al padre (Recharts pinta sus hijos desconocidos por
  *  debajo de las series, así que el velo se dibuja fuera del SVG, como overlay absoluto). Hooks de Recharts 3. */
-/** Reporta al padre el mes bajo el cursor. En Recharts 3 el estado de `onMouseMove` ya no trae
- *  `activeTooltipIndex`: el dato vive en el store y se lee con este hook. */
-function MideHover({ onHover }) {
-  const label = useActiveTooltipLabel();
-  useEffect(() => { onHover(label == null ? null : String(label)); }, [label]); // eslint-disable-line react-hooks/exhaustive-deps
+/** Deja en `destino` la posición horizontal (px dentro del SVG) de cada mes: con eso la propia gráfica sabe qué mes
+ *  queda bajo el cursor o el dedo, sin depender del estado interno de Recharts (que con el dedo sólo se entera de los
+ *  toques, no del arrastre). */
+function MideEscala({ etiquetas, destino }) {
+  const escala = useXAxisScale();
+  useEffect(() => {
+    destino.current = escala ? etiquetas.map((e) => { const v = Number(escala(e)); return Number.isFinite(v) ? v : null; }) : [];
+  });
   return null;
 }
 
@@ -79,7 +85,7 @@ function MideBandas({ indices, etiquetas, onMedir }) {
  *  que brinca al mes más cercano, esta capa sigue al puntero píxel a píxel: hairline vertical y un punto
  *  que se desliza SOBRE cada curva ya dibujada (se muestrea el `<path>` real con getPointAtLength, así el
  *  punto nunca se separa del trazo). Sólo esta capa se vuelve a pintar al mover el mouse; la gráfica no. */
-function CursorFluido({ contRef, theme, alto }) {
+function CursorFluido({ contRef, theme, alto, indiceEnX, onIndice }) {
   const [c, setC] = useState(null);
   useEffect(() => {
     const cont = contRef.current;
@@ -94,7 +100,8 @@ function CursorFluido({ contRef, theme, alto }) {
     };
     const medir = () => {
       raf = 0;
-      if (ultimoX == null) { setC(null); return; }
+      if (ultimoX == null) { setC(null); onIndice?.(null); return; }
+      onIndice?.(indiceEnX ? indiceEnX(ultimoX) : null);
       const svg = cont.querySelector('svg.recharts-surface'); if (!svg) return;
       const rs = svg.getBoundingClientRect(), rc = cont.getBoundingClientRect();
       const x = ultimoX - rs.left;
@@ -114,12 +121,37 @@ function CursorFluido({ contRef, theme, alto }) {
     };
     const pedir = () => { if (!raf) raf = requestAnimationFrame(medir); };
     const onMove = (e) => { ultimoX = e.clientX; pedir(); };
-    const onTouch = (e) => { const t = e.touches?.[0]; if (t) { ultimoX = t.clientX; pedir(); } };
     const onOut = () => { ultimoX = null; pedir(); };
+    // Dedo: el primer movimiento decide. De lado → se recorre la gráfica; hacia arriba o abajo → es la página la que
+    // se mueve y la gráfica no hace nada. Al soltar, la lectura se queda donde quedó; se quita al tocar fuera.
+    let inicio = null, recorre = false;
+    const onTouchStart = (e) => { const t = e.touches?.length === 1 ? e.touches[0] : null; inicio = t ? { x: t.clientX, y: t.clientY } : null; recorre = false; };
+    const onTouchMove = (e) => {
+      const t = e.touches?.[0];
+      if (!t || !inicio) return;
+      if (!recorre) {
+        const dx = Math.abs(t.clientX - inicio.x), dy = Math.abs(t.clientY - inicio.y);
+        if (Math.max(dx, dy) < 6) return;
+        if (dy > dx) { inicio = null; return; }
+        recorre = true;
+      }
+      ultimoX = t.clientX; pedir();
+    };
+    const onTouchEnd = () => { inicio = null; recorre = false; };
+    const onFuera = (e) => { if (ultimoX != null && !(e.target instanceof Node && cont.contains(e.target))) onOut(); };
+    const pasivo = { passive: true };
     cont.addEventListener('mousemove', onMove); cont.addEventListener('mouseleave', onOut);
-    cont.addEventListener('touchstart', onTouch, { passive: true }); cont.addEventListener('touchmove', onTouch, { passive: true }); cont.addEventListener('touchend', onOut);
-    return () => { cancelAnimationFrame(raf); cont.removeEventListener('mousemove', onMove); cont.removeEventListener('mouseleave', onOut); cont.removeEventListener('touchstart', onTouch); cont.removeEventListener('touchmove', onTouch); cont.removeEventListener('touchend', onOut); };
-  }, [contRef, theme.accent, alto]);
+    cont.addEventListener('touchstart', onTouchStart, pasivo); cont.addEventListener('touchmove', onTouchMove, pasivo);
+    cont.addEventListener('touchend', onTouchEnd); cont.addEventListener('touchcancel', onTouchEnd);
+    document.addEventListener('touchstart', onFuera, { passive: true, capture: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      cont.removeEventListener('mousemove', onMove); cont.removeEventListener('mouseleave', onOut);
+      cont.removeEventListener('touchstart', onTouchStart); cont.removeEventListener('touchmove', onTouchMove);
+      cont.removeEventListener('touchend', onTouchEnd); cont.removeEventListener('touchcancel', onTouchEnd);
+      document.removeEventListener('touchstart', onFuera, { capture: true });
+    };
+  }, [contRef, theme.accent, alto, indiceEnX, onIndice]);
   if (!c) return null;
   return (
     <svg aria-hidden style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', overflow: 'visible' }}>
@@ -138,9 +170,21 @@ export default function GraficaLineas({
 }) {
   const { theme } = useTheme();
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
-  const [etiquetaHover, setEtiquetaHover] = useState(null);
+  const [idxHover, setIdxHover] = useState(null);
   const [velo, setVelo] = useState([]);
   const contRef = useRef(null);
+  const xsRef = useRef([]);
+  // Mes más cercano a una posición horizontal de la pantalla (-1 si la gráfica aún no se midió).
+  const indiceEnX = useCallback((clientX) => {
+    const svg = contRef.current?.querySelector('svg.recharts-surface');
+    if (!svg) return -1;
+    const x = clientX - svg.getBoundingClientRect().left;
+    const xs = xsRef.current || [];
+    let mejor = -1, dist = Infinity;
+    for (let i = 0; i < xs.length; i++) { if (xs[i] == null) continue; const d = Math.abs(xs[i] - x); if (d < dist) { dist = d; mejor = i; } }
+    return mejor;
+  }, []);
+  const onIndice = useCallback((i) => setIdxHover(i == null || i < 0 ? null : i), []);
 
   const principal = series.find((s) => s.tipo === 'principal') || series[0];
   const anterior = series.find((s) => s.tipo === 'anterior');
@@ -170,7 +214,7 @@ export default function GraficaLineas({
     return { ultimo, idxMax, idxMin };
   }, [datos, principal]);
 
-  const mesHover = etiquetaHover == null ? -1 : etiquetas.indexOf(etiquetaHover);
+  const mesHover = idxHover != null && idxHover < datos.length ? idxHover : -1;
   const idxCab = mesHover >= 0 ? mesHover : (mesActivo != null && mesActivo >= 0 && mesActivo < datos.length ? mesActivo : ultimo);
   const fila = idxCab >= 0 ? datos[idxCab] : null;
   const fmtDe = (s) => s?.formato || formato;
@@ -236,18 +280,24 @@ export default function GraficaLineas({
     );
   };
 
-  const onClick = (st) => {
+  // El mes del clic sale de dónde cayó el clic (con el dedo, el clic llega antes de que la lectura se repinte).
+  const onClick = (st, ev) => {
     if (!onClickMes) return;
+    const porX = ev && typeof ev.clientX === 'number' ? indiceEnX(ev.clientX) : -1;
     const n = Number(st?.activeTooltipIndex);
-    const i = !Number.isNaN(n) && n >= 0 && n < datos.length ? n : mesHover;
+    const i = porX >= 0 ? porX : (!Number.isNaN(n) && n >= 0 && n < datos.length ? n : mesHover);
     if (i >= 0 && i < datos.length) onClickMes(i, datos[i]);
   };
 
   const margen = mini ? { top: 3, right: 4, left: 2, bottom: 2 } : compacto ? { top: 6, right: 8, left: 8, bottom: 0 } : { top: mostrarMinMax ? 18 : 8, right: 12, left: 0, bottom: 0 };
   const grafica = (
-    <div ref={contRef} style={{ position: 'relative', width: '100%', height: alto, minWidth: 0, fontFamily: TYPO.fontText }}>
+    <div ref={contRef} style={{
+      position: 'relative', width: '100%', height: alto, minWidth: 0, fontFamily: TYPO.fontText,
+      // Dedo: de lado recorre la gráfica, hacia arriba/abajo mueve la página; sin selección de texto ni menú al mantener presionado.
+      ...(mini ? null : { touchAction: 'pan-y', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', WebkitTapHighlightColor: 'transparent' }),
+    }}>
       <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 600, height: alto }}>
-        <ComposedChart data={datos} margin={margen} onMouseLeave={() => setEtiquetaHover(null)} onClick={onClick}
+        <ComposedChart data={datos} margin={margen} onClick={onClick}
           style={{ cursor: onClickMes ? 'pointer' : 'default' }}>
           <defs>
             {series.map((s, i) => {
@@ -286,11 +336,11 @@ export default function GraficaLineas({
                 isAnimationActive={false} connectNulls />
             );
           })}
-          {(verCabecera || onClickMes) && <MideHover onHover={setEtiquetaHover} />}
+          {!mini && (verCabecera || onClickMes) && <MideEscala etiquetas={etiquetas} destino={xsRef} />}
           {atenuados.size > 0 && <MideBandas indices={[...atenuados]} etiquetas={etiquetas} onMedir={setVelo} />}
         </ComposedChart>
       </ResponsiveContainer>
-      {!mini && <CursorFluido contRef={contRef} theme={theme} alto={alto} />}
+      {!mini && <CursorFluido contRef={contRef} theme={theme} alto={alto} indiceEnX={indiceEnX} onIndice={verCabecera || onClickMes ? onIndice : undefined} />}
       {atenuados.size > 0 && velo.map((r, i) => (
         <div key={i} aria-hidden style={{ position: 'absolute', left: r.x, top: r.y, width: r.w, height: r.h,
           background: theme.surface, opacity: 1 - OPACIDAD_ATENUADO, pointerEvents: 'none' }} />
@@ -317,7 +367,7 @@ export default function GraficaLineas({
   // (ahí competían con el título y se encimaban cuando había varias series).
   const cuerpo = (
     <div style={style}>
-      {pastillas && <div style={{ display: 'flex', justifyContent: titulo ? 'flex-start' : 'flex-end', marginBottom: 6, minWidth: 0 }}>{pastillas}</div>}
+      {pastillas && <div style={{ display: 'flex', justifyContent: titulo ? 'flex-start' : 'flex-end', marginBottom: 6, minWidth: 0, userSelect: 'none', WebkitUserSelect: 'none' }}>{pastillas}</div>}
       {grafica}
       {leyendaEl}
     </div>

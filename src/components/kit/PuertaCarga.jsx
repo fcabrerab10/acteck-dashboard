@@ -9,45 +9,92 @@
 //   · `calma` ms seguidos sin cargas (cubre consultas encadenadas) y `tope` de seguridad para no quedarse colgada.
 //   · La silueta vive FUERA del Suspense: no se reinicia entre «bajando el código» y «bajando los datos».
 // Uso: <PuertaCarga key={clave} fallback={<Cargando pantalla={p} />}>{pantalla lazy}</PuertaCarga>
-import React, { Suspense, useEffect, useRef, useState } from 'react';
-import { useIsFetching } from '@tanstack/react-query';
+//
+// 2026-12-07 (Fernando en el Duo: «las pestañas de carga no funcionan»). Medido: una pantalla YA visitada tardaba
+// 0.5–0.75 s en verse (espera fija + calma + fundido) y en ese rato no había nada en pantalla; y cuando sí tocaba
+// esperar, la silueta salía a medio armar y al abrir se quitaba de golpe mientras el contenido arrancaba de negro.
+//   · Abre AL INSTANTE (sin fundido, sin silueta) si al montar no hay nada cargando: se revisa en el mismo commit
+//     (el efecto de <Aviso/> corre después de los de la pantalla) y otra vez dos cuadros después.
+//   · Si hay que esperar, la silueta se ve casi de inmediato (`espera` 70 ms) y al abrir se CRUZA con el contenido:
+//     la silueta se desvanece encima mientras el contenido aparece debajo. Nunca hay un cuadro en negro.
+import React, { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { queryClient } from '../../lib/queryClient';
 
 const sinDato = (q) => q.state.data === undefined || q.state.isInvalidated;
+const FUNDIDO_MS = 220;
+const ahoraMs = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
 function Aviso({ onListo }) { useEffect(() => { onListo(); }, []); return null; } // eslint-disable-line react-hooks/exhaustive-deps
 
-export default function PuertaCarga({ fallback, children, calma = 140, tope = 12000, topeSueltos = 4000, alto = 'calc(100dvh - 170px)', espera = 180 }) {
-  const [lista, setLista] = useState(false);
-  const enVuelo = useIsFetching({ predicate: sinDato }, queryClient);   // el cliente explícito: funciona también sin proveedor (pruebas SSR)
-  const ref = useRef(null), montada = useRef(false), vuelo = useRef(0);
-  vuelo.current = enVuelo;
-  // Se abre cuando, durante `calma` ms seguidos: la pantalla ya montó, no hay primeras cargas en vuelo y adentro ya no
-  // queda su propia silueta de página (pantallas que cargan sin pasar por la caché) ni, en los primeros `topeSueltos` ms,
-  // esqueletos sueltos (.kit-sk: paneles y pantallas del celular). `tope` evita quedarse colgada.
+export default function PuertaCarga({ fallback, children, calma = 100, tope = 12000, topeSueltos = 4000, alto = 'calc(100dvh - 170px)', espera = 70 }) {
+  // cerrada → (directa | fundido) → abierta.  directa = abrió sin que la silueta llegara a verse.
+  const [estado, setEstado] = useState('cerrada');
+  const ref = useRef(null), montada = useRef(false), t0 = useRef(ahoraMs()), hecho = useRef(false);
+  // Cuándo entró la silueta al DOM: desde ahí cuenta su `espera` (el primer render puede tardar bastante más que eso
+  // si la pantalla es pesada, y en ese rato la silueta todavía no existe).
+  const enDom = useRef(null);
+  useLayoutEffect(() => { enDom.current = ahoraMs(); }, []);
+
+  // ¿La pantalla ya no está trabajando? Montó, no hay primeras cargas en vuelo (el cliente explícito: funciona también
+  // sin proveedor, en las pruebas SSR), adentro no queda su propia silueta de página (aria-busy · .kit-silueta), ni una
+  // segunda tanda marcada con data-cargando, ni —en los primeros `topeSueltos` ms— esqueletos sueltos (.kit-sk).
+  const libre = useCallback(() => {
+    if (!montada.current) return false;
+    if (queryClient.isFetching({ predicate: sinDato }) > 0) return false;
+    const el = ref.current;
+    if (el?.querySelector('[aria-busy="true"], [data-cargando], .kit-silueta')) return false;
+    if (ahoraMs() - t0.current < topeSueltos && el?.querySelector('.kit-sk')) return false;
+    return true;
+  }, [topeSueltos]);
+
+  const abrir = useCallback(() => {
+    if (hecho.current) return;
+    hecho.current = true;
+    // Si la silueta todavía no se alcanzó a ver, se abre en seco; si ya estaba en pantalla, se cruza con el contenido.
+    setEstado(enDom.current == null || ahoraMs() - enDom.current <= espera + 50 ? 'directa' : 'fundido');
+  }, [espera]);
+
+  // La pantalla terminó de montar (y sus efectos ya corrieron): si no hay nada cargando, se abre en este mismo commit.
+  const alMontar = useCallback(() => {
+    montada.current = true;
+    if (libre()) { abrir(); return; }
+    // Pantallas que cargan sin la caché de React Query pintan su silueta un instante aunque el dato ya esté en memoria:
+    // dos cuadros después ya se sabe si de verdad hay que esperar.
+    if (typeof requestAnimationFrame === 'undefined') return;
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (!hecho.current && libre()) abrir(); }));
+  }, [libre, abrir]);
+
+  // Mientras siga cerrada: abre tras `calma` ms seguidos sin trabajo (cubre consultas encadenadas); `tope` de seguridad.
   useEffect(() => {
-    if (lista) return undefined;
-    const t0 = performance.now(); let libreDesde = null;
+    if (estado !== 'cerrada') return undefined;
+    let libreDesde = null;
     const id = setInterval(() => {
-      const el = ref.current, ahora = performance.now();
-      const ocupada = !montada.current || vuelo.current > 0
-        // la pantalla sigue trabajando: su propia silueta (aria-busy) o una segunda tanda de datos que marca con
-        // data-cargando (Inventario pintaba primero $0 y «calculando cobertura…» y medio segundo después las cifras)
-        // (.kit-silueta = silueta de página completa que la pantalla pinta por su cuenta, como Inicio: sin tope de 4 s)
-        || !!el?.querySelector('[aria-busy="true"], [data-cargando], .kit-silueta')
-        || (ahora - t0 < topeSueltos && !!el?.querySelector('.kit-sk'));
-      if (ocupada) libreDesde = null; else if (libreDesde == null) libreDesde = ahora;
-      if ((libreDesde != null && ahora - libreDesde >= calma) || ahora - t0 > tope) setLista(true);
-    }, 50);
+      if (hecho.current) return;
+      const ahora = ahoraMs();
+      if (!libre()) libreDesde = null; else if (libreDesde == null) libreDesde = ahora;
+      if ((libreDesde != null && ahora - libreDesde >= calma) || ahora - t0.current > tope) abrir();
+    }, 40);
     return () => clearInterval(id);
-  }, [lista, calma, tope, topeSueltos]);
+  }, [estado, calma, tope, libre, abrir]);
+
+  // Termina el cruce: se desmonta la silueta.
+  useEffect(() => {
+    if (estado !== 'fundido') return undefined;
+    const t = setTimeout(() => setEstado('abierta'), FUNDIDO_MS + 30);
+    return () => clearTimeout(t);
+  }, [estado]);
+
+  const cerrada = estado === 'cerrada', fundido = estado === 'fundido';
   return (
-    <div data-puerta={lista ? 'abierta' : 'cerrada'} style={{ position: 'relative', minHeight: lista ? undefined : alto }}>
-      <div ref={ref} className={lista ? 'puerta-entra' : undefined} aria-hidden={lista ? undefined : true}
-        style={lista ? undefined : { visibility: 'hidden', pointerEvents: 'none', maxHeight: alto, overflow: 'hidden' }}>
-        <Suspense fallback={null}>{children}<Aviso onListo={() => { montada.current = true; }} /></Suspense>
+    <div data-puerta={cerrada ? 'cerrada' : 'abierta'} style={{ position: 'relative', minHeight: cerrada ? alto : undefined }}>
+      <div ref={ref} className={fundido ? 'puerta-entra' : undefined} aria-hidden={cerrada ? true : undefined}
+        style={cerrada ? { visibility: 'hidden', pointerEvents: 'none', maxHeight: alto, overflow: 'hidden' } : undefined}>
+        <Suspense fallback={null}>{children}<Aviso onListo={alMontar} /></Suspense>
       </div>
-      {!lista && <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', '--arma-espera': `${espera}ms` }}>{fallback}</div>}
+      {(cerrada || fundido) && (
+        <div aria-hidden={fundido ? true : undefined} className={fundido ? 'puerta-sale' : undefined}
+          style={{ position: 'absolute', top: 0, left: 0, right: 0, height: alto, overflow: 'hidden', pointerEvents: 'none', '--arma-espera': `${espera}ms` }}>{fallback}</div>
+      )}
     </div>
   );
 }
