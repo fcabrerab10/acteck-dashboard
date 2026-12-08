@@ -135,7 +135,7 @@ Reglas de cada corrida de esta etapa:
 - [x] (4.28.34) Grúa pórtico de patio (RTG) y straddle carrier
 - [x] (4.28.35) Buques: portacontenedores grande, granelero y remolcador
 - [x] (4.28.36) Muelle con defensas, bitas y vías de grúa
-- [ ] Faro y rompeolas
+- [x] (4.28.37) Faro y rompeolas
 - [ ] Playa con palapas y lanchas
 
 **Gente**
@@ -847,6 +847,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-08 01:59 · v4.28.37 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más; Puerto): `faro()` (torre cónica con franjas, ventanitas, balcón con barandal, linterna de vidrio encendida, cúpula y casita del farero opcional), `tetrapodo()` de concreto, `rompeolas()` (talud de roca, coraza de tetrápodos con oleaje, muro de coronamiento con andador y luminarias, morro redondo con faro) y la escena `bocanaPuerto()` (dos rompeolas con faro rojo y verde, faro grande en tierra, remolcador y lancha entrando). Revisada en Chrome sin ventana en los 7 estilos sin errores.
 - 2026-12-08 01:56 · v4.28.36 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más; Puerto): `bita()` de hongo, `defensaMuelle()` (cono de hule con panel de acero colgado de la cara), `cabo()` entre dos puntos, `escalerilla()`, `muelle()` (losa con juntas, cordón rayado, defensas y bitas cada 12 m, dos vías de grúa con rieles, topes y anclajes, torres de luz) y la escena `muelleAtraque()` (portacontenedores amarrado con cabos de proa, popa y springs, tractocamiones y estibadores). Revisada en Chrome sin ventana en los 7 estilos sin errores.
 - 2026-12-08 01:53 · v4.28.35 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más; Puerto): `cascoBuque()` (casco extruido con proa en punta, obra viva roja, franja blanca y borda hueca), `castillo()` (puente de mando con bandas de ventanas, alerones, mástil y radar), `chimenea()`, `portacontenedores()` (bahías de 40 pies en estibas de colores, botes salvavidas, anclas, nombre genérico), `granelero()` (5 escotillas, una abierta con grano, 4 grúas de cubierta), `remolcador()` (defensas de llanta, caseta alta, malacate y cabo opcional) y la escena `buquesPuerto()` (portacontenedores entrando asistido por dos remolcadores, granelero fondeado, estelas). Revisada en Chrome sin ventana en los 7 estilos sin errores.
 - 2026-12-08 01:48 · v4.28.34 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más; abre el Puerto): `contenedorMar()` de 40 pies con paneles y puertas, `tractoChasis()` portacontenedor, `gruaRTG()` (marcos de patas sobre llantas, vigas, carro con cabina y spreader bajando un contenedor), `straddleCarrier()` (marco alto con ruedas en línea, cabina arriba, cargado o vacío) y la escena `patioContenedores()` (dos bloques de 6 filas con estibas de 1 a 4, carriles pintados, personal con chaleco). Revisada en Chrome sin ventana: 107 tarjetas sin errores.
