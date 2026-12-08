@@ -68,6 +68,10 @@ const GRUPOS = [
     ['Torre de oficinas', 'Bandas de ventana corrida, remate escalonado, equipos y helipuerto en la azotea.', A(({ K, suelo }) => { suelo(26, 24, 0xd8cfc0); K.torreOficina({ w: 16, d: 14, pisos: 12 }); }, 24, [0, 18, 0])],
     ['Torre de cristal', 'Muro cortina con reflejos, base de piedra y corona clara.', A(({ K, suelo }) => { suelo(22, 22, 0xd8cfc0); K.torreCristal({ w: 12, d: 12, pisos: 24 }); }, 34, [0, 36, 0])],
   ]],
+  ['Vivienda', [
+    ['Fraccionamiento en hilera', 'Casas de interés social de 2 pisos, repetidas y en espejo con fachadas pastel distintas: cochera con reja, puerta con tejadillo, ventana con protección, número, tinaco y tanque de gas.', A(({ K, suelo }) => { suelo(40, 26, 0x9cbf62); K.fraccionamiento({ z: -4, n: 6 }); }, 12, [0, 2, 2])],
+    ['Casa de fraccionamiento', 'Una sola casa de cerca para ver el detalle del frente.', A(({ K, suelo }) => { suelo(9, 15, 0x9cbf62); K.casaFracc({ z: -1.5, muro: 0x8fbfe0, carro: true, num: 117, r: semilla(2) }); }, 6, [0, 2.4, 0])],
+  ]],
   ['Oficina Acteck por dentro', [
     ['Recepción con logo', 'Muro gris con el logo, mostrador blanco con franja roja, recepcionista, sala de espera con sillones y plantas; muros cortados para ver adentro.', A(({ K, suelo }) => { suelo(9, 11, 0xd9cfc0); K.recepcion({}); }, 5.6, [0, 1, 0])],
     ['Área de ventas en islas', 'Cuatro islas de 4 escritorios con mampara roja, vendedores sentados, pizarrón de ventas, impresora y alguien caminando con su laptop.', A(({ K, suelo }) => { suelo(16, 14, 0xd9cfc0); K.areaVentas({}); }, 7.6, [0, 1, 0])],

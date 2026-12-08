@@ -55,7 +55,7 @@ Reglas de cada corrida de esta etapa:
 - [x] (4.27.4) Tienda de cliente genérica (mayorista de electrónica / papelería / cómputo) con exhibidor de productos Acteck en la entrada, letrero genérico sin marca real
 
 **Vivienda**
-- [ ] Casa de fraccionamiento en hilera (interés social, 2 pisos, fachadas pastel repetidas con variación de color y cochera)
+- [x] (4.27.5) Casa de fraccionamiento en hilera (interés social, 2 pisos, fachadas pastel repetidas con variación de color y cochera)
 - [ ] Casa en obra negra (block gris, varillas saliendo del techo, tinaco, cubeta y arena)
 - [ ] Casa de ladrillo aparente con herrería
 - [ ] Casa colonial con patio central, arcos y macetas
@@ -847,6 +847,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-07 22:37 · v4.27.5 · Catálogo 3D, grupo «Vivienda» (2 tarjetas): `casaFracc()` (interés social 2 pisos: cochera con reja, puerta con tejadillo, ventana con protección, número, tinaco, gas; `espejo`) y `fraccionamiento({ n })` en hilera con fachadas `PASTEL` alternadas, coches y calle.
 - 2026-12-07 22:33 · v4.27.4 · Catálogo 3D, grupo «Tiendas de clientes» (3 tarjetas): `tiendaCliente({ giro, interior })` con 3 giros genéricos (`GIROS`: electrónica, papelería, cómputo) — fachada con letrero, toldo, cortina, vitrina con producto, banderola y exhibidor Acteck en la entrada; `interior` corta muros y muestra anaqueles por giro, góndolas, mostrador, encargado y vendedor. Piezas nuevas `cuaderno`, `monitor`, `plumas`.
 - 2026-12-07 22:30 · v4.27.3 · Catálogo 3D, grupo «Vendedores» (4 tarjetas): `vendedor()` (portafolio, maletín de laptop o muestrario rodante), `camionetaActeck()` (van genérica con franja y logo; `abierta` muestra anaqueles con producto), `muestrario()` (mesa con maleta de productos y tótem), `exhibidorActeck()` (punta de góndola roja) y `visitaTienda()` (tienda genérica «Electrónica y Cómputo» con exhibidor, vendedor + encargado y camioneta).
 - 2026-12-07 22:27 · v4.27.2 · Catálogo 3D, grupo «Personas» (3 tarjetas): `personaMW()` con cabeza de 1/6.5, rodillas y codos articulados, 8 peinados (`PEINADOS`), 10 atuendos (`ATUENDOS`: camisa Acteck con logo, saco, vestido, chaleco…), lentes, gorra Acteck y 6 poses (`POSES`: parado, camina, sentado, teléfono, caja, señala).
