@@ -4,7 +4,8 @@
 import React from 'react';
 import { useTheme } from '../../../lib/themeContext';
 import { Panel, Pill, DeltaPill, TablaCompacta } from '../../../components/kit';
-import { listaLbl, fmtMoney, fmtInt, fmtMoneyShort, periodoLbl } from './textos';
+import { listaLbl, fmtMoney, fmtInt, periodoLbl } from './textos';
+import Monto from '../../../components/kit/Monto';
 
 export default function PrecioBajoSku({ filas, anio }) {
   const { theme } = useTheme();
@@ -19,7 +20,7 @@ export default function PrecioBajoSku({ filas, anio }) {
     { key: 'desde', label: 'Desde', render: (r) => <span title={`${r.meses} mes${r.meses === 1 ? '' : 'es'} debajo de lista`}>{r.desde ? periodoLbl(r.desde.anio, r.desde.mes) : '—'}</span> },
   ];
   return (
-    <Panel titulo="Precio bajo por cliente" meta={filas.length ? `${filas.length} cliente${filas.length === 1 ? '' : 's'} · ${fmtMoneyShort(dejado)} dejados en la mesa · ${anio}` : `${anio} · debajo de la lista que le corresponde (−0.5 %)`}>
+    <Panel titulo="Precio bajo por cliente" meta={filas.length ? <>{filas.length} cliente{filas.length === 1 ? '' : 's'} · <Monto v={dejado} /> dejados en la mesa · {anio}</> : `${anio} · debajo de la lista que le corresponde (−0.5 %)`}>
       <TablaCompacta columnas={cols} filas={filas} rowKey={(r) => r.cliente} dense maxHeight={200} vacio={`Ningún cliente facturó este SKU debajo de su lista en ${anio}.`} />
     </Panel>
   );

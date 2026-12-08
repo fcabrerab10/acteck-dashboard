@@ -28,6 +28,7 @@ import { cargarEnCurso, guardarLineas, QK_PROPUESTAS, labelCliente, recordarEnCu
 import Calculadora from './Calculadora';
 import PropuestaPrecios from './PropuestaPrecios';
 import FichaProducto from '../../FichaProducto';
+import Monto from '../../../components/kit/Monto';
 
 const STALE = 5 * 60 * 1000;
 const fmtPct = (n, d = 1) => (n == null || !Number.isFinite(n) ? '—' : `${n.toFixed(d)} %`);
@@ -62,7 +63,7 @@ export function PreciosVista({ r, sensible, catalogo, filasPorSku, costoDe, clie
         {sensible
           ? <KpiM eyebrow={`Margen ${listaLbl(r.margen.lista)}`} big={fmtPct(r.margen.pct)} bigColor={r.margen.pct == null ? undefined : r.margen.pct < r.margen.minimo ? theme.orange : theme.green} sub={r.margen.pct == null ? 'sin venta para ponderar' : `ponderado por venta · ${int(r.margen.bajoMinimo)} bajo el mínimo`} />
           : <KpiM eyebrow="Cambios de precio" big={int(r.cambios.total)} sub={r.cambios.total ? `${int(r.cambios.subieron)} subieron · ${int(r.cambios.bajaron)} bajaron` : 'ninguno este mes'} />}
-        <KpiM eyebrow="Debajo de lista" big={r.bajo.skus ? moneyCompact(r.bajo.dejado) : '—'} bigColor={r.bajo.skus ? theme.orange : undefined} sub={r.bajo.skus ? `${int(r.bajo.skus)} SKUs · dejado en la mesa` : 'nadie facturó debajo de lista'} onClick={r.bajo.skus ? () => setVerBajo(true) : undefined} />
+        <KpiM eyebrow="Debajo de lista" big={r.bajo.skus ? <Monto v={r.bajo.dejado} /> : '—'} bigColor={r.bajo.skus ? theme.orange : undefined} sub={r.bajo.skus ? `${int(r.bajo.skus)} SKUs · dejado en la mesa` : 'nadie facturó debajo de lista'} onClick={r.bajo.skus ? () => setVerBajo(true) : undefined} />
       </KpiGrid>
 
       <div style={{ marginTop: 14 }}>

@@ -19,9 +19,7 @@ export const fmtPz = (n) => (n == null || !Number.isFinite(Number(n)) ? '—' : 
 export const fmtDinero = (n) => {
   if (n == null || !Number.isFinite(Number(n))) return '—';
   const a = Math.abs(Number(n)); const s = Number(n) < 0 ? '-' : '';
-  if (a >= 1e6) return `${s}$${compacto(a)}`;
-  if (a >= 1e3) return `${s}$${Math.round(a / 1e3)}K`;
-  return `${s}$${Math.round(a)}`;
+  return `${s}$${compacto(a)}`;
 };
 const plural = (n, uno, varios) => (n === 1 ? uno : varios);
 

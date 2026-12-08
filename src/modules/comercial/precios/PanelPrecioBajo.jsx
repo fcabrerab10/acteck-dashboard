@@ -6,7 +6,8 @@ import React, { useMemo, useState } from 'react';
 import { useTheme } from '../../../lib/themeContext';
 import { Panel, TablaCompacta, Pill, DeltaPill } from '../../../components/kit';
 import ExportMenu from '../../../components/ExportMenu';
-import { fmtMoney, fmtInt, fmtMoneyShort, listaLbl } from './textos';
+import { fmtMoney, fmtMoney0, fmtInt, fmtMoneyShort, listaLbl } from './textos';
+import Monto from '../../../components/kit/Monto';
 
 // `abrir`: contador que sube con cada clic en el KpiCard; remonta el Panel abierto (0 = plegado al inicio).
 export default function PanelPrecioBajo({ filas, abrir = 0, id = 'precio-bajo' }) {
@@ -33,7 +34,7 @@ export default function PanelPrecioBajo({ filas, abrir = 0, id = 'precio-bajo' }
     { key: 'precioLista', label: 'Lista', sort: true, render: (r) => fmtMoney(r.precioLista) },
     { key: 'difPct', label: 'Dif.', sort: true, render: (r) => <DeltaPill value={r.difPct} digits={1} /> },
     { key: 'piezas', label: 'Piezas', sort: true, sum: true, render: (r) => fmtInt(r.piezas), fmt: fmtInt },
-    { key: 'dejado', label: 'En la mesa', sort: true, sum: true, render: (r) => <span style={{ fontWeight: 600 }}>{fmtMoney(r.dejado)}</span>, fmt: fmtMoney },
+    { key: 'dejado', label: 'En la mesa', sort: true, sum: true, render: (r) => <span style={{ fontWeight: 600 }}>{fmtMoney0(r.dejado)}</span>, fmt: fmtMoney0 },
   ];
 
   const excel = () => ({
@@ -55,7 +56,7 @@ export default function PanelPrecioBajo({ filas, abrir = 0, id = 'precio-bajo' }
   return (
     <Panel key={abrir} id={id} plegable abiertoInicial={abierto}
       titulo="Precio bajo · clientes facturados debajo de su lista"
-      meta={filas.length ? `${filas.length} SKUs · ${fmtMoneyShort(totalDejado)} dejados en la mesa · cliente más bajo del año por SKU (≥ 50 pz)` : 'ningún SKU facturado debajo de su lista'}
+      meta={filas.length ? <>{filas.length} SKUs · <Monto v={totalDejado} /> dejados en la mesa · cliente más bajo del año por SKU (≥ 50 pz)</> : 'ningún SKU facturado debajo de su lista'}
       acciones={<ExportMenu titulo="Precio bajo facturado" excel={excel} deshabilitado={!filas.length} />}>
       <TablaCompacta columnas={columnas} filas={ordenadas} rowKey={(r) => r.sku} orden={orden} onSort={onSort} maxHeight={420} dense vacio="Ningún SKU facturado debajo de su lista con los filtros actuales." />
     </Panel>

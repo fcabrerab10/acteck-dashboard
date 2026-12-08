@@ -19,6 +19,7 @@ import { money, moneyCompact, int, deltaPct, tonoDelta, tonoCuota, MESES, MONO, 
 import FichaProducto from '../FichaProducto';
 import TablaAnual from './sellout/TablaAnual';
 import ApoyoM from './sellin/ApoyoM';
+import Monto from '../../components/kit/Monto';
 
 const STALE = 5 * 60 * 1000;
 const sum = (arr, f) => arr.reduce((s, x) => s + N(f(x)), 0);
@@ -227,18 +228,18 @@ export default function SellInCliente({ clienteKey, nombre }) {
       {r && (
         <>
           <HeroM eyebrow={`${propio ? 'Sell In' : 'Facturación'} · ${MESES[r.m - 1]} ${r.a}${r.enCurso ? ' · en curso' : ''}`} frase={r.frase}
-            sub={r.cuotaIdeal > 0 ? `${money(r.mtd)} de ${moneyCompact(r.cuotaIdeal)} ideal${r.cuotaMin > 0 ? ` · mínima ${moneyCompact(r.cuotaMin)}` : ''}` : `${money(r.mtd)} · sin cuota cargada`}
+            sub={r.cuotaIdeal > 0 ? <>{money(r.mtd)} de <Monto v={r.cuotaIdeal} chico /> ideal{r.cuotaMin > 0 ? <> · mínima <Monto v={r.cuotaMin} chico /></> : null}</> : `${money(r.mtd)} · sin cuota cargada`}
             stats={[
-              { k: r.enCurso ? 'MTD' : 'Mes', v: moneyCompact(r.mtd), sub: r.pct != null ? `${Math.round(r.pct)}% ideal` : undefined },
-              { k: `YTD ${r.a}`, v: moneyCompact(r.ytd), sub: r.cuotaYtd > 0 ? `${Math.round((r.ytd / r.cuotaYtd) * 100)}% cuota` : r.yoyYtd != null ? `${deltaPct(r.yoyYtd)} YoY` : undefined },
-              { k: `vs ${r.a - 1}`, v: r.yoy != null ? deltaPct(r.yoy) : '—', sub: r.enCurso ? 'a mismo día' : `${moneyCompact(r.prev)} ${r.a - 1}`, color: r.yoy == null ? undefined : r.yoy >= 0 ? theme.green : theme.red },
+              { k: r.enCurso ? 'MTD' : 'Mes', v: <Monto v={r.mtd} />, sub: r.pct != null ? `${Math.round(r.pct)}% ideal` : undefined },
+              { k: `YTD ${r.a}`, v: <Monto v={r.ytd} />, sub: r.cuotaYtd > 0 ? `${Math.round((r.ytd / r.cuotaYtd) * 100)}% cuota` : r.yoyYtd != null ? `${deltaPct(r.yoyYtd)} YoY` : undefined },
+              { k: `vs ${r.a - 1}`, v: r.yoy != null ? deltaPct(r.yoy) : '—', sub: r.enCurso ? 'a mismo día' : <><Monto v={r.prev} chico /> {r.a - 1}</>, color: r.yoy == null ? undefined : r.yoy >= 0 ? theme.green : theme.red },
             ]}>
             {r.cuotaIdeal > 0 && <BarraCuota mtd={r.mtd} ideal={r.cuotaIdeal} min={r.cuotaMin} theme={theme} />}
           </HeroM>
 
           <KpiGrid style={{ marginTop: 12 }}>
-            <KpiM eyebrow="Cuota ideal" big={r.cuotaIdeal > 0 ? moneyCompact(r.cuotaIdeal) : '—'} sub={r.cuotaIdeal > 0 ? `faltan ${moneyCompact(Math.max(0, r.cuotaIdeal - r.mtd))}` : 'sin cuota cargada'} progress={r.pct} pill={r.pct != null ? { tone: tonoCuota(r.pct), label: `${Math.round(r.pct)}%` } : undefined} />
-            <KpiM eyebrow="Cuota mínima" big={r.cuotaMin > 0 ? moneyCompact(r.cuotaMin) : '—'} sub={r.cuotaMin > 0 ? (r.mtd >= r.cuotaMin ? 'cubierta' : `faltan ${moneyCompact(r.cuotaMin - r.mtd)}`) : 'sin mínima cargada'} progress={r.pctMin} pill={r.pctMin != null ? { tone: tonoCuota(r.pctMin), label: `${Math.round(r.pctMin)}%` } : undefined} />
+            <KpiM eyebrow="Cuota ideal" big={r.cuotaIdeal > 0 ? <Monto v={r.cuotaIdeal} /> : '—'} sub={r.cuotaIdeal > 0 ? <>faltan <Monto v={Math.max(0, r.cuotaIdeal - r.mtd)} chico /></> : 'sin cuota cargada'} progress={r.pct} pill={r.pct != null ? { tone: tonoCuota(r.pct), label: `${Math.round(r.pct)}%` } : undefined} />
+            <KpiM eyebrow="Cuota mínima" big={r.cuotaMin > 0 ? <Monto v={r.cuotaMin} /> : '—'} sub={r.cuotaMin > 0 ? (r.mtd >= r.cuotaMin ? 'cubierta' : <>faltan <Monto v={r.cuotaMin - r.mtd} chico /></>) : 'sin mínima cargada'} progress={r.pctMin} pill={r.pctMin != null ? { tone: tonoCuota(r.pctMin), label: `${Math.round(r.pctMin)}%` } : undefined} />
           </KpiGrid>
 
           <div style={{ padding: '18px 16px 8px' }}><CampoBusqueda value={q} onChange={setQ} placeholder="Buscar SKU o producto del mes" /></div>
@@ -330,7 +331,7 @@ function BarraCuota({ mtd, ideal, min, theme }) {
       </div>
       {posMin != null && <span aria-hidden style={{ position: 'absolute', top: -3, left: `${posMin}%`, width: 2, height: 12, background: theme.textOnInverse || theme.textOnDark, opacity: 0.8, borderRadius: 1 }} />}
       <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4, fontSize: 10.5, color: theme.mode === 'dark' ? 'rgba(29,29,31,0.62)' : 'rgba(245,245,247,0.62)', fontVariantNumeric: 'tabular-nums' }}>
-        <span>{posMin != null ? `mínima ${moneyCompact(min)}` : ''}</span><span>ideal {moneyCompact(ideal)}</span>
+        <span>{posMin != null ? <>mínima <Monto v={min} chico /></> : ''}</span><span>ideal <Monto v={ideal} chico /></span>
       </div>
     </div>
   );

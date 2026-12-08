@@ -9,6 +9,7 @@ import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { agregar, divide, aPct, ETIQUETA, N as Nm } from '../../../lib/medidas';
 import { Panel, TablaCompacta, DeltaPill, Skeleton, GraficaLineas, Cargando } from '../../../components/kit';
+import Monto from '../../../components/kit/Monto';
 import { MESES, MESES_LARGO, fmtInt, fmtPct, fmtMoneyShort, pctDelta } from './textos';
 import { useVendedores, useVendedorClientes } from './datos';
 
@@ -84,7 +85,7 @@ export default function EquipoComercial({ anio, mes, sensible = false }) {
   }, [mes, anio, anioPrev, sensible, theme, filas.length]);
 
   const onSort = (col) => setOrden((p) => (p?.col !== col ? { col, dir: 'desc' } : { col, dir: p.dir === 'desc' ? 'asc' : 'desc' }));
-  const meta = isLoading ? 'cargando…' : `${MESES_LARGO[mes - 1]} ${fmtMoneyShort(totales.mes)} · YTD ${fmtMoneyShort(totales.ytd)} · ${filas.length} vendedores · ${ETIQUETA.fact_neta}`;
+  const meta = isLoading ? 'cargando…' : <>{MESES_LARGO[mes - 1]} <Monto v={totales.mes} /> · YTD <Monto v={totales.ytd} /> · {filas.length} vendedores · {ETIQUETA.fact_neta}</>;
 
   return (
     <Panel titulo="Equipo comercial" meta={panelAbierto ? meta : 'toca para ver vendedores y clientes'} plegable abiertoInicial={false} onToggle={(v) => { if (v) setPanelAbierto(true); }} padding="8px 10px 10px">

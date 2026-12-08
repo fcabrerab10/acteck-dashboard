@@ -19,6 +19,7 @@ import { Play, Pause } from 'lucide-react';
 import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { Segmented, Pill, Boton, Skeleton } from '../../../components/kit';
+import { MontoAuto } from '../../../components/kit/Monto';
 import { usePreferencias, getPath } from '../../../lib/preferencias';
 import MapaMexico, { MEDIDAS_MAPA, ESTADOS_MX, valorDe, fmtValor } from './MapaMexico';
 import { useEstadosHistoria } from './datos';
@@ -252,7 +253,7 @@ function VistaCuentas({ filas, anio, mes, conEstado, elegidas, onElegir, nombreC
             <MapaMexico mini datos={c.estados} medida="importe" escala={escala} alto={150}
               huecosSet={huecosPorCuenta.get(c.cuenta)} seleccion={estadoSel} onSelect={onEstado} />
             <div style={{ marginTop: 4, fontSize: 10, color: theme.textMuted, fontVariantNumeric: 'tabular-nums' }}>
-              {fmtMoney(c.total)} con estado{c.sinEstado > 0 ? ` · ${fmtMoney(c.sinEstado)} sin estado` : ''}
+              <MontoAuto v={c.total} chico /> con estado{c.sinEstado > 0 ? <> · <MontoAuto v={c.sinEstado} chico /> sin estado</> : ''}
             </div>
           </button>
         ))}

@@ -9,13 +9,14 @@ import { puedeVerPestanaCliente } from '../../lib/permisos';
 import SinAcceso from '../../components/SinAcceso';
 // Modo visita: baja todo lo del cliente para poder verlo sin señal (src/lib/modoVisita.js).
 import BotonPrepararVisita from '../../components/BotonPrepararVisita';
-import { moneyCompact as $c, fecha } from '../../lib/format';
+import { fecha } from '../../lib/format';
 import { Hero, KpiCard, Pill, Panel, SkeletonPantalla, usePersistTrimestres, mesesDeTrimestres, AccionesCabecera, useEnCabecera } from '../../components/kit';
 import { configDe, MESES, qDe, META_INV_DIAS } from './home/config';
 import { useHomeData } from './home/useHomeData';
 import { calcular, serieMensual, splitPor, topSkus } from './home/calc';
 import { GraficaSiSo, SplitTabla, TopSkusTabla, InventarioPanel, CobranzaPanel, PendientesMinutas, MinutasCliente, MarketingPanel, Secundario } from './home/bloques';
 import QueLeFalta from './home/QueLeFalta';
+import Monto, { MontoAuto } from '../../components/kit/Monto';
 
 const signo = (v, d = 0) => (v == null ? null : `${v >= 0 ? '+' : ''}${v.toFixed(d)}%`);
 const toneDe = (v) => (v == null ? 'gray' : v >= 0 ? 'green' : 'red');
@@ -77,20 +78,20 @@ export default function HomeClienteV3({ cliente, clienteKey, onUploadComplete, o
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8 }}>
         <KpiCard eyebrow={`Cuota · ${MESES[mesActual - 1]}`} badge={{ l: r.pctCuota != null ? `${Math.round(r.pctCuota)}% ideal` : 'sin cuota', tone: pctCuotaTone }}
-          monto={r.siMes} bigSmall={r.cuota.ideal ? `de ${$c(r.cuota.ideal)}` : ''}
-          sub={r.cuota.min ? `mín ${$c(r.cuota.min)} (${r.pctMin != null ? Math.round(r.pctMin) : 0}%) · ${r.siMes >= r.cuota.ideal ? 'cuota ideal cumplida' : `faltan ${$c(r.cuota.ideal - r.siMes)}`}` : 'sin cuota mínima cargada'}
+          monto={r.siMes} bigSmall={r.cuota.ideal ? <>de <Monto v={r.cuota.ideal} chico /></> : ''}
+          sub={r.cuota.min ? <>mín <MontoAuto v={r.cuota.min} chico /> ({r.pctMin != null ? Math.round(r.pctMin) : 0}%) · {r.siMes >= r.cuota.ideal ? 'cuota ideal cumplida' : <>faltan <MontoAuto v={r.cuota.ideal - r.siMes} chico /></>}</> : 'sin cuota mínima cargada'}
           progress={r.pctCuota ?? 0} progressSecondary={r.pctMin ?? undefined} onClick={ir('sellIn')} />
         <KpiCard eyebrow={r.soCerrado ? `Sell Out · ${MESES[r.soCerrado.mes - 1]}` : 'Sell Out'} badge={r.soCerrado?.yoy != null ? { l: `${signo(r.soCerrado.yoy)} YoY`, tone: toneDe(r.soCerrado.yoy) } : undefined}
-          monto={r.soCerrado ? r.soCerrado.monto : null} bigSmall={`MTD ${$c(r.soMtd)}`}
-          sub={`YTD ${$c(r.soYtd)}${r.ratio != null ? ` · ratio SO/SI ${Math.round(r.ratio)}%` : ''}${r.soMtdPrev > 0 ? ` · MTD ${anio - 1}: ${$c(r.soMtdPrev)}` : ''}`}
+          monto={r.soCerrado ? r.soCerrado.monto : null} bigSmall={<>MTD <Monto v={r.soMtd} chico /></>}
+          sub={<>YTD <MontoAuto v={r.soYtd} chico />{r.ratio != null ? ` · ratio SO/SI ${Math.round(r.ratio)}%` : ''}{r.soMtdPrev > 0 ? <> · MTD {anio - 1}: <MontoAuto v={r.soMtdPrev} chico /></> : null}</>}
           onClick={ir('estrategia')} />
         <KpiCard eyebrow="Inventario del cliente" badge={{ l: dias == null ? 'sin datos' : dias > META_INV_DIAS ? `▲${dias - META_INV_DIAS}d vs meta` : 'en meta', tone: dias == null ? 'gray' : dias > META_INV_DIAS ? 'orange' : 'green' }}
           big={dias != null ? `${dias}d` : '—'} bigSmall={`meta ${META_INV_DIAS}d`} bigColor={dias == null ? theme.textMuted : dias > META_INV_DIAS ? theme.orange : theme.green}
-          sub={`${$c(r.inv.valor)} · ${r.inv.skus} SKUs${r.inv.semana ? ` · semana ${r.inv.semana}` : ''}${r.criticos.length ? ` · ${r.criticos.length} críticos` : ''}`}
+          sub={<><MontoAuto v={r.inv.valor} chico /> · {r.inv.skus} SKUs{r.inv.semana ? ` · semana ${r.inv.semana}` : ''}{r.criticos.length ? ` · ${r.criticos.length} críticos` : ''}</>}
           progress={dias != null ? Math.min(100, (dias / META_INV_DIAS) * 100) : undefined} progressColor={dias != null && dias > META_INV_DIAS ? theme.orange : theme.green} onClick={ir('estrategia')} />
         <KpiCard eyebrow="Pagos y rebates" badge={r.pagos.vencidos.length ? { l: `${r.pagos.vencidos.length} vencido${r.pagos.vencidos.length > 1 ? 's' : ''}`, tone: 'red' } : { l: `${r.pagos.n} pendiente${r.pagos.n === 1 ? '' : 's'}`, tone: r.pagos.n ? 'orange' : 'green' }}
           monto={r.pagos.total} bigSmall="por pagar"
-          sub={r.pagos.proximo ? `próximo ${fecha(r.pagos.proximo.fecha_compromiso)} · ${r.pagos.proximo.concepto || r.pagos.proximo.categoria} ${$c(r.pagos.proximo.monto)}` : r.pagos.n ? 'sin fecha compromiso' : 'sin pagos pendientes'}
+          sub={r.pagos.proximo ? <>próximo {fecha(r.pagos.proximo.fecha_compromiso)} · {r.pagos.proximo.concepto || r.pagos.proximo.categoria} <MontoAuto v={r.pagos.proximo.monto} chico /></> : r.pagos.n ? 'sin fecha compromiso' : 'sin pagos pendientes'}
           onClick={ir('pagos')} />
       </div>
 

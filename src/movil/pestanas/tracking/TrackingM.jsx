@@ -40,6 +40,7 @@ import { colorCliente } from '../../datos';
 import { MONO } from '../../util';
 import { HojaEnvio } from './hojas';
 import FichaOC from './FichaOC';
+import Monto from '../../../components/kit/Monto';
 
 const SEGMENTOS = [{ id: 'abiertas', label: 'Abiertas' }, { id: 'detenidas', label: 'Detenidas' }, { id: 'entregadas', label: 'Entregadas' }];
 const CHIPS = [{ key: 'todos', nombre: 'Todos' }, ...CLIENTES.map((c) => ({ key: c.key, nombre: c.nombre }))];
@@ -128,7 +129,7 @@ export function TrackingMVista({ filas = [], res, surtir = [], backorder = [], h
       <TituloGrande titulo="Tracking" sub={`${fmtInt(res.abiertas)} OC abiertas · toca una etapa para filtrar`} />
       <HeroM eyebrow="Pedidos de clientes" frase={fraseHero(res, hoy)}
         stats={[
-          { k: 'Abiertas', v: fmtInt(res.abiertas), sub: `${fmtMoneyShort(res.abiertasMonto)} · ${fmtInt(res.abiertasPz)} pz` },
+          { k: 'Abiertas', v: fmtInt(res.abiertas), sub: <><Monto v={res.abiertasMonto} chico /> · {fmtInt(res.abiertasPz)} pz</> },
           { k: 'Detenidas', v: fmtInt(res.detenidas), sub: res.detenidas ? '> 3 d sin avance' : 'ninguna', color: res.detenidas ? theme.red : undefined },
           { k: 'Surtir hoy', v: fmtInt(res.surtibles), sub: `${fmtInt(res.surtiblesPz)} pz con stock` },
         ]}>
@@ -141,7 +142,7 @@ export function TrackingMVista({ filas = [], res, surtir = [], backorder = [], h
           sub={`meta ${META_ENTREGA} d${deltaDias != null ? ` · ${deltaDias <= 0 ? '↓' : '↑'} ${Math.abs(deltaDias).toFixed(1)}` : ''}`} />
         <KpiM eyebrow="Backorder" big={`${fmtInt(res.backorderSkus)} SKU`} sub={`${fmtInt(res.backorderPz)} pz · ${fmtInt(res.backorderSinPo)} sin PO`}
           bigColor={res.backorderSinPo ? theme.orange : undefined} onClick={backorder.length ? () => setHojaBO(true) : undefined} />
-        <KpiM eyebrow="Monto abierto" big={fmtMoneyShort(res.abiertasMonto)} sub={`${fmtInt(res.abiertasPendPz)} pz pendientes de facturar`} />
+        <KpiM eyebrow="Monto abierto" big={<Monto v={res.abiertasMonto} />} sub={`${fmtInt(res.abiertasPendPz)} pz pendientes de facturar`} />
       </KpiGrid>
 
       {surtirVisibles.length > 0 && (

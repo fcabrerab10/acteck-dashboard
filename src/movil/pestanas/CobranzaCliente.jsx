@@ -20,6 +20,7 @@ import { TituloGrande, HeroM, KpiM, KpiGrid, ListaAgrupada, Cabecera, CampoBusqu
 import { nombreCliente } from '../datos';
 import { money, moneyCompact, fechaCorta, N, MONO } from '../util';
 import { textoEstadoCuenta, folioCorto, compartir, copiar } from '../../lib/whatsapp';
+import Monto from '../../components/kit/Monto';
 
 const STALE = 5 * 60 * 1000;
 const DIA_MS = 86400000;
@@ -183,17 +184,17 @@ export default function CobranzaCliente({ clienteKey, nombre, embebido = false }
           <HeroM eyebrow={`Corte ${fechaCorta(estado.fecha_corte)}${r.usoPct != null ? ` · uso de línea ${r.usoPct}%` : ''}`} frase={r.frase}
             sub={`Saldo ${money(r.saldoActual)} en ${r.facturas.length} factura${r.facturas.length === 1 ? '' : 's'}${r.deltaVenc != null && r.deltaVenc !== 0 ? ` · vencido ${r.deltaVenc > 0 ? 'subió' : 'bajó'} ${moneyCompact(Math.abs(r.deltaVenc))} vs corte anterior` : ''}`}
             stats={embebido ? [] : [
-              { k: 'Saldo', v: moneyCompact(r.saldoActual), sub: r.lineaMXN > 0 ? `línea ${moneyCompact(r.lineaMXN)}` : `${r.facturas.length} facturas` },
-              { k: 'Vencido', v: moneyCompact(r.saldoVencido), sub: `${r.pctVencido.toFixed(r.pctVencido < 10 ? 1 : 0)}% del saldo`, color: r.saldoVencido > 0 ? (theme.mode === 'dark' ? '#B00020' : '#FF6961') : undefined },
+              { k: 'Saldo', v: <Monto v={r.saldoActual} />, sub: r.lineaMXN > 0 ? <>línea <Monto v={r.lineaMXN} chico /></> : `${r.facturas.length} facturas` },
+              { k: 'Vencido', v: <Monto v={r.saldoVencido} />, sub: `${r.pctVencido.toFixed(r.pctVencido < 10 ? 1 : 0)}% del saldo`, color: r.saldoVencido > 0 ? (theme.mode === 'dark' ? '#B00020' : '#FF6961') : undefined },
               { k: 'DSO', v: r.dso != null ? `${r.dso} d` : '—', sub: `plazo ${r.plazo} d` },
             ]} />
 
           {embebido && (
             <KpiGrid data-entrada-kpis style={{ marginTop: 12 }}>
-              <KpiM eyebrow="Saldo" big={moneyCompact(r.saldoActual)} sub={r.lineaMXN > 0 ? `${r.usoPct} % de la línea ${moneyCompact(r.lineaMXN)}` : `${r.facturas.length} factura${r.facturas.length === 1 ? '' : 's'}`} progress={r.lineaMXN > 0 ? Math.min(100, r.usoPct) : undefined} />
-              <KpiM eyebrow="Vencido" big={moneyCompact(r.saldoVencido)} bigColor={r.saldoVencido > 0 ? theme.red : theme.green} sub={r.saldoVencido > 0 ? `${r.vencidas.length} factura${r.vencidas.length === 1 ? '' : 's'} · ${r.pctVencido.toFixed(r.pctVencido < 10 ? 1 : 0)} % del saldo` : 'al corriente'} />
+              <KpiM eyebrow="Saldo" big={<Monto v={r.saldoActual} />} sub={r.lineaMXN > 0 ? <>{r.usoPct} % de la línea <Monto v={r.lineaMXN} chico /></> : `${r.facturas.length} factura${r.facturas.length === 1 ? '' : 's'}`} progress={r.lineaMXN > 0 ? Math.min(100, r.usoPct) : undefined} />
+              <KpiM eyebrow="Vencido" big={<Monto v={r.saldoVencido} />} bigColor={r.saldoVencido > 0 ? theme.red : theme.green} sub={r.saldoVencido > 0 ? `${r.vencidas.length} factura${r.vencidas.length === 1 ? '' : 's'} · ${r.pctVencido.toFixed(r.pctVencido < 10 ? 1 : 0)} % del saldo` : 'al corriente'} />
               <KpiM eyebrow="DSO" big={r.dso != null ? `${r.dso} d` : '—'} bigColor={r.dsoTone === 'red' ? theme.red : r.dsoTone === 'orange' ? theme.orange : undefined} sub={`plazo ${r.plazo} d · ${r.dso == null ? 'sin dato' : r.dso <= r.plazo ? 'en plazo' : 'arriba del plazo'}`} />
-              <KpiM eyebrow="Próximo vencimiento" big={r.proximo ? fechaCorta(r.proximo.fecha).replace(' 20', ' ') : '—'} sub={r.proximo ? `${moneyCompact(r.proximo.monto)} · ${r.proximo.n} factura${r.proximo.n === 1 ? '' : 's'}${r.proximo.dias != null ? ` · en ${r.proximo.dias} d` : ''}` : 'nada por vencer'} />
+              <KpiM eyebrow="Próximo vencimiento" big={r.proximo ? fechaCorta(r.proximo.fecha).replace(' 20', ' ') : '—'} sub={r.proximo ? <><Monto v={r.proximo.monto} chico /> · {r.proximo.n} factura{r.proximo.n === 1 ? '' : 's'}{r.proximo.dias != null ? ` · en ${r.proximo.dias} d` : ''}</> : 'nada por vencer'} />
             </KpiGrid>
           )}
           {embebido && serieCortes.length > 1 && (
@@ -213,7 +214,7 @@ export default function CobranzaCliente({ clienteKey, nombre, embebido = false }
             {TRAMOS.map((t) => {
               const a = r.aging[t.id]; const on = filtro === t.id;
               return (
-                <KpiM key={t.id} eyebrow={t.label} big={a.monto > 0 ? moneyCompact(a.monto) : '—'} bigColor={a.monto > 0 ? (t.id === 'mas90' || t.id === '61_90' ? theme.red : t.id === '31_60' ? theme.orange : undefined) : (theme.textSubtle || theme.textMuted)}
+                <KpiM key={t.id} eyebrow={t.label} big={a.monto > 0 ? <Monto v={a.monto} /> : '—'} bigColor={a.monto > 0 ? (t.id === 'mas90' || t.id === '61_90' ? theme.red : t.id === '31_60' ? theme.orange : undefined) : (theme.textSubtle || theme.textMuted)}
                   sub={a.n ? `${a.n} factura${a.n === 1 ? '' : 's'}${r.saldoActual > 0 ? ` · ${((a.monto / r.saldoActual) * 100).toFixed(1)}% del saldo` : ''}` : 'sin facturas'} pill={on ? { tone: 'inverse', label: 'filtro' } : undefined}
                   onClick={() => setFiltro(on ? 'todas' : t.id)} style={on ? { outline: `2px solid ${theme.accent}`, outlineOffset: -1 } : undefined} />
               );

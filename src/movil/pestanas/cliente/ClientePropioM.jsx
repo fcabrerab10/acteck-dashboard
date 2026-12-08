@@ -37,6 +37,7 @@ import PagosPropio from './PagosPropio';
 import Producto360 from '../producto/Producto360';
 import { useCobranzaResumen, useAcuerdosCliente, useMarketingCliente, useNuestroStock } from './datos';
 import { queLeFalta, lineaFalta, resumenCobranza, acuerdosAbiertos, marketingResumen, fraseResumen, fechaCortaIso } from './calculo';
+import Monto from '../../../components/kit/Monto';
 
 const MESES_LARGO = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const PESTANAS = [{ id: 'resumen', label: 'Resumen' }, { id: 'sellin', label: 'Sell In' }, { id: 'sellout', label: 'Sell Out' }, { id: 'marketing', label: 'Marketing' }, { id: 'cobranza', label: 'Cobranza' }];
@@ -49,7 +50,7 @@ export function ResumenPropioVista({ nombre, anio, mes, enCurso, mtd, cuotaMes, 
   const pct = alcanceCuota(mtd, cuotaMes);
   const frase = fraseResumen({ nombre, mes, pctCuota: pct, soSi: so?.soSi != null ? so.soSi / 100 : null, invValor: so?.invValor ?? null, semanas: so?.semanas ?? null, vencido: cobranza ? cobranza.vencido : null, agotados: falta?.agotados || 0, enCurso });
   const [dimCat, setDimCat] = useState('si');
-  const sub = [cuotaMes > 0 ? `${moneyCompact(mtd)} de ${moneyCompact(cuotaMes)}` : `${moneyCompact(mtd)} en ${mesL.toLowerCase()}`, cobranza?.proximo ? `próximo pago ${fechaCortaIso(cobranza.proximo.fecha)}` : null, so?.invPiezas != null ? `${int(so.invPiezas)} pz en piso` : null].filter(Boolean).join(' · ');
+  const sub = <>{cuotaMes > 0 ? <><Monto v={mtd} chico /> de <Monto v={cuotaMes} chico /></> : <><Monto v={mtd} chico /> en {mesL.toLowerCase()}</>}{cobranza?.proximo ? ` · próximo pago ${fechaCortaIso(cobranza.proximo.fecha)}` : ''}{so?.invPiezas != null ? ` · ${int(so.invPiezas)} pz en piso` : ''}</>;
   const morado = theme.purple || '#BF5AF2';
   const series = [{ key: 'cuota', label: 'Cuota', color: theme.orange, dash: true }, { key: 'so', label: 'Sell out', color: morado }, { key: 'si', label: 'Sell in', color: theme.accent, area: true, grosor: 2.6 }];
   const tooltip = (f) => (<><b style={{ fontSize: 12.5 }}>{f.label}</b> · sell in <b style={{ fontSize: 12.5 }}>{f.si != null ? moneyCompact(f.si) : '—'}</b>{f.so != null ? ` · sell out ${moneyCompact(f.so)}` : ''}{f.soSi != null ? ` · SO/SI ${f.soSi.toFixed(1)}` : ''}{f.cuota ? ` · cuota ${moneyCompact(f.cuota)}` : ''}</>);
@@ -59,10 +60,10 @@ export function ResumenPropioVista({ nombre, anio, mes, enCurso, mtd, cuotaMes, 
         {cuotaMes > 0 && <BarraCuotaM valor={mtd} cuota={cuotaMes} label={`cuota ideal de ${mesL.toLowerCase()}`} />}
       </HeroM>
       <KpiGrid data-entrada-kpis style={{ marginTop: 12 }}>
-        <KpiM eyebrow="Cuota del mes" big={pct != null ? `${Math.round(pct)} %` : '—'} bigColor={pct == null ? undefined : pct >= 100 ? theme.green : pct >= 85 ? theme.text : theme.orange} sub={cuotaMes > 0 ? `faltan ${moneyCompact(Math.max(0, cuotaMes - mtd))} · ideal ${moneyCompact(cuotaMes)}` : 'sin cuota cargada'} progress={pct} />
-        <KpiM eyebrow={`Sell out · ${so?.mesUsado ? MESES[so.mesUsado - 1].toLowerCase() : mesL.toLowerCase()}`} big={so && so.reporta && so.importe > 0 ? moneyCompact(so.importe) : '—'} sub={so && so.reporta && so.importe > 0 ? <>{so.yoy != null ? <><span style={{ color: so.yoy >= 0 ? theme.green : theme.red }}>{deltaPct(so.yoy)}</span> vs {anio - 1}</> : `sin ${anio - 1}`}{so.soSi != null ? ` · SO/SI ${(so.soSi / 100).toFixed(1)}` : ''}</> : 'sin sell out reportado'} onClick={onSellOut} />
-        <KpiM eyebrow={`Inventario en ${nombre.split(' ')[0]}`} big={so?.invValor != null ? moneyCompact(so.invValor) : '—'} sub={so?.invValor != null ? [so.semanas != null ? `${Math.round(so.semanas)} sem` : null, falta?.agotados ? `${falta.agotados} agotados que vende` : 'nada agotado que venda'].filter(Boolean).join(' · ') : 'no reporta inventario'} onClick={onSellOut} />
-        <KpiM eyebrow="Cobranza" big={cobranza ? moneyCompact(cobranza.vencido) : '—'} bigColor={cobranza ? (cobranza.vencido > 0 ? theme.red : theme.green) : undefined} sub={cobranza ? `vencido · saldo ${moneyCompact(cobranza.saldo)}${cobranza.proximo ? ` · vence ${fechaCortaIso(cobranza.proximo.fecha)}` : ''}` : 'sin estado de cuenta'} onClick={onCobranza} />
+        <KpiM eyebrow="Cuota del mes" big={pct != null ? `${Math.round(pct)} %` : '—'} bigColor={pct == null ? undefined : pct >= 100 ? theme.green : pct >= 85 ? theme.text : theme.orange} sub={cuotaMes > 0 ? <>faltan <Monto v={Math.max(0, cuotaMes - mtd)} chico /> · ideal <Monto v={cuotaMes} chico /></> : 'sin cuota cargada'} progress={pct} />
+        <KpiM eyebrow={`Sell out · ${so?.mesUsado ? MESES[so.mesUsado - 1].toLowerCase() : mesL.toLowerCase()}`} big={so && so.reporta && so.importe > 0 ? <Monto v={so.importe} /> : '—'} sub={so && so.reporta && so.importe > 0 ? <>{so.yoy != null ? <><span style={{ color: so.yoy >= 0 ? theme.green : theme.red }}>{deltaPct(so.yoy)}</span> vs {anio - 1}</> : `sin ${anio - 1}`}{so.soSi != null ? ` · SO/SI ${(so.soSi / 100).toFixed(1)}` : ''}</> : 'sin sell out reportado'} onClick={onSellOut} />
+        <KpiM eyebrow={`Inventario en ${nombre.split(' ')[0]}`} big={so?.invValor != null ? <Monto v={so.invValor} /> : '—'} sub={so?.invValor != null ? [so.semanas != null ? `${Math.round(so.semanas)} sem` : null, falta?.agotados ? `${falta.agotados} agotados que vende` : 'nada agotado que venda'].filter(Boolean).join(' · ') : 'no reporta inventario'} onClick={onSellOut} />
+        <KpiM eyebrow="Cobranza" big={cobranza ? <Monto v={cobranza.vencido} /> : '—'} bigColor={cobranza ? (cobranza.vencido > 0 ? theme.red : theme.green) : undefined} sub={cobranza ? <>vencido · saldo <Monto v={cobranza.saldo} chico />{cobranza.proximo ? ` · vence ${fechaCortaIso(cobranza.proximo.fecha)}` : ''}</> : 'sin estado de cuenta'} onClick={onCobranza} />
       </KpiGrid>
 
       <TituloSeccionM style={{ margin: '18px 0 0', padding: '0 28px 6px' }} meta="arrastra para leer">Sell in vs sell out · {anio}</TituloSeccionM>

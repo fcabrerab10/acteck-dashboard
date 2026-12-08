@@ -5,6 +5,7 @@ import { TYPO } from '../../../lib/themeTokens';
 import { moneyCompact as $c, money as $, int, fecha, fechaCorta } from '../../../lib/format';
 import { Panel, TablaCompacta, HeatCell, Pill, Boton, GraficaLineas, SelectorTrimestres, etiquetaTrimestres } from '../../../components/kit';
 import { MESES, META_INV_DIAS } from './config';
+import Monto, { MontoAuto } from '../../../components/kit/Monto';
 import { useMinutasCliente } from '../../agenda5/base/datos';
 import { normalizarMarca, toneMarca } from '../../../lib/marcas';
 
@@ -13,7 +14,9 @@ const toneRatio = (v) => (v == null ? 'gray' : v >= 80 ? 'green' : v >= 60 ? 'or
 const TONO_ESTADO = { pendiente: 'orange', en_curso: 'blue', esperando_info: 'purple', completado: 'green', activo: 'green', en_proceso: 'blue', pagado: 'green' };
 
 // Mini estadística (k arriba, v abajo) para las filas de sumas dentro de un Panel.
-export function Stat({ k, v, sub, color }) {
+export function Stat(props) {
+  const { k, sub, color, monto, signo: conSigno } = props;
+  const v = 'monto' in props ? <MontoAuto v={monto} signo={conSigno} /> : props.v;
   const { theme } = useTheme();
   return (
     <div style={{ minWidth: 0 }}>
@@ -23,7 +26,7 @@ export function Stat({ k, v, sub, color }) {
     </div>
   );
 }
-const FilaStats = ({ children }) => <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', padding: '2px 2px 10px' }}>{children}</div>;
+const FilaStats = ({ children }) => <div data-caja="" style={{ display: 'flex', gap: 18, flexWrap: 'wrap', padding: '2px 2px 10px' }}>{children}</div>;
 
 // ── Sell In vs Sell Out mensual · GraficaLineas del kit (SI principal, SO línea verde, SI año anterior, cuotas) · trimestres combinables · sumas
 export function GraficaSiSo({ serie, rango, setRango, anio }) {
@@ -42,11 +45,11 @@ export function GraficaSiSo({ serie, rango, setRango, anio }) {
   return (
     <Panel titulo="Sell In vs Sell Out" meta={`${anio} · mensual vs cuota y ${anio - 1}`} acciones={<SelectorTrimestres value={rango} onChange={setRango} resumen={resumen} />}>
       <FilaStats>
-        <Stat k={`Sell In ${anio}`} v={$c(sums.si)} sub={`${anio - 1}: ${$c(sums.siPrev)}`} />
+        <Stat k={`Sell In ${anio}`} monto={sums.si} sub={<>{anio - 1}: <MontoAuto v={sums.siPrev} chico /></>} />
         <Stat k="Δ YoY" v={signo(sums.yoy)} color={sums.yoy == null ? theme.textMuted : sums.yoy >= 0 ? theme.green : theme.red} />
-        <Stat k="Cuota mín" v={$c(sums.cuotaMin)} sub={`Δ ${signo(sums.vsMin)}`} color={sums.vsMin == null ? undefined : sums.vsMin >= 0 ? theme.green : theme.orange} />
-        <Stat k="Cuota ideal" v={$c(sums.cuota)} sub={`Δ ${signo(sums.vsIdeal)}`} color={sums.vsIdeal == null ? undefined : sums.vsIdeal >= 0 ? theme.green : theme.orange} />
-        <Stat k="Sell Out" v={$c(sums.so)} sub={sums.ratio != null ? `ratio SO/SI ${Math.round(sums.ratio)}%${sums.ratioPrev != null ? ` · ${signo(sums.ratio - sums.ratioPrev)} pp vs ${anio - 1}` : ''}` : 'sin ratio'} />
+        <Stat k="Cuota mín" monto={sums.cuotaMin} sub={`Δ ${signo(sums.vsMin)}`} color={sums.vsMin == null ? undefined : sums.vsMin >= 0 ? theme.green : theme.orange} />
+        <Stat k="Cuota ideal" monto={sums.cuota} sub={`Δ ${signo(sums.vsIdeal)}`} color={sums.vsIdeal == null ? undefined : sums.vsIdeal >= 0 ? theme.green : theme.orange} />
+        <Stat k="Sell Out" monto={sums.so} sub={sums.ratio != null ? `ratio SO/SI ${Math.round(sums.ratio)}%${sums.ratioPrev != null ? ` · ${signo(sums.ratio - sums.ratioPrev)} pp vs ${anio - 1}` : ''}` : 'sin ratio'} />
       </FilaStats>
       <GraficaLineas datos={data.map((d) => ({ x: d.mes, m: d.m, si: d.si, so: d.so, siPrev: d.siPrev, cuota: d.cuota, cuotaMin: d.cuotaMin }))} series={series}
         formato={$c} alto={220} mesesAtenuados={atenuados} mesActivo={data.reduce((acc, d, i) => (d.si != null ? i : acc), -1)} />
@@ -103,7 +106,7 @@ export function InventarioPanel({ r, onNavegar }) {
   return (
     <Panel titulo="Inventario del cliente" meta={r.inv.semana ? `semana ${r.inv.semana} · ${r.inv.anio}` : 'sin snapshot'} acciones={onNavegar && <Boton onClick={onNavegar}>Ver detalle</Boton>}>
       <FilaStats>
-        <Stat k="Valor" v={$c(r.inv.valor)} sub={`${int(r.inv.stock)} pzs · ${int(r.inv.skus)} SKUs con stock`} />
+        <Stat k="Valor" monto={r.inv.valor} sub={`${int(r.inv.stock)} pzs · ${int(r.inv.skus)} SKUs con stock`} />
         <Stat k="Días de inventario" v={dias != null ? `${dias}d` : '—'} sub={`meta ${META_INV_DIAS}d${dias != null && dias > META_INV_DIAS ? ` · ▲${dias - META_INV_DIAS}d` : ''}`} color={dias == null ? theme.textMuted : dias > META_INV_DIAS ? theme.orange : theme.green} />
         <Stat k="Cobertura" v={dias == null ? '—' : dias <= 30 ? 'Riesgo stockout' : dias <= 90 ? 'Óptimo' : dias <= 150 ? 'Alto' : 'Sobreinventario'} color={dias == null ? theme.textMuted : dias <= 30 ? theme.red : dias <= 90 ? theme.green : theme.orange} />
         {r.inv.transito > 0 && <Stat k="Tránsito del cliente" v={`${int(r.inv.transito)} pzs`} />}
@@ -125,21 +128,23 @@ export function CobranzaPanel({ r, onNavegar }) {
   return (
     <Panel titulo="Crédito y cobranza" meta={c.corte ? `corte ${fecha(c.corte)}` : 'sin estado de cuenta'} acciones={onNavegar && <Boton onClick={onNavegar}>Ver cartera</Boton>}>
       <FilaStats>
-        <Stat k="Saldo actual" v={$c(c.total || c.saldo)} sub={`${$c(c.alDia)} al día`} />
-        <Stat k="Vencido" v={$c(c.vencido)} sub={c.total > 0 ? `${Math.round((c.vencido / c.total) * 100)}% del saldo` : ''} color={c.vencido > 0 ? theme.red : theme.green} />
-        <Stat k="Por vencer" v={$c(c.aVencer)} />
+        <Stat k="Saldo actual" monto={c.total || c.saldo} sub={<><MontoAuto v={c.alDia} chico /> al día</>} />
+        <Stat k="Vencido" monto={c.vencido} sub={c.total > 0 ? `${Math.round((c.vencido / c.total) * 100)}% del saldo` : ''} color={c.vencido > 0 ? theme.red : theme.green} />
+        <Stat k="Por vencer" monto={c.aVencer} />
         <Stat k="DSO" v={c.dso != null ? `${c.dso} d` : '—'} color={c.dso == null ? theme.textMuted : c.dso <= 60 ? theme.green : c.dso <= 90 ? theme.orange : theme.red} />
-        {c.notasCredito > 0 && <Stat k="Notas de crédito" v={$c(c.notasCredito)} />}
-        {c.cobranzaMes != null && <Stat k="Cobranza est. mes" v={$c(c.cobranzaMes)} sub="fact. + Δ saldo" />}
+        {c.notasCredito > 0 && <Stat k="Notas de crédito" monto={c.notasCredito} />}
+        {c.cobranzaMes != null && <Stat k="Cobranza est. mes" monto={c.cobranzaMes} sub="fact. + Δ saldo" />}
       </FilaStats>
+      <div data-caja>
       {tramos.map(([k, label, col]) => (
-        <div key={k} onClick={() => setAbierto(abierto === k ? null : k)} style={{ display: 'grid', gridTemplateColumns: '60px 1fr 28px 70px', gap: 8, alignItems: 'center', padding: '4px 6px', borderRadius: 6, cursor: 'pointer', fontSize: 10.5, background: abierto === k ? theme.surfaceHover : 'transparent' }}>
+        <div key={k} onClick={() => setAbierto(abierto === k ? null : k)} style={{ display: 'grid', gridTemplateColumns: '60px 1fr 28px 86px', gap: 8, alignItems: 'center', padding: '4px 6px', borderRadius: 6, cursor: 'pointer', fontSize: 10.5, background: abierto === k ? theme.surfaceHover : 'transparent' }}>
           <span style={{ color: theme.textMuted, fontWeight: 500 }}>{label}</span>
           <span style={{ height: 4, background: theme.border, borderRadius: 999, overflow: 'hidden' }}><span style={{ display: 'block', height: '100%', width: `${Math.min(100, (monto(k) / maxB) * 100)}%`, background: col, borderRadius: 999 }} /></span>
           <span style={{ fontFamily: TYPO.fontDisplay, color: theme.textMuted, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{b[k].length || '—'}</span>
-          <span style={{ fontFamily: TYPO.fontDisplay, fontWeight: 600, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{$c(monto(k))}</span>
+          <span style={{ fontFamily: TYPO.fontDisplay, fontWeight: 600, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}><MontoAuto v={monto(k)} /></span>
         </div>
       ))}
+      </div>
       {abierto && b[abierto].length > 0 && (
         <TablaCompacta dense columnas={[{ key: 'folio', label: 'Factura', align: 'left', mono: true }, { key: 'dias', label: 'Atraso', render: (f) => `${f.dias}d` }, { key: 'saldo', label: 'Saldo', render: (f) => $(f.saldo) }]} filas={b[abierto].slice(0, 3)} rowKey={(f, i) => i} />
       )}
@@ -189,7 +194,7 @@ export function MarketingPanel({ r, anio, onNavegar }) {
   const { theme } = useTheme();
   const m = r.marketing;
   return (
-    <Panel titulo="Marketing" meta={`${m.activas} activas · ${m.total} actividades ${anio} · inversión ${$c(m.inversion)}`} acciones={onNavegar && <Boton onClick={onNavegar}>Ver marketing</Boton>}>
+    <Panel titulo="Marketing" meta={<>{m.activas} activas · {m.total} actividades {anio} · inversión <Monto v={m.inversion} /></>} acciones={onNavegar && <Boton onClick={onNavegar}>Ver marketing</Boton>}>
       {m.proximas.length === 0 && <div style={{ fontSize: 11, color: theme.textMuted }}>Sin actividades próximas ni activas.</div>}
       {m.proximas.map((a) => (
         <div key={a.id} style={{ display: 'grid', gridTemplateColumns: '1fr auto auto', gap: 10, alignItems: 'center', padding: '5px 0', borderBottom: `1px solid ${theme.border}`, fontSize: 11.5 }}>
@@ -212,15 +217,15 @@ export function Secundario({ r, anio, mesActual }) {
   return (
     <Panel titulo="Proyección, brecha y reposición" meta={p.estacional ? `estacional: ${anio - 1} × ${p.growth != null ? signo((p.growth - 1) * 100) : '—'}` : 'ritmo mixto (40% YTD · 60% últimos 3 meses)'} plegable abiertoInicial={false}>
       <FilaStats>
-        <Stat k="Cuota anual" v={$c(p.cuotaAnual)} />
-        <Stat k={`Real YTD (al ${MESES[mesActual - 1]})`} v={$c(p.ytd)} sub={p.cuotaAnual > 0 ? `${Math.round((p.ytd / p.cuotaAnual) * 100)}% de la anual` : ''} />
-        <Stat k="Proyección cierre" v={$c(p.proyAnual)} sub={p.pct != null ? `${Math.round(p.pct)}% de cuota anual` : ''} color={colP} />
-        <Stat k="Brecha proyectada" v={`${p.brecha >= 0 ? '+' : ''}${$c(p.brecha)}`} sub={p.brecha < 0 && p.mesesRestantes ? `falta ${$c(p.ritmoNecesario)}/mes` : ''} color={p.brecha >= 0 ? theme.green : theme.red} />
+        <Stat k="Cuota anual" monto={p.cuotaAnual} />
+        <Stat k={`Real YTD (al ${MESES[mesActual - 1]})`} monto={p.ytd} sub={p.cuotaAnual > 0 ? `${Math.round((p.ytd / p.cuotaAnual) * 100)}% de la anual` : ''} />
+        <Stat k="Proyección cierre" monto={p.proyAnual} sub={p.pct != null ? `${Math.round(p.pct)}% de cuota anual` : ''} color={colP} />
+        <Stat k="Brecha proyectada" monto={p.brecha} signo sub={p.brecha < 0 && p.mesesRestantes ? <>falta <MontoAuto v={p.ritmoNecesario} chico />/mes</> : ''} color={p.brecha >= 0 ? theme.green : theme.red} />
       </FilaStats>
       <FilaStats>
-        <Stat k="Brecha YTD vs mín" v={`${brechaMin >= 0 ? '+' : ''}${$c(brechaMin)}`} sub={`cuota mín YTD ${$c(r.cuotaMinYtd)}`} color={brechaMin >= 0 ? theme.green : theme.red} />
-        <Stat k="Brecha YTD vs ideal" v={`${brechaIdeal >= 0 ? '+' : ''}${$c(brechaIdeal)}`} sub={`cuota ideal YTD ${$c(r.cuotaYtd)}`} color={brechaIdeal >= 0 ? theme.green : theme.red} />
-        <Stat k="Sugerido reposición" v={$c(r.sugerido.monto)} sub={`${int(r.sugerido.piezas)} pzs en ${r.sugerido.skus} SKUs · rotación 3m × 3 − stock, topado a disponible Acteck`} color={r.sugerido.monto > 0 ? theme.accent : theme.textMuted} />
+        <Stat k="Brecha YTD vs mín" monto={brechaMin} signo sub={<>cuota mín YTD <MontoAuto v={r.cuotaMinYtd} chico /></>} color={brechaMin >= 0 ? theme.green : theme.red} />
+        <Stat k="Brecha YTD vs ideal" monto={brechaIdeal} signo sub={<>cuota ideal YTD <MontoAuto v={r.cuotaYtd} chico /></>} color={brechaIdeal >= 0 ? theme.green : theme.red} />
+        <Stat k="Sugerido reposición" monto={r.sugerido.monto} sub={`${int(r.sugerido.piezas)} pzs en ${r.sugerido.skus} SKUs · rotación 3m × 3 − stock, topado a disponible Acteck`} color={r.sugerido.monto > 0 ? theme.accent : theme.textMuted} />
       </FilaStats>
     </Panel>
   );

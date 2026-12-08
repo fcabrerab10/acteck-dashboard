@@ -28,6 +28,7 @@ import FichaPO from './FichaPO';
 import { useSopEmpresa, useSopClientes } from './datos';
 import { arribosPorPo, resumenEmpresa, serieDemanda, comprarAhora, filasDetalle, COLS_DETALLE, calcularMisClientes, fraseMisClientes, mesesDesde, usdCompact, fechaCorta, cedisCorto, costoDe } from './calculo';
 import { int, N } from '../../util';
+import Monto, { MontoAuto } from '../../../components/kit/Monto';
 
 const VISTAS = [{ id: 'empresa', label: 'Empresa' }, { id: 'clientes', label: 'Mis clientes' }];
 const FILTROS = [{ id: 'todos', label: 'Todos' }, { id: 'criticos', label: 'Críticos' }, { id: 'sinPo', label: 'Sin PO' }, { id: 'acteck', label: 'Acteck' }, { id: 'balam rush', label: 'Balam Rush' }, { id: 'audive', label: 'Audive' }];
@@ -68,10 +69,10 @@ export function SopEmpresaVista({ res, serie, comprar, filas, categorias = [], s
     <>
       <HeroM eyebrow="Lo que viene" frase={res.frase} sub={res.sub} />
       <KpiGrid data-entrada-kpis style={{ marginTop: 10 }}>
-        <KpiM eyebrow={`Llega en ${mesLbl(res.mesActual)}`} big={res.mesActual.pos ? (sensible ? usdCompact(res.mesActual.usd) : pz(res.mesActual.pz)) : '—'} sub={res.mesActual.pos ? `${sensible ? `USD · ${pz(res.mesActual.pz)} · ` : ''}${res.mesActual.pos} PO` : 'nada con ETA este mes'} onClick={() => onLoQueViene?.()} />
-        <KpiM eyebrow={`Llega en ${mesLbl(res.mesSiguiente)}`} big={res.mesSiguiente.pos ? (sensible ? usdCompact(res.mesSiguiente.usd) : pz(res.mesSiguiente.pz)) : '—'} sub={res.mesSiguiente.pos ? `${sensible ? `USD · ${pz(res.mesSiguiente.pz)} · ` : ''}${res.mesSiguiente.pos} PO` : 'nada con ETA el mes siguiente'} onClick={() => onLoQueViene?.()} />
+        <KpiM eyebrow={`Llega en ${mesLbl(res.mesActual)}`} big={res.mesActual.pos ? (sensible ? <Monto v={res.mesActual.usd} /> : pz(res.mesActual.pz)) : '—'} sub={res.mesActual.pos ? `${sensible ? `USD · ${pz(res.mesActual.pz)} · ` : ''}${res.mesActual.pos} PO` : 'nada con ETA este mes'} onClick={() => onLoQueViene?.()} />
+        <KpiM eyebrow={`Llega en ${mesLbl(res.mesSiguiente)}`} big={res.mesSiguiente.pos ? (sensible ? <Monto v={res.mesSiguiente.usd} /> : pz(res.mesSiguiente.pz)) : '—'} sub={res.mesSiguiente.pos ? `${sensible ? `USD · ${pz(res.mesSiguiente.pz)} · ` : ''}${res.mesSiguiente.pos} PO` : 'nada con ETA el mes siguiente'} onClick={() => onLoQueViene?.()} />
         <KpiM eyebrow="Siguiente arribo" big={sig ? fechaCorta(sig.eta) : '—'} sub={sig ? [sig.contenedor || `PO ${sig.po}`, `${sig.nSkus} SKU${sig.nSkus === 1 ? '' : 's'}`, pz(sig.piezas), cedisCorto(sig.cedis) || null].filter(Boolean).join(' · ') : 'sin ETA'} onClick={sig ? () => onPo?.(sig) : undefined} bigColor={sig && sig.dias != null && sig.dias <= 3 ? theme.green : undefined} />
-        <KpiM eyebrow="En camino total" big={sensible ? usdCompact(res.total.usd) : pz(res.total.pz)} sub={`${sensible ? `${pz(res.total.pz)} · ` : ''}${res.total.pos} PO${res.total.vencidas ? ` · ${res.total.vencidas} vencida${res.total.vencidas === 1 ? '' : 's'}` : ''}`} bigColor={res.total.vencidas ? theme.orange : undefined} onClick={() => onLoQueViene?.()} />
+        <KpiM eyebrow="En camino total" big={sensible ? <Monto v={res.total.usd} /> : pz(res.total.pz)} sub={`${sensible ? `${pz(res.total.pz)} · ` : ''}${res.total.pos} PO${res.total.vencidas ? ` · ${res.total.vencidas} vencida${res.total.vencidas === 1 ? '' : 's'}` : ''}`} bigColor={res.total.vencidas ? theme.orange : undefined} onClick={() => onLoQueViene?.()} />
       </KpiGrid>
 
       <div style={{ padding: '0 16px', marginTop: 18 }}>
@@ -128,7 +129,7 @@ export function SopClientesVista({ res, sensible = false, puedeEditar = false, e
               <div style={{ fontSize: 11, color: theme.textMuted, marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>{c.forecastPz > 0 ? `cubierto ${int(c.cubierto)} · ${c.falta > 0 ? `faltan ${int(c.falta)} desde ${c.primerHuecoLabel}` : 'todo cubierto'}` : 'captúralo en Proyectos y forecast'}</div>
             </div>
             <div style={{ textAlign: 'right', flexShrink: 0 }}>
-              <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums', color: c.falta > 0 ? theme.text : theme.green }}>{c.falta > 0 ? (sensible && c.usd > 0 ? usdCompact(c.usd) : pz(c.falta)) : '✓'}</div>
+              <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums', color: c.falta > 0 ? theme.text : theme.green }}>{c.falta > 0 ? (sensible && c.usd > 0 ? <MontoAuto v={c.usd} /> : pz(c.falta)) : '✓'}</div>
               <div style={{ fontSize: 10.5, color: theme.textMuted }}>{c.falta > 0 ? (sensible && c.usd > 0 ? 'USD por comprar' : 'por comprar') : 'cubierto'}</div>
             </div>
           </div>

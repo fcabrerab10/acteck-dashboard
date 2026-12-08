@@ -20,6 +20,7 @@ import { resumenLista, filtrarLista, CANALES_CHIP } from './analisis/calculo';
 import { useSellInDiaCartera } from '../../modules/comercial/analisis/useAnalisisData';
 import { QuienSeMueveM, LlamarHoyM } from './analisis/RitmoM';
 import AnalisisFicha, { nombreBonito } from './AnalisisFicha';
+import Monto from '../../components/kit/Monto';
 
 const etiquetaDe = (c) => (PROPIOS.includes(c.key) ? nombreCliente(c.key) : nombreBonito(c.nombre));
 
@@ -56,7 +57,7 @@ export function ListaVista({ r, anio, mes, modo, chip, q, onChip, onQ, onAbrir, 
       <KpiGrid data-entrada-kpis style={{ marginTop: 12 }}>
         <KpiM eyebrow={modo === 'mes' ? `Activos en ${mesL.toLowerCase()}` : `Activos en ${anio}`} big={String(k.activos)} sub={`de ${k.conVentaAnio} con venta en ${anio}`} />
         <KpiM eyebrow="En riesgo" big={String(k.riesgo)} bigColor={k.riesgo ? theme.red : undefined} sub={`bajan más de 30 % vs ${anio - 1}`} />
-        <KpiM eyebrow={`Nuevos ${anio}`} big={String(k.nuevos)} sub={k.nuevos ? `${moneyCompact(k.nuevosMonto)} acumulado` : 'ninguno con primera venta'} />
+        <KpiM eyebrow={`Nuevos ${anio}`} big={String(k.nuevos)} sub={k.nuevos ? <><Monto v={k.nuevosMonto} chico /> acumulado</> : 'ninguno con primera venta'} />
         <KpiM eyebrow="Cuota de clientes" big={k.pctCuotaYtd == null ? '—' : `${Math.round(k.pctCuotaYtd)}%`} bigColor={k.pctCuotaYtd == null ? undefined : k.pctCuotaYtd >= 100 ? theme.green : k.pctCuotaYtd < 85 ? theme.orange : undefined} sub={k.conCuota ? `YTD · ${k.logran} de ${k.conCuota} con cuota la logran` : 'sin cuotas cargadas'} />
       </KpiGrid>
       <div style={{ padding: '16px 16px 8px' }}><CampoBusqueda value={q} onChange={onQ} placeholder="Cliente o canal" /></div>
@@ -70,7 +71,7 @@ export function ListaVista({ r, anio, mes, modo, chip, q, onChip, onQ, onAbrir, 
             return (
               <Fila key={c.cliente} tono={c.propio ? colorCliente(c.key, theme) : undefined} chevron={false} onClick={() => onAbrir(c)}
                 titulo={<span style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}><span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>{c.label}</span>{c.nuevo ? <span style={{ flexShrink: 0, fontSize: 10, color: theme.accent, fontFamily: TYPO.fontDisplay, fontWeight: 600, letterSpacing: '0.04em' }}>NUEVO</span> : null}</span>}
-                sub={<span>{modo === 'mes' ? `${mesL} ${moneyCompact(v)}` : `YTD ${moneyCompact(v)}`}{yoy != null ? <> · <span style={{ color: tono }}>{deltaPct(yoy)}</span> vs {anio - 1}</> : v > 0 ? ' · sin venta el año pasado' : ' · sin compra'}{modo === 'mes' && c.ytd ? ` · YTD ${moneyCompact(c.ytd)}` : ''}</span>}
+                subEnvuelve sub={<span>{modo === 'mes' ? `${mesL} ${moneyCompact(v)}` : `YTD ${moneyCompact(v)}`}{yoy != null ? <> · <span style={{ color: tono }}>{deltaPct(yoy)}</span> vs {anio - 1}</> : v > 0 ? ' · sin venta el año pasado' : ' · sin compra'}{modo === 'mes' && c.ytd ? ` · YTD ${moneyCompact(c.ytd)}` : ''}</span>}
                 trailing={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 10, flexShrink: 0 }}><MiniTrazo puntos={c.trazo6} color={tono} />{pct != null ? <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 11, fontWeight: 600, padding: '2px 7px', borderRadius: 999, background: `${theme.text}0D`, color: pct >= 100 ? theme.green : pct >= 85 ? theme.accent : theme.orange, whiteSpace: 'nowrap', minWidth: 54, textAlign: 'center' }} data-tono={tonoCuota(pct)}>{Math.round(pct)}% cuota</span> : <span style={{ fontSize: 10.5, color: theme.textSubtle || theme.textMuted, minWidth: 54, textAlign: 'center' }}>sin cuota</span>}</span>} />
             );
           })}

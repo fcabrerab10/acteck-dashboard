@@ -14,6 +14,7 @@ import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { formatMXN } from '../../../lib/utils';
 import { KpiCard, Pill, DeltaPill, Panel, Boton, Cargando, HeatCell, toast } from '../../../components/kit';
+import Monto from '../../../components/kit/Monto';
 import { textoDisponibilidad, compartir, copiar, fechaCorta, precio as fmtPrecio } from '../../../lib/whatsapp';
 import { marcaDeSku, normalizarMarca, toneMarca } from '../../../lib/marcas';
 import { tonoCobertura, etiquetaCobertura } from '../inventario/constantes';
@@ -159,15 +160,15 @@ export default function DrillSku({ sku, info = {}, anio, anioPrev, mesActual, se
       {/* 3 cifras */}
       <div style={{ display: 'grid', gridTemplateColumns: `repeat(${sensible ? 3 : 2}, minmax(0, 1fr))`, gap: 8 }}>
         <KpiCard eyebrow={`YTD ${anio} · ene–${MESES[mesActual - 1]}`} badge={yoyPz != null ? { l: `${yoyPz >= 0 ? '↑' : '↓'} ${Math.abs(yoyPz).toFixed(0)}% pz`, tone: yoyPz >= 0 ? 'green' : 'red' } : undefined}
-          big={`${fmtInt(calc.ytd.pz)} pz`} bigSmall={fmtMoneyShort(calc.ytd.m)}
-          sub={`${anioPrev}: ${fmtInt(calc.ytdPrev.pz)} pz · ${fmtMoneyShort(calc.ytdPrev.m)}${yoyM != null ? ` · monto ${yoyM >= 0 ? '↑' : '↓'} ${Math.abs(yoyM).toFixed(0)}%` : ''}`} />
+          big={`${fmtInt(calc.ytd.pz)} pz`} bigSmall={<Monto v={calc.ytd.m} chico />}
+          sub={<>{anioPrev}: {fmtInt(calc.ytdPrev.pz)} pz · <Monto v={calc.ytdPrev.m} />{yoyM != null ? ` · monto ${yoyM >= 0 ? '↑' : '↓'} ${Math.abs(yoyM).toFixed(0)}%` : ''}</>} />
         <KpiCard eyebrow="Precio promedio real · YTD" badge={difLista != null ? { l: `${difLista >= 0 ? '+' : ''}${difLista.toFixed(1)}% vs lista`, tone: difLista >= -2 ? 'green' : difLista >= -8 ? 'orange' : 'red' } : undefined}
           big={calc.precioReal != null ? fmtPrecio(calc.precioReal) : '—'} bigSmall={precioLista ? `/ ${fmtPrecio(precioLista)} lista` : undefined}
           sub={listaValida ? `Lista ${listaValida} · sin IVA` : calc.listas.length ? 'Elige una lista para comparar' : 'Sin precio de lista cargado'} />
         {sensible && (
           <KpiCard eyebrow={`MC % · YTD ${anio}`} badge={{ l: 'Sensible', tone: 'red' }}
             big={calc.mc != null ? fmtPct(calc.mc, 1) : '—'} bigColor={calc.mc == null ? theme.textMuted : calc.mc >= 25 ? (theme.green || '#34C759') : calc.mc >= 15 ? theme.text : (theme.orange || '#FF9500')}
-            sub={`Contribución / Fact. Neta · ERP${calc.erpTot.fn ? ` · Fact. Neta ${fmtMoneyShort(calc.erpTot.fn)}` : ''}`} />
+            sub={<>Contribución / Fact. Neta · ERP{calc.erpTot.fn ? <> · Fact. Neta <Monto v={calc.erpTot.fn} /></> : ''}</>} />
         )}
       </div>
 

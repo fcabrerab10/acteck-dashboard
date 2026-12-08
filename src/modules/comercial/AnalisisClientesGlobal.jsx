@@ -11,7 +11,7 @@ import { usePerfil } from '../../lib/perfilContext';
 import { puedeVerPestanaGlobal, puedeVerSensible } from '../../lib/permisos';
 import { useAlertas } from '../../lib/alertas';
 import ExportMenu from '../../components/ExportMenu';
-import { Hero, KpiCard, Pill, DeltaPill, Segmented, TablaCompacta, Panel, Cargando, ListaDetalle, Boton, AccionesCabecera, ControlesCabecera, useEnCabecera } from '../../components/kit';
+import { Hero, KpiCard, Pill, DeltaPill, Segmented, TablaCompacta, Panel, Cargando, ListaDetalle, Boton, AccionesCabecera, ControlesCabecera, useEnCabecera, Monto } from '../../components/kit';
 import { usePrefsDispositivo } from '../../lib/dispositivo';
 import { resumenLista } from './analisis/calculoLista'; // mismo motor que el celular (en riesgo · nuevos del año)
 import { moneyCompact } from '../../lib/format';
@@ -243,19 +243,19 @@ export default function AnalisisClientesGlobal({ inicial = null }) {
       {/* Seis tarjetas: en una fila si caben a 210 px (contenido ≥ 1300 px); si no, tres por fila (antes 5 + 1 huérfana en la laptop). */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(max(210px, min(calc(33.33% - 6px), calc((1300px - 100%) * 999))), 1fr))', gap: 8 }}>
         <KpiCard medida={tooltip('venta_neta')} eyebrow={`Venta neta · ${mesLbl} ${anio}`} badge={global.yoyMes != null ? { l: `${signo(global.yoyMes)} YoY`, tone: toneDe(global.yoyMes) } : undefined}
-          monto={global.mes.venta_neta} bigSmall={`vs ${money(global.mesPrev.venta_neta)}`} sub={`${mesLbl} ${anio - 1} · antes de NC y bonif. ${money(global.mes.fact_neta)}`} />
+          monto={global.mes.venta_neta} bigSmall={<>vs <Monto v={global.mesPrev.venta_neta} chico /></>} sub={<>{mesLbl} {anio - 1} · antes de NC y bonif. <Monto v={global.mes.fact_neta} /></>} />
         <KpiCard medida={tooltip('venta_neta', 'YTD')} eyebrow={`Venta neta · YTD ene–${mesLbl.toLowerCase()}`} badge={global.yoyYtd != null ? { l: `${signo(global.yoyYtd)} YoY`, tone: toneDe(global.yoyYtd) } : undefined}
-          monto={global.ytd.venta_neta} bigSmall={`vs ${money(global.ytdPrev.venta_neta)}`} sub={`mismo periodo ${anio - 1} · antes de NC y bonif. ${money(global.ytd.fact_neta)}`} />
+          monto={global.ytd.venta_neta} bigSmall={<>vs <Monto v={global.ytdPrev.venta_neta} chico /></>} sub={<>mismo periodo {anio - 1} · antes de NC y bonif. <Monto v={global.ytd.fact_neta} /></>} />
         <KpiCard medida={`${tooltip('devoluciones')} · ${tooltip('rmas')} · ${tooltip('bonificaciones')}`} eyebrow={`Dev + RMA's + bonif · ${mesLbl}`} badge={global.ajustesMes != null && global.ajustesMesPrev != null ? { l: `${signo(global.ajustesMes - global.ajustesMesPrev)} pp`, tone: global.ajustesMes - global.ajustesMesPrev <= 0 ? 'green' : 'red' } : undefined}
           big={pct(global.ajustesMes)} bigSmall="de la fact. bruta" bigColor={global.ajustesMes > 5 ? theme.red : undefined}
-          sub={`dev ${money(global.mes.devoluciones)} · NC ${money(global.mes.rmas)} · bonif ${money(global.mes.bonificaciones)}`} />
+          sub={<>dev <Monto v={global.mes.devoluciones} /> · NC <Monto v={global.mes.rmas} /> · bonif <Monto v={global.mes.bonificaciones} /></>} />
         {verSensible
           ? <KpiCard medida={tooltip('pct_muc')} eyebrow={`Margen real · YTD ${anio}`} badge={global.margenYtd != null && global.margenYtdPrev != null ? { l: `${signo(global.margenYtd - global.margenYtdPrev)} pp`, tone: toneDe(global.margenYtd - global.margenYtdPrev) } : undefined}
-              big={pct(global.margenYtd)} bigSmall={`utilidad ${money(global.ytd.utilidad_comercial)}`} sub={`${anio - 1}: ${pct(global.margenYtdPrev)} · antes de NC y bonif. ${pct(global.mcYtd)}`} />
+              big={pct(global.margenYtd)} bigSmall={<>utilidad <Monto v={global.ytd.utilidad_comercial} chico /></>} sub={`${anio - 1}: ${pct(global.margenYtdPrev)} · antes de NC y bonif. ${pct(global.mcYtd)}`} />
           : <KpiCard eyebrow="Margen · YTD" big="—" bigSmall="sensible" sub={sensibleTip} />}
         {cartera && <KpiCard eyebrow="En riesgo" badge={{ l: 'bajan más de 30 %', tone: cartera.riesgo > 0 ? 'red' : 'green' }} big={int(cartera.riesgo)} bigColor={cartera.riesgo > 0 ? theme.red : undefined}
           sub={`de ${int(cartera.conVentaAnio)} clientes con venta en el año · contra ${anio - 1} a mismo día`} />}
-        {cartera && <KpiCard eyebrow={`Nuevos en ${anio}`} badge={{ l: 'sin compra el año anterior', tone: 'blue' }} big={int(cartera.nuevos)} sub={cartera.nuevos ? `${money(cartera.nuevosMonto)} acumulado` : 'ninguno todavía'} />}
+        {cartera && <KpiCard eyebrow={`Nuevos en ${anio}`} badge={{ l: 'sin compra el año anterior', tone: 'blue' }} big={int(cartera.nuevos)} sub={cartera.nuevos ? <><Monto v={cartera.nuevosMonto} /> acumulado</> : 'ninguno todavía'} />}
       </div>
 
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>

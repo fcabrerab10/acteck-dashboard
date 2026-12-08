@@ -48,9 +48,7 @@ const fmt = {
   money: (n) => {
     if (n == null || !isFinite(n)) return '—';
     const a = Math.abs(Number(n));
-    if (a >= 1e6) return `$${compacto(n)}`;
-    if (a >= 1e3) return `$${(n / 1e3).toFixed(0)}K`;
-    return `$${Math.round(n)}`;
+    return `$${compacto(n)}`;
   },
   pct: (n) => (n == null || !isFinite(n) ? '—' : `${Math.round(n)}%`),
   int: (n) => (n == null || !isFinite(n) ? '—' : Math.round(n).toLocaleString('es-MX')),
@@ -449,7 +447,7 @@ export default function SellInClienteV2({ clienteKey }) {
           badge={pctMTD != null ? { l: `${Math.round(pctMTD)}% ideal`, tone: pctMTD >= 100 ? 'good' : pctMTD >= 85 ? 'neutral' : 'warn' } : null}
           title="vs cuota mensual"
           big={<Monto v={mesActualData.monto} />}
-          bigSmall={mesActualData.cuota?.min ? `/ ${fmt.money(mesActualData.cuota.min)} mín · ${fmt.money(mesActualData.cuota.ideal)} ideal` : ''}
+          bigSmall={mesActualData.cuota?.min ? <>/ <Monto v={mesActualData.cuota.min} chico /> mín · <Monto v={mesActualData.cuota.ideal} chico /> ideal</> : ''}
           sub={<>{fmt.int(mesActualData.piezas)} pzs · {pctMTDmin != null ? <><strong style={{ color: pctMTDmin >= 100 ? P.green : pctMTDmin >= 85 ? theme.text : P.orange, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{Math.round(pctMTDmin)}%</strong> mín</> : ''}{yoyPiezasDelta != null ? <> · <strong style={{ color: yoyPiezasDelta >= 0 ? P.green : P.red, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{yoyPiezasDelta >= 0 ? '+' : ''}{fmt.int(yoyPiezasDelta)}</strong>pz vs {anioPrev}</> : ''}</>}
           progress={pctMTD}
           progressSecondary={pctMTDmin}
@@ -459,7 +457,7 @@ export default function SellInClienteV2({ clienteKey }) {
           badge={pctYTD != null ? { l: `${Math.round(pctYTD)}% ideal`, tone: pctYTD >= 100 ? 'good' : pctYTD >= 85 ? 'neutral' : 'warn' } : null}
           title="Facturación acumulada"
           big={<Monto v={totalYTD.monto} />}
-          bigSmall={cuotaYTD.min ? `/ ${fmt.money(cuotaYTD.min)} mín · ${fmt.money(cuotaYTD.ideal)} ideal` : ''}
+          bigSmall={cuotaYTD.min ? <>/ <Monto v={cuotaYTD.min} chico /> mín · <Monto v={cuotaYTD.ideal} chico /> ideal</> : ''}
           sub={<>{fmt.int(totalYTD.piezas)} pzs · {filasSKU.length} SKUs · {pctYTDmin != null ? <><strong style={{ color: pctYTDmin >= 100 ? P.green : pctYTDmin >= 85 ? theme.text : P.orange, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{Math.round(pctYTDmin)}%</strong> mín</> : ''}</>}
           progress={pctYTD}
           progressSecondary={pctYTDmin}
@@ -470,11 +468,11 @@ export default function SellInClienteV2({ clienteKey }) {
           big={yoyMonto != null ? `${yoyMonto >= 0 ? '+' : ''}${yoyMonto.toFixed(1)}%` : '—'}
           bigColor={yoyMonto == null ? theme.text : yoyMonto >= 0 ? P.green : P.red}
           sub={<>
-            <div><strong style={{ color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{fmt.money(mesActualData.monto)}</strong> vs {fmt.money(mesActualData.prevMonto)}</div>
+            <div><strong style={{ color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}><Monto v={mesActualData.monto} chico /></strong> vs <Monto v={mesActualData.prevMonto} chico /></div>
             {yoyProyectado != null && factorProy > 1.05 && (
               <div style={{ marginTop: 2 }}>
                 Proyec. mes completo: <strong style={{ color: yoyProyectado >= 0 ? P.green : P.red, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{yoyProyectado >= 0 ? '+' : ''}{yoyProyectado.toFixed(1)}%</strong>
-                <span style={{ color: theme.textSubtle || theme.textMuted }}> ({fmt.money(sellInMesProyectado)})</span>
+                <span style={{ color: theme.textSubtle || theme.textMuted }}> (<Monto v={sellInMesProyectado} chico />)</span>
               </div>
             )}
           </>}
@@ -484,7 +482,7 @@ export default function SellInClienteV2({ clienteKey }) {
           title="vs mes anterior"
           big={momPct != null ? `${momPct >= 0 ? '+' : ''}${momPct.toFixed(1)}%` : '—'}
           bigColor={momPct == null ? theme.text : momPct >= 0 ? P.green : P.red}
-          sub={<><strong style={{ color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{fmt.money(mesActualData.monto)}</strong> vs {fmt.money(momPrevMonto)}{momPiezasDelta != null ? ` · ${momPiezasDelta >= 0 ? '+' : ''}${fmt.int(momPiezasDelta)}pz` : ''}</>}
+          sub={<><strong style={{ color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}><Monto v={mesActualData.monto} chico /></strong> vs <Monto v={momPrevMonto} chico />{momPiezasDelta != null ? ` · ${momPiezasDelta >= 0 ? '+' : ''}${fmt.int(momPiezasDelta)}pz` : ''}</>}
         />
       </div>
 
@@ -607,11 +605,11 @@ function TimelineLineal({ theme, P, data, sums, rango, onChangeRango, anio, anio
   return (
     <Panel titulo="Evolución mensual · Sell In" meta="combina trimestres para sumar"
       acciones={<SelectorTrimestres value={rango} onChange={onChangeRango} resumen={resumen} />}>
-      <div style={{ display: 'flex', gap: 12, padding: '2px 0 8px', flexWrap: 'wrap', borderBottom: `1px solid ${theme.divider || theme.border}`, marginBottom: 6 }}>
-        <SumStat theme={theme} k={<><Dot color={theme.textMuted} dashed />SI {anioPrev}</>} v={fmt.money(sums.s2025)} vColor={theme.textMuted} />
-        <SumStat theme={theme} k={<><Dot color={P.accent} />SI {anio}</>} v={fmt.money(sums.s2026)} vColor={theme.text} />
-        {!cuotaSimple && <SumStat theme={theme} k={<><Dot color={P.green} dashed />Cuota mín</>} v={fmt.money(sums.cuotaMin)} vColor={theme.text} />}
-        <SumStat theme={theme} k={<><Dot color={P.green} dashed />{cuotaSimple ? 'Cuota' : 'Cuota ideal'}</>} v={fmt.money(sums.cuota)} vColor={theme.text} />
+      <div data-caja="" style={{ display: 'flex', gap: 12, padding: '2px 0 8px', flexWrap: 'wrap', borderBottom: `1px solid ${theme.divider || theme.border}`, marginBottom: 6 }}>
+        <SumStat theme={theme} k={<><Dot color={theme.textMuted} dashed />SI {anioPrev}</>} v={<MontoAuto v={sums.s2025} />} vColor={theme.textMuted} />
+        <SumStat theme={theme} k={<><Dot color={P.accent} />SI {anio}</>} v={<MontoAuto v={sums.s2026} />} vColor={theme.text} />
+        {!cuotaSimple && <SumStat theme={theme} k={<><Dot color={P.green} dashed />Cuota mín</>} v={<MontoAuto v={sums.cuotaMin} />} vColor={theme.text} />}
+        <SumStat theme={theme} k={<><Dot color={P.green} dashed />{cuotaSimple ? 'Cuota' : 'Cuota ideal'}</>} v={<MontoAuto v={sums.cuota} />} vColor={theme.text} />
         {sums.deltaYoY != null && (
           <SumStat theme={theme} k="Δ YoY" v={`${sums.deltaYoY >= 0 ? '+' : ''}${sums.deltaYoY.toFixed(1)}%`} vColor={sums.deltaYoY >= 0 ? P.green : P.red} />
         )}

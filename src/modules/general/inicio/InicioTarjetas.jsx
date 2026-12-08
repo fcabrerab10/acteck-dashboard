@@ -8,6 +8,7 @@ import { TYPO } from '../../../lib/themeTokens';
 import { elevation } from '../../../lib/elevation';
 import { usePreferencias } from '../../../lib/preferencias';
 import { Pill, Boton, Trazo } from '../../../components/kit';
+import { MontoAuto } from '../../../components/kit/Monto';
 import { catalogo, ORDEN_DEFAULT, idsVisibles, tarjetasFuera, moverTarjeta } from './tarjetas';
 
 export { catalogo, ORDEN_DEFAULT };
@@ -116,8 +117,8 @@ export default function InicioTarjetas({ r, ve, anio, labelPeriodo, onNavegar, o
                 </div>
               ) : (
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontFamily: TYPO.fontRounded, fontSize: t.tam === 'g' ? 44 : 24, fontWeight: 600, letterSpacing: '-0.03em', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{t.big}</div>
-                  {t.sub && <div style={{ fontSize: 11.5, color: mut, marginTop: 5, fontVariantNumeric: 'tabular-nums' }}>{t.sub}</div>}
+                  <div style={{ fontFamily: TYPO.fontRounded, fontSize: t.tam === 'g' ? 44 : 24, fontWeight: 600, letterSpacing: '-0.03em', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{t.monto != null && Number.isFinite(Number(t.monto)) ? <MontoAuto v={t.monto} /> : t.big}</div>
+                  {t.sub && <div style={{ fontSize: 11.5, color: mut, marginTop: 5, fontVariantNumeric: 'tabular-nums' }}>{t.subPartes ? t.subPartes.map((p, i) => (typeof p === 'string' ? p : <MontoAuto key={i} v={p.m} chico />)) : t.sub}</div>}
                   {t.trazo && <Trazo puntos={t.trazo} h={t.trazoAlto || 22} style={{ marginTop: 6 }} />}
                   {t.progreso != null && <div style={{ marginTop: 10, height: 6, borderRadius: 999, background: 'rgba(127,127,140,0.3)', overflow: 'hidden' }}><div style={{ height: '100%', width: `${Math.min(100, Math.max(0, t.progreso))}%`, borderRadius: 999, background: t.progreso >= 100 ? theme.green : t.progreso >= 85 ? theme.accent : t.progreso >= 60 ? theme.orange : theme.red }} /></div>}
                 </div>

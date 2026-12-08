@@ -22,7 +22,7 @@ import { moneyCompact as $c, int, pct, pp, fecha } from '../../lib/format';
 import { tooltip } from '../../lib/medidas';
 import SinAcceso from '../../components/SinAcceso';
 import FrescuraPill from '../../components/FrescuraPill';
-import { Hero, KpiCard, Pill, Panel, SkeletonPantalla, Cargando, Boton } from '../../components/kit';
+import { Hero, KpiCard, Pill, Panel, SkeletonPantalla, Cargando, Boton, Monto } from '../../components/kit';
 const VisionGeneral = lazy(() => import('../comercial/VisionGeneral'));
 const RentabilidadBloque = lazy(() => import('../comercial/RentabilidadBloque'));
 import { FUENTES_INICIO, PAGINAS, MAX_ALERTAS, MESES, abrirNotificaciones, CLIENTE_NOMBRE as CLIENTE_NOMBRE_LOCAL } from './inicio/config';
@@ -170,7 +170,7 @@ export default function Inicio({ onNavegar, vistaInicial = 'hoy' }) {
           serie={so.serie.map((m) => ({ x: m.label, v: m.so || null }))}
           frase={so.total > 0 ? `${so.nCuentas} cuenta${so.nCuentas === 1 ? '' : 's'} con venta${so.cuentas[0] ? `; ${so.cuentas[0].nombre.split(' ')[0]} concentra el ${Math.round((so.cuentas[0].cur / so.total) * 100)} %` : ''}. Inventario en cuentas ${$c(so.invValor)} en ${so.invCuentas} que reportan.` : 'Sin sell out cargado en el período.'} onClick={ir(null, 'sellOut')} />
         <TarjetaNarrativa eyebrow={`Margen · ${labelPeriodo}`} medida={tooltip('pct_mc')} badge={r.dMc != null ? { l: `${pp(r.dMc)} MC`, tone: r.dMc >= 0 ? 'green' : 'red' } : undefined}
-          big={c.mc != null ? pct(c.mc) : '—'} small={`${$c(c.contribucion)} contribución`} color={theme.green} formato={(v) => pct(v)}
+          big={c.mc != null ? pct(c.mc) : '—'} small={<><Monto v={c.contribucion} chico /> contribución</>} color={theme.green} formato={(v) => pct(v)}
           serie={r.serie.map((m) => ({ x: m.label, v: m.mc }))}
           frase={`${r.dMc != null ? `${Math.abs(r.dMc).toFixed(1)} pp ${r.dMc >= 0 ? 'arriba' : 'abajo'} de ${anio - 1}; ` : ''}lost profit ${$c(c.lost)}${c.lostPct != null ? ` (${pct(c.lostPct)} de la bruta)` : ''} · utilidad comercial ${$c(c.utilidad_comercial)}.`} />
         {ve.inventario && <TarjetaNarrativa eyebrow="Inventario comercial" medida={`${tooltip('inv_actual')} — ${tooltip('dias_inv')}`} badge={{ l: inv.cobertura != null ? `${inv.cobertura} d` : 'sin ritmo', tone: coberturaTone }}

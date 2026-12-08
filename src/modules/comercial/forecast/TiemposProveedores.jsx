@@ -28,7 +28,7 @@ export default function TiemposProveedores({ ltPromedio, sensible }) {
     { key: 'piezas', label: 'Piezas', width: 78, render: (r) => fmtInt(r.piezas), sum: true, renderTotal: (v) => fmtInt(v) },
     ...(sensible ? [
       { key: 'fob_usd', label: 'FOB USD', width: 92, render: (r) => usd(r.fob_usd), sum: true, renderTotal: (v) => usd(v) },
-      { key: 'usd_por_cbm', label: '$/CBM', width: 68, render: (r) => (r.usd_por_cbm == null ? '—' : `$${Math.round(r.usd_por_cbm)}`), renderTotal: () => (tot.usdPorCbm == null ? '—' : `$${Math.round(tot.usdPorCbm)}`) },
+      { key: 'usd_por_cbm', label: '$/CBM', width: 68, render: (r) => (r.usd_por_cbm == null ? '—' : usd(Math.round(r.usd_por_cbm))), renderTotal: () => (tot.usdPorCbm == null ? '—' : usd(Math.round(tot.usdPorCbm))) },
     ] : []),
     { key: 'dias_produccion_med', label: 'Prod.', width: 58, render: (r) => dias(r.dias_produccion_med) },
     { key: 'dias_transito_med', label: 'Tránsito', width: 68, render: (r) => dias(r.dias_transito_med) },
@@ -40,7 +40,7 @@ export default function TiemposProveedores({ ltPromedio, sensible }) {
     { key: 'contenedores', label: 'Cont.', width: 56, render: (r) => fmtInt(r.contenedores), sum: true, renderTotal: (v) => fmtInt(v) },
     { key: 'cbm', label: 'CBM', width: 72, render: (r) => (r.cbm == null ? '—' : fmtInt(r.cbm)), sum: true, renderTotal: (v) => fmtInt(v) },
     ...(sensible ? [
-      { key: 'usd_por_cbm', label: '$/CBM', width: 68, render: (r) => (r.usd_por_cbm == null ? '—' : `$${Math.round(r.usd_por_cbm)}`), renderTotal: () => (totNav.usdPorCbm == null ? '—' : `$${Math.round(totNav.usdPorCbm)}`) },
+      { key: 'usd_por_cbm', label: '$/CBM', width: 68, render: (r) => (r.usd_por_cbm == null ? '—' : usd(Math.round(r.usd_por_cbm))), renderTotal: () => (totNav.usdPorCbm == null ? '—' : usd(Math.round(totNav.usdPorCbm))) },
     ] : []),
     { key: 'dias_transito_med', label: 'Tránsito', width: 72, render: (r) => dias(r.dias_transito_med) },
   ];
@@ -53,7 +53,7 @@ export default function TiemposProveedores({ ltPromedio, sensible }) {
 
   const meta = loading ? 'cargando…'
     : proveedores.length
-      ? `${fmtInt(tot.embarques)} contenedores · ${fmtInt(tot.cbm)} CBM${sensible && tot.usdPorCbm ? ` · $${Math.round(tot.usdPorCbm)}/CBM` : ''} · mediana de los ya arribados`
+      ? `${fmtInt(tot.embarques)} contenedores · ${fmtInt(tot.cbm)} CBM${sensible && tot.usdPorCbm ? ` · ${usd(Math.round(tot.usdPorCbm))}/CBM` : ''} · mediana de los ya arribados`
       : 'sin embarques en el año seleccionado';
 
   const anios = [anioActual - 2, anioActual - 1, anioActual].map((a) => ({ id: a, label: String(a) }));

@@ -78,9 +78,7 @@ const fmt = {
   money: (n) => {
     if (n == null || !isFinite(n)) return '—';
     const a = Math.abs(Number(n));
-    if (a >= 1e6) return `$${compacto(n)}`;
-    if (a >= 1e3) return `$${(n / 1e3).toFixed(0)}K`;
-    return `$${Math.round(n)}`;
+    return `$${compacto(n)}`;
   },
   pct: (n) => (n == null || !isFinite(n) ? '—' : `${Math.round(n)}%`),
   int: (n) => (n == null || !isFinite(n) ? '—' : Math.round(n).toLocaleString('es-MX')),
@@ -541,7 +539,7 @@ export default function SellOutClienteV2({ clienteKey = 'digitalife' }) {
           title="sell out del mes"
           big={<Monto v={kpis.mtdMonto} />}
           bigSmall={`${fmt.int(kpis.mtdPiezas)} pz`}
-          sub={<>{kpis.mtdPrev > 0 ? <><strong style={{ color: kpis.yoyMtd >= 0 ? P.green : P.red, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{kpis.yoyMtd >= 0 ? '+' : ''}{fmt.money(kpis.mtdMonto - kpis.mtdPrev)}</strong> vs {MESES[mesActual - 1]} {anioPrev}</> : `vs ${anioPrev} sin datos`} · {filas.length} SKUs</>}
+          sub={<>{kpis.mtdPrev > 0 ? <><strong style={{ color: kpis.yoyMtd >= 0 ? P.green : P.red, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}><Monto v={kpis.mtdMonto - kpis.mtdPrev} chico signo /></strong> vs {MESES[mesActual - 1]} {anioPrev}</> : `vs ${anioPrev} sin datos`} · {filas.length} SKUs</>}
         />
         <KpiCard theme={theme} P={P}
           eyebrow={`YTD · ${anio}`}
@@ -556,13 +554,13 @@ export default function SellOutClienteV2({ clienteKey = 'digitalife' }) {
           title="vs mes anterior"
           big={kpis.momPct != null ? `${kpis.momPct >= 0 ? '+' : ''}${kpis.momPct.toFixed(1)}%` : '—'}
           bigColor={kpis.momPct == null ? theme.text : kpis.momPct >= 0 ? P.green : P.red}
-          sub={<><strong style={{ color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{fmt.money(kpis.mtdMonto)}</strong> vs {fmt.money(kpis.momPrev)}</>}
+          sub={<><strong style={{ color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}><Monto v={kpis.mtdMonto} chico /></strong> vs <Monto v={kpis.momPrev} chico /></>}
         />
         <KpiCard theme={theme} P={P}
           eyebrow="Inv. Digitalife"
           title="stock disponible"
           big={fmt.int(invTotales.stock)}
-          bigSmall={camposInv.valor && invTotales.valor > 0 ? `pz · ${fmt.money(invTotales.valor)}` : 'pz'}
+          bigSmall={camposInv.valor && invTotales.valor > 0 ? <>pz · <Monto v={invTotales.valor} chico /></> : 'pz'}
           sub={<>{invTotales.skus} SKUs con stock · {familiasInvYTD.length} familias</>}
         />
         {ens.ytdPz > 0 && (
@@ -669,9 +667,9 @@ function TimelineLineal({ theme, P, data, sums, rango, onChangeRango, anio, anio
   return (
     <Panel titulo="Evolución mensual · Sell Out" meta="combina trimestres para sumar"
       acciones={<SelectorTrimestres value={rango} onChange={onChangeRango} resumen={resumen} />}>
-      <div style={{ display: 'flex', gap: 14, padding: '2px 0 8px', flexWrap: 'wrap', borderBottom: `1px solid ${theme.divider || theme.border}`, marginBottom: 6 }}>
-        <SumStat theme={theme} k={<><Dot color={theme.textMuted} dashed />SO {anioPrev}</>} v={fmt.money(sums.s2025)} vColor={theme.textMuted} />
-        <SumStat theme={theme} k={<><Dot color={P.accent} />SO {anio}</>} v={fmt.money(sums.s2026)} vColor={theme.text} />
+      <div data-caja="" style={{ display: 'flex', gap: 14, padding: '2px 0 8px', flexWrap: 'wrap', borderBottom: `1px solid ${theme.divider || theme.border}`, marginBottom: 6 }}>
+        <SumStat theme={theme} k={<><Dot color={theme.textMuted} dashed />SO {anioPrev}</>} v={<MontoAuto v={sums.s2025} />} vColor={theme.textMuted} />
+        <SumStat theme={theme} k={<><Dot color={P.accent} />SO {anio}</>} v={<MontoAuto v={sums.s2026} />} vColor={theme.text} />
         {sums.deltaYoY != null && (
           <SumStat theme={theme} k="Δ YoY" v={`${sums.deltaYoY >= 0 ? '+' : ''}${sums.deltaYoY.toFixed(1)}%`} vColor={sums.deltaYoY >= 0 ? P.green : P.red} />
         )}
@@ -1130,7 +1128,7 @@ function SkuDrillInline({ clienteKey, theme, P, isDark, skuRow, anio, anioPrev, 
             </p>
           </div>
           <DrillHeroStat k="Piezas YTD" v={fmt.int(stats.ytdPiezas)} s={`vs ${fmt.int(stats.prevPiezas)} en ${anioPrev}`} />
-          <DrillHeroStat k="Monto YTD" v={fmt.money(stats.ytdMonto)} s={`${stats.mesesActivos} meses activos`} />
+          <DrillHeroStat k="Monto YTD" v={<MontoAuto v={stats.ytdMonto} />} s={`${stats.mesesActivos} meses activos`} />
           <DrillHeroStat k="YoY" v={stats.yoy != null ? `${stats.yoy >= 0 ? '+' : ''}${stats.yoy.toFixed(0)}%` : '—'} s="vs 2025" valColor={stats.yoy == null ? undefined : stats.yoy >= 0 ? P.green : P.red} />
           <button onClick={(e) => { e.stopPropagation(); onClose(); }}
             style={{
@@ -1164,11 +1162,11 @@ function SkuDrillInline({ clienteKey, theme, P, isDark, skuRow, anio, anioPrev, 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, marginTop: 8, paddingTop: 8, borderTop: `1px dashed ${theme.divider || theme.border}` }}>
                 <div style={{ background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 6, padding: '6px 8px' }}>
                   <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 8.5, textTransform: 'uppercase', letterSpacing: '0.05em', color: theme.textMuted, fontWeight: 600 }}>Venta suelta YTD</div>
-                  <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 13, fontWeight: 700, color: theme.text }}>{fmt.int(stats.ytdPiezas - stats.ytdEns)} pz <span style={{ fontSize: 10, fontWeight: 500, color: theme.textMuted }}>· {fmt.money(stats.ytdMonto - stats.ytdEnsMonto)}</span></div>
+                  <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 13, fontWeight: 700, color: theme.text }}>{fmt.int(stats.ytdPiezas - stats.ytdEns)} pz <span style={{ fontSize: 10, fontWeight: 500, color: theme.textMuted }}>· <MontoAuto v={stats.ytdMonto - stats.ytdEnsMonto} /></span></div>
                 </div>
                 <div style={{ background: theme.surface, border: `1px solid ${P.purple || '#5856D6'}`, borderRadius: 6, padding: '6px 8px' }}>
                   <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 8.5, textTransform: 'uppercase', letterSpacing: '0.05em', color: P.purple || '#5856D6', fontWeight: 600 }}>En ensambles YTD · estimado</div>
-                  <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 13, fontWeight: 700, color: theme.text }}>{fmt.int(stats.ytdEns)} pz <span style={{ fontSize: 10, fontWeight: 500, color: theme.textMuted }}>· {fmt.money(stats.ytdEnsMonto)} a precio promedio</span></div>
+                  <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 13, fontWeight: 700, color: theme.text }}>{fmt.int(stats.ytdEns)} pz <span style={{ fontSize: 10, fontWeight: 500, color: theme.textMuted }}>· <MontoAuto v={stats.ytdEnsMonto} /> a precio promedio</span></div>
                 </div>
               </div>
             )}
@@ -1190,7 +1188,7 @@ function SkuDrillInline({ clienteKey, theme, P, isDark, skuRow, anio, anioPrev, 
               <div style={{ padding: '18px 4px', textAlign: 'center', color: theme.textMuted, fontSize: 10.5, fontStyle: 'italic' }}>Sin stock registrado</div>
             ) : (
               <>
-                <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(invSuc.length, 5)}, 1fr)`, gap: 5 }}>
+                <CajaMonto style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.min(invSuc.length, 5)}, minmax(0, 1fr))`, gap: 5 }}>
                   {invSuc.slice(0, 5).map((s, i) => {
                     const isTop = i === 0;
                     const label = (s.sucursal || '').slice(0, 4).toUpperCase();
@@ -1202,18 +1200,18 @@ function SkuDrillInline({ clienteKey, theme, P, isDark, skuRow, anio, anioPrev, 
                       }}>
                         <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 8.5, textTransform: 'uppercase', letterSpacing: '0.05em', color: theme.textMuted, fontWeight: 600 }}>{label}</div>
                         <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 13, fontWeight: 700, color: theme.text, marginTop: 1, letterSpacing: '-0.01em' }}>{fmt.int(s.stock)}</div>
-                        <div style={{ fontSize: 8.5, color: theme.textSubtle || theme.textMuted, fontFamily: '"SF Mono", ui-monospace, monospace' }}>{s.valor > 0 ? fmt.money(s.valor) : ''}</div>
+                        <div style={{ fontSize: 8.5, color: theme.textSubtle || theme.textMuted, fontFamily: '"SF Mono", ui-monospace, monospace' }}>{s.valor > 0 ? <Monto v={s.valor} /> : ''}</div>
                       </div>
                     );
                   })}
-                </div>
+                </CajaMonto>
                 <div style={{
                   display: 'flex', justifyContent: 'space-between', padding: '6px 0 0', marginTop: 6,
                   borderTop: `1px dashed ${theme.divider || theme.border}`,
                   fontSize: 10, color: theme.textMuted, fontFamily: '"SF Mono", ui-monospace, monospace',
                 }}>
                   <span>{invSuc.length} con stock</span>
-                  <span>Total <strong style={{ color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{fmt.int(invTotal.stock)} pz</strong>{invTotal.valor > 0 ? <> · <strong style={{ color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{fmt.money(invTotal.valor)}</strong></> : null}</span>
+                  <span>Total <strong style={{ color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{fmt.int(invTotal.stock)} pz</strong>{invTotal.valor > 0 ? <> · <strong style={{ color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}><MontoAuto v={invTotal.valor} /></strong></> : null}</span>
                 </div>
               </>
             )}
@@ -1258,7 +1256,7 @@ function EnsamblesCard({ theme, P, modelos }) {
   const th = { padding: '6px 8px', fontFamily: TYPO.fontDisplay, fontSize: 9.5, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: theme.textMuted, borderBottom: `1px solid ${theme.border}`, textAlign: 'right', whiteSpace: 'nowrap' };
   const td = { padding: '6px 8px', borderBottom: `1px solid ${theme.divider || theme.border}`, fontSize: 11.5, fontFamily: TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums', textAlign: 'right', whiteSpace: 'nowrap' };
   return (
-    <Panel titulo="Ensambles" meta={`${modelos.length} modelos · ${fmt.int(totEns)} PCs armadas · ${fmt.int(totPz)} componentes nuestros · ${fmt.money(totMonto)} estimado`} plegable abiertoInicial={false}>
+    <Panel titulo="Ensambles" meta={<>{modelos.length} modelos · {fmt.int(totEns)} PCs armadas · {fmt.int(totPz)} componentes nuestros · <Monto v={totMonto} /> estimado</>} plegable abiertoInicial={false}>
       <div style={{ fontSize: 11, color: theme.textMuted, marginBottom: 6 }}>Componentes nuestros dentro de las PCs que arma Digitalife. Las piezas ya están sumadas al sell out; el monto es estimado al precio promedio al que se vende suelto cada SKU. Clic en un modelo para ver qué lleva.</div>
       <div style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>

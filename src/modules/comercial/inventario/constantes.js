@@ -102,9 +102,7 @@ export const fmtCompact = (n) => {
   if (n == null || isNaN(n)) return '—';
   const a = Math.abs(Number(n));
   const sign = Number(n) < 0 ? '-' : '';
-  if (a >= 1e6) return sign + '$' + compacto(a);
-  if (a >= 1e3) return sign + '$' + (a / 1e3).toFixed(0) + 'K';
-  return sign + '$' + Math.round(a);
+  return sign + '$' + compacto(a);
 };
 export const fmtMoney = (n) => {
   if (n == null || isNaN(n)) return '—';

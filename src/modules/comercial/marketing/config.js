@@ -90,9 +90,7 @@ export const fmtNum = (v) => Number(v || 0).toLocaleString('es-MX');
 export const money = (n) => {
   if (n == null || !isFinite(n)) return '—';
   const a = Math.abs(Number(n)), s = n < 0 ? '−' : '';
-  if (a >= 1e6) return `${s}$${compacto(a)}`;
-  if (a >= 1e4) return `${s}$${(a / 1e3).toFixed(0)}K`;
-  return `${s}$${Math.round(a).toLocaleString('es-MX')}`;
+  return `${s}$${compacto(a)}`;
 };
 
 export const esCerrada = (a) => a.estatus === 'completado' || a.estatus === 'archivado';

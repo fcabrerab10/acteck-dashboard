@@ -19,6 +19,7 @@ import AnalisisFicha from '../AnalisisFicha';
 import { moneyCompact, int, deltaPct, MESES, N } from '../../util';
 import { useProducto360 } from './datos';
 import Abasto from './Abasto';
+import Monto from '../../../components/kit/Monto';
 
 const PROPIOS = { digitalife: 'digitalife', pcel: 'pcel', dicotech: 'dicotech' };
 // Cuarta cara «Abasto» (3.83.0): el S&OP de este SKU con sus propios datos (producto/Abasto.jsx).
@@ -62,8 +63,8 @@ export default function Producto360({ sku, cara: caraInicial = 'sellout' }) {
           sub={`Sell in ${moneyCompact(r.montoSi)} · ${int(r.piezasSi)} pz · nuestro inventario ${int(r.invPz)} pz${r.proximo ? ` · en camino ${int(r.tr?.cantidad)} pz el ${fechaCorta(r.proximo.eta)}` : ''}`} />
       </div>
       <KpiGrid data-entrada-kpis style={{ marginTop: 10 }}>
-        <KpiM eyebrow={`Sell out · ${MESES[mes - 1].toLowerCase()}`} big={r.piezasSo > 0 ? `${int(r.piezasSo)} pz` : '—'} sub={r.piezasSo > 0 ? moneyCompact(r.montoSo) : 'sin sell out reportado'} onClick={() => setCara('sellout')} />
-        <KpiM eyebrow={`Sell in · ${MESES[mes - 1].toLowerCase()}`} big={r.piezasSi > 0 ? `${int(r.piezasSi)} pz` : '—'} sub={r.piezasSi > 0 ? `${moneyCompact(r.montoSi)} · ${r.compra.compran.length} cliente${r.compra.compran.length === 1 ? '' : 's'}` : 'sin facturación'} onClick={() => setCara('sellin')} />
+        <KpiM eyebrow={`Sell out · ${MESES[mes - 1].toLowerCase()}`} big={r.piezasSo > 0 ? `${int(r.piezasSo)} pz` : '—'} sub={r.piezasSo > 0 ? <Monto v={r.montoSo} chico /> : 'sin sell out reportado'} onClick={() => setCara('sellout')} />
+        <KpiM eyebrow={`Sell in · ${MESES[mes - 1].toLowerCase()}`} big={r.piezasSi > 0 ? `${int(r.piezasSi)} pz` : '—'} sub={r.piezasSi > 0 ? <><Monto v={r.montoSi} chico /> · {r.compra.compran.length} cliente{r.compra.compran.length === 1 ? '' : 's'}</> : 'sin facturación'} onClick={() => setCara('sellin')} />
         <KpiM eyebrow="Inventario Acteck" big={`${int(r.invPz)} pz`} sub={r.semanas != null ? `${r.semanas} sem al ritmo de sell in${r.proximo ? ` · llega ${fechaCorta(r.proximo.eta)}` : ''}` : (r.proximo ? `llega ${fechaCorta(r.proximo.eta)}` : 'sin ritmo de venta')} bigColor={r.invPz <= 0 ? theme.red : r.semanas != null && r.semanas < 2 ? theme.orange : undefined} onClick={() => setCara('inventario')} />
         <KpiM eyebrow="En cuentas" big={d.invCuentas.length ? `${int(r.invCuentasPz)} pz` : '—'} sub={d.invCuentas.length ? `${r.semCuentas != null ? `${r.semCuentas} sem · ` : ''}${d.invCuentas.length} cuenta${d.invCuentas.length === 1 ? '' : 's'} reportan` : 'ninguna cuenta reporta inventario'} onClick={() => setCara('sellout')} />
       </KpiGrid>

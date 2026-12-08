@@ -15,9 +15,7 @@ const N = (v) => (v == null || v === '' || Number.isNaN(Number(v)) ? 0 : Number(
 const money = (n) => {
   if (n == null || !Number.isFinite(Number(n))) return '—';
   const v = Number(n), a = Math.abs(v), s = v < 0 ? '-' : '';
-  if (a >= 1e6) return `${s}$${compacto(a)}`;
-  if (a >= 1e3) return `${s}$${(a / 1e3).toFixed(0)} K`;
-  return `${s}$${Math.round(a)}`;
+  return `${s}$${compacto(a)}`;
 };
 const corto = (nombre) => String(nombre || '').split(' (')[0].trim();
 

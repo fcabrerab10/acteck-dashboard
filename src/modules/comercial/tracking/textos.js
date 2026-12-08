@@ -1,5 +1,6 @@
 // Tracking Pedidos V3 · constantes, formatos y textos compartibles (módulo puro, sin React).
 // Los textos de WhatsApp viven aquí (src/lib/whatsapp.js no se toca).
+import { compacto } from '../../../lib/format.js';
 
 export const CLIENTES = [
   { key: 'digitalife', nombre: 'Digitalife', tone: 'blue' },
@@ -38,9 +39,7 @@ export const fmtMoney = (n) => (n == null || !isFinite(n) ? '—' : new Intl.Num
 export const fmtMoneyShort = (n) => {
   if (n == null || !isFinite(n)) return '—';
   const a = Math.abs(n), s = n < 0 ? '-' : '';
-  if (a >= 1e6) return `${s}$${(a / 1e6).toFixed(a >= 1e7 ? 1 : 2)} mdp`;
-  if (a >= 1e3) return `${s}$${Math.round(a / 1e3)} K`;
-  return `${s}$${Math.round(a)}`;
+  return `${s}$${compacto(a)}`;   // formato abreviado acordado (lib/format.js): antes «$9.98 mdp» / «$23 K»
 };
 const MESES_CORTO = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 export const MESES_LARGO = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];

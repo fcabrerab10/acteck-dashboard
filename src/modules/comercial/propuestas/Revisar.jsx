@@ -10,6 +10,7 @@ import { Save, Share2, Copy, X, ArrowLeft, LayoutGrid } from 'lucide-react';
 import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { Hero, KpiCard, Panel, Pill, Boton, TablaCompacta, toast } from '../../../components/kit';
+import Monto, { MontoAuto } from '../../../components/kit/Monto';
 import ExportMenu from '../../../components/ExportMenu';
 import { money, moneyCompact, int, pct, fechaCorta } from '../../../lib/format';
 import { compartir, copiar } from '../../../lib/whatsapp';
@@ -144,16 +145,16 @@ export default function Revisar({ cliente, contexto, skus, propuesta, setPropues
 
   const kpis = [
     { eyebrow: 'Líneas', big: `${propuestaLista.length}`, bigSmall: 'SKUs', sub: `${int(piezas)} piezas · ${piezas > 0 ? money(total / piezas) : '—'} promedio por pieza` },
-    { eyebrow: 'Ahorro vs Mayoreo AAA', big: met.ahorroTotal > 0 ? moneyCompact(met.ahorroTotal) : '—', bigColor: met.ahorroTotal > 0 ? green : undefined, sub: met.descuentoProm != null ? `${pct(met.descuentoProm, 1)} de descuento ponderado` : 'sin precio MAAA para comparar' },
-    { eyebrow: 'Cierra el gap', big: cierraGapPct != null ? `${cierraGapPct}%` : '✓', bigColor: cierraGapPct == null || cierraGapPct >= 100 ? green : orange, sub: cierraGapPct != null ? `de ${moneyCompact(gap)} pendientes de cuota` : 'la cuota del mes ya está cubierta', progress: cierraGapPct ?? undefined },
-    { eyebrow: 'SPIFF ganado', big: spiffTotal > 0 ? money(spiffTotal) : '—', bigColor: spiffTotal > 0 ? (theme.yellow || '#FFCC00') : undefined, sub: spiffTotal > 0 ? `${spiffSkus} SKUs · ${contexto?.spiffsMeta ? `vigente hasta ${new Date(contexto.spiffsMeta.vigencia_fin).toLocaleDateString('es-MX')}` : 'Q actual'}` : 'sin SKUs con SPIFF en la propuesta' },
+    { eyebrow: 'Ahorro vs Mayoreo AAA', ...(met.ahorroTotal > 0 ? { monto: met.ahorroTotal } : { big: '—' }), bigColor: met.ahorroTotal > 0 ? green : undefined, sub: met.descuentoProm != null ? `${pct(met.descuentoProm, 1)} de descuento ponderado` : 'sin precio MAAA para comparar' },
+    { eyebrow: 'Cierra el gap', big: cierraGapPct != null ? `${cierraGapPct}%` : '✓', bigColor: cierraGapPct == null || cierraGapPct >= 100 ? green : orange, sub: cierraGapPct != null ? <>de <MontoAuto v={gap} chico /> pendientes de cuota</> : 'la cuota del mes ya está cubierta', progress: cierraGapPct ?? undefined },
+    { eyebrow: 'SPIFF ganado', ...(spiffTotal > 0 ? { monto: spiffTotal } : { big: '—' }), bigColor: spiffTotal > 0 ? (theme.yellow || '#FFCC00') : undefined, sub: spiffTotal > 0 ? `${spiffSkus} SKUs · ${contexto?.spiffsMeta ? `vigente hasta ${new Date(contexto.spiffsMeta.vigencia_fin).toLocaleDateString('es-MX')}` : 'Q actual'}` : 'sin SKUs con SPIFF en la propuesta' },
   ];
   if (sensible) kpis.splice(2, 0, { eyebrow: 'Margen ⌀ vs costo', badge: { l: 'sensible', tone: 'purple' }, big: met.margenProm != null ? pct(met.margenProm, 1) : '—', bigColor: met.margenProm != null ? margenColor(met.margenProm) : undefined, sub: met.sinCosto > 0 ? `${met.sinCosto} SKU${met.sinCosto === 1 ? '' : 's'} sin costo cargado` : 'ponderado por el total de cada línea' });
 
   const stats = [
     { k: 'Descuento ⌀', v: met.descuentoProm != null ? pct(met.descuentoProm, 1) : '—', sub: 'vs Mayoreo AAA' },
     ...(sensible ? [{ k: 'Margen ⌀', v: met.margenProm != null ? pct(met.margenProm, 1) : '—', sub: 'vs costo · sensible', color: met.margenProm != null ? margenColor(met.margenProm) : undefined }] : []),
-    { k: cierraGapPct != null ? 'Cierra gap' : 'Gap', v: cierraGapPct != null ? `${cierraGapPct}%` : 'cubierto', sub: cierraGapPct != null ? `de ${moneyCompact(gap)}` : 'cuota del mes', color: cierraGapPct == null || cierraGapPct >= 100 ? green : orange },
+    { k: cierraGapPct != null ? 'Cierra gap' : 'Gap', v: cierraGapPct != null ? `${cierraGapPct}%` : 'cubierto', sub: cierraGapPct != null ? <>de <Monto v={gap} chico /></> : 'cuota del mes', color: cierraGapPct == null || cierraGapPct >= 100 ? green : orange },
   ];
   const campo = { height: 28, background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 8, padding: '0 10px', fontFamily: TYPO.fontDisplay, fontSize: 12.5, fontWeight: 600, letterSpacing: '-0.01em', color: theme.text, outline: 'none' };
   const lbl = { fontFamily: TYPO.fontDisplay, fontSize: 9, fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', color: theme.textMuted };

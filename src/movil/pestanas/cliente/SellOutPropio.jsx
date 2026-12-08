@@ -25,6 +25,7 @@ import { categoriasDe } from '../sellout/skuAnual';
 import Producto360 from '../producto/Producto360';
 import { useEnsamblesModelo, useEnsamblesPcs } from './datos';
 import { queLeFalta, sinMovimiento, filasSkuInv, colsSkuInv, compact } from './calculo';
+import Monto from '../../../components/kit/Monto';
 
 const SEG = [{ id: 'monto', label: '$' }, { id: 'piezas', label: 'Piezas' }];
 const MESES_LARGO = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -107,7 +108,7 @@ export function SellOutPropioVista({ ck, nombre, fila, bloques = [], anio, mes, 
   const cuarta = ck === 'digitalife'
     ? { eyebrow: `Ensambles · ${anio}`, big: ens.pcs ? `${int(ens.pcs)} PCs` : '—', sub: ens.pcs ? `${int(ens.pz)} pz nuestras · ${int(ens.pedidos)} pedidos` : 'sin ensambles cargados' }
     : ck === 'pcel'
-      ? { eyebrow: 'SKUs sin movimiento', big: sinMov ? int(sinMov.total) : '—', sub: sinMov?.total ? `con stock y sin venta 3 meses · ${moneyCompact(sinMov.valor)}` : 'todo lo que tiene en piso se mueve', color: sinMov?.total ? theme.orange : undefined }
+      ? { eyebrow: 'SKUs sin movimiento', big: sinMov ? int(sinMov.total) : '—', sub: sinMov?.total ? <>con stock y sin venta 3 meses · <Monto v={sinMov.valor} chico /></> : 'todo lo que tiene en piso se mueve', color: sinMov?.total ? theme.orange : undefined }
       : { eyebrow: `Clientes activos · ${mesL.toLowerCase()}`, big: clientes ? int(clientes.activos) : '—', sub: clientes ? `${int(clientes.nuevos)} nuevos · ${int(clientes.perdidos)} perdidos` : 'sin cliente final' };
   return (
     <>
@@ -117,8 +118,8 @@ export function SellOutPropioVista({ ck, nombre, fila, bloques = [], anio, mes, 
       </div>
       <HeroM eyebrow={`${mesL} ${anio} · último mes con datos`} frase={frase} sub={`${int(fila.cantidad)} pz · ${int(skusMov)} SKUs con movimiento · ${FUENTE[ck] || ''}`} />
       <KpiGrid data-entrada-kpis style={{ marginTop: 10 }}>
-        <KpiM eyebrow={`Sell out · ${mesL.toLowerCase()}`} big={f(unidad === 'piezas' ? fila.cantidad : fila.importe)} sub={<>{fila.yoy != null ? <><span style={{ color: fila.yoy >= 0 ? theme.green : theme.red }}>{deltaPct(fila.yoy)}</span> vs {anio - 1}</> : `sin ${anio - 1}`}{fila.soSi != null ? ` · SO/SI ${(fila.soSi / 100).toFixed(1)}` : ''}</>} />
-        <KpiM eyebrow={`Inventario en ${nombre.split(' ')[0]}`} big={invValor != null ? moneyCompact(invValor) : '—'} sub={invValor != null ? [sem != null ? `${Math.round(sem)} sem · ${Math.round(sem * 7)} d` : null, invPz != null ? `${int(invPz)} pz` : null].filter(Boolean).join(' · ') : 'no reporta inventario'} />
+        <KpiM eyebrow={`Sell out · ${mesL.toLowerCase()}`} big={unidad === 'piezas' ? f(fila.cantidad) : <Monto v={fila.importe} />} sub={<>{fila.yoy != null ? <><span style={{ color: fila.yoy >= 0 ? theme.green : theme.red }}>{deltaPct(fila.yoy)}</span> vs {anio - 1}</> : `sin ${anio - 1}`}{fila.soSi != null ? ` · SO/SI ${(fila.soSi / 100).toFixed(1)}` : ''}</>} />
+        <KpiM eyebrow={`Inventario en ${nombre.split(' ')[0]}`} big={invValor != null ? <Monto v={invValor} /> : '—'} sub={invValor != null ? [sem != null ? `${Math.round(sem)} sem · ${Math.round(sem * 7)} d` : null, invPz != null ? `${int(invPz)} pz` : null].filter(Boolean).join(' · ') : 'no reporta inventario'} />
         <KpiM eyebrow="Agotados que vende" big={int(falta.agotados)} bigColor={falta.agotados > 5 ? theme.orange : falta.agotados ? theme.text : theme.green} sub={falta.agotados ? `${int(falta.riesgoMes)} pz/mes de sell out en riesgo` : 'todo lo que vende tiene stock'} />
         <KpiM eyebrow={cuarta.eyebrow} big={cuarta.big} bigColor={cuarta.color} sub={cuarta.sub} />
       </KpiGrid>

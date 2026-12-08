@@ -15,14 +15,13 @@ import { TYPO } from '../../lib/themeTokens';
 import { ArrowLeftRight, ChevronDown, ChevronRight, Copy, Check } from 'lucide-react';
 import { PRESETS, MESES, deltaPct, labelPeriodo, sumar, periodosPreset, ultimoConDatos, aniosDe, libreInicial, ajustarLibre, esMesParcial, moversDe, serieComparada, textoResumen } from './comparador/calculo';
 import { useComparadorBase, useComparadorSkus } from './comparador/datos';
+import Monto, { CajaMonto } from '../../components/kit/Monto';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 
 const money = (n) => {
   if (n == null || isNaN(n)) return '—';
   const a = Math.abs(n); const s = n < 0 ? '−' : '';
-  if (a >= 1e6) return `${s}$${compacto(a)}`;
-  if (a >= 1e3) return `${s}$${(a / 1e3).toFixed(0)}K`;
-  return `${s}$${Math.round(a).toLocaleString('es-MX')}`;
+  return `${s}$${compacto(a)}`;
 };
 const int = (n) => (n == null || isNaN(n) ? '—' : Math.round(n).toLocaleString('es-MX'));
 const pctTxt = (n, d = 1) => (n == null || isNaN(n) ? '—' : `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(d)}%`);
@@ -89,19 +88,20 @@ export default function ComparadorPeriodos({ clienteKey = null, clienteNombre = 
     const d = a - b, p = deltaPct(a, b), ok = d >= 0;
     return (
       <span style={{ ...mono, fontSize: 11, fontWeight: 600, color: ok ? green : red }}>
-        {ok ? '+' : '−'}{fmtV(Math.abs(d))}{p != null ? ` · ${pctTxt(p)}` : ''}
+        {ok ? '+' : '−'}{fmtV === money ? <Monto v={Math.abs(d)} chico /> : fmtV(Math.abs(d))}{p != null ? ` · ${pctTxt(p)}` : ''}
       </span>
     );
   };
 
+  // Los recuadros deciden JUNTOS (los mide su rejilla): completos los del periodo A y, si además caben, los de comparación.
   const Kpi = ({ k, get, fmtV, sub }) => (
     <div style={{ padding: '10px 12px', borderRadius: 12, background: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)', border }}>
       <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.09em', color: theme.textMuted, fontWeight: 600 }}>{k}</div>
-      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${totales.length}, minmax(0, 1fr))`, gap: 6, marginTop: 6 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: totales.length === 2 ? 'minmax(0, 1.25fr) minmax(0, 1fr)' : `repeat(${totales.length}, minmax(0, 1fr))`, gap: 6, marginTop: 6 }}>
         {totales.map((t, i) => (
           <div key={i} style={{ minWidth: 0 }}>
             <div style={{ fontFamily: TYPO.fontText, fontSize: 9.5, color: theme.textMuted }}>{esM3 ? periodos[i].anio : periodos[i].id}</div>
-            <div style={{ ...mono, fontSize: i === 0 ? 17 : 13, fontWeight: 600, letterSpacing: '-0.02em', color: i === 0 ? theme.text : theme.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{fmtV(get(t))}</div>
+            <div style={{ ...mono, fontSize: i === 0 ? 17 : 13, fontWeight: 600, letterSpacing: '-0.02em', color: i === 0 ? theme.text : theme.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{fmtV === money ? <Monto v={get(t)} chico={i > 0} /> : fmtV(get(t))}</div>
             {sub && <div style={{ fontFamily: TYPO.fontText, fontSize: 9.5, color: theme.textMuted }}>{sub(t)}</div>}
           </div>
         ))}
@@ -187,12 +187,12 @@ export default function ComparadorPeriodos({ clienteKey = null, clienteNombre = 
         <div style={{ padding: '18px 0', textAlign: 'center', fontSize: 11.5, color: theme.textMuted }}>Sin datos de facturación para comparar.</div>
       ) : (
         <>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 8 }}>
+          <CajaMonto style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 8 }}>
             <Kpi k="Facturación" get={(t) => t.monto} fmtV={money} />
             <Kpi k="Piezas" get={(t) => t.piezas} fmtV={int} />
             <Kpi k="Ticket promedio" get={(t) => t.ticket} fmtV={(v) => (v == null ? '—' : `$${int(v)}`)} />
             {!ocultarSensible && <Kpi k="Contribución" get={(t) => (t.hayMedidas ? t.contribucion : null)} fmtV={money} sub={(t) => (t.mc != null ? `MC ${t.mc.toFixed(1)}%` : 'sin medidas')} />}
-          </div>
+          </CajaMonto>
 
           {/* Mini gráfica · A y B lado a lado por posición de mes */}
           <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 10, fontSize: 10, color: theme.textMuted }}>

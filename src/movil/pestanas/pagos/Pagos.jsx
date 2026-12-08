@@ -26,6 +26,7 @@ import { SIL_MOVIL_PAGOS } from '../../../modules/comercial/pagosv3/siluetas';
 import DetallePago from './DetallePago';
 import CalendarioM, { fechaDe } from './CalendarioM';
 import { HojaCorreo, HojaFolio, HojaRegistrar, HojaConfirmar } from './hojas';
+import Monto, { MontoAuto, CajaMonto } from '../../../components/kit/Monto';
 
 const MotorM = lazy(() => import('./SeccionesM').then((m) => ({ default: m.MotorM })));
 const ReglasM = lazy(() => import('./SeccionesM').then((m) => ({ default: m.ReglasM })));
@@ -264,7 +265,7 @@ export default function PagosMovil({ clienteKey = null, inicial = null }) {
     <>
       <TituloGrande titulo="Pagos"
         sub={visibles.length > 1
-          ? `Las tres cuentas · ${moneyCompact(totalTres.comprometido)} este mes${totalTres.porHacer ? ` · ${totalTres.porHacer} por atender` : ' · todo al día'}${totalTres.vencidos ? ` · ${totalTres.vencidos} vencido(s)` : ''}`
+          ? <CajaMonto as="span" style={{ display: 'block', minWidth: 0 }}>Las tres cuentas · <Monto v={totalTres.comprometido} chico /> este mes{totalTres.porHacer ? ` · ${totalTres.porHacer} por atender` : ' · todo al día'}{totalTres.vencidos ? ` · ${totalTres.vencidos} vencido(s)` : ''}</CajaMonto>
           : (porHacer > 0 ? `${porHacer} por atender · desliza una fila para actuar` : 'Todo al día')} />
 
       {/* Tira de cuentas: mini resumen de las tres y selector (desliza) */}
@@ -281,9 +282,9 @@ export default function PagosMovil({ clienteKey = null, inicial = null }) {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700 }}>
                   <span style={{ width: 7, height: 7, borderRadius: 999, background: color }} />{CLIENTE_LABEL[c.key] || c.key}
                 </div>
-                <div style={{ fontVariantNumeric: 'tabular-nums', fontSize: 17, fontWeight: 600, letterSpacing: '-0.02em', marginTop: 2, lineHeight: 1.1 }}>{moneyCompact(c.comprometido)}</div>
+                <div style={{ fontVariantNumeric: 'tabular-nums', fontSize: 17, fontWeight: 600, letterSpacing: '-0.02em', marginTop: 2, lineHeight: 1.1 }}><MontoAuto v={c.comprometido} /></div>
                 <div style={{ fontSize: 10.5, color: c.vencidos ? theme.red : theme.textMuted, marginTop: 2, whiteSpace: 'nowrap' }}>
-                  {c.vencidos ? `${c.vencidos} vencido${c.vencidos > 1 ? 's' : ''}` : c.porHacer ? `${c.porHacer} por atender` : 'al día'} · fondo {moneyCompact(c.fondo)}
+                  {c.vencidos ? `${c.vencidos} vencido${c.vencidos > 1 ? 's' : ''}` : c.porHacer ? `${c.porHacer} por atender` : 'al día'} · fondo <MontoAuto v={c.fondo} chico />
                 </div>
               </button>
             );
@@ -293,12 +294,12 @@ export default function PagosMovil({ clienteKey = null, inicial = null }) {
 
       <HeroM
         eyebrow={`${CLIENTE_LABEL[clienteSel] || clienteSel} · ${MESES_LARGO[mes - 1]} ${anio}`}
-        frase={`${moneyCompact(comprometido)} comprometidos este mes`}
+        frase={<><Monto v={comprometido} /> comprometidos este mes</>}
         sub={porHacer > 0 ? `${porHacer} cosa(s) que atender · desliza una fila para actuar` : 'Nada pendiente por ahora'}
         stats={[
-          { k: 'Comprometido', v: moneyCompact(comprometido) },
-          { k: 'Pagado', v: moneyCompact(pagado) },
-          { k: 'Vence 7 d', v: moneyCompact(porVencer), color: porVencer > 0 ? theme.red : undefined },
+          { k: 'Comprometido', v: <Monto v={comprometido} /> },
+          { k: 'Pagado', v: <Monto v={pagado} /> },
+          { k: 'Vence 7 d', v: <Monto v={porVencer} />, color: porVencer > 0 ? theme.red : undefined },
         ]}
       />
 
@@ -410,8 +411,8 @@ export default function PagosMovil({ clienteKey = null, inicial = null }) {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8, padding: '0 16px 12px' }}>
               {[
                 { k: 'Saldo', v: money(fondoSel.saldo), color: N(fondoSel.saldo) < 0 ? theme.red : theme.text },
-                { k: `Abonos ${hoy.slice(0, 4)}`, v: moneyCompact(fondoSel.abonos_ytd) },
-                { k: `Cargos ${hoy.slice(0, 4)}`, v: moneyCompact(fondoSel.cargos_ytd) },
+                { k: `Abonos ${hoy.slice(0, 4)}`, v: <Monto v={fondoSel.abonos_ytd} /> },
+                { k: `Cargos ${hoy.slice(0, 4)}`, v: <Monto v={fondoSel.cargos_ytd} /> },
               ].map((x) => (
                 <div key={x.k} style={{ background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '8px 10px', minWidth: 0 }}>
                   <div style={{ fontSize: 10, color: theme.textMuted, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{x.k}</div>

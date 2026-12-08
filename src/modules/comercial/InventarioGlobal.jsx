@@ -443,7 +443,7 @@ function InventarioGlobalPantalla({ sensible }) {
         <KpiCard eyebrow={`Sobre-stock > ${COBERTURA_SOBRESTOCK} días`} badge={{ tone: resumen.sobrestock > 0 ? 'orange' : 'green', l: resumen.sobrestock > 0 ? 'Inmovilizado' : 'OK' }}
           big={fmtInt(resumen.sobrestock)} bigSmall="SKUs" bigColor={resumen.sobrestock > 0 ? theme.orange : theme.text}
           sub={resumen.sobrestock > 0
-            ? (sensible ? `${fmtCompact(resumen.valorSobre)} a costo · ${resumen.valor > 0 ? ((resumen.valorSobre / resumen.valor) * 100).toFixed(0) : 0}% del valor` : `${fmtInt(resumen.piezasSobre)} pz · ${resumen.piezas > 0 ? ((resumen.piezasSobre / resumen.piezas) * 100).toFixed(0) : 0}% de las piezas`)
+            ? (sensible ? <><Monto v={resumen.valorSobre} chico /> a costo · {resumen.valor > 0 ? ((resumen.valorSobre / resumen.valor) * 100).toFixed(0) : 0}% del valor</> : `${fmtInt(resumen.piezasSobre)} pz · ${resumen.piezas > 0 ? ((resumen.piezasSobre / resumen.piezas) * 100).toFixed(0) : 0}% de las piezas`)
             : 'sin SKUs con exceso de cobertura'}
           onClick={() => soloEstado('Sobre-stock')} style={kpiActivo('Sobre-stock')} />
         <KpiCard eyebrow={`Cambio vs cierre de ${cambioMes.mesLabel}`} badge={cambioMes.valor == null ? { tone: 'gray', l: 'sin cierre' } : { tone: cambioMes.valor > 0 ? 'orange' : 'green', l: cambioMes.valor > 0 ? 'creció' : 'bajó' }}

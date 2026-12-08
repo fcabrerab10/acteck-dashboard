@@ -8,6 +8,7 @@ import { puedeVerPestanaGlobal, puedeVerSensible } from '../../lib/permisos';
 import { useAlertas, resolverAlerta, posponerAlerta, ejecutarAccion, SEV_LABEL, NOMBRE_CLIENTE } from '../../lib/alertas';
 import { supabase } from '../../lib/supabase';
 import { Hero, KpiCard, Cargando, toast } from '../../components/kit';
+import Monto from '../../components/kit/Monto';
 import { useResumenData, useMedidasSensibles } from './resumen/datos';
 import {
   CLIENTES, CLIENTE_KEYS, opcionesPeriodo, periodoId, esPeriodoActual, labelPeriodo, hoy,
@@ -97,17 +98,17 @@ export default function ResumenClientesTab({ onDrillDown }) {
         />
         <KpiCard eyebrow="Cuota del mes" badge={{ l: consolidado.algunaDoble ? 'ideal' : 'meta', tone: 'gray' }}
           big={fmtPct(consolidado.cumplIdeal)} bigColor={colCumpl(consolidado.cumplIdeal)}
-          sub={<><strong style={{ color: theme.text }}>{fmtCompact(consolidado.siMes)}</strong> / {fmtCompact(consolidado.cuotaIdeal)}{consolidado.algunaDoble && consolidado.cumplMin != null && <> · {fmtPct(consolidado.cumplMin)} de la mínima</>}</>}
+          sub={<><strong style={{ color: theme.text }}><Monto v={consolidado.siMes} chico /></strong> / <Monto v={consolidado.cuotaIdeal} chico />{consolidado.algunaDoble && consolidado.cumplMin != null && <> · {fmtPct(consolidado.cumplMin)} de la mínima</>}</>}
           progress={consolidado.cumplIdeal ?? undefined} progressSecondary={consolidado.algunaDoble && consolidado.cumplMin != null ? Math.min(100, consolidado.cumplMin) : undefined} />
         <KpiCard eyebrow="Cobranza" badge={consolidado.saldoVencido > 0 ? { l: `${fmtPct(consolidado.pctVencido, 1)} vencido`, tone: consolidado.pctVencido > 15 ? 'red' : 'orange' } : { l: 'al día', tone: 'green' }}
           monto={consolidado.saldoVencido} bigColor={consolidado.saldoVencido > 100000 ? red : theme.text}
-          sub={<><strong style={{ color: theme.text }}>{fmtInt(consolidado.facturasAbiertas)} facturas</strong> abiertas · saldo {fmtCompact(consolidado.saldoActual)}</>} />
+          sub={<><strong style={{ color: theme.text }}>{fmtInt(consolidado.facturasAbiertas)} facturas</strong> abiertas · saldo <Monto v={consolidado.saldoActual} chico /></>} />
         <KpiCard eyebrow="Sell Out del mes" badge={consolidado.soYoY != null ? { l: `${consolidado.soYoY >= 0 ? '↑' : '↓'} ${Math.abs(consolidado.soYoY).toFixed(0)}% YoY`, tone: consolidado.soYoY >= 0 ? 'green' : 'red' } : null}
           monto={consolidado.soMes}
           sub={consolidado.siMes > 0 && consolidado.soMes > 0 ? <><strong style={{ color: theme.text }}>{fmtPct((consolidado.soMes / consolidado.siMes) * 100)}</strong> del sell in mensual</> : 'Sin sell out registrado aún'} />
         <KpiCard eyebrow="Cobertura" big={consolidado.coberturaProm != null ? `${consolidado.coberturaProm}d` : '—'}
           bigColor={consolidado.coberturaProm == null ? theme.text : consolidado.coberturaProm < 30 ? red : theme.text}
-          sub={<>Promedio de <strong style={{ color: theme.text }}>{consolidado.coberturaN} clientes</strong> · inventario {fmtCompact(consolidado.inventarioValor)}</>} />
+          sub={<>Promedio de <strong style={{ color: theme.text }}>{consolidado.coberturaN} clientes</strong> · inventario <Monto v={consolidado.inventarioValor} chico /></>} />
       </div>
 
       {/* Alertas de la central */}

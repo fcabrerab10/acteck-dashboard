@@ -17,9 +17,7 @@ const MESES_LARGO = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'jul
 const money = (n) => {
   if (n == null || !Number.isFinite(Number(n))) return '—';
   const v = Number(n), a = Math.abs(v), s = v < 0 ? '-' : '';
-  if (a >= 1e6) return `${s}$${compacto(a)}`;
-  if (a >= 1e3) return `${s}$${(a / 1e3).toFixed(0)} K`;
-  return `${s}$${Math.round(a)}`;
+  return `${s}$${compacto(a)}`;
 };
 
 /** Cuota del año: cuotas_canales TOTAL (anual / 12) y, si no hay, Σ v_cuota_global_mensual.cuota_ideal por mes. */

@@ -13,6 +13,7 @@ import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { Panel, GraficaLineas, TablaCompacta, Pill, Boton } from '../../../components/kit';
 import { serieDemanda, comprarAhora, llegadasDe, usdCompact } from './sopCalculo';
+import Monto from '../../../components/kit/Monto';
 
 const N = (v) => Number(v) || 0;
 const int = (n) => Math.round(N(n)).toLocaleString('es-MX');
@@ -49,7 +50,7 @@ export function ComprarAhoraVista({ comprar, sensible = false, puedeEditar = fal
   const { theme } = useTheme();
   const [todos, setTodos] = useState(false);
   const filas = todos ? comprar.todos : comprar.todos.slice(0, top);
-  const meta = comprar.total ? `${comprar.total} SKU${comprar.total === 1 ? '' : 's'} · ${pz(comprar.piezas)}${sensible && comprar.usd ? ` · ${usdCompact(comprar.usd)} USD` : ''} · los más urgentes primero` : 'sin sugerido a 3 meses';
+  const meta = comprar.total ? <>{comprar.total} SKU{comprar.total === 1 ? '' : 's'} · {pz(comprar.piezas)}{sensible && comprar.usd ? <> · <Monto v={comprar.usd} /> USD</> : null} · los más urgentes primero</> : 'sin sugerido a 3 meses';
   const columnas = [
     { key: 'sku', label: 'SKU', align: 'left', width: 104, render: (c) => (
       <button type="button" onClick={(e) => { e.stopPropagation(); onSku?.(c.sku); }} title={c.descripcion || c.sku}

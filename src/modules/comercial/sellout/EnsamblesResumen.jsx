@@ -11,6 +11,7 @@ import { supabase } from '../../../lib/supabase';
 import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { Panel } from '../../../components/kit';
+import { MontoAuto } from '../../../components/kit/Monto';
 import { int, moneyCompact } from '../../../lib/format';
 
 const N = (v) => Number(v) || 0;
@@ -55,7 +56,7 @@ export function EnsamblesResumenVista({ r, mes, anio, montoMes = null, cliente =
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap' }}>
           <div>
             <div style={{ ...num, fontSize: 28, fontWeight: 600, letterSpacing: '-0.03em', lineHeight: 1, color: theme.text }}>{int(r.pcs)} <span style={{ fontSize: 12, fontWeight: 400, color: theme.textMuted, letterSpacing: 0 }}>PCs{delta != null ? ` · ${delta >= 0 ? '+' : ''}${Math.round(delta)}% vs ${MES[mes - 2]}` : ''}</span></div>
-            <div style={{ ...num, fontSize: 11.5, color: theme.textMuted, marginTop: 6 }}>{r.pedidos > 0 ? `en ${int(r.pedidos)} pedidos · ` : ''}{int(r.piezas)} componentes nuestros · {r.porPc != null ? r.porPc.toFixed(1) : '—'} por PC{montoMes > 0 ? ` · ${moneyCompact(montoMes)} estimado` : ''}</div>
+            <div style={{ ...num, fontSize: 11.5, color: theme.textMuted, marginTop: 6 }}>{r.pedidos > 0 ? `en ${int(r.pedidos)} pedidos · ` : ''}{int(r.piezas)} componentes nuestros · {r.porPc != null ? r.porPc.toFixed(1) : '—'} por PC{montoMes > 0 ? <> · <MontoAuto v={montoMes} chico /> estimado</> : ''}</div>
           </div>
           <div title="PCs armadas por mes" style={{ display: 'flex', alignItems: 'flex-end', gap: 3, height: 40 }}>
             {r.serie.slice(0, mes).map((v, i) => <span key={i} title={`${MES[i]}: ${int(v)} PCs`} style={{ width: 9, height: `${Math.max(6, (v / tope) * 100)}%`, borderRadius: 3, background: i === mes - 1 ? accent : theme.border }} />)}

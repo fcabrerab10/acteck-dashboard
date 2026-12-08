@@ -13,9 +13,7 @@ export const mxn = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('es-MX
 export const mxn2 = (n) => '$' + (Number(n) || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 export const mxnCorto = (n) => {
   const v = Number(n) || 0;
-  if (Math.abs(v) >= 1e6) return `$${compacto(v)}`;
-  if (Math.abs(v) >= 1e3) return `$${Math.round(v / 1e3)} K`;
-  return mxn(v);
+  return `$${compacto(v)}`;
 };
 export const pctTxt = (n, d = 0) => `${((Number(n) || 0) * 100).toFixed(d)} %`;
 

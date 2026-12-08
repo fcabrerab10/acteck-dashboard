@@ -12,6 +12,7 @@ import { elevation } from '../../../lib/elevation';
 import { usePreferencias } from '../../../lib/preferencias';
 import { Pill } from '../../../components/kit';
 import Trazo from '../../../components/kit/Trazo';
+import { MontoAuto } from '../../../components/kit/Monto';
 import { catalogo, idsVisibles, tarjetasFuera, moverTarjeta } from '../../../modules/general/inicio/tarjetas';
 import { HojaM, ListaAgrupada, Fila, BotonGrande, Vacio } from '../../piezas';
 
@@ -62,10 +63,10 @@ function Tarjeta({ t, n, editando, mio, transform, refEl, onBajar, onTocar, onQu
         </div>
       ) : (
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontFamily: TYPO.fontRounded, fontSize: t.tam === 'g' ? 46 : 23, fontWeight: 600, letterSpacing: '-0.03em', lineHeight: 1, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.big}</div>
+          <div style={{ fontFamily: TYPO.fontRounded, fontSize: t.tam === 'g' ? 46 : 23, fontWeight: 600, letterSpacing: '-0.03em', lineHeight: 1, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.monto != null && Number.isFinite(Number(t.monto)) ? <MontoAuto v={t.monto} /> : t.big}</div>
           {/* En la tarjeta chica la pastilla baja a su propio renglón: arriba no cabe junto al título a 2 columnas. */}
           {!editando && t.pill && t.tam === 'c' && <div style={{ marginTop: 6 }}><Pill tone={t.pill.tone} size="xs">{t.pill.l}</Pill></div>}
-          {t.sub && <div style={{ fontSize: 11.5, color: mut, marginTop: 5, fontVariantNumeric: 'tabular-nums', overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{t.sub}</div>}
+          {t.sub && <div style={{ fontSize: 11.5, color: mut, marginTop: 5, fontVariantNumeric: 'tabular-nums', overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{t.subPartes ? t.subPartes.map((p, i) => (typeof p === 'string' ? p : <MontoAuto key={i} v={p.m} chico />)) : t.sub}</div>}
           {t.trazo && <Trazo puntos={t.trazo} h={t.trazoAlto || 22} style={{ marginTop: 6 }} />}
           {t.progreso != null && <div style={{ marginTop: 10, height: 6, borderRadius: 999, background: 'rgba(127,127,140,0.3)', overflow: 'hidden' }}><div style={{ height: '100%', width: `${Math.min(100, Math.max(0, t.progreso))}%`, borderRadius: 999, background: t.progreso >= 100 ? theme.green : t.progreso >= 85 ? theme.accent : t.progreso >= 60 ? theme.orange : theme.red }} /></div>}
         </div>

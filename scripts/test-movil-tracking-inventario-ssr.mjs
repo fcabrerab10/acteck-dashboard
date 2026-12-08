@@ -119,7 +119,7 @@ test('tracking · TrackingMVista renderiza hero, KPIs, Surtir hoy, embudo y la l
   assert.match(s, /OC 4500218/);
   assert.match(s, /PCEL/); assert.match(s, /Digitalife/);
   assert.match(s, /detenida/);
-  assert.match(s, /\$34 K|\$54 K|\$14 K/); // monto de la OC en la fila
+  assert.match(s, /\$34K|\$54K|\$14K/); // monto de la OC en la fila (formato abreviado acordado)
   assert.match(s, /Desliza una fila/); // hay onEnvio
   // Sin permiso de edición no se ofrece el gesto de envío.
   const s2 = render(TrackingMVista, { filas, res, surtir, backorder, hoy: HOY, onAbrir() {}, onEnvio: null, onCompartir() {} }, 'claro');

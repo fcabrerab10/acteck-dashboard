@@ -9,6 +9,7 @@ import { Upload, Settings2, RefreshCw } from 'lucide-react';
 import { useTheme } from '../../../lib/themeContext';
 import { Hero, KpiCard, Panel, Segmented, Boton, Cargando, GraficaLineas } from '../../../components/kit';
 import { resumenPropuestas } from './resumen';
+import Monto from '../../../components/kit/Monto';
 import { moneyCompact, int, pct } from '../../../lib/format';
 import Buscador from '../sellin/Buscador';
 import { normalizar, tokens as aTokens, coincide } from '../sellin/textos';
@@ -84,7 +85,7 @@ export default function Landing({ propuestas, efectividades, cargando, ocupado, 
         titulo="Cierra el mes con una propuesta ganadora."
         sub="Elige el cliente abajo y entras directo al armador con su inventario, precios y sell-out. Al exportar o compartir quedan enviadas; cuando el cliente factura, se cierran solas y ves cuánto se convirtió."
         stats={[
-          { k: 'Este mes', v: int(delMes.length), sub: `${moneyCompact(totalMes)} propuestos` },
+          { k: 'Este mes', v: int(delMes.length), sub: <><Monto v={totalMes} chico /> propuestos</> },
           { k: 'Enviadas', v: int(porEstado.enviada + porEstado.cerrada), sub: `${int(porEstado.cerrada)} cerradas` },
           { k: 'Convertido ⌀', v: convProm != null ? pct(convProm, 0) : '—', sub: conEf.length ? `${conEf.length} con ventana completa · 3 meses` : 'sin ventanas completas aún', color: convProm != null ? (convProm >= 60 ? (theme.green || '#34C759') : (theme.orange || '#FF9500')) : undefined },
         ]}>
@@ -110,7 +111,7 @@ export default function Landing({ propuestas, efectividades, cargando, ocupado, 
       </div>
 
       {prop12 > 0 && (
-        <Panel titulo="Propuesto vs facturado · 12 meses" meta={`por mes objetivo · ${moneyCompact(prop12)} propuestos · ${moneyCompact(fact12)} facturados en su ventana (${pct((fact12 / prop12) * 100, 0)})`} plegable padding="10px 12px">
+        <Panel titulo="Propuesto vs facturado · 12 meses" meta={<>por mes objetivo · <Monto v={prop12} /> propuestos · <Monto v={fact12} /> facturados en su ventana ({pct((fact12 / prop12) * 100, 0)})</>} plegable padding="10px 12px">
           <GraficaLineas datos={serie12} formato={moneyCompact} alto={190} mostrarMinMax={false}
             series={[
               { key: 'propuesto', label: 'Propuesto (enviadas + cerradas)', tipo: 'principal' },
@@ -143,7 +144,7 @@ export default function Landing({ propuestas, efectividades, cargando, ocupado, 
         const totalGrupo = g.items.reduce((s, r) => s + (Number(r.resumen?.total) || 0), 0);
         const enviadas = g.items.filter((r) => r.estado !== 'borrador').length;
         return (
-          <Panel key={g.key} titulo={g.label} meta={`${g.items.length} propuesta${g.items.length === 1 ? '' : 's'} · ${moneyCompact(totalGrupo)}${enviadas ? ` · ${enviadas} enviada${enviadas === 1 ? '' : 's'}` : ''}`} plegable>
+          <Panel key={g.key} titulo={g.label} meta={<>{g.items.length} propuesta{g.items.length === 1 ? '' : 's'} · <Monto v={totalGrupo} />{enviadas ? ` · ${enviadas} enviada${enviadas === 1 ? '' : 's'}` : ''}</>} plegable>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 10 }}>
               {g.items.map((p) => (
                 <TarjetaPropuesta key={p.id} p={p} ef={efectividades.get(p.id) || null} ocupado={ocupado}

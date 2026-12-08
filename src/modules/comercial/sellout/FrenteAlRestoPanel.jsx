@@ -6,7 +6,7 @@ import React, { useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useTheme } from '../../../lib/themeContext';
 import { useRoadmap } from '../../../lib/queries';
-import { Panel, TablaCompacta, Pill, Boton } from '../../../components/kit';
+import { Panel, TablaCompacta, Pill, Boton, MontoAuto } from '../../../components/kit';
 import { useCuentas, useDias, useMensual, useDrillInventario } from './datos';
 import { construirFilas, ultimosMeses, canalLabel } from './calculo';
 import { paresDe, oportunidades, ranking, pesoEnCanal } from './oportunidades';
@@ -79,7 +79,7 @@ export default function FrenteAlRestoPanel({ cuenta, nombre, anio, mes, corteDia
             <Dato k="Ranking" v={rank?.pos ? `${rank.pos} de ${rank.de}` : '—'} sub={movRank == null ? `${mesL.toLowerCase()} ${anio}` : movRank === 0 ? `igual que en ${MESES[(mes + 10) % 12].toLowerCase()}` : movRank > 0 ? `sube ${movRank} vs ${MESES[(mes + 10) % 12].toLowerCase()}` : `baja ${-movRank} vs ${MESES[(mes + 10) % 12].toLowerCase()}`} />
             <Dato k={`Peso en ${canalLbl}`} v={peso?.pct != null ? `${Math.round(peso.pct)} %` : '—'} sub={peso?.deltaPp != null ? `${peso.deltaPp >= 0 ? '+' : ''}${peso.deltaPp.toFixed(1)} pp vs ${anio - 1}` : 'del sell out del canal'} color={peso?.deltaPp != null ? (peso.deltaPp >= 0 ? theme.green : theme.red) : undefined} />
             <Dato k="SO/SI vs promedio" v={peso?.soSi != null ? (peso.soSi / 100).toFixed(2) : '—'} sub={peso?.soSiCanal != null ? `promedio del canal ${(peso.soSiCanal / 100).toFixed(2)}` : 'sin promedio'} color={peso?.soSi != null && peso?.soSiCanal != null ? (peso.soSi >= peso.soSiCanal ? theme.green : theme.red) : undefined} />
-            <Dato k="Oportunidades" v={oport ? `${oport.total} SKU${oport.total === 1 ? '' : 's'}` : '—'} sub={oport?.total ? `${moneyCompact(oport.importeMes)}/mes en cuentas pares` : 'nada que sus pares muevan y aquí falte'} />
+            <Dato k="Oportunidades" v={oport ? `${oport.total} SKU${oport.total === 1 ? '' : 's'}` : '—'} sub={oport?.total ? <><MontoAuto v={oport.importeMes} />/mes en cuentas pares</> : 'nada que sus pares muevan y aquí falte'} />
           </div>
           <div style={{ fontSize: 11, fontWeight: 600, color: theme.textMuted, textTransform: 'uppercase', letterSpacing: '0.07em' }}>Oportunidades · {paresNombre.length ? `mueven ${paresNombre.join(', ')} y aquí no` : 'sin cuentas pares'}</div>
           <TablaCompacta dense maxHeight={360} columnas={cols} filas={oport?.lista || []} rowKey={(o) => o.sku} vacio={skuParesQ.isLoading ? 'Calculando…' : pares.length ? 'Vende todo lo que mueven sus pares.' : 'No hay otras cuentas en su canal para comparar.'} />

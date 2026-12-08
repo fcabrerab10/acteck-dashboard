@@ -9,9 +9,7 @@ import { MESES, MESES_LARGO, canalLabel, N } from './calculo.js';
 const money = (n) => {
   if (n == null || !Number.isFinite(Number(n))) return '—';
   const v = Number(n), a = Math.abs(v), s = v < 0 ? '-' : '';
-  if (a >= 1e6) return `${s}$${compacto(a)}`;
-  if (a >= 1e3) return `${s}$${(a / 1e3).toFixed(0)} K`;
-  return `${s}$${Math.round(a)}`;
+  return `${s}$${compacto(a)}`;
 };
 const int = (n) => (n == null || !Number.isFinite(Number(n)) ? '—' : Math.round(Number(n)).toLocaleString('es-MX'));
 // «-0 %» no se pinta: una venta neta apenas negativa al arrancar el mes (notas de crédito) redondea a 0 %.

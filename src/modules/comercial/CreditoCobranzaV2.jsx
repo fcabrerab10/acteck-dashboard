@@ -21,6 +21,7 @@ import { puedeVerPestanaCliente } from '../../lib/permisos';
 import { tramosCon, tramoDe as tramoCartera, diasAtraso as diasAtrasoA, diasParaVencer as diasParaVencerA, dsoDe, agingDe } from '../../lib/cartera.js';
 import SinAcceso from '../../components/SinAcceso';
 import ExportMenu from '../../components/ExportMenu';
+import Monto, { CajaMonto } from '../../components/kit/Monto';
 import { Hero, KpiCard, Pill, Segmented, TablaCompacta, Panel, Boton, SkeletonPantalla, GraficaLineas, EASE, DUR, AccionesCabecera } from '../../components/kit';
 
 const NOMBRES_MES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
@@ -30,9 +31,7 @@ const DIA_MS = 1000 * 60 * 60 * 24;
 const fmt$ = (v) => {
   const n = Number(v || 0);
   const abs = Math.abs(n);
-  if (abs >= 1e6) return `$${compacto(n)}`;
-  if (abs >= 1e3) return `$${(n / 1e3).toFixed(0)}K`;
-  return `$${Math.round(n).toLocaleString('es-MX')}`;
+  return `$${compacto(n)}`;
 };
 const fmt$Full = (v) => '$' + Math.round(Number(v || 0)).toLocaleString('es-MX');
 
@@ -340,8 +339,8 @@ export default function CreditoCobranzaV2({ cliente, clienteKey }) {
         sub={subFrase}
         dot={saldoVencido > 0}
         stats={[
-          { k: 'Saldo actual', v: fmt$(saldoActual), sub: `${facturasConSaldo.length} factura${facturasConSaldo.length === 1 ? '' : 's'}` },
-          { k: 'Vencido', v: fmt$(saldoVencido), sub: `${pctVencido.toFixed(0)}% del saldo`, color: saldoVencido > 0 ? P.red : P.green },
+          { k: 'Saldo actual', monto: saldoActual, sub: `${facturasConSaldo.length} factura${facturasConSaldo.length === 1 ? '' : 's'}` },
+          { k: 'Vencido', monto: saldoVencido, sub: `${pctVencido.toFixed(0)}% del saldo`, color: saldoVencido > 0 ? P.red : P.green },
           { k: 'DSO', v: dso != null ? `${dso} días` : '—', sub: `vs ${PLAZO}d de plazo`, color: dsoStatus ? colorDe(dsoStatus) : undefined },
         ]}
       >
@@ -362,7 +361,7 @@ export default function CreditoCobranzaV2({ cliente, clienteKey }) {
             <KpiCard key={t.id}
               eyebrow={t.label}
               badge={{ l: filtro === t.id ? 'Filtrando' : `${pct}%`, tone: b.monto > 0 ? t.tone : 'gray' }}
-              big={b.monto > 0 ? fmt$(b.monto) : '—'}
+              big={b.monto > 0 ? <Monto v={b.monto} /> : '—'}
               bigColor={b.monto > 0 ? (t.id === '0_30' ? theme.text : col) : theme.textMuted}
               bigSmall={b.n > 0 ? `${b.n} factura${b.n === 1 ? '' : 's'}` : ''}
               sub={b.n > 0 ? `Hasta ${b.maxDias}d de atraso · ${pct}% del vencido` : 'Sin facturas en este tramo'}
@@ -376,7 +375,7 @@ export default function CreditoCobranzaV2({ cliente, clienteKey }) {
 
       {/* Vencimientos próximos + Línea de crédito y corte */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(340px, 100%), 1fr))', gap: 10, ...detStyle }}>
-        <Panel titulo="Vencimientos próximos" meta={`${fmt$(totalPorCobrar)} por cobrar en 3 meses`}>
+        <Panel titulo="Vencimientos próximos" meta={<><Monto v={totalPorCobrar} /> por cobrar en 3 meses</>}>
           <div style={{ height: 150, minWidth: 0 }}>
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={vencData} margin={{ top: 6, right: 6, left: 0, bottom: 0 }}>
@@ -390,39 +389,39 @@ export default function CreditoCobranzaV2({ cliente, clienteKey }) {
               </ComposedChart>
             </ResponsiveContainer>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: 6, marginTop: 6 }}>
+          <CajaMonto style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: 6, marginTop: 6 }}>
             {vencData.map((d, i) => (
               <div key={i} style={{ minWidth: 0 }}>
                 <div style={{ ...eyebrowStyle, color: i === 0 && d.monto > 0 ? P.red : theme.textMuted }}>{d.k}</div>
-                <div style={{ ...mono, fontSize: 14, fontWeight: 600, letterSpacing: '-0.015em', color: i === 0 && d.monto > 0 ? P.red : d.monto > 0 ? theme.text : theme.textMuted }}>{fmt$(d.monto)}</div>
+                <div style={{ ...mono, fontSize: 14, fontWeight: 600, letterSpacing: '-0.015em', color: i === 0 && d.monto > 0 ? P.red : d.monto > 0 ? theme.text : theme.textMuted }}><Monto v={d.monto} /></div>
               </div>
             ))}
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 6, marginTop: 10, paddingTop: 8, borderTop: `1px solid ${theme.divider || theme.border}` }}>
-            <StatCell theme={theme} k="Notas de crédito" v={notasCredito > 0 ? fmt$(notasCredito) : '—'} />
+          </CajaMonto>
+          <CajaMonto style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 6, marginTop: 10, paddingTop: 8, borderTop: `1px solid ${theme.divider || theme.border}` }}>
+            <StatCell theme={theme} k="Notas de crédito" v={notasCredito > 0 ? <Monto v={notasCredito} /> : '—'} />
             <StatCell theme={theme} k="Saldo / Sell In YTD" v={ratioSaldoSI != null ? `${ratioSaldoSI}%` : '—'} />
-            <StatCell theme={theme} k="A vencer" v={fmt$(saldoAVencer)} />
-          </div>
+            <StatCell theme={theme} k="A vencer" v={<Monto v={saldoAVencer} />} />
+          </CajaMonto>
         </Panel>
 
         <Panel titulo="Línea de crédito y corte" meta={estadoPrev ? `vs semana ${estadoPrev.semana}${estadoPrev.fecha_corte ? ` (${fmtFechaCorta(estadoPrev.fecha_corte)})` : ''}` : 'sin corte anterior'}
           acciones={usoStatus ? <Pill tone={TONE[usoStatus.tone]} dot>{usoStatus.label}</Pill> : <Pill tone="gray">Línea no configurada</Pill>}>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+          <CajaMonto style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
             <span style={{ ...mono, fontSize: 22, fontWeight: 600, letterSpacing: '-0.025em', lineHeight: 1, color: usoStatus ? colorDe(usoStatus) : theme.textMuted }}>{usoPct != null ? `${usoPct}%` : '—'}</span>
             <span style={{ fontSize: 11, color: theme.textMuted }}>
-              {lineaMXN > 0 ? `${fmt$(saldoActual)} de ${fmt$(lineaMXN)}` : 'Configura la línea en Configuración del cliente'}
+              {lineaMXN > 0 ? <><Monto v={saldoActual} chico /> de <Monto v={lineaMXN} chico /></> : 'Configura la línea en Configuración del cliente'}
               {lineaUSD > 0 && ` · USD ${Math.round(lineaUSD).toLocaleString('es-MX')}${tipoCambio ? ` @ ${tipoCambio.toFixed(2)}` : ''}`}
-              {lineaMXNPagare > 0 && ` · pagaré ${fmt$(lineaMXNPagare)}`}
+              {lineaMXNPagare > 0 && <> · pagaré <Monto v={lineaMXNPagare} chico /></>}
             </span>
-          </div>
+          </CajaMonto>
           <div style={{ marginTop: 8, height: 4, background: `${theme.text}0F`, borderRadius: 999, overflow: 'hidden' }}>
             <div style={{ height: '100%', width: `${Math.min(100, usoPct || 0)}%`, background: usoStatus ? colorDe(usoStatus) : theme.textMuted, borderRadius: 999, transition: `width 600ms ${EASE}` }} />
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 8, marginTop: 12, paddingTop: 10, borderTop: `1px solid ${theme.divider || theme.border}` }}>
-            <DeltaCell theme={theme} P={P} k="Saldo" v={fmt$(saldoActual)} delta={deltaSaldo} fmt={fmt$} extra={deltaSaldoPct != null ? `${deltaSaldoPct >= 0 ? '+' : '−'}${Math.abs(deltaSaldoPct)}%` : null} />
-            <DeltaCell theme={theme} P={P} k="Vencido" v={fmt$(saldoVencido)} delta={deltaVencido} fmt={fmt$} extra={vencidoStatus.label} />
+          <CajaMonto style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 8, marginTop: 12, paddingTop: 10, borderTop: `1px solid ${theme.divider || theme.border}` }}>
+            <DeltaCell theme={theme} P={P} k="Saldo" v={<Monto v={saldoActual} />} delta={deltaSaldo} fmt={fmt$} extra={deltaSaldoPct != null ? `${deltaSaldoPct >= 0 ? '+' : '−'}${Math.abs(deltaSaldoPct)}%` : null} />
+            <DeltaCell theme={theme} P={P} k="Vencido" v={<Monto v={saldoVencido} />} delta={deltaVencido} fmt={fmt$} extra={vencidoStatus.label} />
             <DeltaCell theme={theme} P={P} k="DSO" v={dso != null ? `${dso}d` : '—'} delta={deltaDso} fmt={(n) => `${n}d`} extra={dsoStatus?.label} />
-          </div>
+          </CajaMonto>
           <div style={{ marginTop: 10, fontSize: 10.5, color: theme.textMuted }}>
             Plazo de crédito {PLAZO} días{config?.aseguradora ? ` · aseguradora ${config.aseguradora}` : ''}{config?.tipo_garantia_mxn ? ` · garantía ${config.tipo_garantia_mxn}` : ''}.
           </div>
@@ -432,7 +431,7 @@ export default function CreditoCobranzaV2({ cliente, clienteKey }) {
       {/* Facturas con saldo */}
       <Panel
         titulo="Facturas con saldo"
-        meta={`${filasTabla.length} ${filasTabla.length === 1 ? 'factura' : 'facturas'} · ${fmt$(filasTabla.reduce((s, r) => s + r.saldo, 0))}`}
+        meta={<>{filasTabla.length} {filasTabla.length === 1 ? 'factura' : 'facturas'} · <Monto v={filasTabla.reduce((s, r) => s + r.saldo, 0)} /></>}
         padding="8px"
         style={detStyle}
         acciones={
@@ -552,7 +551,7 @@ function DeltaCell({ theme, P, k, v, delta, fmt, extra }) {
       <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 14, fontWeight: 600, letterSpacing: '-0.015em', color: theme.text, marginTop: 1, fontVariantNumeric: 'tabular-nums' }}>{v}</div>
       <div style={{ fontSize: 10.5, color: theme.textMuted, marginTop: 2, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
         {delta != null
-          ? <><span style={{ color: col, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{delta >= 0 ? '+' : '−'}{fmt(Math.abs(delta))}</span> vs anterior{extra ? ` · ${extra}` : ''}</>
+          ? <><span style={{ color: col, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{fmt === fmt$ ? <Monto v={delta} signo chico /> : <>{delta >= 0 ? '+' : '−'}{fmt(Math.abs(delta))}</>}</span> vs anterior{extra ? ` · ${extra}` : ''}</>
           : (extra || 'Sin comparativo')}
       </div>
     </div>

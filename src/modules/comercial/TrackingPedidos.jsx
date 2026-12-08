@@ -13,7 +13,8 @@ import { Hero, KpiCard, Panel, Segmented, Boton, Pill, Cargando, toast, Acciones
 import { compartir } from '../../lib/whatsapp';
 import { useTrackingDatos } from './tracking/datos';
 import { calcularTodo, embudo as calcEmbudo, resumen as calcResumen, backorderPorSku, surtirHoy as calcSurtir, tiemposPorCliente, facturasSinOC as calcSinOC, FILTROS_VACIOS, fraseHero, subHero, pasaFiltros } from './tracking/calculo';
-import { MESES_LARGO, META_ENTREGA, fmtInt, fmtPct, fmtMoneyShort, fmtDias, textoEstatusOC, ETAPA_LABEL } from './tracking/textos';
+import { MESES_LARGO, META_ENTREGA, fmtInt, fmtPct, fmtDias, textoEstatusOC, ETAPA_LABEL } from './tracking/textos';
+import Monto from '../../components/kit/Monto';
 import Embudo from './tracking/Embudo';
 import TablaPedidos from './tracking/TablaPedidos';
 import Backorder from './tracking/Backorder';
@@ -80,7 +81,7 @@ export default function TrackingPedidos() {
         <div data-stagger style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <Hero eyebrow={`Tracking Pedidos · ${mesTxt}`} titulo={fraseHero(res, hoy)} sub={subHero(res)}
             stats={[
-              { k: 'Abiertas', v: fmtInt(res.abiertas), sub: `${fmtMoneyShort(res.abiertasMonto)} · ${fmtInt(res.abiertasPz)} pz` },
+              { k: 'Abiertas', v: fmtInt(res.abiertas), sub: <><Monto v={res.abiertasMonto} chico /> · {fmtInt(res.abiertasPz)} pz</> },
               { k: 'Fill rate', v: fmtPct(res.fill), sub: 'facturado / pedido · 90 d' },
               { k: 'Días a entrega', v: fmtDias(res.diasEntrega), sub: `meta ${META_ENTREGA}${deltaDias != null ? ` · ${deltaDias <= 0 ? '↓' : '↑'} ${Math.abs(deltaDias).toFixed(1)} vs 90 d prev.` : ''}`, color: res.diasEntrega != null && res.diasEntrega > META_ENTREGA ? (theme.orange || '#FF9500') : undefined },
             ]}>

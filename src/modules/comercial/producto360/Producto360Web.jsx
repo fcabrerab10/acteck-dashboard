@@ -13,6 +13,7 @@ import { FileText, Calculator, ClipboardList, Plus } from 'lucide-react';
 import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { moneyCompact, isoLocal } from '../../../lib/format';
+import Monto, { MontoAuto } from '../../../components/kit/Monto';
 import { usePerfil } from '../../../lib/perfilContext';
 import { puedeVerSensible, puedeEditarPestanaGlobal } from '../../../lib/permisos';
 import { marcaDeSku, normalizarMarca } from '../../../lib/marcas';
@@ -21,7 +22,7 @@ import { HojaLateral } from '../../../components/perfil/comun';
 import CampoNumero from '../propuestas/CampoNumero';
 import { useSolicitudes } from '../forecast/useSolicitudes';
 import { porQue } from '../forecast/porQue';
-import { diasCobertura, tonoCobertura, usdCompact, fechaCorta, cedisCorto, estatusCorto, costoDe } from '../forecast/sopCalculo';
+import { diasCobertura, tonoCobertura, fechaCorta, cedisCorto, estatusCorto, costoDe } from '../forecast/sopCalculo';
 import FichaPOHoja from '../forecast/FichaPOWeb';
 import { crearDesdeCaptura } from '../../agenda5/datos';
 import { useProducto360 } from './datos';
@@ -110,7 +111,7 @@ function CaraInventario({ d, r, sensible, unidad, onUnidad, onCuenta }) {
       <Panel titulo="Nuestro inventario" meta={pz(r.invPz)} padding="12px 14px">
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px 16px' }}>
           <Dato k="Disponible" v={pz(r.invDisp)} sub="en almacenes comerciales" />
-          {sensible && <Dato k="Valor a costo promedio" v={moneyCompact(r.invValor)} sub={d.inv?.costo_promedio ? `${dinero(d.inv.costo_promedio)} por pieza` : undefined} />}
+          {sensible && <Dato k="Valor a costo promedio" v={<MontoAuto v={r.invValor} />} sub={d.inv?.costo_promedio ? `${dinero(d.inv.costo_promedio)} por pieza` : undefined} />}
           <Dato k="Cobertura" v={r.semanas != null ? `${r.semanas} sem` : '—'} color={r.semanas != null && r.semanas < 2 ? theme.red : undefined} sub={r.ritmoSi > 0 ? `ritmo ${int(r.ritmoSi)} pz/mes de sell in` : 'sin ritmo de venta'} />
           <Dato k="En camino" v={r.tr ? pz(r.tr.cantidad) : '—'} sub={r.proximo ? `próximo ${fechaCorta(r.proximo.eta)} · PO ${r.proximo.po}${r.proximo.estatus ? ` · ${estatusCorto(r.proximo.estatus)}` : ''}` : 'nada en camino'} />
         </div>
@@ -167,7 +168,7 @@ export function CaraAbasto({ row: r, arribos = [], sensible = false, puedeEditar
           <Dato k="Venta real" v={`${int(r.ritmo3m)} pz/mes`} sub="3 meses cerrados" />
           <Dato k="Stock + en camino" v={pz(inv + N(r.traCant))} sub={`${int(inv)} en stock · ${int(r.traCant)} en camino`} />
           <Dato k="Sugerido" v={sug > 0 ? pz(sug) : '—'} color={sug > 0 ? theme.orange : undefined}
-            sub={sug > 0 ? ([sensible && costoDe(r) ? `${usdCompact(sug * costoDe(r))} USD` : null, r.esConsolidado ? 'consolidado' : ppc > 0 ? `${r.contenedoresSugeridos} cnt × ${int(ppc)}` : null].filter(Boolean).join(' · ') || 'piezas exactas') : N(r.necesidadNeta) > 0 ? `necesidad ${int(r.necesidadNeta)} pz` : 'sin brecha a 3 meses'} />
+            sub={sug > 0 ? (sensible && costoDe(r) || r.esConsolidado || ppc > 0 ? <>{sensible && costoDe(r) ? <><MontoAuto v={sug * costoDe(r)} chico /> USD</> : null}{sensible && costoDe(r) && (r.esConsolidado || ppc > 0) ? ' · ' : null}{r.esConsolidado ? 'consolidado' : ppc > 0 ? `${r.contenedoresSugeridos} cnt × ${int(ppc)}` : null}</> : 'piezas exactas') : N(r.necesidadNeta) > 0 ? `necesidad ${int(r.necesidadNeta)} pz` : 'sin brecha a 3 meses'} />
           <Dato k="Proveedor" v={<span style={{ fontSize: 13 }}>{r.supplier || '—'}</span>} sub={r.ltDias ? `lead time ${Math.round(r.ltDias)} d` : undefined} />
         </div>
       </Panel>
@@ -231,8 +232,8 @@ export function Producto360Vista({ sku, d, sensible = false, cara = 'resumen', o
         <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em', lineHeight: 1.35, marginTop: 4 }}>{r.frase}</div>
       </div>
       <div data-entrada-kpis style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 8 }}>
-        <KpiCard eyebrow={`Sell out · ${mesTxt}`} big={r.piezasSo > 0 ? pz(r.piezasSo) : '—'} sub={r.piezasSo > 0 ? moneyCompact(r.montoSo) : 'sin sell out reportado'} onClick={() => onCara?.('resumen')} />
-        <KpiCard eyebrow={`Sell in · ${mesTxt}`} big={r.piezasSi > 0 ? pz(r.piezasSi) : '—'} sub={r.piezasSi > 0 ? `${moneyCompact(r.montoSi)} · ${r.compra.compran.length} cliente${r.compra.compran.length === 1 ? '' : 's'}` : 'sin facturación'} onClick={() => onCara?.('resumen')} />
+        <KpiCard eyebrow={`Sell out · ${mesTxt}`} big={r.piezasSo > 0 ? pz(r.piezasSo) : '—'} sub={r.piezasSo > 0 ? <Monto v={r.montoSo} /> : 'sin sell out reportado'} onClick={() => onCara?.('resumen')} />
+        <KpiCard eyebrow={`Sell in · ${mesTxt}`} big={r.piezasSi > 0 ? pz(r.piezasSi) : '—'} sub={r.piezasSi > 0 ? <><Monto v={r.montoSi} /> · {r.compra.compran.length} cliente{r.compra.compran.length === 1 ? '' : 's'}</> : 'sin facturación'} onClick={() => onCara?.('resumen')} />
         <KpiCard eyebrow="Inventario Acteck" big={pz(r.invPz)} bigColor={r.invPz <= 0 ? theme.red : r.semanas != null && r.semanas < 2 ? theme.orange : undefined}
           sub={r.semanas != null ? `${r.semanas} sem al ritmo de sell in${r.proximo ? ` · llega ${fechaCorta(r.proximo.eta)}` : ''}` : (r.proximo ? `llega ${fechaCorta(r.proximo.eta)}` : 'sin ritmo de venta')} onClick={() => onCara?.('inventario')} />
         <KpiCard eyebrow="En cuentas" big={d.invCuentas.length ? pz(r.invCuentasPz) : '—'} sub={d.invCuentas.length ? `${r.semCuentas != null ? `${r.semCuentas} sem · ` : ''}${d.invCuentas.length} cuenta${d.invCuentas.length === 1 ? '' : 's'} reportan` : 'ninguna cuenta reporta inventario'} onClick={() => onCara?.('inventario')} />

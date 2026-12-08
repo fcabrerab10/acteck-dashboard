@@ -9,7 +9,7 @@ import { elevation } from '../../lib/elevation';
 import Pill from './Pill';
 import Trazo from './Trazo';
 import { useCuenta } from './cuenta';
-import Monto, { CabeCtx, useCabe } from './Monto';
+import Monto, { CabeCtx, useCabe, CajaMonto } from './Monto';
 
 // `medida`: nombre oficial de la medida del director (src/lib/medidas.js → tooltip()).
 // Se pinta como title= de la tarjeta para que cualquiera pueda verificar la fórmula.
@@ -41,11 +41,15 @@ export default function KpiCard(props) {
         {badge && <Pill tone={badge.tone || 'gray'} size="xs">{badge.l ?? badge.label}</Pill>}
       </div>
       {titulo && <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 12, fontWeight: 600, letterSpacing: '-0.005em', margin: '0 0 8px', color: theme.text }}>{titulo}</div>}
-      <div className="kit-kpi-fila" style={{ display: 'flex', flexWrap: cabe ? 'wrap' : 'nowrap', alignItems: 'baseline', gap: '2px 5px', minWidth: 0 }}>
-        <div style={{ fontFamily: TYPO.fontRounded, fontSize: 23, fontWeight: 600, letterSpacing: '-0.025em', lineHeight: 1, color: bigColor || theme.text, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}><CabeCtx.Provider value={cabe}>{'monto' in props ? <Monto v={monto} /> : bigAnimado}</CabeCtx.Provider></div>
-        {bigSmall && <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 12.5, fontWeight: 500, color: theme.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0, maxWidth: '100%' }}>{bigSmall}</div>}
-      </div>
-      {sub && <div style={{ fontSize: 10.5, color: theme.textMuted, marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>{sub}</div>}
+      {/* El dato chico (`bigSmall`) puede traer <Monto chico />: decide junto con la cifra principal. */}
+      <CabeCtx.Provider value={cabe}>
+        <div className="kit-kpi-fila" style={{ display: 'flex', flexWrap: cabe ? 'wrap' : 'nowrap', alignItems: 'baseline', gap: '2px 5px', minWidth: 0 }}>
+          <div style={{ fontFamily: TYPO.fontRounded, fontSize: 23, fontWeight: 600, letterSpacing: '-0.025em', lineHeight: 1, color: bigColor || theme.text, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{'monto' in props ? <Monto v={monto} /> : bigAnimado}</div>
+          {bigSmall && <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 12.5, fontWeight: 500, color: theme.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0, maxWidth: '100%' }}>{bigSmall}</div>}
+        </div>
+      </CabeCtx.Provider>
+      {/* El renglón chico decide por su cuenta: un <Monto> ahí va completo si el renglón no crece (ni baja a otra línea). */}
+      {sub && <CajaMonto data-caja="" style={{ fontSize: 10.5, color: theme.textMuted, marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>{sub}</CajaMonto>}
       {trazo && trazo.length > 1 && <Trazo puntos={trazo} color={trazoColor} style={{ marginTop: 8 }} />}
       {progress != null && (
         <div style={{ marginTop: 8, position: 'relative', height: progressSecondary != null ? 8 : 3, background: `${theme.text}0F`, borderRadius: 999, overflow: 'hidden' }}>

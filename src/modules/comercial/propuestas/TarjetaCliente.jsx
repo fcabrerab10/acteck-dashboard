@@ -6,7 +6,8 @@ import { ArrowRight, Pencil } from 'lucide-react';
 import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { Panel, Pill, Boton } from '../../../components/kit';
-import { moneyCompact, int, relativo } from '../../../lib/format';
+import { int, relativo } from '../../../lib/format';
+import Monto, { CajaMonto } from '../../../components/kit/Monto';
 import { MES_LABEL, MES_ACTUAL, clienteColor, estadoInfo } from './constantes';
 
 export default function TarjetaCliente({ c, kpi, propuestas, ocupado, onNueva, onContinuar }) {
@@ -34,12 +35,12 @@ export default function TarjetaCliente({ c, kpi, propuestas, ocupado, onNueva, o
           </div>
           <Pill tone={k.cuota > 0 ? (pctC >= 100 ? 'green' : pctC >= 70 ? 'blue' : 'orange') : 'gray'} size="xs" style={{ marginLeft: 'auto' }}>{k.cuota > 0 ? `${pctC}% de cuota` : 'sin cuota'}</Pill>
         </div>
-        <div style={{ padding: '10px 16px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 14px' }}>
-          <div><div style={lbl}>Cuota {MES_LABEL[MES_ACTUAL.mes - 1]}</div><div style={val()}>{moneyCompact(k.cuota)}</div></div>
-          <div><div style={lbl}>Facturado</div><div style={val()}>{moneyCompact(k.facturado)}</div></div>
-          <div><div style={lbl}>Gap</div><div style={val(k.gap > 0 ? gapCol : (theme.green || '#34C759'))}>{k.gap > 0 ? moneyCompact(k.gap) : '✓ Cumplida'}</div></div>
+        <CajaMonto style={{ padding: '10px 16px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '8px 14px' }}>
+          <div><div style={lbl}>Cuota {MES_LABEL[MES_ACTUAL.mes - 1]}</div><div style={val()}><Monto v={k.cuota} /></div></div>
+          <div><div style={lbl}>Facturado</div><div style={val()}><Monto v={k.facturado} /></div></div>
+          <div><div style={lbl}>Gap</div><div style={val(k.gap > 0 ? gapCol : (theme.green || '#34C759'))}>{k.gap > 0 ? <Monto v={k.gap} /> : '✓ Cumplida'}</div></div>
           <div><div style={lbl}>Propuestas</div><div style={val()}>{int(propias.length)}</div></div>
-        </div>
+        </CajaMonto>
         <div style={{ padding: '0 16px 10px', fontSize: 10.5, color: theme.textMuted, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', minHeight: 18 }}>
           {ult ? <>Última: <Pill tone={est.tone} size="xs">{est.label}</Pill> {ult.nombre || 'Sin nombre'} · {ult.resumen?.skus || 0} SKUs · {relativo(ult.updatedAt || ult.tstamp)}</> : 'Sin propuestas previas'}
         </div>

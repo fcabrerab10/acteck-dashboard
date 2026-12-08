@@ -65,6 +65,12 @@ export const fmtMoney = (n) => {
   const dec = Math.abs(v - Math.round(v)) < 0.005 ? 0 : 2;
   return (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('es-MX', { minimumFractionDigits: dec, maximumFractionDigits: dec });
 };
+/** Totales (monto dejado en la mesa, venta mensual): pesos cerrados, sin centavos. */
+export const fmtMoney0 = (n) => {
+  if (n == null || !isFinite(Number(n))) return '—';
+  const v = Math.round(Number(n));
+  return (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('es-MX');
+};
 export const fmtPctDelta = (n, d = 1) => (n == null || !isFinite(n) ? '—' : `${n > 0 ? '+' : ''}${n.toFixed(d)}%`);
 export const periodoLbl = (anio, mes) => (anio && mes ? `${['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'][mes - 1]} ${String(anio).slice(-2)}` : '—');
 

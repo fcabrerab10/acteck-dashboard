@@ -13,6 +13,7 @@ import { TYPO } from '../../../lib/themeTokens';
 import { copiar } from '../../../lib/whatsapp';
 import { KpiM, KpiGrid, Skeleton, HojaM, BotonGrande, ListaAgrupada, Fila, GraficaScrub, LeyendaScrub, Pill, TituloSeccionM, toast } from '../../piezas';
 import { moneyCompact, int, money } from '../../util';
+import Monto from '../../../components/kit/Monto';
 import { PRESETS, MESES, deltaPct, labelPeriodo, comparar, ajustarLibre, moversDe, serieComparada, textoResumen } from '../../../modules/comercial/comparador/calculo';
 import { useComparadorBase, useComparadorSkus } from '../../../modules/comercial/comparador/datos';
 
@@ -64,10 +65,11 @@ export function ComparadorVista({ c, preset = 'ytd', onPreset, onPeriodo, sensib
   const kpi = (eyebrow, get, fmt, extra) => {
     const a = get(A), b = get(B);
     const d = a != null && b != null ? a - b : null, p = a != null && b != null ? deltaPct(a, b) : null;
+    const din = fmt === moneyCompact;                    // dinero: la tarjeta mide y decide completo o abreviado
     return (
-      <KpiM eyebrow={eyebrow} big={a == null ? '—' : fmt(a)}
+      <KpiM eyebrow={eyebrow} big={a == null ? '—' : din ? <Monto v={a} /> : fmt(a)}
         pill={pctTxt(p) ? { tone: p >= 0 ? 'green' : 'red', label: pctTxt(p) } : undefined}
-        sub={<>B {b == null ? '—' : fmt(b)}{d != null ? <> · <span style={{ color: d >= 0 ? theme.green : theme.red }}>{signo(d, fmt)}</span></> : null}{extra ? ` · ${extra}` : ''}</>} />
+        sub={<>B {b == null ? '—' : din ? <Monto v={b} chico /> : fmt(b)}{d != null ? <> · <span style={{ color: d >= 0 ? theme.green : theme.red }}>{din ? <Monto v={d} signo chico /> : signo(d, fmt)}</span></> : null}{extra ? ` · ${extra}` : ''}</>} />
     );
   };
   const selector = (id, p, color) => (
@@ -103,7 +105,7 @@ export function ComparadorVista({ c, preset = 'ytd', onPreset, onPeriodo, sensib
         {kpi('Ticket promedio · A', (t) => t.ticket, (v) => `$${int(v)}`)}
         {sensible
           ? kpi('Contribución · A', (t) => (t.hayMedidas ? t.contribucion : null), moneyCompact, A.mc != null && B.mc != null ? `MC ${A.mc.toFixed(1)}% vs ${B.mc.toFixed(1)}%` : null)
-          : <KpiM eyebrow="Diferencia A − B" big={signo(A.monto - B.monto, moneyCompact)} bigColor={A.monto - B.monto >= 0 ? theme.green : theme.red} sub={`${labelPeriodo(pA)} vs ${labelPeriodo(pB)}`} />}
+          : <KpiM eyebrow="Diferencia A − B" big={<Monto v={A.monto - B.monto} signo />} bigColor={A.monto - B.monto >= 0 ? theme.green : theme.red} sub={`${labelPeriodo(pA)} vs ${labelPeriodo(pB)}`} />}
       </KpiGrid>
 
       {serie.length > 1 && (

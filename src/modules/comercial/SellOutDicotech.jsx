@@ -84,9 +84,7 @@ const fmt = {
   money: (n) => {
     if (n == null || !isFinite(n)) return '—';
     const a = Math.abs(Number(n));
-    if (a >= 1e6) return `$${compacto(n)}`;
-    if (a >= 1e3) return `$${(n / 1e3).toFixed(0)}K`;
-    return `$${Math.round(n)}`;
+    return `$${compacto(n)}`;
   },
   moneyFull: (n) => {
     if (n == null || !isFinite(n)) return '—';
@@ -774,11 +772,11 @@ export default function SellOutDicotech({ clienteKey = 'dicotech' }) {
           bigSmall={kpis.mtdTx > 0 ? `${fmt.int(kpis.mtdTx)} tx` : `${fmt.int(kpis.mtdPiezas)} pz`}
           sub={<>
             {kpis.esProyectado ? (
-              <>Proyección mes completo: <strong style={{ color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{fmt.money(kpis.mtdMontoProy)}</strong>
-                {kpis.mtdPrev > 0 && <> vs {fmt.money(kpis.mtdPrev)} en {MESES[mesActual - 1]} {anioPrev}</>}
+              <>Proyección mes completo: <strong style={{ color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}><Monto v={kpis.mtdMontoProy} chico /></strong>
+                {kpis.mtdPrev > 0 && <> vs <Monto v={kpis.mtdPrev} chico /> en {MESES[mesActual - 1]} {anioPrev}</>}
               </>
             ) : (
-              <>{kpis.mtdPrev > 0 ? <><strong style={{ color: (kpis.yoyMtd || 0) >= 0 ? P.green : P.red, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{(kpis.yoyMtd || 0) >= 0 ? '+' : ''}{fmt.money(kpis.mtdMonto - kpis.mtdPrev)}</strong> vs {MESES[mesActual - 1]} {anioPrev}</> : `vs ${anioPrev} sin datos`}
+              <>{kpis.mtdPrev > 0 ? <><strong style={{ color: (kpis.yoyMtd || 0) >= 0 ? P.green : P.red, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}><Monto v={kpis.mtdMonto - kpis.mtdPrev} chico signo /></strong> vs {MESES[mesActual - 1]} {anioPrev}</> : `vs ${anioPrev} sin datos`}
                 {kpis.momPct != null && <> · <strong style={{ color: kpis.momPct >= 0 ? P.green : P.red, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{kpis.momPct >= 0 ? '+' : ''}{kpis.momPct.toFixed(1)}%</strong> MoM</>}
               </>
             )}
@@ -790,7 +788,7 @@ export default function SellOutDicotech({ clienteKey = 'dicotech' }) {
           title="Facturado a consumidor"
           big={<Monto v={kpis.ytdMonto} />}
           bigSmall={kpis.ytdTx > 0 ? `${fmt.int(kpis.ytdTx)} tx` : `${fmt.int(kpis.ytdPiezas)} pz`}
-          sub={<>{filas.length} SKUs vendidos · {familiasSOYTD.length} familias{sucursalesYTD[0] ? <> · Top <strong style={{ color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{sucursalesYTD[0].label}</strong> {fmt.money(sucursalesYTD[0].monto)}</> : null}</>}
+          sub={<>{filas.length} SKUs vendidos · {familiasSOYTD.length} familias{sucursalesYTD[0] ? <> · Top <strong style={{ color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{sucursalesYTD[0].label}</strong> <Monto v={sucursalesYTD[0].monto} chico /></> : null}</>}
         />
         {/* KPI NUEVO: Ticket promedio */}
         <KpiCard theme={theme} P={P}
@@ -825,10 +823,9 @@ export default function SellOutDicotech({ clienteKey = 'dicotech' }) {
           title="Stock del cliente"
           big={fmt.int(invTotales.piezas)}
           bigColor={P.orange}
-          bigSmall="pz"
+          bigSmall={camposInv.valor && invTotales.valor > 0 ? <>pz · <Monto v={invTotales.valor} chico /></> : 'pz'}
           sub={<>
-            {camposInv.valor && invTotales.valor > 0 && <><strong style={{ color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{fmt.money(invTotales.valor)}</strong> valor</>}
-            {invTotales.skus > 0 && <> · {fmt.int(invTotales.skus)} SKUs</>}
+            {invTotales.skus > 0 && <>{fmt.int(invTotales.skus)} SKUs</>}
             {kpis.mtdTx > 0 && invTotales.piezas > 0 && (
               <> · <strong style={{ color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{(invTotales.piezas / (kpis.mtdPiezas > 0 ? kpis.mtdPiezas : 1)).toFixed(1)}×</strong> meses de venta</>
             )}
@@ -952,9 +949,9 @@ function TimelineLineal({ theme, P, data, sums, rango, onChangeRango, anio, anio
   return (
     <Panel titulo="Evolución mensual · Sell Out" meta="combina trimestres para sumar"
       acciones={<SelectorTrimestres value={rango} onChange={onChangeRango} resumen={resumen} />}>
-      <div style={{ display: 'flex', gap: 14, padding: '2px 0 8px', flexWrap: 'wrap', borderBottom: `1px solid ${theme.divider || theme.border}`, marginBottom: 6 }}>
-        <SumStat theme={theme} k={<><Dot color={theme.textMuted} dashed />SO {anioPrev}</>} v={fmt.money(sums.s2025)} vColor={theme.textMuted} />
-        <SumStat theme={theme} k={<><Dot color={P.accent} />SO {anio}</>} v={fmt.money(sums.s2026)} vColor={theme.text} />
+      <div data-caja="" style={{ display: 'flex', gap: 14, padding: '2px 0 8px', flexWrap: 'wrap', borderBottom: `1px solid ${theme.divider || theme.border}`, marginBottom: 6 }}>
+        <SumStat theme={theme} k={<><Dot color={theme.textMuted} dashed />SO {anioPrev}</>} v={<MontoAuto v={sums.s2025} />} vColor={theme.textMuted} />
+        <SumStat theme={theme} k={<><Dot color={P.accent} />SO {anio}</>} v={<MontoAuto v={sums.s2026} />} vColor={theme.text} />
         {sums.deltaYoY != null && (
           <SumStat theme={theme} k="Δ YoY" v={`${sums.deltaYoY >= 0 ? '+' : ''}${sums.deltaYoY.toFixed(1)}%`} vColor={sums.deltaYoY >= 0 ? P.green : P.red} />
         )}
@@ -1154,7 +1151,7 @@ function FoRow({ color, kind, name, monto, pct, tx, clientes, ticket, theme }) {
       <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr auto', gap: 8, alignItems: 'center' }}>
         <span style={{ padding: '2px 7px', borderRadius: 999, background: `${color}22`, color, fontFamily: TYPO.fontDisplay, fontSize: 8.5, fontWeight: 700, letterSpacing: '0.04em' }}>{kind}</span>
         <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 11, fontWeight: 600, color: theme.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</span>
-        <span style={{ fontFamily: '"SF Mono", ui-monospace, monospace', fontSize: 11.5, fontWeight: 600, color: theme.text, textAlign: 'right' }}>{fmt.money(monto)}</span>
+        <span style={{ fontFamily: '"SF Mono", ui-monospace, monospace', fontSize: 11.5, fontWeight: 600, color: theme.text, textAlign: 'right' }}><MontoAuto v={monto} /></span>
       </div>
       <div style={{ fontSize: 9.5, color: theme.textMuted, marginTop: 2, fontFamily: '"SF Mono", ui-monospace, monospace' }}>
         {pct}% · {fmt.int(tx)} tx · {fmt.int(clientes)} cli{ticket != null ? ` · Ticket ${fmt.moneyFull(ticket)}` : ''}
@@ -1250,7 +1247,7 @@ function HeatmapMesEntidadCard({ theme, P, isDark, selloutGeneral, anio, mesActu
             </span>
           </h5>
           <div style={{ fontSize: 10.5, color: theme.textMuted, marginTop: 2 }}>
-            {entidades.length} {dimPlural} · YTD {anio} {fmt.money(totalYTD)}
+            {entidades.length} {dimPlural} · YTD {anio} <MontoAuto v={totalYTD} chico />
           </div>
         </div>
         <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -1441,7 +1438,7 @@ function SucursalesRankingCard({ theme, P, sucursales, drillSucursal, onSelectSu
   const invMetrica = (r) => (hayInvValor ? r.invValor : r.invStock);
   const valueOf = (r) => modo === 'venta' ? r.monto : modo === 'inv' ? invMetrica(r) : r.ventaMes;
   const maxVal = Math.max(1, ...rows.map(valueOf));
-  const formatValue = (r) => (modo === 'inv' && !hayInvValor ? `${fmt.int(valueOf(r))} pz` : fmt.money(valueOf(r)));
+  const formatValue = (r) => (modo === 'inv' && !hayInvValor ? `${fmt.int(valueOf(r))} pz` : <Monto v={valueOf(r)} />);
   const isDark = theme.mode === 'dark';
   // Título dinámico del modo
   const modoTitle = modo === 'venta' ? 'Ranking sucursales · YTD' : modo === 'inv' ? `Inventario por sucursal · snapshot` : `Ranking sucursales · ${mesActualLabel || 'mes'}`;
@@ -1475,7 +1472,7 @@ function SucursalesRankingCard({ theme, P, sucursales, drillSucursal, onSelectSu
         <div style={{ padding: '30px 4px', textAlign: 'center', color: theme.textMuted, fontSize: 11 }}>Sin sucursales aún</div>
       ) : (
         <>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
+        <CajaMonto style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
           {rows.map((r, i) => {
             const pct = valueOf(r) / maxVal * 100;
             const isFis = r.tipo === 'fisica';
@@ -1504,7 +1501,7 @@ function SucursalesRankingCard({ theme, P, sucursales, drillSucursal, onSelectSu
                 P={P} />
             );
           })}
-        </div>
+        </CajaMonto>
         {drillSucursal && drillData && (() => {
           const sucInfo = rows.find((r) => r.sucursal === drillSucursal);
           return (
@@ -1860,7 +1857,7 @@ function RankingDrillPanel({ theme, P, isDark, type, name, data, onClose }) {
         </div>
         <div style={{ display: 'flex', gap: 12, alignItems: 'baseline' }}>
           <SmallStat theme={theme} k="Piezas" v={fmt.int(data.totalPz)} />
-          <SmallStat theme={theme} k="Monto" v={fmt.money(data.totalMonto)} />
+          <SmallStat theme={theme} k="Monto" v={<MontoAuto v={data.totalMonto} />} />
           {type === 'vendedor' ? (
             <SmallStat theme={theme} k="Clientes" v={fmt.int(data.totalOtros)} />
           ) : (
@@ -2310,7 +2307,7 @@ function SkuDrillInline({ clienteKey, theme, P, isDark, skuRow, anio, anioPrev, 
             </p>
           </div>
           <MiniStat k="Piezas YTD" v={fmt.int(piezasYTD)} s={ratioSISo != null ? `${ratioSISo.toFixed(0)}% del SI` : ''} />
-          <MiniStat k="Monto YTD" v={fmt.money(montoYTD)} s={`${mesActual} meses`} />
+          <MiniStat k="Monto YTD" v={<MontoAuto v={montoYTD} />} s={`${mesActual} meses`} />
           <MiniStat k="Precio real" v={precioReal != null ? fmt.moneyFull(precioReal) : '—'} s="promedio" />
           <button onClick={onClose}
             style={{
@@ -2465,7 +2462,7 @@ function InvSucursalMini({ theme, P, isDark, inv, total }) {
         <div style={{ padding: '18px 4px', textAlign: 'center', color: theme.textMuted, fontSize: 10.5 }}>Sin stock</div>
       ) : (
         <>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4 }}>
+          <CajaMonto style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 4 }}>
             {cells.map((c) => {
               const has = !!c.data;
               const isTop = has && c.data.stock === maxStock;
@@ -2478,11 +2475,11 @@ function InvSucursalMini({ theme, P, isDark, inv, total }) {
                 }}>
                   <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 8.5, textTransform: 'uppercase', letterSpacing: '0.05em', color: theme.textMuted, fontWeight: 600 }}>{c.label}</div>
                   <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 12, fontWeight: 700, color: theme.text, marginTop: 1, letterSpacing: '-0.01em', fontVariantNumeric: 'tabular-nums' }}>{has ? fmt.int(c.data.stock) : '—'}</div>
-                  <div style={{ fontSize: 8.5, color: theme.textSubtle || theme.textMuted, fontFamily: '"SF Mono", ui-monospace, monospace' }}>{has && c.data.valor > 0 ? fmt.money(c.data.valor) : ''}</div>
+                  <div style={{ fontSize: 8.5, color: theme.textSubtle || theme.textMuted, fontFamily: '"SF Mono", ui-monospace, monospace' }}>{has && c.data.valor > 0 ? <Monto v={c.data.valor} /> : ''}</div>
                 </div>
               );
             })}
-          </div>
+          </CajaMonto>
           {online.length > 0 && (
             <div style={{ marginTop: 6, display: 'flex', gap: 4, flexWrap: 'wrap' }}>
               {online.map((s) => (
@@ -2502,7 +2499,7 @@ function InvSucursalMini({ theme, P, isDark, inv, total }) {
             fontSize: 10, color: theme.textMuted, fontFamily: '"SF Mono", ui-monospace, monospace',
           }}>
             <span>{inv.length} sucursales con stock</span>
-            <span>Total <strong style={{ color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{fmt.int(total.stock)} pz</strong>{total.valor > 0 ? <> · <strong style={{ color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{fmt.money(total.valor)}</strong></> : null}</span>
+            <span>Total <strong style={{ color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{fmt.int(total.stock)} pz</strong>{total.valor > 0 ? <> · <strong style={{ color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}><MontoAuto v={total.valor} /></strong></> : null}</span>
           </div>
         </>
       )}

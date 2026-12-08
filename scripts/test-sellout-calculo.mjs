@@ -490,11 +490,11 @@ test('el resumen para compartir lleva la cuota y sigue sin nada sensible', () =>
     anio: 2026, mes: 9, tot, canales: porCanal(filas), top: filas, corteDia: 10,
     cuentasActivas: 3, cuentasTotal: 3, cuotas: filas.filter((f) => f.pctCuota != null),
   });
-  assert.match(txt, /Cuota: 96 % \(\$3 K de venta neta de \$3 K\)/);
+  assert.match(txt, /Cuota: 96 % \(\$2\.5K de venta neta de \$2\.6K\)/);
   assert.match(txt, /CUOTA \(CON VENTA NETA\)/);
   for (const prohibida of [/margen/i, /contribuci/i, /utilidad/i, /costo/i, /\bMC\b/, /\bMUC\b/]) {
     assert.ok(!prohibida.test(txt), `el resumen no debe mencionar ${prohibida}`);
   }
   const est = textoEstatusCuenta({ fila: filas.find((f) => f.cuenta === 'digitalife'), anio: 2026, mes: 9, corteDia: 10 });
-  assert.match(est, /Cuota: \$1 K · 70 % con \$700 de venta neta · faltan \$300/);
+  assert.match(est, /Cuota: \$1K · 70 % con \$700 de venta neta · faltan \$300/);
 });

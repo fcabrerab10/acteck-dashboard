@@ -23,6 +23,7 @@ import { paresDe, oportunidades, ranking, pesoEnCanal, clientesNuevosPerdidos } 
 import FichaProducto from '../../FichaProducto';
 import { useSkuMesCuentas } from './datos';
 import { fraseFrente } from './calculo';
+import Monto from '../../../components/kit/Monto';
 
 const PROPIOS = ['digitalife', 'pcel', 'dicotech'];
 
@@ -43,7 +44,7 @@ export function FrenteVista({ nombre, anio, mes, rank, rankPrev, peso, oport, in
         <KpiM eyebrow="Ranking" big={rank?.pos ? `${rank.pos} de ${rank.de}` : '—'} sub={subRank} />
         <KpiM eyebrow={`Peso en ${canalLbl}`} big={peso?.pct != null ? `${Math.round(peso.pct)}%` : '—'} sub={peso?.deltaPp != null ? <><span style={{ color: peso.deltaPp >= 0 ? theme.green : theme.red }}>{peso.deltaPp >= 0 ? '+' : ''}{peso.deltaPp.toFixed(1)} pp</span> vs {anio - 1}</> : `${peso?.cuentasCanal || 0} cuentas en el canal`} />
         <KpiM eyebrow="SO/SI vs promedio" big={peso?.soSi != null ? (peso.soSi / 100).toFixed(2) : '—'} bigColor={peso?.soSi != null && peso?.soSiCanal != null ? (peso.soSi >= peso.soSiCanal ? theme.green : theme.red) : undefined} sub={peso?.soSiCanal != null ? `promedio del canal ${(peso.soSiCanal / 100).toFixed(2)}` : 'sin promedio del canal'} />
-        <KpiM eyebrow="Oportunidades" big={oport ? `${oport.total} SKU${oport.total === 1 ? '' : 's'}` : '—'} sub={oport?.total ? `${moneyCompact(oport.importeMes)}/mes en cuentas pares` : 'nada que sus pares muevan y aquí falte'} />
+        <KpiM eyebrow="Oportunidades" big={oport ? `${oport.total} SKU${oport.total === 1 ? '' : 's'}` : '—'} sub={oport?.total ? <><Monto v={oport.importeMes} chico />/mes en cuentas pares</> : 'nada que sus pares muevan y aquí falte'} />
       </KpiGrid>
 
       <ListaAgrupada titulo="Oportunidades" meta={paresNombre.length ? `mueven ${paresNombre.join(', ')} y aquí no` : 'sin cuentas pares'} style={{ marginTop: 18 }}
@@ -76,8 +77,8 @@ export function FrenteVista({ nombre, anio, mes, rank, rankPrev, peso, oport, in
             <span style={{ fontSize: 11, color: theme.textMuted }}>{mesL.toLowerCase()} · vs 6 meses atrás</span>
           </div>
           <KpiGrid>
-            <KpiM eyebrow="Nuevos" big={String(cf.nuevos.length)} bigColor={cf.nuevos.length ? theme.green : undefined} sub={cf.nuevos.length ? moneyCompact(cf.nuevosImporte) : 'ninguno sin compra previa'} />
-            <KpiM eyebrow="Perdidos" big={String(cf.perdidos.length)} bigColor={cf.perdidos.length ? theme.red : undefined} sub={cf.perdidos.length ? `compraban ${moneyCompact(cf.perdidosImporte)} en ${MESES[(mes + 10) % 12].toLowerCase()}` : 'nadie dejó de comprar'} />
+            <KpiM eyebrow="Nuevos" big={String(cf.nuevos.length)} bigColor={cf.nuevos.length ? theme.green : undefined} sub={cf.nuevos.length ? <Monto v={cf.nuevosImporte} chico /> : 'ninguno sin compra previa'} />
+            <KpiM eyebrow="Perdidos" big={String(cf.perdidos.length)} bigColor={cf.perdidos.length ? theme.red : undefined} sub={cf.perdidos.length ? <>compraban <Monto v={cf.perdidosImporte} chico /> en {MESES[(mes + 10) % 12].toLowerCase()}</> : 'nadie dejó de comprar'} />
           </KpiGrid>
           {(cf.nuevos.length > 0 || cf.perdidos.length > 0) && (
             <ListaAgrupada style={{ marginTop: 10 }} pie="Nuevo = compró este mes y en ninguno de los 6 anteriores · perdido = compró el mes anterior y no éste.">

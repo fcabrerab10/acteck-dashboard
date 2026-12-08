@@ -7,6 +7,7 @@ import React, { useMemo, useState } from 'react';
 import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { Panel, Pill, TablaCompacta } from '../../../components/kit';
+import Monto from '../../../components/kit/Monto';
 import { fmtCompact, fmtInt } from './constantes';
 import { useFueraDeVenta, totalFuera, topSkusDeAlmacen } from './apartado';
 
@@ -67,7 +68,7 @@ export default function FueraDeVenta({ filas, descripciones, sensible = false, o
     ? 'cargando…'
     : almacenes.length === 0
       ? 'sin inventario fuera de los almacenes de venta'
-      : `${fmtInt(tot.almacenes)} almacenes · ${fmtInt(tot.piezas)} pz${sensible ? ` · ${fmtCompact(tot.valor)} a costo` : ''} · click en una fila abre sus SKUs`;
+      : <>{fmtInt(tot.almacenes)} almacenes · {fmtInt(tot.piezas)} pz{sensible ? <> · <Monto v={tot.valor} /> a costo</> : null} · click en una fila abre sus SKUs</>;
 
   return (
     <Panel titulo="Fuera de venta" meta={meta} plegable abiertoInicial={false} padding={0}

@@ -8,6 +8,7 @@ import { TYPO } from '../../lib/themeTokens';
 import { usePerfil } from '../../lib/perfilContext';
 import { puedeVerPestanaGlobal } from '../../lib/permisos';
 import { money, moneyCompact as $c, int, pct, fechaCorta } from '../../lib/format';
+import Monto from '../../components/kit/Monto';
 import SinAcceso from '../../components/SinAcceso';
 import FrescuraPill from '../../components/FrescuraPill';
 import ExportMenu from '../../components/ExportMenu';
@@ -51,10 +52,10 @@ export default function CobranzaGlobal({ onNavegar }) {
       <Hero eyebrow={<span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>Cobranza · {t.corte ? `corte ${fechaCorta(t.corte)}` : 'sin corte'}<span style={{ textTransform: 'none', letterSpacing: 0 }}><FrescuraPill fuentes={['estados_cuenta']} inverso /></span></span>}
         titulo={fraseCobranza(t, $c)} sub={`${cls.filter((c) => !c.sinDatos).length} clientes con estado de cuenta · ${int(t.nVencidas)} facturas vencidas · ${$c(t.porVencer30)} por vencer en 30 días`}
         stats={[
-          { k: 'Cartera total', monto: t.saldo, sub: t.dSaldo != null ? `${signo(t.dSaldo)} vs corte anterior` : '' },
-          { k: 'Vencido', monto: t.vencido, sub: `${Math.round(t.pctVencido)} % de la cartera${t.dVencido != null ? ` · ${signo(t.dVencido)}` : ''}`, color: t.vencido > 0 ? '#FF6961' : undefined },
+          { k: 'Cartera total', monto: t.saldo, sub: t.dSaldo != null ? <><Monto v={t.dSaldo} signo chico /> vs corte anterior</> : '' },
+          { k: 'Vencido', monto: t.vencido, sub: <>{Math.round(t.pctVencido)} % de la cartera{t.dVencido != null ? <> · <Monto v={t.dVencido} signo chico /></> : null}</>, color: t.vencido > 0 ? '#FF6961' : undefined },
           { k: 'DSO', v: t.dso != null ? `${t.dso} d` : '—', sub: 'edad ponderada por saldo' },
-          { k: 'Vence en 7 días', monto: t.porVencer7, sub: `${$c(t.porVencer30)} en 30 días` },
+          { k: 'Vence en 7 días', monto: t.porVencer7, sub: <><Monto v={t.porVencer30} chico /> en 30 días</> },
         ]} />
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 8 }}>
@@ -62,7 +63,7 @@ export default function CobranzaGlobal({ onNavegar }) {
           <KpiCard key={c.key} eyebrow={`${c.nombre}${c.corte ? ` · ${fechaCorta(c.corte)}` : ''}`} monto={c.sinDatos ? null : c.saldo} bigColor={c.pctVencido > 25 ? theme.red : undefined}
             badge={c.sinDatos ? { l: 'sin estado de cuenta', tone: 'gray' } : c.vencido > 0 ? { l: `${$c(c.vencido)} vencido · ${Math.round(c.pctVencido)}%`, tone: c.pctVencido > 15 ? 'red' : 'orange' } : { l: 'al corriente', tone: 'green' }}
             progress={c.usoLinea ?? undefined}
-            sub={c.sinDatos ? 'carga el estado de cuenta en el importador' : [c.dso != null ? `DSO ${c.dso} d (plazo ${c.plazo})` : null, c.lineaMxn ? `línea ${$c(c.lineaMxn)} · ${Math.round(c.usoLinea)} % usada` : 'sin línea cargada', c.porVencer7 > 0 ? `${$c(c.porVencer7)} vencen en 7 d` : null].filter(Boolean).join(' · ')}
+            sub={c.sinDatos ? 'carga el estado de cuenta en el importador' : <>{c.dso != null ? `DSO ${c.dso} d (plazo ${c.plazo}) · ` : ''}{c.lineaMxn ? <>línea <Monto v={c.lineaMxn} /> · {Math.round(c.usoLinea)} % usada</> : 'sin línea cargada'}{c.porVencer7 > 0 ? <> · <Monto v={c.porVencer7} /> vencen en 7 d</> : null}</>}
             onClick={c.sinDatos ? undefined : ir(c.key)} />
         ))}
       </div>
@@ -86,7 +87,7 @@ export default function CobranzaGlobal({ onNavegar }) {
             ))}
           </div>
         </Panel>
-        <Panel titulo={vista === 'vencidas' ? 'Facturas vencidas' : 'Por vencer en 30 días'} meta={`${filas.length} facturas · ${$c(filas.reduce((s, f) => s + f.saldo, 0))}${tramo && vista === 'vencidas' ? ` · ${TRAMOS.find((x) => x.id === tramo).label}` : ''}`} padding="0 0 2px"
+        <Panel titulo={vista === 'vencidas' ? 'Facturas vencidas' : 'Por vencer en 30 días'} meta={<>{filas.length} facturas · <Monto v={filas.reduce((s, f) => s + f.saldo, 0)} />{tramo && vista === 'vencidas' ? ` · ${TRAMOS.find((x) => x.id === tramo).label}` : ''}</>} padding="0 0 2px"
           acciones={<div style={{ display: 'flex', gap: 8 }}><Segmented size="sm" value={vista} onChange={setVista} options={[{ id: 'vencidas', label: 'Vencidas', badge: t.nVencidas || undefined }, { id: 'porVencer', label: 'Por vencer' }]} />
             <Segmented size="sm" value={cliente} onChange={setCliente} options={[{ id: 'todos', label: 'Todos' }, ...cls.filter((c) => !c.sinDatos).map((c) => ({ id: c.key, label: c.nombre }))]} /></div>}>
           <TablaCompacta dense maxHeight={420} rowKey={(f) => `${f.cliente}-${f.referencia}-${f.fecha_emision}`} filas={filas} vacio={vista === 'vencidas' ? 'Sin facturas vencidas. 🎉' : 'Nada vence en los próximos 30 días.'}

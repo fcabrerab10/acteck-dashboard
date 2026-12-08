@@ -15,6 +15,7 @@ import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { EASE } from '../../../lib/motion';
 import { moneyCompact } from '../../../lib/format';
+import Monto, { CajaMonto } from '../../../components/kit/Monto';
 import { CLIENTES, CLIENTE_LABEL, PROB_LABEL, PROB_TONE } from '../../../modules/comercial/proyectos/calculo';
 import { TONOS, pctCorto, fechaCortaISO } from '../../../modules/comercial/proyectos/textos';
 import { FONDO, TINTA } from '../../../modules/comercial/proyectos/MatrizSkuMes';
@@ -75,15 +76,15 @@ export function TableroVista({ columnas = [], puedeEditar = false, onAbrir, onMo
             <span style={{ fontFamily: MONO, fontSize: 11.5, color: theme.textMuted, fontVariantNumeric: 'tabular-nums' }}>{col.proyectos.length ? `${col.proyectos.length} · ${int(col.piezas)} pz` : 'sin proyectos'}</span>
           </div>
           {col.monto > 0 && (
-            <div style={{ padding: '0 4px 8px', display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
-              <span style={{ fontFamily: TYPO.fontRounded || TYPO.fontDisplay, fontSize: 21, fontWeight: 600, letterSpacing: '-0.02em', color: theme.text, fontVariantNumeric: 'tabular-nums', lineHeight: 1 }}>{moneyCompact(col.monto)}</span>
+            <CajaMonto style={{ padding: '0 4px 8px', display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+              <span style={{ fontFamily: TYPO.fontRounded || TYPO.fontDisplay, fontSize: 21, fontWeight: 600, letterSpacing: '-0.02em', color: theme.text, fontVariantNumeric: 'tabular-nums', lineHeight: 1 }}><Monto v={col.monto} /></span>
               {CLIENTES.filter((c) => col.montoPorCliente?.[c.key] > 0).map((c) => (
                 <span key={c.key} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11.5, color: theme.textMuted, fontVariantNumeric: 'tabular-nums' }}>
                   <span style={{ width: 7, height: 7, borderRadius: 999, background: c.color }} />{CLIENTE_LABEL[c.key]} {moneyCompact(col.montoPorCliente[c.key])}
                 </span>
               ))}
-              {col.montoPorProb?.confirmado > 0 && <span style={{ fontSize: 11.5, color: theme.textMuted }}>· confirmado {moneyCompact(col.montoPorProb.confirmado)}</span>}
-            </div>
+              {col.montoPorProb?.confirmado > 0 && <span style={{ fontSize: 11.5, color: theme.textMuted }}>· confirmado <Monto v={col.montoPorProb.confirmado} chico /></span>}
+            </CajaMonto>
           )}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {col.proyectos.map((p) => <TarjetaProyectoM key={p.id} proyecto={p} onAbrir={onAbrir} onMover={puedeEditar ? onMover : null} />)}

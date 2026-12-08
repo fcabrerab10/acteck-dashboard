@@ -9,6 +9,7 @@ import { EASE, DUR } from '../../../lib/motion';
 import { elevation, bordeFlotante } from '../../../lib/elevation';
 import { compartir, copiar } from '../../../lib/whatsapp';
 import { KpiCard, Pill, Boton, toast } from '../../../components/kit';
+import Monto, { MontoAuto } from '../../../components/kit/Monto';
 import { estatusCliente, esPeriodoActual, diasDelMes, labelPeriodo } from './calculo';
 import { fmtCompact, fmtInt, fmtPct, narrativaCliente, textoCumplimiento, textoAvanceCliente } from './textos';
 
@@ -42,7 +43,7 @@ function BarraCuota({ r, theme }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, fontSize: 10.5, marginBottom: 5, fontVariantNumeric: 'tabular-nums' }}>
         <span style={{ color: theme.textMuted }}>{textoCumplimiento(r)}</span>
         <span style={{ color: theme.textSubtle || theme.textMuted, whiteSpace: 'nowrap' }}>
-          {fmtCompact(r.siMes)} / {fmtCompact(base)}
+          <MontoAuto v={r.siMes} chico /> / <MontoAuto v={base} chico />
         </span>
       </div>
       <div style={{ position: 'relative', height: 6, borderRadius: 999, background: `${theme.text}0F` }}>
@@ -54,8 +55,8 @@ function BarraCuota({ r, theme }) {
       </div>
       {(minPos != null || diaPos != null) && (
         <div style={{ display: 'flex', gap: 10, fontSize: 9.5, color: theme.textSubtle || theme.textMuted, marginTop: 4 }}>
-          {minPos != null && <span>│ mínima {fmtCompact(r.cuotaMin)}</span>}
-          {r.dosCuotas && <span>ideal {fmtCompact(r.cuotaIdeal)}</span>}
+          {minPos != null && <span>│ mínima <MontoAuto v={r.cuotaMin} chico /></span>}
+          {r.dosCuotas && <span>ideal <MontoAuto v={r.cuotaIdeal} chico /></span>}
           {diaPos != null && <span>┊ hoy</span>}
         </div>
       )}
@@ -136,12 +137,12 @@ export default function TarjetaCliente({ cliente, resumen: r, margen, verSensibl
           <KpiCard eyebrow="Cobertura" big={r.coberturaDias != null ? `${r.coberturaDias}d` : '—'}
             bigColor={{ critico: red, justo: orange }[estadoCobertura(r.coberturaDias, PERFILES.sop, { soloNull: true })] || theme.text}
             sub={r.inventarioPiezas > 0 || r.inventarioValor > 0
-              ? (r.inventarioValor > 0 ? `Inv. ${fmtCompact(r.inventarioValor)} · ${fmtInt(r.inventarioPiezas)} pz` : `Inv. ${fmtInt(r.inventarioPiezas)} pz`)
+              ? (r.inventarioValor > 0 ? <>Inv. <Monto v={r.inventarioValor} chico /> · {fmtInt(r.inventarioPiezas)} pz</> : `Inv. ${fmtInt(r.inventarioPiezas)} pz`)
               : 'Sin inventario al corte'} />
           {verSensible ? (
             <KpiCard eyebrow="MC %" big={margen ? fmtPct(margen.mcMes, 1) : '…'}
               bigColor={margen?.mcMes == null ? theme.text : margen.mcMes >= 25 ? green : margen.mcMes >= 18 ? theme.text : orange}
-              sub={margen ? `YTD ${fmtPct(margen.mcYTD, 1)} · contrib. ${fmtCompact(margen.contribucionMes)}` : 'Cargando medidas…'} />
+              sub={margen ? <>YTD {fmtPct(margen.mcYTD, 1)} · contrib. <Monto v={margen.contribucionMes} chico /></> : 'Cargando medidas…'} />
           ) : (
             <KpiCard eyebrow="Acumulado" monto={r.siYTD}
               sub={r.cumplYTDIdeal != null ? `${fmtPct(r.cumplYTDIdeal)} de la cuota YTD` : `Sell in ${r.periodo.anio}`} />

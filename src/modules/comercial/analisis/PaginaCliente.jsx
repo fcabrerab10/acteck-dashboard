@@ -14,6 +14,7 @@ import { ArrowLeft, Search, X } from 'lucide-react';
 import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { useRoadmap } from '../../../lib/queries';
+import Monto from '../../../components/kit/Monto';
 import { Hero, KpiCard, Pill, DeltaPill, Segmented, TablaCompacta, Panel, Boton, HeatCell, GraficaLineas, Cargando, AccionesCabecera, ControlesCabecera, useEnCabecera } from '../../../components/kit';
 import { tooltip } from '../../../lib/medidas';
 import ComparadorPeriodos from '../ComparadorPeriodos';
@@ -189,12 +190,12 @@ function SellInCliente({ cliente, anio, mesMax, verSensible, cuotas }) {
     <>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8 }}>
         <KpiCard medida={tooltip('fact_neta')} eyebrow={`MTD · ${mesLbl}`} badge={yoyMes != null ? { l: `${signo(yoyMes)} YoY`, tone: toneDe(yoyMes) } : undefined}
-          monto={N(mes.fact_neta)} bigSmall={`vs ${money(N(mesPrev.fact_neta))}`} sub={cuotaMes != null ? `cuota ${moneyFull(cuotaMes)} · ${pct(alcanceCuota(N(mes.venta_neta), cuotaMes), 0)} con ${money(N(mes.venta_neta))} netos` : `${int(N(mes.piezas_venta_neta))} pz`} />
+          monto={N(mes.fact_neta)} bigSmall={<>vs <Monto v={N(mesPrev.fact_neta)} chico /></>} sub={cuotaMes != null ? <>cuota <Monto v={cuotaMes} /> · {pct(alcanceCuota(N(mes.venta_neta), cuotaMes), 0)} con <Monto v={N(mes.venta_neta)} /> netos</> : `${int(N(mes.piezas_venta_neta))} pz`} />
         <KpiCard medida={tooltip('fact_neta', 'YTD')} eyebrow={`YTD · ${anio}`} badge={yoyYtd != null ? { l: `${signo(yoyYtd)} YoY`, tone: toneDe(yoyYtd) } : undefined}
-          monto={cliente.ytd.fact_neta} bigSmall={`vs ${money(cliente.ytdPrev.fact_neta)}`} sub={cuotaYtd != null ? `cuota ${moneyFull(cuotaYtd)} · ${pct(alcanceCuota(cliente.ytd.venta_neta, cuotaYtd), 0)} con ${money(cliente.ytd.venta_neta)} netos` : `${int(cliente.ytd.piezas_venta_neta)} pz`} />
-        <KpiCard eyebrow={`MoM · vs ${MESES[Math.max(0, mesMax - 2)]}`} big={mom == null ? '—' : signo(mom, 1)} bigColor={mom == null ? undefined : mom >= 0 ? theme.green : theme.red} sub={`${money(N(mesAnt.fact_neta))} el mes anterior`} />
+          monto={cliente.ytd.fact_neta} bigSmall={<>vs <Monto v={cliente.ytdPrev.fact_neta} chico /></>} sub={cuotaYtd != null ? <>cuota <Monto v={cuotaYtd} /> · {pct(alcanceCuota(cliente.ytd.venta_neta, cuotaYtd), 0)} con <Monto v={cliente.ytd.venta_neta} /> netos</> : `${int(cliente.ytd.piezas_venta_neta)} pz`} />
+        <KpiCard eyebrow={`MoM · vs ${MESES[Math.max(0, mesMax - 2)]}`} big={mom == null ? '—' : signo(mom, 1)} bigColor={mom == null ? undefined : mom >= 0 ? theme.green : theme.red} sub={<><Monto v={N(mesAnt.fact_neta)} /> el mes anterior</>} />
         <KpiCard eyebrow={`Dev + RMA's + bonif · YTD`} big={pct(cliente.ytd.fact_bruta ? ((cliente.ytd.devoluciones + cliente.ytd.rmas + cliente.ytd.bonificaciones) / cliente.ytd.fact_bruta) * -100 : null)} bigSmall="de la fact. bruta"
-          sub={`dev ${money(cliente.ytd.devoluciones)} · NC ${money(cliente.ytd.rmas)} · bonif ${money(cliente.ytd.bonificaciones)}`} />
+          sub={<>dev <Monto v={cliente.ytd.devoluciones} /> · NC <Monto v={cliente.ytd.rmas} /> · bonif <Monto v={cliente.ytd.bonificaciones} /></>} />
       </div>
 
       <ZoomDiario titulo={`Sell in por día · ${mesLbl} ${anio}`} filas={diario.map((r) => ({ anio: r.anio, mes: r.mes, dia: r.dia, valor: r.fact_neta }))} anio={anio} mes={mesMax} formato={money} cargando={cargandoDia} />

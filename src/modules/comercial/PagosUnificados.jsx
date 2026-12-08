@@ -21,6 +21,7 @@ import SinAcceso from '../../components/SinAcceso';
 import ExportMenu from '../../components/ExportMenu';
 import { Hero, Panel, Pill, Segmented, TablaCompacta, Boton, Cargando, toast, AccionesCabecera } from '../../components/kit';
 import FrescuraPill from '../../components/FrescuraPill';
+import Monto, { CajaMonto } from '../../components/kit/Monto';
 
 import M from './pagosv3/motor';
 import { CLIENTE_LABEL, CLIENTE_COLOR, reglaDe } from './pagosv3/reglas';
@@ -277,18 +278,18 @@ export default function PagosUnificados({ clienteKey = null, extra = null }) {
       {/* 0 · Mini resumen de las tres cuentas · las tarjetas eligen el cliente */}
       {visibles.length > 1 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', padding: '0 2px' }}>
+          <CajaMonto style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', padding: '0 2px' }}>
             <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 11, fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase', color: theme.textMuted }}>Las tres cuentas · {MESES[mes - 1]} {anio}</span>
             <span style={{ fontSize: 11, color: theme.textMuted }}>
-              <b style={{ color: theme.text, ...MONO }}>{mxnCorto(totalTres.comprometido)}</b> comprometidos
+              <b style={{ color: theme.text, ...MONO }}><Monto v={totalTres.comprometido} chico /></b> comprometidos
               {totalTres.porSolicitar ? <> · <b style={{ color: theme.text }}>{totalTres.porSolicitar}</b> por solicitar</> : null}
               {totalTres.porAutorizar ? <> · <b style={{ color: theme.text }}>{totalTres.porAutorizar}</b> por autorizar</> : null}
               {totalTres.vencen ? <> · <b style={{ color: theme.orange }}>{totalTres.vencen}</b> vence(n) en 7 días</> : null}
-              {' · '}<b style={{ color: theme.text, ...MONO }}>{mxnCorto(totalTres.pagado)}</b> pagados
-              {' · fondos '}<b style={{ color: theme.text, ...MONO }}>{mxnCorto(totalTres.fondo)}</b>
+              {' · '}<b style={{ color: theme.text, ...MONO }}><Monto v={totalTres.pagado} chico /></b> pagados
+              {' · fondos '}<b style={{ color: theme.text, ...MONO }}><Monto v={totalTres.fondo} chico /></b>
             </span>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cuentas.length}, minmax(0, 1fr))`, gap: 8 }}>
+          </CajaMonto>
+          <CajaMonto style={{ display: 'grid', gridTemplateColumns: `repeat(${cuentas.length}, minmax(0, 1fr))`, gap: 8 }}>
             {cuentas.map((c) => {
               const on = c.key === clienteSel;
               const color = CLIENTE_COLOR[c.key] || theme.accent;
@@ -302,14 +303,14 @@ export default function PagosUnificados({ clienteKey = null, extra = null }) {
                     <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 12.5, fontWeight: 700 }}>{CLIENTE_LABEL[c.key]}</span>
                     {c.vencidos > 0 && <Pill tone="red" size="xs">{c.vencidos} vencido{c.vencidos > 1 ? 's' : ''}</Pill>}
                   </div>
-                  <div style={{ ...MONO, fontSize: 19, fontWeight: 600, letterSpacing: '-0.02em', marginTop: 2, lineHeight: 1.1 }}>{mxnCorto(c.comprometido)}</div>
+                  <div style={{ ...MONO, fontSize: 19, fontWeight: 600, letterSpacing: '-0.02em', marginTop: 2, lineHeight: 1.1 }}><Monto v={c.comprometido} /></div>
                   <div style={{ fontSize: 10.5, color: theme.textMuted, marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {c.n} pago{c.n === 1 ? '' : 's'}{c.porSolicitar ? ` · ${c.porSolicitar} por solicitar` : ''}{c.porAutorizar ? ` · ${c.porAutorizar} por autorizar` : ''} · fondo {mxnCorto(c.fondo)}
+                    {c.n} pago{c.n === 1 ? '' : 's'}{c.porSolicitar ? ` · ${c.porSolicitar} por solicitar` : ''}{c.porAutorizar ? ` · ${c.porAutorizar} por autorizar` : ''} · fondo <Monto v={c.fondo} chico />
                   </div>
                 </button>
               );
             })}
-          </div>
+          </CajaMonto>
         </div>
       )}
 
@@ -319,10 +320,10 @@ export default function PagosUnificados({ clienteKey = null, extra = null }) {
         titulo={frase}
         sub={sub}
         stats={[
-          { k: 'Comprometido', v: mxnCorto(comprometido), sub: `${delMes.length} pagos · ${pctAuto} % automático` },
-          { k: 'Pagado en el mes', v: mxnCorto(pagado), sub: `${pagadoMes.length} pago(s)` },
-          { k: 'Vence en 7 días', v: mxnCorto(vencenMonto), sub: `${vencen.length} pago(s)${delMes.filter((p) => estaVencido(p, hoy)).length ? ` · ${delMes.filter((p) => estaVencido(p, hoy)).length} ya vencido(s)` : ''}` },
-          ...(fondoSel != null ? [{ k: 'Fondo', v: mxnCorto(fondoSel), sub: 'disponible' }] : []),
+          { k: 'Comprometido', monto: comprometido, sub: `${delMes.length} pagos · ${pctAuto} % automático` },
+          { k: 'Pagado en el mes', monto: pagado, sub: `${pagadoMes.length} pago(s)` },
+          { k: 'Vence en 7 días', monto: vencenMonto, sub: `${vencen.length} pago(s)${delMes.filter((p) => estaVencido(p, hoy)).length ? ` · ${delMes.filter((p) => estaVencido(p, hoy)).length} ya vencido(s)` : ''}` },
+          ...(fondoSel != null ? [{ k: 'Fondo', monto: fondoSel, sub: 'disponible' }] : []),
         ]}
       >
         <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -339,7 +340,7 @@ export default function PagosUnificados({ clienteKey = null, extra = null }) {
       </Hero>
 
       {/* 2 · Flujo del mes · cuenta en pagos (el hero cuenta en dinero) · cada etapa filtra la tabla */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 6 }}>
+      <CajaMonto style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 6 }}>
         {flujo.map((e) => {
           const activo = filtroEtapa === e.id;
           return (
@@ -350,11 +351,11 @@ export default function PagosUnificados({ clienteKey = null, extra = null }) {
             }}>
               <div style={{ ...MONO, fontSize: 20, fontWeight: 600, lineHeight: 1.1 }}>{e.n}</div>
               <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 11, fontWeight: 600, marginTop: 2 }}>{e.label}</div>
-              <div style={{ fontSize: 10, color: theme.textMuted, marginTop: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{mxnCorto(e.monto)} · {e.sub}</div>
+              <div style={{ fontSize: 10, color: theme.textMuted, marginTop: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}><Monto v={e.monto} chico /> · {e.sub}</div>
             </button>
           );
         })}
-      </div>
+      </CajaMonto>
 
       {/* 3 · Pagos del mes + calendario, lado a lado */}
       <div className="rej-2-1" style={{ display: 'grid', gap: 8, alignItems: 'start' }}>

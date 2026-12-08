@@ -4,7 +4,7 @@
 // Global (Visión General): v_erp_medidas_mes. Por cliente (Sell In): v_erp_medidas_cliente_mes.
 // Información sensible: sólo se renderiza con puedeVerSensible(perfil) (super admin o permisos.sensible).
 import { compacto } from '../../lib/format.js';
-import { MontoAuto } from '../../components/kit/Monto';
+import Monto, { CajaMonto, MontoAuto } from '../../components/kit/Monto';
 import React, { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { cachedQuery } from '../../lib/queries';
@@ -22,9 +22,7 @@ const COLS = 'mes,fact_bruta,devoluciones,rmas,bonificaciones,fact_neta,venta_ne
 const money = (n) => {
   if (n == null || isNaN(n)) return '—';
   const a = Math.abs(n); const s = n < 0 ? '−' : '';
-  if (a >= 1e6) return `${s}$${compacto(a)}`;
-  if (a >= 1e3) return `${s}$${(a / 1e3).toFixed(0)}K`;
-  return `${s}$${Math.round(a).toLocaleString('es-MX')}`;
+  return `${s}$${compacto(a)}`;
 };
 const pct = (n, d = 1) => (n == null || isNaN(n) ? '—' : `${n.toFixed(d)}%`);
 const pp = (n) => (n == null || isNaN(n) ? null : `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(1)} pp`);
@@ -142,26 +140,26 @@ export default function RentabilidadBloque({ anio, mesMax, clienteKey = null, ti
         <div style={{ height: 120, display: 'flex', alignItems: 'center', justifyContent: 'center', color: theme.textMuted, fontSize: 12 }}>Calculando medidas…</div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.15fr) minmax(0, 1fr)', gap: 14 }}>
-          {/* Cascada */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+          {/* Cascada · las ocho cifras deciden juntas (completas si caben en su columna) */}
+          <CajaMonto style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
             {cascada.map((r) => {
               const w = Math.min(100, (Math.abs(r.v) / base) * 100);
               const share = (r.v / base) * 100;
               const yoy = r.prev ? ((r.v - r.prev) / Math.abs(r.prev)) * 100 : null;
               return (
-                <div key={r.k} title={tooltip(r.m)} style={{ display: 'grid', gridTemplateColumns: '108px minmax(0,1fr) 66px 46px', gap: 8, alignItems: 'center', padding: r.bold ? '4px 0' : '2px 0', borderTop: r.bold ? `1px solid ${theme.border}` : 'none' }}>
+                <div key={r.k} title={tooltip(r.m)} style={{ display: 'grid', gridTemplateColumns: '108px minmax(0,1fr) 104px 46px', gap: 8, alignItems: 'center', padding: r.bold ? '4px 0' : '2px 0', borderTop: r.bold ? `1px solid ${theme.border}` : 'none' }}>
                   <span style={{ fontSize: 11, fontWeight: r.bold ? 600 : 500, color: r.bold ? theme.text : theme.textMuted, fontFamily: TYPO.fontDisplay, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.k}</span>
                   <div style={{ height: r.bold ? 8 : 6, borderRadius: 999, background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)', overflow: 'hidden' }}>
                     <div style={{ width: `${w}%`, height: '100%', borderRadius: 999, background: r.col, opacity: r.faint ? 0.45 : r.bold ? 1 : 0.8, transition: 'width 400ms' }} />
                   </div>
-                  <span style={{ ...mono, fontSize: 12, fontWeight: r.bold ? 600 : 500, textAlign: 'right', color: r.v < 0 && !r.bold ? r.col : theme.text }}>{money(r.v)}</span>
+                  <span style={{ ...mono, fontSize: 12, fontWeight: r.bold ? 600 : 500, textAlign: 'right', color: r.v < 0 && !r.bold ? r.col : theme.text }}><Monto v={r.v} /></span>
                   <span style={{ ...mono, fontSize: 10, textAlign: 'right', color: yoy != null ? (yoy >= 0 ? green : red) : theme.textSubtle || theme.textMuted, fontWeight: 500 }} title={yoy != null ? `vs ${anio - 1} mismo periodo` : '% de la factura bruta'}>
                     {yoy != null ? `${yoy >= 0 ? '↑' : '↓'}${Math.abs(yoy).toFixed(0)}%` : `${share.toFixed(1)}%`}
                   </span>
                 </div>
               );
             })}
-          </div>
+          </CajaMonto>
 
           {/* Tiles + serie */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>

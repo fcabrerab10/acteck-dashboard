@@ -63,9 +63,36 @@ test('las piezas de apoyo se pueden montar en el servidor', () => {
   assert.match(html(h('div', null, h(MontoAuto, { v: 86400 }))), />\$86\.4K</);
 });
 
-test('el celular no cambia: sus tarjetas siguen con el formato abreviado', () => {
-  const kpiM = leer('src/movil/piezas/KpiM.jsx');
-  assert.doesNotMatch(kpiM, /kit\/Monto/, 'KpiM no usa la cifra completa-si-cabe');
+test('dos niveles: el dato chico sólo sale completo si TODO cabe (cabe = 2)', () => {
+  const par = (cabe) => html(h(CabeCtx.Provider, { value: cabe }, h('div', null, h(Monto, { v: 5902459 }), ' de ', h(Monto, { v: 7211368, chico: true }))));
+  assert.match(par(2), />\$5,902,459<.*>\$7,211,368</);
+  assert.match(par(1), />\$5,902,459<.*>\$7\.211M</, 'principal completa, dato chico abreviado');
+  assert.match(par(0), />\$5\.902M<.*>\$7\.211M</);
+  assert.match(par(1), /data-nivel="2"/);
+});
+
+test('el celular también mide: KpiM, HeroM y BarraCuotaM reparten la respuesta', async () => {
+  for (const f of ['KpiM', 'HeroM', 'BarraCuotaM']) assert.match(leer(`src/movil/piezas/${f}.jsx`), /kit\/Monto/, `${f} mide`);
+  const { default: KpiM, KpiGrid } = await vite.ssrLoadModule('/src/movil/piezas/KpiM.jsx');
+  const { default: HeroM } = await vite.ssrLoadModule('/src/movil/piezas/HeroM.jsx');
+  const q = (n, venta, cuota) => h(KpiM, { key: n, eyebrow: `Q${n}`, big: h(Monto, { v: venta }), sub: h(React.Fragment, null, 'de ', h(Monto, { v: cuota, chico: true })) });
+  const s = html(h(KpiGrid, { juntas: true }, q(1, 5901970, 7211368), q(2, 4786891, 5803000)));
+  assert.match(s, /data-largo="\$5,901,970"/); assert.match(s, />\$5\.902M</, 'en el servidor, abreviado');
+  assert.match(s, /data-nivel="2"[^>]*>\$7\.211M</);
+  // El renglón chico de la tarjeta nunca lleva puntos suspensivos: baja de renglón antes que cortar una cifra.
+  assert.doesNotMatch(s, /text-overflow:ellipsis[^"]*">de </);
+  const hero = html(h(HeroM, { frase: h(React.Fragment, null, h(Monto, { v: 10000 }), ' comprometidos'), stats: [{ k: 'Saldo', v: h(Monto, { v: 17411096 }), sub: h(React.Fragment, null, 'línea ', h(Monto, { v: 25000000, chico: true })) }] }));
+  assert.match(hero, /data-largo="\$17,411,096"/); assert.match(hero, /data-largo="\$25,000,000"/);
+});
+
+test('Fila del celular: un renglón con dinero baja de renglón; una descripción sigue en un renglón con «…»', async () => {
+  const { Fila } = await vite.ssrLoadModule('/src/movil/piezas/ListaAgrupada.jsx');
+  const conDinero = html(h(Fila, { titulo: 'CVA', sub: 'Dic $247K · -26% vs 2025 · YTD $14.425M' }));
+  assert.match(conDinero, /overflow-wrap:break-word[^>]*>Dic \$247K/);
+  const descripcion = html(h(Fila, { titulo: 'AC-939409', sub: 'Monitor plano 19.5 pulgadas' }));
+  assert.match(descripcion, /text-overflow:ellipsis[^>]*>Monitor plano/);
+  const jsx = html(h(Fila, { titulo: 'CVA', subEnvuelve: true, sub: h('span', null, 'ticket $301K') }));
+  assert.match(jsx, /overflow-wrap:break-word[^>]*><span>ticket/);
 });
 
 test('las tarjetas principales de la web pasan el número, no el texto abreviado', () => {

@@ -8,6 +8,7 @@ import { TYPO } from '../../../lib/themeTokens';
 import { Panel, Pill, Boton, TablaCompacta, EASE, DUR } from '../../../components/kit';
 import { moneyCompact, int, relativo, fechaCorta } from '../../../lib/format';
 import { CLIENTES, MES_LABEL, clienteColor, estadoInfo } from './constantes';
+import { MontoAuto } from '../../../components/kit/Monto';
 
 export default function TarjetaPropuesta({ p, ef, ocupado, onAbrir, onEliminar, onDuplicar, onCompartir, onExcelFinal }) {
   const { theme } = useTheme();
@@ -49,11 +50,11 @@ export default function TarjetaPropuesta({ p, ef, ocupado, onAbrir, onEliminar, 
             </button>
           )}
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '2px 12px', marginBottom: 8 }}>
+        <div data-caja="" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr)', gap: '2px 12px', marginBottom: 8 }}>
           <span style={lbl}>SKUs</span><span style={lbl}>Piezas</span><span style={lbl}>Total</span>
           <span style={{ ...mono, fontWeight: 600, fontSize: 13 }}>{int(p.resumen?.skus || 0)}</span>
           <span style={{ ...mono, fontWeight: 600, fontSize: 13 }}>{int(p.resumen?.piezas || 0)}</span>
-          <span style={{ ...mono, fontWeight: 600, fontSize: 13, color: theme.green || '#34C759' }}>{moneyCompact(p.resumen?.total || 0)}</span>
+          <span style={{ ...mono, fontWeight: 600, fontSize: 13, color: theme.green || '#34C759' }}><MontoAuto v={p.resumen?.total || 0} /></span>
         </div>
       </div>
 
@@ -61,7 +62,7 @@ export default function TarjetaPropuesta({ p, ef, ocupado, onAbrir, onEliminar, 
         <div onClick={stop(() => setDetalle((v) => !v))} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 0', borderTop: `1px solid ${theme.divider || theme.border}` }}
           title={`Ventana: ${ef.ventana.map((m) => `${MES_LABEL[m.mes - 1]} ${m.anio}`).join(' + ')}${ef.completa ? '' : ' (en curso)'} · ${ef.skusConvertidos} de ${ef.lineas.length} SKUs facturados`}>
           <Pill tone={tonoConv} size="xs" dot>Convertido {ef.pct == null ? '—' : `${Math.round(ef.pct)} %`}</Pill>
-          <span style={{ fontSize: 10.5, color: theme.textMuted, ...mono }}>{moneyCompact(ef.montoFact)} de {moneyCompact(ef.montoProp)} · {ef.skusConvertidos}/{ef.lineas.length} SKUs{ef.completa ? '' : ' · en curso'}</span>
+          <span style={{ fontSize: 10.5, color: theme.textMuted, ...mono }}><MontoAuto v={ef.montoFact} chico /> de <MontoAuto v={ef.montoProp} chico /> · {ef.skusConvertidos}/{ef.lineas.length} SKUs{ef.completa ? '' : ' · en curso'}</span>
           <ChevronDown size={12} style={{ marginLeft: 'auto', color: theme.textMuted, transform: detalle ? 'rotate(180deg)' : 'none', transition: `transform ${DUR.state}ms ${EASE}` }} />
         </div>
       )}

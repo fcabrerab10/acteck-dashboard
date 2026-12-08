@@ -9,7 +9,8 @@ import { Panel, Boton, Pill, Segmented, TablaCompacta, toast } from '../../../co
 import M from './motor';
 import { reglaDe, CLIENTE_LABEL } from './reglas';
 import { mesesCalculo, bloquesCalculo, factorProyeccion, calculoDinamica } from './calculoPanel';
-import { mxn, mxnCorto, pctTxt, MONO, Nota, CampoInline, Entrada, ClientePill } from './ui';
+import { mxn, pctTxt, MONO, Nota, CampoInline, Entrada, ClientePill } from './ui';
+import { MontoAuto } from '../../../components/kit/Monto';
 
 const MESES_CORTOS = M.MESES_CORTOS;
 
@@ -68,7 +69,7 @@ function BloqueCliente({ cliente, rebate, spiff, rReb, sellIn, cuota, anio, mes,
           <span style={{ ...MONO, fontSize: 13, color: p.aplica ? theme.text : theme.textMuted }}>{mxn(p.monto)}</span>
         </div>
         <div style={{ fontSize: 10.5, color: theme.textMuted, fontFamily: TYPO.fontText }}>
-          {p.detalle.base != null && `Base ${mxnCorto(p.detalle.base)}`}
+          {p.detalle.base != null && <>Base <MontoAuto v={p.detalle.base} chico /></>}
           {p.detalle.pct != null && ` × ${(p.detalle.pct * 100).toFixed(2)} %`}
           {p.detalle.alcance != null && ` · alcance ${pctTxt(p.detalle.alcance)}`}
           {p.detalle.nivel && ` · ${p.detalle.nivel}`}
@@ -98,7 +99,7 @@ function BloqueCliente({ cliente, rebate, spiff, rReb, sellIn, cuota, anio, mes,
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
         <ClientePill clienteKey={cliente} />
         <span style={{ fontSize: 10.5, color: theme.textMuted, ...MONO }}>
-          Sell in {mxnCorto(sellIn)}{cuota > 0 ? ` / cuota ${mxnCorto(cuota)}` : ''}
+          Sell in <MontoAuto v={sellIn} chico />{cuota > 0 ? <> / cuota <MontoAuto v={cuota} chico /></> : ''}
         </span>
       </div>
       {rReb?.nombre_oficial && <Nota>{rReb.nombre_oficial}</Nota>}

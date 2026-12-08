@@ -6,6 +6,7 @@ import { TYPO } from '../../../lib/themeTokens';
 import { Panel, Pill, TablaCompacta } from '../../../components/kit';
 import { EASE, DUR } from '../../../lib/motion';
 import { CEDIS_CORTO, fmtCompact, fmtInt, fmtFechaCorta } from './constantes';
+import Monto, { CajaMonto } from '../../../components/kit/Monto';
 
 // Un solo acento: intensidades por ranking (sin paleta de colores)
 const OPACIDAD = [1, 0.55, 0.3, 0.18, 0.12, 0.08];
@@ -21,9 +22,9 @@ export default function ResumenSecundario({ porCedis, porTipo, kpis, insights, c
   const arcos = porCedis.map((c, i) => { const len = ((sensible ? c.valor : c.piezas) / total) * C; const off = -acc; acc += len; return { ...c, len, off, op: OPACIDAD[Math.min(i, OPACIDAD.length - 1)] }; });
 
   const estatus = [
-    { tone: 'green', col: green, label: 'Comercial disponible', sub: `${fmtInt(kpis.skus)} SKUs · ${kpis.almacenes} alm.`, val: sensible ? fmtCompact(insights.valorDisponible) : `${fmtInt(insights.disponible)} pz`, vsub: sensible ? `${fmtInt(insights.disponible)} pz` : `${fmtInt(kpis.skus)} SKUs` },
-    { tone: 'orange', col: orange, label: 'Apartado', sub: 'comprometido en órdenes en curso', val: sensible ? fmtCompact(insights.valorReservado) : `${fmtInt(insights.reservado)} pz`, vsub: sensible ? `${fmtInt(insights.reservado)} pz · ${insights.pctReservado.toFixed(1)}%` : `${insights.pctReservado.toFixed(1)}% del total` },
-    { tone: 'blue', col: accent, label: 'En tránsito', sub: insights.transitoEta ? `próximo arribo ${fmtFechaCorta(insights.transitoEta)}` : 'sin embarques pendientes', val: sensible ? fmtCompact(insights.transitoValor) : `${fmtInt(insights.transitoPz)} pz`, vsub: sensible ? `${fmtInt(insights.transitoPz)} pz · ${insights.transitoPos} POs` : `${insights.transitoPos} POs` },
+    { tone: 'green', col: green, label: 'Comercial disponible', sub: `${fmtInt(kpis.skus)} SKUs · ${kpis.almacenes} alm.`, monto: sensible ? insights.valorDisponible : null, val: `${fmtInt(insights.disponible)} pz`, vsub: sensible ? `${fmtInt(insights.disponible)} pz` : `${fmtInt(kpis.skus)} SKUs` },
+    { tone: 'orange', col: orange, label: 'Apartado', sub: 'comprometido en órdenes en curso', monto: sensible ? insights.valorReservado : null, val: `${fmtInt(insights.reservado)} pz`, vsub: sensible ? `${fmtInt(insights.reservado)} pz · ${insights.pctReservado.toFixed(1)}%` : `${insights.pctReservado.toFixed(1)}% del total` },
+    { tone: 'blue', col: accent, label: 'En tránsito', sub: insights.transitoEta ? `próximo arribo ${fmtFechaCorta(insights.transitoEta)}` : 'sin embarques pendientes', monto: sensible ? insights.transitoValor : null, val: `${fmtInt(insights.transitoPz)} pz`, vsub: sensible ? `${fmtInt(insights.transitoPz)} pz · ${insights.transitoPos} POs` : `${insights.transitoPos} POs` },
   ];
 
   const colsTipo = [
@@ -82,7 +83,7 @@ export default function ResumenSecundario({ porCedis, porTipo, kpis, insights, c
         {/* Estatus del stock */}
         <div>
           <Titulo theme={theme} t="Estatus del stock" m={sensible ? "valor comercial a costo" : "piezas comerciales"} />
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
+          <CajaMonto style={{ display: 'flex', flexDirection: 'column' }}>
             {estatus.map((it, idx) => (
               <div key={it.label} style={{ display: 'grid', gridTemplateColumns: '8px 1fr auto', gap: 10, alignItems: 'center', padding: '8px 4px', borderBottom: idx < estatus.length - 1 ? `1px solid ${theme.border}` : 'none' }}>
                 <span style={{ width: 8, height: 8, borderRadius: 999, background: it.col }} />
@@ -91,12 +92,12 @@ export default function ResumenSecundario({ porCedis, porTipo, kpis, insights, c
                   <div style={{ fontSize: 9.5, color: theme.textMuted, fontVariantNumeric: 'tabular-nums' }}>{it.sub}</div>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 14, fontWeight: 600, color: it.col, letterSpacing: '-0.01em', fontVariantNumeric: 'tabular-nums' }}>{it.val}</div>
+                  <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 14, fontWeight: 600, color: it.col, letterSpacing: '-0.01em', fontVariantNumeric: 'tabular-nums' }}>{it.monto != null ? <Monto v={it.monto} /> : it.val}</div>
                   <div style={{ fontSize: 9.5, color: theme.textMuted, fontVariantNumeric: 'tabular-nums' }}>{it.vsub}</div>
                 </div>
               </div>
             ))}
-          </div>
+          </CajaMonto>
         </div>
 
         {/* Tipos de almacén */}

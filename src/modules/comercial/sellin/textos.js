@@ -26,9 +26,7 @@ export const fmtPct = (n, d = 0) => (n == null || !isFinite(n) ? '—' : `${n.to
 export const fmtMoneyShort = (n) => {
   if (n == null || !isFinite(n)) return '—';
   const a = Math.abs(n), s = n < 0 ? '-' : '';
-  if (a >= 1e6) return `${s}$${compacto(a)}`;
-  if (a >= 1e3) return `${s}$${(a / 1e3).toFixed(0)}K`;
-  return `${s}$${Math.round(a)}`;
+  return `${s}$${compacto(a)}`;
 };
 export const pctDelta = (act, prev) => (prev ? ((act - prev) / Math.abs(prev)) * 100 : null);
 

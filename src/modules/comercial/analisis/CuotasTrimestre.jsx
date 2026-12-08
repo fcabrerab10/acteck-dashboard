@@ -6,7 +6,7 @@ import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { Panel, Pill } from '../../../components/kit';
 import { idxMes, cuotaPeriodo } from './calc';
-import { money, pct } from './formato';
+import { pct } from './formato';
 import { MontoAuto } from '../../../components/kit/Monto';
 
 const N = (v) => Number(v) || 0;
@@ -44,7 +44,7 @@ export default function CuotasTrimestre({ mensual, cuotas, cliente, anio, mesMax
                 {q.futuro && <Pill size="xs" tone="gray">Por venir</Pill>}
               </div>
               <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 17, fontWeight: 600, letterSpacing: '-0.02em', color: theme.text, fontVariantNumeric: 'tabular-nums', marginTop: 4 }}>{q.futuro ? '—' : <MontoAuto v={q.venta} />}</div>
-              <div style={{ fontSize: 10.5, color: theme.textMuted, fontVariantNumeric: 'tabular-nums' }}>{q.cuota ? `de ${money(q.cuota)} de cuota` : 'sin cuota'}{q.yoy != null && !q.futuro ? ` · ${q.yoy >= 0 ? '+' : ''}${q.yoy.toFixed(0)}% vs ${anio - 1}` : ''}</div>
+              <div style={{ fontSize: 10.5, color: theme.textMuted, fontVariantNumeric: 'tabular-nums' }}>{q.cuota ? <>de <MontoAuto v={q.cuota} chico /> de cuota</> : 'sin cuota'}{q.yoy != null && !q.futuro ? ` · ${q.yoy >= 0 ? '+' : ''}${q.yoy.toFixed(0)}% vs ${anio - 1}` : ''}</div>
               {q.cuota && !q.futuro && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6 }}>
                   <div style={{ flex: 1, height: 6, borderRadius: 999, background: `${theme.text}12`, overflow: 'hidden' }}><div style={{ height: '100%', width: `${Math.min(100, q.pct)}%`, background: color, borderRadius: 999 }} /></div>

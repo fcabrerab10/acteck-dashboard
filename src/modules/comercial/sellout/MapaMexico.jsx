@@ -14,7 +14,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
-import { Segmented, Pill } from '../../../components/kit';
+import { Segmented, Pill, MontoAuto } from '../../../components/kit';
 import { capitalizarEstado, fmtMoney, fmtInt, fmtPct, fmtSigno } from './textos';
 import GEO from './mexico-estados.json';
 
@@ -236,7 +236,7 @@ export default function MapaMexico({
           padding: '6px 10px', borderRadius: 9, border: `1px dashed ${theme.border}`, fontSize: 11 }}>
           <span style={{ color: theme.textMuted }}>Sin estado en la fuente</span>
           <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center', fontVariantNumeric: 'tabular-nums' }}>
-            <span style={{ fontFamily: TYPO.fontDisplay }}>{fmtMoney(sinEstado.importe)}</span>
+            <span style={{ fontFamily: TYPO.fontDisplay }}><MontoAuto v={sinEstado.importe} /></span>
             <Pill tone={sinEstado.pct > 25 ? 'orange' : 'gray'} size="xs">{fmtPct(sinEstado.pct)} del total</Pill>
           </span>
         </div>

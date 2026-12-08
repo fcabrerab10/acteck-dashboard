@@ -18,6 +18,7 @@ import { usePerfil } from '../../lib/perfilContext';
 import { puedeEditarPestanaGlobal } from '../../lib/permisos';
 import { int, moneyCompact } from '../../lib/format';
 import { Hero, KpiCard, Panel, Pill, Segmented, Boton, Cargando, toast, AccionesCabecera, ControlesCabecera, useEnCabecera } from '../../components/kit';
+import Monto from '../../components/kit/Monto';
 import ExportMenu from '../../components/ExportMenu';
 import FrescuraPill from '../../components/FrescuraPill';
 import { exportarExcel } from '../../lib/exportar';
@@ -180,7 +181,7 @@ export default function ProyectosAbasto({ inicial = null }) {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: 10 }}>
         <KpiCard eyebrow="Proyectos activos" big={int(r.proyectos)} bigSmall={r.enRiesgo ? `· ${r.enRiesgo} en riesgo` : null}
           sub={`${r.confirmados} confirmados · ${horizonte[0].label}–${horizonte.at(-1).label}`} />
-        <KpiCard eyebrow="Monto comprometido" monto={r.monto || 0} bigSmall={r.montoMesActual ? `· ${moneyCompact(r.montoMesActual)} este mes` : null} sub={`${int(r.piezas)} pz · ${moneyCompact(r.montoConfirmado || 0)} confirmado${r.sinPrecio ? ` · ${r.sinPrecio} línea${r.sinPrecio === 1 ? '' : 's'} sin precio` : ''}`} />
+        <KpiCard eyebrow="Monto comprometido" monto={r.monto || 0} bigSmall={r.montoMesActual ? <>· <Monto v={r.montoMesActual} chico /> este mes</> : null} sub={<>{int(r.piezas)} pz · <Monto v={r.montoConfirmado || 0} /> confirmado{r.sinPrecio ? ` · ${r.sinPrecio} línea${r.sinPrecio === 1 ? '' : 's'} sin precio` : ''}</>} />
         <KpiCard eyebrow="% cubierto" big={pctCorto(r.cubiertoPct)} progress={r.cubiertoPct ?? 0}
           sub="Inventario disponible + tránsito que llega a tiempo" />
         <KpiCard eyebrow="SKUs por comprar" big={int(r.skusPorComprar)} bigSmall={r.piezasPorComprar ? `· ${int(r.piezasPorComprar)} pz` : null}

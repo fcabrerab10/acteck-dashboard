@@ -10,6 +10,7 @@ import React, { useMemo, useState } from 'react';
 import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { Panel, Segmented, TablaCompacta, DeltaPill, Skeleton } from '../../../components/kit';
+import Monto, { MontoAuto } from '../../../components/kit/Monto';
 import { MESES, MESES_LARGO, fmtInt, fmtPct, fmtMoneyShort } from './textos';
 import { useApoyoComercial } from './datos';
 import { agruparApoyo, totalesApoyo, factBruta, factBrutaPorCliente, pctSobre } from './apoyo';
@@ -56,7 +57,7 @@ export default function ApoyoComercial({ anio, mes, clienteKey = null, nombreCli
   const pctTot = pctSobre(tot.ytd, fb.ytd);
   const meta = isLoading
     ? 'cargando…'
-    : `${MESES_LARGO[mes - 1]} ${fmtMoneyShort(tot.mes)} · YTD ${fmtMoneyShort(tot.ytd)}${pctTot != null ? ` · ${fmtPct(pctTot, 1)} de la fact. bruta` : ''} · ${tot.conceptos} conceptos`;
+    : <>{MESES_LARGO[mes - 1]} <Monto v={tot.mes} /> · YTD <Monto v={tot.ytd} />{pctTot != null ? ` · ${fmtPct(pctTot, 1)} de la fact. bruta` : ''} · {tot.conceptos} conceptos</>;
 
   return (
     <Panel titulo="Apoyo comercial" meta={panelAbierto ? meta : 'toca para ver las bonificaciones del año'} plegable abiertoInicial={false} onToggle={(v) => { if (v) setPanelAbierto(true); }} padding="8px 10px 10px"
@@ -86,7 +87,7 @@ function Hijos({ fila, hijo, mes, anio, theme }) {
   return (
     <div style={{ padding: '8px 10px', background: theme.mode === 'dark' ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.015)', display: 'grid', gap: 4, fontFamily: TYPO.fontText }}>
       <div style={{ fontSize: 10.5, color: theme.textMuted, marginBottom: 2 }}>
-        {fila.label} · {hijo === 'mes' ? 'mes a mes' : hijo === 'cliente' ? `${lista.length} clientes` : `${lista.length} conceptos`} · {fmtMoneyShort(fila.ytd)} YTD · {fmtInt(fila.renglones)} renglones
+        {fila.label} · {hijo === 'mes' ? 'mes a mes' : hijo === 'cliente' ? `${lista.length} clientes` : `${lista.length} conceptos`} · <MontoAuto v={fila.ytd} chico /> YTD · {fmtInt(fila.renglones)} renglones
       </div>
       {!lista.length && <div style={{ fontSize: 11, color: theme.textMuted }}>Sin desglose en el periodo.</div>}
       {lista.slice(0, 14).map((x) => (

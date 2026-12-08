@@ -18,6 +18,7 @@ import { money, moneyFull, int, pct, signo } from './formato';
 import { useApoyoCliente } from '../sellin/datos';
 import { useMensual } from '../sellout/datos';
 import { semanasInventario } from '../sellout/calculo';
+import Monto, { CajaMonto } from '../../../components/kit/Monto';
 import { agruparApoyo, totalesApoyo, factBruta, pctSobre } from '../sellin/apoyo';
 
 const SEV_TONE = { critica: 'red', alta: 'orange', media: 'yellow', info: 'gray' };
@@ -102,16 +103,16 @@ export default function DrillCliente({ cliente, anio, mesMax, modo, verSensible,
     return (
       <div style={{ padding: '10px 14px', background: theme.mode === 'dark' ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.015)', display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', fontFamily: TYPO.fontText }}>
         {/* Las cifras se reparten solas; el trazo y el botón van aparte con su ancho (en el Duo el botón quedaba recortado dentro de una celda de 104 px). */}
-        <div style={{ flex: '1 1 440px', minWidth: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(104px, 1fr))', gap: 12, alignItems: 'center' }}>
-        <Cifra k={`Venta neta ${periodo}`} v={money(cliente.cur.venta_neta)} s={yoyCur != null ? `${signo(yoyCur, 0)} vs ${anio - 1}` : `sin ${anio - 1}`} color={tono(yoyCur)} />
-        <Cifra k={`YTD ${anio}`} v={money(cliente.ytd.venta_neta)} s={yoyYtd != null ? `${signo(yoyYtd, 0)} vs ${anio - 1}` : `sin ${anio - 1}`} color={tono(yoyYtd)} />
+        <CajaMonto style={{ flex: '1 1 440px', minWidth: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(104px, 1fr))', gap: 12, alignItems: 'center' }}>
+        <Cifra k={`Venta neta ${periodo}`} v={<Monto v={cliente.cur.venta_neta} />} s={yoyCur != null ? `${signo(yoyCur, 0)} vs ${anio - 1}` : `sin ${anio - 1}`} color={tono(yoyCur)} />
+        <Cifra k={`YTD ${anio}`} v={<Monto v={cliente.ytd.venta_neta} />} s={yoyYtd != null ? `${signo(yoyYtd, 0)} vs ${anio - 1}` : `sin ${anio - 1}`} color={tono(yoyYtd)} />
         <Cifra k={`Cuota ${modo === 'mes' ? MESES[mesMax - 1] : 'YTD'}`} v={cliente.cuota == null ? '—' : pct(cliente.pctCuota, 0)} s={cliente.cuota != null ? `de ${moneyFull(cliente.cuota)}` : 'sin cuota cargada'} />
-        <Cifra k={so ? `Sell out ${MESES[N(so.mes) - 1]}` : 'Sell out'} v={so ? money(N(so.importe)) : '—'} s={so ? (soSi != null ? `SO/SI ${pct(soSi, 0)}` : 'sin sell in ese mes') : cuentaSellOut ? 'sin venta este año' : 'no reporta'} />
+        <Cifra k={so ? `Sell out ${MESES[N(so.mes) - 1]}` : 'Sell out'} v={so ? <Monto v={N(so.importe)} /> : '—'} s={so ? (soSi != null ? `SO/SI ${pct(soSi, 0)}` : 'sin sell in ese mes') : cuentaSellOut ? 'sin venta este año' : 'no reporta'} />
         <Cifra k="Inventario" v={so && so.inv_piezas != null ? `${int(N(so.inv_piezas))} pz` : '—'} s={so && so.inv_piezas != null ? (semInv != null ? `${semInv.toFixed(1)} semanas` : 'sin ritmo') : 'no reporta'} />
         {verSensible
           ? <Cifra k="Margen real · YTD" v={pct(margenDe(cliente.ytd))} s={`antes de NC y bonif. ${pct(mcDe(cliente.ytd))}`} />
           : <Cifra k="Última compra" v={cliente.ultimaCompra ? `${MESES[cliente.ultimaCompra.mes - 1]} ${String(cliente.ultimaCompra.anio).slice(2)}` : '—'} s={`${cliente.mesesCompra12} de 12 meses con compra`} />}
-        </div>
+        </CajaMonto>
         <div title="Venta neta · últimos 12 meses" style={{ flex: '0 0 110px' }}><GraficaLineas mini alto={38} datos={serie.map((d) => ({ x: d.label, v: d.venta_neta }))} series={[{ key: 'v', label: 'Venta neta', tipo: 'principal' }]} formato={money} /></div>
         {onAbrir && <span style={{ flex: '0 0 auto', marginLeft: 'auto' }}><Boton primario icon={ArrowUpRight} onClick={(e) => { e.stopPropagation(); onAbrir(cliente); }}>Ver página completa</Boton></span>}
       </div>
@@ -147,7 +148,7 @@ export default function DrillCliente({ cliente, anio, mesMax, modo, verSensible,
           sub={cliente.pctCuota == null ? 'sin cuota cargada' : `cuota ${moneyFull(cliente.cuota)} · ${pct(cliente.pctCuota, 0)} de alcance`} />
         <KpiCard eyebrow="Mejor mes · últimos 12" monto={kpis.mejor ? kpis.mejor.fact_neta : null} bigSmall={kpis.mejor ? `${MESES[kpis.mejor.mes - 1]} ${kpis.mejor.anio}` : ''} sub="fact. neta" />
         <KpiCard eyebrow="Promedio mensual" monto={kpis.prom} bigSmall={`${kpis.mesesConCompra} de 12 meses con compra`} sub={cliente.ocasional ? 'compra ocasional' : 'cliente recurrente'} />
-        <KpiCard eyebrow="Último mes con compra" big={cliente.ultimaCompra ? `${MESES[cliente.ultimaCompra.mes - 1]} ${cliente.ultimaCompra.anio}` : '—'} sub={cliente.ultimaCompra ? `${money(cliente.mensual.get(idxMes(cliente.ultimaCompra.anio, cliente.ultimaCompra.mes))?.fact_neta)} ese mes` : 'sin compras'} />
+        <KpiCard eyebrow="Último mes con compra" big={cliente.ultimaCompra ? `${MESES[cliente.ultimaCompra.mes - 1]} ${cliente.ultimaCompra.anio}` : '—'} sub={cliente.ultimaCompra ? <><Monto v={cliente.mensual.get(idxMes(cliente.ultimaCompra.anio, cliente.ultimaCompra.mes))?.fact_neta} /> ese mes</> : 'sin compras'} />
       </div>
 
       {/* 3.96.0 (2026-10-26): la «Tendencia · últimos 12 meses» salió de la vista completa: la sustituye SiSoAnio

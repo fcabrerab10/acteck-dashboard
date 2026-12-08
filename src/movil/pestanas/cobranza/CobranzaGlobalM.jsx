@@ -15,6 +15,7 @@ import { compartir } from '../../../lib/whatsapp';
 import { useCobranzaGlobal } from '../../../modules/comercial/cobranza/datos';
 import { TRAMOS, fraseCobranza } from '../../../modules/comercial/cobranza/calculo';
 import ClientePropioM from '../cliente/ClientePropioM';
+import Monto, { CajaMonto } from '../../../components/kit/Monto';
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const diaMes = (iso) => { if (!iso) return ''; const d = new Date(`${String(iso).slice(0, 10)}T12:00:00`); return `${d.getDate()} ${MESES[d.getMonth()]}`; };
@@ -37,20 +38,20 @@ export function CobranzaGlobalVista({ t, cls = [], vista = 'vencidas', onVista, 
       <HeroM eyebrow={t.corte ? `Corte ${diaMes(t.corte)} · ${cls.filter((c) => !c.sinDatos).length} clientes` : 'Sin corte'} frase={fraseCobranza(t, moneyCompact)}
         sub={[`${int(t.nVencidas)} factura${t.nVencidas === 1 ? '' : 's'} vencida${t.nVencidas === 1 ? '' : 's'} en ${conVencido} cliente${conVencido === 1 ? '' : 's'}`, t.dVencido != null && t.dVencido !== 0 ? `vencido ${t.dVencido > 0 ? 'subió' : 'bajó'} ${moneyCompact(Math.abs(t.dVencido))} vs el corte anterior` : null].filter(Boolean).join(' · ')} />
       <KpiGrid data-entrada-kpis style={{ marginTop: 12 }}>
-        <KpiM eyebrow="Saldo" big={moneyCompact(t.saldo)} sub={`${cls.filter((c) => !c.sinDatos).length} clientes · ${int(cls.reduce((s, c) => s + (c.nFacturas || 0), 0))} facturas`} />
-        <KpiM eyebrow="Vencido" big={moneyCompact(t.vencido)} bigColor={t.vencido > 0 ? theme.red : theme.green} sub={t.vencido > 0 ? `${Math.round(t.pctVencido)} % · ${conVencido} cliente${conVencido === 1 ? '' : 's'}` : 'todo al corriente'} />
+        <KpiM eyebrow="Saldo" big={<Monto v={t.saldo} />} sub={`${cls.filter((c) => !c.sinDatos).length} clientes · ${int(cls.reduce((s, c) => s + (c.nFacturas || 0), 0))} facturas`} />
+        <KpiM eyebrow="Vencido" big={<Monto v={t.vencido} />} bigColor={t.vencido > 0 ? theme.red : theme.green} sub={t.vencido > 0 ? `${Math.round(t.pctVencido)} % · ${conVencido} cliente${conVencido === 1 ? '' : 's'}` : 'todo al corriente'} />
         <KpiM eyebrow="DSO" big={t.dso != null ? `${t.dso} d` : '—'} bigColor={t.dso != null ? (t.dso <= 45 ? theme.green : t.dso <= 60 ? theme.orange : theme.red) : undefined} sub={t.dso != null ? `meta 45 d · ${t.dso <= 45 ? 'en meta' : 'arriba'}` : 'sin dato'} />
-        <KpiM eyebrow="Vence esta semana" big={moneyCompact(t.porVencer7)} sub={`${moneyCompact(t.porVencer30)} en 30 días`} onClick={() => onVista?.('porVencer')} />
+        <KpiM eyebrow="Vence esta semana" big={<Monto v={t.porVencer7} />} sub={<><Monto v={t.porVencer30} chico /> en 30 días</>} onClick={() => onVista?.('porVencer')} />
       </KpiGrid>
 
       <TituloSeccionM style={{ margin: '18px 0 0', padding: '0 28px 6px' }} meta="toca un tramo para filtrar">Aging del vencido</TituloSeccionM>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: 6, padding: '0 16px' }}>
+      <CajaMonto style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: 6, padding: '0 16px' }}>
         {TRAMOS.map((tr) => { const b = t.aging[tr.id]; const on = tramo === tr.id; return (
           <button key={tr.id} type="button" onClick={() => { onTramo?.(on ? null : tr.id); onVista?.('vencidas'); }} style={{ background: on ? theme.text : theme.surface, color: on ? theme.surface : theme.text, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '10px 4px', textAlign: 'center', cursor: 'pointer', fontFamily: TYPO.fontText }}>
-            <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 15, fontWeight: 600, fontVariantNumeric: 'tabular-nums', color: on ? theme.surface : b.monto > 0 ? (tr.id === 'mas90' || tr.id === 'd61_90' ? theme.red : tr.id === 'd31_60' ? theme.orange : theme.text) : theme.textMuted }}>{b.monto > 0 ? moneyCompact(b.monto) : '—'}</div>
+            <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 15, fontWeight: 600, fontVariantNumeric: 'tabular-nums', color: on ? theme.surface : b.monto > 0 ? (tr.id === 'mas90' || tr.id === 'd61_90' ? theme.red : tr.id === 'd31_60' ? theme.orange : theme.text) : theme.textMuted }}>{b.monto > 0 ? <Monto v={b.monto} /> : '—'}</div>
             <div style={{ fontSize: 10, color: on ? theme.surface : theme.textMuted }}>{tr.label.replace(' días', ' d')}{b.n ? ` · ${b.n}` : ''}</div>
           </button>); })}
-      </div>
+      </CajaMonto>
 
       {serie.length > 1 && (
         <>

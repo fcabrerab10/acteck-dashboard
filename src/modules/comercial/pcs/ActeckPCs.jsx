@@ -9,7 +9,7 @@ import { TYPO } from '../../../lib/themeTokens';
 import { usePerfil } from '../../../lib/perfilContext';
 import { puedeVerSensible } from '../../../lib/permisos';
 import { money, moneyCompact, int, pct, fechaCorta, hoyISO } from '../../../lib/format.js';
-import { Hero, KpiCard, Panel, Pill, Segmented, TablaCompacta, Boton, Cargando, AccionesCabecera } from '../../../components/kit';
+import { Hero, KpiCard, Panel, Pill, Segmented, TablaCompacta, Boton, Cargando, AccionesCabecera, Monto } from '../../../components/kit';
 import { usePcs } from './datos';
 import { usePrefsDispositivo } from '../../../lib/dispositivo';
 import { pedidos as armarPedidos, resumen as armarResumen, frase, filasModelos, capacidad, ETAPAS, TARIMA } from './calculo.js';
@@ -80,8 +80,8 @@ export function ActeckPcsVista({ datos, hoy, sensible = false, movil = false, on
       <div data-entrada-kpis style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(${movil ? 150 : 200}px, 1fr))`, gap: 10, padding: pad }}>
         <KpiCard eyebrow="Equipos vendidos" big={int(r.equipos)} sub={`${r.pedidos} pedido${r.pedidos === 1 ? '' : 's'} · ${int(r.enProduccion)} en producción`} />
         <KpiCard eyebrow="Venta" monto={r.venta} sub={r.ticket ? `ticket ⌀ ${money(r.ticket)} por equipo` : 'sin pedidos'} />
-        <KpiCard eyebrow="Por cobrar" monto={r.porCobrar} badge={r.vencido ? { tone: 'red', l: `${moneyCompact(r.vencido)} vencido` } : null} sub={`cobrado ${moneyCompact(r.cobrado)} · sin facturar ${moneyCompact(r.sinFacturar)}`} />
-        <KpiCard eyebrow="Por pagar a DECME" monto={r.porPagar} sub={`pagado ${moneyCompact(r.pagado)}`} />
+        <KpiCard eyebrow="Por cobrar" monto={r.porCobrar} badge={r.vencido ? { tone: 'red', l: `${moneyCompact(r.vencido)} vencido` } : null} sub={<>cobrado <Monto v={r.cobrado} /> · sin facturar <Monto v={r.sinFacturar} /></>} />
+        <KpiCard eyebrow="Por pagar a DECME" monto={r.porPagar} sub={<>pagado <Monto v={r.pagado} /></>} />
       </div>
 
       <div style={{ padding: pad }}>

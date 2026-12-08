@@ -49,7 +49,10 @@ test('RitmoClienteVista: 4 tarjetas con estado, ocasional y sin compras', () => 
   const html = pintar(React.createElement(RitmoClienteVista, { r, meta: 'meta de prueba' }));
   assert.match(html, /Ritmo de compra de este cliente/); assert.match(html, /meta de prueba/);
   assert.match(html, /9 d/); assert.match(html, /14 d/); assert.match(html, /atrasado · llamar/); assert.match(html, /3 días con compra en sep/);
-  assert.match(html, /última: 24 sep, \$180K/); assert.match(html, /ticket de sep: \$180K/); assert.match(html, /en sep llevaba \$180K al día 8/);
+  // Las cifras van dentro de <Monto> (un <span data-largo>): en el servidor salen abreviadas y llevan lista la completa.
+  const sinSpan = html.replace(/<!-- -->/g, '').replace(/<span data-largo[^>]*>([^<]*)<\/span>/g, '$1');
+  assert.match(sinSpan, /última: 24 sep, \$180K/); assert.match(sinSpan, /ticket de sep: \$180K/); assert.match(sinSpan, /en sep llevaba \$180K al día 8/);
+  assert.match(html, /data-largo="\$180,000"/);
   assert.ok(!/NaN|undefined/.test(html));
   const oc = ritmoDeUnCliente([f(7, 3, 50000), f(10, 5, 200000)], { cliente: 'L', hoy: HOY });
   const h2 = pintar(React.createElement(RitmoClienteVista, { r: oc, meta: '' }));

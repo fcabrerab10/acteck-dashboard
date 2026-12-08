@@ -95,7 +95,7 @@ export default function ResumenSellOut({ cuenta, anio, mes, corteDia, compacto =
         <Cifra v={<MontoAuto v={fila.importe} />}
           sub={`${fmtInt(fila.cantidad)} pz · ${fila.yoy == null ? 'sin comparativo' : `${fmtSigno(fila.yoy)} vs ${MESES[mes - 1].toLowerCase()} ${anio - 1} a mismo día`}`} />
         {proyeccion != null && corte < 28 && (
-          <div style={{ fontSize: 10, color: theme.textMuted, marginTop: 2 }}>ritmo del mes ≈ {fmtMoney(proyeccion)}</div>
+          <div style={{ fontSize: 10, color: theme.textMuted, marginTop: 2 }}>ritmo del mes ≈ <MontoAuto v={proyeccion} chico /></div>
         )}
       </Caja>
 
@@ -120,7 +120,7 @@ export default function ResumenSellOut({ cuenta, anio, mes, corteDia, compacto =
 
       <Caja titulo="Sell out vs sell in">
         <Cifra v={fila.soSi == null ? '—' : fmtPct(fila.soSi)}
-          sub={fila.sellIn == null || fila.sellIn <= 0 ? 'sin sell in en el mes' : `sell in ${MESES[mes - 1].toLowerCase()} ${fmtMoney(fila.sellIn)}`}
+          sub={fila.sellIn == null || fila.sellIn <= 0 ? 'sin sell in en el mes' : <>sell in {MESES[mes - 1].toLowerCase()} <MontoAuto v={fila.sellIn} chico /></>}
           color={fila.soSi != null && fila.soSi < 60 ? theme.orange : undefined} />
       </Caja>
 
@@ -129,11 +129,11 @@ export default function ResumenSellOut({ cuenta, anio, mes, corteDia, compacto =
         {fila.cuota == null ? (
           <Cifra v="—" sub="este cliente no tiene cuota cargada" color={theme.textMuted} />
         ) : fila.pctCuota == null ? (
-          <Cifra v="—" sub={`cuota ${fmtMoney(fila.cuota)} · sin venta neta del mes`} color={theme.textMuted} />
+          <Cifra v="—" sub={<>cuota <MontoAuto v={fila.cuota} chico /> · sin venta neta del mes</>} color={theme.textMuted} />
         ) : (
           <>
             <Cifra v={fmtPct(fila.pctCuota)}
-              sub={`${fmtMoney(fila.ventaNeta)} netos de ${fmtMoney(fila.cuota)}`}
+              sub={<><MontoAuto v={fila.ventaNeta} chico /> netos de <MontoAuto v={fila.cuota} chico /></>}
               color={fila.pctCuota >= 100 ? theme.green : fila.pctCuota >= 85 ? undefined : theme.orange} />
             <div style={{ marginTop: 3 }}>
               <Pill tone={toneCuota(fila.pctCuota)} size="xs">

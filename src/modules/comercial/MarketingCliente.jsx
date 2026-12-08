@@ -19,6 +19,7 @@ import { clientes as CLIENTES } from '../../lib/constants';
 import SinAcceso from '../../components/SinAcceso';
 import ExportMenu from '../../components/ExportMenu';
 import { Hero, KpiCard, Pill, Segmented, Panel, Boton, SkeletonPantalla, toast, AccionesCabecera, ControlesCabecera, useEnCabecera } from '../../components/kit';
+import Monto from '../../components/kit/Monto';
 import {
   TIPOS, MARCAS, REDES_SOCIALES, MESES, MESES_CORTOS, tipoMeta, parseFecha, mesAnioDe, fechaCorta, isoHoy, diasEntre,
   fmtMXN, fmtNum, money, esCerrada, emptyForm,
@@ -338,8 +339,8 @@ export default function MarketingCliente({ cliente, clienteKey }) {
         <KpiCard
           eyebrow="Sell-out en promo" badge={{ l: 'Global', tone: 'gray' }}
           {...(promo.loading ? { big: '…' } : { monto: promoOn ? enPromo : null })}
-          bigSmall={promo.loading ? '' : promoOn ? `vs ${money(fueraPromo)} fuera` : 'sin campaña activa'}
-          sub={promo.loading ? 'Cargando…' : promoOn ? `${p.campania || 'Campaña'} · ${fmtNum(p.skus_campania)} SKUs · mes actual` : `Fuera de promo ${money(fueraPromo)} · mes actual`}
+          bigSmall={promo.loading ? '' : promoOn ? <>vs <Monto v={fueraPromo} chico /> fuera</> : 'sin campaña activa'}
+          sub={promo.loading ? 'Cargando…' : promoOn ? `${p.campania || 'Campaña'} · ${fmtNum(p.skus_campania)} SKUs · mes actual` : <>Fuera de promo <Monto v={fueraPromo} /> · mes actual</>}
           progress={promoOn ? sharePromo : undefined} progressColor={theme.accent}
         />
         <KpiCard

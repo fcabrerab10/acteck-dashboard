@@ -17,8 +17,11 @@ const toneDe = (v) => (v == null ? 'gray' : v >= 0 ? 'green' : 'red');
 const toneCuota = (v) => (v == null ? 'gray' : v >= 100 ? 'green' : v >= 85 ? 'blue' : v >= 60 ? 'orange' : 'red');
 const SEV_TONE = { critica: 'red', alta: 'orange', media: 'yellow', info: 'gray' };
 
-// Mini estadística (k arriba, v abajo) para las filas de sumas dentro de un Panel.
-export function Stat({ k, v, sub, color }) {
+// Mini estadística (k arriba, v abajo) para las filas de sumas dentro de un Panel. Con `monto` (número en pesos) la
+// cifra sale completa si cabe en su fila y abreviada si no (todas las de la fila deciden juntas).
+export function Stat(props) {
+  const { k, sub, color, monto, chico } = props;
+  const v = 'monto' in props ? <MontoAuto v={monto} chico={chico} /> : props.v;
   const { theme } = useTheme();
   return (
     <div style={{ minWidth: 0 }}>
@@ -28,7 +31,7 @@ export function Stat({ k, v, sub, color }) {
     </div>
   );
 }
-const FilaStats = ({ children, style }) => <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', padding: '2px 2px 8px', ...style }}>{children}</div>;
+const FilaStats = ({ children, style }) => <div data-caja="" style={{ display: 'flex', gap: 18, flexWrap: 'wrap', padding: '2px 2px 8px', ...style }}>{children}</div>;
 
 // ── Ventas y margen · últimos 12 meses (Fact Neta + Contribución en barras, MC % en línea) + deducciones del periodo
 export function GraficaVentas({ r, onNavegar }) {
@@ -44,10 +47,10 @@ export function GraficaVentas({ r, onNavegar }) {
           : [{ key: 'fn', label: 'Fact Neta', tipo: 'principal' }]}
         formato={$c} alto={200} mesActivo={r.serie.findIndex((x) => x.actual)} />
       <FilaStats style={{ padding: '10px 2px 0', borderTop: `1px solid ${theme.border}`, marginTop: 6 }}>
-        <Stat k={`Deducciones · ${periodo}`} v={$c(c.lost)} sub={c.lostPct != null ? `${pct(c.lostPct)} de la bruta${p.lostPct != null ? ` · ${pp(c.lostPct - p.lostPct)} vs ${r.anio - 1}` : ''}` : ''} color={theme.red} />
-        <Stat k="Devoluciones" v={$c(c.devoluciones)} sub={p.devoluciones ? `${r.anio - 1}: ${$c(p.devoluciones)}` : null} />
-        <Stat k="RMA's" v={$c(c.rmas)} sub={p.rmas ? `${r.anio - 1}: ${$c(p.rmas)}` : null} />
-        <Stat k="Bonificaciones" v={$c(c.bonificaciones)} sub={p.bonificaciones ? `${r.anio - 1}: ${$c(p.bonificaciones)}` : null} />
+        <Stat k={`Deducciones · ${periodo}`} monto={c.lost} sub={c.lostPct != null ? `${pct(c.lostPct)} de la bruta${p.lostPct != null ? ` · ${pp(c.lostPct - p.lostPct)} vs ${r.anio - 1}` : ''}` : ''} color={theme.red} />
+        <Stat k="Devoluciones" monto={c.devoluciones} sub={p.devoluciones ? <>{r.anio - 1}: <MontoAuto v={p.devoluciones} chico /></> : null} />
+        <Stat k="RMA's" monto={c.rmas} sub={p.rmas ? <>{r.anio - 1}: <MontoAuto v={p.rmas} chico /></> : null} />
+        <Stat k="Bonificaciones" monto={c.bonificaciones} sub={p.bonificaciones ? <>{r.anio - 1}: <MontoAuto v={p.bonificaciones} chico /></> : null} />
         <Stat k="Ticket promedio" v={c.ticket != null ? $(c.ticket) : '—'} sub={c.ticket != null ? `${int(c.piezas)} pzs netas` : 'sin unidades en el ERP'} />
       </FilaStats>
     </Panel>
@@ -129,7 +132,7 @@ export function ClientesGrid({ r, onNavegar }) {
               <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 12, fontWeight: 600, color: col, fontVariantNumeric: 'tabular-nums' }}>{c.pct != null ? `${Math.round(c.pct)}% cuota` : 'sin cuota'}</span>
             </div>
             <div style={{ fontSize: 10.5, color: theme.textMuted, marginTop: 3, fontVariantNumeric: 'tabular-nums' }}>
-              {periodo}{c.cuota ? ` · de ${$c(c.cuota)}` : ''}{c.yoy != null ? ` · ${signo(c.yoy, 0)} ${r.yoyLabel}` : ''}
+              {periodo}{c.cuota ? <> · de <MontoAuto v={c.cuota} chico /></> : ''}{c.yoy != null ? ` · ${signo(c.yoy, 0)} ${r.yoyLabel}` : ''}
             </div>
             <div style={{ marginTop: 8, height: 3, background: `${theme.text}0F`, borderRadius: 999, overflow: 'hidden' }}>
               <div style={{ height: '100%', width: `${Math.min(100, Math.max(0, c.pct ?? 0))}%`, background: col, borderRadius: 999 }} />
@@ -137,8 +140,8 @@ export function ClientesGrid({ r, onNavegar }) {
             <div style={{ display: 'flex', gap: 14, marginTop: 10 }}>
               {r.sensible
                 ? <Stat k="MC" v={c.mc != null ? pct(c.mc) : '—'} sub={c.dMc != null ? `${pp(c.dMc)} YoY` : null} color={c.mc == null ? theme.textMuted : c.dMc == null || c.dMc >= 0 ? theme.text : theme.orange} />
-                : <Stat k={`${r.anio - 1}`} v={$c(c.factPrev)} sub={c.yoy != null ? `${signo(c.yoy, 0)} ${r.yoyLabel}` : null} />}
-              <Stat k={c.sellout ? `Sell Out · ${MESES[c.sellout.mes - 1]}` : 'Sell Out'} v={c.sellout ? $c(c.sellout.monto) : '—'} sub={c.sellout?.yoy != null ? `${signo(c.sellout.yoy, 0)} YoY` : 'sin mes cerrado'} color={c.sellout?.yoy == null ? undefined : c.sellout.yoy >= 0 ? theme.green : theme.red} />
+                : <Stat k={`${r.anio - 1}`} monto={c.factPrev} chico sub={c.yoy != null ? `${signo(c.yoy, 0)} ${r.yoyLabel}` : null} />}
+              <Stat k={c.sellout ? `Sell Out · ${MESES[c.sellout.mes - 1]}` : 'Sell Out'} monto={c.sellout ? c.sellout.monto : null} chico sub={c.sellout?.yoy != null ? `${signo(c.sellout.yoy, 0)} YoY` : 'sin mes cerrado'} color={c.sellout?.yoy == null ? undefined : c.sellout.yoy >= 0 ? theme.green : theme.red} />
             </div>
           </div>
         );
@@ -178,7 +181,7 @@ export function AgendaPanel({ r, frescuraErp, onNavegar }) {
   const { theme } = useTheme();
   const total = r.agenda.reduce((s, i) => s + (i.tipo === 'Pago' ? i.monto : 0), 0);
   return (
-    <Panel titulo="Próximos 7 días y últimos cambios" meta={`${r.agenda.length} evento${r.agenda.length === 1 ? '' : 's'}${total ? ` · ${$c(total)} en pagos` : ''}`}>
+    <Panel titulo="Próximos 7 días y últimos cambios" meta={<>{r.agenda.length} evento{r.agenda.length === 1 ? '' : 's'}{total ? <> · <Monto v={total} /> en pagos</> : null}</>}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 14 }}>
         <div>
           {r.agenda.length === 0 && <div style={{ fontSize: 11, color: theme.textMuted, padding: '6px 0' }}>Sin pagos, arribos ni actividades en los próximos 7 días.</div>}
@@ -308,8 +311,8 @@ export function ComparativoAnual({ r, mesSel, onMes }) {
           onRowClick={onMes ? (m) => onMes(m.mes) : undefined} rowStyle={(m) => (m.mes === mesSel ? { background: `${theme.accent}14` } : null)} />
       </div>
       <FilaStats style={{ padding: '10px 2px 0', borderTop: `1px solid ${theme.border}`, marginTop: 8 }}>
-        <Stat k={c.hastaMes < 12 ? `Ene–${c.meses[c.hastaMes - 1].label} ${r.anio}` : `Total ${r.anio}`} v={$c(tot.fact_neta)} sub={c.yoyAnual != null ? `${signo(c.yoyAnual, 0)} vs ${c.hastaMes < 12 ? `ene–${c.meses[c.hastaMes - 1].label.toLowerCase()} ` : ''}${r.anio - 1} (${$c(totP.fact_neta)})` : `${r.anio - 1}: ${$c(totP.fact_neta)}`} color={c.yoyAnual == null ? undefined : c.yoyAnual >= 0 ? theme.green : theme.red} />
-        {c.cuotaAnual ? <Stat k="Cuota anual" v={$c(c.cuotaAnual)} sub={tot.fact_neta ? `${Math.round((tot.venta_neta / c.cuotaAnual) * 100)}% alcanzado · ${$c(tot.venta_neta)} netos` : null} /> : null}
+        <Stat k={c.hastaMes < 12 ? `Ene–${c.meses[c.hastaMes - 1].label} ${r.anio}` : `Total ${r.anio}`} monto={tot.fact_neta} sub={c.yoyAnual != null ? <>{signo(c.yoyAnual, 0)} vs {c.hastaMes < 12 ? `ene–${c.meses[c.hastaMes - 1].label.toLowerCase()} ` : ''}{r.anio - 1} (<MontoAuto v={totP.fact_neta} chico />)</> : <>{r.anio - 1}: <MontoAuto v={totP.fact_neta} chico /></>} color={c.yoyAnual == null ? undefined : c.yoyAnual >= 0 ? theme.green : theme.red} />
+        {c.cuotaAnual ? <Stat k="Cuota anual" monto={c.cuotaAnual} sub={tot.fact_neta ? <>{Math.round((tot.venta_neta / c.cuotaAnual) * 100)}% alcanzado · <MontoAuto v={tot.venta_neta} chico /> netos</> : null} /> : null}
         {r.sensible && <Stat k={`MC ${r.anio}`} v={tot.mc != null ? pct(tot.mc) : '—'} sub={tot.mc != null && totP.mc != null ? `${pp(tot.mc - totP.mc)} vs ${r.anio - 1}` : null} />}
         <Stat k="Piezas netas" v={int(tot.piezas)} sub={totP.piezas ? `${r.anio - 1}: ${int(totP.piezas)}` : null} />
       </FilaStats>
@@ -323,6 +326,13 @@ export function ComparativoAnual({ r, mesSel, onMes }) {
 // selector que sólo muestre el mes elegido; la cuota como barra que se llena y cambia de color, con monto y %».
 
 /** Barra de cuota: se llena conforme se alcanza y cambia de color (rojo < 60 · naranja < 85 · azul < 100 · verde). */
+// El renglón de la barra mide por su cuenta (no crece de alto: si la cifra completa lo parte en dos, va abreviada).
+function CajaBarra({ children, style }) {
+  const ref = useRef(null);
+  const cabe = useCabe(ref);
+  return <div ref={ref} style={style}><CabeCtx.Provider value={cabe}>{children}</CabeCtx.Provider></div>;
+}
+
 export function BarraCuota({ valor, cuota, label = 'cuota', inverso = false, alto = 8, unidad = '' }) {
   const { theme } = useTheme();
   if (!cuota) return null;
@@ -334,10 +344,10 @@ export function BarraCuota({ valor, cuota, label = 'cuota', inverso = false, alt
   const texto = inverso ? (theme.textOnInverse || '#FFF') : theme.text;
   return (
     <div style={{ minWidth: 0 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, fontSize: 11, color: muted, fontVariantNumeric: 'tabular-nums' }}>
-        <span title={unidad ? 'Venta neta = facturación bruta − devoluciones − notas de crédito − bonificaciones' : undefined}><b style={{ color: texto, fontWeight: 600 }}>{$c(valor)}</b>{unidad ? ` ${unidad}` : ''} de {$c(cuota)} de {label}</span>
+      <CajaBarra style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, fontSize: 11, color: muted, fontVariantNumeric: 'tabular-nums' }}>
+        <span title={unidad ? 'Venta neta = facturación bruta − devoluciones − notas de crédito − bonificaciones' : undefined}><b style={{ color: texto, fontWeight: 600 }}><Monto v={valor} /></b>{unidad ? ` ${unidad}` : ''} de <Monto v={cuota} /> de {label}</span>
         <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 13, fontWeight: 700, color }}>{Math.round(p)}%</span>
-      </div>
+      </CajaBarra>
       <div style={{ marginTop: 4, height: alto, borderRadius: 999, background: inverso ? (heroClaro ? 'rgba(0,0,0,0.10)' : 'rgba(255,255,255,0.14)') : `${theme.text}12`, overflow: 'hidden', position: 'relative' }}>
         <div style={{ height: '100%', width: `${Math.min(100, p)}%`, background: color, borderRadius: 999, transition: 'width 420ms cubic-bezier(0.32,0.72,0,1), background 220ms' }} />
         {p > 100 && <div style={{ position: 'absolute', top: 0, right: 0, height: '100%', width: 2, background: '#FFF' }} />}
@@ -395,7 +405,7 @@ export function SellOutPanel({ r, onNavegar }) {
     { key: 'inv', label: 'Inv. cuenta', render: (x) => (x.inv != null ? $c(x.inv) : <span style={{ color: theme.textMuted }}>—</span>) },
   ];
   return (
-    <Panel titulo={`Sell out · ${periodo}`} meta={`${s.nCuentas} cuenta${s.nCuentas === 1 ? '' : 's'} con venta · ${$c(s.total)}${s.yoy != null ? ` · ${signo(s.yoy, 0)} vs ${r.anio - 1}` : ''}${s.soSi != null ? ` · SO/SI ${s.soSi.toFixed(2)}` : ''}`}
+    <Panel titulo={`Sell out · ${periodo}`} meta={<>{s.nCuentas} cuenta{s.nCuentas === 1 ? '' : 's'} con venta · <Monto v={s.total} />{s.yoy != null ? ` · ${signo(s.yoy, 0)} vs ${r.anio - 1}` : ''}{s.soSi != null ? ` · SO/SI ${s.soSi.toFixed(2)}` : ''}</>}
       acciones={onNavegar && <Boton size="sm" onClick={onNavegar}>Sell Out consolidado</Boton>}>
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.4fr)', gap: 12, alignItems: 'start' }}>
         <div>
@@ -403,9 +413,9 @@ export function SellOutPanel({ r, onNavegar }) {
             series={[{ key: 'so', label: 'Sell out', tipo: 'principal' }, { key: 'si', label: 'Sell in', tipo: 'linea', color: theme.textMuted, dash: '4 3' }]}
             formato={$c} alto={190} mesActivo={s.serie.findIndex((x) => x.actual)} compacto />
           <FilaStats style={{ padding: '8px 2px 0' }}>
-            <Stat k="Sell out" v={$c(s.total)} sub={s.prev ? `${r.anio - 1}: ${$c(s.prev)}` : null} />
-            <Stat k="Sell in a cuentas" v={$c(s.sellIn)} sub={s.soSi != null ? `SO/SI ${s.soSi.toFixed(2)}` : null} />
-            {s.invCuentas > 0 && <Stat k="Inventario en cuentas" v={$c(s.invValor)} sub={`${s.invCuentas} cuenta${s.invCuentas === 1 ? '' : 's'} reportan`} />}
+            <Stat k="Sell out" monto={s.total} sub={s.prev ? <>{r.anio - 1}: <MontoAuto v={s.prev} chico /></> : null} />
+            <Stat k="Sell in a cuentas" monto={s.sellIn} sub={s.soSi != null ? `SO/SI ${s.soSi.toFixed(2)}` : null} />
+            {s.invCuentas > 0 && <Stat k="Inventario en cuentas" monto={s.invValor} sub={`${s.invCuentas} cuenta${s.invCuentas === 1 ? '' : 's'} reportan`} />}
           </FilaStats>
         </div>
         <TablaCompacta columnas={cols} filas={s.cuentas} rowKey={(x) => x.cuenta} dense maxHeight={300} vacio="Sin sell out en este período." />
@@ -457,7 +467,7 @@ export function InventarioPanel({ r, onNavegar }) {
     </div>
   );
   return (
-    <Panel titulo="Inventario y en camino" meta={`${$c(inv.valor)} en almacenes comerciales · ${$c(ec.valor)} en camino en ${ec.pos} PO`}
+    <Panel titulo="Inventario y en camino" meta={<><Monto v={inv.valor} /> en almacenes comerciales · <Monto v={ec.valor} /> en camino en {ec.pos} PO</>}
       acciones={onNavegar && <Boton size="sm" onClick={onNavegar}>Inventario</Boton>}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
         <div style={col}>
@@ -519,7 +529,7 @@ export function TarjetaNarrativa(props) {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
         <div style={{ minWidth: 0, flex: '0 1 auto', display: 'flex', flexDirection: 'column', gap: 4 }}>
           <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 24, fontWeight: 600, letterSpacing: '-0.025em', lineHeight: 1, color: theme.text, fontVariantNumeric: 'tabular-nums' }}>{'monto' in props ? <CabeCtx.Provider value={cabe}><Monto v={monto} /></CabeCtx.Provider> : big}</span>
-          {small && <span style={{ fontSize: 12, color: theme.textMuted, lineHeight: 1.2 }}>{small}</span>}
+          {small && <span style={{ fontSize: 12, color: theme.textMuted, lineHeight: 1.2 }}><CabeCtx.Provider value={cabe}>{small}</CabeCtx.Provider></span>}
         </div>
         {datos.length > 1 && (
           <div style={{ flex: '1 1 48px', minWidth: 48, maxWidth: 110 }}>

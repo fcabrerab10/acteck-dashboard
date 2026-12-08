@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { cachedQuery } from '../../lib/queries';
 import { Cargando, KpiCard, GraficaLineas } from '../../components/kit';
+import Monto, { MontoAuto, CajaMonto } from '../../components/kit/Monto';
 import RentabilidadBloque from './RentabilidadBloque';
 import ExportMenu from '../../components/ExportMenu';
 import Pill, { toneColors } from '../../components/kit/Pill';
@@ -260,7 +261,7 @@ function MiniKpiRow({ inventario }) {
         <div style={{ flex: 1, minWidth: 0 }}>
           <p style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 600, margin: 0, color: theme.textMuted }}>Inventario en stock</p>
           <p style={{ fontSize: 22, fontWeight: 600, letterSpacing: '-0.025em', margin: '2px 0 0', color: theme.text, fontVariantNumeric: 'tabular-nums', lineHeight: 1, fontFamily: TYPO.fontDisplay }}>
-            {fmtCompact(inventario?.valor_inventario)}
+            <MontoAuto v={inventario?.valor_inventario} />
           </p>
           <p style={{ fontSize: 11, color: theme.textMuted, margin: '2px 0 0', fontVariantNumeric: 'tabular-nums' }}>
             {fmtInt(inventario?.skus_con_stock)} SKUs
@@ -324,9 +325,7 @@ const fmtCompact = (n) => {
   if (n == null || isNaN(n)) return '—';
   const a = Math.abs(Number(n));
   const sign = Number(n) < 0 ? '-' : '';
-  if (a >= 1e6) return sign + '$' + compacto(a);
-  if (a >= 1e3) return sign + '$' + (a / 1e3).toFixed(0) + 'K';
-  return sign + '$' + Math.round(a);
+  return sign + '$' + compacto(a);
 };
 const fmtMoney = (n) => {
   if (n == null || isNaN(n)) return '—';
@@ -834,7 +833,7 @@ function HeroCard({ kpis, anio, mesMaxLabel }) {
             </p>
           </div>
           <p style={{ fontSize: 'clamp(44px, 5vw, 64px)', fontWeight: 600, letterSpacing: '-0.045em', margin: 0, color: invText, fontVariantNumeric: 'tabular-nums', lineHeight: 1, fontFamily: TYPO.fontDisplay }}>
-            {fmtCompact(kpis.ventaYTD)}
+            <MontoAuto v={kpis.ventaYTD} />
           </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: 12, marginTop: 8 }}>
             {kpis.deltaVenta != null && (
@@ -843,12 +842,12 @@ function HeroCard({ kpis, anio, mesMaxLabel }) {
               </span>
             )}
             <span style={{ fontSize: 12, color: invMuted, fontVariantNumeric: 'tabular-nums' }}>
-              {kpis.ventaPrev > 0 ? `vs ${fmtCompact(kpis.ventaPrev)} en ${anio - 1}` : `sin datos de ${anio - 1} para comparar`}
+              {kpis.ventaPrev > 0 ? <>vs <MontoAuto v={kpis.ventaPrev} chico /> en {anio - 1}</> : `sin datos de ${anio - 1} para comparar`}
             </span>
             {kpis.promedioMes > 0 && (
               <>
                 <span style={{ fontSize: 12, color: invMuted }}>·</span>
-                <span style={{ fontSize: 12, color: invMuted, fontVariantNumeric: 'tabular-nums' }}>~{fmtCompact(kpis.promedioMes)}/mes</span>
+                <span style={{ fontSize: 12, color: invMuted, fontVariantNumeric: 'tabular-nums' }}>~<MontoAuto v={kpis.promedioMes} chico />/mes</span>
               </>
             )}
           </div>
@@ -861,24 +860,24 @@ function HeroCard({ kpis, anio, mesMaxLabel }) {
         }}>
           {kpis.deltaVenta != null && cell(
             `vs ${anio - 1}`,
-            fmtCompact(kpis.ventaPrev),
+            <MontoAuto v={kpis.ventaPrev} chico />,
             (kpis.deltaVenta >= 0 ? '↑' : '↓') + ' ' + Math.abs(kpis.deltaVenta).toFixed(1) + '%',
             kpis.deltaVenta >= 0 ? green : red
           )}
           {kpis.deltaVenta2 != null && cell(
             `vs ${anio - 2}`,
-            fmtCompact(kpis.ventaPrev2),
+            <MontoAuto v={kpis.ventaPrev2} chico />,
             (kpis.deltaVenta2 >= 0 ? '↑' : '↓') + ' ' + Math.abs(kpis.deltaVenta2).toFixed(1) + '%',
             kpis.deltaVenta2 >= 0 ? green : red
           )}
           {kpis.mejorMes && cell(
             'Mejor mes YTD',
-            fmtCompact(kpis.mejorMes.venta),
+            <MontoAuto v={kpis.mejorMes.venta} chico />,
             MESES_FULL[kpis.mejorMes.mes - 1]
           )}
           {kpis.peorMes && cell(
             'Peor mes YTD',
-            fmtCompact(kpis.peorMes.venta),
+            <MontoAuto v={kpis.peorMes.venta} chico />,
             MESES_FULL[kpis.peorMes.mes - 1]
           )}
         </div>
@@ -895,7 +894,7 @@ function HeroCard({ kpis, anio, mesMaxLabel }) {
             <p style={{ fontSize: 11, margin: 0, color: theme.textMuted, fontWeight: 500, fontFamily: TYPO.fontText }}>{mesMaxLabel} · mes en curso</p>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginTop: 2 }}>
               <p style={{ fontSize: 28, fontWeight: 600, letterSpacing: '-0.03em', margin: 0, color: theme.text, fontVariantNumeric: 'tabular-nums', lineHeight: 1, fontFamily: TYPO.fontDisplay }}>
-                {fmtCompact(kpis.ventaMes)}
+                <MontoAuto v={kpis.ventaMes} />
               </p>
               {kpis.deltaMes != null && (
                 <span style={{ fontSize: 12, fontWeight: 500, color: kpis.deltaMes >= 0 ? green : red, fontVariantNumeric: 'tabular-nums' }}>
@@ -904,7 +903,7 @@ function HeroCard({ kpis, anio, mesMaxLabel }) {
               )}
             </div>
             <p style={{ fontSize: 11, color: theme.textMuted, margin: '2px 0 0', fontVariantNumeric: 'tabular-nums' }}>
-              {kpis.ventaMesPrev > 0 ? `vs ${mesLower} ${anio - 1} · ${fmtCompact(kpis.ventaMesPrev)}` : `sin ${mesLower} ${anio - 1} para comparar`}
+              {kpis.ventaMesPrev > 0 ? <>vs {mesLower} {anio - 1} · <MontoAuto v={kpis.ventaMesPrev} chico /></> : `sin ${mesLower} ${anio - 1} para comparar`}
             </p>
           </div>
         </div>
@@ -915,7 +914,7 @@ function HeroCard({ kpis, anio, mesMaxLabel }) {
           <IconBadge icon={Target} color={theme.purple} size={36} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <p style={{ fontSize: 11, margin: 0, color: theme.textMuted, fontWeight: 500, fontFamily: TYPO.fontText }}>
-              Cuota de {mesLower}{tieneCuota ? ` · ${fmtCompact(kpis.cuotaMes)}` : ''}
+              Cuota de {mesLower}{tieneCuota ? <> · <MontoAuto v={kpis.cuotaMes} chico /></> : ''}
             </p>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginTop: 2 }}>
               <p style={{ fontSize: 28, fontWeight: 600, letterSpacing: '-0.03em', margin: 0, color: cuotaCol, fontVariantNumeric: 'tabular-nums', lineHeight: 1, fontFamily: TYPO.fontDisplay }}>
@@ -923,7 +922,7 @@ function HeroCard({ kpis, anio, mesMaxLabel }) {
               </p>
               {tieneCuota && (
                 <span style={{ fontSize: 12, fontWeight: 500, color: theme.textMuted, fontVariantNumeric: 'tabular-nums' }}>
-                  {kpis.netaMes != null ? `${fmtCompact(kpis.netaMes)} de venta neta` : `${fmtCompact(kpis.ventaMes)} facturado`}
+                  {kpis.netaMes != null ? <><MontoAuto v={kpis.netaMes} chico /> de venta neta</> : <><MontoAuto v={kpis.ventaMes} chico /> facturado</>}
                 </span>
               )}
             </div>
@@ -933,8 +932,8 @@ function HeroCard({ kpis, anio, mesMaxLabel }) {
                   <div style={{ height: '100%', width: `${Math.min(100, Math.max(0, cumpl || 0))}%`, background: cuotaCol === theme.text ? theme.accent : cuotaCol, borderRadius: 999, transition: 'width 600ms' }} />
                 </div>
                 <p style={{ fontSize: 11, color: theme.textMuted, margin: '4px 0 0', fontVariantNumeric: 'tabular-nums' }}>
-                  {kpis.faltanteMes > 0 ? `Faltan ${fmtCompact(kpis.faltanteMes)}` : `Superada por ${fmtCompact(-kpis.faltanteMes)}`}
-                  {kpis.cumplYTD != null ? ` · YTD ${fmtPct(kpis.cumplYTD)} de ${fmtCompact(kpis.cuotaYTD)}` : ''}
+                  {kpis.faltanteMes > 0 ? <>Faltan <MontoAuto v={kpis.faltanteMes} chico /></> : <>Superada por <MontoAuto v={-kpis.faltanteMes} chico /></>}
+                  {kpis.cumplYTD != null ? <> · YTD {fmtPct(kpis.cumplYTD)} de <MontoAuto v={kpis.cuotaYTD} chico /></> : ''}
                 </p>
               </>
             ) : (
@@ -1014,17 +1013,17 @@ function ClientesPanel({ dimension, valor, color, clientes, mcPorCliente, mensua
       </div>
 
       {/* KPIs sin bg · separados por dividers (+ MC % con permiso sensible) */}
-      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${sensible ? 5 : 4}, minmax(0, 1fr))`, marginBottom: 12 }}>
-        <KBox lbl={`YTD ${anio}`} val={fmtCompact(ytdAct)} sub={ytdPrev > 0 ? `vs ${fmtCompact(ytdPrev)} en ${anio - 1}` : `sin ${anio - 1}`} />
-        <KBox lbl={`YTD ${anio - 1}`} val={fmtCompact(ytdPrev)} sub={`${mesMax} meses cerrados`} />
-        <KBox lbl="Δ YoY" val={delta == null ? '—' : fmtPctDelta(delta)} sub={delta == null ? '' : `${delta >= 0 ? '+' : ''}${fmtCompact(ytdAct - ytdPrev)} vs prev`} subColor={delta == null ? theme.textMuted : delta >= 0 ? green : red} />
-        <KBox lbl={`${MESES_FULL[mesMax - 1]} ${anio}`} val={fmtCompact(ventaMes)} sub={deltaMes != null ? `${deltaMes >= 0 ? '↑' : '↓'} ${Math.abs(deltaMes).toFixed(1)}% YoY` : ''} subColor={deltaMes == null ? theme.textMuted : deltaMes >= 0 ? green : red} last={!sensible} />
+      <CajaMonto style={{ display: 'grid', gridTemplateColumns: `repeat(${sensible ? 5 : 4}, minmax(0, 1fr))`, marginBottom: 12 }}>
+        <KBox lbl={`YTD ${anio}`} val={<Monto v={ytdAct} />} sub={ytdPrev > 0 ? <>vs <Monto v={ytdPrev} chico /> en {anio - 1}</> : `sin ${anio - 1}`} />
+        <KBox lbl={`YTD ${anio - 1}`} val={<Monto v={ytdPrev} />} sub={`${mesMax} meses cerrados`} />
+        <KBox lbl="Δ YoY" val={delta == null ? '—' : fmtPctDelta(delta)} sub={delta == null ? '' : <><Monto v={ytdAct - ytdPrev} signo chico /> vs prev</>} subColor={delta == null ? theme.textMuted : delta >= 0 ? green : red} />
+        <KBox lbl={`${MESES_FULL[mesMax - 1]} ${anio}`} val={<Monto v={ventaMes} />} sub={deltaMes != null ? `${deltaMes >= 0 ? '↑' : '↓'} ${Math.abs(deltaMes).toFixed(1)}% YoY` : ''} subColor={deltaMes == null ? theme.textMuted : deltaMes >= 0 ? green : red} last={!sensible} />
         {sensible && (
           <KBox lbl="MC % YTD" val={mcAct == null ? '—' : fmtPct(mcAct)} valColor={theme.text}
-            sub={dMc != null ? `${dMc >= 0 ? '+' : '−'}${Math.abs(dMc).toFixed(1)} pp vs ${anio - 1} · ${fmtCompact(contribAct)}` : fmtCompact(contribAct) + ' contribución'}
+            sub={dMc != null ? <>{dMc >= 0 ? '+' : '−'}{Math.abs(dMc).toFixed(1)} pp vs {anio - 1} · <Monto v={contribAct} chico /></> : <><Monto v={contribAct} chico /> contribución</>}
             subColor={dMc == null ? theme.textMuted : dMc >= 0 ? green : red} last />
         )}
-      </div>
+      </CajaMonto>
 
       {/* Facturación mensual · año anterior vs año elegido (kit GraficaLineas) */}
       <p style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.1em', color: theme.textMuted, fontWeight: 600, margin: '8px 0 6px' }}>Facturación mensual · {anio - 1} vs {anio}</p>
@@ -1144,7 +1143,7 @@ function InventarioSection({ inventario, caminoResumen }) {
         <KpiCard eyebrow="SKUs con stock" big={fmtInt(skus)} sub="con existencia en almacenes comerciales" />
         <KpiCard medida={tooltip('dias_inv')} eyebrow="Días de Inv" big={diasCob != null ? `${fmtInt(diasCob)} d` : '—'} bigColor={cob.col}
           badge={diasCob != null ? { tone: cob.tone, l: cob.l } : undefined}
-          sub={m.cv_ultimos_3_meses ? `Inv Actual / CV 3 meses (${fmtCompact(m.cv_ultimos_3_meses)}) × 90` : 'sin CV de 3 meses'} />
+          sub={m.cv_ultimos_3_meses ? <>Inv Actual / CV 3 meses (<Monto v={m.cv_ultimos_3_meses} chico />) × 90</> : 'sin CV de 3 meses'} />
         <KpiCard eyebrow="En tránsito" monto={valorTransito} bigSmall={`${fmtInt(posTransito)} POs`}
           sub={`${fmtInt(piezasTransito)} pzs · producción, por zarpar y en mar${pctStock != null ? ` · ${pctStock}% del stock` : ''}`} />
         <KpiCard eyebrow="Agotados con demanda" big={fmtInt(agotados)} bigColor={agotados > 0 ? red : undefined}
@@ -1204,14 +1203,14 @@ function SellOutKpiRow({ sellOutMes, sellMayoristas, canalRows, anio }) {
       <Card
         badgeBg={`${theme.orange}22`} badgeCol={theme.orange} Icon={ShoppingBag}
         eyebrow={`Sell-out ${MESES_LBL[sellOutMes.mesEfectivo - 1]}${sellOutMes.esEnCurso ? ' · último cerrado' : ''}`}
-        kpi={fmtCompact(sellOutMes.total)}
+        kpi={<MontoAuto v={sellOutMes.total} />}
         delta={sellOutMes.deltaYoY != null ? `${sellOutMes.deltaYoY >= 0 ? '↑' : '↓'}${Math.abs(sellOutMes.deltaYoY).toFixed(1)}%` : null}
         deltaCol={sellOutMes.deltaYoY == null ? theme.textMuted : sellOutMes.deltaYoY >= 0 ? green : red}
       />
       <Card inverse
         badgeBg={isDark ? 'rgba(0,85,181,0.20)' : `${theme.accent}33`} badgeCol={isDark ? theme.accent : theme.accent} Icon={TrendingUp}
         eyebrow="Sell-out YTD · YoY"
-        kpi={fmtCompact(sellOutMes.ytd)}
+        kpi={<MontoAuto v={sellOutMes.ytd} />}
         delta={sellOutMes.deltaYTD != null ? `${sellOutMes.deltaYTD >= 0 ? '↑' : '↓'}${Math.abs(sellOutMes.deltaYTD).toFixed(1)}%` : null}
         deltaCol={sellOutMes.deltaYTD == null ? invMuted : sellOutMes.deltaYTD >= 0 ? green : red}
       />
@@ -1483,12 +1482,12 @@ function SellOutCanalPanel({ canalKey, canalRow, serie12m, sellMayoristas, sellT
         </button>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', marginBottom: 12 }}>
-        <KBox lbl={`YTD ${anio}`} val={fmtCompact(ytdAct)} sub={`vs ${fmtCompact(ytdPrev)} en ${anio - 1}`} />
-        <KBox lbl={`YTD ${anio - 1}`} val={fmtCompact(ytdPrev)} sub={`${mesMax} meses cerrados`} />
-        <KBox lbl="Δ YoY" val={delta == null ? '—' : fmtPctDelta(delta)} sub={delta == null ? '' : `${delta >= 0 ? '+' : ''}${fmtCompact(ytdAct - ytdPrev)} vs prev`} subColor={delta == null ? theme.textMuted : delta >= 0 ? green : red} />
+      <CajaMonto style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', marginBottom: 12 }}>
+        <KBox lbl={`YTD ${anio}`} val={<Monto v={ytdAct} />} sub={<>vs <Monto v={ytdPrev} chico /> en {anio - 1}</>} />
+        <KBox lbl={`YTD ${anio - 1}`} val={<Monto v={ytdPrev} />} sub={`${mesMax} meses cerrados`} />
+        <KBox lbl="Δ YoY" val={delta == null ? '—' : fmtPctDelta(delta)} sub={delta == null ? '' : <><Monto v={ytdAct - ytdPrev} signo chico /> vs prev</>} subColor={delta == null ? theme.textMuted : delta >= 0 ? green : red} />
         <KBox lbl="Clientes finales" val={fmtInt(canalRow?.clientes || 0)} sub={`${fmtInt(canalRow?.skus || 0)} SKUs distintos`} last />
-      </div>
+      </CajaMonto>
 
       <p style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.1em', color: theme.textMuted, fontWeight: 600, margin: '6px 0 6px' }}>Sell-out mensual · {anio - 1} vs {anio}</p>
       <div style={{ marginBottom: 12 }}>
@@ -1540,12 +1539,12 @@ function SellOutMayoristaPanel({ mayorista, totalYTD, serie12m, sellTopSkus, sel
         </button>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', marginBottom: 12 }}>
-        <KBox lbl="Sell-out YTD" val={fmtCompact(mayorista.importe)} sub={`${share.toFixed(1)}% del total`} />
+      <CajaMonto style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', marginBottom: 12 }}>
+        <KBox lbl="Sell-out YTD" val={<Monto v={mayorista.importe} />} sub={`${share.toFixed(1)}% del total`} />
         <KBox lbl="Clientes finales" val={fmtInt(clientesN)} sub={`${fmtInt(skusN)} SKUs distintos`} />
-        <KBox lbl="Ticket promedio" val={clientesN > 0 ? fmtCompact(Number(mayorista.importe) / clientesN) : '—'} sub="por cliente/año" />
+        <KBox lbl="Ticket promedio" val={clientesN > 0 ? <Monto v={Number(mayorista.importe) / clientesN} /> : '—'} sub="por cliente/año" />
         <KBox lbl="Rank" val={`#${mayorista._rank || '—'}`} sub="por facturación" last />
-      </div>
+      </CajaMonto>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
         <div>
@@ -1725,19 +1724,19 @@ function SellOutBloque({
                   </div>
                   <div style={{ ...tile, background: cardBgFor(gray), borderLeft: `3px solid ${gray.strong}` }}>
                     <div style={{ ...eyebrow, color: cardLabelFor(gray) }}>Sellout en promo</div>
-                    <div style={{ fontSize: 16, fontWeight: 500, marginTop: 4, color: cardTitleFor(gray), fontVariantNumeric: 'tabular-nums' }}>{fmtCompact(cur)}</div>
+                    <div style={{ fontSize: 16, fontWeight: 500, marginTop: 4, color: cardTitleFor(gray), fontVariantNumeric: 'tabular-nums' }}><MontoAuto v={cur} /></div>
                     <div style={{ fontSize: 11, marginTop: 4, color: cardLabelFor(gray), fontVariantNumeric: 'tabular-nums' }}>
                       {total > 0 ? fmtPct((cur / total) * 100) : '—'} del total
                     </div>
                   </div>
                   <div style={{ ...tile, background: cardBgFor(gray), borderLeft: `3px solid ${gray.strong}` }}>
                     <div style={{ ...eyebrow, color: cardLabelFor(gray) }}>Sellout fuera</div>
-                    <div style={{ fontSize: 16, fontWeight: 500, marginTop: 4, color: cardTitleFor(gray), fontVariantNumeric: 'tabular-nums' }}>{fmtCompact(sellPromosResumen.sellout_fuera_promo)}</div>
+                    <div style={{ fontSize: 16, fontWeight: 500, marginTop: 4, color: cardTitleFor(gray), fontVariantNumeric: 'tabular-nums' }}><MontoAuto v={sellPromosResumen.sellout_fuera_promo} /></div>
                   </div>
                   <div style={{ ...tile, border: 'none', background: green.bg }}>
                     <div style={{ ...eyebrow, color: green.text }}>Lift vs mes anterior</div>
                     <div style={{ fontSize: 16, fontWeight: 500, marginTop: 4, color: green.text, fontVariantNumeric: 'tabular-nums' }}>{lift != null ? fmtPctDelta(lift) : '—'}</div>
-                    <div style={{ fontSize: 11, marginTop: 4, color: green.text, fontVariantNumeric: 'tabular-nums' }}>{fmtCompact(prev)} → {fmtCompact(cur)}</div>
+                    <div style={{ fontSize: 11, marginTop: 4, color: green.text, fontVariantNumeric: 'tabular-nums' }}><MontoAuto v={prev} chico /> → <MontoAuto v={cur} chico /></div>
                   </div>
                 </>
               );

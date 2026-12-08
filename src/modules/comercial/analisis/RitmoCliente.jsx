@@ -6,7 +6,7 @@
 import React, { useMemo } from 'react';
 import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
-import { KpiCard, Skeleton } from '../../../components/kit';
+import { KpiCard, Skeleton, Monto } from '../../../components/kit';
 import { useSellInDia } from './useAnalisisData';
 import { ritmoDeUnCliente, ultimoDiaConVentaAnio, ESTADO_RITMO, fraseEstado } from './ritmo';
 import { money, signo } from './formato';
@@ -55,12 +55,12 @@ export function RitmoClienteVista({ r, meta, cargando = false, ocasional = false
           big={sinCadencia ? 'ocasional' : `${c.cadencia} d`} bigSmall={sinCadencia ? `${c.compras} compra${c.compras === 1 ? '' : 's'} en 6 meses` : 'mediana entre compras'}
           sub={`${r.prevDias} día${r.prevDias === 1 ? '' : 's'} con compra en ${r.mesPrevLbl}`} />
         <KpiCard eyebrow="Lleva sin comprar" badge={{ l: est.label, tone: est.tone }} big={`${c.lleva} d`} bigColor={tonoColor[est.tone] || theme.text}
-          bigSmall={fraseEstado(c)} sub={`última: ${fechaCorta(c.ultima)}, ${money(r.ultimaMonto)}`} />
+          bigSmall={fraseEstado(c)} sub={<>última: {fechaCorta(c.ultima)}, <Monto v={r.ultimaMonto} /></>} />
         <KpiCard eyebrow="Ticket ⌀ por día de compra" monto={c.ticket} bigSmall={`${c.compras} días con compra`}
-          sub={r.ticketPrev != null ? `ticket de ${r.mesPrevLbl}: ${money(r.ticketPrev)}` : `sin compras en ${r.mesPrevLbl}`} />
+          sub={r.ticketPrev != null ? <>ticket de {r.mesPrevLbl}: <Monto v={r.ticketPrev} /></> : `sin compras en ${r.mesPrevLbl}`} />
         <KpiCard eyebrow={`${cap(r.mesLbl)} a mismo día vs ${r.mesPrevLbl}`} big={c.vsPrev == null ? '—' : signo(c.vsPrev, 0)} bigColor={c.vsPrev == null ? undefined : c.vsPrev >= 0 ? theme.green : theme.red}
           bigSmall={c.vsPrev == null ? (c.prev > 0 ? '' : `en ${r.mesPrevLbl} nada a mismo día`) : ''}
-          sub={`${money(c.cur)} · en ${r.mesPrevLbl} llevaba ${money(c.prev)} al día ${r.dia}`} />
+          sub={<><Monto v={c.cur} /> · en {r.mesPrevLbl} llevaba <Monto v={c.prev} /> al día {r.dia}</>} />
       </div>
     </div>
   );

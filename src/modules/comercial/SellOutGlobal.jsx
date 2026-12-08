@@ -21,6 +21,7 @@ import FrescuraPill from '../../components/FrescuraPill';
 import { Hero, KpiCard, Pill, DeltaPill, Segmented, TablaCompacta, Panel, Boton, Cargando, toast, AccionesCabecera, ControlesCabecera, useEnCabecera } from '../../components/kit';
 import { moneyCompact } from '../../lib/format';
 import { GraficaLineas } from '../../components/kit';
+import Monto from '../../components/kit/Monto';
 import Buscador from './sellin/Buscador';
 import Filtros from './sellin/Filtros';
 import DrillCuenta from './sellout/DrillCuenta';
@@ -406,7 +407,7 @@ function semanasTexto(filas) {
   const pz = conInv.reduce((s, f) => s + Number(f.invPiezas || 0), 0);
   const sem = promedioPonderado(conInv, 'invSemanas', 'invPiezas');
   const mayor = [...conInv].sort((a, b) => b.invValor - a.invValor)[0];
-  return `${sem == null ? '—' : `${sem.toFixed(1)} semanas`} al ritmo del sell out · ${mayor.nombre.split(' (')[0]} ${fmtMoney(mayor.invValor)}`;
+  return <>{sem == null ? '—' : `${sem.toFixed(1)} semanas`} al ritmo del sell out · {mayor.nombre.split(' (')[0]} <Monto v={mayor.invValor} chico /></>;
 }
 /** Nombra las cuentas de mayoreo que no reportan cliente final. */
 function sinDatoTexto(filas) {

@@ -47,8 +47,12 @@ export default function ListaAgrupada({ titulo, meta, accion, pie, children, sty
   );
 }
 
-export function Fila({ icon, color, avatar, titulo, sub, valor, valorSub, pill, chevron = true, onClick, trailing, alto = 52, tono, style }) {
+// `sub` va en un renglón con «…» (descripciones largas), SALVO cuando lleva dinero: entonces baja de renglón, porque
+// una cifra cortada a la mitad («YTD $14.4…») no se puede leer. Un texto con «$» se detecta solo; para un `sub` en JSX
+// con cifras se pasa `subEnvuelve`.
+export function Fila({ icon, color, avatar, titulo, sub, subEnvuelve, valor, valorSub, pill, chevron = true, onClick, trailing, alto = 52, tono, style }) {
   const { theme } = useTheme();
+  const envuelve = subEnvuelve ?? (typeof sub === 'string' && sub.includes('$'));
   const [down, setDown] = useState(false);
   const Tag = onClick ? 'button' : 'div';
   return (
@@ -64,7 +68,7 @@ export function Fila({ icon, color, avatar, titulo, sub, valor, valorSub, pill, 
       {!icon && !avatar && tono && <span style={{ width: 8, height: 8, borderRadius: 999, background: tono, flexShrink: 0, marginLeft: 2 }} />}
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: 'block', fontSize: 15, fontWeight: 500, letterSpacing: '-0.01em', lineHeight: 1.25, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{titulo}</span>
-        {sub != null && <span style={{ display: 'block', fontSize: 12, color: theme.textMuted, marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sub}</span>}
+        {sub != null && <span style={{ display: 'block', fontSize: 12, lineHeight: 1.3, color: theme.textMuted, marginTop: 2, ...(envuelve ? { overflowWrap: 'break-word' } : { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }) }}>{sub}</span>}
       </span>
       {(valor != null || valorSub != null) && (
         <span style={{ textAlign: 'right', flexShrink: 0 }}>

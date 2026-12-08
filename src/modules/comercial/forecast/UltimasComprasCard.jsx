@@ -8,6 +8,7 @@ import { EASE, DUR } from '../../../lib/motion';
 import { Pill, Segmented } from '../../../components/kit';
 import { fmtInt, fmtCompact, MONO } from '../inventario/constantes';
 import { esTactil } from '../../../lib/tactil';
+import Monto, { CajaMonto } from '../../../components/kit/Monto';
 
 const MES_CORTO = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const usd0 = (n) => `$${Math.round(n || 0).toLocaleString('es-MX')}`;
@@ -115,7 +116,7 @@ export default function UltimasComprasCard({ embarques, sensible }) {
   return (
     <div style={{ fontFamily: TYPO.fontText, color: theme.text, display: 'flex', flexDirection: 'column', gap: 10 }}>
       {/* Barras 6 meses */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 6 }}>
+      <CajaMonto style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 6 }}>
         {barrasMes.map((m) => {
           const active = filtroMes === m.key;
           const isCurr = m.key === mesActualKey;
@@ -127,11 +128,11 @@ export default function UltimasComprasCard({ embarques, sensible }) {
                 <div style={{ width: '70%', height: `${h}%`, borderRadius: '3px 3px 0 0', background: active || isCurr ? theme.accent : `${theme.text}33`, transition: `height ${DUR.state}ms ${EASE}` }} />
               </div>
               <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 8.5, fontWeight: 600, letterSpacing: '.06em', textTransform: 'uppercase', color: theme.textMuted, marginTop: 4 }}>{m.label}</div>
-              <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 10, fontWeight: 600, color: active || isCurr ? theme.accent : theme.text, fontVariantNumeric: 'tabular-nums' }}>{fmtBar(m)}</div>
+              <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 10, fontWeight: 600, color: active || isCurr ? theme.accent : theme.text, fontVariantNumeric: 'tabular-nums' }}>{sensible && m.usd > 0 ? <Monto v={m.usd} /> : fmtBar(m)}</div>
             </button>
           );
         })}
-      </div>
+      </CajaMonto>
 
       <Segmented value={filtroGrupo} onChange={setFiltroGrupo} options={[{ id: 'todos', label: 'Todos', badge: posAgrupadas.length }, ...grupos.slice(0, 6).map(([g, n]) => ({ id: g, label: abreviaGrp(g), badge: n }))]} style={{ maxWidth: '100%', overflowX: 'auto' }} />
 

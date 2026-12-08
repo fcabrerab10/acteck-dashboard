@@ -13,7 +13,7 @@ import { TYPO } from '../../../lib/themeTokens';
 import { usePerfil } from '../../../lib/perfilContext';
 import { useNav } from '../../nav';
 import { HeroM, KpiM, KpiGrid, ListaAgrupada, Fila, BotonGrande, Pill, Vacio, Skeleton, HojaM, GraficaScrub, LeyendaScrub, TituloSeccionM, CampoBusqueda, toast } from '../../piezas';
-import { moneyCompact, int, MESES, N, MONO } from '../../util';
+import { money, moneyCompact, int, MESES, N, MONO } from '../../util';
 import { useClientesMes } from '../../datos';
 import { reglaDe } from '../../../modules/comercial/pagosv3/reglas';
 import { crearPagoManual, guardarRegla, puedeEditarPagos } from '../../../modules/comercial/pagosv3/datos';
@@ -23,6 +23,7 @@ import { CampoCantidad } from '../SOPExport';
 import DetallePago from '../pagos/DetallePago';
 import { usePagosPropio } from './datos';
 import { resumenPagos, rebateProgreso, serieMensualPagos, frasePagos, resumenApoyos, fechaDe, tipoCorto, ACCION, TONO, pctIn, pctOut } from './pagosCalc';
+import Monto from '../../../components/kit/Monto';
 
 const MESES_LARGO = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const fechaCorta = (iso) => { if (!iso) return ''; const d = new Date(`${String(iso).slice(0, 10)}T12:00:00`); return `${d.getDate()} ${MESES[d.getMonth()].toLowerCase()}`; };
@@ -46,11 +47,11 @@ export function PagosPropioVista({ nombre, anio, mes, r, rebate, apoyos, fondo, 
     <>
       <HeroM eyebrow={`${MESES_LARGO[mes - 1]} ${anio}`} frase={frasePagos({ nombre, mes, r, rebate, apoyos })} sub={[`${r.abiertos} pago${r.abiertos === 1 ? '' : 's'} en proceso`, r.nPagadosAnio ? `${r.nPagadosAnio} pagado${r.nPagadosAnio === 1 ? '' : 's'} en el año por ${moneyCompact(r.pagadoAnio)}` : null, fondo != null ? `fondo ${moneyCompact(fondo)}` : null].filter(Boolean).join(' · ')} />
       <KpiGrid data-entrada-kpis style={{ marginTop: 12 }}>
-        <KpiM eyebrow={`Por pagar · ${MESES[mes - 1].toLowerCase()}`} big={r.nPorPagar ? moneyCompact(r.porPagar) : '—'} bigColor={r.vencidos ? theme.red : undefined} sub={r.nPorPagar ? `${r.nPorPagar} pago${r.nPorPagar === 1 ? '' : 's'}${r.vencidos ? ` · ${r.vencidos} vencido${r.vencidos === 1 ? '' : 's'}` : ' · nada vencido'}` : 'nada pendiente este mes'} />
-        <KpiM eyebrow={rebate ? `${rebate.nombre} · ${rebate.periodo}` : 'Rebate'} big={rebate ? (rebate.modo === 'por_categoria' ? (rebate.base > 0 ? moneyCompact(rebate.base) : '—') : rebate.alcance != null ? `${Math.round(rebate.alcance * 100)} %` : '—') : '—'} bigColor={rebate && rebate.modo !== 'por_categoria' && rebate.alcance != null ? (rebate.pct ? theme.green : theme.orange) : undefined}
-          sub={rebate ? (rebate.modo === 'por_categoria' ? `sell in del ${rebate.periodo} · ${rebate.nivel}` : rebate.pct ? `${(rebate.pct * 100).toFixed(1)} % → ${moneyCompact(rebate.monto)} · nivel ${rebate.nivel}` : `${moneyCompact(rebate.base)} de ${moneyCompact(rebate.cuota)} · paga desde ${Math.round((rebate.minimo || 0.9) * 100)} %`) : 'sin regla'} onClick={onReglas} />
-        <KpiM eyebrow="Apoyos por producto" big={apoyos ? (apoyos.skus ? moneyCompact(apoyos.enPiso) : '—') : '—'} bigColor={apoyos?.porRegistrar ? theme.orange : undefined} sub={apoyos ? (apoyos.skus ? `${apoyos.skus} SKU${apoyos.skus === 1 ? '' : 's'} con costo convenio · ${apoyos.porRegistrar} por registrar` : 'sin costo convenio reportado') : 'sin datos'} onClick={onNuevoApoyo} />
-        <KpiM eyebrow="Fondo" big={fondo != null ? moneyCompact(fondo) : '—'} sub={fondo != null ? 'saldo de marketing y promoción' : 'sin fondo configurado'} />
+        <KpiM eyebrow={`Por pagar · ${MESES[mes - 1].toLowerCase()}`} big={r.nPorPagar ? <Monto v={r.porPagar} /> : '—'} bigColor={r.vencidos ? theme.red : undefined} sub={r.nPorPagar ? `${r.nPorPagar} pago${r.nPorPagar === 1 ? '' : 's'}${r.vencidos ? ` · ${r.vencidos} vencido${r.vencidos === 1 ? '' : 's'}` : ' · nada vencido'}` : 'nada pendiente este mes'} />
+        <KpiM eyebrow={rebate ? `${rebate.nombre} · ${rebate.periodo}` : 'Rebate'} big={rebate ? (rebate.modo === 'por_categoria' ? (rebate.base > 0 ? <Monto v={rebate.base} /> : '—') : rebate.alcance != null ? `${Math.round(rebate.alcance * 100)} %` : '—') : '—'} bigColor={rebate && rebate.modo !== 'por_categoria' && rebate.alcance != null ? (rebate.pct ? theme.green : theme.orange) : undefined}
+          sub={rebate ? (rebate.modo === 'por_categoria' ? `sell in del ${rebate.periodo} · ${rebate.nivel}` : rebate.pct ? <>{(rebate.pct * 100).toFixed(1)} % → <Monto v={rebate.monto} chico /> · nivel {rebate.nivel}</> : <><Monto v={rebate.base} chico /> de <Monto v={rebate.cuota} chico /> · paga desde {Math.round((rebate.minimo || 0.9) * 100)} %</>) : 'sin regla'} onClick={onReglas} />
+        <KpiM eyebrow="Apoyos por producto" big={apoyos ? (apoyos.skus ? <Monto v={apoyos.enPiso} /> : '—') : '—'} bigColor={apoyos?.porRegistrar ? theme.orange : undefined} sub={apoyos ? (apoyos.skus ? `${apoyos.skus} SKU${apoyos.skus === 1 ? '' : 's'} con costo convenio · ${apoyos.porRegistrar} por registrar` : 'sin costo convenio reportado') : 'sin datos'} onClick={onNuevoApoyo} />
+        <KpiM eyebrow="Fondo" big={fondo != null ? <Monto v={fondo} /> : '—'} sub={fondo != null ? 'saldo de marketing y promoción' : 'sin fondo configurado'} />
       </KpiGrid>
 
       <TituloSeccionM style={{ margin: '18px 0 0', padding: '0 28px 6px' }} meta="toca una etapa para filtrar">Flujo del mes</TituloSeccionM>
@@ -67,7 +68,7 @@ export function PagosPropioVista({ nombre, anio, mes, r, rebate, apoyos, fondo, 
         {!lista.length && <Vacio titulo={filtro ? 'Nada en esta etapa' : 'Nada en proceso'} sub={filtro ? 'Toca otra etapa o quita el filtro.' : 'Sin rebates, apoyos ni pagos pendientes.'} style={{ padding: '18px 16px' }} />}
         {lista.slice(0, 40).map((p) => {
           const f = fechaDe(p); const vencido = f && f < hoyIso && p.estado !== 'pagado';
-          return <Fila key={p.id} titulo={p.concepto || p.descripcion || tipoCorto(p)} sub={[tipoCorto(p), f ? `${vencido ? 'venció' : 'vence'} ${fechaCorta(f)}` : (p.periodo || null), p.folio ? `folio ${p.folio}` : null].filter(Boolean).join(' · ')} valor={moneyCompact(p.monto)} valorSub={vencido ? <span style={{ color: theme.red }}>vencido</span> : null}
+          return <Fila key={p.id} titulo={p.concepto || p.descripcion || tipoCorto(p)} sub={[tipoCorto(p), f ? `${vencido ? 'venció' : 'vence'} ${fechaCorta(f)}` : (p.periodo || null), p.folio ? `folio ${p.folio}` : null].filter(Boolean).join(' · ')} valor={money(p.monto)} valorSub={vencido ? <span style={{ color: theme.red }}>vencido</span> : null}
             pill={{ tone: TONO[p.estado] || 'gray', label: ACCION[p.estado] && puedeEditar ? ACCION[p.estado] : p.estado }} onClick={() => onPago?.(p)} />;
         })}
       </ListaAgrupada>

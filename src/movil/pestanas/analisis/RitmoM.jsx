@@ -11,6 +11,7 @@ import { KpiM, KpiGrid, ListaAgrupada, Fila, Skeleton, Vacio, Pill, TituloSeccio
 import { moneyCompact, deltaPct } from '../../util';
 import { quienSeMueve, ritmoCompra, ESTADO_RITMO, fraseEstado, fmtM } from '../../../modules/comercial/analisis/ritmo';
 import { movimientoSucursales, fmtMovSuc } from '../../../modules/comercial/sellout/sucursales';
+import Monto from '../../../components/kit/Monto';
 
 const MES_CORTO = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const fechaCorta = (isoS) => { if (!isoS) return '—'; const d = new Date(`${isoS}T12:00:00`); return `${d.getDate()} ${MES_CORTO[d.getMonth()]}${d.getFullYear() !== new Date().getFullYear() ? ` ${d.getFullYear()}` : ''}`; };
@@ -74,7 +75,7 @@ export function LlamarHoyM({ diario = [], cargando = false, nombres = new Map(),
             const col = tonoEstado(theme, est.tone);
             return (
               <Fila key={x.cliente} titulo={x.nombre} chevron={false} onClick={onAbrir ? () => onAbrir(x.cliente) : undefined}
-                sub={<span>{x.cadencia ? `compra cada ${x.cadencia} d` : `${x.compras} compra${x.compras === 1 ? '' : 's'} en 6 m`} · última {fechaCorta(x.ultima)} · ticket {moneyCompact(x.ticket)}{x.vsPrev != null ? <> · <span style={{ color: x.vsPrev >= 0 ? theme.green : theme.red }}>{deltaPct(x.vsPrev)}</span> vs mes ant.</> : ''}</span>}
+                subEnvuelve sub={<span>{x.cadencia ? `compra cada ${x.cadencia} d` : `${x.compras} compra${x.compras === 1 ? '' : 's'} en 6 m`} · última {fechaCorta(x.ultima)} · ticket {moneyCompact(x.ticket)}{x.vsPrev != null ? <> · <span style={{ color: x.vsPrev >= 0 ? theme.green : theme.red }}>{deltaPct(x.vsPrev)}</span> vs mes ant.</> : ''}</span>}
                 trailing={<span style={{ textAlign: 'right', flexShrink: 0 }}><span style={{ display: 'block', fontFamily: TYPO.fontDisplay, fontSize: 14, fontWeight: 600, color: col, fontVariantNumeric: 'tabular-nums' }}>lleva {x.lleva} d</span><span style={{ display: 'block', fontSize: 11, color: col }}>{fraseEstado(x)}</span></span>} />
             );
           })}
@@ -105,10 +106,10 @@ export function RitmoClienteM({ r, cargando = false }) {
         <KpiM eyebrow="Compra cada" big={sinCadencia ? 'ocasional' : `${c.cadencia} d`} pill={sinCadencia ? { tone: 'gray', label: `${c.compras} compras` } : undefined}
           sub={`${r.prevDias} día${r.prevDias === 1 ? '' : 's'} con compra en ${r.mesPrevLbl}`} />
         <KpiM eyebrow="Lleva sin comprar" big={`${c.lleva} d`} bigColor={tonoEstado(theme, est.tone)} pill={{ tone: est.tone, label: fraseEstado(c) }}
-          sub={`última ${fechaCorta(c.ultima)} · ${moneyCompact(r.ultimaMonto)}`} />
-        <KpiM eyebrow="Ticket ⌀ por día" big={moneyCompact(c.ticket)} sub={r.ticketPrev != null ? `${c.compras} días con compra · ${r.mesPrevLbl} ${moneyCompact(r.ticketPrev)}` : `${c.compras} días con compra · nada en ${r.mesPrevLbl}`} />
+          sub={<>última {fechaCorta(c.ultima)} · <Monto v={r.ultimaMonto} chico /></>} />
+        <KpiM eyebrow="Ticket ⌀ por día" big={<Monto v={c.ticket} />} sub={r.ticketPrev != null ? <>{c.compras} días con compra · {r.mesPrevLbl} <Monto v={r.ticketPrev} chico /></> : `${c.compras} días con compra · nada en ${r.mesPrevLbl}`} />
         <KpiM eyebrow={`${cap(r.mesLbl)} vs ${r.mesPrevLbl} · mismo día`} big={c.vsPrev == null ? '—' : deltaPct(c.vsPrev)} bigColor={c.vsPrev == null ? undefined : c.vsPrev >= 0 ? theme.green : theme.red}
-          sub={`${moneyCompact(c.cur)} · en ${r.mesPrevLbl} llevaba ${moneyCompact(c.prev)}`} />
+          sub={<><Monto v={c.cur} chico /> · en {r.mesPrevLbl} llevaba <Monto v={c.prev} chico /></>} />
       </KpiGrid>
     </>
   );

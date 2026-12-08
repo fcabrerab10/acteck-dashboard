@@ -22,6 +22,7 @@ import { useSellInEmpresa } from './datos';
 import { resumenSellIn } from './calculo';
 import { categoriasDe } from '../sellout/skuAnual';
 import DetalleSkuAnual from '../sellout/DetalleSkuAnual';
+import Monto from '../../../components/kit/Monto';
 
 // Comparador de periodos (2026-11-18): plegado al final; su chunk y sus consultas sólo se piden al abrirlo.
 const ComparadorM = lazy(() => import('../comparador/ComparadorM'));
@@ -53,15 +54,15 @@ export function SellInVista({ r, sensible = true, categorias = [], onSku, onMes 
       </HeroM>
 
       <KpiGrid data-entrada-kpis style={{ marginTop: 12 }}>
-        <KpiM eyebrow={`Sell in · ${etiquetaPeriodo}`} big={moneyCompact(r.cur.fact_neta)}
+        <KpiM eyebrow={`Sell in · ${etiquetaPeriodo}`} big={<Monto v={r.cur.fact_neta} />}
           sub={<>{r.yoy != null ? <><span style={{ color: r.yoy >= 0 ? theme.green : theme.red }}>{deltaPct(r.yoy)}</span> {yoyLbl}</> : `sin ${r.anio - 1}`}</>}
           pill={r.pctCuota != null ? { tone: tonoCuota(r.pctCuota), label: `${Math.round(r.pctCuota)}% cuota` } : undefined} />
-        <KpiM eyebrow={`Sell in · ${etiquetaOtro}`} big={moneyCompact(r.otro.fact_neta)}
+        <KpiM eyebrow={`Sell in · ${etiquetaOtro}`} big={<Monto v={r.otro.fact_neta} />}
           sub={r.yoyOtro != null ? <><span style={{ color: r.yoyOtro >= 0 ? theme.green : theme.red }}>{deltaPct(r.yoyOtro)}</span> vs {r.anio - 1}</> : `sin ${r.anio - 1}`}
           pill={r.pctOtro != null ? { tone: tonoCuota(r.pctOtro), label: `${Math.round(r.pctOtro)}% cuota` } : undefined} />
         {sensible
           ? <KpiM eyebrow="Margen MC" big={r.cur.mc != null ? `${r.cur.mc.toFixed(1)}%` : '—'} bigColor={r.cur.mc == null ? undefined : r.dMc != null && r.dMc < 0 ? theme.red : undefined}
-              sub={r.dMc != null ? `${r.dMc >= 0 ? '+' : '−'}${Math.abs(r.dMc).toFixed(1)} pp vs ${r.anio - 1} · contribución ${moneyCompact(r.cur.contribucion)}` : 'sin comparativo'} />
+              sub={r.dMc != null ? <>{r.dMc >= 0 ? '+' : '−'}{Math.abs(r.dMc).toFixed(1)} pp vs {r.anio - 1} · contribución <Monto v={r.cur.contribucion} chico /></> : 'sin comparativo'} />
           : <KpiM eyebrow={`Piezas · ${etiquetaPeriodo}`} big={int(r.cur.piezas)} sub={r.yoyPiezas != null ? `${deltaPct(r.yoyPiezas)} ${yoyLbl}` : undefined} />}
         <KpiM eyebrow="Clientes con compra" big={String(r.clientes.conCompra)} sub={`de ${r.clientes.activosAnio} activos en ${r.anio}${r.clientes.nuevos ? ` · ${r.clientes.nuevos} nuevos` : ''}`} />
       </KpiGrid>

@@ -8,6 +8,7 @@ import { Share2, Plus, Check } from 'lucide-react';
 import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { KpiCard, Pill, TablaCompacta, Boton, Cargando } from '../../../components/kit';
+import Monto, { MontoAuto } from '../../../components/kit/Monto';
 import { precio as fmtPrecio } from '../../../lib/whatsapp';
 import { usePreciosLista, useQuienLoCompra } from './compartir';
 import {
@@ -128,7 +129,7 @@ export default function SkuDrillDown({ row, sensible = true, onCompartir, enCana
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 8 }}>
-        <KpiCard eyebrow="Total inventario" big={fmtInt(row.totalPz)} bigSmall="pz" sub={`${sensible ? `${fmtCompact(row.valor)} · ` : ""}${nAlm} almacenes`} />
+        <KpiCard eyebrow="Total inventario" big={fmtInt(row.totalPz)} bigSmall="pz" sub={<>{sensible ? <><Monto v={row.valor} chico /> · </> : null}{nAlm} almacenes</>} />
         <KpiCard eyebrow="Disponible" big={fmtInt(totalDisp)} bigSmall="pz" bigColor={green} sub={`${(100 - pctRes).toFixed(1)}% · listo para venta`} />
         <KpiCard eyebrow="Apartado" big={fmtInt(totalRes)} bigSmall="pz" bigColor={totalRes > 0 ? orange : theme.text}
           sub={totalRes > 0 ? `${pctRes.toFixed(1)}% del total · comprometido en órdenes en curso` : 'nada comprometido · todo vendible'}
@@ -150,7 +151,7 @@ export default function SkuDrillDown({ row, sensible = true, onCompartir, enCana
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', margin: '0 2px 6px' }}>
           <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 11.5, fontWeight: 600, letterSpacing: '-0.01em', color: theme.text }}>En tránsito</span>
           <span style={{ fontSize: 10, color: theme.textMuted }}>
-            {pos.length ? `${fmtInt(row.transitoPz)} pz en ${pos.length} PO${pos.length > 1 ? 's' : ''}${sensible ? ` · ${fmtCompact(row.transitoValor)} a costo` : ''}${row.transito?.supplier ? ` · ${row.transito.supplier}` : ''}` : 'sin embarques pendientes'}
+            {pos.length ? <>{fmtInt(row.transitoPz)} pz en {pos.length} PO{pos.length > 1 ? 's' : ''}{sensible ? <> · <MontoAuto v={row.transitoValor} chico /> a costo</> : null}{row.transito?.supplier ? ` · ${row.transito.supplier}` : ''}</> : 'sin embarques pendientes'}
           </span>
         </div>
         {pos.length > 0 && <TablaCompacta columnas={colsPo} filas={pos} rowKey={(p, i) => `${p.po}-${i}`} dense />}

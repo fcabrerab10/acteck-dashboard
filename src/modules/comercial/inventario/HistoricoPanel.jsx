@@ -9,6 +9,7 @@ import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { Panel, Pill, GraficaLineas } from '../../../components/kit';
 import { fmtCompact, fmtInt, fmtFechaCorta, N } from './constantes';
+import { MontoAuto } from '../../../components/kit/Monto';
 
 /** Fila del histórico más cercana (hacia atrás) a `hoy - dias`. null si no hay. */
 export function fotoHace(historico, dias) {
@@ -35,11 +36,11 @@ export default function HistoricoPanel({ historico, demandaDia, sensible }) {
     : `${fmtInt(n)} fotos · ${fmtFechaCorta(primero.fecha)} → ${fmtFechaCorta(ultimo.fecha)}${hace30 ? ` · vs ${fmtFechaCorta(hace30.fecha)}` : ''}`;
 
   // Función (no componente) para no remontar el chart en cada render.
-  const grafica = ({ titulo, dataKey, fmt, color }) => (
+  const grafica = ({ titulo, dataKey, fmt, color, dinero }) => (
     <div key={dataKey} style={{ minWidth: 0 }}>
-      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', margin: '0 2px 4px' }}>
+      <div data-caja="" style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, margin: '0 2px 4px' }}>
         <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 11.5, fontWeight: 600, letterSpacing: '-0.01em', color: theme.text }}>{titulo}</span>
-        {ultimo && <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 12, fontWeight: 600, color: theme.text, fontVariantNumeric: 'tabular-nums' }}>{fmt(ultimo[dataKey])}</span>}
+        {ultimo && <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 12, fontWeight: 600, color: theme.text, fontVariantNumeric: 'tabular-nums' }}>{dinero ? <MontoAuto v={ultimo[dataKey]} /> : fmt(ultimo[dataKey])}</span>}
       </div>
       <GraficaLineas datos={datos.map((d) => ({ x: d.label, v: d[dataKey] }))} series={[{ key: 'v', label: titulo, tipo: 'principal', color }]}
         formato={fmt} alto={150} desdeCero={false} cabecera={false} leyenda={false} puntos={n <= 2} />
@@ -64,7 +65,7 @@ export default function HistoricoPanel({ historico, demandaDia, sensible }) {
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 14 }}>
             {sensible
-              ? grafica({ titulo: 'Valor a costo', dataKey: 'valor', fmt: fmtCompact, color: theme.accent })
+              ? grafica({ titulo: 'Valor a costo', dataKey: 'valor', fmt: fmtCompact, color: theme.accent, dinero: true })
               : grafica({ titulo: 'Piezas', dataKey: 'piezas', fmt: fmtInt, color: theme.accent })}
             {grafica({ titulo: 'Días de inventario · a demanda actual', dataKey: 'dias', fmt: (v) => (v == null ? '—' : `${fmtInt(v)} d`), color: theme.orange })}
             {sensible && grafica({ titulo: 'Piezas', dataKey: 'piezas', fmt: fmtInt, color: theme.green })}

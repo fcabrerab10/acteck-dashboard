@@ -31,6 +31,7 @@ import { columnasVentana, categoriasDe } from '../sellout/skuAnual';
 import Producto360 from '../producto/Producto360';
 import { useInventarioEmpresa } from './datos';
 import { resumenInventarioM, demandaDesdePivot, fmtDinero, fmtPz } from './calculo';
+import Monto from '../../../components/kit/Monto';
 
 const DIMS = [['categoria', 'Categoría'], ['marca', 'Marca'], ['almacen', 'Almacén']];
 const TOPE_AGOTADOS = 10;
@@ -70,14 +71,14 @@ export function InventarioMVista({ r, categorias = [], onSku, onSop, frescura = 
       </HeroM>
 
       <KpiGrid data-entrada-kpis style={{ marginTop: 12 }}>
-        <KpiM eyebrow="Valor del inventario actual" big={sensible && res.valor != null ? fmtDinero(res.valor) : `${fmtPz(res.piezas)} pz`}
+        <KpiM eyebrow="Valor del inventario actual" big={sensible && res.valor != null ? <Monto v={res.valor} /> : `${fmtPz(res.piezas)} pz`}
           sub={sensible && res.valor != null ? `${fmtPz(res.piezas)} pz · ${res.diasInv != null ? `${fmtPz(res.diasInv)} días` : 'sin medida de días'}` : `${fmtPz(res.conStock)} SKUs con stock${res.diasInv != null ? ` · ${fmtPz(res.diasInv)} días` : ''}`} />
-        <KpiM eyebrow="Cambio contra el mes pasado" big={cambio.valor == null ? '—' : `${signo(cambio.valor)}${fmt(cambio.valor)}`} bigColor={colorCambio}
+        <KpiM eyebrow="Cambio contra el mes pasado" big={cambio.valor == null ? '—' : sensible ? <Monto v={cambio.valor} signo /> : `${signo(cambio.valor)}${fmt(cambio.valor)}`} bigColor={colorCambio}
           sub={cambio.valor == null ? `sin cierre de ${cambio.mesLabel.toLowerCase()}` : <>{cambio.pct != null ? <span style={{ color: colorCambio }}>{deltaPct(cambio.pct)}</span> : null} vs cierre de {cambio.mesLabel.toLowerCase()}{cambio.fechaCierre ? ` (${fmtFechaCorta(cambio.fechaCierre)})` : ''}</>} />
-        <KpiM eyebrow={`Llega en ${llega.mesLabel}`} big={llega.mes.piezas > 0 ? (sensible && llega.mes.valor > 0 ? fmtDinero(llega.mes.valor) : `${fmtPz(llega.mes.piezas)} pz`) : 'Nada'}
-          sub={llega.total.piezas > 0 ? `${llega.mes.pos ? `${fmtPz(llega.mes.pos)} PO · ` : ''}en total ${sensible && llega.total.valor > 0 ? fmtDinero(llega.total.valor) : `${fmtPz(llega.total.piezas)} pz`} (${fmtPz(llega.total.pos)} PO)` : 'sin embarques pendientes'} />
+        <KpiM eyebrow={`Llega en ${llega.mesLabel}`} big={llega.mes.piezas > 0 ? (sensible && llega.mes.valor > 0 ? <Monto v={llega.mes.valor} /> : `${fmtPz(llega.mes.piezas)} pz`) : 'Nada'}
+          sub={llega.total.piezas > 0 ? <>{llega.mes.pos ? `${fmtPz(llega.mes.pos)} PO · ` : ''}en total {sensible && llega.total.valor > 0 ? <Monto v={llega.total.valor} chico /> : `${fmtPz(llega.total.piezas)} pz`} ({fmtPz(llega.total.pos)} PO)</> : 'sin embarques pendientes'} />
         <KpiM eyebrow="Vueltas de inventario del año" big={r.vueltas != null ? `${Number(r.vueltas).toFixed(1)}×` : '—'}
-          sub={r.vueltas != null ? (sensible && r.medidas?.ytd_costo_venta != null ? `costo de venta YTD ${fmtDinero(r.medidas.ytd_costo_venta)} / inv. promedio ${fmtDinero(r.medidas.inv_promedio)}` : 'YTD costo de venta / inventario promedio') : 'sin medida'} />
+          sub={r.vueltas != null ? (sensible && r.medidas?.ytd_costo_venta != null ? <>costo de venta <Monto v={r.medidas.ytd_costo_venta} chico /> ÷ inv. prom. <Monto v={r.medidas.inv_promedio} chico /></> : 'YTD costo de venta / inventario promedio') : 'sin medida'} />
       </KpiGrid>
 
       <TituloSeccionM style={{ margin: '18px 0 0', padding: '0 28px 6px' }} meta="arrastra para leer">Inventario al cierre de mes</TituloSeccionM>

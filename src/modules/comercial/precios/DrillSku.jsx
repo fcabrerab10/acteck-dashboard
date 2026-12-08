@@ -13,7 +13,7 @@ import { Share2, Copy, X } from 'lucide-react';
 import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { fecha as fmtFecha } from '../../../lib/format';
-import { KpiCard, Pill, DeltaPill, Panel, Boton, Cargando, TablaCompacta, toast, GraficaLineas } from '../../../components/kit';
+import { KpiCard, Pill, DeltaPill, Panel, Boton, Cargando, TablaCompacta, toast, GraficaLineas, Monto } from '../../../components/kit';
 import { compartir, copiar, fechaCorta } from '../../../lib/whatsapp';
 import { usePerfil } from '../../../lib/perfilContext';
 import { useRoadmap } from '../../../lib/queries';
@@ -156,8 +156,8 @@ export default function DrillSku({ row, sensible = false, onClose }) {
           sub={sensible && calc.costo > 0 && precioAAAneto > 0 ? `Margen ${fmtPct(((precioAAAneto - calc.costo) / precioAAAneto) * 100, 1)} · costo ${fmtMoney(calc.costo)}` : `${listasConPrecio.length} lista${listasConPrecio.length === 1 ? '' : 's'} con precio`} />
         <KpiCard eyebrow="Precio bajo facturado" badge={row.bajo ? { l: fmtPctDelta(row.bajo.difPct), tone: row.bajo.difPct >= -8 ? 'orange' : 'red' } : undefined}
           big={row.bajo ? fmtMoney(row.bajo.real) : '—'} bigSmall={row.bajo ? `vs ${listaLbl(row.bajo.lista)} ${fmtMoney(row.bajo.precioLista)}` : undefined}
-          sub={row.bajo ? `${row.bajo.cliente} · ${fmtInt(row.bajo.piezas)} pz · ${fmtMoneyShort(row.bajo.dejado)} dejados en la mesa` : 'Ningún cliente (≥ 50 pz) debajo de su lista'} />
-        <KpiCard eyebrow={`Piezas ${anio} · YTD`} big={fmtInt(calc.piezasYTD)} bigSmall="pz" sub={`Facturado ${fmtMoneyShort(calc.montoYTD)}${calc.piezasYTD > 0 ? ` · ${fmtMoney(calc.montoYTD / calc.piezasYTD)} promedio` : ''}`} />
+          sub={row.bajo ? <>{row.bajo.cliente} · {fmtInt(row.bajo.piezas)} pz · <Monto v={row.bajo.dejado} /> dejados en la mesa</> : 'Ningún cliente (≥ 50 pz) debajo de su lista'} />
+        <KpiCard eyebrow={`Piezas ${anio} · YTD`} big={fmtInt(calc.piezasYTD)} bigSmall="pz" sub={<>Facturado <Monto v={calc.montoYTD} />{calc.piezasYTD > 0 ? ` · ${fmtMoney(calc.montoYTD / calc.piezasYTD)} promedio` : ''}</>} />
         <KpiCard eyebrow="Disponible hoy" badge={disp.enCamino > 0 ? { l: `${fmtInt(disp.enCamino)} en camino`, tone: 'blue' } : undefined}
           big={fmtInt(disp.disponible)} bigSmall="pz" bigColor={disp.disponible <= 0 ? (theme.red || '#FF3B30') : undefined}
           sub={disp.proximoArribo ? `Próximo arribo ${fechaCorta(disp.proximoArribo.fecha)} · ${fmtInt(disp.proximoArribo.piezas)} pz${disp.proximoArribo.po ? ` · PO ${disp.proximoArribo.po}` : ''}` : 'Sin tránsito programado'} />
@@ -199,7 +199,7 @@ export default function DrillSku({ row, sensible = false, onClose }) {
                   const principal = listas.includes('Mayoreo AAA') ? 'Mayoreo AAA' : listas[0];
                   const series = listas.map((l) => ({ key: l, label: listaLbl(l), tipo: l === principal ? 'principal' : 'linea', color: listaColor(theme, l) }));
                   return (
-                    <GraficaLineas datos={hist.serie.map((p) => ({ ...p, x: periodoLbl(p.anio, p.mes) }))} series={series} formato={fmtMoneyShort} alto={170} desdeCero={false} style={{ marginBottom: 8 }} />
+                    <GraficaLineas datos={hist.serie.map((p) => ({ ...p, x: periodoLbl(p.anio, p.mes) }))} series={series} formato={fmtMoney} alto={170} desdeCero={false} style={{ marginBottom: 8 }} />
                   );
                 })()}
                 {soloUnMes ? (
@@ -217,7 +217,7 @@ export default function DrillSku({ row, sensible = false, onClose }) {
             ) : (
               <GraficaLineas datos={calc.serieAnio.map((d) => ({ x: d.mes, precio: d.precio, piezas: d.piezas }))}
                 series={[{ key: 'precio', label: 'Precio', tipo: 'principal' }, { key: 'piezas', label: 'Piezas', tipo: 'linea', color: theme.orange, eje: 'der', formato: (v) => `${fmtInt(v)} pz` }]}
-                formato={fmtMoneyShort} alto={150} desdeCero={false} />
+                formato={fmtMoney} alto={150} desdeCero={false} />
             )}
           </Panel>
 

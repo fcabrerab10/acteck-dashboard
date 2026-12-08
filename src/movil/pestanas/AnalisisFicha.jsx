@@ -32,6 +32,7 @@ import { useMensual, useDrillSkus, CUENTA_POR_ERP } from '../../modules/comercia
 import { useCodigoErp, useClienteMes, useVendedorCliente } from './analisis/datos';
 import { fraccionMes, ritmoCompras, sellOutMesCuenta, serieAnioSiSo, fraseCliente } from './analisis/calculo';
 import { SellInM, SellOutM, CuotasTrimestreM, MovimientoM } from './analisis/Pestanas';
+import Monto from '../../components/kit/Monto';
 
 const PESTANAS = [{ id: 'resumen', label: 'Resumen' }, { id: 'sellin', label: 'Sell In' }, { id: 'sellout', label: 'Sell Out' }];
 
@@ -83,9 +84,9 @@ export function ResumenVista({ nombre, anio, mes, enCurso, mtd, mtdNeta = null, 
         <BarraCuotaM valor={mtdNeta} unidad="netos" cuota={cuotaMes} label={`cuota de ${mesL.toLowerCase()}`} />
       </HeroM>
       <KpiGrid data-entrada-kpis style={{ marginTop: 12 }}>
-        <KpiM eyebrow={`Sell in · ${mesL.toLowerCase()}`} big={moneyCompact(mtd)} sub={<span>{yoyMes != null ? <><span style={{ color: yoyMes >= 0 ? theme.green : theme.red }}>{deltaPct(yoyMes)}</span> vs {anio - 1}</> : `sin ${anio - 1}`}{cuotaMes && pctCuota != null ? ` · ${Math.round(pctCuota)} % de cuota` : ''}</span>} />
-        <KpiM eyebrow={`Sell out · ${so?.mesUsado ? MESES[so.mesUsado - 1].toLowerCase() : mesL.toLowerCase()}${so?.esOtroMes ? ' (último)' : ''}`} big={so && so.reporta ? moneyCompact(so.importe) : '—'} sub={so && so.reporta ? <span>{so.soSi != null ? `SO/SI ${(so.soSi / 100).toFixed(2)}` : 'sin sell in ese mes'}{so.yoy != null ? <> · <span style={{ color: so.yoy >= 0 ? theme.green : theme.red }}>{deltaPct(so.yoy)}</span></> : ''}</span> : 'no reporta sell out'} />
-        <KpiM eyebrow={`Inventario en ${nombre.split(' ')[0]}`} big={so && so.invPiezas != null ? (so.semanas != null ? `${Math.round(so.semanas)} sem` : `${int(so.invPiezas)} pz`) : '—'} sub={so && so.invPiezas != null ? `${so.invValor ? `${moneyCompact(so.invValor)} · ` : ''}${int(so.invPiezas)} pz${so.invMes && (so.invMes.mes !== mes || so.invMes.anio !== anio) ? ` · ${MESES[so.invMes.mes - 1].toLowerCase()}` : ''}` : 'no reporta inventario'} />
+        <KpiM eyebrow={`Sell in · ${mesL.toLowerCase()}`} big={<Monto v={mtd} />} sub={<span>{yoyMes != null ? <><span style={{ color: yoyMes >= 0 ? theme.green : theme.red }}>{deltaPct(yoyMes)}</span> vs {anio - 1}</> : `sin ${anio - 1}`}{cuotaMes && pctCuota != null ? ` · ${Math.round(pctCuota)} % de cuota` : ''}</span>} />
+        <KpiM eyebrow={`Sell out · ${so?.mesUsado ? MESES[so.mesUsado - 1].toLowerCase() : mesL.toLowerCase()}${so?.esOtroMes ? ' (último)' : ''}`} big={so && so.reporta ? <Monto v={so.importe} /> : '—'} sub={so && so.reporta ? <span>{so.soSi != null ? `SO/SI ${(so.soSi / 100).toFixed(2)}` : 'sin sell in ese mes'}{so.yoy != null ? <> · <span style={{ color: so.yoy >= 0 ? theme.green : theme.red }}>{deltaPct(so.yoy)}</span></> : ''}</span> : 'no reporta sell out'} />
+        <KpiM eyebrow={`Inventario en ${nombre.split(' ')[0]}`} big={so && so.invPiezas != null ? (so.semanas != null ? `${Math.round(so.semanas)} sem` : `${int(so.invPiezas)} pz`) : '—'} sub={so && so.invPiezas != null ? <>{so.invValor ? <><Monto v={so.invValor} chico /> · </> : ''}{int(so.invPiezas)} pz{so.invMes && (so.invMes.mes !== mes || so.invMes.anio !== anio) ? ` · ${MESES[so.invMes.mes - 1].toLowerCase()}` : ''}</> : 'no reporta inventario'} />
         <KpiM eyebrow="Última compra" big={ritmo?.diasDesde == null ? '—' : ritmo.diasDesde === 0 ? 'hoy' : `hace ${ritmo.diasDesde} d`} sub={ritmo?.diasDesde == null ? 'sin facturas en dos años' : `${ritmo.cadaDias ? `cada ${ritmo.cadaDias} días` : 'una sola compra en 6 m'}${ritmo.mesFacturas ? ` · ${int(ritmo.facturasMes)} factura${ritmo.facturasMes === 1 ? '' : 's'} en ${MESES[ritmo.mesFacturas.mes - 1].toLowerCase()}` : ''}`} />
       </KpiGrid>
 

@@ -17,9 +17,7 @@ const N = (v) => (v == null || v === '' || Number.isNaN(Number(v)) ? 0 : Number(
 const idx = (a, m) => N(a) * 12 + (N(m) - 1);
 const money = (n) => {
   const v = Math.abs(N(n));
-  if (v >= 1e6) return `$${compacto(v)}`;
-  if (v >= 1e3) return `$${Math.round(v / 1e3)}K`;
-  return `$${Math.round(v)}`;
+  return `$${compacto(v)}`;
 };
 const pz = (n) => `${Math.round(N(n)).toLocaleString('es-MX')} pz`;
 

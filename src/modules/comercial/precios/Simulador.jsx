@@ -9,7 +9,7 @@ import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { Panel, Pill, DeltaPill, Boton, toast } from '../../../components/kit';
 import { simular, elegirElasticidad, ELASTICIDAD_DEFAULT } from './calculo';
-import { listaLbl, fmtMoney, fmtInt, fmtPct, fmtPctDelta, fmtElast, selectPill } from './textos';
+import { listaLbl, fmtMoney, fmtMoney0, fmtInt, fmtPct, fmtPctDelta, fmtElast, selectPill } from './textos';
 
 const ORIGEN_LBL = { sku: 'medida del SKU', categoria: 'de la categoría', supuesto: 'supuesto', default: 'supuesto (default)' };
 const ORIGEN_TONE = { sku: 'blue', categoria: 'purple', supuesto: 'orange', default: 'orange' };
@@ -84,7 +84,7 @@ export default function Simulador({ row, listasConPrecio, precioDe, costo = 0, s
               {sensible && dato('Margen', s.margenPct != null ? fmtPct(s.margenPct, 1) : '—', s.margenActualPct != null ? `hoy ${fmtPct(s.margenActualPct, 1)} · costo ${fmtMoney(costo)}` : 'sin costo promedio',
                 s.margenPct == null ? undefined : s.margenPct < 10 ? (theme.red || '#FF3B30') : s.margenPct < 20 ? (theme.orange || '#FF9500') : undefined)}
               {dato('Venta estimada', `${fmtInt(s.piezasEstimadas)} pz/mes`, `hoy ${fmtInt(s.piezasActual)} pz/mes · ${fmtPctDelta(s.deltaPiezasPct, 1)}`, s.deltaPiezasPct < 0 ? (theme.orange || '#FF9500') : undefined)}
-              {dato('Δ monto mensual', (s.deltaMonto >= 0 ? '+' : '−') + fmtMoney(Math.abs(s.deltaMonto)), `${fmtMoney(s.montoActual)} → ${fmtMoney(s.montoEstimado)}${s.deltaMontoPct != null ? ` · ${fmtPctDelta(s.deltaMontoPct, 1)}` : ''}`,
+              {dato('Δ monto mensual', (s.deltaMonto >= 0 ? '+' : '−') + fmtMoney0(Math.abs(s.deltaMonto)), `${fmtMoney0(s.montoActual)} → ${fmtMoney0(s.montoEstimado)}${s.deltaMontoPct != null ? ` · ${fmtPctDelta(s.deltaMontoPct, 1)}` : ''}`,
                 s.deltaMonto < 0 ? (theme.red || '#FF3B30') : s.deltaMonto > 0 ? (theme.green || '#34C759') : undefined)}
             </div>
           )}

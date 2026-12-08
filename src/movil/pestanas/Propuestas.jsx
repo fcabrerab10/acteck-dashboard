@@ -19,6 +19,7 @@ import { colorCliente } from '../datos';
 import { money, moneyCompact, int, N } from '../util';
 import PropuestaEditor, { QK_PROPUESTAS, TONO_ESTADO, ESTADO_LABEL } from './PropuestaEditor';
 import { resumenPropuestas, frasePropuestas, diasDesde, compact } from './propuestas/calculo';
+import Monto from '../../components/kit/Monto';
 
 export function usePropuestas(enabled = true) {
   return useQuery({
@@ -53,9 +54,9 @@ export function PropuestasVista({ r, propuestas = [], anio, mes, estado = 'todas
     <>
       <HeroM eyebrow={`${MES_FULL[mes - 1]} ${anio}`} frase={frasePropuestas(r, { mes, hoy })} sub={r.ultima ? `última enviada hace ${diasDesde(r.ultima.enviadaAt, hoy)} d · ${r.ultima.clienteLabel || r.ultima.clienteKey} · ${moneyCompact(r.ultima.resumen?.total)} · ${int(r.ultima.lineas?.length)} SKUs` : 'ninguna enviada todavía'} />
       <KpiGrid data-entrada-kpis style={{ marginTop: 12 }}>
-        <KpiM eyebrow="Borradores" big={String(r.borradores.n)} bigColor={r.borradores.n ? theme.orange : undefined} sub={r.borradores.n ? `${moneyCompact(r.borradores.total)} · en edición` : 'nada en edición'} onClick={() => onEstado?.('borrador')} />
-        <KpiM eyebrow="Enviadas" big={String(r.enviadas.n)} sub={r.enviadas.n ? `${moneyCompact(r.enviadas.total)} · esperando OC` : 'ninguna esperando OC'} onClick={() => onEstado?.('enviada')} />
-        <KpiM eyebrow="Cerradas" big={String(r.cerradas.n)} bigColor={r.cerradas.n ? theme.green : undefined} sub={r.cerradas.n ? `${moneyCompact(r.cerradas.total)} · facturó ${r.cerradas.skus} de ${r.cerradas.deSkus} SKUs` : 'el cliente aún no factura'} onClick={() => onEstado?.('cerrada')} />
+        <KpiM eyebrow="Borradores" big={String(r.borradores.n)} bigColor={r.borradores.n ? theme.orange : undefined} sub={r.borradores.n ? <><Monto v={r.borradores.total} chico /> · en edición</> : 'nada en edición'} onClick={() => onEstado?.('borrador')} />
+        <KpiM eyebrow="Enviadas" big={String(r.enviadas.n)} sub={r.enviadas.n ? <><Monto v={r.enviadas.total} chico /> · esperando OC</> : 'ninguna esperando OC'} onClick={() => onEstado?.('enviada')} />
+        <KpiM eyebrow="Cerradas" big={String(r.cerradas.n)} bigColor={r.cerradas.n ? theme.green : undefined} sub={r.cerradas.n ? <><Monto v={r.cerradas.total} chico /> · facturó {r.cerradas.skus} de {r.cerradas.deSkus} SKUs</> : 'el cliente aún no factura'} onClick={() => onEstado?.('cerrada')} />
         <KpiM eyebrow="Conversión ⌀" big={r.conversion != null ? `${Math.round(r.conversion)} %` : '—'} bigColor={r.conversion != null ? (r.conversion >= 60 ? theme.green : theme.orange) : undefined} sub={r.conversion != null ? `${r.nConv} propuesta${r.nConv === 1 ? '' : 's'} · últimos 3 meses · meta 60 %` : 'sin ventanas cerradas aún'} />
       </KpiGrid>
       {r.serie.some((d) => d.propuesto) && (

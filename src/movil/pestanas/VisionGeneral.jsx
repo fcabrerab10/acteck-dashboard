@@ -27,6 +27,7 @@ import { moneyCompact, pct, deltaPct, tonoCuota, tonoDelta, MESES, MESES_LARGO, 
 import { MiniLineas, nombreBonito } from './AnalisisFicha';
 import { ultimosMeses } from './SellInCliente';
 import FichaProducto from '../FichaProducto';
+import Monto from '../../components/kit/Monto';
 
 const STALE = 5 * 60 * 1000;
 const sum = (arr, f) => arr.reduce((s, x) => s + N(f(x)), 0);
@@ -126,22 +127,22 @@ export default function VisionGeneral() {
 
       <HeroM eyebrow={`Dirección general · ${periodo}`} frase={sensible ? r.titulo : sinMargen(r.titulo)} sub={sensible ? r.sub : sinUtilidad(r.sub)}
         stats={sensible ? [
-          { k: modo === 'mes' ? 'Fact Neta MTD' : 'Fact Neta YTD', v: moneyCompact(r.cur.fact_neta), sub: r.pctCuota != null ? `${Math.round(r.pctCuota)}% de cuota · ${moneyCompact(r.cur.venta_neta)} netos` : r.yoy != null ? `${deltaPct(r.yoy)} ${r.yoyLabel}` : 'sin cuota' },
+          { k: modo === 'mes' ? 'Fact Neta MTD' : 'Fact Neta YTD', v: <Monto v={r.cur.fact_neta} />, sub: r.pctCuota != null ? <>{Math.round(r.pctCuota)}% de cuota · <Monto v={r.cur.venta_neta} chico /> netos</> : r.yoy != null ? `${deltaPct(r.yoy)} ${r.yoyLabel}` : 'sin cuota' },
           { k: 'Margen MC', v: r.cur.mc != null ? pct(r.cur.mc) : '—', sub: r.dMc != null ? `${r.dMc >= 0 ? '+' : ''}${r.dMc.toFixed(1)} pp vs ${anio - 1}` : undefined },
-          { k: 'Utilidad com.', v: moneyCompact(r.cur.utilidad_comercial), sub: r.yoyUtilidad != null ? `${deltaPct(r.yoyUtilidad)} YoY` : undefined },
+          { k: 'Utilidad com.', v: <Monto v={r.cur.utilidad_comercial} />, sub: r.yoyUtilidad != null ? `${deltaPct(r.yoyUtilidad)} YoY` : undefined },
         ] : [
-          { k: modo === 'mes' ? 'Fact Neta MTD' : 'Fact Neta YTD', v: moneyCompact(r.cur.fact_neta), sub: r.yoy != null ? `${deltaPct(r.yoy)} ${r.yoyLabel}` : `vs ${moneyCompact(r.prev.fact_neta)} en ${anio - 1}` },
-          { k: 'Cuota', v: r.pctCuota != null ? `${Math.round(r.pctCuota)}%` : '—', sub: r.cuotaPeriodo > 0 ? `de ${moneyCompact(r.cuotaPeriodo)}` : 'sin cuota cargada' },
+          { k: modo === 'mes' ? 'Fact Neta MTD' : 'Fact Neta YTD', v: <Monto v={r.cur.fact_neta} />, sub: r.yoy != null ? `${deltaPct(r.yoy)} ${r.yoyLabel}` : <>vs <Monto v={r.prev.fact_neta} chico /> en {anio - 1}</> },
+          { k: 'Cuota', v: r.pctCuota != null ? `${Math.round(r.pctCuota)}%` : '—', sub: r.cuotaPeriodo > 0 ? <>de <Monto v={r.cuotaPeriodo} chico /></> : 'sin cuota cargada' },
           { k: 'Piezas', v: N(r.cur.piezas).toLocaleString('es-MX'), sub: N(r.prev.piezas) ? `${N(r.prev.piezas).toLocaleString('es-MX')} en ${anio - 1}` : undefined },
         ]} />
 
       <KpiGrid style={{ marginTop: 12 }}>
-        <KpiM eyebrow={`Fact Neta ${otroLabel}`} big={moneyCompact(r.otro.fact_neta)} sub={r.yoyOtro != null ? `${deltaPct(r.yoyOtro)} vs ${anio - 1} (${yoyOtroLabel})` : undefined} progress={r.pctOtro} pill={r.pctOtro != null ? { tone: tonoCuota(r.pctOtro), label: `${Math.round(r.pctOtro)}%` } : undefined} />
+        <KpiM eyebrow={`Fact Neta ${otroLabel}`} big={<Monto v={r.otro.fact_neta} />} sub={r.yoyOtro != null ? `${deltaPct(r.yoyOtro)} vs ${anio - 1} (${yoyOtroLabel})` : undefined} progress={r.pctOtro} pill={r.pctOtro != null ? { tone: tonoCuota(r.pctOtro), label: `${Math.round(r.pctOtro)}%` } : undefined} />
         {sensible
-          ? <KpiM eyebrow={`Contribución ${modo === 'mes' ? 'MTD' : 'YTD'}`} big={moneyCompact(r.cur.contribucion)} sub={r.cur.mc != null ? `MC ${pct(r.cur.mc)} · ${moneyCompact(r.prev.contribucion)} en ${anio - 1}` : undefined} />
-          : <KpiM eyebrow={`Fact Neta ${anio - 1}`} big={moneyCompact(r.prev.fact_neta)} sub={`mismo periodo · ${modo === 'mes' ? 'mes completo' : 'a mismo día'}`} />}
-        <KpiM eyebrow="Cartera vencida" big={moneyCompact(r.cartera.vencido)} bigColor={r.cartera.vencido > 0 ? theme.red : undefined} sub={r.cartera.saldo > 0 ? `${pct(r.cartera.pctVencido, 0)} de ${moneyCompact(r.cartera.saldo)}${r.cartera.dso != null ? ` · DSO ${r.cartera.dso} d` : ''}` : 'sin saldo'} />
-        <KpiM eyebrow="Inventario + tránsito" big={moneyCompact(r.inv.valor)} sub={`${r.inv.cobertura != null ? `${r.inv.cobertura} d · ` : ''}${moneyCompact(r.inv.transitoValor)} en camino`} pill={r.inv.skusRiesgo > 0 ? { tone: 'red', label: `${r.inv.skusRiesgo} en riesgo` } : undefined} onClick={() => nav.push(<FichaProducto />, 'ficha', 'inventarioGlobal')} />
+          ? <KpiM eyebrow={`Contribución ${modo === 'mes' ? 'MTD' : 'YTD'}`} big={<Monto v={r.cur.contribucion} />} sub={r.cur.mc != null ? <>MC {pct(r.cur.mc)} · <Monto v={r.prev.contribucion} chico /> en {anio - 1}</> : undefined} />
+          : <KpiM eyebrow={`Fact Neta ${anio - 1}`} big={<Monto v={r.prev.fact_neta} />} sub={`mismo periodo · ${modo === 'mes' ? 'mes completo' : 'a mismo día'}`} />}
+        <KpiM eyebrow="Cartera vencida" big={<Monto v={r.cartera.vencido} />} bigColor={r.cartera.vencido > 0 ? theme.red : undefined} sub={r.cartera.saldo > 0 ? <>{pct(r.cartera.pctVencido, 0)} de <Monto v={r.cartera.saldo} chico />{r.cartera.dso != null ? ` · DSO ${r.cartera.dso} d` : ''}</> : 'sin saldo'} />
+        <KpiM eyebrow="Inventario + tránsito" big={<Monto v={r.inv.valor} />} sub={<>{r.inv.cobertura != null ? `${r.inv.cobertura} d · ` : ''}<Monto v={r.inv.transitoValor} chico /> en camino</>} pill={r.inv.skusRiesgo > 0 ? { tone: 'red', label: `${r.inv.skusRiesgo} en riesgo` } : undefined} onClick={() => nav.push(<FichaProducto />, 'ficha', 'inventarioGlobal')} />
       </KpiGrid>
 
       <ListaAgrupada titulo={`Mix por canal · ${periodo}`} meta={r.canales.length || undefined} style={{ marginTop: 18 }} pie="Fact Neta del ERP · pill = % de la cuota del canal (cuotas_canales) o YoY. Toca un canal para ver sus clientes.">

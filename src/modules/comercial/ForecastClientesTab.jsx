@@ -52,7 +52,8 @@ import AgregarLineaModal from './forecast/AgregarLineaModal';
 import MisClientesPanel from './forecast/MisClientesPanel';
 import DemandaComprar from './forecast/DemandaComprar';
 import FichaPOHoja, { ArribosVista } from './forecast/FichaPOWeb';
-import { arribosPorPo, usdCompact } from './forecast/sopCalculo';
+import { arribosPorPo } from './forecast/sopCalculo';
+import Monto from '../../components/kit/Monto';
 import { useNavieraPorContenedor } from './forecast/useEmbarquesTiempos';
 import { guardarSnapshotMensual, esPerfilInterno } from './forecast/snapshot';
 
@@ -116,7 +117,7 @@ function ForecastPantalla({ perfil, sensible }) {
   const arribosMeta = useMemo(() => {
     if (!arribos.length) return 'nada en camino en el Master Embarques';
     const pzT = arribos.reduce((a, p) => a + p.piezas, 0), usdT = arribos.reduce((a, p) => a + p.usd, 0), venc = arribos.filter((p) => p.vencida).length;
-    return `${arribos.length} PO · ${fmtInt(pzT)} pz${sensible && usdT > 0 ? ` · ${usdCompact(usdT)} USD` : ''}${venc ? ` · ${venc} con ETA vencida` : ''} · clic en una PO para su ficha`;
+    return <>{arribos.length} PO · {fmtInt(pzT)} pz{sensible && usdT > 0 ? <> · <Monto v={usdT} /> USD</> : null}{venc ? ` · ${venc} con ETA vencida` : ''} · clic en una PO para su ficha</>;
   }, [arribos, sensible]);
   const verSku = (sku) => { setPoAbierta(null); setBusqueda(sku); setExpandedSku(sku); };
 

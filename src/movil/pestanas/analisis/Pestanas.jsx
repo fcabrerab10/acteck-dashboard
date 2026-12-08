@@ -34,6 +34,7 @@ import { useSkusDimension } from './datos';
 import { fraccionMes } from './calculo';
 import CuentaFrenteAlResto from './CuentaFrenteAlResto';
 import { SucursalesMovimientoM } from './RitmoM';
+import Monto from '../../../components/kit/Monto';
 
 const ComparadorM = lazy(() => import('../comparador/ComparadorM')); // 2026-11-18 · se descarga al abrir el plegado
 const STALE = 5 * 60 * 1000;
@@ -79,10 +80,10 @@ export function CuotasTrimestreM({ mensual, cuotasRows = [], codigo, anio, mes, 
   return (
     <>
       <TituloSeccionM style={seg({ margin: '18px 0 0' })} meta={qs.some((q) => q.cuota) ? `${logrados} de ${cerrados} logrados${medida === 'venta_neta' ? ' · venta neta' : ''}` : 'sin cuota'}>Cuotas por trimestre</TituloSeccionM>
-      <KpiGrid>
+      <KpiGrid juntas>
         {qs.map((q) => {
           const tone = q.pct == null ? 'gray' : q.pct >= 100 ? 'green' : q.pct >= 85 ? 'blue' : q.pct >= 60 ? 'orange' : 'red';
-          return <KpiM key={q.q} eyebrow={`Q${q.q} · ${q.futuro ? 'por venir' : q.enCurso ? 'en curso' : q.logrado ? 'logrado' : q.cuota ? 'no logrado' : 'cerrado'}`} big={q.futuro ? '—' : moneyCompact(q.venta)} sub={q.cuota ? `de ${moneyCompact(q.cuota)}${q.yoy != null && !q.futuro ? ` · ${deltaPct(q.yoy)} vs ${anio - 1}` : ''}` : 'sin cuota'} progress={q.cuota && !q.futuro ? q.pct : undefined} pill={q.cuota && !q.futuro ? { tone, label: `${Math.round(q.pct)}%` } : undefined} />;
+          return <KpiM key={q.q} eyebrow={`Q${q.q} · ${q.futuro ? 'por venir' : q.enCurso ? 'en curso' : q.logrado ? 'logrado' : q.cuota ? 'no logrado' : 'cerrado'}`} big={q.futuro ? '—' : <Monto v={q.venta} />} sub={q.cuota ? <>de <Monto v={q.cuota} chico />{q.yoy != null && !q.futuro ? ` · ${deltaPct(q.yoy)} vs ${anio - 1}` : ''}</> : 'sin cuota'} progress={q.cuota && !q.futuro ? q.pct : undefined} pill={q.cuota && !q.futuro ? { tone, label: `${Math.round(q.pct)}%` } : undefined} />;
         })}
       </KpiGrid>
     </>
@@ -190,9 +191,9 @@ export function SellInVista({ codigo, mensual, detalle = [], diario = [], cuotas
         <Segmented value={unidad} onChange={setUnidad} options={SEG_UNIDAD} />
       </div>
       <KpiGrid data-entrada-kpis>
-        <KpiM eyebrow={`${mesL} a mismo día`} big={f(mtd)} sub={mtdPrev > 0 ? <><span style={{ color: mtd >= mtdPrev ? theme.green : theme.red }}>{deltaPct(yoyCalc(mtd, mtdPrev))}</span> vs {anio - 1}</> : `sin ${anio - 1}`} />
-        <KpiM eyebrow={`YTD ${anio}`} big={f(ytd)} sub={<>{ytdPrev > 0 ? <><span style={{ color: ytd >= ytdPrev ? theme.green : theme.red }}>{deltaPct(yoyCalc(ytd, ytdPrev))}</span></> : `sin ${anio - 1}`}{pctYtd != null ? ` · ${Math.round(pctYtd)} % de cuota` : ''}</>} />
-        {sensible && <KpiM eyebrow="Margen real · YTD" big={ventaNetaYtd ? pct((utilidadYtd / ventaNetaYtd) * 100, 1) : '—'} sub={`venta neta ${moneyCompact(ventaNetaYtd)} · ya sin bonificaciones`} />}
+        <KpiM eyebrow={`${mesL} a mismo día`} big={unidad === 'piezas' ? f(mtd) : <Monto v={mtd} />} sub={mtdPrev > 0 ? <><span style={{ color: mtd >= mtdPrev ? theme.green : theme.red }}>{deltaPct(yoyCalc(mtd, mtdPrev))}</span> vs {anio - 1}</> : `sin ${anio - 1}`} />
+        <KpiM eyebrow={`YTD ${anio}`} big={unidad === 'piezas' ? f(ytd) : <Monto v={ytd} />} sub={<>{ytdPrev > 0 ? <><span style={{ color: ytd >= ytdPrev ? theme.green : theme.red }}>{deltaPct(yoyCalc(ytd, ytdPrev))}</span></> : `sin ${anio - 1}`}{pctYtd != null ? ` · ${Math.round(pctYtd)} % de cuota` : ''}</>} />
+        {sensible && <KpiM eyebrow="Margen real · YTD" big={ventaNetaYtd ? pct((utilidadYtd / ventaNetaYtd) * 100, 1) : '—'} sub={<>venta neta <Monto v={ventaNetaYtd} chico /> · ya sin bonificaciones</>} />}
       </KpiGrid>
       {codigo && <ZoomDiarioM titulo="Sell in por día" filas={diario.map((r) => ({ anio: r.anio, mes: r.mes, dia: r.dia, valor: unidad === 'piezas' ? r.piezas : r.fact_neta }))} anio={anio} mes={mes} cargando={cargandoDia} formato={f} hoy={hoy} />}
       {codigo && <CuotasTrimestreM mensual={mensual} cuotasRows={cuotasRows} codigo={codigo} anio={anio} mes={mes} medida={medidaCuota} />}
@@ -292,9 +293,9 @@ export function SellOutVista({ cuenta, nombre, fila, bloques, nota, anio, mes, d
         <Segmented value={unidad} onChange={setUnidad} options={SEG_UNIDAD} />
       </div>
       <KpiGrid data-entrada-kpis>
-        <KpiM eyebrow={`Sell out · ${mesL.toLowerCase()}`} big={f(unidad === 'piezas' ? fila.cantidad : fila.importe)} sub={<>{fila.yoy != null ? <><span style={{ color: fila.yoy >= 0 ? theme.green : theme.red }}>{deltaPct(fila.yoy)}</span> vs {anio - 1}</> : `sin ${anio - 1}`}{fila.soSi != null ? ` · SO/SI ${(fila.soSi / 100).toFixed(2)}` : ''}</>} />
+        <KpiM eyebrow={`Sell out · ${mesL.toLowerCase()}`} big={unidad === 'piezas' ? f(fila.cantidad) : <Monto v={fila.importe} />} sub={<>{fila.yoy != null ? <><span style={{ color: fila.yoy >= 0 ? theme.green : theme.red }}>{deltaPct(fila.yoy)}</span> vs {anio - 1}</> : `sin ${anio - 1}`}{fila.soSi != null ? ` · SO/SI ${(fila.soSi / 100).toFixed(2)}` : ''}</>} />
         {fila.ticket != null && <KpiM eyebrow="Ticket promedio" big={money(fila.ticket)} sub={`${fmtPz(fila.facturas)} facturas en ${mesL.toLowerCase()}`} />}
-        <KpiM eyebrow={`Inventario en ${nombre.split(' ')[0]}`} big={fila.invPiezas != null ? (fila.invSemanas != null ? `${Math.round(fila.invSemanas)} sem` : `${fmtPz(fila.invPiezas)} pz`) : '—'} sub={fila.invPiezas != null ? `${fmtPz(fila.invPiezas)} pz${fila.invValor ? ` · ${moneyCompact(fila.invValor)}` : ''}` : 'no reporta inventario'} />
+        <KpiM eyebrow={`Inventario en ${nombre.split(' ')[0]}`} big={fila.invPiezas != null ? (fila.invSemanas != null ? `${Math.round(fila.invSemanas)} sem` : `${fmtPz(fila.invPiezas)} pz`) : '—'} sub={fila.invPiezas != null ? <>{fmtPz(fila.invPiezas)} pz{fila.invValor ? <> · <Monto v={fila.invValor} chico /></> : ''}</> : 'no reporta inventario'} />
       </KpiGrid>
       {nota && <div style={{ margin: '10px 16px 0', padding: '10px 12px', background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, fontSize: 11.5, color: theme.textMuted, lineHeight: 1.45 }}>{nota}</div>}
       <ZoomDiarioM titulo="Sell out por día" filas={dias.map((r) => ({ anio: r.anio, mes: r.mes, dia: r.dia, valor: r[campo] }))} anio={anio} mes={mes} formato={f} cargando={cargando.dias} hoy={hoy} />

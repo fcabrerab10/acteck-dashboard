@@ -8,7 +8,7 @@ import { useTheme } from '../../lib/themeContext';
 import { TYPO } from '../../lib/themeTokens';
 import SinAcceso from '../../components/SinAcceso';
 import ExportMenu from '../../components/ExportMenu';
-import { Hero, KpiCard, Panel, Cargando, Segmented, AccionesCabecera } from '../../components/kit';
+import { Hero, KpiCard, Panel, Cargando, Segmented, AccionesCabecera, Monto } from '../../components/kit';
 import { usePerfil } from '../../lib/perfilContext';
 import { puedeVerPestanaGlobal, puedeVerSensible } from '../../lib/permisos';
 import { fecha as fmtFecha } from '../../lib/format';
@@ -116,7 +116,7 @@ function Pantalla({ sensible, inicial = null }) {
           sub={`vs el mes anterior con dato · ${MESES_LARGO[periodo.mes - 1]} · el histórico acumula desde ${historicoDesde || 'hoy'}`} />
         <KpiCard eyebrow="Precio bajo" badge={kpi.nBajo ? { l: 'ver detalle', tone: 'orange' } : undefined} onClick={abrirBajo}
           big={fmtInt(kpi.nBajo)} bigSmall="SKUs" bigColor={kpi.nBajo ? (theme.orange || '#FF9500') : undefined}
-          sub={kpi.nBajo ? `${fmtMoneyShort(kpi.dejado)} dejados en la mesa · clientes debajo de su lista` : 'Nadie facturado debajo de su lista'} />
+          sub={kpi.nBajo ? <><Monto v={kpi.dejado} /> dejados en la mesa · clientes debajo de su lista</> : 'Nadie facturado debajo de su lista'} />
         {sensible ? (
           <KpiCard eyebrow={`Margen promedio ${listaLbl(listaMargen)}`} big={kpi.margenAAA != null ? fmtPct(kpi.margenAAA, 1) : '—'} bigSmall={kpi.margenN ? `${fmtInt(kpi.margenN)} SKUs` : undefined}
             bigColor={kpi.margenAAA == null ? undefined : kpi.margenAAA < 10 ? (theme.red || '#FF3B30') : kpi.margenAAA < 20 ? (theme.orange || '#FF9500') : undefined}

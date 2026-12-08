@@ -10,6 +10,7 @@ import { useClientesMes, useSelloutMensual, PROPIOS, nombreCliente, colorCliente
 import { money, moneyCompact, deltaPct, tonoCuota, MESES, N } from '../util';
 import SellInCliente from './SellInCliente';
 import BotonPrepararVisita from '../../components/BotonPrepararVisita';
+import Monto from '../../components/kit/Monto';
 
 const ClientePropioM = lazy(() => import('./cliente/ClientePropioM')); // se descarga al abrirla (2026-11-11)
 const sum = (arr, f) => arr.reduce((s, x) => s + N(f(x)), 0);
@@ -79,16 +80,16 @@ export default function FichaCliente({ clienteKey, tipo, label }) {
       ) : (
         <>
           <HeroM eyebrow={esCanal ? 'Fact Neta ERP' : 'Sell In'} frase={r.frase}
-            sub={r.cuotaMes > 0 ? `${money(r.mtd)} de ${moneyCompact(r.cuotaMes)} de cuota · ${Math.round(r.piezas).toLocaleString('es-MX')} pz` : `${money(r.mtd)} este mes${r.piezas ? ` · ${Math.round(r.piezas).toLocaleString('es-MX')} pz` : ''}`}
+            sub={r.cuotaMes > 0 ? <>{money(r.mtd)} de <Monto v={r.cuotaMes} chico /> de cuota · {Math.round(r.piezas).toLocaleString('es-MX')} pz</> : `${money(r.mtd)} este mes${r.piezas ? ` · ${Math.round(r.piezas).toLocaleString('es-MX')} pz` : ''}`}
             stats={[
-              { k: 'MTD', v: moneyCompact(r.mtd), sub: r.pct != null ? `${Math.round(r.pct)}% cuota` : r.yoy != null ? `${deltaPct(r.yoy)} YoY` : undefined },
-              { k: `YTD ${anio}`, v: moneyCompact(r.ytd), sub: r.pctYtd != null ? `${Math.round(r.pctYtd)}% cuota` : r.yoyYtd != null ? `${deltaPct(r.yoyYtd)} YoY` : undefined },
-              propio ? { k: `Sell-out ${r.soCerrado ? MESES[r.soCerrado.mes - 1] : ''}`, v: r.soCerrado ? moneyCompact(r.soCerrado.monto) : '—', sub: r.soCerrado?.yoy != null ? `${deltaPct(r.soCerrado.yoy)} YoY` : 'último mes cerrado' }
-                : { k: `${anio - 1} mismo día`, v: moneyCompact(r.mtdPrev), sub: r.yoy != null ? `${deltaPct(r.yoy)} YoY` : undefined },
+              { k: 'MTD', v: <Monto v={r.mtd} />, sub: r.pct != null ? `${Math.round(r.pct)}% cuota` : r.yoy != null ? `${deltaPct(r.yoy)} YoY` : undefined },
+              { k: `YTD ${anio}`, v: <Monto v={r.ytd} />, sub: r.pctYtd != null ? `${Math.round(r.pctYtd)}% cuota` : r.yoyYtd != null ? `${deltaPct(r.yoyYtd)} YoY` : undefined },
+              propio ? { k: `Sell-out ${r.soCerrado ? MESES[r.soCerrado.mes - 1] : ''}`, v: r.soCerrado ? <Monto v={r.soCerrado.monto} /> : '—', sub: r.soCerrado?.yoy != null ? `${deltaPct(r.soCerrado.yoy)} YoY` : 'último mes cerrado' }
+                : { k: `${anio - 1} mismo día`, v: <Monto v={r.mtdPrev} />, sub: r.yoy != null ? `${deltaPct(r.yoy)} YoY` : undefined },
             ]} />
           <KpiGrid style={{ marginTop: 12 }}>
-            <KpiM eyebrow="Cuota del mes" big={r.cuotaMes > 0 ? moneyCompact(r.cuotaMes) : '—'} sub={r.cuotaMes > 0 ? `faltan ${moneyCompact(Math.max(0, r.cuotaMes - r.mtd))}` : 'sin cuota cargada'} progress={r.pct} pill={r.pct != null ? { tone: tonoCuota(r.pct), label: `${Math.round(r.pct)}%` } : undefined} />
-            <KpiM eyebrow={`YTD vs ${anio - 1}`} big={r.yoyYtd != null ? deltaPct(r.yoyYtd, 1) : '—'} bigColor={r.yoyYtd == null ? undefined : r.yoyYtd >= 0 ? theme.green : theme.red} sub={`${moneyCompact(r.ytdPrev)} el año pasado`} />
+            <KpiM eyebrow="Cuota del mes" big={r.cuotaMes > 0 ? <Monto v={r.cuotaMes} /> : '—'} sub={r.cuotaMes > 0 ? <>faltan <Monto v={Math.max(0, r.cuotaMes - r.mtd)} chico /></> : 'sin cuota cargada'} progress={r.pct} pill={r.pct != null ? { tone: tonoCuota(r.pct), label: `${Math.round(r.pct)}%` } : undefined} />
+            <KpiM eyebrow={`YTD vs ${anio - 1}`} big={r.yoyYtd != null ? deltaPct(r.yoyYtd, 1) : '—'} bigColor={r.yoyYtd == null ? undefined : r.yoyYtd >= 0 ? theme.green : theme.red} sub={<><Monto v={r.ytdPrev} chico /> el año pasado</>} />
           </KpiGrid>
         </>
       )}

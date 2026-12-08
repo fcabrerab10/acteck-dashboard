@@ -176,12 +176,13 @@ test('tabla de stock al cierre: una fila por SKU con la ventana de 12 meses, ord
 });
 
 test('InventarioMVista renderiza hero, 4 KPIs, gráfica, pay, tabla y agotados (sensible)', () => {
-  const s = render(InventarioMVista, { r: R, categorias: categoriasDe(ROADMAP), onSku() {}, onSop() {} });
+  // Las cifras de las tarjetas van dentro de <Monto> (un <span data-largo>): en el servidor salen abreviadas.
+  const s = render(InventarioMVista, { r: R, categorias: categoriasDe(ROADMAP), onSku() {}, onSop() {} }).replace(/<!-- -->/g, '').replace(/<span data-largo[^>]*>([^<]*)<\/span>/g, '$1');
   sano(s, 'InventarioMVista sensible');
   assert.match(s, /\$399K en piso/);
   assert.match(s, /costo promedio \$64/);
   assert.match(s, /Valor del inventario actual/);
-  assert.match(s, /Cambio contra el mes pasado/); assert.match(s, /-\$21K/); assert.match(s, /-5%<\/span> vs cierre de sep/);
+  assert.match(s, /Cambio contra el mes pasado/); assert.match(s, /−\$21\.2K/); assert.match(s, /-5%<\/span> vs cierre de sep/);
   assert.match(s, /Llega en octubre/); assert.match(s, /\$636K/); assert.match(s, /en total \$738K \(3 PO\)/);
   assert.match(s, /Vueltas de inventario del año/); assert.match(s, /2\.0×/);
   assert.match(s, /Inventario al cierre de mes/); assert.match(s, /Venta promedio 3 m/);

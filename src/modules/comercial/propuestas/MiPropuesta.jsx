@@ -6,7 +6,8 @@ import { ChevronRight, Save, X, Minus, Plus } from 'lucide-react';
 import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { Panel, Pill, Boton } from '../../../components/kit';
-import { money, moneyCompact, int, pct, relativo } from '../../../lib/format';
+import { money, int, pct, relativo } from '../../../lib/format';
+import { MontoAuto } from '../../../components/kit/Monto';
 import CampoNumero from './CampoNumero';
 
 export function IndicadorGuardado({ autosave }) {
@@ -44,7 +45,7 @@ export default function MiPropuesta({ cliente, propuestaLista, totalPropuesta, p
           {dato('Piezas', int(piezasTotal))}
           {cuota > 0 && (
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, ...mono, fontSize: 10.5, color: theme.textMuted }}>
-              {gap > 0 ? `Gap ${moneyCompact(gap)}` : 'Cuota cumplida'}
+              {gap > 0 ? <span>Gap <MontoAuto v={gap} /></span> : 'Cuota cumplida'}
               {gap > 0 && <span style={{ width: 110, height: 5, borderRadius: 999, background: theme.border, overflow: 'hidden' }}><span style={{ display: 'block', width: `${cubre * 100}%`, height: '100%', background: col, borderRadius: 999, transition: 'width 220ms ease' }} /></span>}
               {gap > 0 && <span style={{ color: col, fontWeight: 600 }}>{vacia ? '0%' : `cubre ${Math.round((totalPropuesta / gap) * 100)}%`}</span>}
             </span>
@@ -94,7 +95,7 @@ export default function MiPropuesta({ cliente, propuestaLista, totalPropuesta, p
         return (
           <div style={{ padding: '10px 0 0' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10.5, color: theme.textMuted, ...mono }}>
-              <span>{gap > 0 ? `Gap de cuota ${moneyCompact(gap)}` : 'Cuota del mes cumplida'}</span>
+              <span>{gap > 0 ? <>Gap de cuota <MontoAuto v={gap} /></> : 'Cuota del mes cumplida'}</span>
               {gap > 0 && <span style={{ color: col, fontWeight: 600 }}>{vacia ? '0%' : `cubre ${Math.round((totalPropuesta / gap) * 100)}%`}</span>}
             </div>
             {gap > 0 && <div style={{ height: 5, borderRadius: 999, background: theme.border, marginTop: 5, overflow: 'hidden' }}><div style={{ width: `${cubre * 100}%`, height: '100%', background: col, borderRadius: 999, transition: 'width 220ms ease' }} /></div>}

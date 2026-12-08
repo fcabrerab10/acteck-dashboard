@@ -24,6 +24,7 @@ import { puedeVerSensible, puedeVerPestanaGlobal, puedeVerCliente, puedeVerInici
 import { saludo, diaLargo, nombreCorto, moneyCompact, money, pct, deltaPct, tonoCuota, MESES, N } from '../util';
 
 import { useDispositivo, usePrefsDispositivo, setPrefDispositivo } from '../../lib/dispositivo';
+import Monto from '../../components/kit/Monto';
 
 const FichaCliente = lazy(() => import('./FichaCliente')); // se descarga al abrirla (2026-11-11)
 // Modo «tarjetas» (2026-11-18): catálogo y edición sólo se descargan si este dispositivo lo eligió (preferencia `inicio`).
@@ -113,7 +114,7 @@ export default function Inicio() {
         frase={sensible ? sinDecision(r.titulo) : `Hoy tienes ${decision.length} aviso${decision.length === 1 ? '' : 's'} que atender.`}
         stats={sensible ? [
           { k: 'Margen MC', v: r.cur.mc != null ? pct(r.cur.mc) : '—', sub: r.dMc != null ? `${r.dMc >= 0 ? '+' : ''}${r.dMc.toFixed(1)} pp vs ${anio - 1}` : undefined },
-          { k: 'Utilidad', v: fmtM(r.cur.utilidad_comercial), sub: r.yoyUtilidad != null ? `${deltaPct(r.yoyUtilidad)} ${r.yoyLabel}` : undefined },
+          { k: 'Utilidad', v: <Monto v={r.cur.utilidad_comercial} />, sub: r.yoyUtilidad != null ? `${deltaPct(r.yoyUtilidad)} ${r.yoyLabel}` : undefined },
           { k: 'Piezas netas', v: Math.round(r.cur.piezas).toLocaleString('es-MX'), sub: modo === 'mes' ? 'del mes' : 'del año' },
         ] : [
           { k: 'Clientes', v: String(r.clientes.length), sub: 'que ves' },
@@ -142,10 +143,10 @@ export default function Inicio() {
 
       {sensible && (
         <KpiGrid data-entrada-kpis style={{ marginTop: 12 }}>
-          <KpiM eyebrow={`Sell out global · ${periodoLbl}`} big={so.total > 0 ? fmtM(so.total) : '—'} sub={so.total > 0 ? `${so.yoy != null ? `${deltaPct(so.yoy)} vs ${anio - 1}` : `${so.nCuentas} cuentas`}${so.soSi != null ? ` · SO/SI ${so.soSi.toFixed(2)}` : ''}` : 'sin sell out en el período'} onClick={() => nav.navegar({ pagina: 'sellOut' })} />
-          <KpiM eyebrow={modo === 'mes' ? `Sell in del año ${anio}` : `Sell in ${r.mesL}`} big={fmtM(r.otro.fact_neta)} sub={r.yoyOtro != null ? `${deltaPct(r.yoyOtro)} vs ${anio - 1}` : undefined} pill={r.pctOtro != null ? { tone: tonoCuota(r.pctOtro), label: `${Math.round(r.pctOtro)}% cuota` } : undefined} />
-          {veInventario && <KpiM eyebrow="Inventario" big={fmtM(r.inv.valor)} sub={r.inv.cobertura != null ? `${r.inv.cobertura} d de cobertura` : `${r.inv.skus} SKUs con stock`} onClick={() => nav.navegar({ pagina: 'inventarioGlobal' })} />}
-          {veInventario && <KpiM eyebrow={llega ? `Llega en ${llega.label.split(' ')[0].toLowerCase()}` : 'En camino'} big={llega ? fmtM(llega.valor) : (ec.valor > 0 ? fmtM(ec.valor) : '—')} sub={llega ? `${llega.pos} PO${ec.proximos[0] ? ` · próximo ${ec.proximos[0].eta.slice(8, 10)}/${ec.proximos[0].eta.slice(5, 7)}` : ''} · ${fmtM(ec.valor)} en camino` : (ec.pos ? `${ec.pos} PO en camino` : 'nada en camino')} onClick={() => nav.navegar({ pagina: 'inventarioGlobal' })} />}
+          <KpiM eyebrow={`Sell out global · ${periodoLbl}`} big={so.total > 0 ? <Monto v={so.total} /> : '—'} sub={so.total > 0 ? `${so.yoy != null ? `${deltaPct(so.yoy)} vs ${anio - 1}` : `${so.nCuentas} cuentas`}${so.soSi != null ? ` · SO/SI ${so.soSi.toFixed(2)}` : ''}` : 'sin sell out en el período'} onClick={() => nav.navegar({ pagina: 'sellOut' })} />
+          <KpiM eyebrow={modo === 'mes' ? `Sell in del año ${anio}` : `Sell in ${r.mesL}`} big={<Monto v={r.otro.fact_neta} />} sub={r.yoyOtro != null ? `${deltaPct(r.yoyOtro)} vs ${anio - 1}` : undefined} pill={r.pctOtro != null ? { tone: tonoCuota(r.pctOtro), label: `${Math.round(r.pctOtro)}% cuota` } : undefined} />
+          {veInventario && <KpiM eyebrow="Inventario" big={<Monto v={r.inv.valor} />} sub={r.inv.cobertura != null ? `${r.inv.cobertura} d de cobertura` : `${r.inv.skus} SKUs con stock`} onClick={() => nav.navegar({ pagina: 'inventarioGlobal' })} />}
+          {veInventario && <KpiM eyebrow={llega ? `Llega en ${llega.label.split(' ')[0].toLowerCase()}` : 'En camino'} big={llega ? <Monto v={llega.valor} /> : (ec.valor > 0 ? <Monto v={ec.valor} /> : '—')} sub={llega ? <>{llega.pos} PO{ec.proximos[0] ? ` · próximo ${ec.proximos[0].eta.slice(8, 10)}/${ec.proximos[0].eta.slice(5, 7)}` : ''} · <Monto v={ec.valor} chico /> en camino</> : (ec.pos ? `${ec.pos} PO en camino` : 'nada en camino')} onClick={() => nav.navegar({ pagina: 'inventarioGlobal' })} />}
         </KpiGrid>
       )}
 
