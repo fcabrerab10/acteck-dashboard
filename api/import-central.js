@@ -229,6 +229,15 @@ export default async function handler(req, res) {
     // fire-and-forget para no bloquear la respuesta del cliente.
     const AFECTA_SELLOUT_MV = new Set(['sellout_general', 'sellout_detalle', 'sellout_ensambles', 'sellout_pcel', 'facturacion_clientes']);
     if (AFECTA_SELLOUT_MV.has(table)) {
+      // Primero las vistas por cliente (≈ 30 s): Propuestas, Sell Out y Home del cliente ven la carga casi al momento
+      // (2026-12-08); el consolidado completo (≈ 7 min) sigue detrás.
+      if (table === 'sellout_detalle' || table === 'sellout_ensambles' || table === 'sellout_general') {
+        fetch(`${SB_URL}/rest/v1/rpc/refresh_sellout_clientes`, {
+          method: 'POST',
+          headers: { apikey: SRK, Authorization: 'Bearer ' + SRK, 'Content-Type': 'application/json', Prefer: 'params=single-object' },
+          body: '{}',
+        }).catch(() => {});
+      }
       // No await — dispara y sigue
       fetch(`${SB_URL}/rest/v1/rpc/refresh_mv_sellout_unificado`, {
         method: 'POST',

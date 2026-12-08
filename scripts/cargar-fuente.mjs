@@ -65,7 +65,7 @@ try {
   if (!dry) {
     if (recalc.size) console.log('   OJO: falta recalcular', [...recalc].join(', '), '(lo hace /api/recalculate desde el importador)');
     if (sinRefresco) console.log('   sin refresco: falta refresh_mv_sellout_unificado() / refresh_vision_general()');
-    else if (['sellout_general', 'sellout_detalle', 'sellout_ensambles', 'sellout_pcel', 'facturacion_clientes'].some((t) => tablas.has(t))) console.log('   refresh_mv_sellout_unificado:', await rpc('refresh_mv_sellout_unificado'));
+    else if (['sellout_general', 'sellout_detalle', 'sellout_ensambles', 'sellout_pcel', 'facturacion_clientes'].some((t) => tablas.has(t))) { console.log('   refresh_sellout_clientes:', await rpc('refresh_sellout_clientes')); console.log('   refresh_mv_sellout_unificado:', await rpc('refresh_mv_sellout_unificado')); }
     else if (tablas.has('inventario_cliente')) console.log('   refresh_vision_general:', await rpc('refresh_vision_general'));
     await fetch(`${SB}/rest/v1/sync_events`, { method: 'POST', headers: { ...H, Prefer: 'return=minimal' }, body: JSON.stringify({ src_id: fuente.id, status_key: fuente.statusKey, status: 'success', filas, filename: path.basename(archivo), duracion_ms: Date.now() - t0, detalles: { tipo: 'upload', origen: 'terminal', resumen: lineas.slice(0, 6) }, user_nombre: 'Carga desde terminal' }) });
   }

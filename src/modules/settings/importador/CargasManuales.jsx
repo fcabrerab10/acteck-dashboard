@@ -13,6 +13,7 @@ import { guardarCadencia } from './fuentesConfig';
 import { frescuraManual, relTiempo, fmtFechaHora } from './frescura';
 import { subirArchivo } from './subir';
 import { queryClient } from '../../../lib/queryClient';
+import { invalidateDataCache } from '../../../lib/queries';
 import Anillo from './Anillo';
 import ZonaArrastre from './ZonaArrastre';
 
@@ -120,6 +121,10 @@ export default function CargasManuales({ status, upload, fuentes = [], perfil, o
     try {
       const r = await subirArchivo(f, file, { opts, confirmarPeriodo: confirmarPeriodo(f), onProgress: (pct, texto) => setCargas((c) => ({ ...c, [f.id]: { pct, texto } })) });
       toast.ok(`${f.titulo}: ${r.filas.toLocaleString('es-MX')} filas en ${(r.ms / 1000).toFixed(0)} s`);
+      // Que las pantallas vuelvan a pedir sus datos: ahora, cuando acaban las vistas por cliente (≈ 30 s) y al
+      // terminar el consolidado (≈ 7 min). Sin esto la caché local seguía mostrando lo anterior a la carga.
+      invalidateDataCache();
+      [45e3, 120e3, 480e3].forEach((ms) => setTimeout(() => invalidateDataCache(), ms));
       // Lo recién cargado debe verse en cualquier pantalla sin esperar los 5 min de caché (Fernando 2026-09-24: la propuesta
       // con el sell out e inventario nuevos de Digitalife). Se invalida todo React Query, incluidos fetchAll/cachedQuery.
       queryClient.invalidateQueries();
