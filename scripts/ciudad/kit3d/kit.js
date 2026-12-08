@@ -2566,5 +2566,72 @@ export function kit(E, T, raiz) {
     [[12.6, -2.8, -1.6, 'caja'], [12.8, -1.6, -1.6, 'caja'], [-5.5, -4.4, .6, 'senala'], [-6.5, -1.2, 1.2, 'telefono'], [3.5, -4.2, -.8, 'parado'], [-1, -5, 0, 'telefono'], [10, 6, 3.1, 'camina']].forEach(([xx, zz, r0, pose], i) => personaMW({ x: xx, z: zz, ry: r0, i: i + 1, atuendo: i < 2 ? 0 : i < 4 ? 9 : (i * 3) % 10, pose, gorra: i >= 2 && i < 4, p: g }));
     return g;
   }
-  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera, llanta, pilaLlantas, carrito, sombrilla, tallerMecanico, plazaComercial, supermercado, restauranteTerraza, motel, hastial, muroLamina, cortinaAnden, eolico, NAVES, naveIndustrial, naveDientes, cajaSeca, patioManiobras, basculaCamiones, tanqueElevado, celosia, aislador, torreAltaTension, cable, lineaAltaTension, transformador, subestacion, subestacionConLinea, silo, tolva, siloTolvas, concertina, bardaPerimetral, tarima, pilaTarimas, rolloCarton, tambo, contenedorBasura, patioMateriales, dosAguas, cupula, cruz, nino, escuela, iglesiaBarrio, catedral, torreta, ambulancia, patrulla, camionBomberos, hospital, estacionBomberos, estacionPolicia, cipres, tumba, panteon, kiosco, fuente, bancaHierro, farolPlaza, columpios, resbaladilla, subeBaja, aparatoGym, parque, plazaPrincipal, camastro, sillaSalvavidas, nadador, alberca, anillo, torreLuz, estadio, aro, canchaBasquet, canchaPadel, gradita, unidadDeportiva, luminaria, muroJersey, defensa, carrilesX, puenteVehicular, periferico, vagonLigero, trenLigero, vagonCarga, locomotora, viaTren, camionUrbano, parabus, estacionBRT, estacionamientoPisos, escaleraRecta, puentePeatonal, losa, casetaCobro, senal, tope, boyas, rejilla, bocaTormenta, cruceSenalizado, matojo, escombro, terrenoBaldio, mata, surcos, tractor, espantapajaros, sembradio, encino, eucalipto, bosqueEncinos, huizache, mezquite, nopal, agave, semidesierto, sauce, carrizo, rioCanal, presa, roca, cerro, maleta, camionForaneo, andenCentral, camionCarga, patioFletes, cono, camilla, ambulanciaMW, patrullaMW, atencionEmergencia };
+  // ── Vehículos chicos de reparto: moto, bicicleta y motocarro (sin marcas reales) ──────────────────────────────
+  // tubo entre dos puntos del plano yz (para cuadros de bici y horquillas)
+  function tubo(y1, z1, y2, z2, r, c, p, x = 0) { return T.malla(E.cil(r, r, Math.hypot(y2 - y1, z2 - z1)), c, x, (y1 + y2) / 2, (z1 + z2) / 2, p, { rx: Math.atan2(z2 - z1, y2 - y1) }); }
+  function ruedaDelgada(z, r, p, { tb = .05, rayos = true, x = 0 } = {}) {
+    const q = grupo(x, r, z, 0, p); T.malla(new THREE.TorusGeometry(r - tb, tb, 6, 20), 0x232326, 0, 0, 0, q, { ry: Math.PI / 2 }); T.malla(E.cil(r * .18, r * .18, .1), 0x9aa0a6, 0, 0, 0, q, { rz: Math.PI / 2 });
+    if (rayos) { caja(.015, (r - tb) * 2, .015, 0xc9ced2, 0, -(r - tb), 0, q, LS); caja(.015, .015, (r - tb) * 2, 0xc9ced2, 0, -.008, 0, q, LS); } else T.malla(E.cil(r * .55, r * .55, .08), 0x5a5d63, 0, 0, 0, q, { rz: Math.PI / 2 });
+    return q;
+  }
+  // conductor sentado (pose 'sentado' con la cadera a la altura del asiento), con casco opcional
+  function conductor(y, z, p, { i = 0, atuendo, casco, pose = 'sentado' } = {}) {
+    const q = personaMW({ x: 0, z, ry: 0, i, atuendo, pose, p }); q.position.y = y - .47;
+    if (casco !== undefined) { const h = esf(.175, casco, 0, 1.2, -.01, q); h.scale.set(1, .9, 1.05); caja(.26, .1, .03, 0x2b2b2e, 0, 1.12, .155, q, { liso: true, crudo: true }); }
+    return q;
+  }
+  function bicicleta(x, z, ry, p, { c = 0x2f6db0, ciclista = true, canasta = false, i = 0 } = {}) {
+    const g = grupo(x, 0, z, ry, p), R = .34;
+    ruedaDelgada(.55, R, g); ruedaDelgada(-.55, R, g);
+    tubo(.3, 0, .85, -.15, .03, c, g); tubo(.3, 0, .7, .44, .035, c, g); tubo(.82, -.14, .84, .4, .03, c, g); tubo(.85, -.15, R, -.55, .02, c, g); tubo(.3, 0, R, -.55, .02, c, g); tubo(.9, .41, R, .55, .025, 0x9aa0a6, g);
+    caja(.12, .05, .26, 0x1a1a1c, 0, .87, -.18, g, LS); tubo(.88, .41, 1, .38, .02, 0x9aa0a6, g); caja(.55, .03, .03, 0x2b2b2e, 0, .99, .36, g, LS); [-1, 1].forEach((s) => caja(.05, .04, .1, 0x1a1a1c, s * .25, .98, .36, g, LS));
+    T.malla(E.cil(.09, .09, .03), 0x5a5d63, .05, .3, 0, g, { rz: Math.PI / 2 }); [-1, 1].forEach((s) => caja(.1, .02, .05, 0x1a1a1c, s * .12, .3 + s * .12, 0, g, LS));
+    if (canasta) { caja(.38, .26, .32, 0xc49a64, 0, .82, .66, g, LS); for (let k = 0; k < 4; k++) { const b = esf(.08, 0xd49a4a, -.1 + (k % 2) * .2, 1.1, .58 + (k >> 1) * .15, g); b.scale.set(1.3, .7, 1); } caja(.3, .02, .25, 0xf4f1ea, 0, 1.07, .66, g, LS); }
+    if (ciclista) conductor(.9, -.25, g, { i, atuendo: (i * 3 + 2) % 10 });
+    else g.rotation.z = .1;
+    return g;
+  }
+  function motoMW(x, z, ry, p, { c = 0xd8432c, reparto = false, piloto = true, cajaC = 0xe8702a, i = 0 } = {}) {
+    const g = grupo(x, 0, z, ry, p), R = .32;
+    ruedaDelgada(.7, R, g, { tb: .1, rayos: false }); ruedaDelgada(-.68, R, g, { tb: .1, rayos: false });
+    caja(.34, .32, .55, 0x3a3c42, 0, .25, 0, g, LS); caja(.3, .22, .48, c, 0, .62, .2, g, LS); caja(.3, .09, .62, 0x1a1a1c, 0, .72, -.28, g, LS); caja(.24, .14, .5, c, 0, .6, -.62, g, LS);
+    [-1, 1].forEach((s) => tubo(.98, .48, R, .7, .03, 0x9aa0a6, g, s * .1)); caja(.36, .05, .28, c, 0, .7, .72, g, LS);
+    caja(.3, .28, .18, c, 0, .82, .5, g, LS); esf(.09, 0xfff0b8, 0, .95, .6, g, { crudo: true }); caja(.7, .04, .04, 0x2b2b2e, 0, 1.08, .42, g, LS); [-1, 1].forEach((s) => { caja(.03, .18, .03, 0x2b2b2e, s * .26, 1.1, .4, g, LS); caja(.1, .06, .02, 0x34495e, s * .26, 1.27, .4, g, LS); });
+    tubo(.3, .15, .42, -.75, .05, 0x9aa0a6, g, .2); caja(.1, .06, .04, 0xd8432c, 0, .75, -.88, g, { liso: true, crudo: true });
+    if (reparto) { caja(.08, .08, .5, 0x2b2b2e, 0, .72, -.72, g, LS); caja(.5, .45, .45, cajaC, 0, .8, -.72, g, LS); caja(.52, .04, .47, 0xf4f1ea, 0, 1.25, -.72, g, LS); [-1, 1].forEach((s) => T.letrero('A DOMICILIO', .42, .12, s * .26, 1.05, -.72, s * Math.PI / 2, g, { fondo: null, color: '#ffffff' })); }
+    if (piloto) conductor(.8, -.22, g, { i, atuendo: (i + 6) % 10, casco: reparto ? cajaC : 0x2b2b2e });
+    else { g.rotation.z = .1; caja(.03, .3, .03, 0x5a5d63, -.18, 0, .05, g, LS); }
+    return g;
+  }
+  function motocarro(x, z, ry, p, { c = 0x3f8a33, carga = 'garrafones', piloto = true, toldo = true, i = 0 } = {}) {
+    const g = grupo(x, 0, z, ry, p), R = .3;
+    // frente de moto: rueda, horquilla, carenado con faro, manubrio, asiento y motor
+    ruedaDelgada(1.25, R, g, { tb: .09, rayos: false }); tubo(.9, 1.05, R, 1.25, .03, 0x9aa0a6, g, -.08); tubo(.9, 1.05, R, 1.25, .03, 0x9aa0a6, g, .08);
+    caja(.5, .62, .2, c, 0, .38, 1.02, g, LS); esf(.08, 0xfff0b8, 0, .8, 1.14, g, { crudo: true }); caja(.7, .04, .04, 0x2b2b2e, 0, 1.05, .9, g, LS);
+    caja(.42, .36, .55, 0x3a3c42, 0, .28, .4, g, LS); caja(.38, .1, .55, 0x1a1a1c, 0, .68, .42, g, LS); caja(.2, .1, 1.3, 0x2b2b2e, 0, .3, -.15, g, LS);
+    // caja de carga atrás con redilas bajas y dos ruedas
+    const zc = -.9; caja(1.4, .08, 1.5, c, 0, .62, zc, g, LS); [-1, 1].forEach((s) => { caja(.04, .38, 1.5, c, s * .68, .7, zc, g, LS); ruedaDelgada(zc, R, g, { tb: .09, rayos: false, x: s * .6 }); }); caja(1.4, .38, .04, c, 0, .7, zc + .73, g, LS); caja(1.4, .38, .04, c, 0, .7, zc - .73, g, LS);
+    caja(.2, .06, .04, 0xd8432c, -.5, .78, zc - .76, g, { liso: true, crudo: true }); caja(.2, .06, .04, 0xd8432c, .5, .78, zc - .76, g, { liso: true, crudo: true });
+    if (carga === 'garrafones') { for (let a = 0; a < 3; a++) for (let b = 0; b < 2; b++) { cil(.15, .15, .42, 0x8fc8e8, -.42 + a * .42, .7, zc - .3 + b * .6, g, { liso: true }); cil(.05, .05, .08, 0x2f6db0, -.42 + a * .42, 1.12, zc - .3 + b * .6, g); } T.letrero('AGUA PURIFICADA', 1.2, .2, 0, .88, zc - .76, Math.PI, g, { fondo: null, color: '#ffffff' }); }
+    else if (carga === 'gas') { [[-.35, -.35], [.35, -.35], [-.35, .3], [.35, .3]].forEach(([a, b], k) => { cil(.2, .2, .85, k % 2 ? 0xdcd8cf : 0x9aa0a6, a, .7, zc + b, g); cil(.06, .06, .08, 0x5a5d63, a, 1.55, zc + b, g); }); T.letrero('GAS', .6, .22, 0, .88, zc - .76, Math.PI, g, { fondo: null, color: '#ffffff' }); }
+    else { for (let k = 0; k < 6; k++) cajaCarton(-.35 + (k % 2) * .7, .7 + (k > 3 ? .4 : 0), zc - .4 + ((k >> 1) % 2) * .7, .45, g); }
+    if (toldo) { [-1, 1].forEach((s) => [zc + .7, zc - .7].forEach((a) => caja(.04, 1.1, .04, 0x9aa0a6, s * .66, .7, a, g, LS))); caja(1.5, .05, 1.6, 0xf4f1ea, 0, 1.8, zc, g, LS); caja(1.52, .18, 1.62, c, 0, 1.65, zc, g, LS); }
+    if (piloto) conductor(.78, .4, g, { i, atuendo: (i * 7 + 1) % 10, gorra: true });
+    return g;
+  }
+  function repartoColonia({ x = 0, z = 0, ry = 0, p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p); caja(26, .04, 18, 0xb9b4aa, 0, 0, 0, g, LS); caja(26, .05, 7, ASF, 0, 0, 0, g, LS); for (let a = -12; a < 13; a += 4) caja(2, .02, .12, 0xf4f1ea, a, .06, 0, g, { liso: true, crudo: true });
+    casaAzotea({ x: -8, z: -8.5, w: 7, d: 7, pisos: 2, muro: 0xf0c9a8, r: semilla(11), p: g }); casaAzotea({ x: -1, z: -8.5, w: 6, d: 7, pisos: 1, muro: 0xd3e2c6, r: semilla(12), p: g }); casaTeja({ x: 7, z: -8.5, w: 8, d: 7, pisos: 2, muro: 0xeccf8a, barda: false, p: g });
+    // repartidor en moto entregando en la puerta; otra moto pasa por la calle
+    motoMW(-3, -4.3, Math.PI / 2, g, { reparto: true, piloto: false }); personaMW({ x: -1.8, z: -5.2, ry: Math.PI, i: 3, atuendo: 6, pose: 'caja', gorra: true, p: g }); personaMW({ x: -1.8, z: -6.2, ry: 0, i: 5, atuendo: 2, pose: 'parado', p: g });
+    motoMW(4, 1.8, -Math.PI / 2, g, { reparto: true, cajaC: 0x3f8a33, i: 2 }); motoMW(-6, 1.6, -Math.PI / 2, g, { c: 0x2b2b2e, i: 7 });
+    // motocarros: garrafones con el repartidor cargando uno al hombro, y gas
+    motocarro(7, -3.6, Math.PI / 2, g, { carga: 'garrafones', piloto: false }); const rp = personaMW({ x: 9.3, z: -5, ry: Math.PI, i: 4, atuendo: 9, pose: 'caja', p: g }); cil(.15, .15, .42, 0x8fc8e8, 0, 1.25, .3, rp, { liso: true });
+    motocarro(-9, -1.8, Math.PI / 2, g, { carga: 'gas', i: 1 });
+    // bicis: panadero con canasta, ciclista y una recargada en la barda
+    bicicleta(1, -1.6, Math.PI / 2, g, { canasta: true, c: 0x7a2f2f, i: 6 }); bicicleta(-1, 2.2, -Math.PI / 2, g, { c: 0x3f8a33, i: 8 }); bicicleta(3.5, -5.4, 0, g, { ciclista: false, c: 0xe3a13a });
+    for (let k = 0; k < 4; k++) personaMW({ x: -10 + k * 6.5, z: 5 + (k % 2), ry: k * 1.3, i: k + 9, atuendo: (k * 4 + 1) % 10, pose: k % 2 ? 'camina' : 'telefono', p: g });
+    return g;
+  }
+  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera, llanta, pilaLlantas, carrito, sombrilla, tallerMecanico, plazaComercial, supermercado, restauranteTerraza, motel, hastial, muroLamina, cortinaAnden, eolico, NAVES, naveIndustrial, naveDientes, cajaSeca, patioManiobras, basculaCamiones, tanqueElevado, celosia, aislador, torreAltaTension, cable, lineaAltaTension, transformador, subestacion, subestacionConLinea, silo, tolva, siloTolvas, concertina, bardaPerimetral, tarima, pilaTarimas, rolloCarton, tambo, contenedorBasura, patioMateriales, dosAguas, cupula, cruz, nino, escuela, iglesiaBarrio, catedral, torreta, ambulancia, patrulla, camionBomberos, hospital, estacionBomberos, estacionPolicia, cipres, tumba, panteon, kiosco, fuente, bancaHierro, farolPlaza, columpios, resbaladilla, subeBaja, aparatoGym, parque, plazaPrincipal, camastro, sillaSalvavidas, nadador, alberca, anillo, torreLuz, estadio, aro, canchaBasquet, canchaPadel, gradita, unidadDeportiva, luminaria, muroJersey, defensa, carrilesX, puenteVehicular, periferico, vagonLigero, trenLigero, vagonCarga, locomotora, viaTren, camionUrbano, parabus, estacionBRT, estacionamientoPisos, escaleraRecta, puentePeatonal, losa, casetaCobro, senal, tope, boyas, rejilla, bocaTormenta, cruceSenalizado, matojo, escombro, terrenoBaldio, mata, surcos, tractor, espantapajaros, sembradio, encino, eucalipto, bosqueEncinos, huizache, mezquite, nopal, agave, semidesierto, sauce, carrizo, rioCanal, presa, roca, cerro, maleta, camionForaneo, andenCentral, camionCarga, patioFletes, cono, camilla, ambulanciaMW, patrullaMW, atencionEmergencia, tubo, ruedaDelgada, conductor, bicicleta, motoMW, motocarro, repartoColonia };
 }
