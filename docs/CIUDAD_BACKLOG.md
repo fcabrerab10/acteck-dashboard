@@ -84,7 +84,7 @@ Reglas de cada corrida de esta etapa:
 - [x] (4.28.4) Patio de maniobras con cajas secas estacionadas
 - [x] (4.28.4) Báscula de camiones con caseta
 - [x] (4.28.4) Tanque elevado de agua
-- [ ] Subestación eléctrica y torres de alta tensión con cables
+- [x] (4.28.5) Subestación eléctrica y torres de alta tensión con cables
 - [ ] Silo y tolvas
 - [ ] Barda perimetral con concertina y portón corredizo
 - [ ] Pila de tarimas, rollos de cartón, tambos y contenedor de basura industrial
@@ -847,6 +847,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-07 23:25 · v4.28.5 · Catálogo 3D, «Industria y logística» (2 tarjetas más): `subestacion()` (patio de grava, barda de malla con púas y portón, letrero de peligro, marco de llegada de celosía con aisladores, interruptores, cuchillas, barras colectoras, 2 `transformador()` con radiadores y boquillas, muro cortafuego, caseta de control, luminarias) y `lineaAltaTension({ n, paso })` con `torreAltaTension()` (celosía que se angosta, 3 crucetas, cadenas de aisladores, hilo de guarda) y 7 cables en catenaria; `subestacionConLinea()` remata la línea en el marco. Ayudantes: `celosia()`, `aislador()`, `cable(a, b, p, caida)`. Revisadas en captura headless. (La versión salta de 4.28.3 a 4.28.5: el merge de PCs dejó `main` en 4.28.3 y 4.28.4 ya estaba usada.)
 - 2026-12-07 23:19 · v4.28.4 · Catálogo 3D, grupo nuevo «Industria y logística» (6 tarjetas): `naveIndustrial({ tam: chica|mediana|grande })` (lámina con nervaduras sobre block, dos aguas con traslúcidas, canalones, bajantes, eólicos, andenes `cortinaAnden()`, oficina adosada, tráiler), `naveDientes()` (ventanales al norte, chimenea), `patioManiobras()` con `cajaSeca()`, `basculaCamiones()` (rampas, caseta elevada, pantalla de peso, semáforo, pluma) y `tanqueElevado()` (patas inclinadas, riostras en X, techo cónico, barandal). Ayudantes: `hastial()`, `muroLamina()`, `eolico()`. Revisadas en captura del catálogo.
 - 2026-12-07 23:15 · v4.28.3 · Catálogo 3D, «Comercio de barrio» (5 tarjetas más): `tallerMecanico()` (nave de lámina, coche en el gato, cofre abierto, herramientas, pilas de llantas y llanta-letrero), `plazaComercial()` (locales en L, marquesina, estacionamiento con camellón arbolado, tótem genérico), `supermercado()` (nave con pórtico y letrero, carritos, andén con camión), `restauranteTerraza()` (duela, barandal, pérgola, sombrillas, comensales y mesero) y `motel()` (cocheras con cortina, barda, caseta y letrero en poste). Ayudantes: `llanta()`, `pilaLlantas()`, `carrito()`, `sombrilla()`. Probadas en los 7 estilos.
 - 2026-12-07 23:11 · v4.28.2 · Catálogo 3D, «Comercio de barrio» (5 tarjetas): `tienditaAbarrotes()` (cortina, mostrador, anaqueles, toldo a rayas, refri y rejas en la banqueta), `puestoTacos()` (lona a dos aguas, comal, trompo, bancos con clientes), `tianguis()` con `puestoTianguis()` de 5 giros, `mercadoMunicipal()` (bóveda con tragaluz, portal de arcos, puestos, andén) y `gasolinera()` (techumbre, 3 islas, tienda, tótem de precios genérico). Ayudantes nuevos: `lona()`, `huacal()`, `refrescos()`, `banquito()`. Probadas en los 7 estilos (prueba de humo en node).
