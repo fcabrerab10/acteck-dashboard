@@ -1045,6 +1045,253 @@ export function kit(E, T, raiz) {
     return g;
   }
 
+  function llanta(x, y, z, p, { acostada = true, r2 = .32 } = {}) { return T.malla(new THREE.TorusGeometry(r2, r2 * .38, 6, 14), 0x232326, x, y + (acostada ? r2 * .38 : r2 + r2 * .38), z, p, acostada ? { rx: Math.PI / 2 } : {}); }
+  function pilaLlantas(x, z, n, p) { const g = grupo(x, 0, z, 0, p); for (let k = 0; k < n; k++) llanta(0, k * .24, 0, g); return g; }
+  function carrito(x, z, ry, p) {
+    const g = grupo(x, 0, z, ry, p); caja(.5, .4, .8, 0x9aa0a6, 0, .45, 0, g, { liso: true, vidrio: true }); caja(.52, .03, .82, 0x77797f, 0, .85, 0, g, LS); caja(.5, .03, .03, 0xd8432c, 0, .95, -.45, g, LS);
+    [[-.2, -.3], [.2, -.3], [-.2, .3], [.2, .3]].forEach(([a, b]) => { caja(.03, .42, .03, 0x77797f, a, .05, b, g, LS); cil(.05, .05, .05, 0x232326, a, 0, b, g); }); return g;
+  }
+  function sombrilla(x, z, c, p, r2 = 1.2) { const g = grupo(x, 0, z, 0, p); cil(.03, .03, 2.3, 0xf4f1ea, 0, 0, 0, g); T.malla(new THREE.ConeGeometry(r2, .45, 8), c, 0, 2.4, 0, g); T.malla(new THREE.ConeGeometry(r2 * .5, .24, 8), 0xf4f1ea, 0, 2.52, 0, g); return g; }
+
+  function tallerMecanico({ x = 0, z = 0, ry = 0, w = 13, d = 10, r = semilla(201), p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p), H = 4.2, zf = d / 2, LAM = 0x9aa7b0;
+    caja(w + 6, .06, d + 8, 0x8f8a82, 0, 0, 2, g, LS); for (let i = 0; i < 6; i++) caja(.5 + r() * .8, .065, .4 + r() * .6, 0x4a4542, (r() - .5) * w, 0, zf + 1 + r() * 3, g, LS); // manchas de aceite
+    // nave: muros de block y techo de lámina a un agua con nervaduras
+    cuerpo(.25, H, d, 'barda', 0xd3d0c8, 0xd3d0c8, -w / 2, 0, 0, g); cuerpo(.25, H, d, 'barda', 0xd3d0c8, 0xd3d0c8, w / 2, 0, 0, g); caja(w, H + .4, .25, 0xd3d0c8, 0, 0, -d / 2, g, LS);
+    const tc = grupo(0, H + .2, 0, 0, g); tc.rotation.x = .07; caja(w + .6, .08, d + 1.2, LAM, 0, 0, .3, tc, LS); for (let a = -w / 2; a <= w / 2; a += .5) caja(.06, .06, d + 1.2, tonoN(LAM, .85), a, .08, .3, tc, LS);
+    caja(w + .3, .9, .1, 0xf2c23a, 0, H - .7, zf + .05, g, LS); T.letrero('TALLER MECÁNICO · LLANTERA', w - 1.5, .6, 0, H - .25, zf + .12, 0, g, { fondo: null, color: '#2b2b2e' });
+    caja(.3, H, .3, 0x5a5d63, 0, 0, zf - .15, g, LS); caja(w, .2, .3, 0x5a5d63, 0, H - .9, zf - .15, g, LS);
+    // bahía 1: coche en el gato con mecánico abajo; bahía 2: coche con cofre abierto
+    const b1 = grupo(-w / 4, 0, 0, 0, g); caja(2.8, .05, 5, 0x77797f, 0, 0, 0, b1, LS); [-1, 1].forEach((s) => { caja(.3, 1.2, .3, 0xd8432c, s * 1.2, 0, 0, b1, LS); caja(.25, .08, 1.6, 0xd8432c, s * 1.2, 1.2, 0, b1, LS); });
+    T.carro(0, 0, 0, elegir(r, AUTOS), 'sedan', grupo(0, 1.25, 0, 0, b1)); personaMW({ x: .5, z: 2.9, ry: Math.PI, i: 6, atuendo: 9, peinado: 2, pose: 'senala', gorra: true, p: b1 });
+    const b2 = grupo(w / 4, 0, .5, 0, g); T.carro(0, 0, 0, elegir(r, AUTOS), 'pickup', b2); const cf = caja(1.8, .06, 1.3, 0x9aa0a6, 0, 1.45, 2.6, b2, LS); cf.rotation.x = -1; personaMW({ x: .9, z: 3.6, ry: Math.PI, i: 2, atuendo: 9, peinado: 5, pose: 'parado', p: b2 });
+    caja(.6, .9, .4, 0xd8432c, w / 2 - .8, 0, 2.5, g, LS); for (let k = 0; k < 4; k++) caja(.62, .04, .42, 0x9aa0a6, w / 2 - .8, .2 + k * .2, 2.5, g, LS); // caja de herramientas con cajones
+    // fondo: tablero de herramientas, banco de trabajo, compresor, tambos
+    caja(3.4, 1.5, .05, 0x8a5a3a, -1.5, 1.1, -d / 2 + .16, g, LS); for (let i = 0; i < 14; i++) caja(.06, .25 + r() * .2, .02, elegir(r, [0x77797f, 0xd8432c, 0x2f6db0, 0xf2c23a]), -3 + (i % 7) * .45, 1.4 + (i / 7 | 0) * .6, -d / 2 + .2, g, LS);
+    caja(3, .9, .7, 0x5a5d63, -1.5, 0, -d / 2 + .5, g, LS); caja(3.1, .06, .8, 0x8a5a3a, -1.5, .9, -d / 2 + .5, g, LS);
+    T.malla(E.cil(.3, .3, 1.1), 0xd8432c, 2.6, .35, -d / 2 + .6, g, { rz: Math.PI / 2 }); caja(.3, .3, .3, 0x2b2b2e, 2.6, .65, -d / 2 + .6, g, LS);
+    [[4.4, 0x2f6db0], [5, 0xd8432c], [4.7, 0x3f8a33]].forEach(([a, c], i) => cil(.28, .28, .9, c, a, 0, -d / 2 + .6 + (i === 2 ? .6 : 0), g));
+    // afuera: llantas apiladas, llanta-letrero en poste, coche esperando sin rueda, desarmadora y gato
+    [[-w / 2 - 1, zf + 1], [-w / 2 - 1.8, zf + 1.6], [-w / 2 - 1, zf + 2.3], [-w / 2 - 1.9, zf + 3]].forEach(([a, b], i) => pilaLlantas(a, b, 3 + (i * 2) % 5, g));
+    for (let i = 0; i < 5; i++) llanta(-w / 2 - .4, 0, zf + 4 + i * .18, g, { acostada: false }).rotation.y = Math.PI / 2 + (r() - .5) * .3;
+    const po = grupo(w / 2 + 1.3, 0, zf + 1.5, 0, g); cil(.08, .08, 3.6, 0x5a5d63, 0, 0, 0, po); llanta(0, 3, 0, po, { acostada: false, r2: .6 }); T.letrero('LLANTAS', 1.4, .35, 0, 3.15, .3, 0, po, { fondo: '#f2c23a', color: '#2b2b2e' });
+    const ce = grupo(w / 4 + .5, 0, zf + 4.8, Math.PI / 2, g); T.carro(0, 0, 0, elegir(r, AUTOS), 'sedan', ce); caja(.4, .3, .3, 0xd8432c, .9, 0, 1.4, ce, LS); personaMW({ x: 1.6, z: 1.4, ry: -Math.PI / 2, i: 8, atuendo: 9, peinado: 0, pose: 'caja', p: ce });
+    return g;
+  }
+
+  function plazaComercial({ x = 0, z = 0, ry = 0, r = semilla(211), nom = 'PLAZA DEL SOL', p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p), L = 36, D = 11, H = 4.8, MURO = 0xf3e6cc;
+    // locales en L: crujía larga al fondo y ala corta a la izquierda, con marquesina y pasillo cubierto
+    cuerpo(L, H, D, 'local', MURO, 0xd9cfc0, 0, 0, -12, g); pretil(L, D, H, 0xe9e5dc, grupo(0, 0, -12, 0, g), .6);
+    const ala = grupo(-L / 2 + D / 2, 0, -1, 0, g); cuerpo(D, H, 11, 'local', MURO, 0xd9cfc0, 0, 0, 0, ala); pretil(D, 11, H, 0xe9e5dc, ala, .6);
+    caja(25, .35, 3, 0xc9553b, 5.5, H - .4, -12 + D / 2 + 1.5, g, LS); for (let a = -6.7; a <= L / 2; a += 4) caja(.3, H - .4, .3, 0xe9e5dc, a, 0, -12 + D / 2 + 2.8, g, LS);
+    caja(25, .18, 3.2, 0xdcd2c2, 5.5, 0, -12 + D / 2 + 1.5, g, LS);
+    [0xe8513a, 0x2f6db0, 0x3f8a33, 0xe3a13a, 0x7a4fa0, 0x1f9e9a].forEach((c, i) => { const a = -L / 2 + 14 + i * 3.7; if (a > L / 2 - 1) return; caja(3, .6, .1, c, a, H - 1.15, -12 + D / 2 + .06, g, LS); });
+    for (let i = 0; i < 6; i++) planta(-L / 2 + 13 + i * 4, -12 + D / 2 + 2.6, g, r, .6, .18);
+    // estacionamiento grande con islas arboladas y banquetas
+    const e = grupo(8, 0, 6, 0, g); estacionamiento({ x: 0, z: -2.6, w: 28, d: 10.4, r, p: e }); estacionamiento({ x: 0, z: 8.2, w: 28, d: 10.4, r, p: e }); caja(28, .06, 1, 0x6a6b70, 0, 0, 2.8, e, LS);
+    [-1, 1].forEach((s) => { caja(28, .2, 1.2, BANQ, 0, 0, s > 0 ? 13.6 : 0 - 8.4, e, LS); }); caja(26, .2, .9, 0x93ad55, 0, 0, 2.8, e, LS);
+    for (let a = -12; a <= 12; a += 6) { caja(1.4, .2, 1.4, 0x93ad55, a, 0, 2.8, e, LS); frondoso(a, 2.8, { s: .8, r, p: grupo(0, .2, 0, 0, e) }); }
+    [-14.5, 14.5].forEach((a) => { caja(1.2, .2, 20, 0x93ad55, a, 0, 2.8, e, LS); for (let b = -6; b <= 12; b += 6) jacaranda(a, b, { s: .7, r, p: grupo(0, .2, 0, 0, e) }); });
+    // tótem de la plaza con anuncios de los locales
+    const tt = grupo(-L / 2 + 2, 0, 12, 0, g); caja(2.2, 7.5, .6, MURO, 0, 0, 0, tt, LS); caja(2.4, 1.2, .7, 0xc9553b, 0, 7.5, 0, tt, LS); T.letrero(nom, 2.2, .5, 0, 8.1, .36, 0, tt, { fondo: null, color: '#ffffff' });
+    ['FARMACIA', 'PAPELERÍA', 'CÓMPUTO', 'ESTÉTICA', 'CAFÉ'].forEach((t, i) => { caja(2, .7, .62, [0x3f8a33, 0x2f6db0, 0xe8513a, 0xe9a0b4, 0x8a5a3a][i], 0, 6.5 - i * .95, 0, tt, LS); T.letrero(t, 1.8, .4, 0, 6.85 - i * .95, .32, 0, tt, { fondo: null, color: '#ffffff' }); });
+    for (let i = 0; i < 7; i++) personaMW({ x: -5 + i * 3.3 + (r() - .5), z: -12 + D / 2 + (i % 2 ? 1 : 2.3), ry: i % 2 ? Math.PI / 2 : -Math.PI / 2, i: (r() * 10) | 0, pose: elegir(r, ['camina', 'camina', 'telefono', 'caja']), p: grupo(0, .18, 0, 0, g) });
+    return g;
+  }
+
+  function supermercado({ x = 0, z = 0, ry = 0, w = 40, d = 28, c1 = 0xd8432c, c2 = 0xf2c23a, nom = 'SUPERMERCADO', r = semilla(221), p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p), H = 8, zf = d / 2, LAM = 0xc9ced2;
+    cuerpo(w, H, d, 'barda', 0xece6da, LAM, 0, 0, 0, g); for (let a = -w / 2 + 1; a < w / 2; a += 1.2) caja(.12, .08, d - .4, tonoN(LAM, .85), a, H, 0, g, LS);
+    [-12, -4, 4, 12].forEach((a) => { cil(.5, .5, .5, 0x9aa0a6, a, H, -4, g); cil(.55, .4, .3, 0x77797f, a, H + .5, -4, g); }); caja(4, 1.4, 2.5, 0xd6d1c6, 14, H, 6, g, LS); caja(4, 1.4, 2.5, 0xd6d1c6, -14, H, 6, g, LS);
+    // pórtico de color al frente con letrero grande y entrada de vidrio
+    caja(22, 3.2, 1.2, c1, -4, H - 1.8, zf + .6, g, LS); caja(22.2, .35, 1.3, c2, -4, H - 2.1, zf + .6, g, LS); T.letrero(nom, 16, 1.6, -4, H - .2, zf + 1.22, 0, g, { fondo: null, color: '#ffffff' });
+    caja(14, .3, 4, 0xe9e5dc, -4, 4, zf + 2, g, LS); [-10.5, 2.5].forEach((a) => caja(.5, 4, .5, c1, a, 0, zf + 3.6, g, LS));
+    caja(12, 3.6, .06, 0x5a7f98, -4, .2, zf + .02, g, { liso: true, vidrio: true }); for (let a = -10; a <= 2; a += 2) caja(.08, 3.7, .08, 0x5a5d63, a, .2, zf + .06, g, LS);
+    caja(16, .2, 5, 0xdcd2c2, -4, 0, zf + 2.5, g, LS);
+    [['Frutas y verduras', -16, 0x3f8a33], ['Panadería', 7, 0xe3a13a], ['Farmacia', 12, 0x2f6db0]].forEach(([t, a, c]) => { caja(4.4, .8, .1, c, a, 4.2, zf + .05, g, LS); T.letrero(t, 4, .5, a, 4.6, zf + .12, 0, g, { fondo: null, color: '#ffffff' }); });
+    // carritos: corral techado y clientes empujando
+    const cr = grupo(6, .2, zf + 3, 0, g); caja(4.2, .06, 2, 0xd9cfc0, 0, 0, 0, cr, LS); [-1, 1].forEach((s) => caja(4.2, .9, .05, 0x9aa0a6, 0, 0, s * .9, cr, LS)); for (let i = 0; i < 6; i++) carrito(-1.6 + i * .55, 0, -Math.PI / 2, cr);
+    [[-8, zf + 5, .3], [-2, zf + 8, 2.8], [3, zf + 11, -.4]].forEach(([a, b, q], i) => { const u = grupo(a, 0, b, q, g); carrito(0, .7, 0, u); personaMW({ x: 0, z: -.05, ry: 0, i: 3 + i * 2, pose: 'camina', p: u }); });
+    // estacionamiento al frente y andén de carga al costado con camión
+    estacionamiento({ x: -4, z: zf + 13, w: 34, d: 12, r, p: g }); caja(34, .06, 1.6, 0x6a6b70, -4, 0, zf + 6.2, g, LS);
+    caja(3, 1.2, 12, 0xb9b4aa, w / 2 + 1.5, 0, -4, g, LS); for (let i = 0; i < 3; i++) { caja(.06, 3.4, 3, 0x5a5d63, w / 2 + .03, 0, -8 + i * 4, g, LS); for (let k = 0; k < 8; k++) caja(.07, .03, 3, 0x4a4c52, w / 2 + .05, .3 + k * .4, -8 + i * 4, g, LS); }
+    T.camioneta(w / 2 + 6, -4, -Math.PI / 2, 0xf4f1ea, c1, 'Abasto', g);
+    return g;
+  }
+
+  function restauranteTerraza({ x = 0, z = 0, ry = 0, w = 12, d = 8, muro = 0xe9b98d, nom = 'Restaurante', r = semilla(231), p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p), H = 3.6, zf = d / 2, LONAS = [0xd8432c, 0x3f8a33, 0xf2c23a, 0x2f6db0];
+    caja(w + 2, .16, d + 9, BANQ, 0, 0, 3.5, g, LS);
+    cuerpo(w, H, d, 'casa', muro, 0xc9553b, 0, .16, 0, g); pretil(w, d, H + .16, tonoN(muro, .92), g, .5);
+    caja(w - 2, 2.4, .06, 0x5a7f98, -.5, .3, zf + .01, g, LS); for (let a = -w / 2 + 1; a <= w / 2 - 2; a += 2) caja(.1, 2.5, .1, 0x7a4a2e, a, .25, zf + .05, g, LS); caja(1, 2.3, .05, 0x7a4a2e, w / 2 - .8, .16, zf + .02, g, LS);
+    caja(w + .2, .7, .1, 0x7a4a2e, 0, H - .5, zf + .05, g, LS); T.letrero(nom, 5, .55, 0, H - .15, zf + .12, 0, g, { fondo: null, color: '#f4f1ea' });
+    caja(2.4, 1.2, 1.6, 0xd6d1c6, 3, H + .16, -1.5, g, LS); cil(.25, .25, 1.6, 0x9aa0a6, 3.8, H + 1.36, -1.5, g); // campana de la cocina
+    // terraza de duela con barandal de madera, pérgola, sombrillas y comensales
+    const t = grupo(0, .16, zf + 4, 0, g); caja(w, .2, 7, 0xb07a4a, 0, 0, 0, t, LS); for (let a = -w / 2 + .3; a < w / 2; a += .3) caja(.02, .205, 7, 0x8a5a3a, a, 0, 0, t, LS);
+    caja(w, .08, .08, 0x7a4a2e, 0, 1.1, 3.45, t, LS); for (let a = -w / 2; a <= w / 2; a += .35) if (Math.abs(a) > .9) caja(.06, .9, .06, 0x7a4a2e, a, .2, 3.45, t, LS);
+    [-1, 1].forEach((s) => { caja(.08, .08, 7, 0x7a4a2e, s * w / 2, 1.1, 0, t, LS); for (let b = -3.5; b <= 3.5; b += .35) caja(.06, .9, .06, 0x7a4a2e, s * w / 2, .2, b, t, LS); });
+    [-1, 1].forEach((s) => { caja(.15, 2.9, .15, 0x7a4a2e, s * (w / 2 - .2), .2, 3.2, t, LS); }); for (let a = -w / 2; a <= w / 2; a += .6) caja(.08, .12, 7, 0x8a5a3a, a, 3, 0, t, LS); caja(w, .15, .15, 0x7a4a2e, 0, 2.95, 3.2, t, LS);
+    [[-3.5, -1.5], [0, -1.5], [3.5, -1.5], [-3.5, 1.8], [3.5, 1.8]].forEach(([a, b], i) => {
+      mesaRedonda(a, b, t, .55, .74, 0xf4efe4); sillaSimple(a - .8, b, -Math.PI / 2, 0x8a5a3a, t); sillaSimple(a + .8, b, Math.PI / 2, 0x8a5a3a, t);
+      if (i !== 1) sombrilla(a, b, LONAS[i % LONAS.length], t);
+      if (r() < .8) personaMW({ x: a - .8, z: b, ry: Math.PI / 2, i: (i * 3) % 10, pose: 'sentado', p: t }); if (r() < .6) personaMW({ x: a + .8, z: b, ry: -Math.PI / 2, i: (i * 3 + 4) % 10, pose: 'sentado', p: t });
+      cil(.12, .1, .02, 0xf4f1ea, a, .76, b + .2, t); cil(.04, .04, .16, 0x9cc3da, a + .2, .76, b - .1, t);
+    });
+    personaMW({ x: 1.7, z: .2, ry: Math.PI, i: 7, atuendo: 1, peinado: 4, pose: 'caja', p: t }); // mesero con charola
+    const pz = grupo(1.6, 0, 3.8, -.3, t); [-1, 1].forEach((s) => { const pt = caja(.05, 1.2, .05, 0x8a5a3a, s * .3, 0, 0, pz, LS); pt.rotation.z = s * -.15; }); caja(.7, .9, .04, 0x2b2d33, 0, .5, .05, pz, LS); T.letrero('MENÚ DEL DÍA', .6, .2, 0, 1.25, .08, 0, pz, { fondo: null, color: '#f4f1ea' });
+    [-w / 2 + .5, w / 2 - .5].forEach((a) => planta(a, 3.2, t, r, .9, .2));
+    return g;
+  }
+
+  function motel({ x = 0, z = 0, ry = 0, n = 7, nom = 'HOTEL', r = semilla(241), p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p), cw = 4.2, L = n * cw, D = 8, H = 3, PAT = 9, MURO = 0xf2d3cb, CORT = [0x7a2f4a, 0x2f4a7a, 0x3f6a3a];
+    caja(L + 4, .06, D + PAT + 4, 0x6a6b70, 0, 0, PAT / 2, g, LS);
+    // crujía de cuartos con cochera propia y cortina (unas abiertas, otras cerradas con coche adentro)
+    cuerpo(L, H, D, 'barda', MURO, 0xd9cfc0, 0, 0, 0, g); cuerpo(L, H, D - 3, 'casa', MURO, 0xc9553b, 0, H, -1.5, g); pretil(L, D - 3, 2 * H, tonoN(MURO, .9), grupo(0, 0, -1.5, 0, g), .5);
+    for (let i = 0; i < n; i++) {
+      const a = -L / 2 + cw * (i + .5), ocupado = r() < .55;
+      caja(cw - 1.2, 2.5, .05, 0x2e2a26, a - .4, 0, D / 2 + .01, g, LS); caja(.8, 2.1, .05, 0x7a4a2e, a + cw / 2 - .7, 0, D / 2 + .02, g, LS);
+      T.letrero(String(101 + i), .5, .28, a + cw / 2 - .7, 2.3, D / 2 + .06, 0, g, { fondo: '#f4f1ea', color: '#3a3330' });
+      const ct = caja(cw - 1.2, ocupado ? 2.4 : .6, .05, CORT[i % CORT.length], a - .4, ocupado ? .1 : 1.9, D / 2 + .3, g, LS); ct.userData.cortina = true;
+      caja(cw - 1, .1, .1, 0x5a5d63, a - .4, 2.5, D / 2 + .3, g, LS); caja(.15, H, .15, 0xe9e5dc, a + cw / 2, 0, D / 2 + .08, g, LS);
+      if (!ocupado && r() < .4) caja(cw - 1.6, .02, 4, 0x77797f, a - .4, 0, D / 2 + 2, g, LS); if (ocupado) T.carro(a - .4, D / 2 - 2, Math.PI, elegir(r, AUTOS), 'sedan', g);
+      caja(.8, .45, .5, 0xe9e5dc, a + 1, 2 * H, -2, g, LS);
+    }
+    for (let i = 0; i < n; i++) caja(1.2, 1, .04, 0x5a7f98, -L / 2 + cw * (i + .5), H + .9, D / 2 - 3 + .01, g, LS);
+    // barda perimetral alta con acceso, caseta y letrero en poste
+    const zb = D / 2 + PAT; [-1, 1].forEach((s) => { caja(.3, 3, PAT, MURO, s * (L / 2 + .15), 0, D / 2 + PAT / 2, g, LS); caja((L - 7) / 2, 3, .3, MURO, s * (L / 2 - (L - 7) / 4), 0, zb, g, LS); });
+    caja(7, .5, .4, 0xc9553b, 0, 3.6, zb, g, LS); [-1, 1].forEach((s) => caja(.5, 4, .5, MURO, s * 3.5, 0, zb, g, LS)); caja(6.8, .6, .05, 0x4a3a3a, 0, 2.6, zb, g, LS);
+    T.letrero('ENTRADA', 2, .35, 0, 3.15, zb + .22, 0, g, { fondo: null, color: '#ffffff' });
+    const cs = grupo(L / 2 - 2, 0, zb - 1.8, 0, g); caja(2.4, 2.6, 2, 0xf4f1ea, 0, 0, 0, cs, LS); caja(2.6, .15, 2.2, 0xc9553b, 0, 2.6, 0, cs, LS); caja(1.6, .9, .05, 0x5a7f98, 0, 1.2, 1.01, cs, LS); caja(.05, .9, 1.4, 0x5a7f98, -1.21, 1.2, 0, cs, LS);
+    personaMW({ x: -.3, z: 0, ry: -Math.PI / 2, i: 6, atuendo: 9, peinado: 1, pose: 'parado', p: cs });
+    const po = grupo(-L / 2 + 2, 0, zb + 2.5, 0, g); cil(.18, .18, 8, 0x5a5d63, 0, 0, 0, po); caja(4, 1.8, .4, 0xe25a8a, 0, 8, 0, po, LS); T.letrero(nom, 3.6, .9, 0, 9.2, .21, 0, po, { fondo: null, color: '#ffffff' }); T.letrero('HABITACIONES · TV · WIFI', 3.6, .4, 0, 8.4, .21, 0, po, { fondo: null, color: '#fff3b0' });
+    for (let i = 0; i < 4; i++) frondoso(-L / 2 + 3 + i * (L - 6) / 3, zb + 1.3, { s: .7, r, p: g });
+    T.carro(1.5, zb - 3.5, Math.PI * .1, elegir(r, AUTOS), 'sedan', g);
+    return g;
+  }
+
+  // ── Industria y logística ────────────────────────────────────────────────────────────────────────────────
+  function hastial(base, alto, x, y, z, ry, c, p) { const sh = new THREE.Shape(); sh.moveTo(-base / 2, 0); sh.lineTo(base / 2, 0); sh.lineTo(0, alto); sh.closePath(); const m = T.malla(new THREE.ShapeGeometry(sh), c, x, y, z, p, { ry }); m.material = m.material.clone(); m.material.side = THREE.DoubleSide; return m; }
+  function triangulo(pts, x, y, z, ry, c, p) { const sh = new THREE.Shape(); sh.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach(([a, b]) => sh.lineTo(a, b)); sh.closePath(); const m = T.malla(new THREE.ShapeGeometry(sh), c, x, y, z, p, { ry }); m.material = m.material.clone(); m.material.side = THREE.DoubleSide; return m; }
+  // muro de lámina con nervaduras verticales sobre un rodapié de block (lado a lo largo de x, frente hacia +z)
+  function muroLamina(L, H, x, z, ry, c, p, { block = 1.5, paso = .6 } = {}) {
+    const g = grupo(x, 0, z, ry, p); caja(L, block, .3, 0xb9b4aa, 0, 0, 0, g, LS); for (let y = .2; y < block; y += .2) caja(L + .01, .015, .31, 0xa9a49a, 0, y, 0, g, { liso: true, crudo: true });
+    caja(L, H - block, .12, c, 0, block, -.05, g, LS); for (let a = -L / 2 + paso / 2; a < L / 2; a += paso) caja(.08, H - block, .05, tonoN(c, .86), a, block, .03, g, LS); return g;
+  }
+  function cortinaAnden(x, z, ry, p, n = 1) {
+    const g = grupo(x, 0, z, ry, p); caja(3.4, 3.6, .25, 0x2b2b2e, 0, 1.1, .1, g, LS); caja(2.8, 3, .05, 0xc9ced2, 0, 1.3, .25, g, LS); for (let k = 0; k < 10; k++) caja(2.8, .03, .06, 0xa9aeb2, 0, 1.4 + k * .3, .27, g, LS);
+    caja(3, 1.1, 1.6, 0x77797f, 0, 0, .9, g, LS); caja(3, .08, 1.6, 0xf2c23a, 0, 1.1, .9, g, LS); [-1, 1].forEach((s) => caja(.25, .35, .2, 0x2b2b2e, s * 1.1, .7, 1.75, g, LS));
+    T.letrero(String(n), .5, .5, 0, 4.4, .25, 0, g, { fondo: '#f2c23a', color: '#2b2b2e' }); caja(.3, .3, .2, 0x3f8a33, 1.9, 2.8, .2, g, LS); return g;
+  }
+  function eolico(x, y, z, p) { const g = grupo(x, y, z, 0, p); cil(.2, .2, .35, 0x9aa0a6, 0, 0, 0, g); esf(.32, 0xc9ced2, 0, .55, 0, g); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; caja(.04, .5, .04, 0x8f949a, Math.cos(a) * .3, .32, Math.sin(a) * .3, g, LS); } return g; }
+  const NAVES = { chica: [20, 14, 7, 1], mediana: [36, 24, 9, 3], grande: [60, 36, 11, 6] };
+  function naveIndustrial({ x = 0, z = 0, ry = 0, tam = 'mediana', c = 0xdfe3e6, nom = 'NAVE 3', r = semilla(251), p = raiz } = {}) {
+    const [w, d, H, nA] = NAVES[tam] ?? NAVES.mediana, g = grupo(x, 0, z, ry, p), th = .1, sube = d / 2 * Math.tan(th), TECHO = 0xc9ced2;
+    caja(w + 10, .06, d + 24, 0xb9b4aa, 0, 0, 4, g, LS);
+    muroLamina(w, H, 0, d / 2, 0, c, g); muroLamina(w, H, 0, -d / 2, Math.PI, c, g); muroLamina(d, H, w / 2, 0, Math.PI / 2, c, g); muroLamina(d, H, -w / 2, 0, -Math.PI / 2, c, g);
+    [-1, 1].forEach((s) => { hastial(d, sube, s * w / 2, H, 0, s * Math.PI / 2, c, g); });
+    // techo a dos aguas con nervaduras, cumbrera, canalones y bajantes
+    [-1, 1].forEach((s) => {
+      const pl = grupo(0, H + sube / 2, s * d / 4, 0, g); pl.rotation.x = s * th; const L2 = d / 2 / Math.cos(th) + .5;
+      caja(w + .8, .08, L2, TECHO, 0, 0, 0, pl, LS); for (let a = -w / 2; a <= w / 2; a += .9) caja(.07, .07, L2, tonoN(TECHO, .85), a, .08, 0, pl, LS);
+      for (let a = -w / 2 + 3; a < w / 2 - 2; a += 6) caja(1.2, .02, L2 * .6, 0xe9f4f8, a, .09, 0, pl, LS); // láminas traslúcidas
+      caja(w + .8, .25, .3, 0x8f949a, 0, H - .2, s * (d / 2 + .35), g, LS); for (let a = -w / 2 + .3; a <= w / 2; a += Math.max(6, w / 5)) caja(.15, H - .2, .15, 0x8f949a, a, 0, s * (d / 2 + .3), g, LS);
+    });
+    caja(w + .8, .2, .5, tonoN(TECHO, .8), 0, H + sube, 0, g, LS); for (let a = -w / 2 + 2; a < w / 2 - 1; a += 4) eolico(a, H + sube + .1, 0, g);
+    // andenes con cortina, letrero y puerta de personal
+    for (let i = 0; i < nA; i++) cortinaAnden(-w / 2 + (w / (nA + 1)) * (i + 1), d / 2 + .1, 0, g, i + 1);
+    T.letrero(nom, Math.min(10, w / 3), 1.1, w / 2 - Math.min(10, w / 3) / 2 - 1, H - 1, d / 2 + .1, 0, g, { fondo: '#2f6db0', color: '#ffffff' });
+    caja(1, 2.2, .05, 0x5a7f98, -w / 2 + 1.5, 0, d / 2 + .1, g, LS); caja(1.6, .1, 1, 0x8f949a, -w / 2 + 1.5, 2.4, d / 2 + .5, g, LS);
+    // oficina adosada en las medianas y grandes; patio con cajones de autos y tráiler
+    if (tam !== 'chica') { const of = grupo(-w / 2 - 4, 0, d / 2 - 5, 0, g); cuerpo(8, 7, 10, 'oficina', 0xf4f1ea, 0xd9cfc0, 0, 0, 0, of, 2); pretil(8, 10, 7, 0xe9e5dc, of, .5); caja(3, .15, 2, 0x5a5d63, 0, 3, 5.9, of, LS); }
+    for (let i = 0; i < Math.min(4, nA + 1); i++) T.carro(w / 2 - 2 - i * 2.8, d / 2 + 14, 0, elegir(r, AUTOS), 'sedan', g);
+    if (tam !== 'chica') T.trailer(-w / 2 + (w / (nA + 1)), d / 2 + 10.5, 0, 'liso', g); else T.camioneta(-w / 2 + 10, d / 2 + 4, Math.PI, 0xf4f1ea, 0x2f6db0, 'Carga', g);
+    personaMW({ x: w / 2 - 4, z: d / 2 + 3, ry: Math.PI, i: 4, atuendo: 9, pose: 'caja', p: g });
+    return g;
+  }
+
+  function naveDientes({ x = 0, z = 0, ry = 0, w = 30, n = 6, c = 0xe9e3d6, r = semilla(261), p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p), paso = 4.5, d = n * paso, H = 7, alto = 2, th = Math.atan(alto / paso), TECHO = 0xb94a35;
+    caja(w + 8, .06, d + 14, 0xb9b4aa, 0, 0, 3, g, LS);
+    muroLamina(w, H, 0, d / 2, 0, c, g, { paso: 1 }); muroLamina(w, H, 0, -d / 2, Math.PI, c, g, { paso: 1 }); muroLamina(d, H, w / 2, 0, Math.PI / 2, c, g, { paso: 1 }); muroLamina(d, H, -w / 2, 0, -Math.PI / 2, c, g, { paso: 1 });
+    for (let i = 0; i < n; i++) {
+      const z0 = -d / 2 + i * paso, L2 = Math.hypot(paso, alto);
+      // vidrio vertical hacia el norte (−z) y faldón de teja/lámina bajando hacia +z
+      caja(w, alto, .06, 0x9cc3da, 0, H, z0 + .03, g, { liso: true, vidrio: true }); for (let a = -w / 2; a <= w / 2; a += 1.5) caja(.08, alto, .1, 0x5a5d63, a, H, z0 + .05, g, LS);
+      const pl = grupo(0, H + alto / 2, z0 + paso / 2, 0, g); pl.rotation.x = th; caja(w + .4, .1, L2 + .1, TECHO, 0, 0, 0, pl, LS); for (let a = -w / 2; a <= w / 2; a += .7) caja(.06, .06, L2 + .1, tonoN(TECHO, .85), a, .1, 0, pl, LS);
+      [-1, 1].forEach((s) => triangulo([[-paso / 2, 0], [paso / 2, 0], [-paso / 2, alto]].map(([a, b]) => [s > 0 ? -a : a, b]), s * (w / 2 + .01), H, z0 + paso / 2, s * Math.PI / 2, c, g));
+    }
+    for (let i = 0; i < 3; i++) cortinaAnden(-w / 2 + w / 4 * (i + 1), d / 2 + .1, 0, g, i + 1);
+    T.letrero('TALLERES', 6, 1, w / 2 - 4, H - .9, d / 2 + .1, 0, g, { fondo: '#3a3330', color: '#f4f1ea' });
+    const ch = grupo(w / 2 - 2.5, 0, -d / 2 + 2.5, 0, g); cil(.7, .8, H + 9, 0xb24a2f, 0, 0, 0, ch); for (let k = 2; k < H + 8; k += 2.5) cil(.85, .85, .2, 0x8f949a, 0, k, 0, ch); cil(.75, .75, .3, 0x3a3330, 0, H + 9, 0, ch); // chimenea de ladrillo
+    T.camioneta(0, d / 2 + 6, Math.PI * .9, 0xf4f1ea, 0x3f8a33, 'Carga', g); personaMW({ x: -4, z: d / 2 + 2, ry: 0, i: 2, atuendo: 9, pose: 'camina', p: g });
+    return g;
+  }
+
+  function cajaSeca(x, z, ry, p, c = 0xf6f3ec) {
+    const g = grupo(x, 0, z, ry, p); caja(2.6, 2.8, 15.5, c, 0, 1.25, 0, g, LS); caja(2.45, .25, 15.5, 0x3a3c42, 0, 1, 0, g, LS); for (let a = -7.5; a <= 7.5; a += 1) caja(2.63, 2.7, .05, tonoN(c, .95), 0, 1.3, a, g, LS);
+    caja(2.4, 2.6, .05, tonoN(c, .9), 0, 1.3, -7.78, g, LS); caja(.04, 2.6, .07, 0x5a5d63, 0, 1.3, -7.8, g, LS); [-1, 1].forEach((s) => { caja(.05, 2.4, .06, 0x77797f, s * .6, 1.35, -7.8, g, LS); caja(.35, .12, .05, 0xe0563f, s * 1, .9, -7.8, g, LS); });
+    [-5.6, -6.8].forEach((b) => [-1.1, 1.1].forEach((a) => T.malla(E.cil(.52, .52, .4), 0x232326, a, .52, b, g, { rz: Math.PI / 2 })));
+    [-1, 1].forEach((s) => { caja(.12, 1, .12, 0x5a5d63, s * .9, 0, 4.5, g, LS); caja(.35, .06, .35, 0x5a5d63, s * .9, 0, 4.5, g, LS); }); return g;
+  }
+  function patioManiobras({ x = 0, z = 0, ry = 0, n = 7, r = semilla(271), p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p), L = n * 4 + 4, D = 40;
+    caja(L, .06, D, 0xb9b4aa, 0, 0, 0, g, LS); for (let a = -L / 2; a <= L / 2; a += 6) caja(.04, .065, D, 0xa9a49a, a, 0, 0, g, { liso: true, crudo: true });
+    caja(L, .065, .15, 0xf2c23a, 0, 0, -D / 2 + 18, g, { liso: true, crudo: true });
+    for (let i = 0; i <= n; i++) caja(.15, .065, 17, 0xf4f1ea, -L / 2 + 2 + i * 4, 0, -D / 2 + 9, g, { liso: true, crudo: true });
+    const CAJAS = [0xf6f3ec, 0xf6f3ec, 0xc9ced2, 0x2f6db0, 0xd8432c, 0xf6f3ec];
+    for (let i = 0; i < n; i++) { caja(2, .15, .3, 0xf2c23a, -L / 2 + 4 + i * 4, 0, -D / 2 + .8, g, LS); if (r() < .8) cajaSeca(-L / 2 + 4 + i * 4, -D / 2 + 9.3, Math.PI, g, elegir(r, CAJAS)); }
+    T.trailer(-4, 6, Math.PI / 2 + .35, 'liso', g); T.trailer(8, 13, -Math.PI / 2, 'liso', g);
+    personaMW({ x: 1, z: 2.5, ry: Math.PI, i: 3, atuendo: 9, pose: 'senala', gorra: true, p: g });
+    // luminarias, caseta de vigilancia, barda con portón y topes
+    for (let a = -L / 2 + 3; a < L / 2; a += 12) { const l = grupo(a, 0, -1, 0, g); cil(.12, .12, 10, 0x8f949a, 0, 0, 0, l); caja(1.6, .15, .5, 0x5a5d63, 0, 10, 0, l, LS); caja(1.4, .02, .4, 0xfff6d6, 0, 9.98, 0, l, LS); }
+    const cs = grupo(L / 2 - 3, 0, D / 2 - 3, 0, g); caja(2.2, 2.6, 2.2, 0xf4f1ea, 0, 0, 0, cs, LS); caja(2.5, .15, 2.5, 0x2f6db0, 0, 2.6, 0, cs, LS); caja(1.6, .9, .05, 0x5a7f98, 0, 1.2, 1.11, cs, LS); caja(.05, .9, 1.6, 0x5a7f98, -1.11, 1.2, 0, cs, LS);
+    personaMW({ x: .2, z: 0, ry: -Math.PI / 2, i: 6, atuendo: 9, pose: 'parado', p: cs });
+    const pl = grupo(L / 2 - 8, 0, D / 2 - 1.5, 0, g); caja(.4, 1, .4, 0xf2c23a, 3.5, 0, 0, pl, LS); caja(7, .12, .12, 0xf4f1ea, 0, .95, 0, pl, LS); for (let a = -3; a < 3.5; a += 1) caja(.5, .13, .13, 0xd8432c, a, .95, 0, pl, LS);
+    for (let i = 0; i < 3; i++) caja(4, .12, .4, 0xf2c23a, L / 2 - 8, 0, D / 2 - 4 - i * 6, g, LS);
+    return g;
+  }
+
+  function basculaCamiones({ x = 0, z = 0, ry = 0, r = semilla(281), p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p), L = 20;
+    caja(14, .06, L + 30, 0xb9b4aa, 0, 0, 6, g, LS);
+    // plataforma de acero con rampas, marco y bolardos
+    caja(3.6, .3, L, 0x8f949a, 0, 0, 0, g, LS); for (let b = -L / 2 + 1; b < L / 2; b += 2) caja(3.62, .31, .06, 0x5a5d63, 0, 0, b, g, LS); [-1, 1].forEach((s) => { const rp = caja(3.6, .1, 2.2, 0x9a9690, 0, 0, s * (L / 2 + 1), g, LS); rp.rotation.x = s * .13; caja(.12, .32, L, 0xf2c23a, s * 1.86, 0, 0, g, LS); });
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => cil(.15, .15, 1, 0xf2c23a, a * 2.4, 0, b * (L / 2 - .5), g));
+    T.trailer(0, 1.5, Math.PI, 'liso', grupo(0, .3, 0, 0, g));
+    // caseta elevada con ventanal, pantalla con el peso, semáforo y pluma
+    const cs = grupo(5.2, 0, 0, 0, g); caja(3, 1, 3.4, 0xb9b4aa, 0, 0, 0, cs, LS); caja(3, 2.6, 3.4, 0xf4f1ea, 0, 1, 0, cs, LS); caja(3.4, .2, 3.8, 0x2f6db0, 0, 3.6, 0, cs, LS); caja(.05, 1.2, 2.6, 0x5a7f98, -1.51, 2, 0, cs, LS); caja(.8, 1, .05, 0x5a7f98, .5, 2.1, 1.71, cs, LS);
+    for (let k = 0; k < 4; k++) caja(.3, .25, 1, 0x8f949a, 1.9 + (3 - k) * .3, k * .25, 1, cs, LS); caja(.04, 1.8, .8, 0x5a5d63, 1.52, 1, 1, cs, LS); personaMW({ x: .2, z: 0, ry: -Math.PI / 2, i: 5, atuendo: 9, pose: 'sentado', p: grupo(0, 1, 0, 0, cs) }); caja(.6, .45, .5, 0x8f949a, -.6, 1.72, 0, cs, LS);
+    const pn = grupo(3, 0, -L / 2 + 1, 0, g); cil(.1, .1, 3.5, 0x5a5d63, 0, 0, 0, pn); caja(2.2, .8, .2, 0x2b2b2e, 0, 3.5, 0, pn, LS); T.letrero('38,420 kg', 2, .6, 0, 3.9, .11, 0, pn, { fondo: null, color: '#ff5a3a' });
+    const sm = grupo(-2.4, 0, -L / 2 - .5, 0, g); cil(.08, .08, 3, 0x5a5d63, 0, 0, 0, sm); caja(.4, 1, .35, 0x2b2b2e, 0, 3, 0, sm, LS); esf(.12, 0xd8432c, 0, 3.75, .18, sm); esf(.12, 0x3f8a33, 0, 3.3, .18, sm);
+    const pm = grupo(-2.6, 0, L / 2 + 2.6, 0, g); caja(.45, 1, .45, 0xf2c23a, 0, 0, 0, pm, LS); for (let a = 0; a < 3.6; a += .6) caja(.6, .12, .12, a / .6 % 2 ? 0xf4f1ea : 0xd8432c, a + .5, .95, 0, pm, LS);
+    T.trailer(0, L / 2 + 10, Math.PI, 'liso', g);
+    return g;
+  }
+
+  function tanqueElevado({ x = 0, z = 0, ry = 0, alto = 18, c1 = 0xf4f1ea, c2 = 0x2f6db0, nom = 'AGUA', p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p), R = 3.2, A = 2.6, BAS = 4.2, TOP = 2.6;
+    caja(11, .06, 11, 0x93ad55, 0, 0, 0, g, LS);
+    // cuatro patas inclinadas con riostras en X y anillos
+    const pata = (s, t) => { const dx = (BAS - TOP) * s, dz = (BAS - TOP) * t, Lp = Math.hypot(alto, Math.hypot(dx, dz)); const m = caja(.35, Lp, .35, 0x8f949a, s * (BAS + TOP) / 2, alto / 2 - Lp / 2, t * (BAS + TOP) / 2, g, LS); m.rotation.z = Math.atan2(dx, alto); m.rotation.x = -Math.atan2(dz, alto); caja(.8, .3, .8, 0xb9b4aa, s * BAS, 0, t * BAS, g, LS); };
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([s, t]) => pata(s, t));
+    for (let k = 1; k < 4; k++) { const y = alto * k / 4, a = BAS - (BAS - TOP) * k / 4; [[0, a, 2 * a, .2], [a, 0, .2, 2 * a], [0, -a, 2 * a, .2], [-a, 0, .2, 2 * a]].forEach(([px, pz, lx, lz]) => caja(lx, .2, lz, 0x8f949a, px, y, pz, g, LS));
+      [[0, 1], [1, 0], [0, -1], [-1, 0]].forEach(([u, v]) => { const y0 = alto * (k - 1) / 4, a0 = BAS - (BAS - TOP) * (k - 1) / 4, aa = (a + a0) / 2, Lx = Math.hypot(2 * aa, alto / 4); [-1, 1].forEach((q) => { const br = caja(.08, Lx, .08, 0x77797f, u * aa, y0 + alto / 8 - Lx / 2, v * aa, g, LS); if (u) br.rotation.x = q * Math.atan2(2 * aa, alto / 4); else br.rotation.z = q * Math.atan2(2 * aa, alto / 4); }); }); }
+    // tanque con franjas, techo cónico, barandal y escalera
+    cil(R + .7, R + .7, .3, 0x8f949a, 0, alto, 0, g);
+    cil(R, R, A, c1, 0, alto + .3, 0, g); cil(R + .02, R + .02, .5, c2, 0, alto + .9, 0, g); cil(R + .02, R + .02, .2, c2, 0, alto + 1.6, 0, g);
+    T.malla(new THREE.ConeGeometry(R + .15, 1.2, 24), c2, 0, alto + .3 + A + .6, 0, g); cil(.3, .3, .5, 0x8f949a, 0, alto + A + 1.5, 0, g);
+    T.malla(new THREE.TorusGeometry(R + .6, .04, 4, 32), 0x5a5d63, 0, alto + 1.4, 0, g, { rx: Math.PI / 2 });
+    for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; caja(.04, 1.1, .04, 0x5a5d63, Math.cos(a) * (R + .6), alto + .3, Math.sin(a) * (R + .6), g, LS); }
+    T.letrero(nom, 3, .8, 0, alto + 1.25, R + .05, 0, g, { fondo: null, color: '#2f6db0' });
+    escaleraMarina(0, 0, R + .75, 0, alto + .3, g);
+    cil(.25, .25, alto, 0x5a7f98, .9, 0, 0, g); // tubo de bajada
+    const cb = grupo(-3.5, 0, 3.5, 0, g); caja(2.2, 2.2, 2.2, 0xf4f1ea, 0, 0, 0, cb, LS); caja(2.4, .15, 2.4, c2, 0, 2.2, 0, cb, LS); caja(.9, 1.9, .04, 0x5a5d63, 0, 0, 1.11, cb, LS);
+    for (let i = 0; i < 5; i++) caja(.04, 2, .04, 0x5a5d63, -5 + i * 2.5, 0, 5.4, g, LS); for (let k = 0; k < 3; k++) caja(10, .03, .03, 0x5a5d63, 0, .5 + k * .6, 5.4, g, { liso: true, crudo: true });
+    return g;
+  }
+
   // ── Manzana: lotes alrededor del perímetro, frente a la calle, con patios al centro ─────────────────────────
   function manzana({ x0, z0, x1, z1, r = Math.random, p = raiz, mezcla = .15, evitar = () => false, especial = null }) {
     const w = x1 - x0, d = z1 - z0, hondo = Math.min(13, d / 2 - .2);
@@ -1067,5 +1314,5 @@ export function kit(E, T, raiz) {
     });
   }
 
-  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera };
+  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera, llanta, pilaLlantas, carrito, sombrilla, tallerMecanico, plazaComercial, supermercado, restauranteTerraza, motel, hastial, muroLamina, cortinaAnden, eolico, NAVES, naveIndustrial, naveDientes, cajaSeca, patioManiobras, basculaCamiones, tanqueElevado };
 }

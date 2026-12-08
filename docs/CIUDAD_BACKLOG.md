@@ -72,18 +72,18 @@ Reglas de cada corrida de esta etapa:
 - [x] (4.28.2) Tianguis: hilera de puestos con lonas de colores
 - [x] (4.28.2) Mercado municipal (nave con arcos y techo curvo)
 - [x] (4.28.2) Gasolinera genérica (techumbre, bombas, tienda)
-- [ ] Taller mecánico y llantera (llantas apiladas, coches en reparación)
-- [ ] Plaza comercial con estacionamiento grande, árboles e islas
-- [ ] Supermercado (nave grande con letrero y carritos)
-- [ ] Restaurante con terraza y sombrillas
-- [ ] Hotel / motel con estacionamiento cerrado
+- [x] (4.28.3) Taller mecánico y llantera (llantas apiladas, coches en reparación)
+- [x] (4.28.3) Plaza comercial con estacionamiento grande, árboles e islas
+- [x] (4.28.3) Supermercado (nave grande con letrero y carritos)
+- [x] (4.28.3) Restaurante con terraza y sombrillas
+- [x] (4.28.3) Hotel / motel con estacionamiento cerrado
 
 **Industria y logística**
-- [ ] Nave industrial chica, mediana y grande (lámina con nervaduras, canalones, extractores)
-- [ ] Nave con techo de dientes de sierra
-- [ ] Patio de maniobras con cajas secas estacionadas
-- [ ] Báscula de camiones con caseta
-- [ ] Tanque elevado de agua
+- [x] (4.28.4) Nave industrial chica, mediana y grande (lámina con nervaduras, canalones, extractores)
+- [x] (4.28.4) Nave con techo de dientes de sierra
+- [x] (4.28.4) Patio de maniobras con cajas secas estacionadas
+- [x] (4.28.4) Báscula de camiones con caseta
+- [x] (4.28.4) Tanque elevado de agua
 - [ ] Subestación eléctrica y torres de alta tensión con cables
 - [ ] Silo y tolvas
 - [ ] Barda perimetral con concertina y portón corredizo
@@ -847,6 +847,8 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-07 23:19 · v4.28.4 · Catálogo 3D, grupo nuevo «Industria y logística» (6 tarjetas): `naveIndustrial({ tam: chica|mediana|grande })` (lámina con nervaduras sobre block, dos aguas con traslúcidas, canalones, bajantes, eólicos, andenes `cortinaAnden()`, oficina adosada, tráiler), `naveDientes()` (ventanales al norte, chimenea), `patioManiobras()` con `cajaSeca()`, `basculaCamiones()` (rampas, caseta elevada, pantalla de peso, semáforo, pluma) y `tanqueElevado()` (patas inclinadas, riostras en X, techo cónico, barandal). Ayudantes: `hastial()`, `muroLamina()`, `eolico()`. Revisadas en captura del catálogo.
+- 2026-12-07 23:15 · v4.28.3 · Catálogo 3D, «Comercio de barrio» (5 tarjetas más): `tallerMecanico()` (nave de lámina, coche en el gato, cofre abierto, herramientas, pilas de llantas y llanta-letrero), `plazaComercial()` (locales en L, marquesina, estacionamiento con camellón arbolado, tótem genérico), `supermercado()` (nave con pórtico y letrero, carritos, andén con camión), `restauranteTerraza()` (duela, barandal, pérgola, sombrillas, comensales y mesero) y `motel()` (cocheras con cortina, barda, caseta y letrero en poste). Ayudantes: `llanta()`, `pilaLlantas()`, `carrito()`, `sombrilla()`. Probadas en los 7 estilos.
 - 2026-12-07 23:11 · v4.28.2 · Catálogo 3D, «Comercio de barrio» (5 tarjetas): `tienditaAbarrotes()` (cortina, mostrador, anaqueles, toldo a rayas, refri y rejas en la banqueta), `puestoTacos()` (lona a dos aguas, comal, trompo, bancos con clientes), `tianguis()` con `puestoTianguis()` de 5 giros, `mercadoMunicipal()` (bóveda con tragaluz, portal de arcos, puestos, andén) y `gasolinera()` (techumbre, 3 islas, tienda, tótem de precios genérico). Ayudantes nuevos: `lona()`, `huacal()`, `refrescos()`, `banquito()`. Probadas en los 7 estilos (prueba de humo en node).
 - 2026-12-07 23:00 · v4.28.1 · Catálogo 3D, grupo nuevo «Comercio de barrio»: `tiendaConveniencia()` (esquina con franjas de color y letrero genérico «Súper 24» en dos fachadas, escaparates, anaqueles y refris visibles, cajero, poste con anuncio y 3 cajones).
 - 2026-12-07 22:58 · v4.27.13 · Catálogo 3D, «Vivienda» (2 tarjetas): `calentadorSolar()`, `parabolica()`, `jaulaTendido()`, `bodegaAzotea()`, `escaleraMarina()` sueltos y `azoteaCompleta()` con todo arriba de una casa de 2 pisos.
