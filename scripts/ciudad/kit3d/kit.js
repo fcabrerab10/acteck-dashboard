@@ -652,6 +652,38 @@ export function kit(E, T, raiz) {
     return g;
   }
 
+  function herreria(w, h, x, y, z, p, { paso = .13, curvas = true, c = 0x232326 } = {}) {
+    const g = grupo(x, y, z, 0, p); caja(w, .04, .04, c, 0, 0, 0, g, LS); caja(w, .04, .04, c, 0, h - .04, 0, g, LS); caja(.04, h, .04, c, -w / 2 + .02, 0, 0, g, LS); caja(.04, h, .04, c, w / 2 - .02, 0, 0, g, LS);
+    for (let a = -w / 2 + paso; a < w / 2 - .05; a += paso) caja(.022, h, .022, c, a, 0, 0, g, LS);
+    if (curvas) for (let a = -w / 2 + paso; a < w / 2 - paso / 2; a += paso * 2) { T.malla(new THREE.TorusGeometry(paso / 2, .012, 4, 10, Math.PI), c, a + paso / 2, h - .06, 0, g, { crudo: true, rx: Math.PI }); T.malla(new THREE.TorusGeometry(paso / 2, .012, 4, 10, Math.PI), c, a + paso / 2, .04, 0, g, { crudo: true }); }
+    return g;
+  }
+  function bugambilia(x, z, p, h = 2.6, r = Math.random) { const g = grupo(x, 0, z, 0, p); cil(.05, .07, h * .6, 0x5a3e2a, 0, 0, 0, g); for (let i = 0; i < 9; i++) esf(.25 + r() * .2, i % 3 ? 0xd93a8a : 0x3c6c29, (r() - .5) * .9, h * .45 + r() * h * .55, (r() - .5) * .4, g); return g; }
+  function casaLadrillo({ x = 0, z = 0, ry = 0, w = 8, d = 10, r = semilla(61), p = raiz, ladrillo = 0xc0643a } = {}) {
+    const g = grupo(x, 0, z, ry, p), zf = d / 2, BL = 0xf4f1ea, H1 = 2.8;
+    cuerpo(w, H1, d, 'ladrillo', ladrillo, 0xd9cfc0, 0, 0, 0, g); cuerpo(w - 2.6, 2.7, d, 'ladrillo', ladrillo, 0xc9553b, -1.3, H1 + .2, 0, g);
+    caja(w + .3, .22, d + .3, BL, 0, H1, 0, g, LS); pretil(w - 2.6, d, H1 + 2.9, BL, grupo(-1.3, 0, 0, 0, g), .5); caja(w - 2.6 + .2, .15, d + .2, BL, -1.3, H1 + 2.9, 0, g, LS);
+    tinaco(-w / 2 + 1.2, H1 + 2.9, -d / 2 + 1.4, g);
+    // planta baja: cochera con portón de herrería, puerta y ventana con protección
+    caja(3.1, 2.3, .05, 0x2a2a2c, w / 2 - 1.8, 0, zf + .01, g, LS); const por = herreria(3, 2.2, w / 2 - 1.8, .05, zf + .06, g, { paso: .15 }); caja(3, .9, .02, 0x232326, 0, .05, 0, por, LS);
+    caja(.95, 2.1, .05, 0x6e4529, -w / 2 + 1.4, 0, zf + .01, g, LS); herreria(1, 2.1, -w / 2 + 1.4, 0, zf + .07, g, { paso: .12 });
+    caja(1.7, 1.2, .05, 0x3b5b7b, -.6, .9, zf + .01, g, LS); caja(1.9, .1, .14, BL, -.6, .85, zf + .07, g, LS); caja(1.9, .1, .1, BL, -.6, 2.1, zf + .05, g, LS); herreria(1.7, 1.2, -.6, .95, zf + .14, g);
+    // marquesina y balcón con barandal
+    caja(w + .3, .12, 1.2, BL, 0, H1 - .05, zf + .6, g, LS); [-w / 2 + .2, w / 2 - .2].forEach((a) => caja(.25, H1 - .05, .25, ladrillo, a, 0, zf + 1.05, g, LS));
+    herreria(w - 2.6, .95, -1.3, H1 + .2, zf + 1.15, g, { paso: .14 }); caja(w - 2.6, .05, .1, 0x232326, -1.3, H1 + 1.15, zf + 1.15, g, LS);
+    caja(2.2, 2.1, .05, 0x3b5b7b, -1.3, H1 + .25, zf + .01, g, LS); caja(2.3, .1, .1, BL, -1.3, H1 + 2.35, zf + .05, g, LS);
+    planta(-3, zf + .9, g, r, .45, H1 + .2); planta(.2, zf + .9, g, r, .45, H1 + .2);
+    // terraza en la azotea baja
+    const xt = w / 2 - 1.3; herreria(2.6, .9, xt, H1 + .2, zf + .1, g, { curvas: false }); mesaRedonda(xt, 0, grupo(0, H1 + .2, 0, 0, g), .4, .7, 0xf4f1ea); caja(2, .02, 2.2, 0x7fae6a, xt, H1 + .2, -2, g, LS);
+    for (let i = 0; i < 3; i++) caja(2.2, .02, .02, 0xeeeeee, xt, H1 + 1.7, -3 + i * .35, g, { liso: true, crudo: true }); [-1, 1].forEach((s) => cil(.025, .025, 1.5, 0x77797f, xt + s * 1.1, H1 + .2, -2.65, g));
+    caja(.7, .5, .02, 0xe8513a, xt - .4, H1 + 1.15, -2.65, g, LS); caja(.5, .6, .02, 0x2f6db0, xt + .4, H1 + 1.05, -2.3, g, LS);
+    // banqueta, jardinera y bugambilia
+    caja(w + 1, .16, 2, BANQ, 0, 0, zf + 2.2, g, LS); caja(1.6, .4, .6, ladrillo, -w / 2 + 2.6, 0, zf + .6, g, LS); caja(1.5, .05, .5, 0x5a3e2a, -w / 2 + 2.6, .4, zf + .6, g, LS); planta(-w / 2 + 2.3, zf + .6, g, r, .5, .45); planta(-w / 2 + 2.9, zf + .6, g, r, .45, .45);
+    bugambilia(-w / 2 - .3, zf + .4, g, 3.4, r);
+    T.letrero('214', .45, .22, -w / 2 + 2.2, 2.3, zf + .03, 0, g, { fondo: '#f4f1ea', color: '#3a3330' });
+    return g;
+  }
+
   // ── Manzana: lotes alrededor del perímetro, frente a la calle, con patios al centro ─────────────────────────
   function manzana({ x0, z0, x1, z1, r = Math.random, p = raiz, mezcla = .15, evitar = () => false, especial = null }) {
     const w = x1 - x0, d = z1 - z0, hondo = Math.min(13, d / 2 - .2);
@@ -674,5 +706,5 @@ export function kit(E, T, raiz) {
     });
   }
 
-  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra };
+  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia };
 }
