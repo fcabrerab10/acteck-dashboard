@@ -132,6 +132,9 @@ const GRUPOS = [
     ['Caseta de cobro de carretera', 'Carretera de 2+2 carriles que se abre en una plaza de cobro de 8 carriles: isletas con defensas amarillas y negras, casetas con cobrador, plumas, semáforos verde y rojo, carriles TAG con letrero azul, techo con franja roja, topes pintados, filas de coches y tráileres, pórticos verdes de aviso, defensas metálicas y edificio de administración con estacionamiento.', A(({ K }) => { K.casetaCobro({}); }, 40, [0, 2, 0])],
     ['Señales, topes, boyas y rejillas', 'Cruce de dos calles con semáforos y señales de alto, ceda el paso, peatones, zona escolar, velocidad máxima, no estacionarse y sentido de circulación; topes con franjas amarillas, boyas metálicas en la raya central, vibradores, rejillas pluviales de lado a lado y bocas de tormenta en la guarnición; coches, taxi y gente.', A(({ K }) => { K.cruceSenalizado({}); }, 14, [0, 1, 0])],
   ]],
+  ['Vegetación y terreno', [
+    ['Terreno baldío', 'Lote de tierra entre dos casas con manchones de hierba seca, matojos, vereda en diagonal, montones de escombro con ladrillo y varilla, árboles secos y un pirul, llantas, tambo oxidado, colchón viejo, bloques sueltos, cerca de postes con alambre de púas y letrero de se vende.', A(({ K }) => { K.terrenoBaldio({}); }, 16, [0, 1, 0])],
+  ]],
   ['Oficina Acteck por dentro', [
     ['Recepción con logo', 'Muro gris con el logo, mostrador blanco con franja roja, recepcionista, sala de espera con sillones y plantas; muros cortados para ver adentro.', A(({ K, suelo }) => { suelo(9, 11, 0xd9cfc0); K.recepcion({}); }, 5.6, [0, 1, 0])],
     ['Área de ventas en islas', 'Cuatro islas de 4 escritorios con mampara roja, vendedores sentados, pizarrón de ventas, impresora y alguien caminando con su laptop.', A(({ K, suelo }) => { suelo(16, 14, 0xd9cfc0); K.areaVentas({}); }, 7.6, [0, 1, 0])],
