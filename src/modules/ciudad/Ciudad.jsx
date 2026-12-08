@@ -17,6 +17,7 @@ import { useInicioData } from '../general/inicio/useInicioData';
 import { calcular } from '../general/inicio/calc';
 
 // Zona de Acteck (Los Belenes) en Mini World; v = coordenadas de su visor (x/ancho, y/ancho, zoom).
+import MapaPintado from './pintado/MapaPintado';
 const MINI_WORLD_ACTECK = 'https://miniworld.marceloeduardo.com/cidades/?city=guadalajara&v=0.5704,0.2182,95';
 
 // Táctil (3.90.79): botones de al menos 40 px y letra más grande; el buscador a 16 px para que iOS no haga zoom al escribir.
@@ -68,6 +69,7 @@ export default function Ciudad({ onNavegar }) {
   const alMoverVista = (v) => { setVistaCam(v); ultimaVista.current = { clave, v }; try { window.localStorage.setItem(clave, JSON.stringify(v)); } catch { /* sin almacenamiento: sólo no se recuerda */ } };
   const [cargaFin, setCargaFin] = useState(false); // la pantalla «descenso desde órbita» ya terminó
   const tactil = useMemo(() => { try { return !!window.matchMedia?.('(pointer: coarse)').matches; } catch { return false; } }, []); // iPad / celular (3.90.79)
+  const [vistaPintada, setVistaPintada] = useState(true); // vista pintada (México + zonas pintadas, 4.24): la de entrada
   const [vistaMW, setVistaMW] = useState(false); // vista «Mini World»: su página real (iframe) a pantalla completa + panel de Acteck al lado
   const [tour, setTour] = useState(null); // recorrido de bienvenida (3.90.75): null | índice del paso
   useEffect(() => { if (!cargaFin || !modelo || fallo || recorridoMostrado) return; let visto = false; try { visto = recorridoVisto(window.localStorage.getItem(RECORRIDO_CLAVE)); } catch { visto = false; } recorridoMostrado = true; if (!visto) setTour(0); }, [cargaFin, !!modelo, !!fallo]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -148,6 +150,7 @@ export default function Ciudad({ onNavegar }) {
     <div className={tactil ? 'ciudad-tactil' : undefined} style={{ position: 'relative', height: 'calc(100vh - 92px)', minHeight: 520, borderRadius: 14, overflow: 'hidden', border: `1px solid ${theme.border}`, background: oscuro ? '#121722' : '#EEF1EF' }}>
       {tactil && <style>{TACTIL_CSS}</style>}
       <canvas ref={canvasRef} style={{ width: '100%', height: '100%', display: 'block', touchAction: 'none', opacity: listo ? 1 : 0, transition: 'opacity 600ms cubic-bezier(.32,.72,0,1)' }} />
+      {vistaPintada && <MapaPintado modelo={modelo} onTag={(tag, pos) => setSel({ tag, pos: pos || { x: (typeof window !== 'undefined' ? window.innerWidth : 1200) / 2, y: 260 } })} onCerrar={() => setVistaPintada(false)} />}
       {vistaMW && <>
         <iframe src={MINI_WORLD_ACTECK} title="Mini World · Guadalajara en miniatura (Marcelo Eduardo)" allow="fullscreen" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0, zIndex: 20, background: '#e9e3d6' }} />
         <div style={{ position: 'absolute', right: 12, top: 12, bottom: 12, width: 'min(300px, 40%)', zIndex: 21, display: 'flex', flexDirection: 'column', gap: 8, pointerEvents: 'none' }}>
@@ -198,6 +201,7 @@ export default function Ciudad({ onNavegar }) {
           : nivel === 'lejos'
           ? <button type="button" onClick={() => escenaRef.current?.irA({ tipo: 'base' })} title="Volver a la base de Acteck (oficina, CEDIS y puerto)" style={{ ...card, padding: '7px 10px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, fontWeight: 600 }}><Home size={14} />Base</button>
           : <button type="button" onClick={() => escenaRef.current?.irA({ tipo: 'mapa' })} title="Ver el mapa de México completo con todas las ciudades" style={{ ...card, padding: '7px 10px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, fontWeight: 600 }}><MapaIcono size={14} />Mapa</button>}
+        <button type="button" onClick={() => setVistaPintada(true)} title="Mapa de México pintado y zonas pintadas (base y Manzanillo)" style={{ ...card, padding: '7px 10px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, fontWeight: 600, color: theme.text }}>Pintada</button>
         <button type="button" onClick={() => setVistaMW(true)} title="Ver la zona de Acteck en Mini World (Guadalajara en miniatura, de Marcelo Eduardo) con tus datos al lado" style={{ ...card, padding: '7px 10px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, fontWeight: 600, color: theme.text }}>Mini World</button>
         <button type="button" onClick={() => setTour(0)} title="Ver otra vez el recorrido de bienvenida" aria-label="Ayuda: recorrido de bienvenida" style={{ ...card, padding: '7px 9px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}><HelpCircle size={15} style={{ color: theme.textMuted }} /></button>
         <button type="button" onClick={alternarSonido} title={sonido ? 'Apagar el sonido ambiente' : 'Prender el sonido ambiente (ciudad, pájaros o grillos, lluvia)'} aria-label={sonido ? 'Apagar sonido' : 'Prender sonido'} aria-pressed={sonido} style={{ ...card, padding: '7px 9px', cursor: 'pointer', display: 'flex', alignItems: 'center' }}>{sonido ? <Volume2 size={15} style={{ color: theme.accent }} /> : <VolumeX size={15} style={{ color: theme.textMuted }} />}</button>

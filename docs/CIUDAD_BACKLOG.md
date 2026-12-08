@@ -39,6 +39,18 @@ Principios que no se rompen en ninguna etapa:
 
 ## Pendientes (en orden)
 
+### Etapa 9 · Vista pintada estilo Mini World (aprobada por Fernando 2026-12-07; base en 4.24.0)
+Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en `public/ciudad/mapas/`; método en `scripts/ciudad/pintado/LEEME.md`. Referencia de usabilidad y look: https://miniworld.marceloeduardo.com/cidades/ (NO copiar sus imágenes ni código; sólo inspirarse). Pintar sólo las zonas que Fernando pida.
+- [ ] Transición al entrar a una zona: acercamiento desde la ficha del mapa de México hacia la imagen pintada (zoom + nubes), y al volver, alejarse.
+- [ ] Sombras de nubes que pasan lentas sobre el mapa de México y sobre las zonas pintadas (manchas suaves animadas, muy sutiles).
+- [ ] Fichas de ciudad más ricas en el mapa de México: mini edificios distintos según la actividad (tienda, bodega, oficina), anillo de color por cuota (verde/ámbar/rojo con los mismos datos de la capa Cuota) y nombre al pasar el mouse.
+- [ ] Zoom y arrastre en el mapa de México (rueda, pellizco y doble clic), con límites para no perder el país.
+- [ ] Base pintada: más vida (camiones entrando y saliendo de los andenes del CEDIS según facturas de hoy, montacargas, gente en la entrada) y etiquetas de oficina/CEDIS ajustadas al edificio real de Acteck.
+- [ ] Manzanillo pintado: barcos atracando con giro y estela, contenedores de Acteck descargando (puerto.tarimas) como pilas tocables en el patio.
+- [ ] Panel «Acteck hoy» (misiones del día) y barra de recursos dentro de la vista pintada, con «Ir» que vuela a la zona/ficha correspondiente.
+- [ ] Celular/iPad: la vista pintada con gestos táctiles y botones grandes.
+
+
 ### Etapa 1 · Cimientos: ordenar y hacerla rápida (antes de crecer)
 - [x] Partir `escena.js` en módulos dentro de `src/modules/ciudad/escena/` (`camara.js`, `terreno.js`, `edificios.js`, `gente.js`, `vehiculos.js`, `etiquetas.js`, `interaccion.js`, `luz-clima.js`) sin cambiar nada visible; `escena.js` queda como orquestador. Verificar en el harness que se ve idéntico.
 - [x] Dibujar sólo cuando hace falta: si no hay animación visible ni la cámara se mueve, bajar a ~10 fps; pausar del todo con la pestaña oculta (`document.hidden`). Limitar `devicePixelRatio` a 2.
