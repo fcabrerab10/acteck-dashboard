@@ -118,7 +118,7 @@ Reglas de cada corrida de esta etapa:
 - [x] (4.28.21) Sembradío con surcos y milpa
 - [x] (4.28.22) Bosque de encinos y de eucaliptos en fila
 - [x] (4.28.23) Huizache, mezquite, nopal y agave
-- [ ] Canal y río con orillas de piedra
+- [x] (4.28.24) Canal y río con orillas de piedra
 - [ ] Presa / cuerpo de agua grande
 - [ ] Cerro con rocas y caminos de tierra
 
@@ -847,6 +847,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-08 01:09 · v4.28.24 · Catálogo 3D, «Vegetación y terreno» (1 tarjeta más): `rioCanal()` (río serpenteante en tramos con playitas, piedras de orilla, `sauce()`, `carrizo()` y reflejos, puente de piedra de un arco y pescador; canal de riego de concreto con compuertas, andador con árboles y alcantarilla bajo un camino). Revisada en Chrome sin ventana: 95 tarjetas sin errores.
 - 2026-12-08 01:06 · v4.28.23 · Catálogo 3D, «Vegetación y terreno» (1 tarjeta más): `semidesierto()` con `huizache()` (copa plana con flor amarilla), `mezquite()` (copa rala y vainas), `nopal()` (pencas con tunas) y `agave()` (azul o maguey verde): monte con matojos y cerca de piedra, plantío de agave azul en hileras sobre tierra roja, pickup y jimador. Revisada en Chrome sin ventana: 94 tarjetas sin errores.
 - 2026-12-08 01:03 · v4.28.22 · Catálogo 3D, «Vegetación y terreno» (1 tarjeta más): `bosqueEncinos()` con `encino()` (copa ancha y aplanada, tronco torcido con ramas) y `eucalipto()` (tronco claro con corteza que se pela, copa alta y angosta verde azulado, hojas caídas): encinar con hojarasca, claros, piedras, cerca y vacas; terracería con eucaliptos en fila como rompevientos. Revisada en Chrome sin ventana: 93 tarjetas sin errores.
 - 2026-12-08 01:00 · v4.28.21 · Catálogo 3D, «Vegetación y terreno» (1 tarjeta más): `sembradio()` (4 parcelas con bordos y mojoneras: milpa, frijol, calabaza y tierra arada; `surcos()`, `mata()`, `tractor()` con arado, `espantapajaros()`, canal de riego con compuerta, terracería, troje de adobe, mezquite, burro y campesinos con sombrero). También se corrigió el eje del `tope()` de 4.28.19 (el lomo corría a lo ancho). Revisada en Chrome sin ventana: 92 tarjetas sin errores.
