@@ -63,6 +63,10 @@ function lienzo(tipo, c, pixel) {
   } else if (tipo === 'teja') {
     g.fillStyle = muro; g.fillRect(0, 0, 128, 64);
     for (let y = 0; y < 64; y += 7) { g.fillStyle = tono(c, .7); g.fillRect(0, y, 128, 2); g.fillStyle = tono(c, 1.12); g.fillRect(0, y + 2, 128, 1); for (let x = (y / 7 % 2) * 5; x < 128; x += 10) { g.fillStyle = tono(c, .88); g.fillRect(x, y + 2, 1, 5); if (r() < .12) { g.fillStyle = tono(c, r() < .5 ? 1.12 : .9); g.fillRect(x + 1, y + 2, 9, 5); } } }
+  } else if (tipo === 'block' || tipo === 'ladrillo') {
+    const bl = tipo === 'block', bw = bl ? 9 : 6, bh = bl ? 4 : 2.6; g.fillStyle = bl ? '#8e8c86' : '#d9c7b0'; g.fillRect(0, 0, 128, 64);
+    for (let y = 0, k2 = 0; y < 64; y += bh, k2++) for (let x = -(k2 % 2) * bw / 2; x < 128; x += bw) { g.fillStyle = tono(c, .86 + r() * .26); g.fillRect(Math.round(x + .6), Math.round(y + .5), Math.round(bw - .9), Math.max(1, Math.round(bh - .8))); }
+    ruido(120, .05);
   } else if (tipo === 'barda') {
     g.fillStyle = muro; g.fillRect(0, 0, 128, 64); ruido(200, .08); g.fillStyle = 'rgba(0,0,0,.15)'; g.fillRect(0, 0, 128, 5);
   }
@@ -619,6 +623,35 @@ export function kit(E, T, raiz) {
     return g;
   }
 
+  function montonArena(x, z, c, s, p) { const m = cil(.05, 1, .7, c, x, 0, z, p); m.scale.set(s, s * .9, s * 1.15); return m; }
+  function obraNegra({ x = 0, z = 0, ry = 0, w = 7, d = 10, r = semilla(51), p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p), GRIS = 0xa9a8a3, CONC = 0xc9c6bf, OX = 0x8a4a2e, zf = d / 2;
+    caja(w + .2, .12, d + .2, CONC, 0, 0, 0, g, LS);
+    cuerpo(w, 2.7, d, 'block', GRIS, CONC, 0, .12, 0, g); caja(w + .1, .2, d + .1, CONC, 0, 2.82, 0, g, LS);
+    // huecos sin ventana ni puerta, con cerramiento de concreto
+    [[-w / 2 + 1.3, 0, 1, 2.1], [1, .9, 2, 1.2]].forEach(([a, y, ww, hh]) => { caja(ww, hh, .04, 0x2a2a2c, a, .12 + y, zf + .01, g, LS); caja(ww + .3, .15, .06, CONC, a, .12 + y + hh, zf + .02, g, LS); });
+    [-2, 2].forEach((b) => caja(.04, 1.1, 1.4, 0x2a2a2c, w / 2 + .01, 1.1, b, g, LS));
+    // castillos y varillas que salen del techo
+    const cast = [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 1], [0, -1], [-1, 0], [1, 0]];
+    cast.forEach(([a, b]) => { const cx = a * (w / 2 - .1), cz = b * (d / 2 - .1); caja(.22, 2.7, .22, CONC, cx, .12, cz, g, LS); [-1, 1].forEach((u) => [-1, 1].forEach((v) => cil(.012, .012, .9 + r() * .4, OX, cx + u * .06, 3.02, cz + v * .06, g))); });
+    // segundo piso a medias: unas hiladas de block
+    caja(w, .8, .2, GRIS, 0, 3.02, -d / 2 + .1, g, LS); caja(.2, 1.2, d * .6, GRIS, -w / 2 + .1, 3.02, -d * .2, g, LS); caja(2.4, .4, .2, GRIS, -w / 2 + 1.3, 3.02, d / 2 - .1, g, LS);
+    tinaco(w / 2 - 1.2, 3.02, -d / 2 + 1.5, g); caja(1.2, .3, 1.2, CONC, w / 2 - 1.2, 2.72, -d / 2 + 1.5, g, LS);
+    const esc = grupo(w / 2 + .4, 0, 1, 0, g); [-.25, .25].forEach((a) => { const l = caja(.06, 3.4, .06, 0x9a7a4a, a, 0, 0, esc, LS); l.rotation.x = -.2; }); for (let i = 0; i < 8; i++) caja(.5, .04, .04, 0x9a7a4a, 0, .3 + i * .4, -.08 * i * .5, esc, LS);
+    // material al frente
+    const zo = zf + 2.2; caja(w + 2, .06, 4.2, TIERRA, 0, 0, zf + 2.1, g, LS);
+    montonArena(-2.2, zo, 0xd8b878, 1.3, g); montonArena(-.3, zo + .6, 0x9a9690, .9, g);
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) caja(.4, .2, .2, GRIS, 1.6 + (j - 1.5) * .42, .06 + i * .2, zo - .3 + (i % 2) * .05, g, LS);
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 4; j++) caja(.4, .2, .2, GRIS, 1.6 + (j - 1.5) * .42, .06 + i * .2, zo + .1, g, LS);
+    [[.6, zo + 1.3, 0xe8701a], [.95, zo + 1.1, 0x2b2b2e], [-3.3, zo + .9, 0xe8701a]].forEach(([a, b, c]) => { cil(.15, .13, .32, c, a, .06, b, g); });
+    for (let i = 0; i < 6; i++) { const v = cil(.012, .012, 4, OX, 3, .1 + (i % 2) * .03, zo + .9 + i * .05, g); v.rotation.z = Math.PI / 2; }
+    const ca = grupo(-1.3, 0, zo + 1.4, .6, g); const tb = caja(.6, .35, .9, 0x3f8a33, 0, .35, 0, ca, LS); tb.rotation.x = .1; T.malla(E.cil(.18, .18, .08), 0x232326, 0, .18, .55, ca, { rz: Math.PI / 2 }); [-1, 1].forEach((s) => caja(.04, .04, .7, 0x5a3e2a, s * .22, .45, -.6, ca, LS));
+    personaMW({ x: .4, z: zo + .4, ry: Math.PI * .2, i: 7, atuendo: 5, peinado: 4, pose: 'caja', gorra: false, p: g });
+    personaMW({ x: -2.6, z: zo + 1.4, ry: -Math.PI * .7, i: 1, atuendo: 8, peinado: 7, pose: 'senala', p: g });
+    const lam = caja(1.8, .04, 1, 0x9aa0a6, -w / 2 + .8, .3, zf + .7, g, LS); lam.rotation.z = .2;
+    return g;
+  }
+
   // ── Manzana: lotes alrededor del perímetro, frente a la calle, con patios al centro ─────────────────────────
   function manzana({ x0, z0, x1, z1, r = Math.random, p = raiz, mezcla = .15, evitar = () => false, especial = null }) {
     const w = x1 - x0, d = z1 - z0, hondo = Math.min(13, d / 2 - .2);
@@ -641,5 +674,5 @@ export function kit(E, T, raiz) {
     });
   }
 
-  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento };
+  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra };
 }

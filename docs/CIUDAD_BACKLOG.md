@@ -56,7 +56,7 @@ Reglas de cada corrida de esta etapa:
 
 **Vivienda**
 - [x] (4.27.5) Casa de fraccionamiento en hilera (interés social, 2 pisos, fachadas pastel repetidas con variación de color y cochera)
-- [ ] Casa en obra negra (block gris, varillas saliendo del techo, tinaco, cubeta y arena)
+- [x] (4.27.6) Casa en obra negra (block gris, varillas saliendo del techo, tinaco, cubeta y arena)
 - [ ] Casa de ladrillo aparente con herrería
 - [ ] Casa colonial con patio central, arcos y macetas
 - [ ] Casa a dos aguas con teja (cumbrera a lo largo, no a cuatro aguas)
@@ -847,6 +847,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-07 22:40 · v4.27.6 · Catálogo 3D, «Vivienda»: `obraNegra()` (block gris con castillos, varillas oxidadas, huecos con cerramiento, 2.º piso a medias, tinaco, escalera, arena, grava, pila de block, cubetas, carretilla, albañiles). Texturas nuevas `block` y `ladrillo` en `lienzo()`.
 - 2026-12-07 22:37 · v4.27.5 · Catálogo 3D, grupo «Vivienda» (2 tarjetas): `casaFracc()` (interés social 2 pisos: cochera con reja, puerta con tejadillo, ventana con protección, número, tinaco, gas; `espejo`) y `fraccionamiento({ n })` en hilera con fachadas `PASTEL` alternadas, coches y calle.
 - 2026-12-07 22:33 · v4.27.4 · Catálogo 3D, grupo «Tiendas de clientes» (3 tarjetas): `tiendaCliente({ giro, interior })` con 3 giros genéricos (`GIROS`: electrónica, papelería, cómputo) — fachada con letrero, toldo, cortina, vitrina con producto, banderola y exhibidor Acteck en la entrada; `interior` corta muros y muestra anaqueles por giro, góndolas, mostrador, encargado y vendedor. Piezas nuevas `cuaderno`, `monitor`, `plumas`.
 - 2026-12-07 22:30 · v4.27.3 · Catálogo 3D, grupo «Vendedores» (4 tarjetas): `vendedor()` (portafolio, maletín de laptop o muestrario rodante), `camionetaActeck()` (van genérica con franja y logo; `abierta` muestra anaqueles con producto), `muestrario()` (mesa con maleta de productos y tótem), `exhibidorActeck()` (punta de góndola roja) y `visitaTienda()` (tienda genérica «Electrónica y Cómputo» con exhibidor, vendedor + encargado y camioneta).
