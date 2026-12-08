@@ -90,9 +90,9 @@ Reglas de cada corrida de esta etapa:
 - [x] (4.28.7) Pila de tarimas, rollos de cartón, tambos y contenedor de basura industrial
 
 **Servicios y espacios públicos**
-- [ ] Escuela con patio, techumbre, canchas y pista de atletismo
-- [ ] Iglesia de barrio con campanario y atrio
-- [ ] Catedral con dos torres y cúpula
+- [x] (4.28.8) Escuela con patio, techumbre, canchas y pista de atletismo
+- [x] (4.28.8) Iglesia de barrio con campanario y atrio
+- [x] (4.28.8) Catedral con dos torres y cúpula
 - [ ] Hospital / clínica genérica con helipuerto
 - [ ] Estación de bomberos y estación de policía
 - [ ] Panteón con tumbas y cipreses
@@ -847,6 +847,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-08 00:02 · v4.28.8 · Catálogo 3D, grupo nuevo «Servicios y espacios públicos» (3 tarjetas): `escuela()` (barda con portón y letrero, aulas en L de 2 pisos con pasillo y escalera, techumbre de arco sobre cancha de básquet, pista de atletismo ovalada con carriles, asta bandera, niños con `nino()`), `iglesiaBarrio()` (nave con contrafuertes y `dosAguas()` de teja, portada de cantera con arco y rosetón, campanario con campana, reloj y cupulín, atrio con reja y jacarandas) y `catedral()` (naves laterales y crucero, 2 torres de 3 cuerpos con balaustradas y cupulines, `cupula()` sobre tambor octagonal con nervaduras y linternilla, portada con 3 accesos, atrio con palmas). Revisadas en Chrome sin ventana: 72 tarjetas sin errores.
 - 2026-12-07 23:58 · v4.28.7 · Catálogo 3D, «Industria y logística» (3 tarjetas más): `siloTolvas()` (3 `silo()` de lámina corrugada con techo cónico y escalera marina, pasarela, elevador de cangilones con tubos de llenado, fosa de descarga, 2 `tolva()` elevadas, camioneta, caseta de acopio), `bardaPerimetral()` (block con pilastras, remate y `concertina()`, portón corredizo de barrotes sobre riel con motor, caseta de vigilancia, cámaras) y `patioMateriales()` (`pilaTarimas()`/`tarima()`, `rolloCarton()` parado y acostado, `tambo()` de 200 L, `contenedorBasura()` con tapa abierta, montacargas). Revisadas en Chrome sin ventana: 69 tarjetas sin errores.
 - 2026-12-07 23:25 · v4.28.5 · Catálogo 3D, «Industria y logística» (2 tarjetas más): `subestacion()` (patio de grava, barda de malla con púas y portón, letrero de peligro, marco de llegada de celosía con aisladores, interruptores, cuchillas, barras colectoras, 2 `transformador()` con radiadores y boquillas, muro cortafuego, caseta de control, luminarias) y `lineaAltaTension({ n, paso })` con `torreAltaTension()` (celosía que se angosta, 3 crucetas, cadenas de aisladores, hilo de guarda) y 7 cables en catenaria; `subestacionConLinea()` remata la línea en el marco. Ayudantes: `celosia()`, `aislador()`, `cable(a, b, p, caida)`. Revisadas en captura headless. (La versión salta de 4.28.3 a 4.28.5: el merge de PCs dejó `main` en 4.28.3 y 4.28.4 ya estaba usada.)
 - 2026-12-07 23:19 · v4.28.4 · Catálogo 3D, grupo nuevo «Industria y logística» (6 tarjetas): `naveIndustrial({ tam: chica|mediana|grande })` (lámina con nervaduras sobre block, dos aguas con traslúcidas, canalones, bajantes, eólicos, andenes `cortinaAnden()`, oficina adosada, tráiler), `naveDientes()` (ventanales al norte, chimenea), `patioManiobras()` con `cajaSeca()`, `basculaCamiones()` (rampas, caseta elevada, pantalla de peso, semáforo, pluma) y `tanqueElevado()` (patas inclinadas, riostras en X, techo cónico, barandal). Ayudantes: `hastial()`, `muroLamina()`, `eolico()`. Revisadas en captura del catálogo.

@@ -1494,6 +1494,114 @@ export function kit(E, T, raiz) {
     return g;
   }
 
+  // ── Servicios: escuela, iglesia de barrio y catedral ────────────────────────────────────────────────────────
+  // Techo a dos aguas sobre una nave a lo largo de z: dos faldones y los hastiales al frente y atrás.
+  function dosAguas(w, d, y, alto, c, cm, p, z = 0) {
+    const a = Math.atan2(alto, w / 2), L = Math.hypot(w / 2, alto) + .3;
+    [-1, 1].forEach((s) => { const f = caja(L, .25, d + .6, c, 0, 0, z, p, LS); f.position.set(s * w / 4, y + alto / 2, z); f.rotation.z = -s * a; });
+    hastial(w, alto, 0, y, z + d / 2, 0, cm, p); hastial(w, alto, 0, y, z - d / 2, Math.PI, cm, p);
+  }
+  const cupula = (r, c, x, y, z, p) => T.malla(new THREE.SphereGeometry(r, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2), c, x, y, z, p);
+  function cruz(x, y, z, p, s = 1, c = 0x3a3c42) { caja(.12 * s, 1.4 * s, .12 * s, c, x, y, z, p, LS); caja(.8 * s, .12 * s, .12 * s, c, x, y + .9 * s, z, p, LS); }
+  function nino(x, z, p, i, pose = 'camina', ry = 0) { const g = grupo(x, 0, z, ry, p); g.scale.setScalar(.68); personaMW({ i, atuendo: i % 10, pose, p: g }); return g; }
+
+  function escuela({ x = 0, z = 0, ry = 0, p = raiz, r = semilla(19) } = {}) {
+    const g = grupo(x, 0, z, ry, p), W = 64, D = 50;
+    caja(W + 4, .06, D + 10, 0xb9b4aa, 0, 0, 3, g, LS); caja(W, .07, D, 0xd9cfc0, 0, 0, 0, g, LS);
+    // barda con portón y letrero genérico
+    [[-W / 2, -D / 2, W / 2, -D / 2], [W / 2, -D / 2, W / 2, D / 2], [-W / 2, -D / 2, -W / 2, D / 2], [-W / 2, D / 2, -3, D / 2], [3, D / 2, W / 2, D / 2]].forEach(([a, b, e, f]) => { const L = Math.hypot(e - a, f - b), m = caja(L, 2.2, .25, 0xf3e6cc, (a + e) / 2, 0, (b + f) / 2, g, LS); m.rotation.y = -Math.atan2(f - b, e - a); const t = caja(L, .15, .3, 0x2f6db0, (a + e) / 2, 2.2, (b + f) / 2, g, LS); t.rotation.y = m.rotation.y; });
+    [-3, 3].forEach((a) => caja(.6, 3.4, .6, 0x2f6db0, a, 0, D / 2, g, LS)); caja(6.6, .6, .5, 0x2f6db0, 0, 3.4, D / 2, g, LS); T.letrero('ESCUELA PRIMARIA', 5.6, .5, 0, 3.7, D / 2 + .26, 0, g, { fondo: null, color: '#ffffff' });
+    for (let a = -2.7; a < 2.8; a += .25) caja(.05, 2, .05, 0x3a3c42, a, 0, D / 2 + .1, g, LS);
+    // edificio de aulas en L, 2 pisos, con pasillo y barandal
+    const au = (L, cx, cz, ryA) => { const e = grupo(cx, 0, cz, ryA, g); cuerpo(L, 7, 8, 'depto', 0xf3e6cc, 0xc9553b, 0, 0, 0, e, 2); caja(L + .4, .5, 8.4, 0x2f6db0, 0, 7, 0, e, LS);
+      caja(L, .25, 2.2, 0xd9cfc0, 0, 3.5, 5.1, e, LS); caja(L + .2, .25, 2.4, 0x2f6db0, 0, 7.1, 5.2, e, LS); for (let a = -L / 2; a <= L / 2; a += 3) caja(.3, 7.1, .3, 0xf3e6cc, a, 0, 6.1, e, LS);
+      caja(L, .08, .08, 0x2f6db0, 0, 4.7, 6.15, e, LS); for (let a = -L / 2; a < L / 2; a += .3) caja(.04, 1.1, .04, 0x2f6db0, a, 3.75, 6.15, e, LS);
+      for (let a = -L / 2 + 2; a < L / 2; a += 6) { caja(1, 2.2, .05, 0x7a4a2e, a, 0, 4.02, e, LS); caja(1, 2.2, .05, 0x7a4a2e, a, 3.75, 4.02, e, LS); }
+      const es = grupo(L / 2 + 1.3, 0, 2, 0, e); for (let k = 0; k < 12; k++) caja(2, .29, .3, 0xd9cfc0, 0, k * .29, -k * .3 + 1.6, es, LS); return e; };
+    au(40, -6, -D / 2 + 5, 0); au(22, -W / 2 + 5, 4, Math.PI / 2);
+    T.letrero('DIRECCIÓN', 2.4, .5, -18, 2.6, -D / 2 + 9.05, 0, g, { fondo: '#2f6db0', color: '#ffffff' });
+    // techumbre de arco sobre la cancha de básquet
+    const tc = grupo(-4, 0, 3, 0, g), TW = 18, TD = 26; caja(TW - 2, .06, TD - 4, 0x3f8a33, 0, .07, 0, tc, LS);
+    caja(TW - 2.4, .02, .12, 0xf6f3ec, 0, .14, 0, tc, { liso: true, crudo: true }); T.malla(new THREE.RingGeometry(1.7, 1.82, 32), 0xf6f3ec, 0, .15, 0, tc, { crudo: true, rx: -Math.PI / 2 });
+    [-1, 1].forEach((s) => { const tb = grupo(0, 0, s * (TD / 2 - 2.6), s > 0 ? Math.PI : 0, tc); cil(.1, .1, 3, 0x5a5d63, 0, 0, -1, tb); caja(.1, .1, 1.2, 0x5a5d63, 0, 3, -.5, tb, LS); caja(1.8, 1.1, .06, 0xf4f1ea, 0, 2.9, .1, tb, LS); T.malla(new THREE.TorusGeometry(.23, .025, 4, 16), 0xe8513a, 0, 3.05, .4, tb, { rx: Math.PI / 2 }); });
+    for (let k = 0; k <= 4; k++) { const zc = -TD / 2 + k * TD / 4; [-1, 1].forEach((s) => caja(.4, 6, .4, 0x8f949a, s * TW / 2, 0, zc, tc, LS)); }
+    const arco = T.malla(new THREE.CylinderGeometry(TW / 2 + .3, TW / 2 + .3, TD + 1, 24, 1, true, -Math.PI / 2, Math.PI), 0xe3e6e8, 0, 6, 0, tc, { rx: Math.PI / 2 }); arco.scale.set(1, 1, .32); arco.material = arco.material.clone(); arco.material.side = THREE.DoubleSide;
+    // pista de atletismo ovalada con carriles y campo de pasto
+    const pk = grupo(18, 0, 5, 0, g), PR = 9, PL = 14;
+    const ova = (r, c, y) => { [-1, 1].forEach((s) => T.malla(new THREE.CircleGeometry(r, 32, s > 0 ? Math.PI : 0, Math.PI), c, 0, y, s * PL / 2, pk, { crudo: true, rx: -Math.PI / 2 })); caja(2 * r, .001, PL, c, 0, y, 0, pk, { liso: true, crudo: true }); };
+    ova(PR + 3, 0xc9553b, .08); ova(PR, 0x77ad4a, .09);
+    for (let k = 1; k < 4; k++) { const rr = PR + k * .75; [-1, 1].forEach((s) => { T.malla(new THREE.RingGeometry(rr - .04, rr + .04, 40, 1, s > 0 ? Math.PI : 0, Math.PI), 0xf6f3ec, 0, .1, s * PL / 2, pk, { crudo: true, rx: -Math.PI / 2 }); caja(.08, .02, PL, 0xf6f3ec, s * rr, .09, 0, pk, { liso: true, crudo: true }); }); }
+    [-1, 1].forEach((s) => { caja(.12, 2.2, .12, 0xf4f1ea, s * 3.6, 0, PL / 2 + PR - 2, pk, LS); caja(7.3, .12, .12, 0xf4f1ea, 0, 2.2, PL / 2 + PR - 2, pk, LS); });
+    // asta bandera, árboles y niños en el recreo
+    const ab = grupo(8, 0, D / 2 - 6, 0, g); caja(2, .4, 2, 0xd9cfc0, 0, 0, 0, ab, LS); cil(.07, .07, 9, 0xc9ced2, 0, .4, 0, ab); [0x3f8a33, 0xf4f1ea, 0xd8432c].forEach((c, k) => caja(.03, 1.1, .7, c, .05, 8, .35 + k * .7, ab, LS));
+    for (let i = 0; i < 6; i++) frondoso(-W / 2 + 4 + i * 4.5, D / 2 - 3, { s: .9, r, p: g });
+    for (let i = 0; i < 14; i++) nino(-12 + r() * 16, -6 + r() * 16, g, i, r() < .5 ? 'camina' : 'parado', r() * 6);
+    personaMW({ x: -2, z: 8, ry: Math.PI, i: 4, atuendo: 3, pose: 'senala', p: g });
+    return g;
+  }
+
+  function iglesiaBarrio({ x = 0, z = 0, ry = 0, p = raiz, c = 0xf0d9a8, r = semilla(23) } = {}) {
+    const g = grupo(x, 0, z, ry, p), W = 11, D = 26, H = 8, CANT = 0xd8c79a;
+    caja(W + 18, .06, D + 22, 0xb9b4aa, 0, 0, 0, g, LS);
+    // atrio con barda baja, reja y piso de cantera
+    caja(W + 14, .1, 12, 0xd8c7a8, 0, 0, D / 2 + 6, g, LS); for (let a = -W / 2 - 6.5; a < W / 2 + 7; a += 1.5) caja(.04, .11, 12, 0xc4b392, a, 0, D / 2 + 6, g, LS);
+    [-1, 1].forEach((s) => { caja(.4, .8, 12, c, s * (W / 2 + 7), 0, D / 2 + 6, g, LS); caja(W / 2 + 7 - 2, .8, .4, c, s * (W / 2 + 7 + 2) / 2, 0, D / 2 + 12, g, LS);
+      for (let a = 0; a < 12; a += .3) caja(.04, 1.1, .04, 0x3a3c42, s * (W / 2 + 7), .8, D / 2 + a, g, LS); caja(.8, 2.4, .8, CANT, s * 2, 0, D / 2 + 12, g, LS); esf(.35, CANT, s * 2, 2.6, D / 2 + 12, g); });
+    for (let i = 0; i < 4; i++) frondoso((i < 2 ? -1 : 1) * (W / 2 + 3.5), D / 2 + 3 + (i % 2) * 6, { s: 1, r, p: g, pal: i % 2 ? 'jacaranda' : 'verde' });
+    for (let i = 0; i < 2; i++) { const b = grupo((i ? 1 : -1) * 4, 0, D / 2 + 8, 0, g); caja(2, .45, .5, 0x8a5a3a, 0, 0, 0, b, LS); caja(2, .5, .08, 0x8a5a3a, 0, .45, -.22, b, LS); }
+    // nave con contrafuertes, ventanas altas y techo de dos aguas con teja
+    cuerpo(W, H, D, 'barda', c, 0xc9553b, 0, 0, 0, g); dosAguas(W, D, H, 3.2, 0xb4553b, c, g);
+    [-1, 1].forEach((s) => { for (let k = -D / 2 + 3; k < D / 2; k += 5) { caja(.8, H - 1, 1, tonoN(c, .9), s * (W / 2 + .4), 0, k, g, LS); caja(.05, 2.6, 1.1, 0x5a7f98, s * (W / 2 + .03), H - 4, k + 2.5, g, LS); } });
+    // fachada: portada de cantera con arco, rosetón, espadaña y cruz
+    const fz = D / 2 + .05; caja(4, 5, .3, CANT, 0, 0, fz, g, LS); caja(2.2, 3.4, .1, 0x6b3f26, 0, 0, fz + .16, g, LS);
+    T.malla(new THREE.TorusGeometry(1.1, .2, 6, 16, Math.PI), CANT, 0, 3.4, fz + .2, g); T.malla(new THREE.CircleGeometry(1.1, 16, 0, Math.PI), 0x6b3f26, 0, 3.4, fz + .17, g);
+    T.malla(new THREE.CircleGeometry(.9, 20), 0x5a7f98, 0, H - .6, fz + .02, g, { crudo: true }); T.malla(new THREE.TorusGeometry(.95, .14, 6, 20), CANT, 0, H - .6, fz + .05, g);
+    cruz(0, H + 3.2, fz - .2, g);
+    // campanario a un lado: cuerpo, campanario con 4 arcos y campana, cupulín y cruz
+    const ct = grupo(W / 2 + 1.6, 0, D / 2 - 2, 0, g), TH = 13; cuerpo(3.6, TH, 3.6, 'barda', c, 0xc9553b, 0, 0, 0, ct); caja(4, .3, 4, CANT, 0, TH, 0, ct, LS);
+    [[0, 1.81], [1.81, 0], [0, -1.81], [-1.81, 0]].forEach(([a, b]) => { caja(Math.abs(b) ? 1.8 : .1, 2.6, Math.abs(a) ? 1.8 : .1, 0x2b2b2e, a, TH + .5, b, ct, LS); });
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([s, t]) => caja(.9, 3.4, .9, c, s * 1.35, TH + .3, t * 1.35, ct, LS));
+    T.malla(new THREE.CylinderGeometry(.2, .55, .7, 12), 0xb08d3a, 0, TH + 2.1, 0, ct); caja(4, .3, 4, CANT, 0, TH + 3.7, 0, ct, LS); cupula(1.5, 0xe3a13a, 0, TH + 4, 0, ct); cruz(0, TH + 5.4, 0, ct, .7);
+    caja(.6, .9, .05, 0xf4f1ea, 0, 9.5, 1.83, ct, LS); // reloj
+    personaMW({ x: -2.5, z: D / 2 + 5, ry: Math.PI, i: 7, atuendo: 4, pose: 'camina', p: g }); personaMW({ x: 3, z: D / 2 + 9, ry: .4, i: 2, atuendo: 6, pose: 'parado', p: g });
+    return g;
+  }
+
+  function catedral({ x = 0, z = 0, ry = 0, p = raiz, c = 0xe8dcc4, r = semilla(31) } = {}) {
+    const g = grupo(x, 0, z, ry, p), W = 20, D = 52, H = 16, CANT = 0xcfbf98, AZ = 0xe3a13a;
+    caja(W + 44, .06, D + 40, 0xb9b4aa, 0, 0, 6, g, LS);
+    // atrio de cantera con reja, palmas y bancas
+    caja(W + 36, .12, 22, 0xd8c7a8, 0, 0, D / 2 + 11, g, LS); for (let a = -W / 2 - 17; a < W / 2 + 18; a += 2) caja(.05, .13, 22, 0xc4b392, a, 0, D / 2 + 11, g, LS);
+    for (let a = -W / 2 - 18; a <= W / 2 + 18; a += .4) if (Math.abs(a) > 4) caja(.05, 1.6, .05, 0x3a3c42, a, .1, D / 2 + 22, g, LS); caja(W + 36, .08, .08, 0x3a3c42, 0, 1.6, D / 2 + 22, g, LS);
+    [-1, 1].forEach((s) => { for (let k = 0; k < 3; k++) palma(s * (W / 2 + 6 + k * 4), D / 2 + 16, { s: 1.2, p: g }); caja(1, 3.4, 1, CANT, s * 4, 0, D / 2 + 22, g, LS); esf(.45, CANT, s * 4, 3.8, D / 2 + 22, g); });
+    // nave central con naves laterales más bajas y crucero
+    cuerpo(W, H, D, 'barda', c, 0xbcb3a0, 0, 0, 0, g); dosAguas(W, D, H, 4, 0xbcb3a0, c, g);
+    [-1, 1].forEach((s) => { cuerpo(6, H * .6, D - 14, 'barda', c, 0xbcb3a0, s * (W / 2 + 3), 0, -2, g); for (let k = -D / 2 + 9; k < D / 2 - 7; k += 6) { caja(.06, 3.4, 1.3, 0x5a7f98, s * (W / 2 + 6.03), 3.5, k, g, LS); caja(.06, 3.4, 1.3, 0x5a7f98, s * (W / 2 + .03), H * .6 + 1.5, k, g, LS); caja(1.2, H * .6 + 1, 1, tonoN(c, .9), s * (W / 2 + 6.5), 0, k + 3, g, LS); } });
+    const cz = -D / 2 + 14; cuerpo(W + 20, H, 12, 'barda', c, 0xbcb3a0, 0, 0, cz, g);
+    // cúpula sobre tambor octagonal con ventanas, linternilla y cruz
+    const cp = grupo(0, H + 1, cz, 0, g); T.malla(new THREE.CylinderGeometry(6.6, 6.6, 4.5, 8), c, 0, 2.25, 0, cp); T.malla(new THREE.CylinderGeometry(6.9, 6.9, .4, 8), CANT, 0, 4.6, 0, cp);
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + Math.PI / 8; const v = caja(1.4, 2.4, .1, 0x5a7f98, Math.sin(a) * 6.15, 1, Math.cos(a) * 6.15, cp, LS); v.rotation.y = a; }
+    cupula(6.4, AZ, 0, 4.8, 0, cp); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, n = T.malla(new THREE.TorusGeometry(6.45, .14, 4, 24, Math.PI / 2), 0xf4f1ea, 0, 4.8, 0, cp, { crudo: true }); n.rotation.set(0, a, Math.PI / 2, 'YXZ'); }
+    cil(1.2, 1.2, 2.2, c, 0, 11, 0, cp); cupula(1.3, AZ, 0, 13.2, 0, cp); cruz(0, 14.4, 0, cp, 1.1);
+    // fachada: portada de cantera de 2 cuerpos con 3 accesos, rosetón y remate
+    const fz = D / 2 + .05; caja(12, H + 3, .6, CANT, 0, 0, fz, g, LS); hastial(12, 4, 0, H + 3, fz + .31, 0, CANT, g); cruz(0, H + 7, fz, g, 1.2);
+    [-3.8, 0, 3.8].forEach((a, k) => { const w2 = k === 1 ? 1.5 : 1; caja(w2 * 2, k === 1 ? 5.5 : 4, .1, 0x5a3424, a, 0, fz + .31, g, LS); T.malla(new THREE.TorusGeometry(w2, .22, 6, 16, Math.PI), CANT, a, k === 1 ? 5.5 : 4, fz + .35, g); T.malla(new THREE.CircleGeometry(w2, 16, 0, Math.PI), 0x5a3424, a, k === 1 ? 5.5 : 4, fz + .32, g); });
+    [-1, 1].forEach((s) => [0, 1].forEach((k) => cil(.3, .3, 6, CANT, s * 2.3, k * 8, fz + .5, g))); caja(12.4, .4, 1, CANT, 0, 7.6, fz + .2, g, LS);
+    T.malla(new THREE.CircleGeometry(1.6, 24), 0x5a7f98, 0, 11.5, fz + .32, g, { crudo: true }); T.malla(new THREE.TorusGeometry(1.7, .25, 6, 24), CANT, 0, 11.5, fz + .36, g);
+    T.malla(new THREE.CircleGeometry(1, 20), 0xf4f1ea, 0, H + 1.4, fz + .32, g); caja(.08, .7, .04, 0x2b2b2e, 0, H + 1.4, fz + .34, g, LS);
+    // dos torres de 3 cuerpos con arcos, balaustrada, cupulín con azulejo y cruz
+    [-1, 1].forEach((s) => { const t = grupo(s * (W / 2 + 1.5), 0, D / 2 - 3.5, 0, g), TW = 7.5, B = H + 4;
+      cuerpo(TW, B, TW, 'barda', c, 0xbcb3a0, 0, 0, 0, t); caja(TW + .6, .5, TW + .6, CANT, 0, B, 0, t, LS);
+      [[TW * .82, 6.5], [TW * .62, 5.5]].forEach(([w2, h2], k) => { const y0 = B + .5 + (k ? 7 : 0);
+        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => caja(w2 * .22, h2, w2 * .22, c, a * w2 * .39, y0, b * w2 * .39, t, LS));
+        [[0, 1], [1, 0], [0, -1], [-1, 0]].forEach(([a, b]) => { const op = caja(Math.abs(b) ? w2 * .55 : .1, h2 - 1.2, Math.abs(a) ? w2 * .55 : .1, 0x2b2b2e, a * w2 * .48, y0, b * w2 * .48, t, LS); const ar = T.malla(new THREE.TorusGeometry(w2 * .28, .15, 6, 12, Math.PI), CANT, a * w2 * .5, y0 + h2 - 1.2, b * w2 * .5, t); ar.rotation.y = a ? Math.PI / 2 : 0; });
+        caja(w2 * .55, h2 - 1.6, w2 * .55, tonoN(c, .85), 0, y0, 0, t, LS); T.malla(new THREE.CylinderGeometry(.25, .7, .9, 12), 0xb08d3a, 0, y0 + h2 - 1.8, 0, t);
+        caja(w2 + .4, .4, w2 + .4, CANT, 0, y0 + h2, 0, t, LS); for (let q = -w2 / 2; q <= w2 / 2; q += .5) [[q, w2 / 2], [q, -w2 / 2], [w2 / 2, q], [-w2 / 2, q]].forEach(([a, b]) => cil(.08, .1, .6, CANT, a, y0 + h2 + .4, b, t)); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => esf(.3, CANT, a * w2 / 2, y0 + h2 + 1.1, b * w2 / 2, t)); });
+      const yc = B + .5 + 7 + 5.9; T.malla(new THREE.CylinderGeometry(1.9, 2.1, 1.4, 8), c, 0, yc + .7, 0, t); cupula(2, AZ, 0, yc + 1.4, 0, t); cil(.4, .4, 1, c, 0, yc + 3.3, 0, t); cruz(0, yc + 4.3, 0, t, .9); });
+    for (let i = 0; i < 12; i++) personaMW({ x: (r() - .5) * 30, z: D / 2 + 4 + r() * 16, ry: r() * 6, i, atuendo: i % 10, pose: r() < .6 ? 'camina' : 'parado', p: g });
+    return g;
+  }
+
   // ── Manzana: lotes alrededor del perímetro, frente a la calle, con patios al centro ─────────────────────────
   function manzana({ x0, z0, x1, z1, r = Math.random, p = raiz, mezcla = .15, evitar = () => false, especial = null }) {
     const w = x1 - x0, d = z1 - z0, hondo = Math.min(13, d / 2 - .2);
@@ -1516,5 +1624,5 @@ export function kit(E, T, raiz) {
     });
   }
 
-  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera, llanta, pilaLlantas, carrito, sombrilla, tallerMecanico, plazaComercial, supermercado, restauranteTerraza, motel, hastial, muroLamina, cortinaAnden, eolico, NAVES, naveIndustrial, naveDientes, cajaSeca, patioManiobras, basculaCamiones, tanqueElevado, celosia, aislador, torreAltaTension, cable, lineaAltaTension, transformador, subestacion, subestacionConLinea, silo, tolva, siloTolvas, concertina, bardaPerimetral, tarima, pilaTarimas, rolloCarton, tambo, contenedorBasura, patioMateriales };
+  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera, llanta, pilaLlantas, carrito, sombrilla, tallerMecanico, plazaComercial, supermercado, restauranteTerraza, motel, hastial, muroLamina, cortinaAnden, eolico, NAVES, naveIndustrial, naveDientes, cajaSeca, patioManiobras, basculaCamiones, tanqueElevado, celosia, aislador, torreAltaTension, cable, lineaAltaTension, transformador, subestacion, subestacionConLinea, silo, tolva, siloTolvas, concertina, bardaPerimetral, tarima, pilaTarimas, rolloCarton, tambo, contenedorBasura, patioMateriales, dosAguas, cupula, cruz, nino, escuela, iglesiaBarrio, catedral };
 }
