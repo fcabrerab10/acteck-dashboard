@@ -55,107 +55,106 @@ export default function HojaCotizacion({ cotizacion, armado, datos, sensible, pe
   };
   const copiar = async () => { try { await navigator.clipboard.writeText(texto); toast.ok('Texto copiado'); } catch { toast.error('No se pudo copiar'); } };
 
-  const h3 = { fontFamily: TYPO.fontDisplay, fontSize: 12.5, fontWeight: 600, color: theme.text, margin: '18px 4px 8px' };
-  const g2 = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, padding: '0 4px' };
-  const alto = { height: 40, fontSize: 14 };
-  const caja = { margin: '12px 4px 0', background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 14, padding: '10px 12px' };
-  const ren = { display: 'flex', justifyContent: 'space-between', gap: 12, padding: '5px 0', fontSize: 12.5, color: theme.text, fontVariantNumeric: 'tabular-nums' };
+  // Compacto (Fernando, 2026-12-08): dos columnas —lo que se pidió | precio y propuesta—, campos de 32 px y sin textos de ayuda.
+  const h3 = { fontFamily: TYPO.fontDisplay, fontSize: 10.5, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: theme.textMuted, margin: '10px 0 5px' };
+  const g = (min) => ({ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(${min}px, 1fr))`, gap: 6 });
+  const alto = { height: 32, fontSize: 12.5 };
+  const caja = { marginTop: 6, background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 10, padding: '6px 10px' };
+  const ren = { display: 'flex', justifyContent: 'space-between', gap: 10, padding: '2px 0', fontSize: 12, color: theme.text, fontVariantNumeric: 'tabular-nums' };
+  const N = (props) => <CampoNumero ancho="100%" alto={32} {...props} />;
 
   // Se edita EN la lista (debajo del renglón), no en una tarjeta lateral: Fernando, 2026-12-08.
   return (
-    <div style={{ padding: '12px 10px 16px', fontFamily: TYPO.fontText, textAlign: 'left', maxWidth: 980 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, padding: '0 4px 10px' }}>
-        <div><div style={{ fontFamily: TYPO.fontDisplay, fontSize: 15, fontWeight: 600, color: theme.text }}>{nuevo ? 'Nueva cotización' : `Editar cotización ${c.folio || ''}`.trim()}</div><div style={{ fontSize: 11.5, color: theme.textMuted }}>{nuevo ? 'Lo que el cliente pidió y se le solicita a DECME' : vig.texto}</div></div>
-        <Boton size="md" icon={X} onClick={onClose}>Cerrar</Boton>
-      </div>
-      <div style={g2}>
-        <Campo label="Cliente"><Entrada valor={c.cliente} onChange={set('cliente')} placeholder="CVA, CT, PCH…" style={alto} /></Campo>
-        <Campo label="Folio (número de cotización)"><Entrada valor={c.folio} onChange={set('folio')} style={alto} /></Campo>
-        <Campo label="Fecha"><Entrada tipo="date" valor={c.fecha} onChange={set('fecha')} style={alto} /></Campo>
-        <Campo label="Piezas"><CampoNumero value={c.equipos} onChange={set('equipos')} ancho="100%" alto={40} /></Campo>
-        <Campo label="Vendedor"><Entrada valor={c.vendedor} onChange={set('vendedor')} style={alto} /></Campo>
-      </div>
-      {!!clientes.length && !c.cliente && (
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', padding: '8px 4px 0' }}>{clientes.map((x) => <Pill key={x} tone="blue" onClick={() => set('cliente')(x)} style={{ padding: '6px 12px' }}>{x}</Pill>)}</div>
-      )}
-
-      <div style={h3}>Qué se pidió</div>
-      <div style={{ padding: '0 4px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <Campo label="Modelo de lista"><Selector valor={c.sku_modelo} onChange={elegirModelo} opciones={opcModelos} style={alto} /></Campo>
-        <Campo label="Descripción" hint="Tal como se pidió. Al pasar a las características se llenan las que falten."><AreaTexto valor={c.descripcion} onChange={set('descripcion')} filas={3} placeholder="Ryzen 5 3400G 16GB DDR4 SSD 500GB A520 W11 Home Rex Pro" /></Campo>
-      </div>
-      <div style={{ ...g2, marginTop: 10 }} onFocus={leerDescripcion}>
-        {CARACTERISTICAS.map((k) => (
-          <Campo key={k.id} label={k.label}><Entrada valor={car[k.id]} onChange={(v) => setCar((x) => ({ ...x, [k.id]: v }))} style={alto} /></Campo>
-        ))}
-      </div>
-      <div style={{ padding: '6px 4px 0', fontSize: 10.5, color: theme.textMuted }}>Con estas características se deduce cuánto vale cada componente: escríbelas igual entre cotizaciones («16 GB DDR4», «SSD 500 GB»).</div>
-
-      {sensible && (<>
-        <div style={h3}>Lo que contestó DECME</div>
-        <div style={g2}>
-          <Campo label="Precio por equipo · con IVA"><CampoNumero value={c.precio_decme_iva} onChange={(v) => set('precio_decme_iva')(v || null)} decimales={2} ancho="100%" alto={40} placeholder="sin precio" /></Campo>
-          <Campo label="Licencia aparte · con IVA"><CampoNumero value={c.licencia_iva} onChange={(v) => set('licencia_iva')(v || null)} decimales={2} ancho="100%" alto={40} placeholder="incluida" /></Campo>
-          <Campo label="Vigencia (días)"><CampoNumero value={c.vigencia_dias} onChange={(v) => set('vigencia_dias')(v || VIGENCIA_DIAS)} ancho="100%" alto={40} /></Campo>
-          <Campo label="Margen %" hint="sobre el precio"><CampoNumero value={c.margen_pct} onChange={set('margen_pct')} decimales={1} ancho="100%" alto={40} acento /></Campo>
+    <div style={{ padding: '8px 12px 10px', fontFamily: TYPO.fontText, textAlign: 'left' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 330px), 1fr))', gap: '0 18px', alignItems: 'start' }}>
+        <div style={{ minWidth: 0 }}>
+          <div style={{ ...h3, marginTop: 2 }}>{nuevo ? 'Nueva cotización · qué se pidió' : `Cotización ${c.folio || ''} · qué se pidió`}</div>
+          <div style={g(96)}>
+            <Campo label="Cliente"><Entrada valor={c.cliente} onChange={set('cliente')} placeholder="CVA, CT…" style={alto} /></Campo>
+            <Campo label="Folio"><Entrada valor={c.folio} onChange={set('folio')} style={alto} /></Campo>
+            <Campo label="Fecha"><Entrada tipo="date" valor={c.fecha} onChange={set('fecha')} style={alto} /></Campo>
+            <Campo label="Piezas"><N value={c.equipos} onChange={set('equipos')} /></Campo>
+            <Campo label="Vendedor"><Entrada valor={c.vendedor} onChange={set('vendedor')} style={alto} /></Campo>
+          </div>
+          {!!clientes.length && !c.cliente && (
+            <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', paddingTop: 5 }}>{clientes.map((x) => <Pill key={x} tone="blue" size="xs" onClick={() => set('cliente')(x)}>{x}</Pill>)}</div>
+          )}
+          <div style={{ ...g(200), marginTop: 6 }}>
+            <Campo label="Modelo de lista"><Selector valor={c.sku_modelo} onChange={elegirModelo} opciones={opcModelos} style={alto} /></Campo>
+          </div>
+          <div style={{ marginTop: 6 }}><Campo label="Descripción"><AreaTexto valor={c.descripcion} onChange={set('descripcion')} filas={2} placeholder="Ryzen 5 3400G 16GB DDR4 SSD 500GB A520 W11 Home Rex Pro" style={{ fontSize: 12, padding: '5px 8px', maxHeight: 96 }} /></Campo></div>
+          <div style={{ ...g(92), marginTop: 6 }} onFocus={leerDescripcion} title="Con estas características se deduce cuánto vale cada componente: escríbelas igual entre cotizaciones.">
+            {CARACTERISTICAS.map((k) => (
+              <Campo key={k.id} label={k.label}><Entrada valor={car[k.id]} onChange={(v) => setCar((x) => ({ ...x, [k.id]: v }))} style={alto} /></Campo>
+            ))}
+          </div>
         </div>
-        <div style={caja}>
-          {n.costo == null ? (
-            <div style={{ fontSize: 12.5, color: theme.text }}>
-              {est ? <><b>Estimado: {money(est.costo)} de costo sin IVA</b><div style={{ fontSize: 11, color: theme.textMuted, marginTop: 2 }}>{est.base} Confianza {est.confianza}.</div></> : <span style={{ color: theme.textMuted }}>Sin precio de DECME todavía. No hay una configuración comparable para estimarlo.</span>}
+
+        <div style={{ minWidth: 0 }}>
+          {sensible && (<>
+            <div style={{ ...h3, marginTop: 2 }}>Lo que contestó DECME · con IVA</div>
+            <div style={g(88)}>
+              <Campo label="Por equipo"><N value={c.precio_decme_iva} onChange={(v) => set('precio_decme_iva')(v || null)} decimales={2} placeholder="sin precio" /></Campo>
+              <Campo label="Licencia aparte"><N value={c.licencia_iva} onChange={(v) => set('licencia_iva')(v || null)} decimales={2} placeholder="incluida" /></Campo>
+              <Campo label="Vigencia (días)"><N value={c.vigencia_dias} onChange={(v) => set('vigencia_dias')(v || VIGENCIA_DIAS)} /></Campo>
+              <Campo label="Margen %"><N value={c.margen_pct} onChange={set('margen_pct')} decimales={1} acento /></Campo>
             </div>
-          ) : (<>
-            <div style={ren}><span>Costo sin IVA{n.costoLicencia ? ` (equipo ${money(n.costoEquipo)} + licencia ${money(n.costoLicencia)})` : ''}</span><span>{money(n.costo)}</span></div>
-            <div style={ren}><span>Margen {n.margen} %</span><span>{money(n.utilidad)} por equipo</span></div>
-            <div style={{ ...ren, borderTop: `1px solid ${theme.border}`, marginTop: 4, paddingTop: 9, fontSize: 14 }}><b>Precio al cliente · sin IVA</b><b>{money(n.precio)}</b></div>
-            <div style={{ ...ren, color: theme.textMuted, fontSize: 11.5 }}><span>con IVA {money(n.precio * IVA)}</span><span>{n.equipos ? `${int(n.equipos)} piezas · ${money(n.total)} · utilidad ${money(n.utilidadTotal)}` : 'faltan las piezas'}</span></div>
+            <div style={caja}>
+              {n.costo == null ? (
+                <div style={{ fontSize: 12, color: theme.text }}>
+                  {est ? <><b>Estimado: {money(est.costo)} de costo sin IVA</b><div style={{ fontSize: 10.5, color: theme.textMuted }}>{est.base} Confianza {est.confianza}.</div></> : <span style={{ color: theme.textMuted }}>Sin precio de DECME ni configuración comparable para estimarlo.</span>}
+                </div>
+              ) : (<>
+                <div style={ren}><span>Costo sin IVA{n.costoLicencia ? ` (${money(n.costoEquipo)} + lic. ${money(n.costoLicencia)})` : ''}</span><span>{money(n.costo)}</span></div>
+                <div style={{ ...ren, fontSize: 13.5 }}><b>Precio al cliente · sin IVA · {n.margen} %</b><b>{money(n.precio)}</b></div>
+                <div style={{ ...ren, color: theme.textMuted, fontSize: 10.5 }}><span>{money(n.utilidad)} por equipo · con IVA {money(n.precio * IVA)}</span><span>{n.equipos ? `${int(n.equipos)} pz · ${money(n.total)} · utilidad ${money(n.utilidadTotal)}` : 'faltan las piezas'}</span></div>
+              </>)}
+            </div>
+            {n.costo != null && (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 4, marginTop: 6 }} title="Cómo queda el precio sin IVA según el margen. Toca uno para ponerlo.">
+                {ESCALERA.map((m) => {
+                  const on = Number(c.margen_pct) === m, precio = n.costo / (1 - m / 100);
+                  return (
+                    <button key={m} type="button" onClick={() => set('margen_pct')(m)} style={{ textAlign: 'left', border: `1px solid ${on ? theme.accent : theme.border}`, borderRadius: 8, padding: '3px 7px', cursor: 'pointer', background: on ? `${theme.accent}22` : 'transparent', color: theme.text, fontVariantNumeric: 'tabular-nums', lineHeight: 1.25, minWidth: 0 }}>
+                      <span style={{ display: 'block', fontSize: 10, color: on ? theme.accent : theme.textMuted }}>{m} %</span>
+                      <b style={{ fontSize: 12 }}>{money(precio)}</b>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {historial.length > 1 && (
+              <div style={{ ...caja, fontSize: 11.5 }}>
+                <div style={{ fontSize: 10, color: theme.textMuted }}>Precios que ha dado DECME (con IVA)</div>
+                {historial.map((h) => <div key={h.id} style={ren}><span>{fechaCorta(h.fecha)}</span><span>{money(h.precio_iva)}{h.licencia_iva ? ` + ${money(h.licencia_iva)}` : ''}</span></div>)}
+              </div>
+            )}
           </>)}
-        </div>
-        {n.costo != null && (
-          <div style={caja}>
-            <div style={{ fontSize: 10.5, color: theme.textMuted, marginBottom: 6 }}>Cómo queda el precio sin IVA según el margen · toca uno para ponerlo</div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(96px, 1fr))', gap: 6 }}>
-              {ESCALERA.map((m) => {
-                const on = Number(c.margen_pct) === m, precio = n.costo / (1 - m / 100);
-                return (
-                  <button key={m} type="button" onClick={() => set('margen_pct')(m)} style={{ textAlign: 'left', border: `1px solid ${on ? theme.accent : theme.border}`, borderRadius: 10, padding: '6px 9px', minHeight: 44, cursor: 'pointer', background: on ? `${theme.accent}22` : 'transparent', color: theme.text, fontVariantNumeric: 'tabular-nums' }}>
-                    <span style={{ display: 'block', fontSize: 10.5, color: on ? theme.accent : theme.textMuted }}>{m} % · +{money(precio - n.costo)}</span>
-                    <b style={{ fontSize: 13 }}>{money(precio)}</b>
-                  </button>
-                );
-              })}
-            </div>
+          {!!texto && (<>
+            <div style={h3}>Propuesta para el cliente</div>
+            <div style={{ ...caja, marginTop: 0, whiteSpace: 'pre-wrap', fontSize: 11.5, color: theme.text, lineHeight: 1.4, maxHeight: 118, overflowY: 'auto' }}>{texto}</div>
+          </>)}
+          {sensible && n.costo != null && !texto && <div style={{ paddingTop: 6, fontSize: 10.5, color: theme.textMuted }}>Con margen aparece aquí el texto de la propuesta para el cliente.</div>}
+          <div style={h3}>Seguimiento</div>
+          <div style={{ overflowX: 'auto', paddingBottom: 6 }}><Segmented value={estadoVisible} onChange={cambiarEstado} options={ESTADOS} /></div>
+          <div style={g(104)}>
+            <Campo label="Orden de compra"><Entrada valor={c.oc} onChange={set('oc')} style={alto} /></Campo>
+            <Campo label="Fabricación"><Entrada valor={c.fabricacion} onChange={set('fabricacion')} style={alto} /></Campo>
+            <Campo label="Guía"><Entrada valor={c.guia} onChange={set('guia')} style={alto} /></Campo>
           </div>
-        )}
-        {historial.length > 1 && (
-          <div style={{ ...caja, fontSize: 12 }}>
-            <div style={{ fontSize: 10.5, color: theme.textMuted, marginBottom: 4 }}>Precios que ha dado DECME (con IVA)</div>
-            {historial.map((h) => <div key={h.id} style={ren}><span>{fechaCorta(h.fecha)}</span><span>{money(h.precio_iva)}{h.licencia_iva ? ` + ${money(h.licencia_iva)}` : ''}</span></div>)}
-          </div>
-        )}
-      </>)}
-
-      {sensible && n.costo != null && !texto && <div style={{ padding: '10px 4px 0', fontSize: 11.5, color: theme.textMuted }}>Pon el margen y aquí queda el texto de la propuesta para el cliente, sin IVA.</div>}
-      {!!texto && (<>
-        <div style={h3}>Propuesta para el cliente</div>
-        <div style={{ ...caja, marginTop: 0, whiteSpace: 'pre-wrap', fontSize: 12.5, color: theme.text, lineHeight: 1.5 }}>{texto}</div>
-        <div style={{ display: 'flex', gap: 8, padding: '8px 4px 0', flexWrap: 'wrap' }}>
-          <Boton size="md" icon={Copy} onClick={copiar} style={{ height: 40 }}>Copiar texto</Boton>
-          {etapaCot(c) === 'cotizada' && <Boton size="md" icon={Send} disabled={ocupado} onClick={() => guardar({ estado: 'enviada', enviada_at: new Date().toISOString() })} style={{ height: 40 }}>Guardar y marcar enviada</Boton>}
+          <div style={{ marginTop: 6 }}><Campo label="Notas"><AreaTexto valor={c.notas} onChange={set('notas')} filas={1} style={{ fontSize: 12, padding: '5px 8px' }} /></Campo></div>
         </div>
-      </>)}
-
-      <div style={h3}>Seguimiento</div>
-      <div style={{ padding: '0 4px 10px', overflowX: 'auto' }}><Segmented size="md" value={estadoVisible} onChange={cambiarEstado} options={ESTADOS} /></div>
-      <div style={g2}>
-        <Campo label="Orden de compra" hint="con OC la cotización queda ganada"><Entrada valor={c.oc} onChange={set('oc')} style={alto} /></Campo>
-        <Campo label="Fabricación"><Entrada valor={c.fabricacion} onChange={set('fabricacion')} style={alto} /></Campo>
-        <Campo label="Guía"><Entrada valor={c.guia} onChange={set('guia')} style={alto} /></Campo>
       </div>
-      <div style={{ padding: '12px 4px 0' }}><Campo label="Notas"><AreaTexto valor={c.notas} onChange={set('notas')} filas={2} /></Campo></div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '18px 4px 0' }}>
-        {nuevo ? <span /> : <Boton peligro size="md" icon={Trash2} disabled={ocupado} onClick={borrar} style={{ height: 44 }}>Eliminar</Boton>}
-        <Boton primario size="md" disabled={ocupado} onClick={() => guardar()} style={{ height: 44, padding: '0 24px' }}>{ocupado ? 'Guardando…' : 'Guardar'}</Boton>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6, paddingTop: 10, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: 6 }}>
+          {!nuevo && <Boton peligro icon={Trash2} disabled={ocupado} onClick={borrar}>Eliminar</Boton>}
+          <Boton icon={X} onClick={onClose}>Cerrar</Boton>
+        </div>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          {!!texto && <Boton icon={Copy} onClick={copiar}>Copiar texto</Boton>}
+          {!!texto && etapaCot(c) === 'cotizada' && <Boton icon={Send} disabled={ocupado} onClick={() => guardar({ estado: 'enviada', enviada_at: new Date().toISOString() })}>Guardar y marcar enviada</Boton>}
+          <Boton primario disabled={ocupado} onClick={() => guardar()} style={{ padding: '0 20px' }}>{ocupado ? 'Guardando…' : 'Guardar'}</Boton>
+        </div>
       </div>
     </div>
   );
