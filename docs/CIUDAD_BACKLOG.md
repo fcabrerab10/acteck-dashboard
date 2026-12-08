@@ -139,7 +139,7 @@ Reglas de cada corrida de esta etapa:
 - [x] (4.28.38) Playa con palapas y lanchas
 
 **Gente**
-- [ ] Peatones en más poses (con bolsa, con perro, con carriola, en bici)
+- [x] (4.28.39) Peatones en más poses (con bolsa, con perro, con carriola, en bici)
 - [ ] Vendedores ambulantes y trabajadores con chaleco y casco
 
 ### Etapa 9 · Vista pintada estilo Mini World (aprobada por Fernando 2026-12-07; base en 4.24.0)
@@ -847,6 +847,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-08 02:05 · v4.28.39 · Catálogo 3D, «Personas» (1 tarjeta más): pose `empuja` en `personaMW()`, `bolsa()` (del mandado tejida a rayas o de tienda), `perro()` (4 tallas, orejas paradas o caídas, manchas, collar), `carriola()` con capota, `peaton({ con: 'bolsa'|'tienda'|'perro'|'carriola'|'bici' })` con correa de `cabo()` y la escena `paseoPeatones()` (banqueta con ciclovía junto a un parque, perros callejeros). Revisada en Chrome sin ventana en los 7 estilos sin errores.
 - 2026-12-08 02:02 · v4.28.38 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más; cierra el Puerto): `palapa()` (postes de palma, techo de hoja en dos capas con fleco, mesa y bancos opcionales), `lancha()` (panga con casco de `cascoBuque()`, bancas, motor fuera de borda, toldo y pasajeros opcionales) y la escena `playa()` (arena seca y mojada, tres filas de olas, palmeras, palapas con camastros, enramada-restaurante con mesas, barra y refri, pangas varadas, una con turistas y otra fondeada, salvavidas, sombrillas, bañistas y castillo de arena). Revisada en Chrome sin ventana en los 7 estilos sin errores.
 - 2026-12-08 01:59 · v4.28.37 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más; Puerto): `faro()` (torre cónica con franjas, ventanitas, balcón con barandal, linterna de vidrio encendida, cúpula y casita del farero opcional), `tetrapodo()` de concreto, `rompeolas()` (talud de roca, coraza de tetrápodos con oleaje, muro de coronamiento con andador y luminarias, morro redondo con faro) y la escena `bocanaPuerto()` (dos rompeolas con faro rojo y verde, faro grande en tierra, remolcador y lancha entrando). Revisada en Chrome sin ventana en los 7 estilos sin errores.
 - 2026-12-08 01:56 · v4.28.36 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más; Puerto): `bita()` de hongo, `defensaMuelle()` (cono de hule con panel de acero colgado de la cara), `cabo()` entre dos puntos, `escalerilla()`, `muelle()` (losa con juntas, cordón rayado, defensas y bitas cada 12 m, dos vías de grúa con rieles, topes y anclajes, torres de luz) y la escena `muelleAtraque()` (portacontenedores amarrado con cabos de proa, popa y springs, tractocamiones y estibadores). Revisada en Chrome sin ventana en los 7 estilos sin errores.

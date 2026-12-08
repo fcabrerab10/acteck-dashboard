@@ -425,7 +425,7 @@ export function kit(E, T, raiz) {
     [-1, 1].forEach((s) => {
       const sh = grupo(s * .22, ys, 0, 0, g); sh.rotation.z = s * .1;
       let ax = 0, ex = 0;
-      if (cam) ax = s > 0 ? -.4 : .4; if (sent) { ax = -.55; ex = -.9; } if (carga) { ax = -.95; ex = -.55; }
+      if (cam) ax = s > 0 ? -.4 : .4; if (sent) { ax = -.55; ex = -.9; } if (carga) { ax = -.95; ex = -.55; } if (pose === 'empuja') { ax = -1; ex = -.25; }
       if (telefono && s > 0) { ax = -.35; ex = -2.45; sh.rotation.z = .35; } if (senala && s > 0) { ax = -1.45; sh.rotation.z = .25; }
       sh.rotation.x = ax; caja(.1, .3, .11, A.vestido ? piel : A.c, 0, -.3, 0, sh, LS);
       const el = grupo(0, -.3, 0, 0, sh); el.rotation.x = ex; caja(.09, .27, .1, A.vestido ? piel : A.c, 0, -.27, 0, el, LS); esf(.055, piel, 0, -.31, 0, el, cp);
@@ -2987,5 +2987,54 @@ export function kit(E, T, raiz) {
     const cs = grupo(4, 0, -9, 0, g); cil(.7, .9, .6, 0xe0c890, 0, 0, 0, cs); cil(.35, .45, .5, 0xe0c890, 0, .6, 0, cs); caja(.2, .3, .2, 0xe0c890, .5, .6, .3, cs, LS); caja(.03, .3, .03, 0xd8432c, 0, 1.1, 0, cs, LS);
     return g;
   }
-  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera, llanta, pilaLlantas, carrito, sombrilla, tallerMecanico, plazaComercial, supermercado, restauranteTerraza, motel, hastial, muroLamina, cortinaAnden, eolico, NAVES, naveIndustrial, naveDientes, cajaSeca, patioManiobras, basculaCamiones, tanqueElevado, celosia, aislador, torreAltaTension, cable, lineaAltaTension, transformador, subestacion, subestacionConLinea, silo, tolva, siloTolvas, concertina, bardaPerimetral, tarima, pilaTarimas, rolloCarton, tambo, contenedorBasura, patioMateriales, dosAguas, cupula, cruz, nino, escuela, iglesiaBarrio, catedral, torreta, ambulancia, patrulla, camionBomberos, hospital, estacionBomberos, estacionPolicia, cipres, tumba, panteon, kiosco, fuente, bancaHierro, farolPlaza, columpios, resbaladilla, subeBaja, aparatoGym, parque, plazaPrincipal, camastro, sillaSalvavidas, nadador, alberca, anillo, torreLuz, estadio, aro, canchaBasquet, canchaPadel, gradita, unidadDeportiva, luminaria, muroJersey, defensa, carrilesX, puenteVehicular, periferico, vagonLigero, trenLigero, vagonCarga, locomotora, viaTren, camionUrbano, parabus, estacionBRT, estacionamientoPisos, escaleraRecta, puentePeatonal, losa, casetaCobro, senal, tope, boyas, rejilla, bocaTormenta, cruceSenalizado, matojo, escombro, terrenoBaldio, mata, surcos, tractor, espantapajaros, sembradio, encino, eucalipto, bosqueEncinos, huizache, mezquite, nopal, agave, semidesierto, sauce, carrizo, rioCanal, presa, roca, cerro, maleta, camionForaneo, andenCentral, camionCarga, patioFletes, cono, camilla, ambulanciaMW, patrullaMW, atencionEmergencia, tubo, ruedaDelgada, conductor, bicicleta, motoMW, motocarro, repartoColonia, gruaTorre, retroexcavadora, obraConstruccion, plumaCruce, crucePaso, CONT, contenedorMar, tractoChasis, gruaRTG, straddleCarrier, patioContenedores, cascoBuque, castillo, chimenea, portacontenedores, granelero, remolcador, espuma, buquesPuerto, bita, defensaMuelle, cabo, escalerilla, muelle, muelleAtraque, faro, tetrapodo, rompeolas, bocanaPuerto, palapa, lancha, playa };
+  // ── Gente: peatones con bolsa, con perro, con carriola y en bici ─────────────────────────────────────────────
+  // Bolsa del mandado (tejida a rayas) o bolsa de tienda con asas, colgando de la mano
+  function bolsa(x, y, z, p, { tipo = 'mandado', c = 0xd8432c } = {}) {
+    const g = grupo(x, y, z, 0, p);
+    if (tipo === 'mandado') { caja(.32, .3, .16, c, 0, -.42, 0, g, LS); for (let k = 0; k < 3; k++) caja(.33, .03, .17, 0xf4f1ea, 0, -.37 + k * .09, 0, g, { liso: true }); esf(.07, 0x3f8a33, .06, -.1, 0, g); esf(.06, 0xf2c23a, -.06, -.11, .02, g); }
+    else { caja(.26, .32, .1, c, 0, -.44, 0, g, LS); caja(.2, .08, .005, 0xf4f1ea, 0, -.3, .052, g, { liso: true }); }
+    [-.07, .07].forEach((a) => caja(.02, .14, .02, osc(c, .7), a, -.13, 0, g, { liso: true })); return g;
+  }
+  // Perro: cuerpo, patas, cabeza con hocico y orejas, cola levantada; collar rojo. `t` = talla (0.6 chico – 1.2 grande)
+  function perro(x, z, ry, p, { c = 0xb07a4a, t = 1, manchas, orejas = 'caidas' } = {}) {
+    const g = grupo(x, 0, z, ry, p), Y = .32 * t; caja(.22 * t, .2 * t, .5 * t, c, 0, Y, 0, g, LS);
+    if (manchas) { caja(.225 * t, .1 * t, .18 * t, manchas, 0, Y + .1 * t, -.05 * t, g, { liso: true }); }
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b], k) => { const l = caja(.06 * t, Y, .07 * t, c, a * .07 * t, 0, b * .19 * t, g, LS); l.rotation.x = (k % 2 ? .25 : -.25) * (b); });
+    const cab = grupo(0, Y + .2 * t, .3 * t, 0, g); caja(.17 * t, .17 * t, .17 * t, c, 0, -.05 * t, 0, cab, LS); caja(.1 * t, .08 * t, .12 * t, osc(c, 1.15), 0, -.06 * t, .12 * t, cab, LS); esf(.025 * t, 0x1a1a1c, 0, -.02 * t, .185 * t, cab);
+    [-1, 1].forEach((s) => { esf(.017 * t, 0x1a1a1c, s * .045 * t, .02 * t, .087 * t, cab); const o = caja(.05 * t, .1 * t, .03 * t, osc(c, .75), s * .07 * t, orejas === 'paradas' ? .1 * t : -.02 * t, -.02 * t, cab, LS); o.rotation.z = s * (orejas === 'paradas' ? .15 : .5); });
+    caja(.18 * t, .04 * t, .18 * t, 0xd8432c, 0, Y + .08 * t, .27 * t, g, { liso: true }); const co = caja(.04 * t, .25 * t, .04 * t, c, 0, Y + .14 * t, -.25 * t, g, LS); co.rotation.x = -.6;
+    return g;
+  }
+  // Carriola: chasis, cuatro ruedas, moisés con capota y manubrio
+  function carriola(x, z, ry, p, { c = 0x2f6db0 } = {}) {
+    const g = grupo(x, 0, z, ry, p); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => T.malla(E.cil(.09, .09, .04), 0x2b2b2e, a * .22, .09, b * .25, g, { rz: Math.PI / 2 }));
+    tubo(.1, -.28, .55, .2, .015, 0x9aa0a6, g, .2); tubo(.1, -.28, .55, .2, .015, 0x9aa0a6, g, -.2); tubo(.1, .28, .45, 0, .015, 0x9aa0a6, g, .2); tubo(.1, .28, .45, 0, .015, 0x9aa0a6, g, -.2);
+    caja(.42, .26, .6, c, 0, .4, .05, g, LS); caja(.36, .03, .5, 0xf4f1ea, 0, .66, .08, g, { liso: true }); const h = esf(.22, osc(c, .85), 0, .66, -.15, g); h.scale.set(1, .9, .9);
+    esf(.06, 0xf0c9a0, 0, .7, .05, g); tubo(.55, -.2, 1.0, -.55, .015, 0x9aa0a6, g, .2); tubo(.55, -.2, 1.0, -.55, .015, 0x9aa0a6, g, -.2); caja(.44, .04, .04, 0x2b2b2e, 0, 1.0, -.56, g, LS);
+    return g;
+  }
+  // Peatón con accesorio: `con` = 'bolsa' | 'tienda' | 'perro' | 'carriola' | 'bici'
+  function peaton({ x = 0, z = 0, ry = 0, i = 0, con = 'bolsa', atuendo, peinado, c, p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p);
+    if (con === 'bici') { bicicleta(0, 0, 0, g, { c: c ?? [0x2f6db0, 0xd8432c, 0x3f8a33, 0x2b2b2e][i % 4], canasta: i % 2 === 1, i }); return g; }
+    if (con === 'carriola') { personaMW({ i, atuendo, peinado, pose: 'empuja', p: g }); carriola(0, 1.35, 0, g, { c: c ?? [0x2f6db0, 0xe9a0b4, 0x3f8a33][i % 3] }); return g; }
+    personaMW({ i, atuendo, peinado, pose: 'camina', p: g }); const yh = 1.37 - .6 * Math.cos(.4), zh = .6 * Math.sin(.4);
+    if (con === 'bolsa' || con === 'tienda') { bolsa(-.25, yh, -zh, g, { tipo: con === 'bolsa' ? 'mandado' : 'tienda', c: c ?? [0xd8432c, 0x2f6db0, 0xf2c23a, 0x7a4fa0][i % 4] }); }
+    if (con === 'perro') { const t = [.7, 1, 1.2, .6][i % 4]; perro(.3, 1.3 + t * .3, 0, g, { t, c: c ?? [0xb07a4a, 0x2b2622, 0xe8dcc0, 0x8a5a3a][i % 4], manchas: i % 2 ? 0xf4f1ea : undefined, orejas: i % 3 ? 'caidas' : 'paradas' }); cabo([.25, yh, zh], [.3, .32 * t + .08 * t, 1.3 + t * .3 + .27 * t], g, 0xd8432c, .02); }
+    return g;
+  }
+  // Escena: banqueta ancha con ciclovía junto a un parque; peatones con bolsa del mandado, con bolsas de tienda,
+  // paseando perros de varias tallas, empujando carriolas, ciclistas, y un perro callejero echado
+  function paseoPeatones({ x = 0, z = 0, ry = 0, p = raiz, r = semilla(353) } = {}) {
+    const g = grupo(x, 0, z, ry, p), V = { liso: true, crudo: true };
+    caja(30, .15, 5, 0xdcb39b, 0, 0, 0, g, LS); caja(30, .1, 2.2, 0x3f8a33, 0, 0, 3.7, g, V); for (let a = -14; a < 15; a += 3) caja(1, .02, .1, 0xf4f1ea, a, .11, 3.7, g, V); caja(30, .04, 6, 0x93ad55, 0, 0, -5.5, g, LS); caja(30, .25, .2, 0xc9c6bf, 0, 0, 4.9, g, LS);
+    for (let a = -12; a < 14; a += 6) frondoso(a, -4.5, { s: .8, r, p: g }); bancaHierro(-9, -2.3, 0, g); bancaHierro(3, -2.3, 0, g);
+    const q = (o) => { const pe = peaton({ ...o, p: g }); pe.position.y = .15; return pe; };
+    q({ x: -12, z: .8, ry: Math.PI / 2, i: 0, con: 'bolsa', atuendo: 4 }); q({ x: -7, z: -1, ry: -Math.PI / 2, i: 1, con: 'perro', atuendo: 5 }); q({ x: -3, z: .7, ry: Math.PI / 2, i: 2, con: 'carriola', atuendo: 6 });
+    q({ x: 1.5, z: -.9, ry: -Math.PI / 2, i: 3, con: 'tienda', atuendo: 2 }); q({ x: 5.5, z: 1, ry: Math.PI / 2, i: 2, con: 'perro', atuendo: 8 }); q({ x: 9.5, z: -.6, ry: -Math.PI / 2, i: 5, con: 'carriola', atuendo: 1 }); q({ x: 12.5, z: .9, ry: Math.PI / 2, i: 6, con: 'bolsa', atuendo: 9 });
+    q({ x: -5, z: 3.2, ry: Math.PI / 2, i: 0, con: 'bici' }); q({ x: 7, z: 4.2, ry: -Math.PI / 2, i: 1, con: 'bici' });
+    const pc = perro(-1, -2, 1.2, g, { c: 0xc9a46c, t: .9 }); pc.position.y = .1; pc.scale.y = .6; perro(14, -1.8, -2, g, { c: 0x2b2622, t: .6, orejas: 'paradas' }).position.y = .15;
+    return g;
+  }
+  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera, llanta, pilaLlantas, carrito, sombrilla, tallerMecanico, plazaComercial, supermercado, restauranteTerraza, motel, hastial, muroLamina, cortinaAnden, eolico, NAVES, naveIndustrial, naveDientes, cajaSeca, patioManiobras, basculaCamiones, tanqueElevado, celosia, aislador, torreAltaTension, cable, lineaAltaTension, transformador, subestacion, subestacionConLinea, silo, tolva, siloTolvas, concertina, bardaPerimetral, tarima, pilaTarimas, rolloCarton, tambo, contenedorBasura, patioMateriales, dosAguas, cupula, cruz, nino, escuela, iglesiaBarrio, catedral, torreta, ambulancia, patrulla, camionBomberos, hospital, estacionBomberos, estacionPolicia, cipres, tumba, panteon, kiosco, fuente, bancaHierro, farolPlaza, columpios, resbaladilla, subeBaja, aparatoGym, parque, plazaPrincipal, camastro, sillaSalvavidas, nadador, alberca, anillo, torreLuz, estadio, aro, canchaBasquet, canchaPadel, gradita, unidadDeportiva, luminaria, muroJersey, defensa, carrilesX, puenteVehicular, periferico, vagonLigero, trenLigero, vagonCarga, locomotora, viaTren, camionUrbano, parabus, estacionBRT, estacionamientoPisos, escaleraRecta, puentePeatonal, losa, casetaCobro, senal, tope, boyas, rejilla, bocaTormenta, cruceSenalizado, matojo, escombro, terrenoBaldio, mata, surcos, tractor, espantapajaros, sembradio, encino, eucalipto, bosqueEncinos, huizache, mezquite, nopal, agave, semidesierto, sauce, carrizo, rioCanal, presa, roca, cerro, maleta, camionForaneo, andenCentral, camionCarga, patioFletes, cono, camilla, ambulanciaMW, patrullaMW, atencionEmergencia, tubo, ruedaDelgada, conductor, bicicleta, motoMW, motocarro, repartoColonia, gruaTorre, retroexcavadora, obraConstruccion, plumaCruce, crucePaso, CONT, contenedorMar, tractoChasis, gruaRTG, straddleCarrier, patioContenedores, cascoBuque, castillo, chimenea, portacontenedores, granelero, remolcador, espuma, buquesPuerto, bita, defensaMuelle, cabo, escalerilla, muelle, muelleAtraque, faro, tetrapodo, rompeolas, bocanaPuerto, palapa, lancha, playa, bolsa, perro, carriola, peaton, paseoPeatones };
 }
