@@ -105,7 +105,7 @@ Reglas de cada corrida de esta etapa:
 **Movilidad**
 - [x] (4.28.12) Puente vehicular y paso a desnivel
 - [x] (4.28.12) Periférico de varios carriles con acotamiento y luminarias
-- [ ] Tren ligero elevado con estación
+- [x] (4.28.13) Tren ligero elevado con estación
 - [ ] Vía de tren con vagones de carga
 - [ ] Parada de camión y estación de BRT
 - [ ] Estacionamiento de varios pisos
@@ -847,6 +847,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-08 00:37 · v4.28.13 · Catálogo 3D, «Movilidad» (1 tarjeta más): `trenLigero()` (avenida con columnas y capiteles en el camellón, trabe cajón, 2 vías con balasto, durmientes y rieles, catenaria; estación con andenes laterales sobre cabezales anchos, techo rojo, bancas, letrero, barandal de cristal, puentes, escaleras y elevador a la banqueta) y `vagonLigero()` (carros con franja roja, ventanas, puertas, faros y pantógrafo). Revisada en Chrome sin ventana: 84 tarjetas sin errores.
 - 2026-12-08 00:17 · v4.28.12 · Catálogo 3D, grupo nuevo «Movilidad» (2 tarjetas): `puenteVehicular()` (avenida que pasa abajo, puente de 2 carriles sobre columnas con cabezal y trabes, terraplenes con muro de contención extruidos, rampas con parapetos, `luminaria()`, laterales con cruces peatonales y tráfico) y `periferico()` (4+4 carriles con `carrilesX()`, acotamientos, `muroJersey()` con luminarias de doble brazo, `defensa()` metálica, pórtico con señalamiento verde y patrulla). Revisadas en Chrome sin ventana: 83 tarjetas sin errores.
 - 2026-12-08 00:14 · v4.28.11 · Catálogo 3D, «Servicios y espacios públicos» (3 tarjetas más): `alberca()` (semiolímpica de 25 m con 5 carriles, boyas, bancos de salida y trampolín, `nadador()`, `sillaSalvavidas()`, chapoteadero, vestidores con regaderas, `camastro()` con sombrillas), `estadio()` (gradas de 11 escalones con `anillo()` elíptico extruido, pasillos y afición, pista de tartán, techo translúcido sobre 24 mástiles, marcador, 4 `torreLuz()`) y `unidadDeportiva()` (fútbol con `gradita()` techada, 2 `canchaBasquet()` con `aro()`, 2 `canchaPadel()` con cristal y malla, vestidores, estacionamiento, andador). Revisadas en Chrome sin ventana: 81 tarjetas sin errores.
 - 2026-12-08 00:08 · v4.28.10 · Catálogo 3D, «Servicios y espacios públicos» (2 tarjetas más): `parque()` (andadores, `kiosco()`, juegos con piso de hule: `columpios()`, `resbaladilla()`, `subeBaja()` y carrusel; gimnasio con 6 `aparatoGym()`, `bancaHierro()`, `farolPlaza()`) y `plazaPrincipal()` (cantera en retícula, kiosco octagonal, 2 `fuente()` de dos platos, jardineras con laureles y palmas, asta monumental, globero). Revisadas en Chrome sin ventana: 78 tarjetas sin errores.
