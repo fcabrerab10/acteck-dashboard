@@ -8,7 +8,7 @@
 // Todo lo tocable abre la tarjeta de siempre (tarjetaDe en modelo.js) con onTag(tag, {x, y}).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import MEXICO from '../../comercial/sellout/mexico-estados.json';
-import { CIUDADES, aPx, nombreCiudad, tituloContenedor, plural, pesosCorto } from '../modelo';
+import { CIUDADES, aPx, nombreCiudad, tituloContenedor, plural, pesosCorto, cuotaRitmo, CAPA_TONOS } from '../modelo';
 import { ZONAS, puntoEnZona } from './zonas';
 
 const PAPEL = { mar: '#5f8fa6', marClaro: '#7aa6ba', tierra: '#eadcb9', borde: '#b89c6c', texto: '#3a2f25', crema: 'rgba(255,253,248,.95)' };
@@ -160,6 +160,17 @@ function Nubes() {
 // ── Nivel México (estilo Mini World: verde pintado con manchas, costa de arena, mar turquesa, fichas de ciudad) ─────
 const Casitas = ({ x, y, n = 3, techo = "#c0502e" }) => <g shapeRendering="crispEdges">{[[-4, 1], [0, -2.5], [4, 1]].slice(0, n).map(([dx, dy], i) => <g key={i} transform={`translate(${x + dx} ${y + dy})`}><rect x="-1.8" y="-1.2" width="3.6" height="3" fill="#f1e6cf" /><path d="M-2.3 -1.1 L0 -3.2 L2.3 -1.1 Z" fill={techo} /></g>)}</g>;
 
+// Mini edificio de la ficha según la actividad de la ciudad (4.28.43): 'oficina' (5+ tiendas activas: torre y local),
+// 'bodega' (le va un camión del CEDIS), 'tienda' (alguna tienda activa: local con toldo) o casitas (sin actividad).
+const MiniEdificio = ({ x, y, tipo }) => {
+  if (tipo === 'casitas') return <Casitas x={x} y={y + 1.5} n={1} techo="#9c8f7a" />;
+  const tienda = (dx, dy) => <g transform={`translate(${x + dx} ${y + dy})`}><rect x="-3.4" y="-1.6" width="6.8" height="3.8" fill="#f1e6cf" /><path d="M-3.9 -1.6 L3.9 -1.6 L3.3 -3.4 L-3.3 -3.4 Z" fill="#d8432c" /><path d="M-1.6 -1.6 L-1.2 -3.4 L0.4 -3.4 L0 -1.6 Z M1.6 -1.6 L2 -3.4 L3.3 -3.4 L3.9 -1.6 Z" fill="#f4f1ea" /><rect x="-0.9" y="0" width="1.8" height="2.2" fill="#5a4a3a" /></g>;
+  if (tipo === 'tienda') return <g shapeRendering="crispEdges">{tienda(0, 1.2)}</g>;
+  if (tipo === 'bodega') return <g shapeRendering="crispEdges"><g transform={`translate(${x} ${y + 1.4})`}><rect x="-5" y="-2" width="10" height="4.4" fill="#d8d3c8" /><path d="M-5.6 -2 L0 -4.6 L5.6 -2 Z" fill="#9aa0a6" /><rect x="-3.6" y="-0.4" width="2.6" height="2.8" fill="#6b6f78" /><rect x="1" y="-0.4" width="2.6" height="2.8" fill="#6b6f78" /></g></g>;
+  return <g shapeRendering="crispEdges"><g transform={`translate(${x - 2.2} ${y + 2.6})`}><rect x="-2.3" y="-9" width="4.6" height="9.6" fill="#8fb4cf" />{[-7.6, -5.6, -3.6, -1.6].map((wy) => <rect key={wy} x="-1.8" y={wy} width="3.6" height="1" fill="#3b5b7b" />)}<rect x="-2.6" y="-9.6" width="5.2" height="0.8" fill="#f4f1ea" /></g>{tienda(3, 1.4)}</g>;
+};
+const colorTono = (t) => `#${(CAPA_TONOS[t] ?? CAPA_TONOS.gris).toString(16).padStart(6, '0')}`;
+
 function Mexico({ modelo, t, onTag, irZona }) {
   const [hover, setHover] = useState(null); const [busca, setBusca] = useState('');
   const p = (c) => { const k = CIUDADES[c]; return k ? aPx(k.lon, k.lat) : null; };
@@ -169,6 +180,7 @@ function Mexico({ modelo, t, onTag, irZona }) {
     const vistas = new Set();
     return (modelo?.camiones || []).filter((c) => CIUDADES[c.ciudad] && c.ciudad !== 'GUADALAJARA' && !vistas.has(c.ciudad) && vistas.add(c.ciudad)).slice(0, 14);
   }, [modelo]);
+  const conCamion = useMemo(() => new Set((modelo?.camiones || []).map((c) => c.ciudad)), [modelo]);
   const origenMar = aPx(-121, 14.5), angMar = Math.atan2(mzo.Y - origenMar.Y, mzo.X - origenMar.X) * 180 / Math.PI;
   const barcos = (modelo?.puerto?.barcos || []).slice(0, 8);
   const tocar = (tag) => (e) => { e.stopPropagation(); onTag(tag, { x: e.clientX, y: e.clientY }); };
@@ -219,11 +231,16 @@ function Mexico({ modelo, t, onTag, irZona }) {
         })}
         {/* Fichas de ciudad: todas del mismo tamaño (actividad, no tamaño del cliente) */}
         {ciudades.map((d) => {
-          const q = p(d.ciudad), activas = (d.tiendas || []).filter((x) => x.vendioMes || x.vendio).length, texto = `${nombreCiudad(d.ciudad)}${activas ? ` · ${plural(activas, 'tienda activa', 'tiendas activas')}` : ''}`;
+          const q = p(d.ciudad), activas = (d.tiendas || []).filter((x) => x.vendioMes || x.vendio).length;
+          // anillo de cuota: la misma cuenta que la capa «Cuota» (tiendas sin las de reparto); si falla, la ficha sale sin anillo
+          let cq = null; try { cq = cuotaRitmo(modelo, (d.tiendas || []).filter((x) => !x.reparto).map((x) => x.cuenta)); } catch { cq = null; }
+          const tipo = activas >= 5 ? 'oficina' : conCamion.has(d.ciudad) ? 'bodega' : activas ? 'tienda' : 'casitas';
+          const texto = `${nombreCiudad(d.ciudad)}${activas ? ` · ${plural(activas, 'tienda activa', 'tiendas activas')}` : ''}${cq ? ` · cuota ${cq.pct} %` : ''}`;
           return <g key={d.ciudad} onClick={tocar({ tipo: 'ciudad', ciudad: d.ciudad, titulo: nombreCiudad(d.ciudad) })} onMouseEnter={() => setHover({ x: q.X, y: q.Y, texto })} style={{ cursor: 'pointer' }}>
             <ellipse cx={q.X} cy={q.Y + 1.5} rx="9.5" ry="8" fill="rgba(40,60,30,.25)" />
+            {cq && <circle cx={q.X} cy={q.Y} r="10.9" fill="none" stroke={colorTono(cq.tono)} strokeWidth="2.2" />}
             <circle cx={q.X} cy={q.Y} r="9" fill={activas ? '#c9d36a' : '#b7c48d'} stroke="#f4f0cf" strokeWidth="1.3" />
-            <Casitas x={q.X} y={q.Y + 1.5} n={activas ? 3 : 1} techo={activas ? '#c0502e' : '#9c8f7a'} />
+            <MiniEdificio x={q.X} y={q.Y} tipo={tipo} />
           </g>;
         })}
         {/* Fichas especiales: base y puerto, con su propia imagen pintada */}
