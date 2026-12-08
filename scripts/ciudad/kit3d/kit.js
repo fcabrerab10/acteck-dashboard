@@ -2258,6 +2258,42 @@ export function kit(E, T, raiz) {
     return g;
   }
 
+  // ── Vegetación y terreno: bosque de encinos y eucaliptos en fila ─────────────────────────────────────────────
+  function encino(x, z, { s = 1, r = Math.random, p = raiz } = {}) {
+    const g = grupo(x, 0, z, r() * 6.3, p), P = [0x3f5a2a, 0x56703a, 0x7a8c4a];
+    const t = cil(.18 * s, .32 * s, 2 * s, 0x5a4a3e, 0, 0, 0, g); t.rotation.z = (r() - .5) * .25;
+    [-1, 1].forEach((k) => { const ra = cil(.08 * s, .14 * s, 1.6 * s, 0x5a4a3e, k * .4 * s, 1.6 * s, 0, g); ra.rotation.z = -k * .8; });
+    for (let i = 0; i < 9; i++) { const a = r() * 6.3, k = (.6 + r() * 1.1) * s, e = esf((.7 + r() * .45) * s, P[0], Math.cos(a) * k, (2.7 + r() * .7) * s, Math.sin(a) * k, g); e.scale.y = .7; }
+    for (let i = 0; i < 6; i++) { const a = 3.4 + r() * 2, k = (.4 + r() * .7) * s, e = esf((.5 + r() * .3) * s, P[1], Math.cos(a) * k, (3.3 + r() * .5) * s, Math.sin(a) * k, g); e.scale.y = .7; }
+    for (let i = 0; i < 3; i++) esf((.25 + r() * .1) * s, P[2], (-.5 + r() * .4) * s, (3.8 + r() * .3) * s, (-.5 + r() * .4) * s, g);
+    return g;
+  }
+  function eucalipto(x, z, { s = 1, r = Math.random, p = raiz } = {}) {
+    const g = grupo(x, 0, z, r() * 6.3, p), h = (9 + r() * 4) * s, P = [0x5f7f6a, 0x7a9a7f, 0x9ab89a];
+    const t = cil(.12 * s, .26 * s, h, 0xd9d0c0, 0, 0, 0, g); t.rotation.z = (r() - .5) * .08; for (let k = 0; k < 4; k++) caja(.06 * s, (.6 + r()) * s, .2 * s, 0x9a7a5a, .2 * s, (.6 + r() * h * .5), (r() - .5) * .3 * s, g, LS).rotation.y = r() * 6;
+    for (let i = 0; i < 7; i++) { const yy = h * (.55 + i * .07), a = r() * 6.3, k = (.3 + r() * .5) * s, e = esf((.6 + r() * .35) * s * (1 - i * .06), P[i % 3 === 2 ? 1 : 0], Math.cos(a) * k, yy, Math.sin(a) * k, g); e.scale.set(.8, 1.5, .8); }
+    esf(.35 * s, P[2], 0, h * 1.02, 0, g).scale.y = 1.6;
+    for (let k = 0; k < 6; k++) { const hj = caja(.3, .01, .06, 0x9ab89a, (r() - .5) * 1.4, .02, (r() - .5) * 1.4, g, LC); hj.rotation.y = r() * 6; }
+    return g;
+  }
+  function bosqueEncinos({ x = 0, z = 0, ry = 0, p = raiz, r = semilla(181) } = {}) {
+    const g = grupo(x, 0, z, ry, p), W = 70, D = 50;
+    caja(W, .04, D, 0x9aa25a, 0, 0, 0, g, LS);
+    // encinar: hojarasca, claros, piedras, cerca de ganado y vereda
+    for (let i = 0; i < 30; i++) { const m = cil(.6 + r() * 1.4, .6 + r() * 1.4, .02, elegir(r, [0x8a6a3a, 0x9a7a4a, 0x7a6a3a]), -W / 2 + 4 + r() * (W / 2 - 2), .05, -D / 2 + 4 + r() * (D - 8), g); m.scale.z = .5 + r() * .5; }
+    const pts = []; for (let i = 0; i < 48; i++) { const a = -W / 2 + 4 + r() * (W / 2 - 4), b = -D / 2 + 4 + r() * (D - 10); if (pts.some(([u, v]) => Math.hypot(u - a, v - b) < 3.4)) continue; pts.push([a, b]); encino(a, b, { s: .9 + r() * .5, r, p: g }); }
+    for (let i = 0; i < 10; i++) { const pd = esf(.4 + r() * .7, elegir(r, [0x9a948a, 0xb3ab9b, 0x8a857a]), -W / 2 + 3 + r() * (W / 2 - 4), .1, -D / 2 + 3 + r() * (D - 6), g); pd.scale.set(1.3, .6, 1); }
+    for (let i = 0; i < 25; i++) matojo(-W / 2 + 2 + r() * (W / 2), -D / 2 + 2 + r() * (D - 4), g, r, .7);
+    for (let a = -W / 2 + 1; a < 0; a += 3) cil(.06, .07, 1.3, 0x7a5a3a, a, 0, D / 2 - 6, g); [.6, 1.1].forEach((h) => caja(W / 2 - 1, .02, .02, 0x8f949a, -W / 4, h, D / 2 - 6, g, LC));
+    for (let i = 0; i < 4; i++) { const va = grupo(-W / 2 + 8 + i * 6, 0, D / 2 - 3 + (r() - .5) * 2, r() * 6, g); caja(.7, .8, 1.8, i % 2 ? 0x6b4a3a : 0xf4f1ea, 0, .7, 0, va, LS); if (i % 2 === 0) caja(.72, .5, .6, 0x2b2b2e, 0, .9, .3, va, LS); caja(.45, .5, .6, i % 2 ? 0x6b4a3a : 0xf4f1ea, 0, 1.1, 1.1, va, LS); [-1, 1].forEach((s) => [-1, 1].forEach((t) => caja(.14, .7, .14, 0x4a3a2a, s * .22, 0, t * .7, va, LS))); }
+    // camino de terracería con eucaliptos en fila a los dos lados (cortina rompevientos)
+    caja(5, .05, D, 0xd2b07a, W / 4 + 4, 0, 0, g, LS); [-1, 1].forEach((s) => { for (let b = -D / 2 + 2; b < D / 2; b += 3.2) eucalipto(W / 4 + 4 + s * 4.2 + (r() - .5) * .4, b, { s: .95 + r() * .2, r, p: g }); });
+    for (let b = -D / 2 + 2; b < D / 2; b += 3.2) eucalipto(W / 2 - 3, b + 1.6, { s: .9 + r() * .2, r, p: g });
+    caja(9, .05, D, 0xa8a060, W / 4 + 13, 0, 0, g, LS);
+    T.carro(W / 4 + 3, 8, 0, 0x9aa0a6, 'pickup', g); personaMW({ x: W / 4 + 5.6, z: -6, ry: Math.PI, i: 5, atuendo: 3, pose: 'camina', gorra: true, p: g });
+    return g;
+  }
+
   // ── Manzana: lotes alrededor del perímetro, frente a la calle, con patios al centro ─────────────────────────
   function manzana({ x0, z0, x1, z1, r = Math.random, p = raiz, mezcla = .15, evitar = () => false, especial = null }) {
     const w = x1 - x0, d = z1 - z0, hondo = Math.min(13, d / 2 - .2);
@@ -2280,5 +2316,5 @@ export function kit(E, T, raiz) {
     });
   }
 
-  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera, llanta, pilaLlantas, carrito, sombrilla, tallerMecanico, plazaComercial, supermercado, restauranteTerraza, motel, hastial, muroLamina, cortinaAnden, eolico, NAVES, naveIndustrial, naveDientes, cajaSeca, patioManiobras, basculaCamiones, tanqueElevado, celosia, aislador, torreAltaTension, cable, lineaAltaTension, transformador, subestacion, subestacionConLinea, silo, tolva, siloTolvas, concertina, bardaPerimetral, tarima, pilaTarimas, rolloCarton, tambo, contenedorBasura, patioMateriales, dosAguas, cupula, cruz, nino, escuela, iglesiaBarrio, catedral, torreta, ambulancia, patrulla, camionBomberos, hospital, estacionBomberos, estacionPolicia, cipres, tumba, panteon, kiosco, fuente, bancaHierro, farolPlaza, columpios, resbaladilla, subeBaja, aparatoGym, parque, plazaPrincipal, camastro, sillaSalvavidas, nadador, alberca, anillo, torreLuz, estadio, aro, canchaBasquet, canchaPadel, gradita, unidadDeportiva, luminaria, muroJersey, defensa, carrilesX, puenteVehicular, periferico, vagonLigero, trenLigero, vagonCarga, locomotora, viaTren, camionUrbano, parabus, estacionBRT, estacionamientoPisos, escaleraRecta, puentePeatonal, losa, casetaCobro, senal, tope, boyas, rejilla, bocaTormenta, cruceSenalizado, matojo, escombro, terrenoBaldio, mata, surcos, tractor, espantapajaros, sembradio };
+  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera, llanta, pilaLlantas, carrito, sombrilla, tallerMecanico, plazaComercial, supermercado, restauranteTerraza, motel, hastial, muroLamina, cortinaAnden, eolico, NAVES, naveIndustrial, naveDientes, cajaSeca, patioManiobras, basculaCamiones, tanqueElevado, celosia, aislador, torreAltaTension, cable, lineaAltaTension, transformador, subestacion, subestacionConLinea, silo, tolva, siloTolvas, concertina, bardaPerimetral, tarima, pilaTarimas, rolloCarton, tambo, contenedorBasura, patioMateriales, dosAguas, cupula, cruz, nino, escuela, iglesiaBarrio, catedral, torreta, ambulancia, patrulla, camionBomberos, hospital, estacionBomberos, estacionPolicia, cipres, tumba, panteon, kiosco, fuente, bancaHierro, farolPlaza, columpios, resbaladilla, subeBaja, aparatoGym, parque, plazaPrincipal, camastro, sillaSalvavidas, nadador, alberca, anillo, torreLuz, estadio, aro, canchaBasquet, canchaPadel, gradita, unidadDeportiva, luminaria, muroJersey, defensa, carrilesX, puenteVehicular, periferico, vagonLigero, trenLigero, vagonCarga, locomotora, viaTren, camionUrbano, parabus, estacionBRT, estacionamientoPisos, escaleraRecta, puentePeatonal, losa, casetaCobro, senal, tope, boyas, rejilla, bocaTormenta, cruceSenalizado, matojo, escombro, terrenoBaldio, mata, surcos, tractor, espantapajaros, sembradio, encino, eucalipto, bosqueEncinos };
 }
