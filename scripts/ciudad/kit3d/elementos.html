@@ -87,6 +87,11 @@ const GRUPOS = [
     ['Muestrario y exhibidor', 'Mesa con mantel Acteck, maleta abierta con audífonos, bocina y mouse, tótem con productos; punta de góndola roja con copete y cuatro niveles.', A(({ K, suelo }) => { suelo(6, 3.5, 0xe9e2d6); K.muestrario({ x: -1.2 }); K.exhibidorActeck({ x: 1.9, z: -.2, ry: -.3 }); }, 2.8, [0, .9, 0])],
     ['Visita a tienda de cliente', 'Tienda genérica de electrónica y cómputo con el exhibidor Acteck en la entrada: el vendedor le enseña al encargado, la camioneta estacionada y otro vendedor llegando con el muestrario.', A(({ K, suelo }) => { suelo(24, 22, 0x9cbf62); K.visitaTienda({}); }, 9.5, [0, 1.5, 1])],
   ]],
+  ['Tiendas de clientes', [
+    ['Tres giros de tienda', 'Mayorista de electrónica, papelería y cómputo con letreros genéricos (sin marcas reales), toldo, cortina metálica, vitrina con producto y el exhibidor Acteck en la entrada.', A(({ K, suelo }) => { suelo(44, 18, 0x9cbf62); ['electronica', 'papeleria', 'computo'].forEach((giro, i) => K.tiendaCliente({ x: -14.5 + i * 14.5, z: -1.5, giro, r: semilla(30 + i) })); }, 12, [0, 2, 1])],
+    ['Tienda por dentro', 'Muros cortados: anaqueles llenos según el giro, góndolas al centro, mostrador con caja, encargado, clientes, cajas en bodega y el vendedor Acteck junto a su exhibidor.', A(({ K, suelo }) => { suelo(13, 12, 0xd9cfc0); K.tiendaCliente({ giro: 'computo', interior: true }); }, 6.4, [0, 1, 0])],
+    ['Papelería por dentro', 'El mismo local con cuadernos, mochilas y plumas en los anaqueles.', A(({ K, suelo }) => { suelo(13, 12, 0xd9cfc0); K.tiendaCliente({ giro: 'papeleria', interior: true }); }, 6.4, [0, 1, 0])],
+  ]],
   ['Vegetación', [
     ['Árbol frondoso', 'Copa de muchas bolitas: sombra abajo, verde medio y brillos donde pega el sol.', A(({ K, suelo }) => { suelo(6, 6); K.frondoso(0, 0, { s: 1.2, r: semilla(6) }); }, 3.6, [0, 2.6, 0])],
     ['Jacaranda', 'La misma copa en morado, como en las avenidas en primavera.', A(({ K, suelo }) => { suelo(6, 6); K.jacaranda(0, 0, { s: 1.2, r: semilla(9) }); }, 3.6, [0, 2.6, 0])],

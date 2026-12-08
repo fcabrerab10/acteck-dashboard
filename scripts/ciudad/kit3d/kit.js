@@ -541,6 +541,53 @@ export function kit(E, T, raiz) {
     return g;
   }
 
+  // ── Tienda de cliente genérica (mayorista de electrónica / papelería / cómputo), con exhibidor Acteck ────────────
+  const GIROS = {
+    electronica: { nom: 'Electrónica del Centro', fach: 0x2f6db0, toldo: 0xe3a13a, muro: 0xeadfcf },
+    papeleria: { nom: 'Papelería y Regalos', fach: 0x3f8a33, toldo: 0xe9a0b4, muro: 0xf3e6cc },
+    computo: { nom: 'Cómputo y Accesorios', fach: 0x2b2d33, toldo: 0x1f9e9a, muro: 0xe9e3d6 },
+  };
+  function cuaderno(x, y, z, c, p) { const g = grupo(x, y, z, 0, p); for (let i = 0; i < 4; i++) caja(.2, .025, .27, i % 2 ? 0xf4f1ea : c, 0, i * .026, 0, g, LS); return g; }
+  function monitor(x, y, z, c, p) { const g = grupo(x, y, z, 0, p); caja(.16, .015, .1, GRAF, 0, 0, 0, g, LS); caja(.03, .15, .03, GRAF, 0, 0, -.02, g, LS); caja(.42, .27, .03, 0x1e1f24, 0, .13, 0, g, LS); caja(.38, .23, .005, c, 0, .15, .016, g, { liso: true, crudo: true }); return g; }
+  function plumas(x, y, z, c, p) { const g = grupo(x, y, z, 0, p); cil(.06, .06, .14, c, 0, 0, 0, g); for (let i = 0; i < 5; i++) cil(.008, .008, .16, [ROJO, 0x2f6db0, 0x2b2b2e, 0x3f8a33, 0xe3a13a][i], (i - 2) * .02, .04, (i % 2) * .02, g); return g; }
+  const PROD = {
+    electronica: [bocina, audifonos, teclado, bocina], papeleria: [cuaderno, mochila, plumas, cuaderno], computo: [monitor, teclado, monitor, audifonos],
+  };
+  function tiendaCliente({ x = 0, z = 0, ry = 0, giro = 'electronica', interior = false, w = 12, d = 11, p = raiz, r = semilla(21) } = {}) {
+    const G = GIROS[giro] ?? GIROS.electronica, P = PROD[giro] ?? PROD.electronica, g = grupo(x, 0, z, ry, p), COL = [ROJO, 0x2b2b2e, 0x2f6db0, 0xe3a13a, 0x3f8a33, 0x7a4fa0];
+    const llenar = (k) => (i, y, q, aw) => { const n = 4; for (let j = 0; j < n; j++) P[(i + j + k) % P.length](-aw / 2 + aw / n * (j + .5), y, 0, COL[(i * 2 + j + k) % COL.length], q); };
+    if (!interior) {
+      cuerpo(w, 4.4, d, 'local', G.muro, 0xd9cdb8, 0, 0, 0, g); pretil(w, d, 4.4, 0xd9cfc0, g); tinaco(w / 2 - 1.5, 4.4, -d / 2 + 1.5, g);
+      [[-2, -1], [1, 0]].forEach(([a, b]) => { caja(1, .7, .7, 0xd6d1c6, a, 4.4, b, g, LS); caja(.6, .02, .5, 0x9a9690, a, 5.1, b, g, LS); });
+      const fz = d / 2 + .02;
+      caja(w + .2, 1, .3, G.fach, 0, 3.4, fz + .1, g, LS); T.letrero(G.nom, w * .62, .72, 0, 3.9, fz + .27, 0, g, { fondo: null, color: '#ffffff' });
+      const to = caja(w - .4, .06, 1.2, G.toldo, 0, 3.05, fz + .55, g, LS); to.rotation.x = .22; for (let i = 0; i < 8; i++) caja(.06, .3, .02, 0xf4f1ea, -w / 2 + .9 + i * (w - 1.8) / 7, 2.75, fz + 1.12, g, LS);
+      caja(w - 1.6, 2.55, .05, 0x3b5b7b, 0, .2, fz, g, LS); for (let a = -w / 2 + .8; a <= w / 2 - .8; a += (w - 1.6) / 4) caja(.08, 2.6, .07, GRAF, a, .2, fz + .01, g, LS);
+      caja(3, 1, .06, 0x9a9690, 3.2, 1.75, fz + .03, g, LS); for (let i = 0; i < 6; i++) caja(3, .02, .07, 0x7e7b75, 3.2, 1.8 + i * .16, fz + .04, g, LS);
+      caja(w - 1.6, .2, .3, 0xb9b4aa, 0, 0, fz + .15, g, LS);
+      [-3.4, -1.6].forEach((a, k) => { const q = grupo(a, .2, fz - .25, 0, g); caja(1.6, .03, .4, 0xf4f1ea, 0, .4, 0, q, LS); caja(1.6, .03, .4, 0xf4f1ea, 0, .95, 0, q, LS); [.43, .98].forEach((y, i) => llenar(k)(i, y, q, 1.5)); });
+      T.letrero('ABIERTO', .8, .25, 1.2, 1.6, fz + .04, 0, g, { fondo: '#f4f1ea', color: '#3f8a33' });
+      const ban = grupo(-w / 2 + .3, 2.6, fz + .3, 0, g); caja(.06, .06, .6, GRAF, 0, .6, -.3, ban, LS); caja(.05, .9, .6, G.toldo, 0, -.3, .25, ban, LS);
+      exhibidorActeck({ x: -.2, z: fz + 1.2, ry: 0, p: g });
+      caja(w + 2, .16, 3.2, BANQ, 0, 0, fz + 1.6, g, LS); caja(w + 2, .18, .2, 0xb9b4aa, 0, 0, fz + 3.2, g, LS);
+      planta(w / 2 - .5, fz + .6, g, r, .9); planta(-w / 2 + .5, fz + .6, g, r, .9);
+      personaMW({ x: 1.4, z: fz + 1.8, ry: Math.PI * .8, i: 5, atuendo: 5, peinado: 2, pose: 'camina', p: g });
+      personaMW({ x: -1.4, z: fz + 1.5, ry: -Math.PI * .2, i: 3, atuendo: 8, peinado: 4, pose: 'telefono', p: g });
+    } else {
+      piso(g, w, d, 0xe6e1d6); muros(g, w, d, { c: G.muro, vidrio: ['S'], puerta: 'S', ancho: 2 });
+      caja(w - .3, .4, .1, G.fach, 0, 1.3, -d / 2 + .15, g, LS); T.letrero(G.nom, 4.5, .32, 0, 1.5, -d / 2 + .21, 0, g, { fondo: null, color: '#ffffff' });
+      [-1, 1].forEach((s) => [-2, 0, 2].forEach((b, k) => anaquel(s * (w / 2 - .45), b - .5, s * -Math.PI / 2, g, { w: 1.9, prof: .5, llenar: llenar(k + (s > 0 ? 2 : 0)) })));
+      [-1.5, 1.5].forEach((a, k) => { anaquel(a, -1.2, 0, g, { w: 2.4, prof: .45, niveles: [.1, .55, 1.0], llenar: llenar(k + 1) }); anaquel(a, -.72, Math.PI, g, { w: 2.4, prof: .45, niveles: [.1, .55, 1.0], llenar: llenar(k + 3) }); });
+      const mo = grupo(w / 2 - 2.2, 0, d / 2 - 2.3, 0, g); caja(2.6, 1, .6, 0xf4f1ea, 0, 0, 0, mo, LS); caja(2.65, .05, .65, 0x6e4529, 0, 1, 0, mo, LS); caja(.36, .25, .3, 0x2b2b2e, -.6, 1.05, 0, mo, LS); caja(.3, .2, .02, 0x7fa8c4, -.6, 1.08, -.16, mo, LS); caja(.4, .3, .4, 0x9a9690, .5, 1.05, 0, mo, LS);
+      personaMW({ x: w / 2 - 2.2, z: d / 2 - 3, ry: 0, i: 2, atuendo: 1, peinado: 5, pose: 'parado', p: g });
+      exhibidorActeck({ x: -2.6, z: d / 2 - 1.6, ry: Math.PI * .1, p: g });
+      cajaCarton(-w / 2 + 1.2, 0, -d / 2 + .8, .5, g); cajaCarton(-w / 2 + 1.25, .4, -d / 2 + .8, .45, g, .3); cajaCarton(-w / 2 + 1.8, 0, -d / 2 + .85, .5, g, .2);
+      personaMW({ x: 0, z: .8, ry: Math.PI * .5, i: 6, atuendo: 6, peinado: 1, pose: 'senala', p: g });
+      vendedor({ x: -1.8, z: d / 2 - 2.3, ry: Math.PI * .9, i: 0, objeto: 'laptop', pose: 'parado', p: g });
+    }
+    return g;
+  }
+
   // ── Manzana: lotes alrededor del perímetro, frente a la calle, con patios al centro ─────────────────────────
   function manzana({ x0, z0, x1, z1, r = Math.random, p = raiz, mezcla = .15, evitar = () => false, especial = null }) {
     const w = x1 - x0, d = z1 - z0, hondo = Math.min(13, d / 2 - .2);
@@ -563,5 +610,5 @@ export function kit(E, T, raiz) {
     });
   }
 
-  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda };
+  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS };
 }
