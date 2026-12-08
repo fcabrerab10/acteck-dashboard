@@ -107,7 +107,7 @@ Reglas de cada corrida de esta etapa:
 - [x] (4.28.12) Periférico de varios carriles con acotamiento y luminarias
 - [x] (4.28.13) Tren ligero elevado con estación
 - [x] (4.28.14) Vía de tren con vagones de carga
-- [ ] Parada de camión y estación de BRT
+- [x] (4.28.15) Parada de camión y estación de BRT
 - [ ] Estacionamiento de varios pisos
 - [ ] Puente peatonal
 - [ ] Caseta de cobro de carretera
@@ -847,6 +847,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-08 00:43 · v4.28.15 · Catálogo 3D, «Movilidad» (1 tarjeta más): `estacionBRT()` (avenida con carriles confinados rojos al centro y bordillos, estación elevada de cristal con techo, puertas al andén, torniquetes, máquina de recarga, letrero y rampas a los cruces; camellón con palmas fuera de la estación), `camionUrbano()` (normal o articulado con fuelle, ruta en el frente) y `parabus()` (techo de cristal, banca, anuncio y señal); gente esperando. Revisada en Chrome sin ventana: 86 tarjetas sin errores.
 - 2026-12-08 00:41 · v4.28.14 · Catálogo 3D, «Movilidad» (1 tarjeta más): `viaTren()` (2 vías sobre terraplén de balasto, malla, postes de telégrafo, casa de señales, semáforos de vía y cruce a nivel con plumas, cruz y luces rojas, coches esperando), `locomotora()` diésel y `vagonCarga()` en 4 tipos (furgón, carro tanque, tolva y plataforma con contenedores); un tren llegando al cruce y vagones parados en la otra vía. Revisada en Chrome sin ventana: 85 tarjetas sin errores.
 - 2026-12-08 00:37 · v4.28.13 · Catálogo 3D, «Movilidad» (1 tarjeta más): `trenLigero()` (avenida con columnas y capiteles en el camellón, trabe cajón, 2 vías con balasto, durmientes y rieles, catenaria; estación con andenes laterales sobre cabezales anchos, techo rojo, bancas, letrero, barandal de cristal, puentes, escaleras y elevador a la banqueta) y `vagonLigero()` (carros con franja roja, ventanas, puertas, faros y pantógrafo). Revisada en Chrome sin ventana: 84 tarjetas sin errores.
 - 2026-12-08 00:17 · v4.28.12 · Catálogo 3D, grupo nuevo «Movilidad» (2 tarjetas): `puenteVehicular()` (avenida que pasa abajo, puente de 2 carriles sobre columnas con cabezal y trabes, terraplenes con muro de contención extruidos, rampas con parapetos, `luminaria()`, laterales con cruces peatonales y tráfico) y `periferico()` (4+4 carriles con `carrilesX()`, acotamientos, `muroJersey()` con luminarias de doble brazo, `defensa()` metálica, pórtico con señalamiento verde y patrulla). Revisadas en Chrome sin ventana: 83 tarjetas sin errores.
