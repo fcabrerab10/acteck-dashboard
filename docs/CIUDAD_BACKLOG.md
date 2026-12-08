@@ -49,21 +49,21 @@ Reglas de cada corrida de esta etapa:
 - Marca cada pieza con [x] y la versión. No toques `src/` en esta etapa.
 
 **Prioridad (Fernando 2026-12-07: «avanza con la oficina, las personas, vendedores»)**
-- [ ] Oficina Acteck por dentro a detalle: recepción con logo, área de ventas con escritorios en isla, dirección con vidrio, sala de juntas con pantalla, comedor, sala de exhibición de productos (mochilas, audífonos, teclados en anaqueles), bodega chica y baños; muros cortados para verse desde arriba
-- [ ] Personas con más detalle y variedad: cuerpo con proporciones Mini World (cabeza 1:6.5), 8 peinados, 10 combinaciones de ropa, lentes, gorras, camisa con logo Acteck; poses: caminar, sentado al escritorio, hablando por teléfono, cargando caja, señalando
-- [ ] Vendedores: con portafolio/laptop, camioneta utilitaria con logo Acteck (sin marca de auto real), muestrario de productos, visita a tienda de cliente (vendedor + encargado + exhibidor)
-- [ ] Tienda de cliente genérica (mayorista de electrónica / papelería / cómputo) con exhibidor de productos Acteck en la entrada, letrero genérico sin marca real
+- [x] (4.27.1) Oficina Acteck por dentro a detalle: recepción con logo, área de ventas con escritorios en isla, dirección con vidrio, sala de juntas con pantalla, comedor, sala de exhibición de productos (mochilas, audífonos, teclados en anaqueles), bodega chica y baños; muros cortados para verse desde arriba
+- [x] (4.27.2) Personas con más detalle y variedad: cuerpo con proporciones Mini World (cabeza 1:6.5), 8 peinados, 10 combinaciones de ropa, lentes, gorras, camisa con logo Acteck; poses: caminar, sentado al escritorio, hablando por teléfono, cargando caja, señalando
+- [x] (4.27.3) Vendedores: con portafolio/laptop, camioneta utilitaria con logo Acteck (sin marca de auto real), muestrario de productos, visita a tienda de cliente (vendedor + encargado + exhibidor)
+- [x] (4.27.4) Tienda de cliente genérica (mayorista de electrónica / papelería / cómputo) con exhibidor de productos Acteck en la entrada, letrero genérico sin marca real
 
 **Vivienda**
-- [ ] Casa de fraccionamiento en hilera (interés social, 2 pisos, fachadas pastel repetidas con variación de color y cochera)
-- [ ] Casa en obra negra (block gris, varillas saliendo del techo, tinaco, cubeta y arena)
-- [ ] Casa de ladrillo aparente con herrería
-- [ ] Casa colonial con patio central, arcos y macetas
-- [ ] Casa a dos aguas con teja (cumbrera a lo largo, no a cuatro aguas)
-- [ ] Vecindad (patio largo, puertas en fila, lavaderos, tendederos)
-- [ ] Condominio horizontal con caseta, pluma y calle interna
-- [ ] Edificio tipo unidad habitacional (4–5 pisos, escaleras exteriores, tinacos en fila)
-- [ ] Accesorios de azotea sueltos: calentador solar, antena parabólica, jaula de tendido, bodega de azotea, escalera marina
+- [x] (4.27.5) Casa de fraccionamiento en hilera (interés social, 2 pisos, fachadas pastel repetidas con variación de color y cochera)
+- [x] (4.27.6) Casa en obra negra (block gris, varillas saliendo del techo, tinaco, cubeta y arena)
+- [x] (4.27.7) Casa de ladrillo aparente con herrería
+- [x] (4.27.8) Casa colonial con patio central, arcos y macetas
+- [x] (4.27.9) Casa a dos aguas con teja (cumbrera a lo largo, no a cuatro aguas)
+- [x] (4.27.10) Vecindad (patio largo, puertas en fila, lavaderos, tendederos)
+- [x] (4.27.11) Condominio horizontal con caseta, pluma y calle interna
+- [x] (4.27.12) Edificio tipo unidad habitacional (4–5 pisos, escaleras exteriores, tinacos en fila)
+- [x] (4.27.13) Accesorios de azotea sueltos: calentador solar, antena parabólica, jaula de tendido, bodega de azotea, escalera marina
 
 **Comercio**
 - [ ] Tienda de conveniencia genérica en esquina (letrero de color sin marca real, estacionamiento de 3 cajones)
@@ -847,6 +847,19 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-07 22:58 · v4.27.13 · Catálogo 3D, «Vivienda» (2 tarjetas): `calentadorSolar()`, `parabolica()`, `jaulaTendido()`, `bodegaAzotea()`, `escaleraMarina()` sueltos y `azoteaCompleta()` con todo arriba de una casa de 2 pisos.
+- 2026-12-07 22:55 · v4.27.12 · Catálogo 3D, «Vivienda»: `unidadHab({ pisos })` (pasillos al frente con ropa y macetas, 2 cubos de escalera exteriores con celosía, 10 tinacos en fila, tendederos en azotea, estacionamiento, jardín y columpios).
+- 2026-12-07 22:53 · v4.27.11 · Catálogo 3D, «Vivienda»: `condominio({ n })` (arco de cantera con letrero genérico, caseta con vigilante, pluma, topes, calle interna con `casaFracc` a ambos lados, barda perimetral y área común).
+- 2026-12-07 22:50 · v4.27.10 · Catálogo 3D, «Vivienda»: `vecindad()` (patio largo con cuartos en fila de puertas de colores numeradas, 2.º piso con pasillo volado, barandal y escalera, `lavadero()`, `tendedero()` con ropa, tinacos, bici y zaguán de herrería).
+- 2026-12-07 22:47 · v4.27.9 · Catálogo 3D, «Vivienda»: `casaDosAguas()` (techo `geoDosAguas()` con cumbrera a lo largo, hastiales con ojo de buey, chimenea, contraventanas con jardineras, porche de madera, barda de piedra).
+- 2026-12-07 22:45 · v4.27.8 · Catálogo 3D, «Vivienda»: `casaColonial()` (4 alas alrededor de un patio de barro con fuente, macetas, bancas y bugambilia; pasillo techado con `arcada()` de cantera; fachada ocre con portón de madera, balcones de herrería y faroles).
+- 2026-12-07 22:42 · v4.27.7 · Catálogo 3D, «Vivienda»: `casaLadrillo()` (ladrillo con aplanados blancos, portón y protecciones con roleos, marquesina, balcón, terraza con tendedero, jardinera) + piezas sueltas `herreria()` y `bugambilia()`.
+- 2026-12-07 22:40 · v4.27.6 · Catálogo 3D, «Vivienda»: `obraNegra()` (block gris con castillos, varillas oxidadas, huecos con cerramiento, 2.º piso a medias, tinaco, escalera, arena, grava, pila de block, cubetas, carretilla, albañiles). Texturas nuevas `block` y `ladrillo` en `lienzo()`.
+- 2026-12-07 22:37 · v4.27.5 · Catálogo 3D, grupo «Vivienda» (2 tarjetas): `casaFracc()` (interés social 2 pisos: cochera con reja, puerta con tejadillo, ventana con protección, número, tinaco, gas; `espejo`) y `fraccionamiento({ n })` en hilera con fachadas `PASTEL` alternadas, coches y calle.
+- 2026-12-07 22:33 · v4.27.4 · Catálogo 3D, grupo «Tiendas de clientes» (3 tarjetas): `tiendaCliente({ giro, interior })` con 3 giros genéricos (`GIROS`: electrónica, papelería, cómputo) — fachada con letrero, toldo, cortina, vitrina con producto, banderola y exhibidor Acteck en la entrada; `interior` corta muros y muestra anaqueles por giro, góndolas, mostrador, encargado y vendedor. Piezas nuevas `cuaderno`, `monitor`, `plumas`.
+- 2026-12-07 22:30 · v4.27.3 · Catálogo 3D, grupo «Vendedores» (4 tarjetas): `vendedor()` (portafolio, maletín de laptop o muestrario rodante), `camionetaActeck()` (van genérica con franja y logo; `abierta` muestra anaqueles con producto), `muestrario()` (mesa con maleta de productos y tótem), `exhibidorActeck()` (punta de góndola roja) y `visitaTienda()` (tienda genérica «Electrónica y Cómputo» con exhibidor, vendedor + encargado y camioneta).
+- 2026-12-07 22:27 · v4.27.2 · Catálogo 3D, grupo «Personas» (3 tarjetas): `personaMW()` con cabeza de 1/6.5, rodillas y codos articulados, 8 peinados (`PEINADOS`), 10 atuendos (`ATUENDOS`: camisa Acteck con logo, saco, vestido, chaleco…), lentes, gorra Acteck y 6 poses (`POSES`: parado, camina, sentado, teléfono, caja, señala).
+- 2026-12-07 22:19 · v4.27.1 · Catálogo 3D, grupo «Oficina Acteck por dentro» (6 tarjetas): `recepcion`, `areaVentas` (4 islas de 4), `direccion` (cancel de vidrio), `salaJuntas` (pantalla), `comedor`, `banos`, `exhibicion` (anaqueles con mochilas, audífonos, teclados, bocinas), `bodegaChica` y `oficinaActeck` (todo junto en un piso de 31×21 m); `muros()` corta a 1.3 m para ver adentro.
 - 2026-12-07 04:55 · v4.19.178 · Pulido: «Hoy en Acteck» avisa en los 🚚 los envíos con más de 5 días en camino («más de 5 días en camino» / «2 con más de 5 días»), como la tarjeta y la Cadena; +1 prueba.
 - 2026-12-07 04:36 · v4.19.177 · Pulido: «Hoy en Acteck» junta en un renglón los 🚚 al mismo cliente y destino («rumbo a Mérida · 3 camiones»); «y N más» cuenta camiones; +1 prueba.
 - 2026-12-07 03:55 · v4.19.175 · «Hoy en Acteck»: «🏬 y N ciudades más con actividad» (`hoyCiudadesResto()`); +1 prueba.
