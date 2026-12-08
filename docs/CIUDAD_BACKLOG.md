@@ -119,7 +119,7 @@ Reglas de cada corrida de esta etapa:
 - [x] (4.28.22) Bosque de encinos y de eucaliptos en fila
 - [x] (4.28.23) Huizache, mezquite, nopal y agave
 - [x] (4.28.24) Canal y río con orillas de piedra
-- [ ] Presa / cuerpo de agua grande
+- [x] (4.28.25) Presa / cuerpo de agua grande
 - [ ] Cerro con rocas y caminos de tierra
 
 **Vehículos**
@@ -847,6 +847,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-08 01:11 · v4.28.25 · Catálogo 3D, «Vegetación y terreno» (1 tarjeta más): `presa()` (vaso con orilla irregular, playa y franja de estiaje, lomas con encinos y mezquites; cortina de concreto con corona, pretiles y luminarias, vertedor escalonado, casa de máquinas, torre de toma, embarcadero, lanchas y pescadores). Revisada en Chrome sin ventana: 96 tarjetas sin errores.
 - 2026-12-08 01:09 · v4.28.24 · Catálogo 3D, «Vegetación y terreno» (1 tarjeta más): `rioCanal()` (río serpenteante en tramos con playitas, piedras de orilla, `sauce()`, `carrizo()` y reflejos, puente de piedra de un arco y pescador; canal de riego de concreto con compuertas, andador con árboles y alcantarilla bajo un camino). Revisada en Chrome sin ventana: 95 tarjetas sin errores.
 - 2026-12-08 01:06 · v4.28.23 · Catálogo 3D, «Vegetación y terreno» (1 tarjeta más): `semidesierto()` con `huizache()` (copa plana con flor amarilla), `mezquite()` (copa rala y vainas), `nopal()` (pencas con tunas) y `agave()` (azul o maguey verde): monte con matojos y cerca de piedra, plantío de agave azul en hileras sobre tierra roja, pickup y jimador. Revisada en Chrome sin ventana: 94 tarjetas sin errores.
 - 2026-12-08 01:03 · v4.28.22 · Catálogo 3D, «Vegetación y terreno» (1 tarjeta más): `bosqueEncinos()` con `encino()` (copa ancha y aplanada, tronco torcido con ramas) y `eucalipto()` (tronco claro con corteza que se pela, copa alta y angosta verde azulado, hojas caídas): encinar con hojarasca, claros, piedras, cerca y vacas; terracería con eucaliptos en fila como rompevientos. Revisada en Chrome sin ventana: 93 tarjetas sin errores.
