@@ -1757,6 +1757,116 @@ export function kit(E, T, raiz) {
     return g;
   }
 
+  // ── Deporte: alberca pública, estadio con gradas en anillo y techo, unidad deportiva ─────────────────────────
+  const PIEL = [0xe7b98f, 0xc98e63, 0xa96d47, 0xf0c9a2];
+  function camastro(x, z, ry, p, c = 0xf4f1ea) { const g = grupo(x, 0, z, ry, p); [[-.25, -.8], [.25, -.8], [-.25, .8], [.25, .8]].forEach(([a, b]) => caja(.05, .3, .05, 0x8f949a, a, 0, b, g, LS)); caja(.62, .06, 1.3, c, 0, .3, .25, g, LS); const re = caja(.62, .06, .7, c, 0, .3, -.6, g, LS); re.rotation.x = .55; re.position.y = .55; return g; }
+  function sillaSalvavidas(x, z, ry, p) { const g = grupo(x, 0, z, ry, p); [[-.5, -.5], [.5, -.5], [-.5, .5], [.5, .5]].forEach(([a, b]) => { const pt = caja(.1, 2.4, .1, 0xf4f1ea, a, 0, b, g, LS); pt.rotation.x = b * .12; }); for (let k = 0; k < 4; k++) caja(.9, .06, .1, 0xf4f1ea, 0, k * .5 + .3, .62 - k * .03, g, LS); caja(1, .1, .8, 0xd8432c, 0, 2.4, 0, g, LS); caja(1, .6, .08, 0xd8432c, 0, 2.5, -.4, g, LS); personaMW({ y: 0, i: 3, atuendo: 2, pose: 'sentado', p: grupo(0, 2.5, 0, 0, g) }); return g; }
+  function nadador(x, z, p, i) { const g = grupo(x, 0, z, (i * 1.7) % 6, p); esf(.2, PIEL[i % 4], 0, .42, 0, g); esf(.21, [0xd8432c, 0x2f6db0, 0xf2c23a, 0x2b2b2e][i % 4], 0, .5, -.02, g); [-1, 1].forEach((s) => { const b = caja(.1, .08, .55, PIEL[i % 4], s * .32, .3, -.2 * s, g, LS); b.rotation.y = s * .4; }); return g; }
+
+  function alberca({ x = 0, z = 0, ry = 0, p = raiz, r = semilla(97) } = {}) {
+    const g = grupo(x, 0, z, ry, p), W = 46, D = 36; caja(W + 4, .06, D + 4, 0xb9b4aa, 0, 0, 0, g, LS); caja(W, .12, D, 0xe6dccb, 0, 0, 0, g, LS);
+    // barda con reja y portón de acceso
+    for (let a = -W / 2; a <= W / 2; a += 2.3) [-1, 1].forEach((s) => cil(.05, .05, 2.2, 0x2b2b2e, a, 0, s * D / 2, g)); for (let b = -D / 2; b <= D / 2; b += 2.3) [-1, 1].forEach((s) => cil(.05, .05, 2.2, 0x2b2b2e, s * W / 2, 0, b, g));
+    [-1, 1].forEach((s) => { caja(W, .06, .06, 0x2b2b2e, 0, 2.1, s * D / 2, g, LS); caja(.06, .06, D, 0x2b2b2e, s * W / 2, 2.1, 0, g, LS); caja(W, .5, .2, 0xd8c7a8, 0, 0, s * D / 2, g, LS); caja(.2, .5, D, 0xd8c7a8, s * W / 2, 0, 0, g, LS); });
+    // alberca semiolímpica: 25 × 12.5 con 5 carriles, boyas, bancos de salida, escaleras y fosa con trampolín
+    const al = grupo(-5, 0, 3, 0, g); caja(28, .22, 15.5, 0xf4f1ea, 0, 0, 0, al, LS); caja(25, .24, 12.5, 0x3f9fd0, 0, 0, 0, al, LS); caja(24.6, .245, 12.1, 0x5cb8e0, 0, 0, 0, al, LS);
+    for (let k = 0; k < 5; k++) caja(22, .25, .25, 0x2f6db0, 0, 0, -5 + k * 2.5, al, LS);
+    for (let k = 1; k < 5; k++) for (let a = -12; a <= 12; a += .8) esf(.13, Math.abs(a) > 9 ? 0xd8432c : (Math.round(a / .8) % 2 ? 0xf4f1ea : 0x2f6db0), a, .3, -6.25 + k * 2.5, al);
+    for (let k = 0; k < 5; k++) { const sb = caja(.6, .7, .6, 0xf4f1ea, -13.2, 0, -5 + k * 2.5, al, LS); sb.rotation.z = -.1; caja(.62, .12, .62, 0x2f6db0, -13.2, .7, -5 + k * 2.5, al, LS); }
+    [[-11, -1], [11, -1], [-11, 1], [11, 1]].forEach(([a, s]) => [-.3, .3].forEach((q) => { const t = T.malla(new THREE.TorusGeometry(.35, .04, 6, 10, Math.PI), 0xc9ced2, a + q, .6, s * 6.4, al); t.rotation.y = Math.PI / 2; }));
+    caja(.8, .35, 2.4, 0x2f6db0, 13.6, 0, 0, al, LS); const tr = caja(3, .12, .6, 0xf4f1ea, 12.3, .5, 0, al, LS); tr.rotation.z = .04;
+    for (let i = 0; i < 9; i++) nadador(-10 + r() * 21, -5.6 + r() * 11.2, al, i);
+    sillaSalvavidas(-5, -4.6, 0, g);
+    // chapoteadero para niños con hongo de agua
+    const ch = grupo(15, 0, 10, 0, g); T.malla(new THREE.CylinderGeometry(4.2, 4.2, .3, 28), 0xf4f1ea, 0, .15, 0, ch); T.malla(new THREE.CylinderGeometry(3.8, 3.8, .32, 28), 0x7fcbe8, 0, .16, 0, ch); cil(.15, .2, 2, 0xf2c23a, 0, 0, 0, ch); T.malla(new THREE.SphereGeometry(1.2, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), 0xd8432c, 0, 2, 0, ch);
+    for (let i = 0; i < 4; i++) nino(15 + Math.cos(i * 1.6) * 2.6, 10 + Math.sin(i * 1.6) * 2.6, g, i + 2, 'parado', i);
+    // vestidores con franja azul, letrero y regaderas exteriores
+    const v = grupo(-5, 0, -D / 2 + 4.2, 0, g); caja(24, 3.4, 5.6, 0xf4f1ea, 0, 0, 0, v, LS); caja(24.4, .3, 6, 0xd8d3c8, 0, 3.4, 0, v, LS); caja(24.02, .6, 5.62, 0x2f6db0, 0, 2.3, 0, v, LS);
+    caja(7, 1.2, .1, 0x2f6db0, 0, 3.7, 2.4, v, LS); caja(6.4, .7, .12, 0xf4f1ea, 0, 3.95, 2.42, v, LS); [-8, -3, 3, 8].forEach((a) => caja(1.2, 2.1, .06, 0x5a5d63, a, 0, 2.82, v, LS));
+    for (let k = 0; k < 4; k++) { cil(.05, .05, 2.4, 0xc9ced2, -10 + k * 1.2 + 14, 0, 3.9, v); caja(.3, .06, .3, 0xc9ced2, -10 + k * 1.2 + 14, 2.4, 3.8, v, LS); }
+    // camastros con sombrillas y palmeras en las esquinas
+    for (let k = 0; k < 7; k++) { camastro(-17 + k * 3.2, D / 2 - 3.2, Math.PI, g); if (k % 2 === 0) sombrilla(-15.4 + k * 3.2, D / 2 - 4.2, elegir(r, [0xd8432c, 0x2f6db0, 0xf2c23a, 0x3f8a33]), g, 1.4); }
+    for (let k = 0; k < 4; k++) personaMW({ x: -16 + k * 6.4, z: D / 2 - 3.4, ry: Math.PI, i: k + 1, atuendo: (k * 3) % 10, pose: 'sentado', p: g });
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([s, t]) => palma(s * (W / 2 - 2.5), t * (D / 2 - 2.5), { s: 1, p: g }));
+    for (let i = 0; i < 4; i++) personaMW({ x: 12 + r() * 6, z: -6 + r() * 8, ry: r() * 6, i: i + 4, atuendo: i * 2, pose: 'camina', p: g });
+    return g;
+  }
+
+  // anillo elíptico extruido (gradas, fachada y techo del estadio)
+  function anillo(a0, b0, a1, b1, alto, c, y, p, o = {}) { const s = new THREE.Shape(); s.absellipse(0, 0, a1, b1, 0, Math.PI * 2, false); const h = new THREE.Path(); h.absellipse(0, 0, a0, b0, 0, Math.PI * 2, true); s.holes.push(h); return T.malla(new THREE.ExtrudeGeometry(s, { depth: alto, bevelEnabled: false, curveSegments: 48 }), c, 0, y, 0, p, { rx: -Math.PI / 2, ...o }); }
+  function torreLuz(x, z, p, h = 22, ry = 0) { const g = grupo(x, 0, z, ry, p); cil(.35, .5, h, 0x9aa0a6, 0, 0, 0, g); caja(4, 2.4, .3, 0x5a5d63, 0, h, 0, g, LS); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) caja(.7, .55, .1, 0xfff0b8, -1.5 + i, h + .25 + j * .75, .2, g, { liso: true, crudo: true }); return g; }
+
+  function estadio({ x = 0, z = 0, ry = 0, p = raiz, r = semilla(109) } = {}) {
+    const g = grupo(x, 0, z, ry, p), A = 37, B = 27, F = 11, dr = 1.25, dh = .62;
+    caja(2 * (A + F * dr) + 26, .06, 2 * (B + F * dr) + 26, 0xb9b4aa, 0, 0, 0, g, LS); T.malla(new THREE.CircleGeometry(1, 48), 0x6f9a45, 0, .07, 0, g, { rx: -Math.PI / 2 }).scale.set(A, B, 1);
+    const ca = cancha({ p: g }); ca.scale.set(1.5, 1, 1.5);
+    anillo(A - 2.4, B - 2.4, A, B, .1, 0xb4553b, 0, g); // pista de tartán alrededor
+    // gradas: 11 escalones en anillo con colores por bloque (rojo abajo, blanco, azul arriba)
+    for (let k = 0; k < F; k++) anillo(A + k * dr, B + k * dr, A + (k + 1) * dr, B + (k + 1) * dr, 1.2 + k * dh, k < 4 ? 0xd8432c : k < 7 ? 0xf4f1ea : 0x2f6db0, 0, g);
+    anillo(A - .3, B - .3, A, B, 1.6, 0xc9c6bf, 0, g); // muro de la cancha
+    const AO = A + F * dr, BO = B + F * dr, HT = 1.2 + F * dh;
+    anillo(AO, BO, AO + .9, BO + .9, HT + 1.2, 0xc9c6bf, 0, g); // fachada
+    // pasillos (escaleras) y afición en las gradas
+    for (let i = 0; i < 20; i++) { const t = i / 20 * Math.PI * 2; for (let k = 0; k < F; k++) { const ra = A + (k + .5) * dr, rb = B + (k + .5) * dr; caja(.8, .06, 1.1, 0x9a9690, Math.cos(t) * ra, 1.2 + k * dh, Math.sin(t) * rb, g, LS).rotation.y = -t; } }
+    for (let i = 0; i < 340; i++) { const t = r() * Math.PI * 2, k = r() * F | 0, ra = A + (k + .5) * dr, rb = B + (k + .5) * dr; if (Math.abs(((t / (Math.PI * 2) * 20) % 1) - .5) > .44) continue; esf(.3, elegir(r, [0xd8432c, 0xf4f1ea, 0x2f6db0, 0xf2c23a, 0x3f8a33, 0x2b2b2e]), Math.cos(t) * ra, 1.2 + k * dh + .3, Math.sin(t) * rb, g); }
+    // techo: 24 mástiles con ménsulas radiales y cubierta translúcida en anillo
+    const HR = HT + 6;
+    for (let i = 0; i < 24; i++) { const t = i / 24 * Math.PI * 2, cx = Math.cos(t) * (AO + .6), cz = Math.sin(t) * (BO + .6); cil(.3, .35, HR + 2, 0xe9eaec, cx, 0, cz, g); const L = 13, m = caja(L, .4, .4, 0xe9eaec, Math.cos(t) * (AO + .6 - L / 2 + 1), HR, Math.sin(t) * (BO + .6 - L / 2 + 1), g, LS); m.rotation.y = -Math.atan2(Math.sin(t) * BO, Math.cos(t) * AO); const tir = caja(L, .1, .1, 0x9aa0a6, Math.cos(t) * (AO + .6 - L / 2 + 1), HR + 1.6, Math.sin(t) * (BO + .6 - L / 2 + 1), g, LS); tir.rotation.y = m.rotation.y; tir.rotation.z = .12; }
+    anillo(AO - 11, BO - 11, AO + 1.4, BO + 1.4, .25, 0xf4f1ea, HR + .4, g, { vidrio: true }); anillo(AO - 11.4, BO - 11.4, AO - 10.6, BO - 10.6, .5, 0xd8432c, HR + .2, g);
+    // marcador, torres de luz, accesos y gente afuera
+    const mc = grupo(-AO + 3, HR + 1, 0, Math.PI / 2, g); caja(12, 4.2, .5, 0x2b2b2e, 0, 0, 0, mc, LS); caja(11, 3.4, .1, 0x1d3550, 0, .4, .3, mc, LS); [-3, 3].forEach((a) => caja(2.2, 1.6, .05, 0xf2c23a, a, 1.3, .36, mc, { liso: true, crudo: true }));
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([s, t]) => torreLuz(s * (AO + 6), t * (BO + 6), g, HR + 10, Math.atan2(s, t) + Math.PI));
+    [0, Math.PI].forEach((t) => { const ac = grupo(0, 0, Math.cos(t) * (BO + 1.4), t, g); caja(8, 4, .4, 0x5a5d63, 0, 0, 0, ac, LS); caja(9.4, .6, 1.4, 0xd8432c, 0, 4, .4, ac, LS); });
+    for (let i = 0; i < 16; i++) { const t = r() * Math.PI * 2, rr = 1 + 4 + r() * 6; personaMW({ x: Math.cos(t) * (AO + rr), z: Math.sin(t) * (BO + rr), ry: r() * 6, i, atuendo: i % 10, pose: 'camina', p: g }); }
+    for (let i = 0; i < 22; i++) { const s = i < 11 ? -1 : 1; personaMW({ x: (r() - .5) * 46, z: (r() - .5) * 30, ry: s > 0 ? Math.PI / 2 : -Math.PI / 2, i: i % 8, atuendo: s > 0 ? 0 : 7, pose: i % 3 ? 'camina' : 'parado', p: g }); }
+    return g;
+  }
+
+  // ── Unidad deportiva: fútbol, básquet y pádel ──
+  function aro(x, z, ry, p) { const g = grupo(x, 0, z, ry, p); cil(.12, .14, 3.3, 0x2f6db0, 0, 0, -1.2, g); caja(.15, .15, 1, 0x2f6db0, 0, 3.1, -.65, g, LS); caja(1.8, 1.05, .06, 0xf4f1ea, 0, 2.7, -.1, g, LS); caja(.6, .45, .07, 0xd8432c, 0, 2.9, -.1, g, LS); T.malla(new THREE.TorusGeometry(.23, .025, 6, 16), 0xe8662c, 0, 3.05, .2, g, { rx: Math.PI / 2 }); return g; }
+  function canchaBasquet({ x = 0, z = 0, ry = 0, p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p), W = 28, D = 15, L = (w, d, a, b) => caja(w, .02, d, 0xf6f3ec, a, .14, b, g, { liso: true, crudo: true });
+    caja(W + 4, .1, D + 4, 0x3f8a5a, 0, 0, 0, g, LS); caja(W, .12, D, 0x2f6db0, 0, 0, 0, g, LS); [-1, 1].forEach((s) => caja(5.8, .13, 4.9, 0xd8432c, s * (W / 2 - 2.9), 0, 0, g, LS));
+    L(W, .1, 0, D / 2); L(W, .1, 0, -D / 2); L(.1, D, W / 2, 0); L(.1, D, -W / 2, 0); L(.1, D, 0, 0); T.malla(new THREE.RingGeometry(1.7, 1.8, 32), 0xf6f3ec, 0, .16, 0, g, { crudo: true, rx: -Math.PI / 2 });
+    [-1, 1].forEach((s) => { T.malla(new THREE.RingGeometry(6.6, 6.7, 32, 1, s > 0 ? Math.PI / 2 : -Math.PI / 2, Math.PI), 0xf6f3ec, s * (W / 2 - 1.6), .16, 0, g, { crudo: true, rx: -Math.PI / 2 }); aro(s * (W / 2), 0, s > 0 ? -Math.PI / 2 : Math.PI / 2, g); });
+    return g;
+  }
+  function canchaPadel({ x = 0, z = 0, ry = 0, p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p), W = 20, D = 10, L = (w, d, a, b) => caja(w, .02, d, 0xf6f3ec, a, .14, b, g, { liso: true, crudo: true });
+    caja(W + 1, .1, D + 1, 0x5a5d63, 0, 0, 0, g, LS); caja(W, .12, D, 0x2f7fb8, 0, 0, 0, g, LS); L(.08, D, 6.95, 0); L(.08, D, -6.95, 0); L(13.9, .08, 0, 0);
+    caja(.04, .9, D, 0x2b2b2e, 0, .12, 0, g, LS); caja(.06, .06, D + .2, 0xf4f1ea, 0, 1, 0, g, LS); [-1, 1].forEach((s) => cil(.05, .05, 1, 0x2b2b2e, 0, 0, s * (D / 2 + .1), g));
+    // muros de cristal al fondo y en los primeros 2 m de los lados; malla metálica arriba y en el centro
+    [-1, 1].forEach((s) => { caja(.08, 3, D, 0xa9d4ea, s * W / 2, .12, 0, g, { liso: true, vidrio: true }); caja(.06, 1, D, 0x5a5d63, s * W / 2, 3.12, 0, g, { liso: true, vidrio: true });
+      [-1, 1].forEach((t) => { caja(2, 3, .08, 0xa9d4ea, s * (W / 2 - 1), .12, t * D / 2, g, { liso: true, vidrio: true }); caja(W - 4, 3, .04, 0x5a5d63, 0, .12, t * D / 2, g, { liso: true, vidrio: true }); }); });
+    for (let a = -W / 2; a <= W / 2; a += 2) [-1, 1].forEach((t) => cil(.06, .06, 4, 0x2b2b2e, a, 0, t * D / 2, g)); for (let b = -D / 2; b <= D / 2; b += 2.5) [-1, 1].forEach((s) => cil(.06, .06, 4.1, 0x2b2b2e, s * W / 2, 0, b, g));
+    [[-5, 1, 3], [-4, -2, 7], [5, 2, 1], [4, -1, 9]].forEach(([a, b, i]) => personaMW({ x: a, z: b, ry: a < 0 ? Math.PI / 2 : -Math.PI / 2, i, atuendo: i, pose: 'parado', p: g }));
+    return g;
+  }
+  function gradita(x, z, ry, p, w = 20) { const g = grupo(x, 0, z, ry, p); for (let k = 0; k < 4; k++) caja(w, .45 + k * .45, 1, k % 2 ? 0xc9c6bf : 0xb9b4aa, 0, 0, -k, g, LS); caja(w + .4, .2, 4.4, 0xf4f1ea, 0, 4.2, -1.8, g, LS); [-1, 1].forEach((s) => cil(.1, .1, 4.2, 0x8f949a, s * w / 2, 0, -1.8 + 1.8, g)); return g; }
+
+  function unidadDeportiva({ x = 0, z = 0, ry = 0, p = raiz, r = semilla(113) } = {}) {
+    const g = grupo(x, 0, z, ry, p), W = 112, D = 74; caja(W + 4, .06, D + 4, 0xb9b4aa, 0, 0, 0, g, LS); caja(W, .08, D, 0x93ad55, 0, 0, 0, g, LS);
+    // andador perimetral y central (para trotar)
+    [[0, D / 2 - 2, W - 2, 2.4], [0, -D / 2 + 2, W - 2, 2.4], [-2, 0, 2.4, D - 2]].forEach(([a, b, w, d]) => caja(w, .1, d, 0xd8c7a8, a, 0, b, g, LS)); [-1, 1].forEach((s) => caja(2.4, .1, D - 2, 0xd8c7a8, s * (W / 2 - 2), 0, 0, g, LS));
+    // fútbol con gradas techadas y porterías
+    const fu = cancha({ x: -29, z: -3, p: g }); fu.scale.set(1.4, 1, 1.4); gradita(-29, 20.5, Math.PI, g, 30);
+    for (let i = 0; i < 18; i++) personaMW({ x: -29 + (r() - .5) * 40, z: -3 + (r() - .5) * 24, ry: r() * 6, i: i % 9, atuendo: i < 9 ? 0 : 7, pose: i % 4 ? 'camina' : 'parado', p: g });
+    for (let i = 0; i < 10; i++) personaMW({ x: -42 + i * 2.8, z: 21.4 + (i % 2), ry: Math.PI, i, atuendo: (i * 3) % 10, pose: 'sentado', p: grupo(0, .9 + (i % 2) * .45, 0, 0, g) });
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([s, t]) => torreLuz(-29 + s * 25, -3 + t * 17.5, g, 16, Math.atan2(s, t) + Math.PI));
+    // dos canchas de básquet
+    canchaBasquet({ x: 17, z: -22, p: g }); canchaBasquet({ x: 17, z: -4, p: g });
+    for (let i = 0; i < 8; i++) personaMW({ x: 17 + (r() - .5) * 22, z: (i < 4 ? -22 : -4) + (r() - .5) * 10, ry: r() * 6, i: i + 1, atuendo: (i * 2) % 10, pose: i % 3 ? 'camina' : 'senala', p: g });
+    // dos canchas de pádel
+    canchaPadel({ x: 39.5, z: -21, ry: Math.PI / 2, p: g }); canchaPadel({ x: 51, z: -21, ry: Math.PI / 2, p: g });
+    // vestidores, estacionamiento, árboles y faroles
+    const v = grupo(17, 0, 14, 0, g); caja(24, 3.4, 8, 0xf4f1ea, 0, 0, 0, v, LS); caja(24.4, .3, 8.4, 0xd8d3c8, 0, 3.4, 0, v, LS); caja(24.02, .5, 8.02, 0x3f8a33, 0, 2.5, 0, v, LS); caja(8, 1.2, .1, 0x3f8a33, 0, 3.7, 4, v, LS); caja(7.4, .6, .12, 0xf4f1ea, 0, 4, 4.02, v, LS); [-7, -2, 2, 7].forEach((a) => caja(1.2, 2.1, .06, 0x5a5d63, a, 0, 4.03, v, LS));
+    estacionamiento({ x: 45, z: 16, w: 22, d: 20, r, p: g });
+    for (let i = 0; i < 26; i++) { const t = i / 26, s = i % 2 ? 1 : -1, tx = -W / 2 + 4 + t * (W - 8); if (Math.abs(tx - 45) < 13 && s > 0) continue; frondoso(tx, s * (D / 2 - 4.6), { s: .9 + r() * .3, r, p: g, pal: r() < .2 ? 'jacaranda' : 'verde' }); }
+    for (let k = -3; k <= 3; k++) farolPlaza(k * 15, -D / 2 + 3.4, g);
+    for (let i = 0; i < 6; i++) personaMW({ x: -W / 2 + 8 + i * 17, z: (i % 2 ? 1 : -1) * (D / 2 - 2), ry: Math.PI / 2, i: i + 2, atuendo: 6, pose: 'camina', p: g });
+    return g;
+  }
+
   // ── Manzana: lotes alrededor del perímetro, frente a la calle, con patios al centro ─────────────────────────
   function manzana({ x0, z0, x1, z1, r = Math.random, p = raiz, mezcla = .15, evitar = () => false, especial = null }) {
     const w = x1 - x0, d = z1 - z0, hondo = Math.min(13, d / 2 - .2);
@@ -1779,5 +1889,5 @@ export function kit(E, T, raiz) {
     });
   }
 
-  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera, llanta, pilaLlantas, carrito, sombrilla, tallerMecanico, plazaComercial, supermercado, restauranteTerraza, motel, hastial, muroLamina, cortinaAnden, eolico, NAVES, naveIndustrial, naveDientes, cajaSeca, patioManiobras, basculaCamiones, tanqueElevado, celosia, aislador, torreAltaTension, cable, lineaAltaTension, transformador, subestacion, subestacionConLinea, silo, tolva, siloTolvas, concertina, bardaPerimetral, tarima, pilaTarimas, rolloCarton, tambo, contenedorBasura, patioMateriales, dosAguas, cupula, cruz, nino, escuela, iglesiaBarrio, catedral, torreta, ambulancia, patrulla, camionBomberos, hospital, estacionBomberos, estacionPolicia, cipres, tumba, panteon, kiosco, fuente, bancaHierro, farolPlaza, columpios, resbaladilla, subeBaja, aparatoGym, parque, plazaPrincipal };
+  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera, llanta, pilaLlantas, carrito, sombrilla, tallerMecanico, plazaComercial, supermercado, restauranteTerraza, motel, hastial, muroLamina, cortinaAnden, eolico, NAVES, naveIndustrial, naveDientes, cajaSeca, patioManiobras, basculaCamiones, tanqueElevado, celosia, aislador, torreAltaTension, cable, lineaAltaTension, transformador, subestacion, subestacionConLinea, silo, tolva, siloTolvas, concertina, bardaPerimetral, tarima, pilaTarimas, rolloCarton, tambo, contenedorBasura, patioMateriales, dosAguas, cupula, cruz, nino, escuela, iglesiaBarrio, catedral, torreta, ambulancia, patrulla, camionBomberos, hospital, estacionBomberos, estacionPolicia, cipres, tumba, panteon, kiosco, fuente, bancaHierro, farolPlaza, columpios, resbaladilla, subeBaja, aparatoGym, parque, plazaPrincipal, camastro, sillaSalvavidas, nadador, alberca, anillo, torreLuz, estadio, aro, canchaBasquet, canchaPadel, gradita, unidadDeportiva };
 }

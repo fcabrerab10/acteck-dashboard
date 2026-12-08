@@ -98,9 +98,9 @@ Reglas de cada corrida de esta etapa:
 - [x] (4.28.9) Panteón con tumbas y cipreses
 - [x] (4.28.10) Parque con juegos infantiles, kiosco y gimnasio al aire libre
 - [x] (4.28.10) Plaza principal con kiosco, fuente y bancas de hierro
-- [ ] Alberca pública
-- [ ] Estadio (gradas en anillo, techo con estructura, cancha)
-- [ ] Unidad deportiva (canchas de fútbol, básquet y pádel)
+- [x] (4.28.11) Alberca pública
+- [x] (4.28.11) Estadio (gradas en anillo, techo con estructura, cancha)
+- [x] (4.28.11) Unidad deportiva (canchas de fútbol, básquet y pádel)
 
 **Movilidad**
 - [ ] Puente vehicular y paso a desnivel
@@ -847,6 +847,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-08 00:14 · v4.28.11 · Catálogo 3D, «Servicios y espacios públicos» (3 tarjetas más): `alberca()` (semiolímpica de 25 m con 5 carriles, boyas, bancos de salida y trampolín, `nadador()`, `sillaSalvavidas()`, chapoteadero, vestidores con regaderas, `camastro()` con sombrillas), `estadio()` (gradas de 11 escalones con `anillo()` elíptico extruido, pasillos y afición, pista de tartán, techo translúcido sobre 24 mástiles, marcador, 4 `torreLuz()`) y `unidadDeportiva()` (fútbol con `gradita()` techada, 2 `canchaBasquet()` con `aro()`, 2 `canchaPadel()` con cristal y malla, vestidores, estacionamiento, andador). Revisadas en Chrome sin ventana: 81 tarjetas sin errores.
 - 2026-12-08 00:08 · v4.28.10 · Catálogo 3D, «Servicios y espacios públicos» (2 tarjetas más): `parque()` (andadores, `kiosco()`, juegos con piso de hule: `columpios()`, `resbaladilla()`, `subeBaja()` y carrusel; gimnasio con 6 `aparatoGym()`, `bancaHierro()`, `farolPlaza()`) y `plazaPrincipal()` (cantera en retícula, kiosco octagonal, 2 `fuente()` de dos platos, jardineras con laureles y palmas, asta monumental, globero). Revisadas en Chrome sin ventana: 78 tarjetas sin errores.
 - 2026-12-08 00:05 · v4.28.9 · Catálogo 3D, «Servicios y espacios públicos» (4 tarjetas más): `hospital()` (torre de 5 pisos, helipuerto en azotea con círculo, H y luces, urgencias con marquesina y 2 `ambulancia()` con `torreta()`, estacionamiento), `estacionBomberos()` (3 portones, `camionBomberos()` con escalera, torre de prácticas), `estacionPolicia()` (pórtico, 4 `patrulla()` en batería, asta) y `panteon()` (portada de arco, calzadas con `cipres()`, capilla con cúpula, cuarteles de `tumba()` con cempasúchil). Revisadas en Chrome sin ventana: 76 tarjetas sin errores.
 - 2026-12-08 00:02 · v4.28.8 · Catálogo 3D, grupo nuevo «Servicios y espacios públicos» (3 tarjetas): `escuela()` (barda con portón y letrero, aulas en L de 2 pisos con pasillo y escalera, techumbre de arco sobre cancha de básquet, pista de atletismo ovalada con carriles, asta bandera, niños con `nino()`), `iglesiaBarrio()` (nave con contrafuertes y `dosAguas()` de teja, portada de cantera con arco y rosetón, campanario con campana, reloj y cupulín, atrio con reja y jacarandas) y `catedral()` (naves laterales y crucero, 2 torres de 3 cuerpos con balaustradas y cupulines, `cupula()` sobre tambor octagonal con nervaduras y linternilla, portada con 3 accesos, atrio con palmas). Revisadas en Chrome sin ventana: 72 tarjetas sin errores.
