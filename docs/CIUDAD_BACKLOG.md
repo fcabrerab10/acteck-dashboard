@@ -128,7 +128,7 @@ Reglas de cada corrida de esta etapa:
 - [x] (4.28.29) Pipa de agua y camión de basura
 - [x] (4.28.30) Ambulancia y patrulla genéricas
 - [x] (4.28.31) Moto, bicicleta y motocarro de reparto
-- [ ] Grúa, retroexcavadora y revolvedora
+- [x] (4.28.32) Grúa, retroexcavadora y revolvedora
 - [ ] Tren de carga (locomotora + vagones)
 
 **Puerto (Manzanillo)**
@@ -847,6 +847,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-08 01:39 · v4.28.32 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más): `gruaTorre()` (mástil y pluma en celosía, cabina, contrapluma con contrapesos, tirantes, carro y bote de concreto colgando), `retroexcavadora()` (cargador frontal, cabina con operador, brazo trasero cavando, pistones y estabilizadores), `camionCarga()` suma caja `revolvedora` (olla inclinada con franjas en espiral, tolva, canalón, tanque de agua y escalera) y la escena `obraConstruccion()` (estructura de 3 pisos con varillas, arena, grava, block, varilla y trabajadores). Revisada en Chrome sin ventana: 105 tarjetas sin errores.
 - 2026-12-08 01:34 · v4.28.31 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más): `bicicleta()` (cuadro de tubos, rayos, ciclista sentado, canasta de pan opcional), `motoMW()` (con o sin piloto con casco, caja térmica «A DOMICILIO» de reparto), `motocarro()` (frente de moto y caja trasera con toldo, carga de garrafones, gas o cajas) y la escena `repartoColonia()`; ayudantes `tubo()`, `ruedaDelgada()` y `conductor()`. Revisada en Chrome sin ventana: 104 tarjetas sin errores.
 - 2026-12-08 01:27 · v4.28.30 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más): `ambulanciaMW()` (cabina van y caja médica con cruz, franjas, barra de luces, torretas de esquina, puertas traseras que abren y `camilla()`), `patrullaMW()` sedán o pickup con barra antivuelco y policías atrás, `cono()` y la escena `atencionEmergencia()` (choque leve acordonado con paramédicos y curiosos). Revisada en Chrome sin ventana: 103 tarjetas sin errores.
 - 2026-12-08 01:24 · v4.28.29 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más): `camionCarga()` suma caja `pipa` (tanque cilíndrico con mamparas, pasarela, escalera, válvulas y manguera) y `basura` (caja compactadora con tolva, pistones y estribos); tarjeta de calle de colonia con la pipa surtiendo, recolector municipal, macheteros, bolsas y contenedor. Revisada en Chrome sin ventana: 102 tarjetas sin errores.
