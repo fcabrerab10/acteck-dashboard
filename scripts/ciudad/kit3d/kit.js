@@ -1377,6 +1377,123 @@ export function kit(E, T, raiz) {
     return g;
   }
 
+  // ── Industria: silos con tolvas, barda perimetral con concertina y patio de materiales ──────────────────────
+  // Silo de lámina corrugada: anillos más oscuros cada metro, techo cónico, escotilla y escalera marina.
+  function silo(x, z, p, { R = 3.4, alto = 14, c = 0xd9dde0 } = {}) {
+    const g = grupo(x, 0, z, 0, p); cil(R + .4, R + .4, .5, 0xb9b4aa, 0, 0, 0, g);
+    cil(R, R, alto, c, 0, .5, 0, g); for (let y = 1.2; y < alto; y += 1) cil(R + .03, R + .03, .12, tonoN(c, .86), 0, y, 0, g);
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; caja(.12, alto, .12, tonoN(c, .78), Math.cos(a) * (R + .05), .5, Math.sin(a) * (R + .05), g, LS); }
+    T.malla(new THREE.ConeGeometry(R + .25, R * .55, 24), tonoN(c, 1.04), 0, alto + .5 + R * .275, 0, g); cil(.6, .6, .4, tonoN(c, .8), 0, alto + .5 + R * .55, 0, g);
+    caja(.9, .9, .06, 0x5a5d63, 0, .8, R + .02, g, LS); escaleraMarina(R * .7, .5, R * .72, Math.PI / 4, alto, g);
+    return g;
+  }
+  // Tolva elevada: caja sobre 4 patas con cono invertido y compuerta abajo para cargar el camión.
+  function tolva(x, z, p, { h = 5.5, c = 0xe3a13a } = {}) {
+    const g = grupo(x, 0, z, 0, p); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([s, t]) => { caja(.3, h + 2.2, .3, 0x8f949a, s * 1.6, 0, t * 1.6, g, LS); caja(.7, .25, .7, 0xb9b4aa, s * 1.6, 0, t * 1.6, g, LS); });
+    [-1, 1].forEach((s) => { const br = caja(.08, 4.4, .08, 0x77797f, s * 1.6, h / 2 - 2.2 + .6, 0, g, LS); br.rotation.x = .75; const b2 = caja(.08, 4.4, .08, 0x77797f, 0, h / 2 - 2.2 + .6, s * 1.6, g, LS); b2.rotation.z = .75; });
+    caja(3.6, 2.2, 3.6, c, 0, h, 0, g, LS); caja(3.8, .15, 3.8, tonoN(c, .8), 0, h + 2.2, 0, g, LS);
+    T.malla(new THREE.ConeGeometry(2.4, 2, 4), c, 0, h - 1, 0, g, { rx: Math.PI, ry: Math.PI / 4 }); caja(.5, .5, .5, 0x5a5d63, 0, h - 2.4, 0, g, LS);
+    T.letrero('TOLVA 1', 2, .5, 0, h + 1.1, 1.82, 0, g, { fondo: '#f4f1ea', color: '#2b2b2e' });
+    escaleraMarina(1.9, 0, 1.9, Math.PI / 4, h + 2, g); return g;
+  }
+  function siloTolvas({ x = 0, z = 0, ry = 0, n = 3, p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p), R = 3.4, alto = 14, paso = 2 * R + 1.4, x0 = -(n - 1) * paso / 2;
+    caja(n * paso + 16, .06, 34, 0xc4bfb5, 3, 0, 2, g, LS);
+    for (let i = 0; i < n; i++) silo(x0 + i * paso, -4, g, { R, alto, c: i % 2 ? 0xd2d6d9 : 0xe2e5e7 });
+    // pasarela sobre los silos con barandal y elevador de cangilones que los alimenta
+    const yP = alto + .5 + R * .55 + .4, xe = x0 + n * paso - 1.5;
+    caja(xe - x0 + 1, .2, 1.2, 0x8f949a, (x0 + xe) / 2, yP, -4, g, LS); [-1, 1].forEach((s) => { caja(xe - x0 + 1, .06, .06, 0xf2c23a, (x0 + xe) / 2, yP + 1, -4 + s * .6, g, LS); for (let a = x0; a <= xe; a += 1.5) caja(.05, 1, .05, 0xf2c23a, a, yP, -4 + s * .6, g, LS); });
+    caja(1.3, yP + 5, 1.3, 0x8f949a, xe + .5, 0, -4, g, LS); caja(1.8, 1.4, 1.8, 0x77797f, xe + .5, yP + 5, -4, g, LS); caja(1.31, .3, 1.31, 0xf2c23a, xe + .5, 3, -4, g, LS);
+    for (let i = 0; i < n; i++) { const sx = x0 + i * paso, L = Math.hypot(xe + .5 - sx, yP + 5 - yP - .6); const tb = cil(.2, .2, L, 0x9aa0a6, (xe + .5 + sx) / 2, yP + .6 + 2.2 - L / 2, -4.6, g); tb.rotation.z = Math.atan2(4.4, xe + .5 - sx) - Math.PI / 2; }
+    // fosa de descarga con rejilla y tolvas de carga con camión abajo
+    caja(4, .1, 3, 0x5a5d63, xe + 4, 0, -4, g, LS); for (let a = -1.8; a < 2; a += .3) caja(.05, .12, 3, 0x8f949a, xe + 4 + a, 0, -4, g, LS);
+    [0, 1].forEach((k) => tolva(x0 + 2 + k * 7, 8, g, { c: k ? 0x3f8a33 : 0xe3a13a }));
+    T.camioneta(x0 + 2, 8, Math.PI / 2, 0xf4f1ea, 0x2f6db0, 'Granos', g);
+    // báscula chica, caseta y conos
+    const cs = grupo(x0 + n * paso + 4, 0, 9, 0, g); caja(3, 2.6, 2.6, 0xf4f1ea, 0, 0, 0, cs, LS); caja(3.4, .2, 3, 0x3f8a33, 0, 2.6, 0, cs, LS); caja(1.4, .9, .04, 0x5a7f98, .4, 1.2, 1.31, cs, LS); caja(.8, 1.9, .04, 0x5a5d63, -.9, 0, 1.31, cs, LS);
+    T.letrero('ACOPIO', 2.2, .45, 0, 2.15, 1.33, 0, cs, { fondo: '#3f8a33', color: '#ffffff' });
+    for (let i = 0; i < 4; i++) T.malla(new THREE.ConeGeometry(.2, .6, 10), 0xe8513a, x0 - 3 + i * 1.2, .3, 14, g);
+    personaMW({ x: x0 + 5, z: 11, ry: Math.PI, i: 3, atuendo: 9, pose: 'senala', p: g });
+    return g;
+  }
+
+  // Concertina: espiral de alambre de navaja (anillos inclinados) de `a` a `b` a la altura y.
+  function concertina(a, b, y, p, r = .32) {
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = Math.atan2(b[1] - a[1], b[0] - a[0]), g = grupo((a[0] + b[0]) / 2, y, (a[1] + b[1]) / 2, -ang, p);
+    for (let s = -L / 2 + .2; s < L / 2; s += .35) { const m = T.malla(new THREE.TorusGeometry(r, .012, 3, 14), 0xc9ced2, s, r, 0, g, { crudo: true, ry: Math.PI / 2 }); m.rotation.z = .35; }
+    return g;
+  }
+  // Barda perimetral de block aplanado con pilastras, remate, concertina y portón corredizo (abierto a `abierto` 0–1).
+  function bardaPerimetral({ x = 0, z = 0, ry = 0, w = 36, d = 26, h = 3, c = 0xeee4d2, abierto = .55, p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p), P = 7, borde = [[-w / 2, d / 2, -P / 2 - .3, d / 2], [P / 2 + .3, d / 2, w / 2, d / 2], [w / 2, d / 2, w / 2, -d / 2], [w / 2, -d / 2, -w / 2, -d / 2], [-w / 2, -d / 2, -w / 2, d / 2]];
+    caja(w + 8, .06, d + 12, 0xb9b4aa, 0, 0, 3, g, LS); caja(w, .07, d, 0xc4bfb5, 0, 0, 0, g, LS);
+    borde.forEach(([a, b, e, f]) => { const L = Math.hypot(e - a, f - b), ang = Math.atan2(f - b, e - a), mx = (a + e) / 2, mz = (b + f) / 2;
+      const m = caja(L, h, .25, c, mx, 0, mz, g, LS); m.rotation.y = -ang; const rz = caja(L, .4, .26, 0x8f8a82, mx, 0, mz, g, LS); rz.rotation.y = -ang; const rm = caja(L + .1, .12, .4, tonoN(c, .85), mx, h, mz, g, LS); rm.rotation.y = -ang;
+      const n = Math.max(1, Math.round(L / 3)); for (let i = 0; i <= n; i++) { const px = a + (e - a) * i / n, pz = b + (f - b) * i / n, pl = caja(.45, h + .15, .45, tonoN(c, .92), px, 0, pz, g, LS); pl.rotation.y = -ang; const pt = caja(.06, .8, .06, 0x5a5d63, px, h, pz, g, LS); pt.rotation.z = .25; }
+      concertina([a, b], [e, f], h + .15, g); });
+    T.letrero('PROHIBIDO EL PASO', 3.2, .6, P / 2 + 4, 1.8, d / 2 + .14, 0, g, { fondo: '#d8432c', color: '#ffffff' });
+    // portón corredizo: marco tubular con barrotes, ruedas sobre riel y postes guía
+    caja(P + 6, .05, .2, 0x5a5d63, P / 2 - (P + 6) / 2 + 6, 0, d / 2 + .5, g, LS);
+    [-P / 2 - .3, P / 2 + .3].forEach((a) => { caja(.5, h + .6, .5, 0x8f8a82, a, 0, d / 2, g, LS); esf(.18, 0xf2c23a, a, h + .75, d / 2, g); });
+    caja(.15, 2.4, .15, 0x5a5d63, P / 2 + 1.5, 0, d / 2 + .75, g, LS); caja(.15, 2.4, .15, 0x5a5d63, P / 2 + 1.5, 0, d / 2 + .25, g, LS);
+    const pt = grupo(-P / 2 + P * abierto, 0, d / 2 + .5, 0, g), PH = h - .2;
+    caja(P, .12, .1, 0x3a3c42, P / 2 - .3, .25, 0, pt, LS); caja(P, .12, .1, 0x3a3c42, P / 2 - .3, PH, 0, pt, LS); caja(P, .08, .08, 0x3a3c42, P / 2 - .3, PH * .55, 0, pt, LS);
+    for (let a = 0; a <= P; a += .18) caja(.05, PH - .2, .05, 0x3a3c42, a - .3, .3, 0, pt, LS);
+    [.4, P - 1].forEach((a) => T.malla(E.cil(.14, .14, .06), 0x5a5d63, a - .3, .14, 0, pt, { rx: Math.PI / 2 }));
+    caja(.5, .4, .3, 0x5a5d63, P - .3 + .5, 0, -.4, pt, LS); // motor
+    concertina([-.3, 0], [P - .3, 0], PH + .1, pt, .25);
+    // caseta de vigilancia junto al acceso, por dentro
+    const cv = grupo(-P / 2 - 3, 0, d / 2 - 2.2, 0, g); caja(2.6, 2.6, 2.4, 0xf4f1ea, 0, 0, 0, cv, LS); caja(3, .18, 2.8, 0x2f6db0, 0, 2.6, 0, cv, LS); caja(1.6, .9, .04, 0x5a7f98, 0, 1.2, 1.21, cv, LS); caja(.04, 1.9, .8, 0x5a5d63, 1.31, 0, 0, cv, LS);
+    T.letrero('VIGILANCIA', 2, .4, 0, 2.25, 1.23, 0, cv, { fondo: '#2f6db0', color: '#ffffff' }); personaMW({ x: 1.8, z: 1.6, ry: Math.PI / 2, i: 8, atuendo: 9, pose: 'parado', p: cv });
+    // cámaras y reflectores en las esquinas
+    [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]].forEach(([a, b]) => { cil(.07, .07, 1.2, 0x5a5d63, a, h + .1, b, g); caja(.45, .22, .22, 0xf4f1ea, a, h + 1.3, b, g, LS); caja(.5, .3, .1, 0x2b2b2e, a, h + .9, b + Math.sign(-b) * .1, g, LS); });
+    T.camioneta(0, d / 2 + 5, 0, 0xf4f1ea, 0x2f6db0, 'Carga', g);
+    return g;
+  }
+
+  // Tarima de madera (1.2 × 1.0 m): 3 largueros con tacos y 7 tablas arriba.
+  function tarima(x, y, z, p, ry = 0, c = 0xc79a62) {
+    const g = grupo(x, y, z, ry, p); [-.5, 0, .5].forEach((a) => { caja(1.2, .03, .1, tonoN(c, .9), 0, 0, a * .9, g, LS); [-.5, 0, .5].forEach((b) => caja(.12, .08, .1, tonoN(c, .82), b * 1.08, .03, a * .9, g, LS)); });
+    for (let i = 0; i < 7; i++) caja(1.2, .025, .11, i % 3 ? c : tonoN(c, 1.08), 0, .11, -.45 + i * .15, g, LS); return g;
+  }
+  function pilaTarimas(x, z, p, n = 10, ry = 0, r = semilla(41)) { const g = grupo(x, 0, z, ry, p); for (let i = 0; i < n; i++) tarima((r() - .5) * .08, i * .135, (r() - .5) * .08, g, (r() - .5) * .05, r() < .2 ? 0xa8784a : 0xc79a62); return g; }
+  // Rollo de cartón/papel: parado o acostado, con faja y centro de tubo.
+  function rolloCarton(x, y, z, p, { R = .55, L = 1.4, acostado = false, ry = 0, c = 0xb9895a } = {}) {
+    const g = grupo(x, y, z, ry, p), o = acostado ? { rz: Math.PI / 2 } : {}, yb = acostado ? R : L / 2;
+    T.malla(E.cil(R, R, L), c, 0, yb, 0, g, o); T.malla(E.cil(R * .3, R * .3, L + .02), 0x6a4a2e, 0, yb, 0, g, o); T.malla(E.cil(R * .2, R * .2, L + .04), 0x2b2b2e, 0, yb, 0, g, o);
+    T.malla(E.cil(R + .01, R + .01, .08), 0xf4f1ea, acostado ? L * .2 : 0, acostado ? yb : L * .7, 0, g, o); return g;
+  }
+  // Tambo de 200 L con aros, tapa con tapones y franja.
+  function tambo(x, z, p, c = 0x2f6db0, y = 0, acostado = false) {
+    const g = grupo(x, y, z, 0, p), o = acostado ? { rz: Math.PI / 2 } : {}, yb = acostado ? .29 : .44, d = acostado ? [1, 0] : [0, 1];
+    T.malla(E.cil(.29, .29, .88), c, 0, yb, 0, g, o); [-.22, .22].forEach((k) => T.malla(E.cil(.3, .3, .04), tonoN(c, .8), d[0] * k, yb + d[1] * k, 0, g, o));
+    if (!acostado) { cil(.3, .3, .03, tonoN(c, .85), 0, .88, 0, g); cil(.04, .04, .03, 0x5a5d63, .14, .9, .05, g); cil(.03, .03, .03, 0x5a5d63, -.15, .9, -.05, g); caja(.3, .2, .01, 0xf4f1ea, 0, .4, .29, g, LS); }
+    return g;
+  }
+  // Contenedor de basura industrial (6 m³): caja trapezoidal con tapas, bolsas para montacargas y argollas.
+  function contenedorBasura(x, z, p, { ry = 0, c = 0x3f8a33, abierto = true } = {}) {
+    const g = grupo(x, 0, z, ry, p), sh = new THREE.Shape(); sh.moveTo(-.9, 0); sh.lineTo(.9, 0); sh.lineTo(1.1, 1.4); sh.lineTo(-1.1, 1.4); sh.closePath();
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: 2.4, bevelEnabled: false }); geo.translate(0, .15, -1.2); T.malla(geo, c, 0, 0, 0, g);
+    [-1, 1].forEach((s) => { caja(.35, .25, 1.9, 0x5a5d63, s * .6, 0, 0, g, LS); caja(.12, .12, 2.5, tonoN(c, .8), s * 1.12, 1.35, 0, g, LS); esf(.07, 0x5a5d63, s * 1.13, 1.1, 1.1, g); esf(.07, 0x5a5d63, s * 1.13, 1.1, -1.1, g); });
+    [-1, 1].forEach((s) => { const t = caja(1.15, .05, 2.4, 0x2b2b2e, s * .58, 1.55, 0, g, LS); if (abierto && s > 0) { t.rotation.z = -1.9; t.position.set(1.25, 1.95, 0); } });
+    T.letrero('RESIDUOS', 1.4, .35, 0, .9, 1.22, 0, g, { fondo: null, color: '#f4f1ea' }); return g;
+  }
+  // Patio de materiales: pilas de tarimas, rollos parados y acostados, tambos sobre tarima, contenedor y montacargas.
+  function patioMateriales({ x = 0, z = 0, ry = 0, p = raiz, r = semilla(77) } = {}) {
+    const g = grupo(x, 0, z, ry, p); caja(22, .06, 16, 0xb9b4aa, 0, 0, 0, g, LS); for (let i = 0; i < 4; i++) caja(.12, .02, 14, 0xf2c23a, -9 + i * 6, .06, 0, g, LS);
+    [[-9, -5, 12], [-7.6, -5, 9], [-9, -3.6, 6], [-7.6, -3.6, 14]].forEach(([a, b, n]) => pilaTarimas(a, b, g, n, (r() - .5) * .1, r));
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) rolloCarton(-3.5 + i * 1.2, 0, -5 + j * 1.2, g, { c: j ? 0xc49a64 : 0xb9895a });
+    [0, 1, 2].forEach((k) => rolloCarton(-3.2 + k * 1.15, 0, -1.6, g, { acostado: true, ry: Math.PI / 2, L: 1.6 })); rolloCarton(-2.6, 1.05, -1.6, g, { acostado: true, ry: Math.PI / 2, L: 1.6 });
+    const cols = [0x2f6db0, 0x2f6db0, 0xd8432c, 0xf2c23a];
+    [[2, -5], [3.4, -5]].forEach(([a, b], k) => { tarima(a, 0, b, g); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([s, t], i) => tambo(a + s * .3, b + t * .27, g, cols[(i + k) % 4], .14)); });
+    tambo(5, -2, g, 0x3f8a33, 0, true); tambo(5.2, -2.8, g, 0x2f6db0); tambo(4.6, -3.2, g, 0x2b2b2e);
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) caja(1.1, .9, 1, 0xc49a64, 6.5 + i * 1.2, j * .9, -5, g, LS);
+    contenedorBasura(7, 3.5, g, { ry: Math.PI / 2 }); contenedorBasura(3.6, 4.2, g, { ry: Math.PI / 2, c: 0x2f6db0, abierto: false });
+    T.montacargas(-2, 3, -Math.PI / 2, true, g); personaMW({ x: -5, z: 2, ry: .4, i: 2, atuendo: 9, pose: 'caja', p: g });
+    T.letrero('PATIO DE MATERIALES', 4, .6, 0, .3, 8.05, 0, g, { fondo: '#f2c23a', color: '#2b2b2e' });
+    return g;
+  }
+
   // ── Manzana: lotes alrededor del perímetro, frente a la calle, con patios al centro ─────────────────────────
   function manzana({ x0, z0, x1, z1, r = Math.random, p = raiz, mezcla = .15, evitar = () => false, especial = null }) {
     const w = x1 - x0, d = z1 - z0, hondo = Math.min(13, d / 2 - .2);
@@ -1399,5 +1516,5 @@ export function kit(E, T, raiz) {
     });
   }
 
-  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera, llanta, pilaLlantas, carrito, sombrilla, tallerMecanico, plazaComercial, supermercado, restauranteTerraza, motel, hastial, muroLamina, cortinaAnden, eolico, NAVES, naveIndustrial, naveDientes, cajaSeca, patioManiobras, basculaCamiones, tanqueElevado, celosia, aislador, torreAltaTension, cable, lineaAltaTension, transformador, subestacion, subestacionConLinea };
+  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera, llanta, pilaLlantas, carrito, sombrilla, tallerMecanico, plazaComercial, supermercado, restauranteTerraza, motel, hastial, muroLamina, cortinaAnden, eolico, NAVES, naveIndustrial, naveDientes, cajaSeca, patioManiobras, basculaCamiones, tanqueElevado, celosia, aislador, torreAltaTension, cable, lineaAltaTension, transformador, subestacion, subestacionConLinea, silo, tolva, siloTolvas, concertina, bardaPerimetral, tarima, pilaTarimas, rolloCarton, tambo, contenedorBasura, patioMateriales };
 }
