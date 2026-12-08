@@ -5363,3 +5363,17 @@ test('Etapa 9 · entrada de la Base: guardia siempre, visitas sólo en horario',
   assert.equal(faseVisita(NaN).estado, 'camina');
   assert.ok(faseVisita(-7, 1).f >= 0 && faseVisita(-7, 1).f <= 1);
 });
+
+test('Etapa 9 · atraque en Manzanillo: navega, gira y queda atracado; ángulo por el lado corto', () => {
+  const { faseAtraque, anguloEntre } = MODELO;
+  assert.deepEqual(faseAtraque(0, 60), { estado: 'navega', f: 0 });
+  assert.equal(faseAtraque(28, 60).estado, 'gira');
+  assert.equal(faseAtraque(40, 60).estado, 'atracado');
+  assert.equal(faseAtraque(NaN).estado, 'navega');
+  assert.ok(faseAtraque(-13).f >= 0 && faseAtraque(-13).f <= 1);
+  assert.equal(anguloEntre(-126, -40, 0), -126);
+  assert.equal(anguloEntre(-126, -40, 1), -40);
+  assert.equal(anguloEntre(170, -170, 0.5), 180);
+  assert.equal(anguloEntre(10, 20, 9), 20);
+  assert.equal(anguloEntre(null, 'x', 0.5), 0);
+});

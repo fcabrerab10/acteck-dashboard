@@ -152,6 +152,8 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
   - [x] (4.28.45) Camiones en los andenes del CEDIS según las facturas de hoy (llegan, cargan con montacargas y salen) y letrero «Andenes · N facturas de hoy».
   - [x] (4.28.46) Gente en la entrada: caseta con pluma y guardia (de noche con lámpara) y visitas en horario de oficina que llegan por la banqueta, se registran y entran. Etiquetas ajustadas al edificio real → «Necesita a Fernando».
 - [ ] Manzanillo pintado: barcos atracando con giro y estela, contenedores de Acteck descargando (puerto.tarimas) como pilas tocables en el patio.
+  - [x] (4.28.47) El último barco atracado llega desde la bocana frenando, con estela, gira hacia su muelle y queda atracado (ciclo de 60 s).
+  - [ ] Contenedores de Acteck descargando: la grúa del muelle baja contenedores del barco atracado y un tractocamión/straddle los lleva a las pilas tocables del patio (`puerto.tarimas`); sin barco atracado, sólo las pilas.
 - [ ] Panel «Acteck hoy» (misiones del día) y barra de recursos dentro de la vista pintada, con «Ir» que vuela a la zona/ficha correspondiente.
 - [ ] Celular/iPad: la vista pintada con gestos táctiles y botones grandes.
 
@@ -850,6 +852,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-08 03:01 · v4.28.47 · Manzanillo pintado: el último barco atracado (progreso ≥ 0.75) repite su llegada cada minuto: sale de la bocana frenando con estela blanca (6 trazos que se desvanecen), gira por el lado corto hacia el ángulo del muelle (`faseAtraque()`, `anguloEntre()`) y queda atracado; el resto igual (muelles y fondeo). +1 prueba. Probado en `pintado-dev?atracar` con Chrome sin ventana, sin errores.
 - 2026-12-08 02:58 · v4.28.46 · Base pintada, entrada de la oficina: `Caseta` (pluma abierta con visitas, cerrada sin ellas) con guardia tocable (abre la oficina) y halo de lámpara de noche; visitas (`entradaBase()`: L–V 9–19, sábado 9–14, 1–2 a la vez) que caminan por la banqueta, se registran con el guardia y entran (`faseVisita()`); +1 prueba. Probado en `pintado-dev` con Chrome sin ventana a las 03:00 y a mediodía, sin errores.
 - 2026-12-08 02:20 · v4.28.44 · Vista pintada, mapa de México: zoom con rueda, pellizco y doble clic (×2 hacia el punto) de 1× a 5×, y arrastre; siempre con el país dentro del cuadro. Arrastrar no abre fichas (se cancela el clic si hubo movimiento) y aparece «Ver todo México» para regresar. Probado en el harness `pintado-dev` (rueda, doble clic, arrastre al límite y alejar de más), sin errores.
 - 2026-12-08 02:27 · v4.28.45 · Base pintada: las facturas de hoy (una por folio, sin envíos de paquetería) ocupan hasta 4 andenes frente a la nave del CEDIS; cada camión llega por la avenida, carga con un montacargas que va y viene a la nave y sale (ciclo desfasado por andén, `andenesHoy()` y `faseAnden()` puros y probados). Letrero «🚚 Andenes · N facturas de hoy (M en fila)»; los camiones en andén ya no se repiten circulando.

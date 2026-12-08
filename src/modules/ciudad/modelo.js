@@ -4066,6 +4066,20 @@ export function faseVisita(t, i = 0, periodo = 40) {
   return { estado: 'entra', f: (u - 0.65) / 0.35 };
 }
 
+// Etapa 9 (4.28.47): atraque en Manzanillo pintado. Ciclo de `periodo` s del último barco atracado: navega desde la
+// bocana (40 %, frenando), gira hacia el muelle (15 %) y queda atracado (45 %). `ang` interpola por el lado corto.
+export function faseAtraque(t, periodo = 60) {
+  const n = Number(t), p = Number(periodo) > 0 ? Number(periodo) : 60;
+  const u = ((((Number.isFinite(n) ? n : 0) / p) % 1) + 1) % 1;
+  if (u < 0.4) return { estado: 'navega', f: u / 0.4 };
+  if (u < 0.55) return { estado: 'gira', f: (u - 0.4) / 0.15 };
+  return { estado: 'atracado', f: (u - 0.55) / 0.45 };
+}
+export function anguloEntre(a, b, f) {
+  const d = ((((Number(b) || 0) - (Number(a) || 0)) % 360) + 540) % 360 - 180, k = Math.min(Math.max(Number(f) || 0, 0), 1);
+  return (Number(a) || 0) + d * k;
+}
+
 // Paso 3 (3.90.67): camiones de facturas que salieron durante la temporada en curso (Buen Fin ya empezado, o la semana del
 // cierre de mes) → Map folio → { id, texto } para pintarlos de promoción. Sólo facturas reales de `m.camiones`, sin inventar volumen.
 export function camionesTemporada(m, hoy = new Date()) {

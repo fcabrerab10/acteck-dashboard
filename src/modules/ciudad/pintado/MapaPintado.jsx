@@ -8,7 +8,7 @@
 // Todo lo tocable abre la tarjeta de siempre (tarjetaDe en modelo.js) con onTag(tag, {x, y}).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import MEXICO from '../../comercial/sellout/mexico-estados.json';
-import { CIUDADES, aPx, nombreCiudad, tituloContenedor, plural, pesosCorto, cuotaRitmo, CAPA_TONOS, andenesHoy, faseAnden, entradaBase, faseVisita } from '../modelo';
+import { CIUDADES, aPx, nombreCiudad, tituloContenedor, plural, pesosCorto, cuotaRitmo, CAPA_TONOS, andenesHoy, faseAnden, entradaBase, faseVisita, faseAtraque, anguloEntre } from '../modelo';
 import { ZONAS, puntoEnZona } from './zonas';
 
 const PAPEL = { mar: '#5f8fa6', marClaro: '#7aa6ba', tierra: '#eadcb9', borde: '#b89c6c', texto: '#3a2f25', crema: 'rgba(255,253,248,.95)' };
@@ -373,11 +373,25 @@ function ZonaManzanillo({ modelo, t, onTag }) {
       // Los más avanzados atracan, cada uno en su muelle; el resto espera fondeado en la bahía (sin encimarse).
       const orden = barcos.map((b, i) => ({ b, i, prog: Math.min(Math.max(Number(b.progreso) || 0, 0), 1) })).sort((x, y) => y.prog - x.prog);
       let mu = 0, fo = 0;
+      const atracan = orden.filter((o) => o.prog >= 0.75).length, ultimo = Math.min(atracan, z.muelles.length) - 1; // el último en atracar repite su llegada
+      const fa = faseAtraque(t), [ex, ey] = z.entradaMar;
       return orden.map(({ b, i, prog }) => {
-        let x, y;
-        if (prog >= 0.75 && mu < z.muelles.length) { [x, y] = z.muelles[mu++]; }
-        else { const [fx, fy] = z.fondeo[fo++ % z.fondeo.length]; x = fx; y = fy + Math.sin(t * 0.7 + i) * 4; }
-        return <Barco key={b.id || i} x={x} y={y} ang={z.anguloMuelle} escala={1.4} titulo={tituloContenedor(b.id)} onClick={tocar({ tipo: 'barco', id: b.id, titulo: tituloContenedor(b.id), barco: b })} />;
+        let x, y, ang = z.anguloMuelle, estela = null;
+        if (prog >= 0.75 && mu < z.muelles.length) {
+          const k = mu, [mx, my] = z.muelles[mu++];
+          [x, y] = [mx, my];
+          if (k === ultimo && fa.estado !== 'atracado') { // llega desde la bocana frenando, deja estela y gira hacia el muelle
+            const rumbo = Math.atan2(my - ey, mx - ex) * 180 / Math.PI, en = (f) => 1 - (1 - f) ** 2;
+            if (fa.estado === 'navega') {
+              const q = en(fa.f); x = ex + (mx - ex) * q; y = ey + (my - ey) * q; ang = rumbo;
+              estela = Array.from({ length: 6 }, (_, j) => { const qj = en(Math.max(0, fa.f - (j + 1) * 0.035)); return { x: ex + (mx - ex) * qj, y: ey + (my - ey) * qj, o: (1 - fa.f * 0.7) * (0.5 - j * 0.07), r: 30 + j * 14 }; });
+            } else ang = anguloEntre(rumbo, z.anguloMuelle, fa.f);
+          }
+        } else { const [fx, fy] = z.fondeo[fo++ % z.fondeo.length]; x = fx; y = fy + Math.sin(t * 0.7 + i) * 4; }
+        return <div key={b.id || i}>
+          {estela && estela.map((e, j) => <div key={j} style={{ position: 'absolute', left: e.x, top: e.y, width: e.r * 2, height: e.r, transform: `translate(-50%, -50%) rotate(${ang}deg)`, borderRadius: '50%', border: '3px solid rgba(255,255,255,.9)', opacity: Math.max(0, e.o), pointerEvents: 'none' }} />)}
+          <Barco x={x} y={y} ang={ang} escala={1.4} titulo={tituloContenedor(b.id)} onClick={tocar({ tipo: 'barco', id: b.id, titulo: tituloContenedor(b.id), barco: b })} />
+        </div>;
       });
     })()}
     {Array.from({ length: 8 }, (_, i) => <Persona key={`w${i}`} x={z.patio[0] - 120 + (i % 4) * 70 + Math.sin(t * 0.5 + i) * 10} y={z.patio[1] + 150 + Math.floor(i / 4) * 40} color="#ff8a1e" k={i} paso={Math.floor(t * 3 + i)} />)}
