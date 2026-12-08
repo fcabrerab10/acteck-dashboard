@@ -749,6 +749,39 @@ export function kit(E, T, raiz) {
     return g;
   }
 
+  function lavadero(x, z, ry, p) { const g = grupo(x, 0, z, ry, p); caja(.9, .85, .6, 0xb9b4aa, 0, 0, 0, g, LS); caja(.8, .06, .5, 0x9a9690, 0, .85, .02, g, LS); for (let i = 0; i < 6; i++) caja(.03, .02, .45, 0x8a867e, -.3 + i * .08, .91, .02, g, { liso: true, crudo: true }); cil(.04, .04, .25, 0xc9c6bf, .3, .85, -.25, g); cil(.2, .18, .4, 0x2f6db0, .7, 0, .1, g); return g; }
+  function tendedero(x, z, L, ry, p, r = Math.random) {
+    const g = grupo(x, 0, z, ry, p); [-1, 1].forEach((s) => cil(.03, .03, 2.1, 0x77797f, s * L / 2, 0, 0, g)); for (let k = 0; k < 2; k++) { caja(L, .015, .015, 0xeeeeee, 0, 2, -.15 + k * .3, g, { liso: true, crudo: true });
+      for (let a = -L / 2 + .4; a < L / 2 - .3; a += .45 + r() * .3) { const c = elegir(r, [0xe8513a, 0x2f6db0, 0xf4f1ea, 0xf2c23a, 0xe9a0b4, 0x3f8a33, 0x7a4fa0]); r() < .5 ? caja(.4, .5, .02, c, a, 1.5, -.15 + k * .3, g, LS) : (caja(.18, .55, .02, c, a - .1, 1.45, -.15 + k * .3, g, LS), caja(.18, .55, .02, c, a + .1, 1.45, -.15 + k * .3, g, LS)); } }
+    return g;
+  }
+  function vecindad({ x = 0, z = 0, ry = 0, n = 6, r = semilla(91), p = raiz, muro = 0xeccf8a } = {}) {
+    const g = grupo(x, 0, z, ry, p), cw = 3, cd = 4, pat = 3.6, L = n * cw, W = 2 * cd + pat, H = 2.8;
+    caja(W, .06, L, 0xb7ad9c, 0, 0, 0, g, LS); caja(pat - .2, .07, L - .2, 0xc8bba6, 0, 0, 0, g, LS); caja(.25, .075, L - .4, 0x8f8a82, 0, 0, 0, g, LS);
+    const COL = [0xf0a98f, 0x8fbfe0, 0x9fcf8a, 0xf5c46a, 0xd9a3d6, 0xf28c7a, 0xa8dcc8];
+    [-1, 1].forEach((s) => { const xc = s * (pat / 2 + cd / 2), pisos = s > 0 ? 2 : 1;
+      cuerpo(cd, H * pisos, L, 'barda', muro, 0xc9553b, xc, 0, 0, g); pretil(cd, L, H * pisos, 0xd9cfc0, grupo(xc, 0, 0, 0, g), .45);
+      for (let i = 0; i < n; i++) for (let f = 0; f < pisos; f++) { const zc = -L / 2 + cw * (i + .5), y = f * H, xd = s * (pat / 2 + .01), ry2 = s * -Math.PI / 2, q = grupo(xd, y, zc, ry2, g), c = COL[(i * 2 + f + (s > 0 ? 3 : 0)) % COL.length];
+        caja(cw - .05, 2.6, .03, c, 0, .02, 0, q, LS); caja(.9, 2, .04, 0x6e4529 + (i % 3) * 0x080808, -.7, 0, .02, q, LS); caja(1, .8, .04, 0x3b5b7b, .55, 1, .02, q, LS); herreria(1, .8, .55, 1, .07, q, { curvas: false, paso: .16 });
+        T.letrero(String((s > 0 ? 10 : 0) + f * 20 + i + 1), .25, .2, -.7, 2.2, .05, 0, q, { fondo: '#f4f1ea', color: '#3a3330' }); if (r() < .6) planta(.1, .35, q, r, .4); if (f === 0 && r() < .35) cil(.2, .18, .4, elegir(r, [0x2f6db0, 0xe8701a]), -.15, 0, .3, q); }
+      for (let i = 0; i < n; i += 2) tinaco(xc + (r() - .5) * 1.4, H * pisos, -L / 2 + cw * (i + .5), g); });
+    // pasillo volado con barandal y escalera al 2.º piso
+    const xp = pat / 2 - .5; caja(1, .15, L, 0xc9c6bf, xp, H, 0, g, LS); herreria(L, .9, 0, 0, 0, grupo(xp - .48, H + .15, 0, Math.PI / 2, g), { curvas: false });
+    for (let i = 0; i < 12; i++) caja(1, .2, .28, 0xc9c6bf, xp, i * .23, L / 2 - .4 - i * .28 - 3.4, g, LS);
+    // lavaderos, tendederos y vida
+    [-1.2, 0, 1.2].forEach((a, k) => lavadero(-pat / 2 + .45, -L / 2 + 1.2 + k * 1.1, Math.PI / 2, g)); caja(.08, 2.2, 3.6, 0xc9c6bf, -pat / 2 + .05, 0, -L / 2 + 2.3, g, LS);
+    [-L / 4, L / 8].forEach((b) => tendedero(0, b, pat - .3, 0, g, r)); tendedero(.4, -L / 2 + 1.4, 2.2, Math.PI / 2, g, r);
+    personaMW({ x: -.6, z: -L / 2 + 2.3, ry: -Math.PI / 2, i: 4, atuendo: 4, peinado: 2, pose: 'parado', p: g }); personaMW({ x: .6, z: L / 6, ry: Math.PI, i: 7, atuendo: 5, peinado: 5, pose: 'camina', p: g }); personaMW({ x: xp, z: -L / 4, ry: -Math.PI / 2, i: 2, atuendo: 8, peinado: 1, pose: 'telefono', p: grupo(0, H + .15, 0, 0, g) });
+    const bici = grupo(-1.2, 0, L / 2 - 2, .3, g); [-.5, .5].forEach((b) => T.malla(new THREE.TorusGeometry(.3, .03, 6, 16), 0x2b2b2e, 0, .32, b, bici, { ry: Math.PI / 2 })); caja(.04, .04, 1, 0x2f6db0, 0, .55, 0, bici, LS);
+    frondoso(.9, -L / 2 + 1, { s: .7, r, p: g }); [-1, 1].forEach((s) => planta(s * (pat / 2 - .4), L / 2 - .8, g, r, .6));
+    // fachada a la calle con zaguán
+    const zf = L / 2; caja(W, 3.2, .25, muro, 0, 0, zf + .12, g, LS); caja(2, 2.6, .06, 0x232326, 0, 0, zf + .26, g, LS); herreria(2, 2.6, 0, 0, zf + .3, g, { paso: .14 }); caja(2.4, .3, .3, 0xd9cfc0, 0, 2.6, zf + .15, g, LS);
+    [-1, 1].forEach((s) => { caja(1.2, 1, .05, 0x3b5b7b, s * 3.6, 1.1, zf + .26, g, LS); herreria(1.2, 1, s * 3.6, 1.1, zf + .3, g, { paso: .15 }); });
+    T.letrero('Privada Los Pinos', 2.6, .3, 0, 2.95, zf + .27, 0, g, { fondo: '#3a3330', color: '#f4f1ea' });
+    caja(W + 1, .16, 2, BANQ, 0, 0, zf + 1.25, g, LS); frondoso(-W / 2 + .5, zf + 1.3, { s: .7, r, p: g });
+    return g;
+  }
+
   // ── Manzana: lotes alrededor del perímetro, frente a la calle, con patios al centro ─────────────────────────
   function manzana({ x0, z0, x1, z1, r = Math.random, p = raiz, mezcla = .15, evitar = () => false, especial = null }) {
     const w = x1 - x0, d = z1 - z0, hondo = Math.min(13, d / 2 - .2);
@@ -771,5 +804,5 @@ export function kit(E, T, raiz) {
     });
   }
 
-  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas };
+  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero };
 }
