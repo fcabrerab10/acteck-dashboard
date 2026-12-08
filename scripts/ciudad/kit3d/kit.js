@@ -389,6 +389,67 @@ export function kit(E, T, raiz) {
     return g;
   }
 
+  // ── Personas estilo Mini World (cabeza ≈ 1/6.5 de la altura; 8 peinados, 10 atuendos, 6 poses) ─────────────────
+  const PIEL_MW = [0xf3cfa8, 0xe6b48c, 0xcf9670, 0xa86f4c, 0x7c4e33], PELO_MW = [0x2a2120, 0x4a3022, 0x1c1a1a, 0x9a6a38, 0x6e4a30, 0xb9b2a8];
+  const ATUENDOS = [
+    { n: 'Camisa Acteck', c: ROJO, p: 0x34384a, logo: true }, { n: 'Polo azul', c: 0x2f6db0, p: 0xc9b48f }, { n: 'Camisa blanca', c: 0xf4f1ea, p: 0x2b2b2e },
+    { n: 'Saco gris', c: 0x6b6f78, p: 0x6b6f78, saco: 0xf4f1ea }, { n: 'Blusa y falda', c: 0xe9a0b4, p: 0x34384a, falda: true }, { n: 'Sudadera verde', c: 0x3f8a33, p: 0x5a6b88 },
+    { n: 'Vestido amarillo', c: 0xf2c23a, p: 0xf2c23a, falda: true, vestido: true }, { n: 'Chaleco de almacén', c: 0x2f6db0, p: 0x34384a, chaleco: true }, { n: 'Playera morada', c: 0x7a4fa0, p: 0x5a6b88 },
+    { n: 'Saco azul marino', c: 0x25324a, p: 0x25324a, saco: 0x8fc8e8 },
+  ];
+  const PEINADOS = ['corto', 'largo', 'chongo', 'coleta', 'rapado', 'rizado', 'copete', 'barba'];
+  const POSES = ['parado', 'camina', 'sentado', 'telefono', 'caja', 'senala'];
+  function personaMW({ x = 0, z = 0, ry = 0, i = 0, atuendo, peinado, pose = 'parado', lentes = false, gorra = false, logo, p = raiz } = {}) {
+    const A = ATUENDOS[(atuendo ?? i) % ATUENDOS.length], pe = PEINADOS[(peinado ?? i) % PEINADOS.length], k = E.cabeza ?? 1;
+    const piel = E.piel ?? PIEL_MW[i % PIEL_MW.length], pelo = PELO_MW[(i * 2 + 1) % PELO_MW.length], cp = { crudo: !!E.piel, liso: true };
+    const g = grupo(x, 0, z, ry, p), sent = pose === 'sentado', cam = pose === 'camina', cadera = sent ? .47 : .85;
+    // piernas: cadera → muslo → rodilla → espinilla → zapato
+    [-1, 1].forEach((s) => {
+      const h = grupo(s * .085, cadera, 0, 0, g); h.rotation.x = sent ? -Math.PI / 2 : cam ? s * .38 : 0;
+      caja(.13, .4, .14, A.falda && !sent ? piel : A.p, 0, -.4, 0, h, LS);
+      const r = grupo(0, -.4, 0, 0, h); r.rotation.x = sent ? Math.PI / 2 : cam && s > 0 ? .25 : 0;
+      caja(.12, .38, .13, A.falda ? piel : A.p, 0, -.38, 0, r, LS); caja(.13, .07, .22, 0x2b2622, 0, -.45, .04, r, LS);
+    });
+    caja(.3, .14, .18, A.p, 0, cadera - .07, 0, g, LS);
+    if (A.falda) { const f = cil(.2, .26, A.vestido ? .42 : .36, A.p, 0, cadera - .3, sent ? .05 : 0, g); f.scale.z = .75; }
+    const yt = cadera + .05; caja(.34, .5, .2, A.c, 0, yt, 0, g, LS);
+    if (A.saco) { caja(.08, .42, .01, A.saco, 0, yt + .08, .101, g, LS); caja(.03, .24, .012, ROJO, 0, yt + .22, .103, g, LS); }
+    if (A.chaleco) { caja(.36, .36, .22, 0xff8a1e, 0, yt + .1, 0, g, LS); caja(.37, .04, .23, 0xf4f1ea, 0, yt + .3, 0, g, LS); }
+    if (logo ?? A.logo) { caja(.1, .04, .006, 0xffffff, -.08, yt + .36, .101, g, LS); caja(.03, .04, .008, ROJO, -.115, yt + .36, .103, g, LS); }
+    // brazos: hombro → codo → mano
+    const ys = yt + .47, telefono = pose === 'telefono', carga = pose === 'caja', senala = pose === 'senala';
+    [-1, 1].forEach((s) => {
+      const sh = grupo(s * .22, ys, 0, 0, g); sh.rotation.z = s * .1;
+      let ax = 0, ex = 0;
+      if (cam) ax = s > 0 ? -.4 : .4; if (sent) { ax = -.55; ex = -.9; } if (carga) { ax = -.95; ex = -.55; }
+      if (telefono && s > 0) { ax = -.35; ex = -2.45; sh.rotation.z = .35; } if (senala && s > 0) { ax = -1.45; sh.rotation.z = .25; }
+      sh.rotation.x = ax; caja(.1, .3, .11, A.vestido ? piel : A.c, 0, -.3, 0, sh, LS);
+      const el = grupo(0, -.3, 0, 0, sh); el.rotation.x = ex; caja(.09, .27, .1, A.vestido ? piel : A.c, 0, -.27, 0, el, LS); esf(.055, piel, 0, -.31, 0, el, cp);
+      if (telefono && s > 0) caja(.05, .12, .02, 0x1e1e20, 0, -.38, .05, el, LS);
+      if (senala && s > 0) caja(.025, .09, .025, piel, 0, -.4, 0, el, cp);
+    });
+    if (carga) cajaCarton(0, ys - .32, .38, .42, g);
+    cil(.055, .055, .06, piel, 0, ys, 0, g, cp);
+    const R = .13 * k, cab = grupo(0, ys + .05 + R, 0, 0, g); esf(R, piel, 0, 0, 0, cab, cp);
+    esf(.03 * k, piel, -R, 0, 0, cab, cp); esf(.03 * k, piel, R, 0, 0, cab, cp);
+    // cara
+    [-1, 1].forEach((s) => { const o = esf(.02 * k, 0x231b22, s * .045 * k, .01 * k, R * .93, cab, { crudo: true }); o.scale.z = .5; esf(.007 * k, 0xffffff, s * .045 * k + .007 * k, .018 * k, R * .98, cab, { crudo: true }); const m = esf(.02 * k, 0xff9aa8, s * .072 * k, -.035 * k, R * .85, cab, { crudo: true }); m.scale.z = .4; });
+    caja(.045 * k, .01 * k, .01, 0x8a3a3a, 0, -.055 * k, R * .96, cab, { crudo: true, liso: true });
+    // peinado
+    const casco = (sy = .72, sc = 1.06) => { const h = esf(R * sc, pelo, 0, .03 * k, -.015 * k, cab); h.scale.set(1, sy, 1); return h; };
+    if (pe === 'corto') casco();
+    else if (pe === 'largo') { casco(); caja(R * 2, R * 2.1, R * .8, pelo, 0, -R * 1.5, -R * .55, cab, LS); }
+    else if (pe === 'chongo') { casco(); esf(R * .45, pelo, 0, R * .95, -R * .45, cab); }
+    else if (pe === 'coleta') { casco(); const c = grupo(0, R * .2, -R * 1.05, 0, cab); c.rotation.x = .5; caja(R * .5, R * 1.6, R * .45, pelo, 0, -R * 1.5, 0, c, LS); esf(R * .18, ROJO, 0, 0, R * .05, c, { crudo: true }); }
+    else if (pe === 'rapado') casco(.6, 1.01);
+    else if (pe === 'rizado') { casco(.8, 1.08); for (let j = 0; j < 9; j++) { const a = j / 9 * Math.PI * 2; esf(R * .32, pelo, Math.cos(a) * R * .85, R * .45, Math.sin(a) * R * .85 - R * .1, cab); } }
+    else if (pe === 'copete') { casco(.7, 1.04); const c = esf(R * .45, pelo, 0, R * .85, R * .45, cab); c.scale.set(1.4, .8, 1); }
+    else if (pe === 'barba') { const c = esf(R * 1.02, pelo, 0, -R * .25, R * .1, cab); c.scale.set(1, .65, .95); esf(R * .98, piel, 0, R * .05, R * .12, cab, cp); [-1, 1].forEach((s) => { const o = esf(.02 * k, 0x231b22, s * .045 * k, .01 * k, R * 1.08, cab, { crudo: true }); o.scale.z = .5; }); }
+    if (lentes) { [-1, 1].forEach((s) => T.malla(new THREE.TorusGeometry(.032 * k, .005 * k, 6, 16), 0x2b2b2e, s * .045 * k, .01 * k, R * 1.0, cab, { crudo: true })); caja(.03 * k, .006 * k, .006 * k, 0x2b2b2e, 0, .012 * k, R * 1.0, cab, { crudo: true, liso: true }); }
+    if (gorra) { const c = esf(R * 1.08, ROJO, 0, .05 * k, 0, cab); c.scale.set(1, .62, 1); const v = cil(R * .9, R * .9, .015, ROJO, 0, .04 * k, R * .7, cab); v.scale.z = .7; esf(R * .14, 0xffffff, 0, R * .7, 0, cab, { crudo: true }); }
+    return g;
+  }
+
   // ── Manzana: lotes alrededor del perímetro, frente a la calle, con patios al centro ─────────────────────────
   function manzana({ x0, z0, x1, z1, r = Math.random, p = raiz, mezcla = .15, evitar = () => false, especial = null }) {
     const w = x1 - x0, d = z1 - z0, hondo = Math.min(13, d / 2 - .2);
@@ -411,5 +472,5 @@ export function kit(E, T, raiz) {
     });
   }
 
-  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck };
+  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES };
 }
