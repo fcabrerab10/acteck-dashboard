@@ -124,7 +124,7 @@ Reglas de cada corrida de esta etapa:
 
 **Vehículos**
 - [x] (4.28.27) Camión urbano y camión foráneo
-- [ ] Camión rabón y torton de carga (sin marca real)
+- [x] (4.28.28) Camión rabón y torton de carga (sin marca real)
 - [ ] Pipa de agua y camión de basura
 - [ ] Ambulancia y patrulla genéricas
 - [ ] Moto, bicicleta y motocarro de reparto
@@ -847,6 +847,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-08 01:21 · v4.28.28 · Catálogo 3D, «Vehículos de la ciudad» (2 tarjetas más): `camionCarga()` de cofre sin marca real, rabón (un eje) o torton (tándem), con cabina, escape vertical, tanques, doble rodada y caja seca, de estacas con huacales o de volteo con tierra; `patioFletes()` (bodega con andén, cortinas y rampa, camiones en reversa, cargadores con cajas, tarimas y despachador). Revisada en Chrome sin ventana: 101 tarjetas sin errores.
 - 2026-12-08 01:18 · v4.28.27 · Catálogo 3D, grupo nuevo «Vehículos de la ciudad» (2 tarjetas): `camionForaneo()` (13.6 m, bodegas de equipaje con una abierta, ventanas polarizadas, franjas de línea genérica, espejos tipo oreja, letrero de destino, tándem trasero, rejilla del motor) y `maleta()` junto a urbanos verde y articulado; `andenCentral()` (central de autobuses con andén techado numerado, 4 foráneos en batería, terminal con taquillas, pasajeros con maletas y maletero). Revisada en Chrome sin ventana: 99 tarjetas sin errores.
 - 2026-12-08 01:13 · v4.28.26 · Catálogo 3D, «Vegetación y terreno» completo (1 tarjeta más): `cerro()` (curvas de nivel de pasto a tierra pelona, camino en espiral hasta la cruz y la antena, `roca()` y peñas, huizaches, encinos y mezquites en las laderas, matojos, vereda, terracería, pickup y caminantes). Revisada en Chrome sin ventana: 97 tarjetas sin errores.
 - 2026-12-08 01:11 · v4.28.25 · Catálogo 3D, «Vegetación y terreno» (1 tarjeta más): `presa()` (vaso con orilla irregular, playa y franja de estiaje, lomas con encinos y mezquites; cortina de concreto con corona, pretiles y luminarias, vertedor escalonado, casa de máquinas, torre de toma, embarcadero, lanchas y pescadores). Revisada en Chrome sin ventana: 96 tarjetas sin errores.
