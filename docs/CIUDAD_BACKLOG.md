@@ -133,7 +133,7 @@ Reglas de cada corrida de esta etapa:
 
 **Puerto (Manzanillo)**
 - [x] (4.28.34) Grúa pórtico de patio (RTG) y straddle carrier
-- [ ] Buques: portacontenedores grande, granelero y remolcador
+- [x] (4.28.35) Buques: portacontenedores grande, granelero y remolcador
 - [ ] Muelle con defensas, bitas y vías de grúa
 - [ ] Faro y rompeolas
 - [ ] Playa con palapas y lanchas
@@ -847,6 +847,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-08 01:53 · v4.28.35 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más; Puerto): `cascoBuque()` (casco extruido con proa en punta, obra viva roja, franja blanca y borda hueca), `castillo()` (puente de mando con bandas de ventanas, alerones, mástil y radar), `chimenea()`, `portacontenedores()` (bahías de 40 pies en estibas de colores, botes salvavidas, anclas, nombre genérico), `granelero()` (5 escotillas, una abierta con grano, 4 grúas de cubierta), `remolcador()` (defensas de llanta, caseta alta, malacate y cabo opcional) y la escena `buquesPuerto()` (portacontenedores entrando asistido por dos remolcadores, granelero fondeado, estelas). Revisada en Chrome sin ventana en los 7 estilos sin errores.
 - 2026-12-08 01:48 · v4.28.34 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más; abre el Puerto): `contenedorMar()` de 40 pies con paneles y puertas, `tractoChasis()` portacontenedor, `gruaRTG()` (marcos de patas sobre llantas, vigas, carro con cabina y spreader bajando un contenedor), `straddleCarrier()` (marco alto con ruedas en línea, cabina arriba, cargado o vacío) y la escena `patioContenedores()` (dos bloques de 6 filas con estibas de 1 a 4, carriles pintados, personal con chaleco). Revisada en Chrome sin ventana: 107 tarjetas sin errores.
 - 2026-12-08 01:43 · v4.28.33 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más): `vagonCarga()` suma `doble` (doble estiba de contenedores), `gondola` (con piedra) y `autos` (portaautos de dos pisos con coches); `plumaCruce()` (pluma rayada, luces rojas y cruz de San Andrés) y la escena `crucePaso()` (tren de carga cruzando una avenida con plumas bajadas, rayas de alto, coches y peatones esperando). Revisada en Chrome sin ventana: 106 tarjetas sin errores.
 - 2026-12-08 01:39 · v4.28.32 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más): `gruaTorre()` (mástil y pluma en celosía, cabina, contrapluma con contrapesos, tirantes, carro y bote de concreto colgando), `retroexcavadora()` (cargador frontal, cabina con operador, brazo trasero cavando, pistones y estabilizadores), `camionCarga()` suma caja `revolvedora` (olla inclinada con franjas en espiral, tolva, canalón, tanque de agua y escalera) y la escena `obraConstruccion()` (estructura de 3 pisos con varillas, arena, grava, block, varilla y trabajadores). Revisada en Chrome sin ventana: 105 tarjetas sin errores.

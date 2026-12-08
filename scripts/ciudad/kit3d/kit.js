@@ -2766,5 +2766,100 @@ export function kit(E, T, raiz) {
     [[-6.5, 7.8, 'senala', 3], [-5.6, 8.5, 'telefono', 2.4], [6, 9, 'camina', 1.6]].forEach(([xx, zz, pose, r0], i) => personaMW({ x: xx, z: zz, ry: r0, i: i + 2, atuendo: 9, pose, gorra: true, p: g }));
     return g;
   }
-  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera, llanta, pilaLlantas, carrito, sombrilla, tallerMecanico, plazaComercial, supermercado, restauranteTerraza, motel, hastial, muroLamina, cortinaAnden, eolico, NAVES, naveIndustrial, naveDientes, cajaSeca, patioManiobras, basculaCamiones, tanqueElevado, celosia, aislador, torreAltaTension, cable, lineaAltaTension, transformador, subestacion, subestacionConLinea, silo, tolva, siloTolvas, concertina, bardaPerimetral, tarima, pilaTarimas, rolloCarton, tambo, contenedorBasura, patioMateriales, dosAguas, cupula, cruz, nino, escuela, iglesiaBarrio, catedral, torreta, ambulancia, patrulla, camionBomberos, hospital, estacionBomberos, estacionPolicia, cipres, tumba, panteon, kiosco, fuente, bancaHierro, farolPlaza, columpios, resbaladilla, subeBaja, aparatoGym, parque, plazaPrincipal, camastro, sillaSalvavidas, nadador, alberca, anillo, torreLuz, estadio, aro, canchaBasquet, canchaPadel, gradita, unidadDeportiva, luminaria, muroJersey, defensa, carrilesX, puenteVehicular, periferico, vagonLigero, trenLigero, vagonCarga, locomotora, viaTren, camionUrbano, parabus, estacionBRT, estacionamientoPisos, escaleraRecta, puentePeatonal, losa, casetaCobro, senal, tope, boyas, rejilla, bocaTormenta, cruceSenalizado, matojo, escombro, terrenoBaldio, mata, surcos, tractor, espantapajaros, sembradio, encino, eucalipto, bosqueEncinos, huizache, mezquite, nopal, agave, semidesierto, sauce, carrizo, rioCanal, presa, roca, cerro, maleta, camionForaneo, andenCentral, camionCarga, patioFletes, cono, camilla, ambulanciaMW, patrullaMW, atencionEmergencia, tubo, ruedaDelgada, conductor, bicicleta, motoMW, motocarro, repartoColonia, gruaTorre, retroexcavadora, obraConstruccion, plumaCruce, crucePaso, CONT, contenedorMar, tractoChasis, gruaRTG, straddleCarrier, patioContenedores };
+  // ── Puerto: buques (portacontenedores, granelero, remolcador) ─────────────────────────────────────────────────
+  // Casco extruido desde la silueta vista desde arriba: popa recta con esquinas redondas y proa en punta hacia +z.
+  // Obra viva roja bajo la línea de flotación, franja blanca, costado de color y borda hueca con la cubierta adentro.
+  function cascoBuque(L, B, H, p, { c = 0x2f6db0, fondo = 0xa8402e, cubierta = 0x8a8f88, franja = 0xf4f1ea, borda = .8 } = {}) {
+    const P = (s, pts) => { s.moveTo(pts[0][0], -pts[0][1]); for (let i = 1; i < pts.length; i++) s.lineTo(pts[i][0], -pts[i][1]); return s; };
+    const sil = new THREE.Shape(), b = B / 2, pr = Math.min(B * 1.5, L * .3);
+    sil.moveTo(-b * .8, L / 2); sil.lineTo(b * .8, L / 2); sil.quadraticCurveTo(b, L / 2, b, L / 2 - B * .2); sil.lineTo(b, -L / 2 + pr); sil.quadraticCurveTo(b * .95, -L / 2 + pr * .2, 0, -L / 2); sil.quadraticCurveTo(-b * .95, -L / 2 + pr * .2, -b, -L / 2 + pr); sil.lineTo(-b, L / 2 - B * .2); sil.quadraticCurveTo(-b, L / 2, -b * .8, L / 2);
+    // (la silueta se dibuja con y = -z del mundo; al girar -90° en x queda la proa en +z)
+    const pts = sil.getPoints(10).map((v) => [v.x, -v.y]), forma = (k) => P(new THREE.Shape(), pts.map(([u, w]) => [u * k, w * (k === 1 ? 1 : 1 - (1 - k) * .4)]));
+    const ext = (s, h, y, col) => T.malla(new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 10 }), col, 0, y, 0, p, { rx: -Math.PI / 2 });
+    ext(forma(1), H * .35 + 1.5, -1.5, fondo); ext(forma(1.004), .3, H * .35, franja); ext(forma(1), H * .65 - .3, H * .35 + .3, c);
+    const aro = forma(1); aro.holes.push(P(new THREE.Path(), pts.map(([u, w]) => [u * .93, w * .97]))); ext(aro, borda, H, c);
+    T.malla(new THREE.ShapeGeometry(forma(.97)), cubierta, 0, H + .02, 0, p, { rx: -Math.PI / 2, liso: true });
+    return H;
+  }
+  // Superestructura: pisos blancos con banda de ventanas, alerones del puente de mando, mástil con radar
+  function castillo(w, d, pisos, x, y, z, p, { c = 0xf4f1ea, alerones = true } = {}) {
+    const g = grupo(x, y, z, 0, p), V = { liso: true, crudo: true };
+    for (let k = 0; k < pisos; k++) { caja(w, 2.6, d, c, 0, k * 2.6, 0, g, LS); caja(w + .06, .8, d + .06, 0x34495e, 0, k * 2.6 + 1.2, 0, g, V); caja(w + .1, .12, d + .1, osc(c, .85), 0, k * 2.6 + 2.5, 0, g, V); }
+    const Y = pisos * 2.6; caja(w * .7, 2.4, d * .8, c, 0, Y, d * .1, g, LS); caja(w * .7 + .06, 1, d * .8 + .06, 0x2a3a4e, 0, Y + 1, d * .1, g, V);
+    if (alerones) caja(w + 3, .3, 1.6, c, 0, Y + .9, d * .5 - .4, g, LS);
+    caja(w * .74, .25, d * .84, osc(c, .8), 0, Y + 2.4, d * .1, g, LS); cil(.12, .12, 4, 0xd9d6cf, 0, Y + 2.65, d * .1, g); const rad = caja(2.2, .18, .3, 0x2b2b2e, 0, Y + 5.4, d * .1, g, LS); rad.rotation.y = .5;
+    caja(.6, .3, .6, 0x2b2b2e, 0, Y + 4.2, d * .1, g, LS); [-1, 1].forEach((s) => esf(.25, 0xf4f1ea, s * w * .25, Y + 3, d * .1, g));
+    return g;
+  }
+  function chimenea(x, y, z, p, { c = 0xd8432c, banda = 0xf4f1ea, w = 2.4, h = 4.5, d = 3.2 } = {}) {
+    const g = grupo(x, y, z, 0, p); caja(w, h, d, c, 0, 0, 0, g, LS); caja(w + .05, .7, d + .05, banda, 0, h * .55, 0, g, { liso: true, crudo: true }); caja(w + .1, .5, d + .1, 0x2b2b2e, 0, h, 0, g, LS);
+    [-1, 1].forEach((s) => cil(.25, .25, .7, 0x3a3c42, s * w * .2, h + .5, 0, g)); return g;
+  }
+  function botesSalvavidas(xs, y, z, p) { xs.forEach((x) => { const b = T.malla(E.cil(.75, .75, 4.4), 0xf28a1e, x, y, z, p, { rx: Math.PI / 2 }); b.scale.x = 1.15; caja(1.4, .2, 3.6, 0xf4f1ea, x, y + .55, z, p, LS); caja(.15, 1.6, .15, 0xc9c6bf, x + Math.sign(x) * -.9, y - .6, z - 1.6, p, LS); caja(.15, 1.6, .15, 0xc9c6bf, x + Math.sign(x) * -.9, y - .6, z + 1.6, p, LS); }); }
+  function anclas(L, B, H, p) { [-1, 1].forEach((s) => { const a = grupo(s * (B / 2 - .25), H - 2.4, L / 2 - B * .95, 0, p); caja(.25, 1.4, .25, 0x2b2b2e, 0, 0, 0, a, LS); caja(.3, .3, 1.2, 0x2b2b2e, 0, 0, 0, a, LS); }); }
+  // Portacontenedores: bahías de contenedores de 40 pies en estibas de colores, puente de mando a popa, nombre genérico
+  function portacontenedores({ x = 0, z = 0, ry = 0, p = raiz, L = 86, B = 13, H = 7, c = 0x2b5a7a, nombre = 'PACÍFICO EXPRESS', r = semilla(311) } = {}) {
+    const g = grupo(x, 0, z, ry, p), V = { liso: true, crudo: true }; cascoBuque(L, B, H, g, { c });
+    const zP = -L / 2 + 9; castillo(B - 1.5, 7, 5, 0, H, zP, g); chimenea(0, H, zP - 6, g, { c: 0xf4f1ea, banda: c }); botesSalvavidas([-(B / 2 - 1.3), B / 2 - 1.3], H + 5.6, zP, g);
+    caja(B * .5, 2.2, 6, osc(c, 1.15), 0, H, L / 2 - 7, g, LS); cil(.18, .18, 8, 0xf4f1ea, 0, H + 2.2, L / 2 - 6, g); anclas(L, B, H, g);
+    // bahías: filas a lo ancho y bahías a lo largo, estibas de 2 a 6; tapas de escotilla y puentes de trinca entre bahías
+    const filas = Math.floor((B - 1.2) / 2.5), z0 = zP + 5, z1 = L / 2 - B * 1.2, nb = Math.floor((z1 - z0) / 12.9);
+    for (let b = 0; b < nb; b++) {
+      const zb = z0 + 6.4 + b * 12.9, alto = b === 0 || b === nb - 1 ? 3 : 6; caja(B - 1.6, .5, 12.4, 0x7a7d80, 0, H, zb, g, LS);
+      caja(B - 1.2, alto * 1.6, .25, 0x9aa0a6, 0, H, zb - 6.5, g, LS);
+      for (let f = 0; f < filas; f++) { const n = Math.max(2, alto - (r() * 3 | 0) + (f === 0 || f === filas - 1 ? -1 : 0)), xs = (f - (filas - 1) / 2) * 2.5, col = elegir(r, CONT), y0 = H + .5;
+        caja(2.44, n * 2.59, 12.2, col, xs, y0, zb, g, LS); for (let k = 1; k <= n; k++) caja(2.47, .1, 12.23, osc(col, .7), xs, y0 + k * 2.59 - .1, zb, g, V);
+        [-1, 1].forEach((s) => caja(2.46, n * 2.59 - .2, .05, osc(col, .78), xs, y0 + .1, zb + s * 6.1, g, V)); }
+    }
+    [-1, 1].forEach((s) => T.letrero(nombre, 14, 1.6, s * (B / 2 + .04), H * .72, L / 2 - B * 2.2, s * Math.PI / 2, g, { fondo: null, color: '#f4f1ea' }));
+    T.letrero('MANZANILLO', 7, 1.1, 0, H * .7, -L / 2 - .04, Math.PI, g, { fondo: null, color: '#f4f1ea' });
+    return g;
+  }
+  // Granelero: escotillas grandes con tapas en lomo (una abierta con grano), cuatro grúas de cubierta y castillo a popa
+  function granelero({ x = 0, z = 0, ry = 0, p = raiz, L = 72, B = 12.5, H = 6, c = 0x2b3a4a, carga = 0xe3b85a, r = semilla(313) } = {}) {
+    const g = grupo(x, 0, z, ry, p); cascoBuque(L, B, H, g, { c, cubierta: 0x9a7a5a });
+    const zP = -L / 2 + 7; castillo(B - 1.5, 6.5, 4, 0, H, zP, g); chimenea(0, H, zP - 5.5, g, { c: 0x2b2b2e, banda: 0xe3a13a }); botesSalvavidas([-(B / 2 - 1.2), B / 2 - 1.2], H + 4.2, zP, g);
+    caja(B * .45, 2, 5, c, 0, H, L / 2 - 6, g, LS); anclas(L, B, H, g);
+    const n = 5, z0 = zP + 6, paso = (L / 2 - B * 1.2 - z0) / n;
+    for (let i = 0; i < n; i++) {
+      const zc = z0 + paso * (i + .5), wE = B - 4, dE = paso - 3.2; caja(wE + 1, 1.2, dE + 1, 0x8a8f88, 0, H, zc, g, LS);
+      if (i === 2) { caja(wE, .05, dE, 0x2b2622, 0, H + 1.2, zc, g, LS); const mo = esf(wE * .42, carga, 0, H + .4, zc, g); mo.scale.set(1, .35, dE / wE); [-1, 1].forEach((s) => caja(wE * .48, .25, dE + 1, 0xa8402e, s * (wE / 2 + 1.2), H + 2.2, zc, g, LS)); }
+      else { caja(wE, .8, dE, 0xa8402e, 0, H + 1.2, zc, g, LS); caja(wE * .55, .45, dE, 0xb8503a, 0, H + 2, zc, g, LS); caja(.12, .9, dE + .1, 0x7a2f2f, 0, H + 1.2, zc, g, { liso: true }); }
+      if (i < n - 1) { // grúa de cubierta entre escotillas: pedestal, cabina, pluma inclinada y gancho
+        const zg = zc + paso / 2, cr = grupo(i % 2 ? 1.2 : -1.2, H, zg, (r() - .5) * 1.6 + (i % 2 ? .4 : -.4), g); cil(.8, .95, 4, 0xf2c23a, 0, 0, 0, cr); caja(2, 2, 2.4, 0xf2c23a, 0, 4, -.4, cr, LS); caja(2.02, .7, .05, 0x34495e, 0, 5, .81, cr, { liso: true, crudo: true });
+        const bo = grupo(0, 4.6, .6, 0, cr); bo.rotation.x = -.5; caja(.7, .7, 15, 0xf2c23a, 0, -.35, 7.5, bo, LS); const tz = 15 * Math.cos(.5) + .6, ty = 4.6 + 15 * Math.sin(.5);
+        caja(.05, ty - 3.2, .05, 0x2b2b2e, 0, 3.2, tz, cr, LS); caja(.5, .5, .5, 0xd8432c, 0, 2.8, tz, cr, LS);
+      }
+    }
+    T.letrero('MAR DE CORTÉS', 11, 1.4, B / 2 + .04, H * .72, L / 2 - B * 2.1, Math.PI / 2, g, { fondo: null, color: '#f4f1ea' });
+    return g;
+  }
+  // Remolcador: casco corto y ancho con defensas de llanta, defensa grande en la proa, caseta alta con ventanas
+  // alrededor, mástil, dos chimeneas y malacate de remolque a popa; `linea` = largo del cabo hacia atrás (0 = sin cabo)
+  function remolcador({ x = 0, z = 0, ry = 0, p = raiz, c = 0x2b3a4a, franja = 0xe3a13a, linea = 0, alto = 7 } = {}) {
+    const g = grupo(x, 0, z, ry, p), L = 15, B = 6.4, H = 2.4, V = { liso: true, crudo: true }; cascoBuque(L, B, H, g, { c, fondo: 0xa8402e, franja, cubierta: 0x7a7d80, borda: .6 });
+    T.malla(E.cil(.55, .55, B * .55), 0x232326, 0, H - .2, L / 2 - .2, g, { rz: Math.PI / 2 }); caja(B + .5, .55, .5, 0x232326, 0, H - .5, -L / 2 + .1, g, LS);
+    [-1, 1].forEach((s) => { for (let k = 0; k < 4; k++) { const ll = llanta(s * (B / 2 + .12), H - 1.3, -4 + k * 2.4, g, { acostada: false, r2: .38 }); ll.rotation.y = Math.PI / 2; } });
+    caja(B - 2, 2.2, 6.2, 0xf4f1ea, 0, H, .8, g, LS); caja(B - 1.94, .7, 6.26, 0x34495e, 0, H + 1, .8, g, V);
+    caja(B - 2.6, 2, 3.2, 0xf4f1ea, 0, H + 2.2, 1.8, g, LS); caja(B - 2.54, 1, 3.26, 0x2a3a4e, 0, H + 3, 1.8, g, V); caja(B - 2.2, .25, 3.6, franja, 0, H + 4.2, 1.8, g, LS);
+    cil(.1, .1, alto - 4.4, 0xf4f1ea, 0, H + 4.45, 1.4, g); caja(1.4, .12, .12, 0xf4f1ea, 0, H + alto - 1, 1.4, g, LS); [0xd8432c, 0x3f8a33, 0xf4f1ea].forEach((cl, i) => esf(.14, cl, (i - 1) * .55, H + alto - .75, 1.4, g));
+    [-1, 1].forEach((s) => { caja(.7, 2.6, .9, c, s * 1.2, H + 2.2, -1.2, g, LS); caja(.75, .3, .95, franja, s * 1.2, H + 4.2, -1.2, g, V); });
+    cil(.7, .7, 1.4, 0x5a5d63, 0, H + .4, -4.6, g); caja(.3, 1.2, .3, 0xd8432c, -1.1, H, -4.6, g, LS); caja(.3, 1.2, .3, 0xd8432c, 1.1, H, -4.6, g, LS); caja(B - 1.5, .3, .3, 0xd8432c, 0, H + 1.6, -5.8, g, LS);
+    if (linea > 0) { const cb = caja(.09, .09, linea, 0xe9e4d6, 0, H + 1.2, -L / 2 - linea / 2 + .5, g, V); cb.rotation.x = .12; }
+    return g;
+  }
+  function espuma(x, z, w, d, p, ry = 0) { const g = grupo(x, 0, z, ry, p); for (let k = 0; k < 5; k++) { const e = esf(.5, 0xf4f8f8, (k % 2 ? 1 : -1) * w * (.15 + k * .08), .02, -k * d / 5, g); e.scale.set(w * .5 * (1 - k * .12), .08, d / 6); } return g; }
+  // Escena: canal de acceso del puerto con el portacontenedores entrando asistido por dos remolcadores
+  // (uno empuja el costado y otro jala de la proa), el granelero fondeado y un tercer remolcador regresando
+  function buquesPuerto({ x = 0, z = 0, ry = 0, p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p); caja(130, .04, 90, 0x3f7f8a, 0, 0, 0, g, LS);
+    caja(130, 2.2, 10, 0xc9c6bf, 0, -.2, 40, g, LS); caja(130, .2, 10.4, 0xd8d3c8, 0, 2, 40, g, LS); for (let a = -60; a <= 60; a += 12) cil(.35, .45, .7, 0x2b2b2e, a, 2.2, 35.6, g);
+    portacontenedores({ x: -8, z: 18, ry: Math.PI / 2, p: g }); espuma(-8 + 43, 18, 6, 3, g, Math.PI / 2);
+    remolcador({ x: -14, z: 18 - 6.5 - 7.6 - .3, ry: 0, p: g, alto: 7 }); espuma(-14, 18 - 22, 4, 5, g);
+    remolcador({ x: -8 + 43 + 26, z: 18, ry: Math.PI / 2, p: g, linea: 18, c: 0xd8432c, franja: 0xf4f1ea }); espuma(-8 + 43 + 26 - 9, 18, 4, 6, g, Math.PI / 2);
+    granelero({ x: 10, z: -24, ry: -Math.PI / 2 + .15, p: g }); const ca = caja(.08, .08, 9, 0x2b2b2e, -29, .8, -18.3, g, LS); ca.rotation.y = Math.PI / 2 + .15; ca.rotation.x = .5;
+    remolcador({ x: -45, z: -14, ry: -2.3, p: g, c: 0x2f6db0 }); espuma(-45 + 5.6, -14 + 5, 3.5, 7, g, -2.3);
+    return g;
+  }
+  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera, llanta, pilaLlantas, carrito, sombrilla, tallerMecanico, plazaComercial, supermercado, restauranteTerraza, motel, hastial, muroLamina, cortinaAnden, eolico, NAVES, naveIndustrial, naveDientes, cajaSeca, patioManiobras, basculaCamiones, tanqueElevado, celosia, aislador, torreAltaTension, cable, lineaAltaTension, transformador, subestacion, subestacionConLinea, silo, tolva, siloTolvas, concertina, bardaPerimetral, tarima, pilaTarimas, rolloCarton, tambo, contenedorBasura, patioMateriales, dosAguas, cupula, cruz, nino, escuela, iglesiaBarrio, catedral, torreta, ambulancia, patrulla, camionBomberos, hospital, estacionBomberos, estacionPolicia, cipres, tumba, panteon, kiosco, fuente, bancaHierro, farolPlaza, columpios, resbaladilla, subeBaja, aparatoGym, parque, plazaPrincipal, camastro, sillaSalvavidas, nadador, alberca, anillo, torreLuz, estadio, aro, canchaBasquet, canchaPadel, gradita, unidadDeportiva, luminaria, muroJersey, defensa, carrilesX, puenteVehicular, periferico, vagonLigero, trenLigero, vagonCarga, locomotora, viaTren, camionUrbano, parabus, estacionBRT, estacionamientoPisos, escaleraRecta, puentePeatonal, losa, casetaCobro, senal, tope, boyas, rejilla, bocaTormenta, cruceSenalizado, matojo, escombro, terrenoBaldio, mata, surcos, tractor, espantapajaros, sembradio, encino, eucalipto, bosqueEncinos, huizache, mezquite, nopal, agave, semidesierto, sauce, carrizo, rioCanal, presa, roca, cerro, maleta, camionForaneo, andenCentral, camionCarga, patioFletes, cono, camilla, ambulanciaMW, patrullaMW, atencionEmergencia, tubo, ruedaDelgada, conductor, bicicleta, motoMW, motocarro, repartoColonia, gruaTorre, retroexcavadora, obraConstruccion, plumaCruce, crucePaso, CONT, contenedorMar, tractoChasis, gruaRTG, straddleCarrier, patioContenedores, cascoBuque, castillo, chimenea, portacontenedores, granelero, remolcador, espuma, buquesPuerto };
 }
