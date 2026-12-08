@@ -30,3 +30,13 @@ test('celda de mes: sin inventario, resurtido y sin foto', () => {
   const ok = celdaMes(53, { ini: 51, max: 51 }, 48); assert.equal(ok.sin, false); assert.equal(ok.res, false);
   assert.equal(celdaMes(10, undefined, 20).hay, false);
 });
+
+test('promedioDe: 3 cerrados + mes corriente entre los meses que han corrido', async () => {
+  const { promedioDe } = await import('../src/modules/comercial/propuestas/referencia.js');
+  const r = { selloutMes: { '2026-11': 30, '2026-10': 20, '2026-09': 10, '2026-12': 6 } };
+  const o = { mesesKeys: ['2026-11', '2026-10', '2026-09'], mesActualKey: '2026-12' };
+  assert.equal(promedioDe(r, { ...o, fraccionMes: 0 }), 20);              // sin carga del mes: sólo los cerrados
+  assert.equal(Math.round(promedioDe(r, { ...o, fraccionMes: 0.2 }) * 100) / 100, 20.63);   // 66 ÷ 3.2
+  assert.equal(promedioDe(r, { ...o, fraccionMes: 1 }), 16.5);            // mes completo: 66 ÷ 4
+  assert.equal(promedioDe({}, o), 0);
+});

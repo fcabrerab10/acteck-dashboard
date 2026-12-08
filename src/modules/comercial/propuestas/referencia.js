@@ -18,19 +18,31 @@ export function ritmoDe(r, { mesesKeys = [], mesActualKey = '', fraccionMes = 0 
   return den > 0 ? num / den : 0;
 }
 
+/** Promedio mensual simple (2026-12-08, Fernando): los 3 meses cerrados + el mes corriente, entre los meses que
+ *  de verdad han corrido (3 + la parte del mes en curso ya cargada), para que un mes a medias no lo baje. */
+export function promedioDe(r, { mesesKeys = [], mesActualKey = '', fraccionMes = 0 } = {}) {
+  const sm = r?.selloutMes || {};
+  const frac = mesActualKey ? Math.max(0, Math.min(1, fraccionMes)) : 0;
+  let suma = 0, n = 0;
+  mesesKeys.slice(0, 3).forEach((k) => { if (k) { suma += N(sm[k]); n += 1; } });
+  if (frac > 0) { suma += N(sm[mesActualKey]); n += frac; }
+  return n > 0 ? suma / n : 0;
+}
+
 /** { ritmo, dias, objetivo, faltan, porQue } — dias = null si no vende. */
 export function referenciaDe(r, opts = {}) {
   const objetivo = opts.objetivo || 60;
   const ritmo = ritmoDe(r, opts);
+  const prom = promedioDe(r, opts);
   const stock = N(r?.invCliente);
-  if (!(ritmo > 0)) return { ritmo: 0, dias: null, objetivo, faltan: 0, porQue: stock > 0 ? `Tiene ${stock} pz y no ha vendido en estos meses` : 'Sin venta en estos meses' };
+  if (!(ritmo > 0)) return { ritmo: 0, prom, dias: null, objetivo, faltan: 0, porQue: stock > 0 ? `Tiene ${stock} pz y no ha vendido en estos meses` : 'Sin venta en estos meses' };
   const dias = Math.floor((stock / ritmo) * 30);
   const faltan = Math.max(0, Math.ceil(((ritmo * objetivo) / 30 - stock) / 5) * 5);
   const base = `Vende ${Math.round(ritmo)}/mes · tiene ${stock} (${dias} d)`;
   // `corto` va en la fila (el inventario y sus días ya tienen su columna); `porQue` completo en el tooltip.
   const corto = faltan > 0 ? `Vende ${Math.round(ritmo)}/mes · faltan ${faltan} para ${objetivo} d` : `Vende ${Math.round(ritmo)}/mes · ya cubre ${objetivo} d`;
   const mini = `${Math.round(ritmo)}/mes · ${faltan > 0 ? `faltan ${faltan}` : 'ya cubre'}`;   // una línea, para el renglón compacto
-  return { ritmo, dias, objetivo, faltan, corto, mini, porQue: faltan > 0 ? `${base} · le faltan ${faltan} para ${objetivo} d` : `${base} · ya cubre ${objetivo} d` };
+  return { ritmo, prom, dias, objetivo, faltan, corto, mini, porQue: faltan > 0 ? `${base} · le faltan ${faltan} para ${objetivo} d` : `${base} · ya cubre ${objetivo} d` };
 }
 
 /** Días en que queda el cliente si se le surten `piezas` (null si no vende). */

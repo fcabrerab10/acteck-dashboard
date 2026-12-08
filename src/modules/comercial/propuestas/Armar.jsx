@@ -75,6 +75,7 @@ export default function Armar({ cliente, contexto, skus, propuesta, setPropuesta
       const mult = orden.dir === 'asc' ? 1 : -1;
       const esTexto = ['sku', 'descripcion', 'familia'].includes(orden.col);
       arr.sort((a, b) => {
+        if (orden.col === 'prom') return (N(refs.get(a.sku)?.prom) - N(refs.get(b.sku)?.prom)) * mult;
         if (orden.col === 'invCliente') return ((refs.get(a.sku)?.dias ?? 1e9) - (refs.get(b.sku)?.dias ?? 1e9)) * mult;
         if (esTexto) return String(a[orden.col] || '').localeCompare(String(b[orden.col] || ''), 'es') * mult;
         return (N(a[orden.col]) - N(b[orden.col])) * mult;
@@ -178,6 +179,9 @@ export default function Armar({ cliente, contexto, skus, propuesta, setPropuesta
     } },
     ...[2, 1, 0].map((idx) => ({ key: `m${idx}`, label: mesLbl(mesesKeys[idx]), width: apilar ? 42 : 58, render: (r) => celda(r, mesesKeys[idx], false) })),
     ...(mesActualKey ? [{ key: 'mAct', label: `${mesLbl(mesActualKey)}·`, width: apilar ? 42 : 58, render: (r) => celda(r, mesActualKey, true) }] : []),
+    // Promedio mensual: 3 meses cerrados + el mes corriente (Fernando, 2026-12-08: «me ayuda mucho a elegir»). Ordenable.
+    { key: 'prom', label: '⌀ mes', title: 'Promedio mensual de sell out: los 3 meses cerrados + el mes corriente, entre los meses que han corrido (el mes en curso cuenta por la parte ya cargada)', width: apilar ? 40 : 52, sort: true, bold: true,
+      render: (r) => { const v = Math.round(N(refs.get(r.sku)?.prom)); return v > 0 ? <span style={{ ...mono, fontWeight: 600 }}>{int(v)}</span> : <span style={{ color: theme.textSubtle || theme.textMuted }}>—</span>; } },
     { key: 'invActeck', label: nivelCompacto >= 2 ? 'Inv Ack' : 'Inv Ack · disp', title: 'Inventario en almacenes comerciales y, en chico, lo disponible para vender', width: apilar ? 58 : 92, sort: true, render: (r) => enLinea(muted(r.invActeck),
       r.invActeck || r.dispActeck ? <span style={{ color: N(r.dispActeck) > 0 ? theme.textMuted : rojo }}>{int(N(r.dispActeck))}</span> : null,
       `${int(N(r.invActeck))} pz en almacenes comerciales · ${int(N(r.dispActeck))} disponibles para vender`, true) },
@@ -222,7 +226,7 @@ export default function Armar({ cliente, contexto, skus, propuesta, setPropuesta
       </span>
     ) },
     porKey.invCliente,
-    ...['m2', 'm1', 'm0', 'mAct'].map((k) => porKey[k]).filter(Boolean),
+    ...['m2', 'm1', 'm0', 'mAct', 'prom'].map((k) => porKey[k]).filter(Boolean),
     { ...porKey.invActeck, render: (r) => {
       const sinDisp = !(N(r.dispActeck) > 0);
       const llega = duoAngosto && sinDisp && r.arribo?.fecha;
@@ -254,7 +258,7 @@ export default function Armar({ cliente, contexto, skus, propuesta, setPropuesta
       );
     } },
     // Anchos al ras de lo que ocupan: lo que sobre es para la descripción.
-    ...(duoAngosto ? [] : [{ ...porKey.total, width: 60 }]),
+    // Sin «Total» en el Duo desde que entró «⌀ mes» (2026-12-08): no cabían las dos; el total por línea está en «Ver líneas».
     { ...porKey.sel, width: 30 },
   ];
 
