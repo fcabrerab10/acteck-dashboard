@@ -18,6 +18,11 @@ BASE = ('Change only the rendering style, do not move, add or remove anything: e
 PROMPTS = {
     'a': 'Turn this aerial photo into a detailed isometric illustration for a city-building video game map. ' + BASE,
     'b': 'Turn this aerial photo into detailed isometric pixel art for a city-building video game map, small crisp pixels. ' + BASE,
+    'd': 'Turn this aerial photo into a stylized hand-painted isometric illustration for a city-building video game map: not photorealistic, '
+         'clean simplified surfaces, soft cel shading, crisp dark outlines, like a cozy pixel-perfect game. ' + BASE,
+    'e': 'Turn this aerial photo into a stylized hand-painted isometric illustration for a city-building video game map: not photorealistic, '
+         'clean simplified surfaces, soft cel shading, crisp dark outlines, like a cozy pixel-perfect game. Keep every roof in its ORIGINAL color: '
+         'most metal roofs are light grey or white with ribs, only the ones that are really brown stay brown. ' + BASE.replace('rusty orange-brown metal roofs where they are rusty, ', ''),
     'c': 'Turn this 3D render into a detailed isometric illustration for a city-building video game map. ' + BASE,
 }
 
