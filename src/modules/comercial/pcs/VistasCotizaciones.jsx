@@ -81,7 +81,7 @@ export function CotizacionesVista({ datos, hoy, sensible = false, movil = false,
                 </div>
               ))}
             </div>
-          ) : <TablaCompacta columnas={columnas} filas={lista} onRowClick={onAbrir} dividir={false} vacio="Sin cotizaciones en esta vista. Captura una con «Nueva cotización» o sube el Sheet de DECME." />}
+          ) : <TablaCompacta columnas={columnas} filas={lista} onRowClick={onAbrir} dividir={false} vacio="Sin cotizaciones en esta vista. Captura una con «Nueva cotización»." />}
         </Panel>
       </div>
       <div style={{ padding: pad, fontSize: 10.5, color: theme.textMuted }}>Precio al cliente = costo sin IVA ÷ (1 − margen). El segundo importe de DECME es la licencia. Vigencia de 30 días salvo que la cotización diga otra.</div>
@@ -102,7 +102,7 @@ export function ComponentesVista({ datos, hoy, movil = false }) {
   const Dif = ({ d }) => (
     <div style={fila}>
       <span style={{ minWidth: 0 }}><b>{d.tipo}</b> · {d.de} → {d.a}<span style={chico}>{d.pares.slice(0, 3).join(' · ')}{d.n > 3 ? ` · y ${d.n - 3} más` : ''}</span></span>
-      <span style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}><b>+{money(d.delta)}</b><Pill tone={TONO_CONF[d.confianza]} size="xs">{d.confianza === 'alta' ? 'limpia' : d.confianza === 'media' ? 'un par' : 'aproximada'}</Pill></span>
+      <span style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}><b>+{money(d.delta)}</b><Pill tone={TONO_CONF[d.confianza]} size="xs">{d.confianza === 'alta' ? 'limpia' : d.confianza === 'media' ? 'estimada' : 'aproximada'}</Pill></span>
     </div>
   );
   const vacio = (t) => <div style={{ color: theme.textMuted, fontSize: 12.5, padding: '6px 0' }}>{t}</div>;

@@ -102,6 +102,9 @@ export function caracteristicasDe(c, modelos = {}) {
   return o;
 }
 function normal(v) { return sinAcento(v).toLowerCase().replace(/\s+/g, ' ').trim(); }
+const pegado = (v) => normal(v).replace(/[^a-z0-9]/g, '');
+// «16 GB» y «16 GB DDR4», o «Core i7» y «Core i7-14700», se toman como lo mismo dicho con menos detalle.
+const parecido = (a, b) => { const x = pegado(a), y = pegado(b); return x === y || (!!x && !!y && (x.startsWith(y) || y.startsWith(x))); };
 const firma = (car) => CLAVES_PRECIO.map((k) => normal(car[k] || '')).join('|');
 const completa = (car) => !!(car.procesador && car.memoria && car.almacenamiento);
 
@@ -127,12 +130,14 @@ export function deducirComponentes(obs = []) {
   const grupos = new Map();
   for (let i = 0; i < obs.length; i++) for (let j = i + 1; j < obs.length; j++) {
     let a = obs[i], b = obs[j];
-    const dif = CLAVES_PRECIO.filter((k) => normal(a.car[k] || '') !== normal(b.car[k] || ''));
+    const dif = CLAVES_PRECIO.filter((k) => !parecido(a.car[k] || '', b.car[k] || ''));
     if (!dif.length || dif.length > 2) continue;
+    const flojo = CLAVES_PRECIO.some((k) => !dif.includes(k) && normal(a.car[k] || '') !== normal(b.car[k] || ''));
     if (dif.some((k) => !a.car[k] !== !b.car[k]) && !dif.every((k) => k === 'grafica')) continue; // un dato faltante no es «un cambio» (salvo con/sin gráfica)
     if (a.costo < b.costo) [a, b] = [b, a];
     const llave = dif.map((k) => `${k}:${normal(a.car[k] || 'sin')}>${normal(b.car[k] || 'sin')}`).join('+');
-    const g = grupos.get(llave) || { llave, claves: dif, tipo: dif.map((k) => LABEL[k]).join(' y '), de: dif.map((k) => b.car[k] || 'sin').join(' + '), a: dif.map((k) => a.car[k] || 'sin').join(' + '), deltas: [], pares: [], dias: 0 };
+    const g = grupos.get(llave) || { llave, claves: dif, tipo: dif.map((k) => LABEL[k]).join(' y '), de: dif.map((k) => b.car[k] || 'sin').join(' + '), a: dif.map((k) => a.car[k] || 'sin').join(' + '), deltas: [], pares: [], dias: 0, flojo: false };
+    if (flojo) g.flojo = true;
     g.deltas.push(a.costo - b.costo);
     g.pares.push(`${a.etiqueta} vs ${b.etiqueta}`);
     if (a.fecha && b.fecha) g.dias = Math.max(g.dias, Math.abs(diasEntre(a.fecha, b.fecha)));
@@ -143,7 +148,7 @@ export function deducirComponentes(obs = []) {
   return Array.from(grupos.values()).filter((g) => g.claves.length === 1 || !g.llave.split('+').every((p) => simples.has(p))).map((g) => {
     const delta = g.deltas.reduce((s, x) => s + x, 0) / g.deltas.length;
     const disp = Math.max(...g.deltas) - Math.min(...g.deltas);
-    const confianza = g.claves.length === 1 && disp <= Math.max(50, delta * 0.1) && g.dias <= 21 ? 'alta' : g.claves.length === 1 ? 'media' : 'baja';
+    const confianza = g.claves.length === 1 && !g.flojo && disp <= Math.max(50, delta * 0.1) && g.dias <= 21 ? 'alta' : g.claves.length === 1 ? 'media' : 'baja';
     return { ...g, delta, n: g.deltas.length, confianza };
   }).sort((x, y) => ({ alta: 0, media: 1, baja: 2 }[x.confianza] - { alta: 0, media: 1, baja: 2 }[y.confianza]) || x.tipo.localeCompare(y.tipo) || y.delta - x.delta);
 }
@@ -176,9 +181,14 @@ export function movimientos(obs = [], historial = []) {
 
 /** Estimado para una cotización sin precio: una igual ya cotizada, o una que cambia en una característica con diferencia conocida. */
 export function estimar(car, obs = [], deducidos = []) {
-  if (!completa(car || {})) return null;
-  const igual = obs.filter((o) => firma(o.car) === firma(car)).sort((a, b) => dia(b.fecha || '2000-01-01') - dia(a.fecha || '2000-01-01'))[0];
+  if (!(car && car.procesador && car.memoria)) return null;
+  const reciente = (l) => l.sort((a, b) => dia(b.fecha || '2000-01-01') - dia(a.fecha || '2000-01-01'))[0];
+  const igual = reciente(obs.filter((o) => firma(o.car) === firma(car)));
   if (igual) return { costo: igual.costo, confianza: 'alta', base: `Misma configuración que ${igual.etiqueta}.` };
+  // Parecida: lo que esta cotización sí dice coincide; lo que no dice (disco, tarjeta, Windows) se toma de la otra.
+  const cerca = reciente(obs.filter((o) => CLAVES_PRECIO.every((k) => (!car[k] && k !== 'grafica') || parecido(car[k] || '', o.car[k] || ''))));
+  if (cerca) return { costo: cerca.costo, confianza: 'media', base: `Configuración parecida a ${cerca.etiqueta}; faltan datos para afinar.` };
+  if (!completa(car)) return null;
   for (const o of obs) {
     const dif = CLAVES_PRECIO.filter((k) => normal(o.car[k] || '') !== normal(car[k] || ''));
     if (dif.length !== 1) continue;

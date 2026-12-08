@@ -123,23 +123,3 @@ export async function guardarCotizacion(cot, anterior, perfil) {
 }
 export const actualizarCotizacion = (id, cambios) => hecho(supabase.from('pcs_cotizaciones').update(filaCot(cambios)).eq('id', id));
 export const eliminarCotizacion = (id) => hecho(supabase.from('pcs_cotizaciones').delete().eq('id', id));
-
-/** Aplica el plan de `planImportacion` (cotizaciones.js): altas, cambios y precios nuevos. Nunca pisa cliente, margen ni características. */
-export async function aplicarImportacion(plan, perfil) {
-  const hoy = new Date().toISOString().slice(0, 10);
-  if (plan.altas.length) {
-    const { data, error } = await supabase.from('pcs_cotizaciones').insert(plan.altas.map((a) => ({ ...filaCot(a), clave_sheet: a.clave_sheet, creado_por: perfil?.user_id || null }))).select('id,fecha,precio_decme_iva,licencia_iva');
-    if (error) throw error;
-    const iniciales = (data || []).filter((d) => d.precio_decme_iva != null).map((d) => ({ cotizacion_id: d.id, fecha: d.fecha || hoy, precio_iva: d.precio_decme_iva, licencia_iva: d.licencia_iva }));
-    if (iniciales.length) { const { error: e2 } = await supabase.from('pcs_cotizacion_precios').insert(iniciales); if (e2) throw e2; }
-  }
-  for (const c of plan.cambios) {
-    const { error } = await supabase.from('pcs_cotizaciones').update({ ...c.cambios, updated_at: new Date().toISOString() }).eq('id', c.id);
-    if (error) throw error;
-  }
-  if (plan.precios.length) {
-    const { error } = await supabase.from('pcs_cotizacion_precios').insert(plan.precios.map((p) => ({ ...p, fecha: hoy })));
-    if (error) throw error;
-  }
-  await invalidarPcs();
-}
