@@ -61,7 +61,7 @@ Reglas de cada corrida de esta etapa:
 - [x] (4.27.8) Casa colonial con patio central, arcos y macetas
 - [x] (4.27.9) Casa a dos aguas con teja (cumbrera a lo largo, no a cuatro aguas)
 - [x] (4.27.10) Vecindad (patio largo, puertas en fila, lavaderos, tendederos)
-- [ ] Condominio horizontal con caseta, pluma y calle interna
+- [x] (4.27.11) Condominio horizontal con caseta, pluma y calle interna
 - [ ] Edificio tipo unidad habitacional (4–5 pisos, escaleras exteriores, tinacos en fila)
 - [ ] Accesorios de azotea sueltos: calentador solar, antena parabólica, jaula de tendido, bodega de azotea, escalera marina
 
@@ -847,6 +847,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-07 22:53 · v4.27.11 · Catálogo 3D, «Vivienda»: `condominio({ n })` (arco de cantera con letrero genérico, caseta con vigilante, pluma, topes, calle interna con `casaFracc` a ambos lados, barda perimetral y área común).
 - 2026-12-07 22:50 · v4.27.10 · Catálogo 3D, «Vivienda»: `vecindad()` (patio largo con cuartos en fila de puertas de colores numeradas, 2.º piso con pasillo volado, barandal y escalera, `lavadero()`, `tendedero()` con ropa, tinacos, bici y zaguán de herrería).
 - 2026-12-07 22:47 · v4.27.9 · Catálogo 3D, «Vivienda»: `casaDosAguas()` (techo `geoDosAguas()` con cumbrera a lo largo, hastiales con ojo de buey, chimenea, contraventanas con jardineras, porche de madera, barda de piedra).
 - 2026-12-07 22:45 · v4.27.8 · Catálogo 3D, «Vivienda»: `casaColonial()` (4 alas alrededor de un patio de barro con fuente, macetas, bancas y bugambilia; pasillo techado con `arcada()` de cantera; fachada ocre con portón de madera, balcones de herrería y faroles).
