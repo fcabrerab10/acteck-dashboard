@@ -1,4 +1,5 @@
-// MiPropuesta — tarjeta lateral del armador: totales, SPIFF ganado, margen ⌀ (sólo sensible), líneas y acciones.
+// MiPropuesta — tarjeta lateral del armador: totales, SPIFF ganado, líneas y acciones. Sin margen (2026-12-07, Fernando: «en mi propuesta no quiero ver el margen»);
+// la franja compacta trae la leyenda de cómo leer cada mes del catálogo.
 // Indicador discreto del autoguardado (PropuestasTab guarda solo ~3 s después de cada cambio y al salir):
 //   Guardando… · Guardado hace 10 s · Sin guardar (cambios recién hechos, el timer corre) · Nuevo (nada que guardar).
 import React, { useEffect, useState } from 'react';
@@ -51,13 +52,21 @@ export default function MiPropuesta({ cliente, propuestaLista, totalPropuesta, p
             </span>
           )}
           {spiffDisponiblesCount > 0 && spiffTotal > 0 && <Pill tone="yellow" size="xs">SPIFF {money(spiffTotal)}</Pill>}
-          {sensible && margenProm != null && <Pill size="xs" tone={margenProm >= 25 ? 'green' : margenProm >= 15 ? 'orange' : 'red'} title="Margen ponderado vs costo promedio">Margen ⌀ {pct(margenProm, 1)}</Pill>}
           <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <IndicadorGuardado autosave={autosave} />
             {!vacia && <Boton onClick={() => setAbierta((v) => !v)}>{abierta ? 'Ocultar líneas' : `Ver líneas (${propuestaLista.length})`}</Boton>}
             <Boton icon={Save} onClick={onGuardar} disabled={vacia || autosave?.guardando} title="Guardar ahora (además del autoguardado)">Guardar</Boton>
             <Boton primario disabled={vacia} onClick={onRevisar}>Revisar y exportar <ChevronRight size={13} /></Boton>
           </span>
+        </div>
+        {/* Cómo leer cada mes del catálogo (2026-12-07, Fernando: «ponlos en la tarjeta de mi propuesta para tener en mente»). */}
+        <div style={{ marginTop: 6, paddingTop: 6, borderTop: `1px solid ${theme.divider || theme.border}`, display: 'flex', gap: '2px 14px', flexWrap: 'wrap', alignItems: 'baseline', fontFamily: TYPO.fontText, fontSize: 10.5, color: theme.textMuted }}>
+          <span style={eyebrow}>En cada mes</span>
+          <span><b style={{ ...mono, color: theme.text }}>120</b> vendió</span>
+          <span><span style={mono}>45</span> inventario con el que arrancó el mes</span>
+          <span><b style={{ ...mono, color: theme.orange || '#FF9500' }}>12</b> arrancó con menos de la mitad de lo que vende al mes</span>
+          <span><b style={{ ...mono, color: theme.green || '#34C759' }}>↑200</b> se resurtió en el mes, hasta 200</span>
+          <span>barrita = qué tan surtido arrancó</span>
         </div>
         {abierta && !vacia && (
           <div style={{ marginTop: 8, borderTop: `1px solid ${theme.border}`, maxHeight: 220, overflow: 'auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))', columnGap: 18 }}>
@@ -102,10 +111,9 @@ export default function MiPropuesta({ cliente, propuestaLista, totalPropuesta, p
           </div>
         );
       })()}
-      {(spiffDisponiblesCount > 0 || (sensible && margenProm != null)) && (
+      {spiffDisponiblesCount > 0 && (
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', padding: '10px 0 0' }}>
-          {spiffDisponiblesCount > 0 && <Pill tone="yellow" title={`${spiffSkusCount} de ${spiffDisponiblesCount} SKUs con SPIFF en la propuesta`}>SPIFF {spiffTotal > 0 ? money(spiffTotal) : '—'} · {spiffSkusCount}/{spiffDisponiblesCount}</Pill>}
-          {sensible && margenProm != null && <Pill tone={margenProm >= 25 ? 'green' : margenProm >= 15 ? 'orange' : 'red'} title="Margen ponderado vs costo promedio (sólo visible con permiso de información sensible)">Margen ⌀ {pct(margenProm, 1)}</Pill>}
+          <Pill tone="yellow" title={`${spiffSkusCount} de ${spiffDisponiblesCount} SKUs con SPIFF en la propuesta`}>SPIFF {spiffTotal > 0 ? money(spiffTotal) : '—'} · {spiffSkusCount}/{spiffDisponiblesCount}</Pill>
         </div>
       )}
       {vacia ? (
