@@ -59,7 +59,7 @@ Reglas de cada corrida de esta etapa:
 - [x] (4.27.6) Casa en obra negra (block gris, varillas saliendo del techo, tinaco, cubeta y arena)
 - [x] (4.27.7) Casa de ladrillo aparente con herrería
 - [x] (4.27.8) Casa colonial con patio central, arcos y macetas
-- [ ] Casa a dos aguas con teja (cumbrera a lo largo, no a cuatro aguas)
+- [x] (4.27.9) Casa a dos aguas con teja (cumbrera a lo largo, no a cuatro aguas)
 - [ ] Vecindad (patio largo, puertas en fila, lavaderos, tendederos)
 - [ ] Condominio horizontal con caseta, pluma y calle interna
 - [ ] Edificio tipo unidad habitacional (4–5 pisos, escaleras exteriores, tinacos en fila)
@@ -847,6 +847,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-07 22:47 · v4.27.9 · Catálogo 3D, «Vivienda»: `casaDosAguas()` (techo `geoDosAguas()` con cumbrera a lo largo, hastiales con ojo de buey, chimenea, contraventanas con jardineras, porche de madera, barda de piedra).
 - 2026-12-07 22:45 · v4.27.8 · Catálogo 3D, «Vivienda»: `casaColonial()` (4 alas alrededor de un patio de barro con fuente, macetas, bancas y bugambilia; pasillo techado con `arcada()` de cantera; fachada ocre con portón de madera, balcones de herrería y faroles).
 - 2026-12-07 22:42 · v4.27.7 · Catálogo 3D, «Vivienda»: `casaLadrillo()` (ladrillo con aplanados blancos, portón y protecciones con roleos, marquesina, balcón, terraza con tendedero, jardinera) + piezas sueltas `herreria()` y `bugambilia()`.
 - 2026-12-07 22:40 · v4.27.6 · Catálogo 3D, «Vivienda»: `obraNegra()` (block gris con castillos, varillas oxidadas, huecos con cerramiento, 2.º piso a medias, tinaco, escalera, arena, grava, pila de block, cubetas, carretilla, albañiles). Texturas nuevas `block` y `ladrillo` en `lienzo()`.

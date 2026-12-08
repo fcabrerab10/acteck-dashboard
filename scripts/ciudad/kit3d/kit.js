@@ -719,6 +719,36 @@ export function kit(E, T, raiz) {
     return g;
   }
 
+  // techo a dos aguas: cumbrera a lo largo de x; uv en metros como geoTecho
+  function geoDosAguas(W, D, h) {
+    const A = [-W / 2, 0, -D / 2], B = [W / 2, 0, -D / 2], Cc = [W / 2, 0, D / 2], Dd = [-W / 2, 0, D / 2], R1 = [-W / 2, h, 0], R2 = [W / 2, h, 0];
+    const pos = [], uv = []; [[Dd, Cc, R2], [Dd, R2, R1], [B, A, R1], [B, R1, R2]].forEach((t) => t.forEach((q) => { pos.push(...q); uv.push(q[0] / 6, (D / 2 - Math.abs(q[2])) / 3); }));
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); return g;
+  }
+  function geoHastial(D, h) { const s = new THREE.Shape(); s.moveTo(-D / 2, 0); s.lineTo(D / 2, 0); s.lineTo(0, h); s.closePath(); return new THREE.ShapeGeometry(s); }
+  function casaDosAguas({ x = 0, z = 0, ry = 0, w = 9, d = 7, muro, teja = 0xb8502f, r = semilla(81), p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p), H = 3, ht = 2.3, MAD = 0x7a4a2e, zf = d / 2; muro = muro ?? elegir(r, [0xf3e6cc, 0xf7f1e4, 0xeccf8a, 0xd3e2c6]);
+    cuerpo(w, H, d, 'barda', muro, 0xd9cfc0, 0, 0, 0, g);
+    const tm = conMapa(E, textura('teja', C(teja), 1, 1, pixel)), t = sombra(new THREE.Mesh(geoDosAguas(w + 1, d + 1.2, ht + .3), tm)); t.position.y = H - .15; g.add(t);
+    caja(w + 1.1, .14, .2, tonoN(teja, .7), 0, H + ht + .1, 0, g, LS);
+    [-1, 1].forEach((s) => { const m = sombra(new THREE.Mesh(geoHastial(d, ht), E.mat(C(muro)))); m.position.set(s * (w / 2 + .001), H, 0); m.rotation.y = s * Math.PI / 2; g.add(m);
+      const vg = grupo(s * (w / 2 + .02), H + .5, 0, s * Math.PI / 2, g); T.malla(new THREE.CircleGeometry(.4, 16), 0x3b5b7b, 0, .3, 0, vg, {}); T.malla(new THREE.RingGeometry(.4, .5, 16), 0xf4f1ea, 0, .3, .005, vg, {}); });
+    // chimenea de ladrillo
+    const xc = w / 2 - 1.6; caja(.7, 2.4, .7, 0xa8553a, xc, H + .8, -d / 4 + .3, g, LS); caja(.85, .15, .85, 0x8f8a82, xc, H + 3.2, -d / 4 + .3, g, LS);
+    // fachada: puerta, ventanas con contraventanas y jardineras
+    caja(1, 2.15, .06, MAD, 0, 0, zf + .01, g, LS); caja(1.2, .12, .1, 0xf4f1ea, 0, 2.15, zf + .03, g, LS); esf(.04, 0xd8c070, .35, 1.05, zf + .07, g, { crudo: true });
+    [-1, 1].forEach((s) => { const xv = s * 2.6; caja(1.2, 1.2, .05, 0x3b5b7b, xv, 1, zf + .01, g, LS); caja(.05, 1.2, .06, 0xf4f1ea, xv, 1, zf + .03, g, LS); caja(1.2, .05, .06, 0xf4f1ea, xv, 1.6, zf + .03, g, LS);
+      [-1, 1].forEach((u) => { const c = caja(.55, 1.25, .05, 0x3f7a5a, xv + u * .9, .98, zf + .04, g, LS); for (let i = 0; i < 6; i++) caja(.5, .02, .06, 0x2f5a42, xv + u * .9, 1.05 + i * .19, zf + .06, g, { liso: true, crudo: true }); });
+      caja(1.3, .25, .3, MAD, xv, .72, zf + .18, g, LS); for (let i = 0; i < 4; i++) esf(.13, [0xe8513a, 0xf2c23a, 0xe25a8a, 0x55902f][(i + (s > 0 ? 1 : 0)) % 4], xv - .45 + i * .3, 1.02, zf + .2, g, { crudo: true }); });
+    // porche con columnas de madera
+    caja(3.2, .2, 1.8, 0xb9a48a, 0, 0, zf + .9, g, LS); [-1.4, 1.4].forEach((a) => caja(.16, 2.5, .16, MAD, a, .2, zf + 1.65, g, LS)); const pt = caja(3.6, .1, 2.1, teja, 0, 2.7, zf + .95, g, LS); pt.rotation.x = .18;
+    caja(1, .1, .5, 0xb9a48a, 0, 0, zf + 2.05, g, LS); sillaSimple(1, zf + .9, Math.PI * .8, 0x8a5a3a, g);
+    // barda de piedra y jardín
+    const zb = zf + 3.6; caja(w + 2, .05, 3.4, PASTO, 0, 0, zf + 1.9, g, LS); [-1, 1].forEach((s) => { caja(w / 2 - .4, .7, .35, 0x9a948a, s * (w / 4 + .7), 0, zb, g, LS); for (let i = 0; i < 6; i++) esf(.16, 0x8a847a, s * (w / 4 + .7) - (w / 2 - .4) / 2 + .3 + i * (w / 2 - 1) / 5, .55, zb + .12, g, { crudo: true }); });
+    caja(1.1, .04, 3.2, 0xc8bba6, 0, .02, zf + 2, g, LS); frondoso(-w / 2 - .3, zf + 2.2, { s: .8, r, p: g }); planta(w / 2, zf + 2.6, g, r, .7); planta(w / 2 - .9, zf + 2.8, g, r, .55);
+    return g;
+  }
+
   // ── Manzana: lotes alrededor del perímetro, frente a la calle, con patios al centro ─────────────────────────
   function manzana({ x0, z0, x1, z1, r = Math.random, p = raiz, mezcla = .15, evitar = () => false, especial = null }) {
     const w = x1 - x0, d = z1 - z0, hondo = Math.min(13, d / 2 - .2);
@@ -741,5 +771,5 @@ export function kit(E, T, raiz) {
     });
   }
 
-  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada };
+  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas };
 }
