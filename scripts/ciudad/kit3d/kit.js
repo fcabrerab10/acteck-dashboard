@@ -895,6 +895,156 @@ export function kit(E, T, raiz) {
     return g;
   }
 
+  // lona/toldo a rayas: grupo inclinado (frente hacia +z local), rayas a lo ancho
+  function lona(w, d, c1, c2, x, y, z, ry, p, { incl = .22, paso = .5, fleco = true } = {}) {
+    const g = grupo(x, y, z, ry, p); g.rotation.x = incl; const n = Math.max(1, Math.round(w / paso)), a = w / n;
+    for (let i = 0; i < n; i++) caja(a + .002, .04, d, i % 2 ? c2 : c1, -w / 2 + a * (i + .5), 0, 0, g, LS);
+    if (fleco) for (let i = 0; i < n; i++) { const f = caja(a, .22, .02, i % 2 ? c2 : c1, -w / 2 + a * (i + .5), -.2, d / 2, g, LS); f.rotation.x = -incl; }
+    return g;
+  }
+  function refrescos(x, z, ry, p, r = Math.random) {
+    // reja de envases retornables apilada (caja con botellas asomando)
+    const g = grupo(x, 0, z, ry, p);
+    for (let k = 0; k < 3; k++) { const c = elegir(r, [0xd8432c, 0xf2c23a, 0x2f6db0]); caja(.5, .28, .35, c, 0, k * .28, 0, g, LS); if (k === 2) for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) cil(.03, .035, .22, elegir(r, [0x4a1e14, 0x3f8a33, 0xe3a13a]), -.18 + i * .12, .84, -.11 + j * .11, g); }
+    return g;
+  }
+  function huacal(x, y, z, fruta, p, r = Math.random) { const g = grupo(x, y, z, r() * .3 - .15, p); caja(.5, .25, .36, 0xc49a64, 0, 0, 0, g, LS); for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) esf(.055, fruta, -.2 + i * .1, .27, -.11 + j * .11, g); return g; }
+  function banquito(x, z, c, p) { const g = grupo(x, 0, z, 0, p); cil(.17, .2, .45, c, 0, 0, 0, g); cil(.19, .19, .03, tonoN(c, 1.1), 0, .45, 0, g); return g; }
+
+  function tienditaAbarrotes({ x = 0, z = 0, ry = 0, w = 6.5, d = 9, muro = 0xeccf8a, c1 = 0xd8432c, c2 = 0xf4f1ea, nom = 'Abarrotes Lupita', r = semilla(151), p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p), H = 2.9, zf = d / 2;
+    caja(w + .4, .16, 2.4, BANQ, 0, 0, zf + 1.2, g, LS); caja(w + .4, .14, .2, 0xb9b4aa, 0, 0, zf + 2.3, g, LS);
+    cuerpo(w, H, d, 'pb', muro, 0xc9553b, 0, 0, 0, g); cuerpo(w, H, d - 2, 'casa', muro, 0xc9553b, 0, H, -1, g); pretil(w, d - 2, 2 * H, 0xd9cfc0, grupo(0, 0, -1, 0, g), .45);
+    tinaco(-w / 2 + 1, 2 * H, -d / 2 + 1, g); caja(1.1, .25, .5, 0xd9cfc0, w / 2 - 1, 2 * H, -2, g, LS);
+    // cortina de acero enrollada arriba y hueco oscuro del local, con mostrador al frente
+    caja(w - 1.6, 2.35, .05, 0x2e2a26, -.5, 0, zf + .01, g, LS); T.malla(E.cil(.18, .18, w - 1.5), 0x9aa0a6, -.5, 2.5, zf + .15, g, { rz: Math.PI / 2 });
+    caja(w - 1.8, .95, .45, 0xf4f1ea, -.5, 0, zf + .25, g, LS); caja(w - 1.7, .05, .55, 0x7a4a2e, -.5, .95, zf + .25, g, LS);
+    for (let i = 0; i < 6; i++) caja(.22, .3, .2, elegir(r, [0xd8432c, 0xf2c23a, 0x2f6db0, 0x3f8a33, 0xe9a0b4]), -2.6 + i * .5, 1, zf + .25, g, LS);
+    caja(.5, .12, .4, 0xc9c6bf, 1.6, 1, zf + .25, g, LS); caja(.28, .3, .3, 0xe9e5dc, 1.8, 1, zf + .25, g, LS); // báscula y frasco de dulces
+    [-2.4, -.5, 1.4].forEach((a) => anaquel(a, zf - .55, 0, g, { w: 1.7, prof: .35, niveles: [.3, .8, 1.3, 1.8], llenar: (i, y, q, aw) => { for (let j = 0; j < 6; j++) caja(.2, .22, .2, elegir(r, [0xd8432c, 0xf2c23a, 0x2f6db0, 0x3f8a33, 0xf4f1ea, 0xe3a13a]), -aw / 2 + .2 + j * (aw - .4) / 5, y, 0, q, LS); } }));
+    caja(.9, 2.2, .05, 0x7a4a2e, w / 2 - .6, 0, zf + .02, g, LS); caja(.05, .05, .02, 0xffd23f, w / 2 - .9, 1.1, zf + .06, g, LS); // puerta de la casa
+    // letrero pintado en la barda y toldo a rayas
+    caja(w - .4, .55, .04, c1, 0, H - .6, zf + .02, g, LS); T.letrero(nom, w - 1, .5, 0, H - .32, zf + .05, 0, g, { fondo: null, color: '#ffffff' });
+    lona(w - 1.4, 1.4, c1, c2, -.5, H - .75, zf + .7, 0, g, { incl: .3 });
+    // banqueta: refri de refrescos, rejas, banca, cliente y un perro
+    const rf = grupo(-w / 2 + .6, .16, zf + 1, 0, g); caja(.75, 1.8, .7, 0xd8432c, 0, 0, 0, rf, LS); caja(.6, 1.35, .02, 0x9cc3da, 0, .3, .36, rf, LS); for (let k = 0; k < 4; k++) for (let i = 0; i < 4; i++) cil(.035, .035, .22, elegir(r, [0x4a1e14, 0x3f8a33, 0xe3a13a, 0xd8432c]), -.2 + i * .13, .38 + k * .33, .28, rf); caja(.76, .2, .71, 0xf4f1ea, 0, 1.6, 0, rf, LS);
+    refrescos(1.2, zf + 1.4, .1, grupo(0, .16, 0, 0, g), r); refrescos(1.75, zf + 1.35, -.2, grupo(0, .16, 0, 0, g), r);
+    const bc = grupo(2.6, .16, zf + 1.6, 0, g); caja(1.2, .06, .35, 0x8a5a3a, 0, .42, 0, bc, LS); [-.5, .5].forEach((a) => caja(.06, .42, .3, 0x5a5d63, a, 0, 0, bc, LS));
+    personaMW({ x: -.6, z: zf + 1.1, ry: Math.PI, i: 2, atuendo: 3, peinado: 1, pose: 'parado', p: grupo(0, .16, 0, 0, g) });
+    personaMW({ x: .1, z: zf - .25, ry: 0, i: 7, atuendo: 8, peinado: 5, pose: 'parado', p: g });
+    const pe = grupo(2.1, .16, zf + .6, 1.2, g); caja(.18, .2, .5, 0xc49a64, 0, .22, 0, pe, LS); caja(.15, .17, .2, 0xc49a64, 0, .38, .3, pe, LS); [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([a, b]) => caja(.05, .22, .05, 0xa47a44, a * .06, 0, b * .2, pe, LS));
+    planta(w / 2 - .3, zf + .5, g, r, .5, .16);
+    return g;
+  }
+
+  function puestoTacos({ x = 0, z = 0, ry = 0, c1 = 0xd8432c, c2 = 0xf2c23a, nom = 'TACOS', r = semilla(161), p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p);
+    caja(6.5, .16, 4.4, BANQ, 0, 0, 0, g, LS); const b = grupo(0, .16, 0, 0, g);
+    // estructura de tubo y lona a dos aguas
+    [[-1.6, -1.1], [1.6, -1.1], [-1.6, 1.4], [1.6, 1.4]].forEach(([a, c]) => cil(.035, .035, 2.4, 0x9aa0a6, a, 0, c, b));
+    [-1, 1].forEach((s) => { const l = lona(3.6, 1.45, c1, c2, 0, 2.62, .15 + s * .65, s > 0 ? 0 : Math.PI, b, { incl: .38, paso: .45 }); l.scale.x = 1; });
+    T.letrero(nom, 2, .45, 0, 2.05, 1.46, 0, b, { fondo: '#f4f1ea', color: '#' + new THREE.Color(c1).getHexString() });
+    // carrito: cuerpo de acero, comal, trompo, vaporera, salsas
+    caja(2.6, .95, .9, 0xc9c6bf, 0, 0, -.4, b, LS); caja(2.7, .05, 1, 0x8f949a, 0, .95, -.4, b, LS); [-1.1, 1.1].forEach((a) => T.malla(E.cil(.18, .18, .1), 0x232326, a, .18, .08, b, { rz: Math.PI / 2 }));
+    cil(.48, .48, .04, 0x2b2b2e, -.5, 1, -.4, b); for (let i = 0; i < 6; i++) cil(.07, .07, .015, 0xf3e0b5, -.7 + (i % 3) * .2, 1.04, -.5 + (i / 3 | 0) * .2, b);
+    const tr = grupo(.55, 1, -.55, 0, b); cil(.02, .02, .9, 0x9aa0a6, 0, 0, 0, tr); cil(.13, .2, .55, 0xc2531f, 0, .15, 0, tr); cil(.06, .06, .12, 0xf2c23a, 0, .72, 0, tr); caja(.05, .5, .3, 0xd9c08a, -.25, .1, 0, tr, LS); // trompo con piña
+    cil(.2, .2, .35, 0xb9bcc2, 1.05, 1, -.55, b); [0xd8432c, 0x3f8a33, 0xe3a13a].forEach((c, i) => cil(.07, .06, .1, c, -.1 + i * .17, 1, -.05, b));
+    cil(.25, .25, .9, 0xf4f1ea, 1.45, 0, -.9, b); cil(.18, .2, .3, 0x9cc3da, -1.5, 0, -.95, b); cil(.15, .15, .3, 0x2f6db0, -1.5, .3, -.95, b);
+    personaMW({ x: -.1, z: -1.15, ry: 0, i: 4, atuendo: 2, peinado: 0, pose: 'parado', gorra: true, p: b });
+    // mesitas y bancos de plástico
+    [[-1.2, 1, 0xd8432c], [1.2, 1.1, 0x2f6db0]].forEach(([a, c, col], k) => { const m = grupo(a, 0, c, 0, b); caja(.75, .04, .75, col, 0, .7, 0, m, LS); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([u, v]) => caja(.04, .7, .04, col, u * .33, 0, v * .33, m, LS)); cil(.1, .1, .02, 0xf4f1ea, 0, .74, 0, m); [[-.6, 0], [.6, 0]].forEach(([u]) => banquito(u, 0, col, m)); });
+    personaMW({ x: -1.8, z: 1, ry: Math.PI / 2, i: 1, atuendo: 6, peinado: 2, pose: 'sentado', p: b }); personaMW({ x: 1.8, z: 1.1, ry: -Math.PI / 2, i: 9, atuendo: 0, peinado: 7, pose: 'sentado', p: b });
+    personaMW({ x: .2, z: .45, ry: Math.PI, i: 5, atuendo: 4, peinado: 3, pose: 'parado', p: b });
+    cil(.18, .18, .45, 0x9aa0a6, -2.6, 0, -1.4, b); caja(.5, .4, .4, 0x2f6db0, 2.6, 0, -1.4, b, LS); // tanque de gas y hielera
+    return g;
+  }
+
+  const GIROS_TIANGUIS = [
+    ['fruta', (m, r) => { [0xd8432c, 0xf2c23a, 0x3f8a33, 0xe3a13a, 0x7a2f8a].forEach((c, i) => huacal(-.9 + (i % 3) * .55, .8, -.15 + (i / 3 | 0) * .4, c, m, r)); }],
+    ['ropa', (m, r) => { for (let i = 0; i < 9; i++) caja(.35, .06 + r() * .08, .3, elegir(r, [0xe8513a, 0x2f6db0, 0xf4f1ea, 0xe9a0b4, 0x34384a, 0xf2c23a]), -.9 + (i % 5) * .45, .8, -.15 + (i / 5 | 0) * .35, m, LS); caja(2.2, .02, .02, 0x9aa0a6, 0, 1.75, -.5, m, LS); for (let i = 0; i < 5; i++) caja(.32, .5, .02, elegir(r, [0xe8513a, 0x2f6db0, 0x3f8a33, 0x7a4fa0]), -.8 + i * .4, 1.22, -.5, m, LS); }],
+    ['verdura', (m, r) => { for (let i = 0; i < 6; i++) { const c = elegir(r, [0x3f8a33, 0xd8432c, 0xf4f1ea, 0xe3a13a, 0x6b2f6b]); for (let j = 0; j < 4; j++) esf(.08, c, -.9 + (i % 3) * .6 + (j % 2) * .12, .88 + (j / 2 | 0) * .08, -.2 + (i / 3 | 0) * .4 + (j % 2) * .06, m); } }],
+    ['juguetes', (m, r) => { for (let i = 0; i < 8; i++) { const c = elegir(r, [0xe8513a, 0x2f6db0, 0xf2c23a, 0x3f8a33, 0xe9a0b4]); r() < .5 ? esf(.1, c, -.9 + (i % 4) * .6, .9, -.2 + (i / 4 | 0) * .4, m) : caja(.22, .25, .18, c, -.9 + (i % 4) * .6, .8, -.2 + (i / 4 | 0) * .4, m, LS); } }],
+    ['flores', (m, r) => { for (let i = 0; i < 6; i++) { cil(.12, .1, .3, 0x5a6b88, -.8 + (i % 3) * .6, .8, -.2 + (i / 3 | 0) * .4, m); for (let j = 0; j < 5; j++) esf(.06, elegir(r, [0xe8513a, 0xf2c23a, 0xf4f1ea, 0xe9a0b4, 0x7a4fa0]), -.8 + (i % 3) * .6 + (r() - .5) * .15, 1.15 + r() * .1, -.2 + (i / 3 | 0) * .4 + (r() - .5) * .15, m); } }],
+  ];
+  function puestoTianguis(x, z, ry, p, r = Math.random, { c = 0xe9447a, giro } = {}) {
+    const g = grupo(x, 0, z, ry, p);
+    [[-1.3, -1], [1.3, -1], [-1.3, 1], [1.3, 1]].forEach(([a, b]) => cil(.03, .03, b < 0 ? 2.5 : 2.2, 0x9aa0a6, a, 0, b, g));
+    const l = grupo(0, 2.35, 0, 0, g); l.rotation.x = .15; caja(2.9, .03, 2.4, c, 0, 0, 0, l, LS); caja(2.9, .25, .02, tonoN(c, .85), 0, -.25, 1.2, l, LS);
+    const m = grupo(0, 0, .3, 0, g); caja(2.3, .04, 1, 0xf4f1ea, 0, .76, 0, m, LS); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => caja(.04, .76, .04, 0x9aa0a6, a * 1.1, 0, b * .45, m, LS));
+    const gi = giro ? GIROS_TIANGUIS.find((q) => q[0] === giro) : elegir(r, GIROS_TIANGUIS); gi[1](m, r);
+    for (let i = 0; i < 2; i++) if (r() < .7) huacal(-.9 + i * 1.8 * r(), 0, -.6, elegir(r, [0xd8432c, 0x3f8a33, 0xf2c23a]), g, r);
+    if (r() < .8) personaMW({ x: (r() - .5) * 1.4, z: -.5, ry: 0, i: (r() * 10) | 0, pose: r() < .3 ? 'telefono' : 'parado', p: g });
+    return g;
+  }
+  function tianguis({ x = 0, z = 0, ry = 0, n = 6, r = semilla(171), p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p), L = n * 3.1, LONAS = [0xe9447a, 0x2f6db0, 0xe3a13a, 0x3f8a33, 0x1f9e9a, 0xd8432c, 0x7a4fa0];
+    caja(L + 2, .06, 9, ASF, 0, 0, 0, g, LS); [-1, 1].forEach((s) => caja(L + 2, .16, 1.6, BANQ, 0, 0, s * 5.3, g, LS));
+    for (let i = 0; i < n; i++) { const a = -L / 2 + 1.55 + i * 3.1; puestoTianguis(a, -2.6, 0, g, r, { c: LONAS[i % LONAS.length] }); puestoTianguis(a, 2.6, Math.PI, g, r, { c: LONAS[(i + 3) % LONAS.length] }); }
+    // pasillo con marchantes, bolsas y diablito
+    for (let i = 0; i < n + 2; i++) personaMW({ x: -L / 2 + 1 + i * L / (n + 1) + (r() - .5), z: (r() - .5) * 1.4, ry: r() < .5 ? Math.PI / 2 : -Math.PI / 2, i: (r() * 10) | 0, pose: elegir(r, ['camina', 'camina', 'parado', 'caja', 'senala']), p: g });
+    const db = grupo(L / 2 - 1, 0, .4, .4, g); [-1, 1].forEach((s) => caja(.04, 1.2, .04, 0x5a5d63, s * .22, .1, 0, db, LS)); caja(.5, .03, .4, 0x5a5d63, 0, .1, .2, db, LS); [-1, 1].forEach((s) => T.malla(E.cil(.1, .1, .06), 0x232326, s * .25, .1, -.05, db, { rz: Math.PI / 2 })); huacal(0, .13, .2, 0xe3a13a, db, r); huacal(0, .38, .2, 0x3f8a33, db, r);
+    [-1, 1].forEach((s) => T.carro(s * (L / 2 + 3), s * 2, s > 0 ? Math.PI / 2 : -Math.PI / 2, elegir(r, AUTOS), 'pickup', g));
+    return g;
+  }
+
+  function mercadoMunicipal({ x = 0, z = 0, ry = 0, w = 24, d = 16, muro = 0xeccf8a, r = semilla(181), p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p), H = 4.2, zf = d / 2, por = 3.2, CANT = 0xd8c79a, TECHO = 0x8fa3ad;
+    caja(w + 4, .06, d + por + 6, 0xc8bba6, 0, 0, por / 2 + 1, g, LS);
+    cuerpo(w, H, d, 'barda', muro, 0xd9cfc0, 0, 0, 0, g);
+    // nave: bóveda de lámina (medio cilindro aplanado) con tragaluz y hastiales con ventanal
+    const R = d / 2, k = .42, bv = T.malla(new THREE.CylinderGeometry(R, R, w + .6, 28, 1, true, 0, Math.PI), TECHO, 0, H, 0, g, { rz: Math.PI / 2 }); bv.material = bv.material.clone(); bv.material.side = THREE.DoubleSide; bv.scale.x = k;
+    for (let i = 1; i < 12; i++) { const a = i / 12 * Math.PI; caja(w + .62, .06, .08, tonoN(TECHO, .8), 0, H + Math.sin(a) * R * k, Math.cos(a) * R, g, LS); }
+    caja(w - 2, .1, 1.4, 0xbfe0ee, 0, H + R * k, 0, g, { liso: true, vidrio: true }); caja(w - 1.9, .14, .1, GRAF, 0, H + R * k, -.7, g, LS); caja(w - 1.9, .14, .1, GRAF, 0, H + R * k, .7, g, LS);
+    [-1, 1].forEach((s) => {
+      const tp = T.malla(new THREE.CircleGeometry(R, 28, 0, Math.PI), muro, s * (w / 2 + .01), H, 0, g, { ry: s * Math.PI / 2 }); tp.scale.y = k; tp.material = tp.material.clone(); tp.material.side = THREE.DoubleSide;
+      for (let i = -3; i <= 3; i++) { const hh = Math.sqrt(Math.max(0, 1 - (i * 1.05 / R) ** 2)) * R * k - .5; if (hh > .3) caja(.05, hh, .8, 0x5a7f98, s * (w / 2 + .03), H + .2, i * 1.05, g, LS); }
+    });
+    // portal de arcos al frente con letrero y puestos bajo los arcos
+    caja(w, .2, por, 0xc8bba6, 0, 0, zf + por / 2, g, LS); arcada(w, 0, zf + por - .15, 0, g, { h: 2.6, n: 8, c: muro, cantera: CANT });
+    caja(w + .3, .25, por + .1, 0xc9553b, 0, 2.6 + .22 + (w / 16 - .12) + .5, zf + por / 2, g, LS);
+    T.letrero('MERCADO MUNICIPAL', 7, .45, 0, 4.4, zf + por + .03, 0, g, { fondo: '#f4f1ea', color: '#8a3a2a' });
+    [-6, 0, 6].forEach((a) => { caja(2.2, 2.5, .05, 0x2e2a26, a, .2, zf + .02, g, LS); caja(2.4, .15, .1, CANT, a, 2.7, zf + .04, g, LS); });
+    const giros = ['fruta', 'flores', 'verdura', 'ropa'];
+    [-9, -3, 3, 9].forEach((a, i) => { const m = grupo(a, .2, zf + 1.3, 0, g); caja(2, .04, .8, 0xf4f1ea, 0, .76, 0, m, LS); caja(2, .76, .7, 0x8a5a3a, 0, 0, 0, m, LS); GIROS_TIANGUIS.find((q) => q[0] === giros[i])[1](m, r); });
+    for (let i = 0; i < 6; i++) personaMW({ x: -10 + i * 4 + (r() - .5), z: zf + (i % 2 ? 2.4 : .6) , ry: i % 2 ? Math.PI / 2 : Math.PI, i: (r() * 10) | 0, pose: elegir(r, ['camina', 'parado', 'caja']), p: grupo(0, .2, 0, 0, g) });
+    // atrás: andén de carga con camioneta y huacales; a los lados, bicis y jacarandas
+    caja(6, 1, 2.5, 0xb9b4aa, 4, 0, -zf - 1.25, g, LS); T.carro(-2, -zf - 3.2, Math.PI / 2, 0xf4f1ea, 'pickup', g); for (let i = 0; i < 4; i++) huacal(2.3 + i * .6, 1, -zf - 1.4, elegir(r, [0xd8432c, 0x3f8a33, 0xf2c23a]), g, r);
+    [-1, 1].forEach((s) => { jacaranda(s * (w / 2 + 1.2), zf + por + 1.3, { s: .8, r, p: g }); });
+    return g;
+  }
+
+  function gasolinera({ x = 0, z = 0, ry = 0, c1 = 0x2f8a4a, c2 = 0xf4f1ea, nom = 'Gasolinera', r = semilla(191), p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p), W = 16, D = 10, HT = 5.2;
+    caja(W + 14, .06, D + 14, 0xb9b4aa, 0, 0, -1, g, LS); for (let i = -2; i <= 2; i++) caja(W + 14, .065, .04, 0xa9a49a, 0, 0, i * 4 - 1, g, { liso: true, crudo: true });
+    // techumbre sobre 4 columnas, franja de color, luminarias abajo
+    [[-5.5, -2.5], [5.5, -2.5], [-5.5, 2.5], [5.5, 2.5]].forEach(([a, b]) => { caja(.5, HT, .5, 0xe9e5dc, a, 0, b, g, LS); caja(.6, .9, .6, c1, a, 0, b, g, LS); });
+    caja(W, .6, D, c2, 0, HT, 0, g, LS); caja(W + .1, .35, D + .1, c1, 0, HT + .15, 0, g, LS); caja(W + .12, .08, D + .12, 0xf2c23a, 0, HT + .5, 0, g, LS);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) caja(1.2, .03, .5, 0xfff6d6, -5.4 + i * 3.6, HT - .03, -2 + j * 4, g, LS);
+    [0, Math.PI].forEach((q) => T.letrero(nom.toUpperCase(), 5, .45, 0, HT + .3, (q ? -1 : 1) * (D / 2 + .07), q, g, { fondo: null, color: '#ffffff' }));
+    // 3 islas con 2 dispensarios cada una
+    [-5.5, 0, 5.5].forEach((a, i) => {
+      const is = grupo(a, 0, 0, 0, g); caja(1.2, .2, 5, 0xd9cfc0, 0, 0, 0, is, LS); caja(1.25, .2, .2, 0xf2c23a, 0, 0, 2.5, is, LS); caja(1.25, .2, .2, 0xf2c23a, 0, 0, -2.5, is, LS);
+      [-1.2, 1.2].forEach((b) => { caja(.9, 1.8, .55, c2, 0, .2, b, is, LS); caja(.92, .3, .57, c1, 0, 1.7, b, is, LS); [-1, 1].forEach((s) => { caja(.5, .35, .02, 0x1e2a3a, 0, 1.2, b + s * .28, is, LS); caja(.12, .5, .1, 0x2b2b2e, s * .5, .8, b, is, LS); }); });
+      cil(.2, .2, .7, 0xd8432c, 0, .2, 0, is); // extintor/bote
+      if (i !== 1) T.carro(a + (i ? 2 : -2), (i ? 1 : -1) * 1.4, 0, elegir(r, AUTOS), i ? 'sedan' : 'pickup', g);
+      personaMW({ x: a + (i === 1 ? -1.1 : i ? 1 : -1), z: i === 1 ? 1.2 : (i ? -1.2 : 1.3), ry: i === 1 ? -Math.PI / 2 : (i ? 0 : Math.PI), i: 3 + i, atuendo: 9, peinado: i, pose: i === 1 ? 'senala' : 'parado', gorra: true, p: g });
+    });
+    // tienda al fondo con vidrio, baños y aire/agua
+    const zt = -D / 2 - 4.5, tg = grupo(0, 0, zt, 0, g); cuerpo(10, 3.6, 5, 'barda', 0xf4f1ea, 0xd9cfc0, 0, 0, 0, tg); pretil(10, 5, 3.6, 0xe9e5dc, tg, .4);
+    caja(10.1, .6, 5.1, c1, 0, 3.1, 0, tg, LS); T.letrero('TIENDA', 2.4, .45, -2, 3.4, 2.57, 0, tg, { fondo: null, color: '#ffffff' });
+    caja(6, 2.4, .05, 0x5a7f98, -1.5, .2, 2.51, tg, LS); for (let a = -4.5; a <= 1.6; a += 1.5) caja(.07, 2.5, .07, 0x5a5d63, a, .15, 2.53, tg, LS);
+    caja(.9, 2.1, .04, 0x7a4a2e, 3.3, 0, 2.52, tg, LS); T.letrero('WC', .6, .3, 3.3, 2.4, 2.56, 0, tg, { fondo: '#2f6db0', color: '#ffffff' });
+    const aa = grupo(W / 2 + 3, 0, -2, -Math.PI / 2, g); caja(.6, 1.3, .4, 0x2f6db0, 0, 0, 0, aa, LS); caja(.45, .3, .02, 0xf4f1ea, 0, .9, .21, aa, LS); T.letrero('AIRE · AGUA', 1.2, .3, 0, 1.5, 0, 0, aa, { fondo: '#f4f1ea', color: '#2f6db0' });
+    // tótem de precios a la calle
+    const tt = grupo(-W / 2 - 3.5, 0, D / 2 + 3, 0, g); caja(1.4, 7, .5, c2, 0, 0, 0, tt, LS); caja(1.5, 1.2, .55, c1, 0, 5.8, 0, tt, LS);
+    [['Regular 23.90', 0x3f8a33], ['Premium 25.90', 0xd8432c], ['Diésel 26.40', 0x2b2b2e]].forEach(([t, c], i) => { caja(1.3, .7, .52, c, 0, 3.6 - i * .85, 0, tt, LS); T.letrero(t, 1.2, .4, 0, 3.95 - i * .85, .27, 0, tt, { fondo: null, color: '#ffffff' }); });
+    T.letrero('G', .8, .8, 0, 6.4, .29, 0, tt, { fondo: null, color: '#ffffff' });
+    // registros de tanques y botes
+    for (let i = 0; i < 3; i++) cil(.35, .35, .07, 0x5a5d63, -3 + i * 1.4, 0, D / 2 + 2.5, g);
+    planta(W / 2 + 1, D / 2 + 3, g, r, .7); planta(-W / 2 - 1, -D / 2 - 1, g, r, .7);
+    return g;
+  }
+
   // ── Manzana: lotes alrededor del perímetro, frente a la calle, con patios al centro ─────────────────────────
   function manzana({ x0, z0, x1, z1, r = Math.random, p = raiz, mezcla = .15, evitar = () => false, especial = null }) {
     const w = x1 - x0, d = z1 - z0, hondo = Math.min(13, d / 2 - .2);
@@ -917,5 +1067,5 @@ export function kit(E, T, raiz) {
     });
   }
 
-  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia };
+  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera };
 }
