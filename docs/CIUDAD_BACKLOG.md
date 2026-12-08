@@ -109,7 +109,7 @@ Reglas de cada corrida de esta etapa:
 - [x] (4.28.14) Vía de tren con vagones de carga
 - [x] (4.28.15) Parada de camión y estación de BRT
 - [x] (4.28.16) Estacionamiento de varios pisos
-- [ ] Puente peatonal
+- [x] (4.28.17) Puente peatonal
 - [ ] Caseta de cobro de carretera
 - [ ] Señales, topes, boyas, rejillas y bocas de tormenta para las calles
 
@@ -847,6 +847,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-08 00:49 · v4.28.17 · Catálogo 3D, «Movilidad» (1 tarjeta más): `puentePeatonal()` (armadura azul en celosía sobre la avenida, piso, malla, techo rojo y letrero, columnas en las banquetas, descansos con barandal) y `escaleraRecta()` (peldaños, largueros, pasamanos y apoyos); gente cruzando y tráfico. Revisada en Chrome sin ventana: 88 tarjetas sin errores.
 - 2026-12-08 00:45 · v4.28.16 · Catálogo 3D, «Movilidad» (1 tarjeta más): `estacionamientoPisos()` (4 niveles con columnas en retícula, pretiles con franjas, cajones con coches, azotea con luminarias, rampas alternadas en una esquina con flechas, caseta con plumas, letrero de E, cajero y gente). Revisada en Chrome sin ventana: 87 tarjetas sin errores.
 - 2026-12-08 00:43 · v4.28.15 · Catálogo 3D, «Movilidad» (1 tarjeta más): `estacionBRT()` (avenida con carriles confinados rojos al centro y bordillos, estación elevada de cristal con techo, puertas al andén, torniquetes, máquina de recarga, letrero y rampas a los cruces; camellón con palmas fuera de la estación), `camionUrbano()` (normal o articulado con fuelle, ruta en el frente) y `parabus()` (techo de cristal, banca, anuncio y señal); gente esperando. Revisada en Chrome sin ventana: 86 tarjetas sin errores.
 - 2026-12-08 00:41 · v4.28.14 · Catálogo 3D, «Movilidad» (1 tarjeta más): `viaTren()` (2 vías sobre terraplén de balasto, malla, postes de telégrafo, casa de señales, semáforos de vía y cruce a nivel con plumas, cruz y luces rojas, coches esperando), `locomotora()` diésel y `vagonCarga()` en 4 tipos (furgón, carro tanque, tolva y plataforma con contenedores); un tren llegando al cruce y vagones parados en la otra vía. Revisada en Chrome sin ventana: 85 tarjetas sin errores.
