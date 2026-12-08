@@ -39,6 +39,109 @@ Principios que no se rompen en ninguna etapa:
 
 ## Pendientes (en orden)
 
+### Etapa 10 · Catálogo 3D estilo Mini World (aprobada por Fernando 2026-12-07; va ANTES que la Etapa 9)
+Meta: un catálogo enorme de piezas 3D para armar la Ciudad y luego pintarla con IA (FLUX.2 local) hasta que se parezca a Mini World. Fernando: «muchísimos elementos, lo más parecido a Mini World». Referencia visual: https://miniworld.marceloeduardo.com/cidades/ (NO copiar sus imágenes ni código; sólo inspirarse en proporciones, colores y nivel de detalle).
+Código: `scripts/ciudad/kit3d/` (three 0.160 por CDN). `kit.js` = piezas; `elementos.html` = catálogo (grupos → tarjetas `[nombre, nota, A(fn, v, centro)]`); `estilos.js`/`modelos.js` = primitivas por estilo (taller: caja, cil, esf, grupo, letrero, persona, carro, trailer…); `motor.js` = luces/cámara 45°/36°/fusión de geometría. Fachadas con textura de canvas (`lienzo()` en kit.js): agrega tipos nuevos ahí.
+Reglas de cada corrida de esta etapa:
+- Haz 4 a 6 piezas NUEVAS y COMPLETAS de la lista de abajo (en orden), cada una con detalle real (ventanas, marcos, bardas, tinacos, letreros genéricos SIN marcas reales, sombras de alero, colores cálidos de Mini World). Proporciones reales en metros. Que se vean bien en los 7 estilos (usa sólo las primitivas del taller y `cuerpo()`/`textura()`).
+- Exporta cada pieza desde `kit()` y agrégale su tarjeta en `elementos.html` dentro del grupo correcto (crea el grupo si no existe). `v` y `centro` para que la pieza llene la tarjeta.
+- Verificación de esta etapa (en lugar de las pruebas de la app): `node --check` de cada .js de `scripts/ciudad/kit3d/` y revisar que cada pieza nueva se llame desde `elementos.html`. `npm run build` igual debe pasar. Publica como siempre (versión + commit + push); el commit sólo toca `scripts/ciudad/kit3d/` y este backlog.
+- Marca cada pieza con [x] y la versión. No toques `src/` en esta etapa.
+
+**Prioridad (Fernando 2026-12-07: «avanza con la oficina, las personas, vendedores»)**
+- [ ] Oficina Acteck por dentro a detalle: recepción con logo, área de ventas con escritorios en isla, dirección con vidrio, sala de juntas con pantalla, comedor, sala de exhibición de productos (mochilas, audífonos, teclados en anaqueles), bodega chica y baños; muros cortados para verse desde arriba
+- [ ] Personas con más detalle y variedad: cuerpo con proporciones Mini World (cabeza 1:6.5), 8 peinados, 10 combinaciones de ropa, lentes, gorras, camisa con logo Acteck; poses: caminar, sentado al escritorio, hablando por teléfono, cargando caja, señalando
+- [ ] Vendedores: con portafolio/laptop, camioneta utilitaria con logo Acteck (sin marca de auto real), muestrario de productos, visita a tienda de cliente (vendedor + encargado + exhibidor)
+- [ ] Tienda de cliente genérica (mayorista de electrónica / papelería / cómputo) con exhibidor de productos Acteck en la entrada, letrero genérico sin marca real
+
+**Vivienda**
+- [ ] Casa de fraccionamiento en hilera (interés social, 2 pisos, fachadas pastel repetidas con variación de color y cochera)
+- [ ] Casa en obra negra (block gris, varillas saliendo del techo, tinaco, cubeta y arena)
+- [ ] Casa de ladrillo aparente con herrería
+- [ ] Casa colonial con patio central, arcos y macetas
+- [ ] Casa a dos aguas con teja (cumbrera a lo largo, no a cuatro aguas)
+- [ ] Vecindad (patio largo, puertas en fila, lavaderos, tendederos)
+- [ ] Condominio horizontal con caseta, pluma y calle interna
+- [ ] Edificio tipo unidad habitacional (4–5 pisos, escaleras exteriores, tinacos en fila)
+- [ ] Accesorios de azotea sueltos: calentador solar, antena parabólica, jaula de tendido, bodega de azotea, escalera marina
+
+**Comercio**
+- [ ] Tienda de conveniencia genérica en esquina (letrero de color sin marca real, estacionamiento de 3 cajones)
+- [ ] Tiendita de abarrotes con toldo y refrescos en la banqueta
+- [ ] Puesto de tacos con lona, comal y bancos
+- [ ] Tianguis: hilera de puestos con lonas de colores
+- [ ] Mercado municipal (nave con arcos y techo curvo)
+- [ ] Gasolinera genérica (techumbre, bombas, tienda)
+- [ ] Taller mecánico y llantera (llantas apiladas, coches en reparación)
+- [ ] Plaza comercial con estacionamiento grande, árboles e islas
+- [ ] Supermercado (nave grande con letrero y carritos)
+- [ ] Restaurante con terraza y sombrillas
+- [ ] Hotel / motel con estacionamiento cerrado
+
+**Industria y logística**
+- [ ] Nave industrial chica, mediana y grande (lámina con nervaduras, canalones, extractores)
+- [ ] Nave con techo de dientes de sierra
+- [ ] Patio de maniobras con cajas secas estacionadas
+- [ ] Báscula de camiones con caseta
+- [ ] Tanque elevado de agua
+- [ ] Subestación eléctrica y torres de alta tensión con cables
+- [ ] Silo y tolvas
+- [ ] Barda perimetral con concertina y portón corredizo
+- [ ] Pila de tarimas, rollos de cartón, tambos y contenedor de basura industrial
+
+**Servicios y espacios públicos**
+- [ ] Escuela con patio, techumbre, canchas y pista de atletismo
+- [ ] Iglesia de barrio con campanario y atrio
+- [ ] Catedral con dos torres y cúpula
+- [ ] Hospital / clínica genérica con helipuerto
+- [ ] Estación de bomberos y estación de policía
+- [ ] Panteón con tumbas y cipreses
+- [ ] Parque con juegos infantiles, kiosco y gimnasio al aire libre
+- [ ] Plaza principal con kiosco, fuente y bancas de hierro
+- [ ] Alberca pública
+- [ ] Estadio (gradas en anillo, techo con estructura, cancha)
+- [ ] Unidad deportiva (canchas de fútbol, básquet y pádel)
+
+**Movilidad**
+- [ ] Puente vehicular y paso a desnivel
+- [ ] Periférico de varios carriles con acotamiento y luminarias
+- [ ] Tren ligero elevado con estación
+- [ ] Vía de tren con vagones de carga
+- [ ] Parada de camión y estación de BRT
+- [ ] Estacionamiento de varios pisos
+- [ ] Puente peatonal
+- [ ] Caseta de cobro de carretera
+- [ ] Señales, topes, boyas, rejillas y bocas de tormenta para las calles
+
+**Vegetación y terreno**
+- [ ] Terreno baldío (tierra, hierba seca, escombro)
+- [ ] Sembradío con surcos y milpa
+- [ ] Bosque de encinos y de eucaliptos en fila
+- [ ] Huizache, mezquite, nopal y agave
+- [ ] Canal y río con orillas de piedra
+- [ ] Presa / cuerpo de agua grande
+- [ ] Cerro con rocas y caminos de tierra
+
+**Vehículos**
+- [ ] Camión urbano y camión foráneo
+- [ ] Camión rabón y torton de carga (sin marca real)
+- [ ] Pipa de agua y camión de basura
+- [ ] Ambulancia y patrulla genéricas
+- [ ] Moto, bicicleta y motocarro de reparto
+- [ ] Grúa, retroexcavadora y revolvedora
+- [ ] Tren de carga (locomotora + vagones)
+
+**Puerto (Manzanillo)**
+- [ ] Grúa pórtico de patio (RTG) y straddle carrier
+- [ ] Buques: portacontenedores grande, granelero y remolcador
+- [ ] Muelle con defensas, bitas y vías de grúa
+- [ ] Faro y rompeolas
+- [ ] Playa con palapas y lanchas
+
+**Gente**
+- [ ] Peatones en más poses (con bolsa, con perro, con carriola, en bici)
+- [ ] Vendedores ambulantes y trabajadores con chaleco y casco
+
 ### Etapa 9 · Vista pintada estilo Mini World (aprobada por Fernando 2026-12-07; base en 4.24.0)
 Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en `public/ciudad/mapas/`; método en `scripts/ciudad/pintado/LEEME.md`. Referencia de usabilidad y look: https://miniworld.marceloeduardo.com/cidades/ (NO copiar sus imágenes ni código; sólo inspirarse). Pintar sólo las zonas que Fernando pida.
 - [ ] Transición al entrar a una zona: acercamiento desde la ficha del mapa de México hacia la imagen pintada (zoom + nubes), y al volver, alejarse.

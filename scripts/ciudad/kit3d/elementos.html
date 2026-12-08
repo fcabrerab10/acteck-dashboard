@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acteck Ciudad: elementos estilo Mini World</title>
+<meta name="claude:search" content="Catálogo de piezas para Acteck Ciudad separadas como en los mapas de Mini World: casas de teja, casas de azotea roja con tinaco, casas angostas, departamentos, locales con toldo, torres de oficinas y de cristal, árboles frondosos, jacarandas, palmas, pinos, bosque con claros, calle, avenida con camellón, glorieta, lago, cancha, estacionamiento, coches, taxi y microbús, y una manzana completa.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: catálogo de piezas de un juego de construir, claro y tierno.
+   IDEA: cada elemento de Mini World separado en su tarjeta; se abre grande y se gira.
+   COLOUR and TYPE: durazno, rojo Acteck de acento; Fredoka + Nunito. */
+:root{color-scheme:light dark;--bg:light-dark(#fff3ec,#211a1f);--card:light-dark(#fff,#2d242c);--ink:light-dark(#3b2f3a,#f3e8ee);--mute:light-dark(#87727f,#b9a6b4);--borde:light-dark(#f4e1e7,#3d313d);--rojo:#e8513a;--sel:light-dark(#3b2f3a,#f3e8ee)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1320px;margin:0 auto;padding:clamp(16px,3vw,36px) max(3vw,14px) 70px}
+h1,h2,h3{font-family:Fredoka,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,42px)}
+.lead{color:var(--mute);max-width:74ch;margin:8px 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.chips b{font:600 13px Fredoka,sans-serif;color:var(--mute);align-self:center;min-width:60px}
+.chips button{border:1px solid var(--borde);border-radius:999px;padding:7px 14px;font:600 14px Fredoka,sans-serif;cursor:pointer;background:var(--card);color:var(--ink);min-height:38px}
+.chips button[aria-pressed=true]{background:var(--sel);color:var(--bg);border-color:var(--sel)}
+h2.g{font-size:20px;margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.el{border:1px solid var(--borde);border-radius:18px;background:var(--card);padding:0;cursor:pointer;overflow:hidden;text-align:left;color:var(--ink);display:grid;align-content:start}
+.el:hover,.el:focus-visible{outline:2px solid var(--rojo);outline-offset:-2px}
+.el img,.el .ph{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:light-dark(#efe2d8,#3a2f37)}
+.el h3{font-size:16px;padding:9px 12px 0}
+.el p{margin:3px 12px 12px;font-size:13.5px;color:var(--mute)}
+.px{image-rendering:pixelated}
+dialog{border:0;border-radius:22px;padding:0;width:min(1200px,94vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(40,25,30,.55)}
+.vis{position:relative;aspect-ratio:16/9;background:#c9b58c}
+.vis canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.pie{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px;flex-wrap:wrap}
+.pie p{margin:0;color:var(--mute);font-size:14px;max-width:80ch}
+.pie button{border:0;border-radius:999px;background:var(--sel);color:var(--bg);font:600 14px Fredoka,sans-serif;padding:8px 16px;cursor:pointer;min-height:38px}
+.volver{position:fixed;right:12px;bottom:12px;z-index:50;background:#fff;color:#3a2f25;border-radius:999px;padding:8px 14px;font:600 14px Fredoka,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<a class="volver" href="../index.html">← Galería</a>
+<div class="wrap">
+  <h1>Las piezas de la Ciudad, una por una</h1>
+  <p class="lead">Separé lo que se ve en los mapas de Mini World (casas de teja, azoteas rojas con tinaco, edificios, torres, árboles, jacarandas, bosque, lago, calles, glorieta…) y armé cada pieza por separado. Así se construye todo: la ciudad se arma juntando estas piezas. Toca una para verla grande y girarla. Puedes verlas también en los otros estilos.</p>
+  <div class="chips" id="selE"><b>Estilo</b></div>
+  <div id="cats"></div>
+</div>
+<dialog id="dlg"><div class="vis"><canvas id="cv"></canvas></div><div class="pie"><p id="nota"></p><button type="button" id="cerrar">Cerrar</button></div></dialog>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { ESTILOS } from './estilos.js';
+import { taller } from './modelos.js';
+import { kit, semilla } from './kit.js';
+import { montar, camara, conPost, liberar, foto } from './motor.js';
+
+const A = (fn, v, centro = [0, 0, 0]) => (E) => (raiz) => { const T = taller(E, raiz), K = kit(E, T, raiz), r = semilla(5), suelo = (w, d, c = 0x9cbf62) => T.caja(w, .2, d, c, 0, -.2, 0, raiz, { liso: true }); fn({ T, K, r, suelo, raiz }); return { centro, v, anim: [] }; };
+const GRUPOS = [
+  ['Casas y edificios', [
+    ['Casa con techo de teja', 'Teja naranja a cuatro aguas con alero, cochera de cortina, puerta de madera, barda y patio al frente.', A(({ K, suelo }) => { suelo(16, 18); K.casaTeja({ x: 0, z: -1, w: 8, d: 9, pisos: 2, muro: 0xf3e6cc, patio: 3 }); }, 9, [0, 2.5, 0])],
+    ['Casa de azotea roja', 'Impermeabilizante rojo, pretil, tinaco negro sobre base, tendedero con ropa, cuarto de azotea y aire acondicionado.', A(({ K, suelo }) => { suelo(14, 16); K.casaAzotea({ w: 8, d: 10, pisos: 2, muro: 0xf0c9a8, techo: 0xc9553b, r: semilla(3) }); }, 8.5, [0, 3, 0])],
+    ['Casa angosta de 3 pisos', 'Fachada pastel con balcones de herrería, macetas y ventanas con marco blanco.', A(({ K, suelo }) => { suelo(12, 16); K.casaAngosta({ w: 5.5, d: 11, pisos: 3, muro: 0xeccf8a, r: semilla(8) }); }, 8.5, [0, 4, 0])],
+    ['Edificio de departamentos', 'Locales en planta baja, balcones alternados, cubo de elevador y fila de tinacos.', A(({ K, suelo }) => { suelo(22, 20); K.depto({ w: 14, d: 12, pisos: 7, muro: 0xf2d3cb, r: semilla(4) }); }, 14, [0, 8, 0])],
+    ['Local con toldos', 'Planta baja comercial con cortinas de vidrio, toldos a rayas y letrero.', A(({ K, suelo }) => { suelo(18, 16); K.local({ w: 12, d: 10, muro: 0xf7f1e4, letrero: 'acteck.', r: semilla(2) }); }, 8, [0, 2.5, 0])],
+    ['Torre de oficinas', 'Bandas de ventana corrida, remate escalonado, equipos y helipuerto en la azotea.', A(({ K, suelo }) => { suelo(26, 24, 0xd8cfc0); K.torreOficina({ w: 16, d: 14, pisos: 12 }); }, 24, [0, 18, 0])],
+    ['Torre de cristal', 'Muro cortina con reflejos, base de piedra y corona clara.', A(({ K, suelo }) => { suelo(22, 22, 0xd8cfc0); K.torreCristal({ w: 12, d: 12, pisos: 24 }); }, 34, [0, 36, 0])],
+  ]],
+  ['Vegetación', [
+    ['Árbol frondoso', 'Copa de muchas bolitas: sombra abajo, verde medio y brillos donde pega el sol.', A(({ K, suelo }) => { suelo(6, 6); K.frondoso(0, 0, { s: 1.2, r: semilla(6) }); }, 3.6, [0, 2.6, 0])],
+    ['Jacaranda', 'La misma copa en morado, como en las avenidas en primavera.', A(({ K, suelo }) => { suelo(6, 6); K.jacaranda(0, 0, { s: 1.2, r: semilla(9) }); }, 3.6, [0, 2.6, 0])],
+    ['Palma', 'Tronco alto y hojas abiertas, para camellones y glorietas.', A(({ K, suelo }) => { suelo(6, 6); K.palma(0, 0, { s: 1.1 }); }, 4, [0, 3.2, 0])],
+    ['Pino', 'Verde oscuro en conos, para orillas de bosque.', A(({ K, suelo }) => { suelo(6, 6); K.pino(0, 0, { s: 1.3 }); }, 3.6, [0, 2.4, 0])],
+    ['Bosque con claros', 'Cientos de copas apretadas en tonos distintos, con claros de tierra.', A(({ K }) => { K.bosque({ w: 40, d: 30, r: semilla(12) }); }, 16, [0, 0, 0])],
+  ]],
+  ['Calles y espacios', [
+    ['Calle con banquetas', 'Asfalto, raya discontinua, guarnición, banqueta rosada con juntas, árboles, postes y coches estacionados.', A(({ K, r }) => { K.calle({ largo: 40, r }); }, 10)],
+    ['Avenida con camellón', 'Dos sentidos con camellón de pasto, jacarandas y palmas.', A(({ K, r }) => { K.avenida({ largo: 50, r }); }, 13)],
+    ['Glorieta con fuente', 'Isla redonda con jardín, caminos en cruz, fuente, bancas y jacarandas.', A(({ T, K, r }) => { T.caja(34, .05, 34, 0x56575c, 0, 0, 0, undefined, { liso: true }); K.glorieta({ rad: 8, r }); }, 10)],
+    ['Lago con isla', 'Agua verdosa con orilla de arena, isla arbolada, embarcadero y lanchitas.', A(({ K, suelo, r }) => { suelo(44, 32, 0x86ad4e); K.lago({ w: 32, d: 22, r }); for (let i = 0; i < 14; i++) K.frondoso(-20 + (i * 7.7) % 40, (i % 2 ? 1 : -1) * (13 + (i % 3)), { r }); }, 14)],
+    ['Cancha de fútbol', 'Pasto a franjas, líneas blancas, porterías y malla.', A(({ K }) => { K.cancha({}); }, 13)],
+    ['Estacionamiento', 'Cajones pintados con coches de colores.', A(({ K, r }) => { K.estacionamiento({ w: 26, d: 16, r }); }, 9)],
+  ]],
+  ['Vehículos', [
+    ['Coches, taxi y microbús', 'Sedán, pickup, taxi rosa y blanco, microbús verde y tráiler Acteck.', A(({ T, K, suelo }) => { suelo(30, 18, 0x56575c); T.carro(-9, -3, 0, 0xd8432c); T.carro(-5, -3, 0, 0x2f6db0, 'pickup'); K.taxi(-1, -3, 0); K.microbus(4, -2, 0); T.trailer(10, 0, 0); }, 9)],
+  ]],
+  ['Todo junto', [
+    ['Manzana completa', 'Lotes alrededor de la manzana con frente a la calle: casas de teja, azoteas rojas, angostas y locales, con patios al centro.', A(({ K, r }) => { K.calle({ z: -15.6, largo: 56, r }); K.calle({ z: 15.6, largo: 56, r }); K.manzana({ x0: -26, z0: -9.5, x1: 26, z1: 9.5, r, mezcla: .2 }); }, 17)],
+  ]],
+];
+
+let estilo = 'mini';
+const selE = document.getElementById('selE');
+ESTILOS.forEach((e) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = e.id; b.textContent = e.nom; selE.appendChild(b); });
+selE.addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b) return; estilo = b.dataset.v; pintar(); });
+
+const cache = new Map(); let cola = [], corriendo = false;
+async function correr() { if (corriendo) return; corriendo = true; while (cola.length) { const t = cola.shift(); await new Promise((r) => setTimeout(r, 10)); if (t.vivo()) t.hacer(); } corriendo = false; }
+let turno = 0;
+function pintar() {
+  turno++; const mio = turno; cola = [];
+  selE.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === estilo)));
+  const E = ESTILOS.find((e) => e.id === estilo), cont = document.getElementById('cats'); cont.innerHTML = '';
+  GRUPOS.forEach(([g, items]) => {
+    const h = document.createElement('h2'); h.className = 'g'; h.textContent = g; cont.appendChild(h);
+    const grid = document.createElement('div'); grid.className = 'grid'; cont.appendChild(grid);
+    items.forEach(([nom, nota, hacer]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'el'; b.innerHTML = '<div class="ph"></div><h3></h3><p></p>'; b.querySelector('h3').textContent = nom; b.querySelector('p').textContent = nota; grid.appendChild(b);
+      b.onclick = () => abrir(E, nom, nota, hacer);
+      const k = `${E.id}|${nom}`, poner = (url) => { const img = new Image(); img.src = url; img.alt = nom; if (E.post === 'pixel' || E.post === 'pintado') img.className = 'px'; b.querySelector('.ph')?.replaceWith(img); };
+      if (cache.has(k)) poner(cache.get(k)); else cola.push({ vivo: () => mio === turno, hacer: () => { const url = foto(E, hacer(E)); cache.set(k, url); poner(url); } });
+    });
+  });
+  correr();
+}
+
+// visor grande
+const dlg = document.getElementById('dlg'), cv = document.getElementById('cv'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+let vivo = null; const ctrl = new OrbitControls(new THREE.OrthographicCamera(), cv);
+function abrir(E, nom, nota, hacer) {
+  if (vivo) { liberar(vivo.s); vivo.post?.comp.dispose(); }
+  dlg.showModal(); document.getElementById('nota').textContent = `${nom}: ${nota}`;
+  const { s, info } = montar(E, hacer(E)), { c, t } = camara(info, 16 / 9);
+  ctrl.object = c; ctrl.target.copy(t); ctrl.enableDamping = true; ctrl.minZoom = .4; ctrl.maxZoom = 8; ctrl.maxPolarAngle = 1.35; ctrl.screenSpacePanning = true; ctrl.update();
+  vivo = { E, s, c, info, post: conPost(R, s, c, E) }; cv.classList.toggle('px', E.post === 'pixel' || E.post === 'pintado'); medir();
+}
+function medir() {
+  if (!vivo) return; const w = cv.clientWidth, h = cv.clientHeight; if (!w) return; const pr = vivo.E.pr * Math.min(devicePixelRatio, 2), v = vivo.info.v, a = w / h;
+  R.setPixelRatio(pr); R.setSize(w, h, false); Object.assign(vivo.c, { left: -v * a, right: v * a, top: v, bottom: -v }); vivo.c.updateProjectionMatrix();
+  if (vivo.post) { vivo.post.comp.setPixelRatio(pr); vivo.post.comp.setSize(w, h); vivo.post.pass.uniforms.res.value.set(cv.width, cv.height); }
+}
+new ResizeObserver(medir).observe(cv);
+(function cuadro() { requestAnimationFrame(cuadro); if (!vivo || !dlg.open) return; ctrl.update(); vivo.post ? vivo.post.comp.render() : R.render(vivo.s, vivo.c); })();
+document.getElementById('cerrar').onclick = () => dlg.close();
+pintar();
+</script>
+</body>
+</html>

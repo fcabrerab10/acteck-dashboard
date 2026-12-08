@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acteck Ciudad: estilos a detalle</title>
+<meta name="claude:search" content="Comparador a detalle de 7 estilos de diseño para Acteck Ciudad (Mini World, pixel art, isométrico tierno, vóxel, low-poly, plastilina y bloques de juguete) en 5 categorías: ciudad, oficina por dentro, CEDIS, vehículos y puerto, y personas. Visor 3D en vivo que se gira y acerca, con tiras de comparación.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tierno y claro, como el menú de un juego de construir.
+   IDEA: un visor grande que se mueve en vivo; abajo, dos tiras para comparar de un vistazo.
+   COLOUR and TYPE: durazno de fondo, rojo Acteck de acento; Fredoka + Nunito. */
+:root{color-scheme:light dark;--bg:light-dark(#fff3ec,#211a1f);--card:light-dark(#fff,#2d242c);--ink:light-dark(#3b2f3a,#f3e8ee);--mute:light-dark(#87727f,#b9a6b4);--borde:light-dark(#f4e1e7,#3d313d);--rojo:#e8513a;--sel:light-dark(#3b2f3a,#f3e8ee)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1320px;margin:0 auto;padding:clamp(16px,3vw,36px) max(3vw,14px) 60px}
+h1,h2,h3{font-family:Fredoka,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,42px)}
+.lead{color:var(--mute);max-width:72ch;margin:8px 0 18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.chips b{font:600 13px Fredoka,sans-serif;color:var(--mute);align-self:center;min-width:86px}
+.chips button{border:1px solid var(--borde);border-radius:999px;padding:7px 14px;font:600 14px Fredoka,sans-serif;cursor:pointer;background:var(--card);color:var(--ink);min-height:38px}
+.chips button[aria-pressed=true]{background:var(--sel);color:var(--bg);border-color:var(--sel)}
+.escenario{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;margin-top:14px}
+@media(max-width:900px){.escenario{grid-template-columns:1fr}}
+.visor{position:relative;border-radius:22px;overflow:hidden;background:#c9b58c;aspect-ratio:16/10;box-shadow:0 10px 30px rgba(90,50,60,.18)}
+.visor canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.visor canvas:active{cursor:grabbing}
+.rotulo{position:absolute;left:14px;top:12px;background:rgba(255,255,255,.88);color:#3b2f3a;border-radius:14px;padding:7px 12px;font:600 15px Fredoka,sans-serif;pointer-events:none}
+.rotulo small{display:block;font:400 12.5px Nunito,sans-serif;color:#7a6a74}
+.botones{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
+.botones button{border:0;border-radius:999px;background:rgba(255,255,255,.92);color:#3b2f3a;font:600 13px Fredoka,sans-serif;padding:7px 12px;cursor:pointer;min-height:36px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.ayuda{position:absolute;left:14px;bottom:14px;color:#fff;font-size:12.5px;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none}
+.ficha{background:var(--card);border:1px solid var(--borde);border-radius:22px;padding:18px;display:grid;gap:10px;align-content:start}
+.ficha h2{font-size:24px}.ficha p{margin:0;color:var(--mute);font-size:14.5px}
+.ficha h3{font-size:15px;margin-top:4px}
+.ficha .elige{background:light-dark(#ffe6ee,#3d2a35);border-radius:14px;padding:10px 12px;font-size:14px;color:var(--ink)}
+.ficha code{font:600 14px Fredoka,sans-serif;color:var(--rojo)}
+.tira{margin-top:22px}
+.tira h2{font-size:19px;margin-bottom:8px}
+.tira .fila{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.mini{border:2px solid transparent;border-radius:16px;background:var(--card);padding:0;cursor:pointer;overflow:hidden;text-align:left;color:var(--ink)}
+.mini[aria-current=true]{border-color:var(--rojo)}
+.mini img,.mini .ph{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:light-dark(#efe2d8,#3a2f37)}
+.mini span{display:block;font:600 13.5px Fredoka,sans-serif;padding:6px 10px 8px}
+.px{image-rendering:pixelated}
+.volver{position:fixed;right:12px;bottom:12px;z-index:50;background:#fff;color:#3a2f25;border-radius:999px;padding:8px 14px;font:600 14px Fredoka,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<a class="volver" href="../index.html">← Galería</a>
+<div class="wrap">
+  <h1>Elige UN estilo para toda la Ciudad</h1>
+  <p class="lead">Las mismas cinco escenas, armadas pieza por pieza, en siete estilos. El visor está en vivo: arrastra para girar, rueda o pellizca para acercar, clic derecho para mover. Las tiras de abajo comparan de un vistazo; toca cualquiera para abrirla grande. Flechas ← → cambian de estilo, ↑ ↓ de escena.</p>
+  <div class="chips" id="selE"><b>Estilo</b></div>
+  <div class="chips" id="selC"><b>Escena</b></div>
+  <div class="escenario">
+    <div class="visor" id="visor"><canvas id="cv"></canvas>
+      <div class="rotulo" id="rotulo"></div>
+      <div class="ayuda">Arrastra · rueda · clic derecho</div>
+      <div class="botones"><button type="button" id="pausa">Pausa</button><button type="button" id="centrar">Recentrar</button><button type="button" id="grande">Pantalla completa</button></div>
+    </div>
+    <aside class="ficha" id="ficha"></aside>
+  </div>
+  <section class="tira"><h2 id="t1"></h2><div class="fila" id="f1"></div></section>
+  <section class="tira"><h2 id="t2"></h2><div class="fila" id="f2"></div></section>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { ESTILOS } from './estilos.js';
+import { montar, camara, conPost, liberar, foto as fotoFija, DIRC } from './motor.js';
+import { CATS, construir } from './escenas.js';
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const PARA = { mini: 'Lo más parecido a los mapas pintados que ya tenemos: un solo estilo de punta a punta.', pixel: 'Combina con el pixel de los mapas; las personas y muebles se leen de lejos.', vector: 'El más tierno y limpio; ideal para la oficina y la gente.', voxel: 'Muy de juego de construir; fácil de crecer pieza por pieza.', lowpoly: 'Sobrio y moderno; el más ligero para el celular.', plastilina: 'El más cálido y hecho a mano; destaca en personas y oficina.', bloques: 'Como juguete de bloques; muy divertido, menos serio para datos.' };
+
+// ── Visor en vivo ────────────────────────────────────────────────────────────────────────────────────────────
+const cv = document.getElementById('cv'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: false });
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+let actual = null, estilo = 'mini', cat = 'oficina', pausa = false, reloj = 0, ultimo = performance.now();
+const ctrl = new OrbitControls(new THREE.OrthographicCamera(), cv);
+function abrir() {
+  const E = ESTILOS.find((e) => e.id === estilo);
+  if (actual) { liberar(actual.s); actual.post?.comp.dispose(); }
+  const { s, info } = montar(E, (raiz) => construir(cat, E, raiz)), { c, t } = camara(info, cv.clientWidth / cv.clientHeight || 1.6);
+  ctrl.object = c; ctrl.target.copy(t); ctrl.enableDamping = true; ctrl.minZoom = .5; ctrl.maxZoom = 9; ctrl.maxPolarAngle = 1.3; ctrl.screenSpacePanning = true; ctrl.update();
+  actual = { E, s, info, c, t0: t.clone(), post: conPost(R, s, c, E) };
+  cv.classList.toggle('px', E.post === 'pixel' || E.post === 'pintado');
+  document.getElementById('visor').style.background = '#' + new THREE.Color(E.fondo).getHexString();
+  const C = CATS.find((x) => x.id === cat);
+  document.getElementById('rotulo').innerHTML = `${esc(E.nom)} · ${esc(C.nom)}<small>${esc(E.des)}</small>`;
+  document.getElementById('ficha').innerHTML = `<h2>${esc(E.nom)}</h2><p>${esc(E.des)}.</p><p>${esc(PARA[E.id])}</p><h3>En esta escena</h3><p>${esc(C.inc)}</p><div class="elige">Si es este, dime: <code>estilo ${esc(E.nom.toLowerCase())}</code>. Lo aplico a mapas, oficina, CEDIS, vehículos y gente.</div>`;
+  medir(); tiras();
+}
+function medir() {
+  if (!actual) return; const w = cv.clientWidth, h = cv.clientHeight; if (!w) return;
+  const pr = actual.E.pr * Math.min(devicePixelRatio, 2), v = actual.info.v, a = w / h;
+  R.setPixelRatio(pr); R.setSize(w, h, false); Object.assign(actual.c, { left: -v * a, right: v * a, top: v, bottom: -v }); actual.c.updateProjectionMatrix();
+  if (actual.post) { actual.post.comp.setPixelRatio(pr); actual.post.comp.setSize(w, h); actual.post.pass.uniforms.res.value.set(cv.width, cv.height); }
+}
+new ResizeObserver(medir).observe(cv);
+function cuadro(ahora) {
+  requestAnimationFrame(cuadro);
+  if (!actual || document.hidden) return;
+  const dt = Math.min(.1, (ahora - ultimo) / 1000); ultimo = ahora; if (!pausa) reloj += dt;
+  actual.info.anim.forEach((f) => f(reloj)); ctrl.update();
+  if (actual.post) actual.post.comp.render(); else R.render(actual.s, actual.c);
+}
+requestAnimationFrame(cuadro);
+document.getElementById('pausa').onclick = (e) => { pausa = !pausa; e.target.textContent = pausa ? 'Seguir' : 'Pausa'; };
+document.getElementById('centrar').onclick = () => { const { c, t0, info } = actual; ctrl.target.copy(t0); c.position.copy(t0).addScaledVector(DIRC, 300); c.zoom = 1; c.updateProjectionMatrix(); ctrl.update(); };
+document.getElementById('grande').onclick = () => { const v = document.getElementById('visor'); document.fullscreenElement ? document.exitFullscreen() : v.requestFullscreen?.(); };
+
+// ── Miniaturas (un solo renderer fuera de pantalla, se guardan como imagen) ──────────────────────────────────
+const fotos = new Map(), cola = []; let trabajando = false;
+function foto(E, c) {
+  const k = `${E.id}|${c}`; if (fotos.has(k)) return Promise.resolve(fotos.get(k));
+  return new Promise((ok) => { cola.push({ E, c, k, ok }); correr(); });
+}
+async function correr() {
+  if (trabajando) return; trabajando = true;
+  while (cola.length) {
+    const { E, c, k, ok } = cola.shift(); if (fotos.has(k)) { ok(fotos.get(k)); continue; }
+    await new Promise((r) => setTimeout(r, 16));
+    const url = fotoFija(E, (raiz) => construir(c, E, raiz)); fotos.set(k, url); ok(url);
+  }
+  trabajando = false;
+}
+function mini(cont, E, c, titulo, actualSel) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'mini'; b.setAttribute('aria-current', String(actualSel)); b.innerHTML = `<div class="ph"></div><span></span>`; b.querySelector('span').textContent = titulo;
+  b.onclick = () => { estilo = E.id; cat = c; marcar(); abrir(); scrollTo({ top: 0, behavior: 'smooth' }); };
+  cont.appendChild(b);
+  foto(E, c).then((url) => { const img = new Image(); img.src = url; img.alt = titulo; if (E.post === 'pixel' || E.post === 'pintado') img.className = 'px'; b.querySelector('.ph')?.replaceWith(img); });
+}
+function tiras() {
+  const E = ESTILOS.find((e) => e.id === estilo), C = CATS.find((x) => x.id === cat);
+  document.getElementById('t1').textContent = `${C.nom} en los 7 estilos`; document.getElementById('t2').textContent = `${E.nom} en las 5 escenas`;
+  const f1 = document.getElementById('f1'), f2 = document.getElementById('f2'); f1.innerHTML = ''; f2.innerHTML = ''; cola.length = 0;
+  ESTILOS.forEach((x) => mini(f1, x, cat, x.nom, x.id === estilo));
+  CATS.forEach((x) => mini(f2, E, x.id, x.nom, x.id === cat));
+}
+
+// ── Selectores ───────────────────────────────────────────────────────────────────────────────────────────────
+const chips = (id, items, get, set) => { const el = document.getElementById(id); items.forEach(([v, n]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = n; el.appendChild(b); }); el.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; set(b.dataset.v); marcar(); abrir(); }); };
+chips('selE', ESTILOS.map((e) => [e.id, e.nom]), () => estilo, (v) => { estilo = v; });
+chips('selC', CATS.map((c) => [c.id, c.nom]), () => cat, (v) => { cat = v; });
+function marcar() { document.querySelectorAll('#selE button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === estilo))); document.querySelectorAll('#selC button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === cat))); }
+addEventListener('keydown', (e) => {
+  if (e.target.closest('input,textarea')) return;
+  const ie = ESTILOS.findIndex((x) => x.id === estilo), ic = CATS.findIndex((x) => x.id === cat);
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { estilo = ESTILOS[(ie + (e.key === 'ArrowRight' ? 1 : 6)) % 7].id; }
+  else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { cat = CATS[(ic + (e.key === 'ArrowDown' ? 1 : 4)) % 5].id; e.preventDefault(); }
+  else return;
+  marcar(); abrir();
+});
+marcar(); abrir();
+</script>
+</body>
+</html>
