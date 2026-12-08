@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Render para pintar</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>body{margin:0;font:14px system-ui;background:#222;color:#eee}img{max-width:100%}</style></head>
+<body><p id="estado">renderizando…</p><img id="vista" alt="render">
+<script type="module">
+// Render limpio (sin filtro) de una escena 3D a alta resolución, para que la IA lo pinte.
+// ?escena=cedis&estilo=mini&tam=2048&zoom=1&cx=..&cz=..&v=..
+import * as THREE from 'three';
+import { ESTILOS } from './estilos.js';
+import { construir } from './escenas.js';
+import { montar, camara } from './motor.js';
+const q = new URLSearchParams(location.search), escena = q.get('escena') || 'cedis', E = { ...ESTILOS.find((e) => e.id === (q.get('estilo') || 'mini')) }, TAM = +(q.get('tam') || 2048);
+E.post = null; // sin filtro: la IA pone el acabado
+const { s, info } = montar(E, (raiz) => construir(escena, E, raiz));
+if (q.get('v')) info.v = +q.get('v'); if (q.get('cx')) info.centro = [+q.get('cx'), 0, +q.get('cz')];
+info.anim.forEach((f) => f(+(q.get('t') || 3)));
+s.traverse((o) => { if (o.isDirectionalLight && o.castShadow) { o.shadow.mapSize.set(8192, 8192); } });
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+R.setPixelRatio(1); R.setSize(TAM, TAM, false);
+const { c } = camara(info, 1); R.render(s, c);
+R.domElement.toBlob(async (b) => {
+  const nombre = `${escena}_${E.id}_${TAM}.png`;
+  await fetch('/guardar?nombre=' + nombre, { method: 'POST', body: b });
+  document.getElementById('estado').textContent = 'guardado ' + nombre; document.getElementById('vista').src = URL.createObjectURL(b);
+}, 'image/png');
+</script></body></html>
