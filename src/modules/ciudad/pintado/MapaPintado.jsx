@@ -138,6 +138,15 @@ function Visor({ zona, children }) {
   );
 }
 
+// ── Sombras de nubes: manchas suaves que cruzan despacio el mapa y las zonas (muy sutiles, no tapan nada) ─────────
+const SOMBRAS = [[0, 12, 46, 1.1], [55, 48, 60, .8], [25, 70, 40, 1.3], [85, 22, 52, .95], [-30, 88, 58, .7]]; // x0 %, y %, ancho %, velocidad
+function SombrasNubes({ t }) {
+  const quieto = sinMovimiento();
+  return <div aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden', zIndex: 1 }}>
+    {SOMBRAS.map(([x0, y, w, v], i) => { const x = ((x0 + (quieto ? 0 : t * v) + 60) % 180) - 60; return <div key={i} style={{ position: 'absolute', left: `${x}%`, top: `${y + Math.sin(t * .05 + i) * 2}%`, width: `${w}%`, aspectRatio: '2.2 / 1', transform: 'translate(-50%, -50%)', borderRadius: '50%', background: 'radial-gradient(ellipse at 50% 50%, rgba(20,40,34,.2) 0%, rgba(20,40,34,.12) 40%, rgba(20,40,34,0) 70%)', filter: 'blur(10px)' }} />; })}
+  </div>;
+}
+
 // ── Nubes de entrada (como Mini World): se abren hacia los lados al entrar a un nivel ────────────────────────────────
 function Nubes() {
   const [abiertas, setAbiertas] = useState(false);
@@ -322,6 +331,7 @@ export default function MapaPintado({ modelo, onTag, onCerrar }) {
         {nivel === 'mexico' && <Mexico modelo={modelo} t={t} onTag={onTag} irZona={ir} />}
         {nivel === 'acteck' && <ZonaActeck modelo={modelo} t={t} onTag={onTag} />}
         {nivel === 'manzanillo' && <ZonaManzanillo modelo={modelo} t={t} onTag={onTag} />}
+        <SombrasNubes t={t} />
       </div>
       <div style={{ position: 'absolute', left: 12, top: 12, display: 'flex', gap: 6, flexWrap: 'wrap', zIndex: 2 }}>
         <button type="button" style={boton(nivel === 'mexico')} onClick={() => ir('mexico')}>🗺 México</button>
