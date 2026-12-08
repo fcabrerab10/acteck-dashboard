@@ -8,7 +8,7 @@
 // Todo lo tocable abre la tarjeta de siempre (tarjetaDe en modelo.js) con onTag(tag, {x, y}).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import MEXICO from '../../comercial/sellout/mexico-estados.json';
-import { CIUDADES, aPx, nombreCiudad, tituloContenedor, plural, pesosCorto, cuotaRitmo, CAPA_TONOS, andenesHoy, faseAnden, entradaBase, faseVisita, faseAtraque, anguloEntre, faseDescarga } from '../modelo';
+import { CIUDADES, aPx, nombreCiudad, tituloContenedor, plural, pesosCorto, cuotaRitmo, CAPA_TONOS, andenesHoy, faseAnden, entradaBase, faseVisita, faseAtraque, anguloEntre, faseDescarga, zonaPintadaDe } from '../modelo';
 import { ZONAS, puntoEnZona } from './zonas';
 
 const PAPEL = { mar: '#5f8fa6', marClaro: '#7aa6ba', tierra: '#eadcb9', borde: '#b89c6c', texto: '#3a2f25', crema: 'rgba(255,253,248,.95)' };
@@ -420,7 +420,30 @@ function ZonaManzanillo({ modelo, t, onTag }) {
 const SALIDA_MS = 420;
 const sinMovimiento = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-export default function MapaPintado({ modelo, onTag, onCerrar }) {
+// Panel «Acteck hoy» dentro de la vista pintada (4.28.49): las mismas misiones del día de la Ciudad 3D (misionesDelDia);
+// «Ir» lleva a la zona pintada (zonaPintadaDe) y abre la tarjeta. Plegable; si no hay misiones no estorba.
+function PanelHoy({ misiones, onIr }) {
+  const [abierto, setAbierto] = useState(true);
+  const lista = Array.isArray(misiones) ? misiones : [];
+  const punto = (n) => (n === 'rojo' ? '#d0453a' : n === 'ambar' ? '#e39a2c' : '#c9bfa6');
+  return (
+    <div style={{ position: 'absolute', right: 10, bottom: 28, zIndex: 2, width: 'min(290px, 44%)', maxHeight: '48%', display: 'flex', flexDirection: 'column', background: PAPEL.crema, borderRadius: 14, boxShadow: '0 4px 18px rgba(0,0,0,.22)', font: '12.5px -apple-system, sans-serif', color: PAPEL.texto, overflow: 'hidden' }}>
+      <button type="button" onClick={() => setAbierto((a) => !a)} title={abierto ? 'Plegar' : 'Ver las misiones del día'} style={{ border: 0, background: 'transparent', padding: '8px 12px', display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', font: '700 10.5px -apple-system, sans-serif', letterSpacing: '.08em', textTransform: 'uppercase', color: '#2f5d47' }}>
+        <span style={{ flex: 1, textAlign: 'left' }}>Acteck hoy{lista.length ? ` · ${lista.length}` : ''}</span><span aria-hidden>{abierto ? '▾' : '▸'}</span>
+      </button>
+      {abierto && <div style={{ overflowY: 'auto', padding: '0 12px 8px' }}>
+        {lista.length ? lista.map((mi, i) => (
+          <div key={mi.id || i} style={{ display: 'flex', alignItems: 'baseline', gap: 6, padding: '5px 0', borderTop: i ? '1px solid #e6dcc4' : 0, opacity: mi.hecha ? .55 : 1 }}>
+            <i style={{ width: 7, height: 7, borderRadius: 4, flex: 'none', background: punto(mi.nivel) }} />
+            <span style={{ flex: 1 }}>{mi.icono ? `${mi.icono} ` : ''}{mi.texto}</span>
+            {(mi.ir || mi.tarjeta) && <button type="button" onClick={(e) => onIr(mi, e)} title="Ir a la zona y abrir su tarjeta" style={{ flex: 'none', border: '1px solid #cfc496', background: '#fbf7e6', color: '#2f5d47', borderRadius: 8, padding: '1px 9px', font: '600 11.5px -apple-system, sans-serif', cursor: 'pointer' }}>Ir</button>}
+          </div>)) : <div style={{ color: '#8a7d66', padding: '2px 0 4px' }}>Sin pendientes por ahora.</div>}
+      </div>}
+    </div>
+  );
+}
+
+export default function MapaPintado({ modelo, onTag, onCerrar, misiones, barra }) {
   const [nivel, setNivel] = useState('mexico');
   const [salida, setSalida] = useState(null); // { tipo: 'acercar' | 'alejar', o: 'x% y%' } mientras se va el nivel actual
   const [llegada, setLlegada] = useState(null); // igual, durante el primer cuadro del nivel nuevo
@@ -447,6 +470,14 @@ export default function MapaPintado({ modelo, onTag, onCerrar }) {
     : llegada
       ? { transformOrigin: llegada.o, transform: `scale(${llegada.tipo === 'acercar' ? 1.3 : 2})`, opacity: .4, transition: 'none' }
       : { transformOrigin: '50% 50%', transform: 'none', opacity: 1, transition: 'transform 700ms cubic-bezier(.2,.7,.3,1), opacity 400ms ease-out' };
+  // «Ir» de misiones y recursos: vuela a la zona pintada que toca y abre la tarjeta (si ya estás ahí, sólo la tarjeta)
+  const irDestino = (mi, e) => {
+    try {
+      const dest = zonaPintadaDe(mi?.ir, mi?.tarjeta); ir(dest, e);
+      const tag = mi?.tarjeta || (mi?.ir?.tipo && mi.ir.tipo !== 'punto' && mi.ir.tipo !== 'mapa' ? mi.ir : null);
+      if (tag) setTimeout(() => onTag(tag, null), dest === nivel ? 0 : SALIDA_MS + 120);
+    } catch (err) { console.warn('[ciudad] ir desde la vista pintada', err); }
+  };
   const boton = (activo) => ({ border: 0, borderRadius: 999, padding: '7px 13px', font: '600 12.5px -apple-system, sans-serif', cursor: 'pointer', background: activo ? '#2f5d47' : PAPEL.crema, color: activo ? '#fff' : PAPEL.texto, boxShadow: '0 2px 10px rgba(0,0,0,.18)' });
   return (
     <div ref={caja} style={{ position: 'absolute', inset: 0, zIndex: 15, background: salida ? '#eef3f5' : PAPEL.mar, transition: 'background 300ms', overflow: 'hidden' }}>
@@ -463,6 +494,8 @@ export default function MapaPintado({ modelo, onTag, onCerrar }) {
         <button type="button" style={boton(nivel === 'manzanillo')} onClick={() => ir('manzanillo')}>⚓ Manzanillo</button>
         <button type="button" style={boton(false)} onClick={onCerrar} title="Volver a la Ciudad 3D de antes">Vista 3D</button>
       </div>
+      {barra && !salida && barra((destino) => irDestino({ ir: destino }))}
+      {!salida && <PanelHoy misiones={misiones} onIr={irDestino} />}
       <div style={{ position: 'absolute', right: 10, bottom: 8, font: '11px -apple-system, sans-serif', color: '#fff', textShadow: '0 1px 2px #000', zIndex: 2 }}>{nivel === 'mexico' ? 'Acteck Ciudad' : 'Imagen pintada a partir de Map data ©Google'}</div>
     </div>
   );

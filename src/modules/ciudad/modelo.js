@@ -1217,6 +1217,18 @@ export function misionesDelDia(m, hoy = new Date(), max = 8) {
   return out.sort((a, c) => peso(a) - peso(c) || a.orden - c.orden).slice(0, max).map(({ orden, ...x }) => ({ hecha: false, ...x }));
 }
 
+// Vista pintada (4.28.49): a qué nivel de MapaPintado lleva el «Ir» de una misión o recurso pensado para la Ciudad 3D.
+// Contenedores/barcos/puerto → Manzanillo (ahí está el patio con las pilas); oficina, CEDIS, banco, sala y base → la Base
+// de Acteck; ciudades → México (Manzanillo/Guadalajara a su zona); lo demás → México.
+export function zonaPintadaDe(ir, tarjeta) {
+  const t = (x) => (x && typeof x === 'object' ? String(x.tipo || '') : '');
+  const c = (x) => (x && typeof x === 'object' && x.ciudad ? norm(String(x.ciudad)) : '');
+  const tipos = [t(tarjeta), t(ir)], ciudad = c(tarjeta) || c(ir);
+  if (tipos.some((x) => x === 'barco' || x === 'puerto' || x === 'contenedor') || ciudad === 'MANZANILLO') return 'manzanillo';
+  if (tipos.some((x) => ['oficina', 'cedis', 'base', 'banco', 'sala', 'torre', 'persona'].includes(x)) || ciudad === 'GUADALAJARA') return 'acteck';
+  return 'mexico';
+}
+
 // 4.19.140: clientes finales de los últimos 2 meses por ciudad representativa de su estado (casitas, KPI y tramo «Clientes finales»).
 // `mv_sellout_cliente_final_mes` trae un renglón por cliente y mes: antes cada renglón contaba 1 y el que compró los dos meses
 // contaba doble; ahora cuenta una vez por ciudad (cuenta + `cliente_final`; sin `cliente_final`, cada renglón como antes).
