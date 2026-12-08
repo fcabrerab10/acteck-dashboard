@@ -49,3 +49,31 @@ test('vacío: invita a registrar el primer pedido', () => {
   const html = pintar({ datos: { ...datos, ordenes: [], lineas: [] }, hoy: '2026-11-11', sensible: true });
   assert.ok(html.includes('Todavía no hay pedidos'));
 });
+
+// ─── Cotizaciones con DECME y componentes (2026-12-07) ───
+const { CotizacionesVista, ComponentesVista } = await vite.ssrLoadModule('/src/modules/comercial/pcs/VistasCotizaciones.jsx');
+const ver = (C, props) => renderToString(React.createElement(ThemeProvider, null, React.createElement(C, props))).replace(/<!-- -->/g, '');
+const m = (sku, procesador, licencia) => ({ sku, procesador, memoria: '16 GB DDR4', almacenamiento: 'SSD 500 GB', tarjeta: 'A520', licencia: `Windows ${licencia}` });
+const datosCot = {
+  modelos: [m('AC-1', 'Ryzen 3 3200G', 'Home'), m('AC-2', 'Ryzen 3 3200G', 'Pro')],
+  costos: [{ sku_modelo: 'AC-1', vigente_desde: '2026-11-05', costo: 6033.62 }, { sku_modelo: 'AC-2', vigente_desde: '2026-11-05', costo: 6464.66 }],
+  cotizaciones: [
+    { id: '1', folio: '009', cliente: 'CVA', fecha: '2026-11-25', descripcion: 'Core i7 32GB', caracteristicas: { procesador: 'Core i7-14700', memoria: '32 GB DDR4', almacenamiento: 'SSD 2 TB' }, precio_decme_iva: 11600, margen_pct: 20, equipos: 98, estado: 'cotizada' },
+    { id: '2', folio: '013', fecha: '2026-12-04', descripcion: 'AC-2', sku_modelo: 'AC-2', caracteristicas: {}, equipos: 45, estado: 'solicitada' },
+    { id: '3', folio: '003', cliente: 'CT', fecha: '2026-11-10', descripcion: 'AC-1', sku_modelo: 'AC-1', caracteristicas: {}, precio_decme_iva: 6999, oc: 'OC-1', equipos: 10, estado: 'ganada' },
+  ],
+  cotPrecios: [],
+};
+
+test('cotizaciones: con información sensible se ve costo, margen y precio sin IVA; sin ella no', () => {
+  const con = ver(CotizacionesVista, { datos: datosCot, hoy: '2026-12-07', sensible: true });
+  for (const t of ['2 cotizaciones abiertas', '1 sin precio de DECME', 'Costo s/IVA', '$10,000', '20 %', '$12,500', 'sin cliente', 'Sin precio · 3 d', '≈ $6,465 costo']) assert.ok(con.includes(t), t);
+  const sin = ver(CotizacionesVista, { datos: datosCot, hoy: '2026-12-07', sensible: false, movil: true });
+  for (const t of ['Costo', 'Margen', '$10,000', '$11,600', '≈']) assert.ok(!sin.includes(t), t);
+  assert.ok(sin.includes('$12,500'));
+});
+
+test('componentes: diferencia deducida entre dos modelos que sólo cambian en Windows', () => {
+  const html = ver(ComponentesVista, { datos: datosCot, hoy: '2026-12-07' });
+  for (const t of ['Windows', 'Home → Pro', '+$431', 'limpia', 'Costo por configuración', 'Sin movimientos todavía']) assert.ok(html.includes(t), t);
+});

@@ -2,15 +2,19 @@
 // UNA sola pantalla para la computadora y el celular (`movil` sólo cambia tablas por listas y los márgenes):
 // así una mejora nunca queda en un solo lado. Hero → 4 cifras → pedidos por etapa → modelos → dinero y componentes.
 // Costo, margen y utilidad sólo con `puedeVerSensible`.
-import React, { useMemo, useState } from 'react';
-import { Plus } from 'lucide-react';
+import React, { useMemo, useRef, useState } from 'react';
+import { Plus, Upload } from 'lucide-react';
 import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { usePerfil } from '../../../lib/perfilContext';
 import { puedeVerSensible } from '../../../lib/permisos';
 import { money, moneyCompact, int, pct, fechaCorta, hoyISO } from '../../../lib/format.js';
-import { Hero, KpiCard, Panel, Pill, Segmented, TablaCompacta, Boton, Cargando, AccionesCabecera, Monto } from '../../../components/kit';
-import { usePcs } from './datos';
+import { Hero, KpiCard, Panel, Pill, Segmented, TablaCompacta, Boton, Cargando, AccionesCabecera, Monto, toast } from '../../../components/kit';
+import { usePcs, aplicarImportacion } from './datos';
+import { loadSheetJS } from '../../../lib/utils';
+import { armarCotizaciones, parsearHojaCotizaciones, planImportacion } from './cotizaciones.js';
+import { CotizacionesVista, ComponentesVista } from './VistasCotizaciones';
+import HojaCotizacion from './HojaCotizacion';
 import { usePrefsDispositivo } from '../../../lib/dispositivo';
 import { pedidos as armarPedidos, resumen as armarResumen, frase, filasModelos, capacidad, ETAPAS, TARIMA } from './calculo.js';
 import HojaPedido from './HojaPedido';
@@ -29,7 +33,7 @@ const modelosDe = (p) => p.lineas.map((l) => l.sku_modelo).join(' · ') || '—'
 const cobroDe = (p) => (p.etapa === 'cobrada' ? `pagó ${fechaCorta(p.cobrado_at)}` : p.etapa === 'facturada' && p.factura_cliente_vence ? `vence ${fechaCorta(p.factura_cliente_vence)}` : '—');
 
 /** Vista pura (sin red): la usan la pantalla y las pruebas SSR. */
-export function ActeckPcsVista({ datos, hoy, sensible = false, movil = false, onPedido, onModelo, onNuevo, pedidoAbierto = null, renderPedido }) {
+export function ActeckPcsVista({ datos, hoy, sensible = false, movil = false, onPedido, onModelo, onNuevo, pedidoAbierto = null, renderPedido, conBoton = true }) {
   const { theme } = useTheme();
   const [filtro, setFiltro] = useState('abiertos');
   const [etapa, setEtapa] = useState(null);
@@ -71,7 +75,7 @@ export function ActeckPcsVista({ datos, hoy, sensible = false, movil = false, on
 
   return (
     <div data-stagger style={{ display: 'flex', flexDirection: 'column', gap: 12, fontFamily: TYPO.fontText }}>
-      {!movil && onNuevo && <AccionesCabecera><Boton primario size="md" icon={Plus} onClick={onNuevo}>Nuevo pedido</Boton></AccionesCabecera>}
+      {!movil && onNuevo && conBoton && <AccionesCabecera><Boton primario size="md" icon={Plus} onClick={onNuevo}>Nuevo pedido</Boton></AccionesCabecera>}
       <div style={{ padding: pad }}>
         <Hero eyebrow={r.diasPiloto ? `Piloto de 90 días · día ${r.diasPiloto}` : 'Acteck PCs · con Grupo DECME'} titulo={frase(r)} sub={sub || 'Tarima de 60 equipos · hasta 100 por día de producción · envío de 2 a 3 días.'}
           stats={movil ? [] : [{ k: 'Tarimas', v: r.tarimas ? (Number.isInteger(r.tarimas) ? r.tarimas : r.tarimas.toFixed(1)) : '0', sub: `${r.clientes} cliente${r.clientes === 1 ? '' : 's'}` }]} />
@@ -163,20 +167,59 @@ export default function ActeckPCs({ movil = false }) {
   const { theme } = useTheme();
   const perfil = usePerfil();
   const { data, isLoading, error } = usePcs();
+  const [vista, setVista] = useState('cotizaciones');
   const [pedido, setPedido] = useState(null); // objeto del pedido | 'nuevo'
   const [modeloSku, setModeloSku] = useState(null);
+  const [cot, setCot] = useState(null); // cotización | 'nueva'
+  const [subiendo, setSubiendo] = useState(false);
+  const archivo = useRef(null);
   const sensible = puedeVerSensible(perfil);
+  const hoy = hoyISO();
+  const armado = useMemo(() => (data ? armarCotizaciones(data, hoy) : null), [data, hoy]);
   // Vista dividida: el pedido se abre a la derecha de la lista; «Nuevo pedido» sigue en hoja.
   const dividida = usePrefsDispositivo().dividida && !movil;
   if (isLoading) return <Cargando pantalla="forecastReservas" />;
   if (error || !data) return <div style={{ padding: 24, color: theme.textMuted, fontFamily: TYPO.fontText }}>No se pudo cargar Acteck PCs. {String(error?.message || '')}</div>;
+
+  // El Sheet sigue vivo con DECME: se baja como Excel y aquí se suben sus cambios (altas, precios, OC, guía).
+  const subirSheet = async (e) => {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (!f) return;
+    setSubiendo(true);
+    try {
+      const XLSX = await loadSheetJS();
+      const wb = XLSX.read(await f.arrayBuffer(), { type: 'array', cellDates: false });
+      const nombre = wb.SheetNames.find((n) => /cotizaci/i.test(n)) || wb.SheetNames[0];
+      const filas = XLSX.utils.sheet_to_json(wb.Sheets[nombre], { header: 1, raw: true, defval: null });
+      const plan = planImportacion(parsearHojaCotizaciones(filas), data.cotizaciones || []);
+      if (!plan.altas.length && !plan.cambios.length) { toast.ok('El Sheet no trae nada nuevo'); return; }
+      await aplicarImportacion(plan, perfil);
+      toast.ok(`${plan.altas.length} nueva${plan.altas.length === 1 ? '' : 's'} · ${plan.cambios.length} actualizada${plan.cambios.length === 1 ? '' : 's'}${plan.precios.length ? ` · ${plan.precios.length} con precio nuevo` : ''}`);
+    } catch (err) { toast.error(`No se pudo leer el archivo: ${err.message}`); } finally { setSubiendo(false); }
+  };
+  const vistas = [{ id: 'cotizaciones', label: 'Cotizaciones' }, { id: 'pedidos', label: 'Pedidos y modelos' }, ...(sensible ? [{ id: 'componentes', label: 'Componentes' }] : [])];
+  const botones = vista === 'pedidos'
+    ? <Boton primario size="md" icon={Plus} onClick={() => setPedido('nuevo')}>Nuevo pedido</Boton>
+    : <><Boton size="md" icon={Upload} disabled={subiendo} onClick={() => archivo.current?.click()}>{subiendo ? 'Leyendo…' : 'Subir Sheet'}</Boton><Boton primario size="md" icon={Plus} onClick={() => setCot('nueva')}>{movil ? 'Cotización' : 'Nueva cotización'}</Boton></>;
   return (
     <>
-      <ActeckPcsVista datos={data} hoy={hoyISO()} sensible={sensible} movil={movil} onPedido={(p) => setPedido((a) => (dividida && a && a !== 'nuevo' && a.id === p.id ? null : p))} onModelo={(m) => setModeloSku(m.sku)} onNuevo={() => setPedido('nuevo')}
-        pedidoAbierto={dividida && pedido && pedido !== 'nuevo' ? pedido.id : null}
-        renderPedido={dividida ? (p) => <HojaPedido key={p.id} enLinea pedido={p} datos={data} sensible={sensible} perfil={perfil} onClose={() => setPedido(null)} /> : undefined} />
+      <input ref={archivo} type="file" accept=".xlsx,.xls,.csv" onChange={subirSheet} style={{ display: 'none' }} />
+      {!movil && <AccionesCabecera>{botones}</AccionesCabecera>}
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', padding: movil ? '0 16px 10px' : '0 0 12px' }}>
+        <div style={{ overflowX: 'auto', maxWidth: '100%' }}><Segmented size="md" value={vista} onChange={setVista} options={vistas} /></div>
+        {movil && <div style={{ display: 'flex', gap: 6 }}>{botones}</div>}
+      </div>
+      {vista === 'cotizaciones' && <CotizacionesVista datos={data} hoy={hoy} sensible={sensible} movil={movil} onAbrir={setCot} />}
+      {vista === 'componentes' && sensible && <ComponentesVista datos={data} hoy={hoy} movil={movil} />}
+      {vista === 'pedidos' && (
+        <ActeckPcsVista datos={data} hoy={hoy} sensible={sensible} movil={movil} conBoton={false} onPedido={(p) => setPedido((a) => (dividida && a && a !== 'nuevo' && a.id === p.id ? null : p))} onModelo={(m) => setModeloSku(m.sku)} onNuevo={movil ? undefined : () => setPedido('nuevo')}
+          pedidoAbierto={dividida && pedido && pedido !== 'nuevo' ? pedido.id : null}
+          renderPedido={dividida ? (p) => <HojaPedido key={p.id} enLinea pedido={p} datos={data} sensible={sensible} perfil={perfil} onClose={() => setPedido(null)} /> : undefined} />
+      )}
       {pedido && (pedido === 'nuevo' || !dividida) && <HojaPedido pedido={pedido === 'nuevo' ? null : pedido} datos={data} sensible={sensible} perfil={perfil} onClose={() => setPedido(null)} />}
       {modeloSku && <HojaModelo sku={modeloSku} datos={data} sensible={sensible} perfil={perfil} onClose={() => setModeloSku(null)} />}
+      {cot && <HojaCotizacion key={cot === 'nueva' ? 'nueva' : cot.id} cotizacion={cot === 'nueva' ? null : cot} armado={armado} datos={data} sensible={sensible} perfil={perfil} onClose={() => setCot(null)} />}
     </>
   );
 }
