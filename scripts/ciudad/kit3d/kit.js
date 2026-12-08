@@ -1970,6 +1970,53 @@ export function kit(E, T, raiz) {
     return g;
   }
 
+  // ── Movilidad: vía de tren con vagones de carga y cruce a nivel ──────────────────────────────────────────────
+  const osc = (c, k) => new THREE.Color(c).multiplyScalar(k).getHex();
+  function bogieCarga(z, g) { caja(2.2, .6, 2.6, 0x2b2b2e, 0, .25, z, g, LS); [-.7, .7].forEach((a) => [-1, 1].forEach((s) => { const w = grupo(s * .75, .55, z + a, 0, g); T.malla(E.cil(.42, .42, .15), 0x3a3c42, 0, 0, 0, w, { rz: Math.PI / 2 }); })); }
+  function vagonCarga(tipo, x, z, ry, p, c, L = 15) {
+    const g = grupo(x, 0, z, ry, p); [-1, 1].forEach((s) => bogieCarga(s * (L / 2 - 2.2), g)); caja(2.8, .35, L, 0x2b2b2e, 0, .95, 0, g, LS);
+    [-1, 1].forEach((s) => caja(.3, .3, .5, 0x5a5d63, 0, 1, s * (L / 2 + .2), g, LS)); // enganches
+    if (tipo === 'caja') { caja(2.9, 3.2, L, c, 0, 1.3, 0, g, LS); caja(2.95, .15, L + .05, osc(c, .8), 0, 4.45, 0, g, LS); for (let a = -L / 2 + 1; a < L / 2; a += 1.5) [-1, 1].forEach((s) => caja(.04, 3.1, .1, osc(c, .82), s * 1.46, 1.35, a, g, { liso: true, crudo: true })); [-1, 1].forEach((s) => caja(.06, 2.8, 3, osc(c, .9), s * 1.47, 1.4, 0, g, LS)); }
+    else if (tipo === 'tanque') { const t = T.malla(E.cil(1.45, 1.45, L - 1.2), c, 0, 2.75, 0, g, { rx: Math.PI / 2 }); [-1, 1].forEach((s) => esf(1.45, c, 0, 2.75, s * (L / 2 - .6), g).scale.set(1, 1, .35)); cil(.45, .45, .5, 0x5a5d63, 0, 4.15, 0, g); caja(.6, .06, L - 2, 0x9aa0a6, 0, 4.2, 0, g, LS); caja(1.6, .9, .02, 0xf4f1ea, 1.46, 2.3, 2, g, { liso: true, crudo: true }).rotation.y = Math.PI / 2; }
+    else if (tipo === 'tolva') { caja(3, 2.4, L - 1, c, 0, 2.3, 0, g, LS); [-1, 0, 1].forEach((k) => { const h = caja(2.4, 1.2, 2.8, c, 0, 1.15, k * 4.4, g, LS); h.scale.set(1, 1, 1); }); for (let a = -L / 2 + 1.5; a < L / 2 - 1; a += 2.2) [-1, 1].forEach((s) => caja(.05, 2.3, .12, osc(c, .8), s * 1.51, 2.35, a, g, { liso: true, crudo: true })); caja(2.6, .05, L - 1.6, 0xb79a6a, 0, 4.7, 0, g, LS); }
+    else if (tipo === 'plataforma') { caja(2.8, .25, L, 0x5a5d63, 0, 1.3, 0, g, LS); [-1, 1].forEach((s) => { const cc = elegir(semilla(L * 7 + s * 3 + (c & 255)), [0x2f6db0, 0xd8432c, 0x3f8a33, 0xe3a13a, 0x9aa0a6]); caja(2.5, 2.6, 6, cc, 0, 1.55, s * 3.3, g, LS); for (let a = -2.7; a <= 2.7; a += .6) [-1, 1].forEach((t) => caja(.04, 2.5, .08, osc(cc, .8), t * 1.26, 1.6, s * 3.3 + a, g, { liso: true, crudo: true })); }); }
+    return g;
+  }
+  function locomotora(x, z, ry, p, c = 0xe3a13a) {
+    const g = grupo(x, 0, z, ry, p), L = 21; [-1, 1].forEach((s) => { bogieCarga(s * 7, g); bogieCarga(s * 8.6, g); }); caja(3, .45, L, 0x2b2b2e, 0, .95, 0, g, LS);
+    caja(2.6, 2.9, L - 7, c, 0, 1.4, -2, g, LS); caja(3, 3.4, 4.2, c, 0, 1.4, L / 2 - 4.6, g, LS); caja(2.6, 1.6, 2, c, 0, 1.4, L / 2 - 1.5, g, LS); caja(3.02, .9, 3.6, 0x34495e, 0, 3.6, L / 2 - 4.6, g, LS); caja(2.6, .9, .05, 0x34495e, 0, 3.6, L / 2 - 2.47, g, { liso: true, crudo: true });
+    caja(3.04, .35, L, 0x2b2b2e, 0, 1.4, 0, g, LS); [-1, 1].forEach((s) => caja(.08, .9, L - .5, 0xf4f1ea, s * 1.5, 1.85, 0, g, { liso: true, crudo: true }).scale.set(1, .25, 1));
+    for (let a = -7; a < 3; a += 2.4) caja(1.6, .3, 1.6, 0x5a5d63, 0, 4.3, a, g, LS); cil(.25, .25, .6, 0x2b2b2e, 0, 4.3, 4, g); [-.9, .9].forEach((t) => caja(.3, .3, .05, 0xfff0b8, t, 2.6, L / 2 - .48, g, { liso: true, crudo: true }));
+    [-1, 1].forEach((s) => { for (let a = -L / 2 + .5; a < L / 2; a += .6) caja(.03, .9, .03, 0xc9ced2, s * 1.48, 1.75, a, g, { liso: true, crudo: true }); caja(.04, .04, L - .4, 0xc9ced2, s * 1.48, 2.65, 0, g, { liso: true, crudo: true }); });
+    return g;
+  }
+  function viaTren({ x = 0, z = 0, ry = 0, largo = 130, p = raiz, r = semilla(139) } = {}) {
+    const g = grupo(x, 0, z, ry, p), vias = [-2.6, 2.6], cz = 34;
+    caja(largo, .04, 46, 0xc9b98a, 0, 0, 0, g, LS); caja(largo, .35, 12, 0x9a948a, 0, 0, 0, g, LS); caja(largo, .2, 14, 0xb3a98f, 0, 0, 0, g, LS);
+    vias.forEach((t) => { for (let a = -largo / 2 + .4; a < largo / 2; a += .9) caja(.28, .12, 2.6, 0x6b5a4a, a, .35, t, g, { liso: true, crudo: true }); [-.72, .72].forEach((u) => caja(largo, .16, .09, 0xb0b4b8, 0, .47, t + u, g, { liso: true, crudo: true })); });
+    // derecho de vía: malla, postes de telégrafo con cable, hierba seca y una casa de señales
+    [-1, 1].forEach((s) => { tramos(largo, [[cz - 7, cz + 7]]).forEach(([a0, a1]) => { caja(a1 - a0, 1.8, .05, 0x9aa0a6, (a0 + a1) / 2, 0, s * 13, g, { liso: true }); for (let a = a0 + 1; a < a1; a += 4) cil(.05, .05, 2, 0x5a5d63, a, 0, s * 13, g); });
+      for (let i = 0; i < 26; i++) { const h = cil(0, .35 + r() * .3, .5 + r() * .6, elegir(r, [0xb7a46a, 0x9aa25a, 0xc9b67a]), -largo / 2 + r() * largo, 0, s * (8 + r() * 4.5), g); h.castShadow = false; } });
+    for (let a = -largo / 2 + 5; a < largo / 2; a += 16) { cil(.15, .18, 8, 0x7a5a3a, a, 0, -9.5, g); caja(.15, .15, 2, 0x7a5a3a, a, 7.4, -9.5, g, LS); }
+    [-.7, .7].forEach((u) => caja(largo, .03, .03, 0x2b2b2e, 0, 7.6, -9.5 + u, g, { liso: true, crudo: true }));
+    const cs = grupo(-30, 0, 9.5, 0, g); caja(3, 2.6, 2.4, 0xd8d3c8, 0, 0, 0, cs, LS); caja(3.4, .3, 2.8, 0x5a5d63, 0, 2.6, 0, cs, LS); caja(.05, 1, .8, 0x5a5d63, 1.52, .9, 0, cs, LS);
+    // cruce a nivel: calle con plancha de hule, plumas, señal en cruz con luces rojas y semáforo de vía
+    calle({ x: cz, largo: 46, ancho: 8, eje: 'z', r, p: g, cortes: [[-8, 8]] }); caja(8, .55, 12, 0x3a3c42, cz, 0, 0, g, LS);
+    [-1, 1].forEach((s) => { const pc = grupo(cz + s * 4.8, 0, s * 8.2, 0, g); cil(.12, .14, 4.2, 0xf4f1ea, 0, 0, 0, pc); const cr = grupo(0, 3.8, 0, Math.PI / 2, pc); [-1, 1].forEach((t) => { const b = caja(1.6, .3, .06, 0xf4f1ea, 0, -.15, 0, cr, LS); b.rotation.z = t * .7; });
+      [-1, 1].forEach((t) => { esf(.2, 0xd8432c, t * .45, 3.1, .15 * s, pc); }); caja(1.2, .4, .1, 0x2b2b2e, 0, 2.9, 0, pc, LS);
+      caja(.5, .9, .5, 0x2b2b2e, 0, 0, s * .6, pc, LS); const pl = grupo(0, .95, s * .6, 0, pc); for (let k = 0; k < 6; k++) caja(.18, .18, .65, k % 2 ? 0xd8432c : 0xf4f1ea, -s * (.4 + k * .66), 0, 0, pl, LS).position.x = -s * (.5 + k * .66);
+      const sv = grupo(s * 20 - 6, 0, s * 5.6, 0, g); cil(.1, .12, 4.5, 0x2b2b2e, 0, 0, 0, sv); caja(.5, 1.4, .4, 0x2b2b2e, 0, 4.3, 0, sv, LS); [0x3f8a33, 0xf2c23a, 0xd8432c].forEach((cc, k) => esf(.13, cc, 0, 5.4 - k * .45, .21 * s, sv)); });
+    // tren de carga llegando al cruce (vía norte) y vagones parados (vía sur)
+    const TIPOS = ['caja', 'tanque', 'tolva', 'plataforma', 'caja', 'tolva', 'tanque', 'plataforma'], CC = { caja: [0x8c3a2a, 0x2f5f8a, 0xb5651d], tanque: [0x2b2b2e, 0xf4f1ea, 0x9aa0a6], tolva: [0x9aa0a6, 0xd8d3c8, 0x6a7a8a], plataforma: [0x5a5d63] };
+    let a = cz - 19; locomotora(a, vias[0], Math.PI / 2, g); a -= 10.5 + 8.3;
+    for (let i = 0; a > -largo / 2 + 8; i++) { const t = TIPOS[i % TIPOS.length]; vagonCarga(t, a, vias[0], Math.PI / 2, g, elegir(r, CC[t])); a -= 15.8; }
+    for (let a2 = -largo / 2 + 12, i = 0; a2 < cz - 16; a2 += 15.8, i++) { const t = TIPOS[(i * 3 + 1) % TIPOS.length]; vagonCarga(t, a2, vias[1], Math.PI / 2, g, elegir(r, CC[t])); }
+    // coches esperando en el cruce y gente
+    [[cz - 2, 14, Math.PI], [cz - 2, 20, Math.PI], [cz + 2, -14, 0]].forEach(([u, v, rr]) => T.carro(u, v, rr, elegir(r, COCHES), r() < .3 ? 'pickup' : 'sedan', g)); microbus(cz + 2, -21, 0, g);
+    for (let i = 0; i < 3; i++) personaMW({ x: cz + 5.6, z: 14 + i * 1.4, ry: Math.PI, i: i + 3, atuendo: (i * 4) % 10, pose: 'parado', p: g });
+    return g;
+  }
+
   // ── Manzana: lotes alrededor del perímetro, frente a la calle, con patios al centro ─────────────────────────
   function manzana({ x0, z0, x1, z1, r = Math.random, p = raiz, mezcla = .15, evitar = () => false, especial = null }) {
     const w = x1 - x0, d = z1 - z0, hondo = Math.min(13, d / 2 - .2);
@@ -1992,5 +2039,5 @@ export function kit(E, T, raiz) {
     });
   }
 
-  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera, llanta, pilaLlantas, carrito, sombrilla, tallerMecanico, plazaComercial, supermercado, restauranteTerraza, motel, hastial, muroLamina, cortinaAnden, eolico, NAVES, naveIndustrial, naveDientes, cajaSeca, patioManiobras, basculaCamiones, tanqueElevado, celosia, aislador, torreAltaTension, cable, lineaAltaTension, transformador, subestacion, subestacionConLinea, silo, tolva, siloTolvas, concertina, bardaPerimetral, tarima, pilaTarimas, rolloCarton, tambo, contenedorBasura, patioMateriales, dosAguas, cupula, cruz, nino, escuela, iglesiaBarrio, catedral, torreta, ambulancia, patrulla, camionBomberos, hospital, estacionBomberos, estacionPolicia, cipres, tumba, panteon, kiosco, fuente, bancaHierro, farolPlaza, columpios, resbaladilla, subeBaja, aparatoGym, parque, plazaPrincipal, camastro, sillaSalvavidas, nadador, alberca, anillo, torreLuz, estadio, aro, canchaBasquet, canchaPadel, gradita, unidadDeportiva, luminaria, muroJersey, defensa, carrilesX, puenteVehicular, periferico, vagonLigero, trenLigero };
+  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera, llanta, pilaLlantas, carrito, sombrilla, tallerMecanico, plazaComercial, supermercado, restauranteTerraza, motel, hastial, muroLamina, cortinaAnden, eolico, NAVES, naveIndustrial, naveDientes, cajaSeca, patioManiobras, basculaCamiones, tanqueElevado, celosia, aislador, torreAltaTension, cable, lineaAltaTension, transformador, subestacion, subestacionConLinea, silo, tolva, siloTolvas, concertina, bardaPerimetral, tarima, pilaTarimas, rolloCarton, tambo, contenedorBasura, patioMateriales, dosAguas, cupula, cruz, nino, escuela, iglesiaBarrio, catedral, torreta, ambulancia, patrulla, camionBomberos, hospital, estacionBomberos, estacionPolicia, cipres, tumba, panteon, kiosco, fuente, bancaHierro, farolPlaza, columpios, resbaladilla, subeBaja, aparatoGym, parque, plazaPrincipal, camastro, sillaSalvavidas, nadador, alberca, anillo, torreLuz, estadio, aro, canchaBasquet, canchaPadel, gradita, unidadDeportiva, luminaria, muroJersey, defensa, carrilesX, puenteVehicular, periferico, vagonLigero, trenLigero, vagonCarga, locomotora, viaTren };
 }
