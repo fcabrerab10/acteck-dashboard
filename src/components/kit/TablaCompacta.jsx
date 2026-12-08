@@ -102,10 +102,11 @@ export default function TablaCompacta({ columnas: columnasTodas, filas, rowKey =
         if (Math.abs(w - t.w) > 8) { t.w = w; if (t.tope != null) { t.tope = null; setTope(null); return; } }
         const exceso = el.scrollWidth - w;
         if (exceso > 6) {
-          // Si recortando el texto la tabla CABE entera, se recorta (hasta 96 px). Si ni así cabe y la caja es ancha,
-          // el texto sólo cede un poco (62 %): de todos modos habrá que deslizar de lado, y así se lee completo.
+          // Si recortando el texto la tabla CABE entera (o casi: le faltarían ≤ 80 px), se recorta hasta 96 px. Si ni
+          // así se acerca y la caja es ancha, el texto sólo cede un poco (62 %): de todos modos habrá que deslizar de
+          // lado, y así se lee completo.
           const justo = Math.round((t.tope ?? maxTexto) - exceso);
-          const piso = justo >= 96 || w < ANCHO_COMPLETA ? 96 : Math.max(140, Math.round(maxTexto * 0.62));
+          const piso = justo >= 96 - 80 || w < ANCHO_COMPLETA ? 96 : Math.max(140, Math.round(maxTexto * 0.62));
           const nuevo = Math.max(piso, justo);
           if (nuevo < (t.tope ?? maxTexto)) { t.tope = nuevo; setTope(nuevo); return; }
         }
@@ -177,7 +178,7 @@ export default function TablaCompacta({ columnas: columnasTodas, filas, rowKey =
                   style={{ ...th, textAlign: alignOf(c), width: c.width, ...(c.envolver ? { whiteSpace: 'normal', lineHeight: 1.25 } : null), cursor: sortable ? 'pointer' : 'default', color: active ? theme.text : th.color, ...(fijar ? { zIndex: c === columnas[0] ? 4 : 2 } : null), ...(fijar && c === columnas[0] ? { left: 0, background: theme.surface, backdropFilter: 'none', WebkitBackdropFilter: 'none', boxShadow: fija.boxShadow } : null) }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
                     {c.label}
-                    {sortable && (active ? (orden.dir === 'asc' ? <ArrowUp size={10} /> : <ArrowDown size={10} />) : <ArrowUpDown size={10} style={{ opacity: 0.4 }} />)}
+                    {sortable && (active ? (orden.dir === 'asc' ? <ArrowUp size={10} /> : <ArrowDown size={10} />) : angosta ? null : <ArrowUpDown size={10} style={{ opacity: 0.4 }} />)}
                   </span>
                 </th>
               );

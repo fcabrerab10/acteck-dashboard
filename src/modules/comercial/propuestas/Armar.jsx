@@ -20,6 +20,7 @@ import CeldaMes from './CeldaMes';
 import CampoNumero from './CampoNumero';
 import PrecioPicker from './PrecioPicker';
 import MiPropuesta from './MiPropuesta';
+import { useDispositivo } from '../../../lib/dispositivo';
 
 const N = (v) => Number(v) || 0;
 const LIMITE = 300;
@@ -144,11 +145,15 @@ export default function Armar({ cliente, contexto, skus, propuesta, setPropuesta
   // Desde 2026-12-07 (tarde) en nivel 3 el apoyo de cada dato va DEBAJO y no al lado (inventario bajo la venta del mes,
   // días bajo las piezas, disponible bajo el total): las columnas piden la mitad de ancho y toda la fila cabe sin
   // desplazarse de lado. En laptop sigue el renglón de una sola línea.
-  // Duo abierto en HORIZONTAL (contenido «medio» · Fernando, 2026-12-07: «el armador también completo en horizontal»):
-  // renglón completo como en la computadora — todas las columnas, cada dato con su apoyo al lado — y la tabla se
-  // desliza de lado con el SKU fijo. El nivel 3 queda sólo para el contenido angosto (Duo en vertical).
-  const contenido = typeof document !== 'undefined' ? (document.documentElement.dataset.contenido || '') : '';
-  const nivelCompacto = anchoCat === 0 || contenido === 'medio' ? 0 : anchoCat < 900 ? 3 : anchoCat < 1000 ? 2 : anchoCat < 1320 ? 1 : 0;
+  // iPhone Duo abierto (Fernando, 2026-12-07: «en la práctica es muy tedioso tener que estarse moviendo para llenar la
+  // propuesta… sólo en el Duo, deja la información más relevante»): renglón propio que CABE sin deslizar de lado, en
+  // horizontal y en vertical — ver `columnasDuo`. `duoAngosto` = Duo en vertical (caja < 640 px).
+  const { modo } = useDispositivo();
+  const duo = modo === 'plegable';
+  const duoAngosto = duo && anchoCat > 0 && anchoCat < 640;
+  // Los cortes de laptop se midieron con la tabla real (2026-12-07): con familia hacen falta ≈ 1,180 px para que la
+  // descripción se lea, y sin ella ≈ 975.
+  const nivelCompacto = anchoCat === 0 ? 0 : duo || anchoCat < 975 ? 3 : anchoCat < 1180 ? 2 : anchoCat < 1320 ? 1 : 0;
   const mono = { fontFamily: TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums' };
   const muted = (v) => (v ? int(v) : <span style={{ color: theme.textSubtle || theme.textMuted }}>—</span>);
   // Renglón de una sola línea (Fernando, 2026-12-01: «más compacta»): dato y, pegado en chico, su apoyo.
@@ -173,7 +178,7 @@ export default function Armar({ cliente, contexto, skus, propuesta, setPropuesta
     } },
     ...[2, 1, 0].map((idx) => ({ key: `m${idx}`, label: mesLbl(mesesKeys[idx]), width: apilar ? 42 : 58, render: (r) => celda(r, mesesKeys[idx], false) })),
     ...(mesActualKey ? [{ key: 'mAct', label: `${mesLbl(mesActualKey)}·`, width: apilar ? 42 : 58, render: (r) => celda(r, mesActualKey, true) }] : []),
-    { key: 'invActeck', label: apilar ? 'Inv Ack' : 'Inv Ack · disp', title: 'Inventario en almacenes comerciales y, en chico, lo disponible para vender', width: apilar ? 58 : 92, sort: true, render: (r) => enLinea(muted(r.invActeck),
+    { key: 'invActeck', label: nivelCompacto >= 2 ? 'Inv Ack' : 'Inv Ack · disp', title: 'Inventario en almacenes comerciales y, en chico, lo disponible para vender', width: apilar ? 58 : 92, sort: true, render: (r) => enLinea(muted(r.invActeck),
       r.invActeck || r.dispActeck ? <span style={{ color: N(r.dispActeck) > 0 ? theme.textMuted : rojo }}>{int(N(r.dispActeck))}</span> : null,
       `${int(N(r.invActeck))} pz en almacenes comerciales · ${int(N(r.dispActeck))} disponibles para vender`, true) },
     { key: 'arribo', label: 'Llega', width: apilar ? 82 : 96, render: (r) => (r.arribo?.fecha ? <span title={`${r.arribo.po ? `${r.arribo.po} · ` : ''}${r.arribo.estatus ? String(r.arribo.estatus).toLowerCase() + ' · ' : ''}${int(r.arribo.total)} pz en camino en total`} style={{ ...mono, fontSize: 10.5, color: theme.textMuted, whiteSpace: 'nowrap' }}>{fmtArribo(r.arribo)}</span> : <span style={{ color: theme.textSubtle || theme.textMuted }}>—</span>) },
@@ -200,6 +205,57 @@ export default function Armar({ cliente, contexto, skus, propuesta, setPropuesta
       const sel = r.sku in propuesta;
       return <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 20, height: 20, borderRadius: 999, background: sel ? accent : 'transparent', border: `1.5px solid ${sel ? accent : (theme.borderStrong || theme.border)}`, color: '#FFF' }}>{sel && <Check size={11} strokeWidth={3} />}</span>;
     } },
+  ];
+
+  // ── Renglón del Duo ── lo que hace falta para decidir y capturar, sin moverse de lado:
+  //   Producto (SKU y, debajo, la descripción) · Inv cli (piezas y días) · venta de cada mes con su inventario ·
+  //   Inv Ack (total y disponible; en vertical, si no hay disponible, cuándo llega) · Llega (sólo en horizontal) ·
+  //   Piezas (y en cuántos días queda) · Precio (y su lista) · Total (sólo en horizontal) · ✓.
+  // Fuera: familia, roadmap y SPIFF (siguen en los filtros y en Revisar).
+  const porKey = Object.fromEntries(columnas.map((c) => [c.key, c]));
+  const tenue = theme.textSubtle || theme.textMuted;
+  const columnasDuo = !duo ? null : [
+    { key: 'sku', label: 'Producto', align: 'left', maxWidth: duoAngosto ? 150 : 250, sort: true, render: (r) => (
+      <span style={{ display: 'block', lineHeight: 1.2 }}>
+        <span style={{ display: 'block', ...mono, fontWeight: 600, color: r.sku in propuesta ? accent : theme.text }}>{r.sku}</span>
+        <span style={{ display: 'block', fontFamily: TYPO.fontText, fontSize: 10, color: theme.textMuted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.descripcion || '—'}</span>
+      </span>
+    ) },
+    porKey.invCliente,
+    ...['m2', 'm1', 'm0', 'mAct'].map((k) => porKey[k]).filter(Boolean),
+    { ...porKey.invActeck, render: (r) => {
+      const sinDisp = !(N(r.dispActeck) > 0);
+      const llega = duoAngosto && sinDisp && r.arribo?.fecha;
+      return enLinea(muted(r.invActeck),
+        llega ? <span style={{ color: naranja }}>llega {fechaCorta(r.arribo.fecha)}</span>
+          : r.invActeck || r.dispActeck ? <span style={{ color: sinDisp ? rojo : theme.textMuted }}>{int(N(r.dispActeck))}</span> : null,
+        `${int(N(r.invActeck))} pz en almacenes comerciales · ${int(N(r.dispActeck))} disponibles para vender${r.arribo?.fecha ? ` · llega ${fmtArribo(r.arribo)}` : ''}`, true);
+    } },
+    ...(duoAngosto ? [] : [porKey.arribo]),
+    { key: 'piezas', label: 'Piezas', width: 64, render: (r) => {
+      if (r.sku in propuesta) {
+        const d = diasCon(r, propuesta[r.sku].piezas, refOpts);
+        return enLinea(<CampoNumero alto={28} ancho={56} value={propuesta[r.sku].piezas} onChange={(n) => editarSku(r.sku, { piezas: n ?? 0 })} acento invalido={!(Number(propuesta[r.sku].piezas) > 0)} ariaLabel={`Piezas de ${r.sku}`} />,
+          d != null ? <span style={{ color: theme.textMuted }}>→ {d > 999 ? '+999' : int(d)} d</span> : null, undefined, true);
+      }
+      return <CampoNumero alto={28} ancho={56} value={piezasPrevias[r.sku] ?? null} placeholder={refs.get(r.sku)?.faltan ? String(int(refs.get(r.sku).faltan)) : ''}
+        onChange={(n) => setPiezasPrevias((prev) => ({ ...prev, [r.sku]: n }))} onEnter={() => toggleSku(r.sku)} ariaLabel={`Piezas a proponer de ${r.sku}`} />;
+    } },
+    { key: 'precio', label: 'Precio', align: 'left', width: 74, render: (r) => {
+      if (r.sku in propuesta) return <PrecioPicker apilado r={r} val={propuesta[r.sku]} onChange={(patch) => editarSku(r.sku, patch)} />;
+      // Sin marcar: a qué ritmo vende y cuánto le falta para su objetivo (lo mismo que sale en gris en Piezas).
+      const x = refs.get(r.sku);
+      if (!(x?.ritmo > 0)) return <span style={{ fontSize: 10, color: tenue }}>sin venta</span>;
+      return (
+        <span style={{ display: 'inline-flex', flexDirection: 'column', lineHeight: 1.2, whiteSpace: 'nowrap', fontSize: 10 }}>
+          <span style={{ color: theme.text }}>{int(Math.round(x.ritmo))}/mes</span>
+          <span style={{ color: x.faltan > 0 ? theme.textMuted : tenue }}>{x.faltan > 0 ? `faltan ${int(x.faltan)}` : 'ya cubre'}</span>
+        </span>
+      );
+    } },
+    // Anchos al ras de lo que ocupan: lo que sobre es para la descripción.
+    ...(duoAngosto ? [] : [{ ...porKey.total, width: 60 }]),
+    { ...porKey.sel, width: 30 },
   ];
 
   const grupos = [
@@ -266,7 +322,8 @@ export default function Armar({ cliente, contexto, skus, propuesta, setPropuesta
             </div>
           </div>
           <div style={{ padding: 0 }}>
-            <TablaCompacta dense columnas={columnas.filter((c) => nivelCompacto === 0 || !(c.key === 'spiff' || (nivelCompacto >= 2 && c.key === 'familia') || (nivelCompacto >= 3 && c.key === 'total')))} filas={filtrados.slice(0, LIMITE)} rowKey={(r) => r.sku} orden={orden} onSort={onSort}
+            {/* `key`: al girar el Duo cambian las columnas; la tabla se vuelve a medir desde cero (si no, el recorte de la descripción se quedaba con la medida del giro). */}
+            <TablaCompacta key={duo ? (duoAngosto ? 'duo-v' : 'duo-h') : 'web'} dense columnas={columnasDuo || columnas.filter((c) => nivelCompacto === 0 || !(c.key === 'spiff' || (nivelCompacto >= 2 && c.key === 'familia') || (nivelCompacto >= 3 && c.key === 'total')))} filas={filtrados.slice(0, LIMITE)} rowKey={(r) => r.sku} orden={orden} onSort={onSort}
               onRowClick={(r) => toggleSku(r.sku)} maxHeight="calc(100vh - 250px)" vacio="Ningún SKU coincide con la búsqueda y los filtros."
               rowStyle={(r) => (r.sku in propuesta ? { background: `${accent}${theme.mode === 'dark' ? '1F' : '0D'}` } : null)} />
             {filtrados.length > LIMITE && <div style={{ padding: 10, textAlign: 'center', fontSize: 11, color: theme.textMuted }}>Mostrando {LIMITE} de {int(filtrados.length)} · afina la búsqueda o los filtros</div>}
