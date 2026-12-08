@@ -829,6 +829,43 @@ export function kit(E, T, raiz) {
     return g;
   }
 
+  // ── Accesorios de azotea sueltos ─────────────────────────────────────────────────────────────────────────
+  function calentadorSolar(x, y, z, ry = 0, p = raiz) {
+    const g = grupo(x, y, z, ry, p); [-1, 1].forEach((s) => { caja(.05, .9, .05, 0x9aa0a6, s * .8, 0, .6, g, LS); caja(.05, .25, .05, 0x9aa0a6, s * .8, 0, -.6, g, LS); });
+    const pn = grupo(0, .55, 0, 0, g); pn.rotation.x = -.6; caja(1.8, .05, 1.6, 0x9aa0a6, 0, 0, 0, pn, LS); for (let i = 0; i < 14; i++) cil(.045, .045, 1.5, 0x1e2a3a, -.8 + i * .123, .05, 0, pn).rotation.x = Math.PI / 2;
+    const tq = T.malla(E.cil(.28, .28, 1.9), 0xe9e5dc, 0, 1.1, -.5, g, { rz: Math.PI / 2 }); [-1, 1].forEach((s) => cil(.29, .29, .04, 0x9aa0a6, s * .95, 1.1 - .02, -.5, g).rotation.z = Math.PI / 2);
+    cil(.02, .02, 1, 0x77797f, .85, 0, -.7, g); return g;
+  }
+  function parabolica(x, y, z, ry = 0, p = raiz) {
+    const g = grupo(x, y, z, ry, p); caja(.3, .05, .3, 0x77797f, 0, 0, 0, g, LS); cil(.03, .03, .7, 0x9aa0a6, 0, 0, 0, g);
+    const pl = T.malla(new THREE.SphereGeometry(.45, 16, 8, 0, Math.PI * 2, 0, Math.PI / 4), 0xeeeeee, 0, .85, .1, g, { rx: -1.15 }); pl.material.side = THREE.DoubleSide;
+    const br = caja(.02, .02, .5, 0x77797f, 0, .85, .4, g, LS); br.rotation.x = .4; caja(.08, .08, .1, 0x2b2b2e, 0, .95, .6, g, LS); return g;
+  }
+  function jaulaTendido(x, y, z, ry = 0, p = raiz, r = semilla(121)) {
+    const g = grupo(x, y, z, ry, p), w = 3, d = 2.2, h = 2.1; caja(w, .05, d, 0xc9c6bf, 0, 0, 0, g, LS);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => caja(.05, h, .05, 0x5a5d63, a * w / 2, 0, b * d / 2, g, LS));
+    const malla = (sx, sz, px, pz) => { for (let a = 0; a <= 1.001; a += .1) caja(sx ? .015 : .015, h, sz ? .015 : .015, 0x5a5d63, px + (sx || 0) * (a - .5), 0, pz + (sz || 0) * (a - .5), g, { liso: true, crudo: true }); for (let y2 = .3; y2 < h; y2 += .45) caja(sx || .015, .015, sz || .015, 0x5a5d63, px, y2, pz, g, { liso: true, crudo: true }); };
+    malla(w, 0, 0, -d / 2); malla(0, d, -w / 2, 0); malla(0, d, w / 2, 0); [-w / 2 + .5, w / 2 - .5].forEach((a) => malla(.95, 0, a, d / 2));
+    for (let a = -w / 2; a <= w / 2 + .01; a += .3) caja(.015, .015, d, 0x5a5d63, a, h, 0, g, { liso: true, crudo: true }); for (let b = -d / 2; b <= d / 2 + .01; b += .3) caja(w, .015, .015, 0x5a5d63, 0, h, b, g, { liso: true, crudo: true });
+    tendedero(0, 0, w - .3, 0, g, r); return g;
+  }
+  function bodegaAzotea(x, y, z, ry = 0, p = raiz, muro = 0xf3e6cc) {
+    const g = grupo(x, y, z, ry, p); caja(2.6, 2.3, 2.2, muro, 0, 0, 0, g, LS); caja(2.8, .12, 2.4, 0xc9553b, 0, 2.3, 0, g, LS); caja(.85, 1.95, .04, 0x5a5d63, -.6, 0, 1.11, g, LS); for (let i = 0; i < 6; i++) caja(.8, .02, .05, 0x4a4c52, -.6, .3 + i * .27, 1.13, g, LS);
+    caja(.6, .45, .04, 0x3b5b7b, .6, 1.3, 1.11, g, LS); herreria(.6, .45, .6, 1.3, 1.14, g, { curvas: false, paso: .1 }); caja(.2, .15, .4, 0x2b2b2e, 1.35, 1.9, .3, g, LS); return g;
+  }
+  function escaleraMarina(x, y, z, ry = 0, alto = 3, p = raiz) {
+    const g = grupo(x, y, z, ry, p); [-.22, .22].forEach((a) => { caja(.04, alto + .9, .04, 0x5a5d63, a, 0, 0, g, LS); }); for (let k = .3; k < alto; k += .3) caja(.44, .03, .03, 0x5a5d63, 0, k, 0, g, LS);
+    T.malla(new THREE.TorusGeometry(.22, .02, 4, 12, Math.PI), 0x5a5d63, 0, alto + .9, .0, g, { crudo: true }); for (let k = alto - 1; k < alto + .9; k += .5) { const ar = T.malla(new THREE.TorusGeometry(.35, .015, 4, 14, Math.PI), 0x5a5d63, 0, k, .05, g, { crudo: true, rx: Math.PI / 2 }); ar.rotation.z = Math.PI; } return g;
+  }
+  function azoteaCompleta({ x = 0, z = 0, ry = 0, w = 12, d = 10, p = raiz, r = semilla(131) } = {}) {
+    const g = grupo(x, 0, z, ry, p), H = 5.6; cuerpo(w, H, d, 'casa', 0xf0c9a8, 0xc9553b, 0, 0, 0, g, 2); pretil(w, d, H, 0xd9cfc0, g);
+    calentadorSolar(-w / 2 + 1.6, H, -d / 2 + 1.5, 0, g); parabolica(w / 2 - 1.2, H, d / 2 - 1, -.6, g); jaulaTendido(1, H, -d / 2 + 1.4, 0, g, r); bodegaAzotea(-w / 2 + 1.8, H, d / 2 - 1.6, 0, g);
+    caja(1.4, .35, 1.4, 0xb9b4aa, w / 2 - 1.5, H, -1, g, LS); tinaco(w / 2 - 1.5, H + .35, -1, g); escaleraMarina(w / 2 + .1, 0, 1, Math.PI / 2, H, g);
+    caja(.8, .5, .6, 0xd6d1c6, 1, H, 2, g, LS); caja(.6, .02, .4, 0x9a9690, 1, H + .5, 2, g, LS); cil(.22, .22, .9, 0xe9e5dc, -1.5, H, 1.5, g);
+    personaMW({ x: .4, z: .3, ry: -.4, i: 6, atuendo: 4, peinado: 3, pose: 'parado', p: grupo(0, H, 0, 0, g) });
+    return g;
+  }
+
   // ── Manzana: lotes alrededor del perímetro, frente a la calle, con patios al centro ─────────────────────────
   function manzana({ x0, z0, x1, z1, r = Math.random, p = raiz, mezcla = .15, evitar = () => false, especial = null }) {
     const w = x1 - x0, d = z1 - z0, hondo = Math.min(13, d / 2 - .2);
@@ -851,5 +888,5 @@ export function kit(E, T, raiz) {
     });
   }
 
-  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab };
+  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta };
 }
