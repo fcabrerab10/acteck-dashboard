@@ -150,7 +150,7 @@ export default function Ciudad({ onNavegar }) {
     <div className={tactil ? 'ciudad-tactil' : undefined} style={{ position: 'relative', height: 'calc(100vh - 92px)', minHeight: 520, borderRadius: 14, overflow: 'hidden', border: `1px solid ${theme.border}`, background: oscuro ? '#121722' : '#EEF1EF' }}>
       {tactil && <style>{TACTIL_CSS}</style>}
       <canvas ref={canvasRef} style={{ width: '100%', height: '100%', display: 'block', touchAction: 'none', opacity: listo ? 1 : 0, transition: 'opacity 600ms cubic-bezier(.32,.72,0,1)' }} />
-      {vistaPintada && <MapaPintado modelo={modelo} onTag={(tag, pos) => setSel({ tag, pos: pos || { x: (typeof window !== 'undefined' ? window.innerWidth : 1200) / 2, y: 260 } })} onCerrar={() => setVistaPintada(false)} />}
+      {vistaPintada && <MapaPintado modelo={modelo} onTag={(tag, pos) => setSel({ tag, pos: pos || { x: (typeof window !== 'undefined' ? window.innerWidth : 1200) / 2, y: 260 } })} onCerrar={() => setVistaPintada(false)} misiones={misiones} barra={(irPintado) => <BarraRecursos card={card} theme={theme} irA={irPintado} ayuda="Arrastra para moverte · rueda o pellizco = zoom · toca lo que quieras" />} />}
       {vistaMW && <>
         <iframe src={MINI_WORLD_ACTECK} title="Mini World · Guadalajara en miniatura (Marcelo Eduardo)" allow="fullscreen" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0, zIndex: 20, background: '#e9e3d6' }} />
         <div style={{ position: 'absolute', right: 12, top: 12, bottom: 12, width: 'min(300px, 40%)', zIndex: 21, display: 'flex', flexDirection: 'column', gap: 8, pointerEvents: 'none' }}>

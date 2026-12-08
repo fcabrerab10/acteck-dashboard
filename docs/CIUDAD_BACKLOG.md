@@ -85,73 +85,77 @@ Reglas de cada corrida de esta etapa:
 - [x] (4.28.4) Báscula de camiones con caseta
 - [x] (4.28.4) Tanque elevado de agua
 - [x] (4.28.5) Subestación eléctrica y torres de alta tensión con cables
-- [ ] Silo y tolvas
-- [ ] Barda perimetral con concertina y portón corredizo
-- [ ] Pila de tarimas, rollos de cartón, tambos y contenedor de basura industrial
+- [x] (4.28.7) Silo y tolvas
+- [x] (4.28.7) Barda perimetral con concertina y portón corredizo
+- [x] (4.28.7) Pila de tarimas, rollos de cartón, tambos y contenedor de basura industrial
 
 **Servicios y espacios públicos**
-- [ ] Escuela con patio, techumbre, canchas y pista de atletismo
-- [ ] Iglesia de barrio con campanario y atrio
-- [ ] Catedral con dos torres y cúpula
-- [ ] Hospital / clínica genérica con helipuerto
-- [ ] Estación de bomberos y estación de policía
-- [ ] Panteón con tumbas y cipreses
-- [ ] Parque con juegos infantiles, kiosco y gimnasio al aire libre
-- [ ] Plaza principal con kiosco, fuente y bancas de hierro
-- [ ] Alberca pública
-- [ ] Estadio (gradas en anillo, techo con estructura, cancha)
-- [ ] Unidad deportiva (canchas de fútbol, básquet y pádel)
+- [x] (4.28.8) Escuela con patio, techumbre, canchas y pista de atletismo
+- [x] (4.28.8) Iglesia de barrio con campanario y atrio
+- [x] (4.28.8) Catedral con dos torres y cúpula
+- [x] (4.28.9) Hospital / clínica genérica con helipuerto
+- [x] (4.28.9) Estación de bomberos y estación de policía
+- [x] (4.28.9) Panteón con tumbas y cipreses
+- [x] (4.28.10) Parque con juegos infantiles, kiosco y gimnasio al aire libre
+- [x] (4.28.10) Plaza principal con kiosco, fuente y bancas de hierro
+- [x] (4.28.11) Alberca pública
+- [x] (4.28.11) Estadio (gradas en anillo, techo con estructura, cancha)
+- [x] (4.28.11) Unidad deportiva (canchas de fútbol, básquet y pádel)
 
 **Movilidad**
-- [ ] Puente vehicular y paso a desnivel
-- [ ] Periférico de varios carriles con acotamiento y luminarias
-- [ ] Tren ligero elevado con estación
-- [ ] Vía de tren con vagones de carga
-- [ ] Parada de camión y estación de BRT
-- [ ] Estacionamiento de varios pisos
-- [ ] Puente peatonal
-- [ ] Caseta de cobro de carretera
-- [ ] Señales, topes, boyas, rejillas y bocas de tormenta para las calles
+- [x] (4.28.12) Puente vehicular y paso a desnivel
+- [x] (4.28.12) Periférico de varios carriles con acotamiento y luminarias
+- [x] (4.28.13) Tren ligero elevado con estación
+- [x] (4.28.14) Vía de tren con vagones de carga
+- [x] (4.28.15) Parada de camión y estación de BRT
+- [x] (4.28.16) Estacionamiento de varios pisos
+- [x] (4.28.17) Puente peatonal
+- [x] (4.28.18) Caseta de cobro de carretera
+- [x] (4.28.19) Señales, topes, boyas, rejillas y bocas de tormenta para las calles
 
 **Vegetación y terreno**
-- [ ] Terreno baldío (tierra, hierba seca, escombro)
-- [ ] Sembradío con surcos y milpa
-- [ ] Bosque de encinos y de eucaliptos en fila
-- [ ] Huizache, mezquite, nopal y agave
-- [ ] Canal y río con orillas de piedra
-- [ ] Presa / cuerpo de agua grande
-- [ ] Cerro con rocas y caminos de tierra
+- [x] (4.28.20) Terreno baldío (tierra, hierba seca, escombro)
+- [x] (4.28.21) Sembradío con surcos y milpa
+- [x] (4.28.22) Bosque de encinos y de eucaliptos en fila
+- [x] (4.28.23) Huizache, mezquite, nopal y agave
+- [x] (4.28.24) Canal y río con orillas de piedra
+- [x] (4.28.25) Presa / cuerpo de agua grande
+- [x] (4.28.26) Cerro con rocas y caminos de tierra
 
 **Vehículos**
-- [ ] Camión urbano y camión foráneo
-- [ ] Camión rabón y torton de carga (sin marca real)
-- [ ] Pipa de agua y camión de basura
-- [ ] Ambulancia y patrulla genéricas
-- [ ] Moto, bicicleta y motocarro de reparto
-- [ ] Grúa, retroexcavadora y revolvedora
-- [ ] Tren de carga (locomotora + vagones)
+- [x] (4.28.27) Camión urbano y camión foráneo
+- [x] (4.28.28) Camión rabón y torton de carga (sin marca real)
+- [x] (4.28.29) Pipa de agua y camión de basura
+- [x] (4.28.30) Ambulancia y patrulla genéricas
+- [x] (4.28.31) Moto, bicicleta y motocarro de reparto
+- [x] (4.28.32) Grúa, retroexcavadora y revolvedora
+- [x] (4.28.33) Tren de carga (locomotora + vagones)
 
 **Puerto (Manzanillo)**
-- [ ] Grúa pórtico de patio (RTG) y straddle carrier
-- [ ] Buques: portacontenedores grande, granelero y remolcador
-- [ ] Muelle con defensas, bitas y vías de grúa
-- [ ] Faro y rompeolas
-- [ ] Playa con palapas y lanchas
+- [x] (4.28.34) Grúa pórtico de patio (RTG) y straddle carrier
+- [x] (4.28.35) Buques: portacontenedores grande, granelero y remolcador
+- [x] (4.28.36) Muelle con defensas, bitas y vías de grúa
+- [x] (4.28.37) Faro y rompeolas
+- [x] (4.28.38) Playa con palapas y lanchas
 
 **Gente**
-- [ ] Peatones en más poses (con bolsa, con perro, con carriola, en bici)
-- [ ] Vendedores ambulantes y trabajadores con chaleco y casco
+- [x] (4.28.39) Peatones en más poses (con bolsa, con perro, con carriola, en bici)
+- [x] (4.28.40) Vendedores ambulantes y trabajadores con chaleco y casco
 
 ### Etapa 9 · Vista pintada estilo Mini World (aprobada por Fernando 2026-12-07; base en 4.24.0)
 Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en `public/ciudad/mapas/`; método en `scripts/ciudad/pintado/LEEME.md`. Referencia de usabilidad y look: https://miniworld.marceloeduardo.com/cidades/ (NO copiar sus imágenes ni código; sólo inspirarse). Pintar sólo las zonas que Fernando pida.
-- [ ] Transición al entrar a una zona: acercamiento desde la ficha del mapa de México hacia la imagen pintada (zoom + nubes), y al volver, alejarse.
-- [ ] Sombras de nubes que pasan lentas sobre el mapa de México y sobre las zonas pintadas (manchas suaves animadas, muy sutiles).
-- [ ] Fichas de ciudad más ricas en el mapa de México: mini edificios distintos según la actividad (tienda, bodega, oficina), anillo de color por cuota (verde/ámbar/rojo con los mismos datos de la capa Cuota) y nombre al pasar el mouse.
-- [ ] Zoom y arrastre en el mapa de México (rueda, pellizco y doble clic), con límites para no perder el país.
-- [ ] Base pintada: más vida (camiones entrando y saliendo de los andenes del CEDIS según facturas de hoy, montacargas, gente en la entrada) y etiquetas de oficina/CEDIS ajustadas al edificio real de Acteck.
-- [ ] Manzanillo pintado: barcos atracando con giro y estela, contenedores de Acteck descargando (puerto.tarimas) como pilas tocables en el patio.
-- [ ] Panel «Acteck hoy» (misiones del día) y barra de recursos dentro de la vista pintada, con «Ir» que vuela a la zona/ficha correspondiente.
-- [ ] Celular/iPad: la vista pintada con gestos táctiles y botones grandes.
+- [x] (4.28.41) Transición al entrar a una zona: acercamiento desde la ficha del mapa de México hacia la imagen pintada (zoom + nubes), y al volver, alejarse.
+- [x] (4.28.42) Sombras de nubes que pasan lentas sobre el mapa de México y sobre las zonas pintadas (manchas suaves animadas, muy sutiles).
+- [x] (4.28.43) Fichas de ciudad más ricas en el mapa de México: mini edificios distintos según la actividad (tienda, bodega, oficina), anillo de color por cuota (verde/ámbar/rojo con los mismos datos de la capa Cuota) y nombre al pasar el mouse.
+- [x] (4.28.44) Zoom y arrastre en el mapa de México (rueda, pellizco y doble clic), con límites para no perder el país.
+- [x] Base pintada: más vida (camiones entrando y saliendo de los andenes del CEDIS según facturas de hoy, montacargas, gente en la entrada) y etiquetas de oficina/CEDIS ajustadas al edificio real de Acteck.
+  - [x] (4.28.45) Camiones en los andenes del CEDIS según las facturas de hoy (llegan, cargan con montacargas y salen) y letrero «Andenes · N facturas de hoy».
+  - [x] (4.28.46) Gente en la entrada: caseta con pluma y guardia (de noche con lámpara) y visitas en horario de oficina que llegan por la banqueta, se registran y entran. Etiquetas ajustadas al edificio real → «Necesita a Fernando».
+- [x] Manzanillo pintado: barcos atracando con giro y estela, contenedores de Acteck descargando (puerto.tarimas) como pilas tocables en el patio.
+  - [x] (4.28.47) El último barco atracado llega desde la bocana frenando, con estela, gira hacia su muelle y queda atracado (ciclo de 60 s).
+  - [x] (4.28.48) Contenedores de Acteck descargando: la grúa del muelle baja contenedores del barco atracado y un tractocamión/straddle los lleva a las pilas tocables del patio (`puerto.tarimas`); sin barco atracado, sólo las pilas.
+- [x] (4.28.49) Panel «Acteck hoy» (misiones del día) y barra de recursos dentro de la vista pintada, con «Ir» que vuela a la zona/ficha correspondiente.
+- [x] (4.28.50) Celular/iPad: la vista pintada con gestos táctiles y botones grandes.
 
 
 ### Etapa 1 · Cimientos: ordenar y hacerla rápida (antes de crecer)
@@ -834,6 +838,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Necesita a Fernando (el agente no lo hace)
 
+- Base pintada (2026-12-08): ¿cuál edificio de la imagen `acteck.webp` es la oficina y cuál el CEDIS/andenes? Hoy la oficina está en el punto de lat/lon (2048, 2048) y los andenes al otro lado de la avenida; con un clic o captura marcada el agente mueve etiquetas, caseta y andenes.
 - Torre de pronóstico (2026-12-05): lee `forecast_propuestas` / `forecast_propuesta_lineas` / `forecast_avisos`, pero la pantalla de propuestas está archivada (`src/_archivo/sin-uso-4.0/.../ForecastReservas.jsx`); el forecast vivo es `forecast_crm` / `forecast_crm_lotes` (Proyectos → Forecast). ¿La torre debe mostrar lotes al CRM (exportados / cargados) en lugar de propuestas? El agente no cambia qué muestra sin tu visto bueno.
 - Nombres del personal de almacén/ventas que no está en el dashboard.
 - Cualquier vista o tabla nueva en Supabase (el agente no corre migraciones).
@@ -847,6 +852,50 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-08 03:13 · v4.28.50 · Vista pintada en celular/iPad: botones + / − de 44 px abajo a la izquierda en Base y Manzanillo, doble toque = acercar ×2, arrastrar ya no abre fichas, al soltar un dedo del pellizco la vista sigue sin brincar (también en México), el pellizco respeta el zoom máximo sin correr la vista, botones de nivel de 44 px con `pointer: coarse` y panel «Acteck hoy» que cabe en el celular. Probado con Chrome sin ventana emulando un celular de 390 px (pellizco, botones y límites), sin errores.
+- 2026-12-08 03:08 · v4.28.49 · Vista pintada: panel plegable «Acteck hoy» abajo a la derecha (las mismas `misionesDelDia()` de la Ciudad 3D) y la barra de recursos de Inicio arriba a la derecha; «Ir» y cada recurso vuelan con la transición a su zona pintada (`zonaPintadaDe()`: contenedores/puerto → Manzanillo, oficina/CEDIS/banco/sala → Base, ciudades → México) y abren su tarjeta. +1 prueba. Probado en `pintado-dev?atracar` con Chrome sin ventana, sin errores.
+- 2026-12-08 03:04 · v4.28.48 · Manzanillo pintado, descarga: con algún barco atracado, hasta 2 contenedores de Acteck (`puerto.tarimas`) bajan colgando de la grúa del muelle a un tractocamión que los lleva a su pila del patio y los deja (`faseDescarga()`, ciclo de 30 s desfasado); el camión es tocable (abre el contenedor) y dice si va bajando, rumbo al patio o en su pila. Sin barco atracado, sólo las pilas. +1 prueba. Probado en `pintado-dev?atracar` con Chrome sin ventana, sin errores.
+- 2026-12-08 03:01 · v4.28.47 · Manzanillo pintado: el último barco atracado (progreso ≥ 0.75) repite su llegada cada minuto: sale de la bocana frenando con estela blanca (6 trazos que se desvanecen), gira por el lado corto hacia el ángulo del muelle (`faseAtraque()`, `anguloEntre()`) y queda atracado; el resto igual (muelles y fondeo). +1 prueba. Probado en `pintado-dev?atracar` con Chrome sin ventana, sin errores.
+- 2026-12-08 02:58 · v4.28.46 · Base pintada, entrada de la oficina: `Caseta` (pluma abierta con visitas, cerrada sin ellas) con guardia tocable (abre la oficina) y halo de lámpara de noche; visitas (`entradaBase()`: L–V 9–19, sábado 9–14, 1–2 a la vez) que caminan por la banqueta, se registran con el guardia y entran (`faseVisita()`); +1 prueba. Probado en `pintado-dev` con Chrome sin ventana a las 03:00 y a mediodía, sin errores.
+- 2026-12-08 02:20 · v4.28.44 · Vista pintada, mapa de México: zoom con rueda, pellizco y doble clic (×2 hacia el punto) de 1× a 5×, y arrastre; siempre con el país dentro del cuadro. Arrastrar no abre fichas (se cancela el clic si hubo movimiento) y aparece «Ver todo México» para regresar. Probado en el harness `pintado-dev` (rueda, doble clic, arrastre al límite y alejar de más), sin errores.
+- 2026-12-08 02:27 · v4.28.45 · Base pintada: las facturas de hoy (una por folio, sin envíos de paquetería) ocupan hasta 4 andenes frente a la nave del CEDIS; cada camión llega por la avenida, carga con un montacargas que va y viene a la nave y sale (ciclo desfasado por andén, `andenesHoy()` y `faseAnden()` puros y probados). Letrero «🚚 Andenes · N facturas de hoy (M en fila)»; los camiones en andén ya no se repiten circulando.
+- 2026-12-08 02:18 · v4.28.43 · Vista pintada, mapa de México: cada ficha de ciudad trae un mini edificio según su actividad (`MiniEdificio`: torre de oficinas + local con 5 o más tiendas activas, bodega si hoy le va un camión del CEDIS, local con toldo si tiene alguna tienda activa, casita si no), anillo verde/ámbar/rojo con `cuotaRitmo()` (la misma cuenta de la capa «Cuota», sin tiendas de reparto; si falla, sin anillo) y la cuota en el nombre al pasar el mouse. Probado en el harness `pintado-dev` con cuotas de prueba, sin errores.
+- 2026-12-08 02:14 · v4.28.42 · Vista pintada: `SombrasNubes` en `MapaPintado.jsx`, cinco manchas oscuras difusas que cruzan despacio (con el mismo reloj de la vista) el mapa de México y las zonas pintadas, por debajo de botones y buscador, sin capturar toques; quietas con «reducir movimiento». Probado en el harness `pintado-dev` sin errores.
+- 2026-12-08 02:11 · v4.28.41 · Vista pintada: transición entre niveles en `MapaPintado.jsx`. Al tocar la ficha de una zona en el mapa de México se acerca hacia ese punto (escala 2.4) mientras se desvanece a blanco nube y la zona llega desde más cerca abriéndose las nubes; al volver a México la zona se aleja y el mapa llega acercado a la ficha de donde se entró. Respeta «reducir movimiento»; `Visor` mide con `offsetWidth` para no confundirse con la escala. Probado en el harness `pintado-dev` (Vite + Chrome sin ventana): entrar a Base y volver, sin errores.
+- 2026-12-08 02:08 · v4.28.40 · Catálogo 3D, «Personas» (1 tarjeta más; cierra la lista de la Etapa 10): `personaMW()` acepta `casco` (casco de obra de color), `trabajador()` (chaleco reflejante, casco y pala, carretilla con arena, radio o bandera), `barreraObra()`, `carritoAmbulante()` (elotes con olla humeante y sombrilla, paletas con campanitas, tamales en triciclo, racimo de globos), `ambulante()` y la escena `ambulantesObra()` (esquina con ambulantes y clientes; zanja en la calle con tubos, tierra, barreras, conos y cuadrilla). Revisada en Chrome sin ventana en los 7 estilos sin errores.
+- 2026-12-08 02:05 · v4.28.39 · Catálogo 3D, «Personas» (1 tarjeta más): pose `empuja` en `personaMW()`, `bolsa()` (del mandado tejida a rayas o de tienda), `perro()` (4 tallas, orejas paradas o caídas, manchas, collar), `carriola()` con capota, `peaton({ con: 'bolsa'|'tienda'|'perro'|'carriola'|'bici' })` con correa de `cabo()` y la escena `paseoPeatones()` (banqueta con ciclovía junto a un parque, perros callejeros). Revisada en Chrome sin ventana en los 7 estilos sin errores.
+- 2026-12-08 02:02 · v4.28.38 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más; cierra el Puerto): `palapa()` (postes de palma, techo de hoja en dos capas con fleco, mesa y bancos opcionales), `lancha()` (panga con casco de `cascoBuque()`, bancas, motor fuera de borda, toldo y pasajeros opcionales) y la escena `playa()` (arena seca y mojada, tres filas de olas, palmeras, palapas con camastros, enramada-restaurante con mesas, barra y refri, pangas varadas, una con turistas y otra fondeada, salvavidas, sombrillas, bañistas y castillo de arena). Revisada en Chrome sin ventana en los 7 estilos sin errores.
+- 2026-12-08 01:59 · v4.28.37 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más; Puerto): `faro()` (torre cónica con franjas, ventanitas, balcón con barandal, linterna de vidrio encendida, cúpula y casita del farero opcional), `tetrapodo()` de concreto, `rompeolas()` (talud de roca, coraza de tetrápodos con oleaje, muro de coronamiento con andador y luminarias, morro redondo con faro) y la escena `bocanaPuerto()` (dos rompeolas con faro rojo y verde, faro grande en tierra, remolcador y lancha entrando). Revisada en Chrome sin ventana en los 7 estilos sin errores.
+- 2026-12-08 01:56 · v4.28.36 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más; Puerto): `bita()` de hongo, `defensaMuelle()` (cono de hule con panel de acero colgado de la cara), `cabo()` entre dos puntos, `escalerilla()`, `muelle()` (losa con juntas, cordón rayado, defensas y bitas cada 12 m, dos vías de grúa con rieles, topes y anclajes, torres de luz) y la escena `muelleAtraque()` (portacontenedores amarrado con cabos de proa, popa y springs, tractocamiones y estibadores). Revisada en Chrome sin ventana en los 7 estilos sin errores.
+- 2026-12-08 01:53 · v4.28.35 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más; Puerto): `cascoBuque()` (casco extruido con proa en punta, obra viva roja, franja blanca y borda hueca), `castillo()` (puente de mando con bandas de ventanas, alerones, mástil y radar), `chimenea()`, `portacontenedores()` (bahías de 40 pies en estibas de colores, botes salvavidas, anclas, nombre genérico), `granelero()` (5 escotillas, una abierta con grano, 4 grúas de cubierta), `remolcador()` (defensas de llanta, caseta alta, malacate y cabo opcional) y la escena `buquesPuerto()` (portacontenedores entrando asistido por dos remolcadores, granelero fondeado, estelas). Revisada en Chrome sin ventana en los 7 estilos sin errores.
+- 2026-12-08 01:48 · v4.28.34 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más; abre el Puerto): `contenedorMar()` de 40 pies con paneles y puertas, `tractoChasis()` portacontenedor, `gruaRTG()` (marcos de patas sobre llantas, vigas, carro con cabina y spreader bajando un contenedor), `straddleCarrier()` (marco alto con ruedas en línea, cabina arriba, cargado o vacío) y la escena `patioContenedores()` (dos bloques de 6 filas con estibas de 1 a 4, carriles pintados, personal con chaleco). Revisada en Chrome sin ventana: 107 tarjetas sin errores.
+- 2026-12-08 01:43 · v4.28.33 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más): `vagonCarga()` suma `doble` (doble estiba de contenedores), `gondola` (con piedra) y `autos` (portaautos de dos pisos con coches); `plumaCruce()` (pluma rayada, luces rojas y cruz de San Andrés) y la escena `crucePaso()` (tren de carga cruzando una avenida con plumas bajadas, rayas de alto, coches y peatones esperando). Revisada en Chrome sin ventana: 106 tarjetas sin errores.
+- 2026-12-08 01:39 · v4.28.32 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más): `gruaTorre()` (mástil y pluma en celosía, cabina, contrapluma con contrapesos, tirantes, carro y bote de concreto colgando), `retroexcavadora()` (cargador frontal, cabina con operador, brazo trasero cavando, pistones y estabilizadores), `camionCarga()` suma caja `revolvedora` (olla inclinada con franjas en espiral, tolva, canalón, tanque de agua y escalera) y la escena `obraConstruccion()` (estructura de 3 pisos con varillas, arena, grava, block, varilla y trabajadores). Revisada en Chrome sin ventana: 105 tarjetas sin errores.
+- 2026-12-08 01:34 · v4.28.31 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más): `bicicleta()` (cuadro de tubos, rayos, ciclista sentado, canasta de pan opcional), `motoMW()` (con o sin piloto con casco, caja térmica «A DOMICILIO» de reparto), `motocarro()` (frente de moto y caja trasera con toldo, carga de garrafones, gas o cajas) y la escena `repartoColonia()`; ayudantes `tubo()`, `ruedaDelgada()` y `conductor()`. Revisada en Chrome sin ventana: 104 tarjetas sin errores.
+- 2026-12-08 01:27 · v4.28.30 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más): `ambulanciaMW()` (cabina van y caja médica con cruz, franjas, barra de luces, torretas de esquina, puertas traseras que abren y `camilla()`), `patrullaMW()` sedán o pickup con barra antivuelco y policías atrás, `cono()` y la escena `atencionEmergencia()` (choque leve acordonado con paramédicos y curiosos). Revisada en Chrome sin ventana: 103 tarjetas sin errores.
+- 2026-12-08 01:24 · v4.28.29 · Catálogo 3D, «Vehículos de la ciudad» (1 tarjeta más): `camionCarga()` suma caja `pipa` (tanque cilíndrico con mamparas, pasarela, escalera, válvulas y manguera) y `basura` (caja compactadora con tolva, pistones y estribos); tarjeta de calle de colonia con la pipa surtiendo, recolector municipal, macheteros, bolsas y contenedor. Revisada en Chrome sin ventana: 102 tarjetas sin errores.
+- 2026-12-08 01:21 · v4.28.28 · Catálogo 3D, «Vehículos de la ciudad» (2 tarjetas más): `camionCarga()` de cofre sin marca real, rabón (un eje) o torton (tándem), con cabina, escape vertical, tanques, doble rodada y caja seca, de estacas con huacales o de volteo con tierra; `patioFletes()` (bodega con andén, cortinas y rampa, camiones en reversa, cargadores con cajas, tarimas y despachador). Revisada en Chrome sin ventana: 101 tarjetas sin errores.
+- 2026-12-08 01:18 · v4.28.27 · Catálogo 3D, grupo nuevo «Vehículos de la ciudad» (2 tarjetas): `camionForaneo()` (13.6 m, bodegas de equipaje con una abierta, ventanas polarizadas, franjas de línea genérica, espejos tipo oreja, letrero de destino, tándem trasero, rejilla del motor) y `maleta()` junto a urbanos verde y articulado; `andenCentral()` (central de autobuses con andén techado numerado, 4 foráneos en batería, terminal con taquillas, pasajeros con maletas y maletero). Revisada en Chrome sin ventana: 99 tarjetas sin errores.
+- 2026-12-08 01:13 · v4.28.26 · Catálogo 3D, «Vegetación y terreno» completo (1 tarjeta más): `cerro()` (curvas de nivel de pasto a tierra pelona, camino en espiral hasta la cruz y la antena, `roca()` y peñas, huizaches, encinos y mezquites en las laderas, matojos, vereda, terracería, pickup y caminantes). Revisada en Chrome sin ventana: 97 tarjetas sin errores.
+- 2026-12-08 01:11 · v4.28.25 · Catálogo 3D, «Vegetación y terreno» (1 tarjeta más): `presa()` (vaso con orilla irregular, playa y franja de estiaje, lomas con encinos y mezquites; cortina de concreto con corona, pretiles y luminarias, vertedor escalonado, casa de máquinas, torre de toma, embarcadero, lanchas y pescadores). Revisada en Chrome sin ventana: 96 tarjetas sin errores.
+- 2026-12-08 01:09 · v4.28.24 · Catálogo 3D, «Vegetación y terreno» (1 tarjeta más): `rioCanal()` (río serpenteante en tramos con playitas, piedras de orilla, `sauce()`, `carrizo()` y reflejos, puente de piedra de un arco y pescador; canal de riego de concreto con compuertas, andador con árboles y alcantarilla bajo un camino). Revisada en Chrome sin ventana: 95 tarjetas sin errores.
+- 2026-12-08 01:06 · v4.28.23 · Catálogo 3D, «Vegetación y terreno» (1 tarjeta más): `semidesierto()` con `huizache()` (copa plana con flor amarilla), `mezquite()` (copa rala y vainas), `nopal()` (pencas con tunas) y `agave()` (azul o maguey verde): monte con matojos y cerca de piedra, plantío de agave azul en hileras sobre tierra roja, pickup y jimador. Revisada en Chrome sin ventana: 94 tarjetas sin errores.
+- 2026-12-08 01:03 · v4.28.22 · Catálogo 3D, «Vegetación y terreno» (1 tarjeta más): `bosqueEncinos()` con `encino()` (copa ancha y aplanada, tronco torcido con ramas) y `eucalipto()` (tronco claro con corteza que se pela, copa alta y angosta verde azulado, hojas caídas): encinar con hojarasca, claros, piedras, cerca y vacas; terracería con eucaliptos en fila como rompevientos. Revisada en Chrome sin ventana: 93 tarjetas sin errores.
+- 2026-12-08 01:00 · v4.28.21 · Catálogo 3D, «Vegetación y terreno» (1 tarjeta más): `sembradio()` (4 parcelas con bordos y mojoneras: milpa, frijol, calabaza y tierra arada; `surcos()`, `mata()`, `tractor()` con arado, `espantapajaros()`, canal de riego con compuerta, terracería, troje de adobe, mezquite, burro y campesinos con sombrero). También se corrigió el eje del `tope()` de 4.28.19 (el lomo corría a lo ancho). Revisada en Chrome sin ventana: 92 tarjetas sin errores.
+- 2026-12-08 00:57 · v4.28.20 · Catálogo 3D, grupo nuevo «Vegetación y terreno» (1 tarjeta): `terrenoBaldio()` (lote de tierra entre dos casas con manchones, vereda en diagonal, `matojo()` de hierba seca, `escombro()` con ladrillo y varilla, árboles secos y pirul, llantas, tambo, colchón, bloques, cerca con alambre de púas y letrero de se vende). Revisada en Chrome sin ventana: 91 tarjetas sin errores.
+- 2026-12-08 00:54 · v4.28.19 · Catálogo 3D, «Movilidad» completo (1 tarjeta más): `cruceSenalizado()` con `senal()` (alto, ceda el paso, peatones, escuela, velocidad, no estacionarse, sentido), `tope()`, `boyas()`, `rejilla()` pluvial y `bocaTormenta()` en la guarnición, semáforos, vibradores, tráfico y gente. Revisada en Chrome sin ventana: 90 tarjetas sin errores.
+- 2026-12-08 00:52 · v4.28.18 · Catálogo 3D, «Movilidad» (1 tarjeta más): `casetaCobro()` (carretera 2+2 que se abre con `losa()` en una plaza de 8 carriles: isletas con defensas, casetas con cobrador, plumas, semáforos, carriles TAG, techo con franja roja, topes, filas de coches y tráileres, pórticos de aviso, edificio de administración con estacionamiento). Revisada en Chrome sin ventana: 89 tarjetas sin errores.
+- 2026-12-08 00:49 · v4.28.17 · Catálogo 3D, «Movilidad» (1 tarjeta más): `puentePeatonal()` (armadura azul en celosía sobre la avenida, piso, malla, techo rojo y letrero, columnas en las banquetas, descansos con barandal) y `escaleraRecta()` (peldaños, largueros, pasamanos y apoyos); gente cruzando y tráfico. Revisada en Chrome sin ventana: 88 tarjetas sin errores.
+- 2026-12-08 00:45 · v4.28.16 · Catálogo 3D, «Movilidad» (1 tarjeta más): `estacionamientoPisos()` (4 niveles con columnas en retícula, pretiles con franjas, cajones con coches, azotea con luminarias, rampas alternadas en una esquina con flechas, caseta con plumas, letrero de E, cajero y gente). Revisada en Chrome sin ventana: 87 tarjetas sin errores.
+- 2026-12-08 00:43 · v4.28.15 · Catálogo 3D, «Movilidad» (1 tarjeta más): `estacionBRT()` (avenida con carriles confinados rojos al centro y bordillos, estación elevada de cristal con techo, puertas al andén, torniquetes, máquina de recarga, letrero y rampas a los cruces; camellón con palmas fuera de la estación), `camionUrbano()` (normal o articulado con fuelle, ruta en el frente) y `parabus()` (techo de cristal, banca, anuncio y señal); gente esperando. Revisada en Chrome sin ventana: 86 tarjetas sin errores.
+- 2026-12-08 00:41 · v4.28.14 · Catálogo 3D, «Movilidad» (1 tarjeta más): `viaTren()` (2 vías sobre terraplén de balasto, malla, postes de telégrafo, casa de señales, semáforos de vía y cruce a nivel con plumas, cruz y luces rojas, coches esperando), `locomotora()` diésel y `vagonCarga()` en 4 tipos (furgón, carro tanque, tolva y plataforma con contenedores); un tren llegando al cruce y vagones parados en la otra vía. Revisada en Chrome sin ventana: 85 tarjetas sin errores.
+- 2026-12-08 00:37 · v4.28.13 · Catálogo 3D, «Movilidad» (1 tarjeta más): `trenLigero()` (avenida con columnas y capiteles en el camellón, trabe cajón, 2 vías con balasto, durmientes y rieles, catenaria; estación con andenes laterales sobre cabezales anchos, techo rojo, bancas, letrero, barandal de cristal, puentes, escaleras y elevador a la banqueta) y `vagonLigero()` (carros con franja roja, ventanas, puertas, faros y pantógrafo). Revisada en Chrome sin ventana: 84 tarjetas sin errores.
+- 2026-12-08 00:17 · v4.28.12 · Catálogo 3D, grupo nuevo «Movilidad» (2 tarjetas): `puenteVehicular()` (avenida que pasa abajo, puente de 2 carriles sobre columnas con cabezal y trabes, terraplenes con muro de contención extruidos, rampas con parapetos, `luminaria()`, laterales con cruces peatonales y tráfico) y `periferico()` (4+4 carriles con `carrilesX()`, acotamientos, `muroJersey()` con luminarias de doble brazo, `defensa()` metálica, pórtico con señalamiento verde y patrulla). Revisadas en Chrome sin ventana: 83 tarjetas sin errores.
+- 2026-12-08 00:14 · v4.28.11 · Catálogo 3D, «Servicios y espacios públicos» (3 tarjetas más): `alberca()` (semiolímpica de 25 m con 5 carriles, boyas, bancos de salida y trampolín, `nadador()`, `sillaSalvavidas()`, chapoteadero, vestidores con regaderas, `camastro()` con sombrillas), `estadio()` (gradas de 11 escalones con `anillo()` elíptico extruido, pasillos y afición, pista de tartán, techo translúcido sobre 24 mástiles, marcador, 4 `torreLuz()`) y `unidadDeportiva()` (fútbol con `gradita()` techada, 2 `canchaBasquet()` con `aro()`, 2 `canchaPadel()` con cristal y malla, vestidores, estacionamiento, andador). Revisadas en Chrome sin ventana: 81 tarjetas sin errores.
+- 2026-12-08 00:08 · v4.28.10 · Catálogo 3D, «Servicios y espacios públicos» (2 tarjetas más): `parque()` (andadores, `kiosco()`, juegos con piso de hule: `columpios()`, `resbaladilla()`, `subeBaja()` y carrusel; gimnasio con 6 `aparatoGym()`, `bancaHierro()`, `farolPlaza()`) y `plazaPrincipal()` (cantera en retícula, kiosco octagonal, 2 `fuente()` de dos platos, jardineras con laureles y palmas, asta monumental, globero). Revisadas en Chrome sin ventana: 78 tarjetas sin errores.
+- 2026-12-08 00:05 · v4.28.9 · Catálogo 3D, «Servicios y espacios públicos» (4 tarjetas más): `hospital()` (torre de 5 pisos, helipuerto en azotea con círculo, H y luces, urgencias con marquesina y 2 `ambulancia()` con `torreta()`, estacionamiento), `estacionBomberos()` (3 portones, `camionBomberos()` con escalera, torre de prácticas), `estacionPolicia()` (pórtico, 4 `patrulla()` en batería, asta) y `panteon()` (portada de arco, calzadas con `cipres()`, capilla con cúpula, cuarteles de `tumba()` con cempasúchil). Revisadas en Chrome sin ventana: 76 tarjetas sin errores.
+- 2026-12-08 00:02 · v4.28.8 · Catálogo 3D, grupo nuevo «Servicios y espacios públicos» (3 tarjetas): `escuela()` (barda con portón y letrero, aulas en L de 2 pisos con pasillo y escalera, techumbre de arco sobre cancha de básquet, pista de atletismo ovalada con carriles, asta bandera, niños con `nino()`), `iglesiaBarrio()` (nave con contrafuertes y `dosAguas()` de teja, portada de cantera con arco y rosetón, campanario con campana, reloj y cupulín, atrio con reja y jacarandas) y `catedral()` (naves laterales y crucero, 2 torres de 3 cuerpos con balaustradas y cupulines, `cupula()` sobre tambor octagonal con nervaduras y linternilla, portada con 3 accesos, atrio con palmas). Revisadas en Chrome sin ventana: 72 tarjetas sin errores.
+- 2026-12-07 23:58 · v4.28.7 · Catálogo 3D, «Industria y logística» (3 tarjetas más): `siloTolvas()` (3 `silo()` de lámina corrugada con techo cónico y escalera marina, pasarela, elevador de cangilones con tubos de llenado, fosa de descarga, 2 `tolva()` elevadas, camioneta, caseta de acopio), `bardaPerimetral()` (block con pilastras, remate y `concertina()`, portón corredizo de barrotes sobre riel con motor, caseta de vigilancia, cámaras) y `patioMateriales()` (`pilaTarimas()`/`tarima()`, `rolloCarton()` parado y acostado, `tambo()` de 200 L, `contenedorBasura()` con tapa abierta, montacargas). Revisadas en Chrome sin ventana: 69 tarjetas sin errores.
 - 2026-12-07 23:25 · v4.28.5 · Catálogo 3D, «Industria y logística» (2 tarjetas más): `subestacion()` (patio de grava, barda de malla con púas y portón, letrero de peligro, marco de llegada de celosía con aisladores, interruptores, cuchillas, barras colectoras, 2 `transformador()` con radiadores y boquillas, muro cortafuego, caseta de control, luminarias) y `lineaAltaTension({ n, paso })` con `torreAltaTension()` (celosía que se angosta, 3 crucetas, cadenas de aisladores, hilo de guarda) y 7 cables en catenaria; `subestacionConLinea()` remata la línea en el marco. Ayudantes: `celosia()`, `aislador()`, `cable(a, b, p, caida)`. Revisadas en captura headless. (La versión salta de 4.28.3 a 4.28.5: el merge de PCs dejó `main` en 4.28.3 y 4.28.4 ya estaba usada.)
 - 2026-12-07 23:19 · v4.28.4 · Catálogo 3D, grupo nuevo «Industria y logística» (6 tarjetas): `naveIndustrial({ tam: chica|mediana|grande })` (lámina con nervaduras sobre block, dos aguas con traslúcidas, canalones, bajantes, eólicos, andenes `cortinaAnden()`, oficina adosada, tráiler), `naveDientes()` (ventanales al norte, chimenea), `patioManiobras()` con `cajaSeca()`, `basculaCamiones()` (rampas, caseta elevada, pantalla de peso, semáforo, pluma) y `tanqueElevado()` (patas inclinadas, riostras en X, techo cónico, barandal). Ayudantes: `hastial()`, `muroLamina()`, `eolico()`. Revisadas en captura del catálogo.
 - 2026-12-07 23:15 · v4.28.3 · Catálogo 3D, «Comercio de barrio» (5 tarjetas más): `tallerMecanico()` (nave de lámina, coche en el gato, cofre abierto, herramientas, pilas de llantas y llanta-letrero), `plazaComercial()` (locales en L, marquesina, estacionamiento con camellón arbolado, tótem genérico), `supermercado()` (nave con pórtico y letrero, carritos, andén con camión), `restauranteTerraza()` (duela, barandal, pérgola, sombrillas, comensales y mesero) y `motel()` (cocheras con cortina, barda, caseta y letrero en poste). Ayudantes: `llanta()`, `pilaLlantas()`, `carrito()`, `sombrilla()`. Probadas en los 7 estilos.

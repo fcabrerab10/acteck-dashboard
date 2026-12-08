@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as MODELO from '../src/modules/ciudad/modelo.js';
-import { ALIAS, expandirAbrev, nombreCorto, idReunion, textoEtiqueta, conteoTareas, colorCuenta, sedeDeCuenta, nombreSucursal, estatusBarco, comoLista, diasCedis, diasTexto, tonoDias, estadoDias, motivoDias, cuantos, construirModelo, ciudadDeSucursal, CIUDADES, posDe, capasVisibles, DETALLE, esChico, etiquetasSinEncimar, encuadre, campus, encimaDelCampus, juntarCapas, capaVisible, vistaMapa, EXTREMOS_MEXICO, ZOOM_MAX, ZOOM_MIN, zoomEnRango, pinCiudad, enLaBase, vistaCiudad, nivelVista, ciudadesTop, planoMini, leerVista, claveVista, tarjetaDe, resumenBanco, resumenTorre, racksPorMarca, acomodoRacks, demanda3Meses, ponerPosEnPuerto, listaCorta, reunionesDelDia, acomodoEscritorios, presenciaPersonas, topSkus, pesosCorto, recursosBarra, burbujasAtencion, misionesDelDia, capaCiudades, CAPA_TONOS, cuotasPorCuenta, bitacoraEventos, pensamientos, circuitoVendedor, tramoActual, rumboBarcos, repartoPorEstado, CIUDAD_POR_ESTADO, cadenaSuministro, cintasCadena, cuotaRitmo, celebraciones, momentosTiempo, datosEnFecha, eventosCalendario, camionesTemporada, ventanasOficina, formaArbol, rebote, saltito, RECORRIDO, recorridoVisto, capasSonido, gestoDosDedos, paseantesDistrito, nombreCiudad, cifraCorta, norm, PX, K, aPx, PX_ORIGEN, pxAEscena, ORIGEN, COLOR_CUENTA, hexCss, SEDE_POR_CUENTA, RECORRIDO_CLAVE, fechaHoy, sinNulos, listasDatos, LISTAS_DATOS, fechaIso, plural, pluralEs, enMinutos, llegaBarco, numero, unirTexto, tituloCamion, vaA, nombrePersona, nombreTienda, leyendaCuentas, porcentaje, dsoTexto, temperaturaTexto, pendientesTexto, piezasTexto, haceDias, faltanDias, plazoEsp, diaLocal, piezasMes, fechaCorta, carteraPorCuenta, tonoCartera, tonoCarteraCuenta, tonoBanco, tonoCuota, tonoActivas, textoSync, fuenteSync, claveSku, claveTexto , siNo, esClase, piezasSiHay, contenedorCerrado, globoPersona, estadoPresencia, tituloContenedor, tituloReunion, tituloTarea, nombreVendedor, cuentaDeClave, tiendaDeCartera, vendedorMayoristaActivo } from '../src/modules/ciudad/modelo.js';
+import { ALIAS, expandirAbrev, nombreCorto, idReunion, textoEtiqueta, conteoTareas, colorCuenta, sedeDeCuenta, nombreSucursal, estatusBarco, comoLista, diasCedis, diasTexto, tonoDias, estadoDias, motivoDias, cuantos, construirModelo, ciudadDeSucursal, CIUDADES, posDe, capasVisibles, DETALLE, esChico, etiquetasSinEncimar, encuadre, campus, encimaDelCampus, juntarCapas, capaVisible, vistaMapa, EXTREMOS_MEXICO, ZOOM_MAX, ZOOM_MIN, zoomEnRango, pinCiudad, enLaBase, vistaCiudad, nivelVista, ciudadesTop, planoMini, leerVista, claveVista, tarjetaDe, resumenBanco, resumenTorre, racksPorMarca, acomodoRacks, demanda3Meses, ponerPosEnPuerto, listaCorta, reunionesDelDia, acomodoEscritorios, presenciaPersonas, topSkus, pesosCorto, recursosBarra, burbujasAtencion, misionesDelDia, capaCiudades, CAPA_TONOS, cuotasPorCuenta, bitacoraEventos, pensamientos, circuitoVendedor, tramoActual, rumboBarcos, repartoPorEstado, CIUDAD_POR_ESTADO, cadenaSuministro, cintasCadena, cuotaRitmo, celebraciones, momentosTiempo, datosEnFecha, eventosCalendario, camionesTemporada, ventanasOficina, formaArbol, rebote, saltito, RECORRIDO, recorridoVisto, capasSonido, gestoDosDedos, paseantesDistrito, nombreCiudad, cifraCorta, norm, PX, K, aPx, PX_ORIGEN, pxAEscena, ORIGEN, COLOR_CUENTA, hexCss, SEDE_POR_CUENTA, RECORRIDO_CLAVE, fechaHoy, sinNulos, listasDatos, LISTAS_DATOS, fechaIso, plural, pluralEs, enMinutos, llegaBarco, numero, unirTexto, tituloCamion, vaA, nombrePersona, nombreTienda, leyendaCuentas, porcentaje, dsoTexto, temperaturaTexto, pendientesTexto, piezasTexto, haceDias, faltanDias, plazoEsp, diaLocal, piezasMes, fechaCorta, carteraPorCuenta, tonoCartera, tonoCarteraCuenta, tonoBanco, tonoCuota, tonoActivas, textoSync, fuenteSync, claveSku, claveTexto , siNo, esClase, piezasSiHay, contenedorCerrado, globoPersona, estadoPresencia, tituloContenedor, tituloReunion, tituloTarea, nombreVendedor, cuentaDeClave, tiendaDeCartera, vendedorMayoristaActivo, zonaPintadaDe } from '../src/modules/ciudad/modelo.js';
 
 const hoy = new Date(2026, 9, 5, 11, 0);
 const d = {
@@ -5326,4 +5326,75 @@ test('Pulido · etiquetas de escritorio: nombre de pila sin título, nombre y ap
     ['Juan Pérez', 'Juan López', 'Ana', '', '']);
   assert.deepEqual(nombresEscritorio([{ nombre: 'Lic. Juan Pérez' }]), ['Juan']);
   assert.deepEqual(nombresEscritorio(null), []);
+});
+
+test('Etapa 9 · andenes del CEDIS: facturas de hoy por folio, sin envíos, con resto', () => {
+  const { andenesHoy, faseAnden } = MODELO;
+  const m = { hoyIso: '2026-12-08', camiones: [
+    { folio: 'F1', fecha: '2026-12-08', cliente: 'CT', ciudad: 'MONTERREY' }, { folio: 'F1', fecha: '2026-12-08' },
+    { folio: 'F2', fecha: '2026-12-07' }, { folio: 'E1', fecha: '2026-12-08', envio: true }, { folio: '', fecha: '2026-12-08' },
+    { folio: 'F3', fecha: '2026-12-08' }, { folio: 'F4', fecha: '2026-12-08' }, null ] };
+  const a = andenesHoy(m, new Date(2026, 11, 8), 2);
+  assert.deepEqual(a.andenes.map((x) => [x.folio, x.anden]), [['F1', 0], ['F3', 1]]);
+  assert.equal(a.resto, 1); assert.equal(a.total, 3); assert.equal(a.andenes[0].cliente, 'CT');
+  assert.deepEqual(andenesHoy(null).andenes, []);
+  assert.equal(andenesHoy({ camiones: 'x' }).total, 0);
+  assert.equal(andenesHoy({ camiones: [{ folio: 'H', fecha: '2026-12-08' }] }, new Date(2026, 11, 8, 3)).total, 1);
+  assert.deepEqual(faseAnden(0, 0, 100), { estado: 'llega', f: 0 });
+  assert.equal(faseAnden(50, 0, 100).estado, 'carga');
+  assert.equal(faseAnden(90, 0, 100).estado, 'sale');
+  assert.equal(faseAnden(NaN).estado, 'llega');
+  assert.ok(faseAnden(-5, 1).f >= 0 && faseAnden(-5, 1).f <= 1);
+});
+
+test('Etapa 9 · entrada de la Base: guardia siempre, visitas sólo en horario', () => {
+  const { entradaBase, faseVisita } = MODELO;
+  assert.deepEqual(entradaBase(new Date(2026, 11, 8, 3)), { abierta: false, noche: true, visitas: 0 });
+  assert.equal(entradaBase(new Date(2026, 11, 8, 12)).visitas, 2);
+  assert.equal(entradaBase(new Date(2026, 11, 8, 9, 30)).visitas, 1);
+  assert.equal(entradaBase(new Date(2026, 11, 8, 18, 30)).visitas, 1);
+  assert.equal(entradaBase(new Date(2026, 11, 12, 12)).visitas, 2);
+  assert.equal(entradaBase(new Date(2026, 11, 12, 15)).visitas, 0);
+  assert.equal(entradaBase(new Date(2026, 11, 13, 12)).abierta, false);
+  assert.equal(entradaBase(new Date(2026, 11, 8, 21)).noche, true);
+  assert.deepEqual(faseVisita(0, 0, 40), { estado: 'camina', f: 0 });
+  assert.equal(faseVisita(20, 0, 40).estado, 'registra');
+  assert.equal(faseVisita(30, 0, 40).estado, 'entra');
+  assert.equal(faseVisita(NaN).estado, 'camina');
+  assert.ok(faseVisita(-7, 1).f >= 0 && faseVisita(-7, 1).f <= 1);
+});
+
+test('Etapa 9 · atraque en Manzanillo: navega, gira y queda atracado; ángulo por el lado corto', () => {
+  const { faseAtraque, anguloEntre } = MODELO;
+  assert.deepEqual(faseAtraque(0, 60), { estado: 'navega', f: 0 });
+  assert.equal(faseAtraque(28, 60).estado, 'gira');
+  assert.equal(faseAtraque(40, 60).estado, 'atracado');
+  assert.equal(faseAtraque(NaN).estado, 'navega');
+  assert.ok(faseAtraque(-13).f >= 0 && faseAtraque(-13).f <= 1);
+  assert.equal(anguloEntre(-126, -40, 0), -126);
+  assert.equal(anguloEntre(-126, -40, 1), -40);
+  assert.equal(anguloEntre(170, -170, 0.5), 180);
+  assert.equal(anguloEntre(10, 20, 9), 20);
+  assert.equal(anguloEntre(null, 'x', 0.5), 0);
+});
+
+test('Etapa 9 · descarga en Manzanillo: baja, lleva y deja, desfasados', () => {
+  const { faseDescarga } = MODELO;
+  assert.deepEqual(faseDescarga(0, 0, 30), { estado: 'baja', f: 0 });
+  assert.equal(faseDescarga(12, 0, 30).estado, 'lleva');
+  assert.equal(faseDescarga(27, 0, 30).estado, 'deja');
+  assert.equal(faseDescarga(0, 1, 30).estado, 'lleva');
+  assert.equal(faseDescarga(NaN).estado, 'baja');
+  assert.ok(faseDescarga(-4, 3).f >= 0 && faseDescarga(-4, 3).f <= 1);
+});
+
+test('zonaPintadaDe: el «Ir» de misiones y recursos lleva a su zona pintada', () => {
+  assert.equal(zonaPintadaDe({ tipo: 'cedis' }, { tipo: 'barco', id: 'A1' }), 'manzanillo');
+  assert.equal(zonaPintadaDe({ tipo: 'puerto' }), 'manzanillo');
+  assert.equal(zonaPintadaDe({ tipo: 'oficina' }, { tipo: 'sala' }), 'acteck');
+  assert.equal(zonaPintadaDe({ tipo: 'banco' }), 'acteck');
+  assert.equal(zonaPintadaDe({ tipo: 'ciudad', ciudad: 'Manzanillo' }), 'manzanillo');
+  assert.equal(zonaPintadaDe({ tipo: 'ciudad', ciudad: 'MONTERREY' }), 'mexico');
+  assert.equal(zonaPintadaDe(null), 'mexico');
+  assert.equal(zonaPintadaDe('x', 5), 'mexico');
 });

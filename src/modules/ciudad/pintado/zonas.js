@@ -13,6 +13,8 @@ export const ZONAS = {
       salida: [[2080, 2020], [1820, 2160], [1560, 2300], [1600, 2400], [2400, 2720], [3000, 3040], [4090, 3440]],
       periferico: [[240, 1520], [1000, 2080], [1600, 2400], [2400, 2720], [3000, 3040], [4096, 3440]],
     },
+    // Andenes del CEDIS (4.28.45): cajones junto a la banqueta frente a la nave café, a lo largo de la avenida (-27°)
+    andenes: [[2120, 2075], [2179, 2045], [2238, 2015], [2297, 1985]], anguloAnden: -27,
   },
   manzanillo: {
     nombre: 'Puerto de Manzanillo · terminal de contenedores', imagen: '/ciudad/mapas/manzanillo.webp', miniatura: '/ciudad/mapas/manzanillo-2x.webp',

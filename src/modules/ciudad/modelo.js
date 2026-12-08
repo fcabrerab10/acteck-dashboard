@@ -1217,6 +1217,18 @@ export function misionesDelDia(m, hoy = new Date(), max = 8) {
   return out.sort((a, c) => peso(a) - peso(c) || a.orden - c.orden).slice(0, max).map(({ orden, ...x }) => ({ hecha: false, ...x }));
 }
 
+// Vista pintada (4.28.49): a qué nivel de MapaPintado lleva el «Ir» de una misión o recurso pensado para la Ciudad 3D.
+// Contenedores/barcos/puerto → Manzanillo (ahí está el patio con las pilas); oficina, CEDIS, banco, sala y base → la Base
+// de Acteck; ciudades → México (Manzanillo/Guadalajara a su zona); lo demás → México.
+export function zonaPintadaDe(ir, tarjeta) {
+  const t = (x) => (x && typeof x === 'object' ? String(x.tipo || '') : '');
+  const c = (x) => (x && typeof x === 'object' && x.ciudad ? norm(String(x.ciudad)) : '');
+  const tipos = [t(tarjeta), t(ir)], ciudad = c(tarjeta) || c(ir);
+  if (tipos.some((x) => x === 'barco' || x === 'puerto' || x === 'contenedor') || ciudad === 'MANZANILLO') return 'manzanillo';
+  if (tipos.some((x) => ['oficina', 'cedis', 'base', 'banco', 'sala', 'torre', 'persona'].includes(x)) || ciudad === 'GUADALAJARA') return 'acteck';
+  return 'mexico';
+}
+
 // 4.19.140: clientes finales de los últimos 2 meses por ciudad representativa de su estado (casitas, KPI y tramo «Clientes finales»).
 // `mv_sellout_cliente_final_mes` trae un renglón por cliente y mes: antes cada renglón contaba 1 y el que compró los dos meses
 // contaba doble; ahora cuenta una vez por ciudad (cuenta + `cliente_final`; sin `cliente_final`, cada renglón como antes).
@@ -4029,6 +4041,66 @@ export function eventosCalendario(hoy = new Date()) {
   if (mo === 11 && d0.getDate() <= 25) { const n = 25 - d0.getDate(); out.push({ id: 'navidad', icono: '🎄', dias: n, nivel: null, texto: n === 0 ? '¡Feliz Navidad!' : n === 1 ? 'Temporada navideña · falta 1 día' : `Temporada navideña · faltan ${n} días` }); }
   return out.sort((a, b) => a.dias - b.dias);
 }
+// Etapa 9 (4.28.45): andenes del CEDIS en la Base pintada. Las facturas de HOY (no envíos de paquetería) ocupan los andenes,
+// una por folio, hasta `max`; `resto` cuenta las que no caben. Sin facturas de hoy → andenes vacíos (no se inventa nada).
+export function andenesHoy(m, hoy = new Date(), max = 4) {
+  max = cuantos(max, 4);
+  const hoyIso = fechaIso(m?.hoyIso) || isoLocal(fechaHoy(hoy)), vistos = new Set(), lista = [];
+  for (const c of camionesEnRuta(m)) {
+    const folio = unirTexto(c.folio); if (c.envio || !folio || vistos.has(folio) || fechaIso(c.fecha) !== hoyIso) continue;
+    vistos.add(folio); lista.push({ folio: c.folio, cliente: unirTexto(c.cliente), ciudad: c.ciudad });
+  }
+  return { andenes: lista.slice(0, max).map((c, i) => ({ ...c, anden: i })), resto: Math.max(0, lista.length - max), total: lista.length };
+}
+// Ciclo de cada andén a los `t` segundos: llega (15 %), carga con el montacargas (70 %) y sale (15 %); `f` ∈ [0, 1] dentro
+// de la fase. Cada andén va desfasado para que no lleguen todos juntos.
+export function faseAnden(t, i = 0, periodo = 48) {
+  const n = Number(t), p = Number(periodo) > 0 ? Number(periodo) : 48;
+  const u = ((((Number.isFinite(n) ? n : 0) / p + (Number(i) || 0) * 0.29) % 1) + 1) % 1;
+  if (u < 0.15) return { estado: 'llega', f: u / 0.15 };
+  if (u < 0.85) return { estado: 'carga', f: (u - 0.15) / 0.7 };
+  return { estado: 'sale', f: (u - 0.85) / 0.15 };
+}
+
+// Etapa 9 (4.28.46): entrada de la oficina en la Base pintada. El guardia siempre está (de noche, con lámpara); las visitas
+// sólo en horario de oficina (L–V 9–19 h, sábado 9–14 h): 2 a la vez, menos en las orillas del horario. Sin inventar datos.
+export function entradaBase(hoy = new Date()) {
+  const d = fechaHoy(hoy), h = d.getHours() + d.getMinutes() / 60, dia = d.getDay();
+  const cierre = dia === 0 ? 0 : dia === 6 ? 14 : 19, abierta = h >= 9 && h < cierre;
+  return { abierta, noche: h < 7 || h >= 20, visitas: !abierta ? 0 : (h < 10 || h >= cierre - 1 ? 1 : 2) };
+}
+// Recorrido de cada visita a los `t` segundos: camina por la banqueta (40 %), se registra en la caseta (25 %) y entra (35 %).
+export function faseVisita(t, i = 0, periodo = 40) {
+  const n = Number(t), p = Number(periodo) > 0 ? Number(periodo) : 40;
+  const u = ((((Number.isFinite(n) ? n : 0) / p + (Number(i) || 0) * 0.5) % 1) + 1) % 1;
+  if (u < 0.4) return { estado: 'camina', f: u / 0.4 };
+  if (u < 0.65) return { estado: 'registra', f: (u - 0.4) / 0.25 };
+  return { estado: 'entra', f: (u - 0.65) / 0.35 };
+}
+
+// Etapa 9 (4.28.47): atraque en Manzanillo pintado. Ciclo de `periodo` s del último barco atracado: navega desde la
+// bocana (40 %, frenando), gira hacia el muelle (15 %) y queda atracado (45 %). `ang` interpola por el lado corto.
+export function faseAtraque(t, periodo = 60) {
+  const n = Number(t), p = Number(periodo) > 0 ? Number(periodo) : 60;
+  const u = ((((Number.isFinite(n) ? n : 0) / p) % 1) + 1) % 1;
+  if (u < 0.4) return { estado: 'navega', f: u / 0.4 };
+  if (u < 0.55) return { estado: 'gira', f: (u - 0.4) / 0.15 };
+  return { estado: 'atracado', f: (u - 0.55) / 0.45 };
+}
+// Etapa 9 (4.28.48): descarga en Manzanillo pintado. Ciclo de cada contenedor de Acteck: la grúa lo baja del barco al
+// muelle (20 %), un tractocamión lo lleva a su pila del patio (60 %) y lo deja (20 %). Desfasados para no ir juntos.
+export function faseDescarga(t, i = 0, periodo = 30) {
+  const n = Number(t), p = Number(periodo) > 0 ? Number(periodo) : 30;
+  const u = ((((Number.isFinite(n) ? n : 0) / p + (Number(i) || 0) * 0.5) % 1) + 1) % 1;
+  if (u < 0.2) return { estado: 'baja', f: u / 0.2 };
+  if (u < 0.8) return { estado: 'lleva', f: (u - 0.2) / 0.6 };
+  return { estado: 'deja', f: (u - 0.8) / 0.2 };
+}
+export function anguloEntre(a, b, f) {
+  const d = ((((Number(b) || 0) - (Number(a) || 0)) % 360) + 540) % 360 - 180, k = Math.min(Math.max(Number(f) || 0, 0), 1);
+  return (Number(a) || 0) + d * k;
+}
+
 // Paso 3 (3.90.67): camiones de facturas que salieron durante la temporada en curso (Buen Fin ya empezado, o la semana del
 // cierre de mes) → Map folio → { id, texto } para pintarlos de promoción. Sólo facturas reales de `m.camiones`, sin inventar volumen.
 export function camionesTemporada(m, hoy = new Date()) {

@@ -8,7 +8,7 @@
 // Todo lo tocable abre la tarjeta de siempre (tarjetaDe en modelo.js) con onTag(tag, {x, y}).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import MEXICO from '../../comercial/sellout/mexico-estados.json';
-import { CIUDADES, aPx, nombreCiudad, tituloContenedor, plural, pesosCorto } from '../modelo';
+import { CIUDADES, aPx, nombreCiudad, tituloContenedor, plural, pesosCorto, cuotaRitmo, CAPA_TONOS, andenesHoy, faseAnden, entradaBase, faseVisita, faseAtraque, anguloEntre, faseDescarga, zonaPintadaDe } from '../modelo';
 import { ZONAS, puntoEnZona } from './zonas';
 
 const PAPEL = { mar: '#5f8fa6', marClaro: '#7aa6ba', tierra: '#eadcb9', borde: '#b89c6c', texto: '#3a2f25', crema: 'rgba(255,253,248,.95)' };
@@ -59,7 +59,24 @@ const Carro = ({ x, y, ang, color }) => (
     <rect x="1" y="0" width="16" height="9" fill={color} /><rect x="5" y="1" width="8" height="7" fill="rgba(255,255,255,.35)" /><rect x="12" y="1" width="3" height="7" fill="#4b6a84" /><rect x="3" y="1" width="2" height="7" fill="#4b6a84" /><rect x="1" y="0" width="16" height="1" fill="rgba(255,255,255,.4)" />
   </svg>
 );
-const COLORES_CONT = ['#d8432c', '#2f6db0', '#e3a13a', '#3f8a33', '#7a4fa0', '#e9e2d4'];
+// Montacargas pixel (4.28.45): cuerpo amarillo, mástil y uñas con tarima; ~14 × 9 px de la imagen.
+const Montacargas = ({ x, y, ang, carga }) => (
+  <svg viewBox="0 0 16 10" shapeRendering="crispEdges" style={sprite(x, y, ang, 16, 10)}>
+    <rect x="1" y="0" width="3" height="2" fill="#2a2522" /><rect x="1" y="8" width="3" height="2" fill="#2a2522" /><rect x="7" y="0" width="3" height="2" fill="#2a2522" /><rect x="7" y="8" width="3" height="2" fill="#2a2522" />
+    <rect x="0" y="1" width="11" height="8" fill="#e8b21f" /><rect x="0" y="1" width="11" height="2" fill="#f6cf4a" /><rect x="3" y="3" width="4" height="4" fill="#3a3f52" />
+    <rect x="11" y="2" width="1" height="6" fill="#5a5f66" /><rect x="12" y="2" width="4" height="1" fill="#8a8f96" /><rect x="12" y="7" width="4" height="1" fill="#8a8f96" />
+    {carga && <rect x="12" y="2" width="4" height="6" fill="#b98a55" />}
+  </svg>
+);
+// Caseta de vigilancia pixel (4.28.46): techo plano, ventana y pluma; ~18 × 14 px de la imagen.
+const Caseta = ({ x, y, ang, abierta }) => (
+  <svg viewBox="0 0 26 14" shapeRendering="crispEdges" style={sprite(x, y, ang, 26, 14)}>
+    <rect x="0" y="1" width="12" height="12" fill="#e9e2d4" /><rect x="0" y="0" width="12" height="3" fill="#7a5a3a" /><rect x="2" y="5" width="8" height="4" fill="#7fa8c4" /><rect x="2" y="5" width="8" height="1" fill="rgba(255,255,255,.5)" />
+    <rect x="12" y="9" width="2" height="4" fill="#5a5f66" />
+    {abierta ? <rect x="13" y="1" width="1" height="8" fill="#d8432c" /> : <><rect x="14" y="9" width="12" height="1" fill="#d8432c" /><rect x="17" y="9" width="3" height="1" fill="#f4f1ea" /><rect x="23" y="9" width="3" height="1" fill="#f4f1ea" /></>}
+  </svg>
+);
+const COLORES_CONT =['#d8432c', '#2f6db0', '#e3a13a', '#3f8a33', '#7a4fa0', '#e9e2d4'];
 const Barco = ({ x, y, ang, escala = 1, onClick, titulo }) => (
   <svg onClick={onClick} viewBox="0 0 180 36" shapeRendering="crispEdges" style={{ ...sprite(x, y, ang, 180 * escala, 36 * escala), cursor: 'pointer' }}>{titulo && <title>{titulo}</title>}
     <path d="M0 18 L14 2 L172 2 L180 6 L180 30 L172 34 L14 34 Z" fill="#2c3a4f" /><path d="M14 31 L172 31 L180 30 L172 34 L14 34 Z" fill="#c5402c" />
@@ -91,20 +108,32 @@ const Persona = ({ x, y, color = '#2f6db0', paso = 0, k = 0, titulo, onClick }) 
 const PLAYERAS = ['#d8432c', '#2f6db0', '#e3a13a', '#3f8a33', '#7a4fa0', '#f4f1ea', '#1f9e9a'];
 
 // ── Visor de imagen pintada con zoom y arrastre (como Mini World) ────────────────────────────────────────────────────
+// Botones grandes + / − (celular e iPad, 4.28.50): 44 px, abajo a la izquierda; no arrastran la vista.
+const esTactil = () => { try { return typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches; } catch { return false; } };
+function BotonesZoom({ onZoom }) {
+  const b = { width: 44, height: 44, border: 0, borderRadius: 22, background: PAPEL.crema, color: PAPEL.texto, font: '700 22px -apple-system, sans-serif', boxShadow: '0 2px 10px rgba(0,0,0,.2)', cursor: 'pointer', touchAction: 'manipulation' };
+  const para = (e) => e.stopPropagation();
+  return <div onPointerDown={para} onDoubleClick={para} style={{ position: 'absolute', left: 12, bottom: 28, zIndex: 3, display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <button type="button" aria-label="Acercar" title="Acercar" style={b} onClick={() => onZoom(1.6)}>+</button>
+    <button type="button" aria-label="Alejar" title="Alejar" style={b} onClick={() => onZoom(1 / 1.6)}>−</button>
+  </div>;
+}
+
 function Visor({ zona, children }) {
   const caja = useRef(null);
   const [vista, setVista] = useState(null); // { x, y, z }: traslación en px de pantalla y zoom
-  const arrastre = useRef(null); const punteros = useRef(new Map());
+  const arrastre = useRef(null); const punteros = useRef(new Map()); const movido = useRef(false); const actual = useRef(null);
+  actual.current = vista;
   useEffect(() => {
     const el = caja.current; if (!el) return;
-    const { width, height } = el.getBoundingClientRect();
+    const width = el.offsetWidth, height = el.offsetHeight;
     const z = Math.max(width / zona.ancho, height / zona.alto) * 1.6;
     const [fx, fy] = zona.inicio;
     setVista({ z, x: width / 2 - fx * z, y: height / 2 - fy * z });
   }, [zona]);
   const limitar = (v) => {
     const el = caja.current; if (!el) return v;
-    const { width, height } = el.getBoundingClientRect();
+    const width = el.offsetWidth, height = el.offsetHeight;
     const zMin = Math.max(width / zona.ancho, height / zona.alto), z = Math.min(Math.max(v.z, zMin), 1.1);
     return { z, x: Math.min(0, Math.max(width - zona.ancho * z, v.x)), y: Math.min(0, Math.max(height - zona.alto * z, v.y)) };
   };
@@ -113,29 +142,53 @@ function Visor({ zona, children }) {
     setVista((v) => { const z2 = v.z * Math.exp(-e.deltaY * 0.0015); return limitar({ z: z2, x: px - (px - v.x) * z2 / v.z, y: py - (py - v.y) * z2 / v.z }); });
   };
   useEffect(() => { const el = caja.current; el?.addEventListener('wheel', rueda, { passive: false }); return () => el?.removeEventListener('wheel', rueda); });
-  const abajo = (e) => { punteros.current.set(e.pointerId, [e.clientX, e.clientY]); arrastre.current = { x: e.clientX, y: e.clientY, v: vista, d: null }; };
+  // Zoom ×f alrededor de un punto de la pantalla (doble toque, botones + / −)
+  const zoomEn = (px, py, f) => setVista((v) => { if (!v) return v; const g = limitar({ ...v, z: v.z * f }).z / v.z; return limitar({ z: v.z * g, x: px - (px - v.x) * g, y: py - (py - v.y) * g }); });
+  const centro = (f) => { const el = caja.current; if (el) zoomEn(el.offsetWidth / 2, el.offsetHeight / 2, f); };
+  const abajo = (e) => { punteros.current.set(e.pointerId, [e.clientX, e.clientY]); arrastre.current = { x: e.clientX, y: e.clientY, v: actual.current, d: null }; if (punteros.current.size === 1) movido.current = false; };
   const mover = (e) => {
     if (!punteros.current.has(e.pointerId) || !arrastre.current) return;
     punteros.current.set(e.pointerId, [e.clientX, e.clientY]);
     const ps = [...punteros.current.values()];
+    if (Math.hypot(e.clientX - arrastre.current.x, e.clientY - arrastre.current.y) > 6) movido.current = true;
     if (ps.length === 2) { // pellizco
+      movido.current = true;
       const d = Math.hypot(ps[0][0] - ps[1][0], ps[0][1] - ps[1][1]), cx = (ps[0][0] + ps[1][0]) / 2, cy = (ps[0][1] + ps[1][1]) / 2;
-      if (!arrastre.current.d) { arrastre.current.d = d; arrastre.current.v = vista; return; }
-      const r = caja.current.getBoundingClientRect(), v0 = arrastre.current.v, z2 = v0.z * d / arrastre.current.d;
+      if (!arrastre.current.d) { arrastre.current.d = d; arrastre.current.v = actual.current; return; }
+      const r = caja.current.getBoundingClientRect(), v0 = arrastre.current.v, z2 = limitar({ ...v0, z: v0.z * d / arrastre.current.d }).z; // zoom ya topado: sin topar, la vista se corría al llegar al límite
       setVista(limitar({ z: z2, x: (cx - r.left) - ((cx - r.left) - v0.x) * z2 / v0.z, y: (cy - r.top) - ((cy - r.top) - v0.y) * z2 / v0.z }));
       return;
     }
+    if (!movido.current) return;
     const v0 = arrastre.current.v; setVista(limitar({ ...v0, x: v0.x + e.clientX - arrastre.current.x, y: v0.y + e.clientY - arrastre.current.y }));
   };
-  const arriba = (e) => { punteros.current.delete(e.pointerId); if (!punteros.current.size) arrastre.current = null; };
+  // Al soltar un dedo del pellizco, el que queda sigue arrastrando desde donde está (antes la vista brincaba)
+  const arriba = (e) => {
+    punteros.current.delete(e.pointerId);
+    const resto = [...punteros.current.values()];
+    arrastre.current = resto.length ? { x: resto[0][0], y: resto[0][1], v: actual.current, d: null } : null;
+  };
   return (
-    <div ref={caja} onPointerDown={abajo} onPointerMove={mover} onPointerUp={arriba} onPointerCancel={arriba} style={{ position: 'absolute', inset: 0, overflow: 'hidden', touchAction: 'none', cursor: 'grab', background: zona.fondo }}>
+    <div ref={caja} onPointerDown={abajo} onPointerMove={mover} onPointerUp={arriba} onPointerCancel={arriba}
+      onClickCapture={(e) => { if (movido.current) { e.stopPropagation(); e.preventDefault(); movido.current = false; } }}
+      onDoubleClick={(e) => { const r = caja.current.getBoundingClientRect(); zoomEn(e.clientX - r.left, e.clientY - r.top, 2); }}
+      style={{ position: 'absolute', inset: 0, overflow: 'hidden', touchAction: 'none', cursor: 'grab', background: zona.fondo }}>
       {vista && <div style={{ position: 'absolute', left: 0, top: 0, width: zona.ancho, height: zona.alto, transformOrigin: '0 0', transform: `translate(${vista.x}px, ${vista.y}px) scale(${vista.z})` }}>
         <img src={zona.imagen} alt={zona.nombre} draggable={false} style={{ width: '100%', height: '100%', display: 'block', userSelect: 'none', imageRendering: 'pixelated' }} />
         {children(vista.z)}
       </div>}
+      <BotonesZoom onZoom={centro} />
     </div>
   );
+}
+
+// ── Sombras de nubes: manchas suaves que cruzan despacio el mapa y las zonas (muy sutiles, no tapan nada) ─────────
+const SOMBRAS = [[0, 12, 46, 1.1], [55, 48, 60, .8], [25, 70, 40, 1.3], [85, 22, 52, .95], [-30, 88, 58, .7]]; // x0 %, y %, ancho %, velocidad
+function SombrasNubes({ t }) {
+  const quieto = sinMovimiento();
+  return <div aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden', zIndex: 1 }}>
+    {SOMBRAS.map(([x0, y, w, v], i) => { const x = ((x0 + (quieto ? 0 : t * v) + 60) % 180) - 60; return <div key={i} style={{ position: 'absolute', left: `${x}%`, top: `${y + Math.sin(t * .05 + i) * 2}%`, width: `${w}%`, aspectRatio: '2.2 / 1', transform: 'translate(-50%, -50%)', borderRadius: '50%', background: 'radial-gradient(ellipse at 50% 50%, rgba(20,40,34,.2) 0%, rgba(20,40,34,.12) 40%, rgba(20,40,34,0) 70%)', filter: 'blur(10px)' }} />; })}
+  </div>;
 }
 
 // ── Nubes de entrada (como Mini World): se abren hacia los lados al entrar a un nivel ────────────────────────────────
@@ -151,6 +204,17 @@ function Nubes() {
 // ── Nivel México (estilo Mini World: verde pintado con manchas, costa de arena, mar turquesa, fichas de ciudad) ─────
 const Casitas = ({ x, y, n = 3, techo = "#c0502e" }) => <g shapeRendering="crispEdges">{[[-4, 1], [0, -2.5], [4, 1]].slice(0, n).map(([dx, dy], i) => <g key={i} transform={`translate(${x + dx} ${y + dy})`}><rect x="-1.8" y="-1.2" width="3.6" height="3" fill="#f1e6cf" /><path d="M-2.3 -1.1 L0 -3.2 L2.3 -1.1 Z" fill={techo} /></g>)}</g>;
 
+// Mini edificio de la ficha según la actividad de la ciudad (4.28.43): 'oficina' (5+ tiendas activas: torre y local),
+// 'bodega' (le va un camión del CEDIS), 'tienda' (alguna tienda activa: local con toldo) o casitas (sin actividad).
+const MiniEdificio = ({ x, y, tipo }) => {
+  if (tipo === 'casitas') return <Casitas x={x} y={y + 1.5} n={1} techo="#9c8f7a" />;
+  const tienda = (dx, dy) => <g transform={`translate(${x + dx} ${y + dy})`}><rect x="-3.4" y="-1.6" width="6.8" height="3.8" fill="#f1e6cf" /><path d="M-3.9 -1.6 L3.9 -1.6 L3.3 -3.4 L-3.3 -3.4 Z" fill="#d8432c" /><path d="M-1.6 -1.6 L-1.2 -3.4 L0.4 -3.4 L0 -1.6 Z M1.6 -1.6 L2 -3.4 L3.3 -3.4 L3.9 -1.6 Z" fill="#f4f1ea" /><rect x="-0.9" y="0" width="1.8" height="2.2" fill="#5a4a3a" /></g>;
+  if (tipo === 'tienda') return <g shapeRendering="crispEdges">{tienda(0, 1.2)}</g>;
+  if (tipo === 'bodega') return <g shapeRendering="crispEdges"><g transform={`translate(${x} ${y + 1.4})`}><rect x="-5" y="-2" width="10" height="4.4" fill="#d8d3c8" /><path d="M-5.6 -2 L0 -4.6 L5.6 -2 Z" fill="#9aa0a6" /><rect x="-3.6" y="-0.4" width="2.6" height="2.8" fill="#6b6f78" /><rect x="1" y="-0.4" width="2.6" height="2.8" fill="#6b6f78" /></g></g>;
+  return <g shapeRendering="crispEdges"><g transform={`translate(${x - 2.2} ${y + 2.6})`}><rect x="-2.3" y="-9" width="4.6" height="9.6" fill="#8fb4cf" />{[-7.6, -5.6, -3.6, -1.6].map((wy) => <rect key={wy} x="-1.8" y={wy} width="3.6" height="1" fill="#3b5b7b" />)}<rect x="-2.6" y="-9.6" width="5.2" height="0.8" fill="#f4f1ea" /></g>{tienda(3, 1.4)}</g>;
+};
+const colorTono = (t) => `#${(CAPA_TONOS[t] ?? CAPA_TONOS.gris).toString(16).padStart(6, '0')}`;
+
 function Mexico({ modelo, t, onTag, irZona }) {
   const [hover, setHover] = useState(null); const [busca, setBusca] = useState('');
   const p = (c) => { const k = CIUDADES[c]; return k ? aPx(k.lon, k.lat) : null; };
@@ -160,15 +224,43 @@ function Mexico({ modelo, t, onTag, irZona }) {
     const vistas = new Set();
     return (modelo?.camiones || []).filter((c) => CIUDADES[c.ciudad] && c.ciudad !== 'GUADALAJARA' && !vistas.has(c.ciudad) && vistas.add(c.ciudad)).slice(0, 14);
   }, [modelo]);
+  const conCamion = useMemo(() => new Set((modelo?.camiones || []).map((c) => c.ciudad)), [modelo]);
+  // Zoom y arrastre (rueda, pellizco, doble clic): 1× a 5×, siempre con el país dentro del cuadro; arrastrar no abre fichas
+  const caja = useRef(null); const [vista, setVista] = useState({ x: 0, y: 0, z: 1 });
+  const ptr = useRef(new Map()); const arr = useRef(null); const movido = useRef(false);
+  const limitar = (v) => { const el = caja.current; if (!el) return v; const W = el.offsetWidth, H = el.offsetHeight, z = Math.min(Math.max(v.z, 1), 5); return { z, x: Math.min(0, Math.max(W - W * z, v.x)), y: Math.min(0, Math.max(H - H * z, v.y)) }; };
+  const zoomEn = (px, py, f) => setVista((v) => { const z2 = Math.min(Math.max(v.z * f, 1), 5); return limitar({ z: z2, x: px - (px - v.x) * z2 / v.z, y: py - (py - v.y) * z2 / v.z }); });
+  const local = (e) => { const r = caja.current.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  useEffect(() => {
+    const el = caja.current; if (!el) return undefined;
+    const rueda = (e) => { e.preventDefault(); zoomEn(...local(e), Math.exp(-e.deltaY * 0.0015)); };
+    el.addEventListener('wheel', rueda, { passive: false }); return () => el.removeEventListener('wheel', rueda);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const abajo = (e) => { ptr.current.set(e.pointerId, [e.clientX, e.clientY]); arr.current = { x: e.clientX, y: e.clientY, v: vista, d: null }; movido.current = false; };
+  const mover = (e) => {
+    if (!ptr.current.has(e.pointerId) || !arr.current) return;
+    ptr.current.set(e.pointerId, [e.clientX, e.clientY]); const ps = [...ptr.current.values()];
+    if (ps.length === 2) { // pellizco
+      const d = Math.hypot(ps[0][0] - ps[1][0], ps[0][1] - ps[1][1]); movido.current = true;
+      if (!arr.current.d) { arr.current.d = d; arr.current.v = vista; return; }
+      const [cx, cy] = local({ clientX: (ps[0][0] + ps[1][0]) / 2, clientY: (ps[0][1] + ps[1][1]) / 2 }), v0 = arr.current.v, z2 = Math.min(Math.max(v0.z * d / arr.current.d, 1), 5);
+      setVista(limitar({ z: z2, x: cx - (cx - v0.x) * z2 / v0.z, y: cy - (cy - v0.y) * z2 / v0.z })); return;
+    }
+    const dx = e.clientX - arr.current.x, dy = e.clientY - arr.current.y; if (Math.hypot(dx, dy) > 5) movido.current = true;
+    if (movido.current) { const v0 = arr.current.v; setVista(limitar({ ...v0, x: v0.x + dx, y: v0.y + dy })); }
+  };
+  const arriba = (e) => { ptr.current.delete(e.pointerId); const resto = [...ptr.current.values()]; arr.current = resto.length ? { x: resto[0][0], y: resto[0][1], v: vista, d: null } : null; };
   const origenMar = aPx(-121, 14.5), angMar = Math.atan2(mzo.Y - origenMar.Y, mzo.X - origenMar.X) * 180 / Math.PI;
   const barcos = (modelo?.puerto?.barcos || []).slice(0, 8);
   const tocar = (tag) => (e) => { e.stopPropagation(); onTag(tag, { x: e.clientX, y: e.clientY }); };
   const resultados = busca.trim().length < 2 ? [] : [{ ciudad: 'ACTECK', zona: 'acteck', nombre: 'Acteck · Guadalajara' }, { ciudad: 'MANZANILLO', zona: 'manzanillo', nombre: 'Manzanillo' }, ...ciudades.map((d) => ({ ciudad: d.ciudad, nombre: nombreCiudad(d.ciudad) }))]
     .filter((r) => r.nombre.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(busca.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''))).slice(0, 6);
-  const elegir = (r, e) => { setBusca(''); if (r.zona) irZona(r.zona); else onTag({ tipo: 'ciudad', ciudad: r.ciudad, titulo: r.nombre }, e ? { x: e.clientX, y: e.clientY } : null); };
+  const elegir = (r, e) => { setBusca(''); if (r.zona) irZona(r.zona, e); else onTag({ tipo: 'ciudad', ciudad: r.ciudad, titulo: r.nombre }, e ? { x: e.clientX, y: e.clientY } : null); };
   const etiquetaHover = hover && (() => { const w = hover.texto.length * 5.6 + 22; return <g pointerEvents="none" transform={`translate(${hover.x - w / 2} ${hover.y - 28})`}><rect width={w} height="17" rx="5" fill="#fbf7e6" stroke="#cfc496" /><circle cx="9" cy="8.5" r="2.6" fill="#2f5d47" /><text x="16" y="12.2" fontSize="9.5" fontWeight="600" fill="#2b3a2c">{hover.texto}</text></g>; })();
   return <>
-    <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 40%, #6fb7b2 0%, #4f9ca3 45%, #2f7486 100%)', perspective: '1400px', overflow: 'hidden' }}>
+    <div ref={caja} onPointerDown={abajo} onPointerMove={mover} onPointerUp={arriba} onPointerCancel={arriba} onClickCapture={(e) => { if (movido.current) { e.stopPropagation(); e.preventDefault(); movido.current = false; } }}
+      onDoubleClick={(e) => zoomEn(...local(e), 2)} style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 40%, #6fb7b2 0%, #4f9ca3 45%, #2f7486 100%)', perspective: '1400px', overflow: 'hidden', touchAction: 'none', cursor: vista.z > 1 ? 'grab' : 'default' }}>
+      <div style={{ position: 'absolute', inset: 0, perspective: '1400px', transformOrigin: '0 0', transform: `translate(${vista.x}px, ${vista.y}px) scale(${vista.z})` }}>
       <svg viewBox="-10 0 1020 640" preserveAspectRatio="xMidYMid meet" style={{ position: 'absolute', inset: '-4% -2% -2%', width: '104%', height: '106%', transform: 'rotateX(20deg)', transformOrigin: '50% 70%' }} role="img" aria-label="Mapa de México con ciudades, camiones y barcos de Acteck" onMouseLeave={() => setHover(null)}>
         <defs>
           <filter id="mxHalo" x="-10%" y="-10%" width="120%" height="120%">
@@ -210,16 +302,21 @@ function Mexico({ modelo, t, onTag, irZona }) {
         })}
         {/* Fichas de ciudad: todas del mismo tamaño (actividad, no tamaño del cliente) */}
         {ciudades.map((d) => {
-          const q = p(d.ciudad), activas = (d.tiendas || []).filter((x) => x.vendioMes || x.vendio).length, texto = `${nombreCiudad(d.ciudad)}${activas ? ` · ${plural(activas, 'tienda activa', 'tiendas activas')}` : ''}`;
+          const q = p(d.ciudad), activas = (d.tiendas || []).filter((x) => x.vendioMes || x.vendio).length;
+          // anillo de cuota: la misma cuenta que la capa «Cuota» (tiendas sin las de reparto); si falla, la ficha sale sin anillo
+          let cq = null; try { cq = cuotaRitmo(modelo, (d.tiendas || []).filter((x) => !x.reparto).map((x) => x.cuenta)); } catch { cq = null; }
+          const tipo = activas >= 5 ? 'oficina' : conCamion.has(d.ciudad) ? 'bodega' : activas ? 'tienda' : 'casitas';
+          const texto = `${nombreCiudad(d.ciudad)}${activas ? ` · ${plural(activas, 'tienda activa', 'tiendas activas')}` : ''}${cq ? ` · cuota ${cq.pct} %` : ''}`;
           return <g key={d.ciudad} onClick={tocar({ tipo: 'ciudad', ciudad: d.ciudad, titulo: nombreCiudad(d.ciudad) })} onMouseEnter={() => setHover({ x: q.X, y: q.Y, texto })} style={{ cursor: 'pointer' }}>
             <ellipse cx={q.X} cy={q.Y + 1.5} rx="9.5" ry="8" fill="rgba(40,60,30,.25)" />
+            {cq && <circle cx={q.X} cy={q.Y} r="10.9" fill="none" stroke={colorTono(cq.tono)} strokeWidth="2.2" />}
             <circle cx={q.X} cy={q.Y} r="9" fill={activas ? '#c9d36a' : '#b7c48d'} stroke="#f4f0cf" strokeWidth="1.3" />
-            <Casitas x={q.X} y={q.Y + 1.5} n={activas ? 3 : 1} techo={activas ? '#c0502e' : '#9c8f7a'} />
+            <MiniEdificio x={q.X} y={q.Y} tipo={tipo} />
           </g>;
         })}
         {/* Fichas especiales: base y puerto, con su propia imagen pintada */}
         {[['acteck', gdl, 'Acteck · Guadalajara (base)'], ['manzanillo', mzo, 'Manzanillo · puerto']].map(([z, q, txt]) => (
-          <g key={z} onClick={(e) => { e.stopPropagation(); irZona(z); }} onMouseEnter={() => setHover({ x: q.X, y: q.Y - 6, texto: txt })} style={{ cursor: 'pointer' }}>
+          <g key={z} onClick={(e) => { e.stopPropagation(); irZona(z, e); }} onMouseEnter={() => setHover({ x: q.X, y: q.Y - 6, texto: txt })} style={{ cursor: 'pointer' }}>
             <ellipse cx={q.X} cy={q.Y + 2.5} rx="17.5" ry="15" fill="rgba(40,60,30,.3)" />
             <circle cx={q.X} cy={q.Y} r="17" fill={`url(#fx-${z})`} stroke="#fff" strokeWidth="2.2" />
             <circle cx={q.X} cy={q.Y} r="19.2" fill="none" stroke="#c8462c" strokeWidth="1.4" />
@@ -227,7 +324,9 @@ function Mexico({ modelo, t, onTag, irZona }) {
         ))}
         {etiquetaHover}
       </svg>
+      </div>
     </div>
+    {vista.z > 1.01 && <button type="button" onClick={() => setVista({ x: 0, y: 0, z: 1 })} style={{ position: 'absolute', right: 12, bottom: 30, zIndex: 2, border: 0, borderRadius: 999, padding: '7px 13px', font: '600 12.5px -apple-system, sans-serif', cursor: 'pointer', background: PAPEL.crema, color: PAPEL.texto, boxShadow: '0 2px 10px rgba(0,0,0,.18)' }}>Ver todo México</button>}
     <div style={{ position: 'absolute', left: 14, bottom: 16, width: 'min(320px, 70%)', zIndex: 2 }}>
       {resultados.length > 0 && <div style={{ marginBottom: 6, background: 'rgba(251,247,230,.97)', borderRadius: 14, padding: 4, boxShadow: '0 6px 24px rgba(0,0,0,.2)' }}>
         {resultados.map((r) => <button key={r.ciudad} type="button" onClick={(e) => elegir(r, e)} style={{ display: 'block', width: '100%', textAlign: 'left', border: 0, background: 'transparent', padding: '7px 10px', borderRadius: 10, font: '600 13px -apple-system, sans-serif', color: '#2b3a2c', cursor: 'pointer' }}>{r.nombre}</button>)}
@@ -240,21 +339,54 @@ function Mexico({ modelo, t, onTag, irZona }) {
 // ── Zonas pintadas ───────────────────────────────────────────────────────────────────────────────────────────────────
 function ZonaActeck({ modelo, t, onTag }) {
   const z = ZONAS.acteck;
-  const camiones = (modelo?.camiones || []).slice(0, 6);
+  // Andenes: facturas de hoy; si la cuenta falla, la base sigue sin andenes
+  const anden = useMemo(() => { try { return andenesHoy(modelo); } catch { return { andenes: [], resto: 0, total: 0 }; } }, [modelo]);
+  const enAnden = new Set(anden.andenes.map((c) => c.folio));
+  const camiones = (modelo?.camiones || []).filter((c) => !enAnden.has(c?.folio)).slice(0, 6);
   const tocar = (tag) => (e) => { e.stopPropagation(); onTag(tag, { x: e.clientX, y: e.clientY }); };
   const ac = puntoEnZona(z, z.lat, z.lon);
+  const ent = entradaBase(); // guardia y visitas según la hora
+  const ra = z.anguloAnden * Math.PI / 180, dir = [Math.cos(ra), Math.sin(ra)], hacia = [-Math.sin(ra), Math.cos(ra)]; // a lo largo de la avenida / hacia la nave
   return <Visor zona={z}>{(zoom) => <>
     {/* Carros en el Periférico, en ambos sentidos */}
     {Array.from({ length: 16 }, (_, i) => { const ida = i % 2 === 0, r = ida ? z.rutas.periferico : [...z.rutas.periferico].reverse(), q = aLoLargo(r, t * 0.018 + i / 16); return <Carro key={i} x={q.x + (ida ? 12 : -12)} y={q.y + (ida ? -9 : 9)} ang={q.ang} color={['#d8d4cc', '#2f4f7a', '#8c2a22', '#4a4a4a', '#e8e2d2'][i % 5]} />; })}
     {/* Camiones de Acteck: salen del CEDIS por la avenida y toman el Periférico */}
     {camiones.map((c, i) => { const q = aLoLargo(z.rutas.salida, t * 0.012 + i / camiones.length); return <Camion key={c.folio || i} x={q.x} y={q.y} ang={q.ang} escala={1} titulo={c.cliente} onClick={tocar({ tipo: 'camion', folio: c.folio })} />; })}
+    {/* Andenes del CEDIS: cada factura de hoy llega por la avenida, carga con su montacargas y sale */}
+    {anden.andenes.map((c) => {
+      const [sx, sy] = z.andenes[c.anden], fa = faseAnden(t, c.anden), d = fa.estado === 'llega' ? -((1 - fa.f) ** 2) * 260 : fa.estado === 'sale' ? fa.f ** 2 * 260 : 0;
+      const op = fa.estado === 'llega' ? Math.min(1, fa.f * 3) : fa.estado === 'sale' ? Math.min(1, (1 - fa.f) * 3) : 1;
+      const ida = fa.estado === 'carga' ? (Math.sin(fa.f * Math.PI * 8) + 1) / 2 : 0, mk = 14 + ida * 26; // montacargas: de la caja a la nave y de regreso
+      const titulo = `Andén ${c.anden + 1} · ${c.cliente || 'factura'}${c.ciudad ? ` → ${nombreCiudad(c.ciudad)}` : ''}`;
+      return <div key={c.folio} style={{ opacity: op }}>
+        <Camion x={sx + dir[0] * d} y={sy + dir[1] * d} ang={z.anguloAnden} titulo={titulo} onClick={tocar({ tipo: 'camion', folio: c.folio })} />
+        {fa.estado === 'carga' && <Montacargas x={sx - dir[0] * 10 + hacia[0] * mk} y={sy - dir[1] * 10 + hacia[1] * mk} ang={z.anguloAnden - 90} carga={Math.sin(fa.f * Math.PI * 8) < 0} />}
+      </div>;
+    })}
     {/* Peatones por la banqueta de la avenida (ida y vuelta) */}
     {Array.from({ length: 10 }, (_, i) => { const ida = i % 2 === 0, r = ida ? z.rutas.salida.slice(0, 3) : [...z.rutas.salida.slice(0, 3)].reverse(), q = aLoLargo(r, t * 0.004 + i / 10); return <Persona key={`p${i}`} x={q.x + (ida ? 34 : -34)} y={q.y + (ida ? 24 : -24)} color={PLAYERAS[i % PLAYERAS.length]} k={i} paso={Math.floor(t * 4 + i)} />; })}
+    {/* Entrada de la oficina: caseta con guardia (de noche con lámpara) y, en horario, visitas que llegan, se registran y entran */}
+    {(() => {
+      const cx = ac.x + hacia[0] * 22 + dir[0] * 24, cy = ac.y + hacia[1] * 22 + dir[1] * 24, frente = [ac.x + hacia[0] * 40 + dir[0] * 14, ac.y + hacia[1] * 40 + dir[1] * 14];
+      const vigila = tocar({ tipo: 'oficina', titulo: 'Oficina Acteck' });
+      return <>
+        <Caseta x={cx} y={cy} ang={z.anguloAnden} abierta={ent.visitas > 0} />
+        {ent.noche && <div style={{ position: 'absolute', left: cx + hacia[0] * 14, top: cy + hacia[1] * 14 - 10, width: 26, height: 26, transform: 'translate(-50%, -50%)', borderRadius: '50%', background: 'radial-gradient(rgba(255,226,140,.55), rgba(255,226,140,0) 70%)', pointerEvents: 'none' }} />}
+        <Persona x={cx + hacia[0] * 14 + Math.sin(t * 0.4) * 1.5} y={cy + hacia[1] * 14} color="#26324a" k={5} paso={Math.floor(t * 0.7) % 5 === 0 ? 1 : 0} titulo={ent.noche ? 'Guardia · turno de noche' : 'Guardia · entrada de la oficina'} onClick={vigila} />
+        {Array.from({ length: ent.visitas }, (_, i) => {
+          const fv = faseVisita(t, i), ini = [frente[0] - dir[0] * 190, frente[1] - dir[1] * 190];
+          const [px, py] = fv.estado === 'camina' ? [ini[0] + (frente[0] - ini[0]) * fv.f, ini[1] + (frente[1] - ini[1]) * fv.f] : fv.estado === 'registra' ? frente : [frente[0] + (ac.x - frente[0]) * fv.f, frente[1] + (ac.y - frente[1]) * fv.f];
+          const op = fv.estado === 'camina' ? Math.min(1, fv.f * 4) : fv.estado === 'entra' ? Math.min(1, (1 - fv.f) * 3) : 1;
+          return <div key={`v${i}`} style={{ opacity: op }}><Persona x={px - dir[0] * i * 9} y={py - dir[1] * i * 9} color={['#f4f1ea', '#7a4fa0'][i % 2]} k={i + 9} paso={fv.estado === 'registra' ? 0 : Math.floor(t * 4 + i)} titulo={fv.estado === 'registra' ? 'Visita · registrándose con el guardia' : 'Visita a Acteck'} onClick={vigila} /></div>;
+        })}
+      </>;
+    })()}
     {/* El equipo de hoy, afuera de la oficina: nombre al pasar el mouse, toca para abrir la oficina */}
     {(modelo?.oficina?.personas || []).slice(0, 14).map((pe, i) => <Persona key={pe.nombre || i} x={ac.x - 70 + (i % 7) * 16 + Math.sin(t * 0.6 + i) * 2} y={ac.y - 40 + Math.floor(i / 7) * 18} color={PLAYERAS[(i + 2) % PLAYERAS.length]} k={i + 3} paso={Math.floor(t * 1.5 + i) % 4 === 0 ? 1 : 0} titulo={pe.nombre} onClick={tocar({ tipo: 'oficina', titulo: 'Oficina Acteck' })} />)}
     <div style={{ position: 'absolute', left: ac.x - 40, top: ac.y - 150 }}><Etiqueta escala={1 / zoom} onClick={tocar({ tipo: 'oficina', titulo: 'Oficina Acteck' })}>acteck. · Oficina</Etiqueta></div>
     <div style={{ position: 'absolute', left: ac.x + 140, top: ac.y - 40 }}><Etiqueta escala={1 / zoom} onClick={tocar({ tipo: 'cedis', titulo: 'CEDIS' })}>CEDIS · {pesosCorto(modelo?.cedis?.valor)}</Etiqueta></div>
-    {modelo?.ocDetenidas > 0 && <div style={{ position: 'absolute', left: ac.x + 140, top: ac.y - 110 }}><Etiqueta escala={1 / zoom} tono="#e3a13a" onClick={tocar({ tipo: 'cedis', titulo: 'CEDIS' })}>⚠ {plural(modelo.ocDetenidas, 'OC detenida', 'OCs detenidas')}</Etiqueta></div>}
+    {anden.total > 0 && <div style={{ position: 'absolute', left: z.andenes[0][0] - 30, top: z.andenes[0][1] + 70 }}><Etiqueta escala={1 / zoom} tono="#2f5d47" onClick={tocar({ tipo: 'cedis', titulo: 'CEDIS' })}>🚚 Andenes · {plural(anden.total, 'factura de hoy', 'facturas de hoy')}{anden.resto ? ` (${anden.resto} en fila)` : ''}</Etiqueta></div>}
+    {modelo?.ocDetenidas > 0 &&<div style={{ position: 'absolute', left: ac.x + 140, top: ac.y - 110 }}><Etiqueta escala={1 / zoom} tono="#e3a13a" onClick={tocar({ tipo: 'cedis', titulo: 'CEDIS' })}>⚠ {plural(modelo.ocDetenidas, 'OC detenida', 'OCs detenidas')}</Etiqueta></div>}
   </>}</Visor>;
 }
 
@@ -268,13 +400,41 @@ function ZonaManzanillo({ modelo, t, onTag }) {
       // Los más avanzados atracan, cada uno en su muelle; el resto espera fondeado en la bahía (sin encimarse).
       const orden = barcos.map((b, i) => ({ b, i, prog: Math.min(Math.max(Number(b.progreso) || 0, 0), 1) })).sort((x, y) => y.prog - x.prog);
       let mu = 0, fo = 0;
+      const atracan = orden.filter((o) => o.prog >= 0.75).length, ultimo = Math.min(atracan, z.muelles.length) - 1; // el último en atracar repite su llegada
+      const fa = faseAtraque(t), [ex, ey] = z.entradaMar;
       return orden.map(({ b, i, prog }) => {
-        let x, y;
-        if (prog >= 0.75 && mu < z.muelles.length) { [x, y] = z.muelles[mu++]; }
-        else { const [fx, fy] = z.fondeo[fo++ % z.fondeo.length]; x = fx; y = fy + Math.sin(t * 0.7 + i) * 4; }
-        return <Barco key={b.id || i} x={x} y={y} ang={z.anguloMuelle} escala={1.4} titulo={tituloContenedor(b.id)} onClick={tocar({ tipo: 'barco', id: b.id, titulo: tituloContenedor(b.id), barco: b })} />;
+        let x, y, ang = z.anguloMuelle, estela = null;
+        if (prog >= 0.75 && mu < z.muelles.length) {
+          const k = mu, [mx, my] = z.muelles[mu++];
+          [x, y] = [mx, my];
+          if (k === ultimo && fa.estado !== 'atracado') { // llega desde la bocana frenando, deja estela y gira hacia el muelle
+            const rumbo = Math.atan2(my - ey, mx - ex) * 180 / Math.PI, en = (f) => 1 - (1 - f) ** 2;
+            if (fa.estado === 'navega') {
+              const q = en(fa.f); x = ex + (mx - ex) * q; y = ey + (my - ey) * q; ang = rumbo;
+              estela = Array.from({ length: 6 }, (_, j) => { const qj = en(Math.max(0, fa.f - (j + 1) * 0.035)); return { x: ex + (mx - ex) * qj, y: ey + (my - ey) * qj, o: (1 - fa.f * 0.7) * (0.5 - j * 0.07), r: 30 + j * 14 }; });
+            } else ang = anguloEntre(rumbo, z.anguloMuelle, fa.f);
+          }
+        } else { const [fx, fy] = z.fondeo[fo++ % z.fondeo.length]; x = fx; y = fy + Math.sin(t * 0.7 + i) * 4; }
+        return <div key={b.id || i}>
+          {estela && estela.map((e, j) => <div key={j} style={{ position: 'absolute', left: e.x, top: e.y, width: e.r * 2, height: e.r, transform: `translate(-50%, -50%) rotate(${ang}deg)`, borderRadius: '50%', border: '3px solid rgba(255,255,255,.9)', opacity: Math.max(0, e.o), pointerEvents: 'none' }} />)}
+          <Barco x={x} y={y} ang={ang} escala={1.4} titulo={tituloContenedor(b.id)} onClick={tocar({ tipo: 'barco', id: b.id, titulo: tituloContenedor(b.id), barco: b })} />
+        </div>;
       });
     })()}
+    {/* Descarga: con un barco atracado, la grúa baja contenedores de Acteck al muelle y un tractocamión los lleva a su pila */}
+    {barcos.some((b) => Number(b.progreso) >= 0.75) && tarimas.slice(0, 2).map((tm, i) => {
+      const ra = z.anguloMuelle * Math.PI / 180, tierra = [Math.sin(ra), -Math.cos(ra)]; // normal del muelle hacia tierra
+      const [mx, my] = z.muelles[0], q0 = [mx + tierra[0] * 70 + Math.cos(ra) * (i ? 40 : -40), my + tierra[1] * 70 + Math.sin(ra) * (i ? 40 : -40)];
+      const pila = [z.patio[0] - 90 + (i % 4) * 60, z.patio[1] + 70 + Math.floor(i / 4) * 34], fd = faseDescarga(t, i), color = COLORES_CONT[(i * 2) % COLORES_CONT.length];
+      const rumbo = Math.atan2(pila[1] - q0[1], pila[0] - q0[0]) * 180 / Math.PI, en = (f) => (1 - Math.cos(f * Math.PI)) / 2;
+      const [cx, cy] = fd.estado === 'baja' ? q0 : fd.estado === 'lleva' ? [q0[0] + (pila[0] - q0[0]) * en(fd.f), q0[1] + (pila[1] - q0[1]) * en(fd.f)] : pila;
+      const titulo = `${tituloContenedor(tm.id)} · ${fd.estado === 'baja' ? 'bajando del barco' : fd.estado === 'lleva' ? 'rumbo al patio' : 'en su pila'}`;
+      const caja = fd.estado === 'baja' ? [mx + (q0[0] - mx) * fd.f, my + (q0[1] - my) * fd.f - Math.sin(fd.f * Math.PI) * 40] : null; // colgando de la grúa
+      return <div key={`d${tm.id || i}`} style={{ opacity: fd.estado === 'deja' ? Math.min(1, (1 - fd.f) * 2) : 1 }}>
+        <Camion x={cx} y={cy} ang={fd.estado === 'baja' ? z.anguloMuelle + 90 : rumbo} color={fd.estado === 'baja' ? '#9aa3ab' : color} titulo={titulo} onClick={tocar({ tipo: 'barco', id: tm.id, titulo: tituloContenedor(tm.id) })} />
+        {caja && <div style={{ position: 'absolute', left: caja[0], top: caja[1], width: 34, height: 12, background: color, borderTop: '2px solid rgba(255,255,255,.4)', transform: `translate(-50%, -50%) rotate(${z.anguloMuelle + 90}deg)`, boxShadow: '3px 6px 0 rgba(20,30,40,.3)', pointerEvents: 'none' }} />}
+      </div>;
+    })}
     {Array.from({ length: 8 }, (_, i) => <Persona key={`w${i}`} x={z.patio[0] - 120 + (i % 4) * 70 + Math.sin(t * 0.5 + i) * 10} y={z.patio[1] + 150 + Math.floor(i / 4) * 40} color="#ff8a1e" k={i} paso={Math.floor(t * 3 + i)} />)}
     {tarimas.slice(0, 8).map((tm, i) => <Pila key={tm.id || i} x={z.patio[0] - 90 + (i % 4) * 60} y={z.patio[1] + 70 + Math.floor(i / 4) * 34} n={2 + (i % 2)} base={i} titulo={tituloContenedor(tm.id)} onClick={tocar({ tipo: 'barco', id: tm.id, titulo: tituloContenedor(tm.id) })} />)}
     <div style={{ position: 'absolute', left: z.patio[0], top: z.patio[1] }}><Etiqueta escala={1 / zoom} onClick={tocar({ tipo: 'puerto', titulo: 'Puerto de Manzanillo' })}>Acteck en el puerto · {plural(tarimas.length, 'contenedor descargando', 'contenedores descargando')}</Etiqueta></div>
@@ -282,22 +442,88 @@ function ZonaManzanillo({ modelo, t, onTag }) {
   </>}</Visor>;
 }
 
-export default function MapaPintado({ modelo, onTag, onCerrar }) {
-  const [nivel, setNivel] = useState('mexico');
-  const t = useReloj();
-  const boton = (activo) => ({ border: 0, borderRadius: 999, padding: '7px 13px', font: '600 12.5px -apple-system, sans-serif', cursor: 'pointer', background: activo ? '#2f5d47' : PAPEL.crema, color: activo ? '#fff' : PAPEL.texto, boxShadow: '0 2px 10px rgba(0,0,0,.18)' });
+// Transición entre niveles: al entrar se acerca hacia la ficha tocada y se cubre de nubes; el nivel nuevo llega
+// desde un poco más cerca. Al volver a México la zona se aleja y el mapa llega acercado a la ficha y se abre.
+const SALIDA_MS = 420;
+const sinMovimiento = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+// Panel «Acteck hoy» dentro de la vista pintada (4.28.49): las mismas misiones del día de la Ciudad 3D (misionesDelDia);
+// «Ir» lleva a la zona pintada (zonaPintadaDe) y abre la tarjeta. Plegable; si no hay misiones no estorba.
+function PanelHoy({ misiones, onIr }) {
+  const [abierto, setAbierto] = useState(true);
+  const lista = Array.isArray(misiones) ? misiones : [];
+  const punto = (n) => (n === 'rojo' ? '#d0453a' : n === 'ambar' ? '#e39a2c' : '#c9bfa6');
   return (
-    <div style={{ position: 'absolute', inset: 0, zIndex: 15, background: PAPEL.mar }}>
+    <div style={{ position: 'absolute', right: 10, bottom: 28, zIndex: 2, width: 'min(290px, calc(100% - 80px))', maxHeight: '48%', display: 'flex', flexDirection: 'column', background: PAPEL.crema, borderRadius: 14, boxShadow: '0 4px 18px rgba(0,0,0,.22)', font: '12.5px -apple-system, sans-serif', color: PAPEL.texto, overflow: 'hidden' }}>
+      <button type="button" onClick={() => setAbierto((a) => !a)} title={abierto ? 'Plegar' : 'Ver las misiones del día'} style={{ border: 0, background: 'transparent', padding: '8px 12px', display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', font: '700 10.5px -apple-system, sans-serif', letterSpacing: '.08em', textTransform: 'uppercase', color: '#2f5d47' }}>
+        <span style={{ flex: 1, textAlign: 'left' }}>Acteck hoy{lista.length ? ` · ${lista.length}` : ''}</span><span aria-hidden>{abierto ? '▾' : '▸'}</span>
+      </button>
+      {abierto && <div style={{ overflowY: 'auto', padding: '0 12px 8px' }}>
+        {lista.length ? lista.map((mi, i) => (
+          <div key={mi.id || i} style={{ display: 'flex', alignItems: 'baseline', gap: 6, padding: '5px 0', borderTop: i ? '1px solid #e6dcc4' : 0, opacity: mi.hecha ? .55 : 1 }}>
+            <i style={{ width: 7, height: 7, borderRadius: 4, flex: 'none', background: punto(mi.nivel) }} />
+            <span style={{ flex: 1 }}>{mi.icono ? `${mi.icono} ` : ''}{mi.texto}</span>
+            {(mi.ir || mi.tarjeta) && <button type="button" onClick={(e) => onIr(mi, e)} title="Ir a la zona y abrir su tarjeta" style={{ flex: 'none', border: '1px solid #cfc496', background: '#fbf7e6', color: '#2f5d47', borderRadius: 8, padding: '1px 9px', font: '600 11.5px -apple-system, sans-serif', cursor: 'pointer' }}>Ir</button>}
+          </div>)) : <div style={{ color: '#8a7d66', padding: '2px 0 4px' }}>Sin pendientes por ahora.</div>}
+      </div>}
+    </div>
+  );
+}
+
+export default function MapaPintado({ modelo, onTag, onCerrar, misiones, barra }) {
+  const [nivel, setNivel] = useState('mexico');
+  const [salida, setSalida] = useState(null); // { tipo: 'acercar' | 'alejar', o: 'x% y%' } mientras se va el nivel actual
+  const [llegada, setLlegada] = useState(null); // igual, durante el primer cuadro del nivel nuevo
+  const caja = useRef(null); const origenes = useRef({}); const reloj = useRef(null);
+  const t = useReloj();
+  useEffect(() => () => clearTimeout(reloj.current), []);
+  useEffect(() => { // el nivel nuevo se pinta ya escalado y en el siguiente cuadro se suelta hacia su tamaño normal
+    if (!llegada) return undefined; // temporizador (no rAF): con la pestaña oculta el nivel igual queda en su tamaño normal
+    const k = setTimeout(() => setLlegada(null), 50);
+    return () => clearTimeout(k);
+  }, [llegada]);
+  const ir = (dest, e) => {
+    if (dest === nivel || salida) return;
+    const r = caja.current?.getBoundingClientRect(), tipo = dest === 'mexico' ? 'alejar' : 'acercar';
+    if (tipo === 'acercar' && e?.clientX != null && r?.width) origenes.current[dest] = `${((e.clientX - r.left) / r.width * 100).toFixed(1)}% ${((e.clientY - r.top) / r.height * 100).toFixed(1)}%`;
+    const o = tipo === 'acercar' ? (origenes.current[dest] || '50% 50%') : (origenes.current[nivel] || '50% 50%');
+    if (sinMovimiento()) { setNivel(dest); return; }
+    setSalida({ tipo, o });
+    clearTimeout(reloj.current);
+    reloj.current = setTimeout(() => { setNivel(dest); setSalida(null); setLlegada({ tipo, o }); }, SALIDA_MS);
+  };
+  const escena = salida
+    ? { transformOrigin: salida.tipo === 'acercar' ? salida.o : '50% 50%', transform: `scale(${salida.tipo === 'acercar' ? 2.4 : .7})`, opacity: 0, transition: `transform ${SALIDA_MS}ms ease-in, opacity ${SALIDA_MS}ms ease-in` }
+    : llegada
+      ? { transformOrigin: llegada.o, transform: `scale(${llegada.tipo === 'acercar' ? 1.3 : 2})`, opacity: .4, transition: 'none' }
+      : { transformOrigin: '50% 50%', transform: 'none', opacity: 1, transition: 'transform 700ms cubic-bezier(.2,.7,.3,1), opacity 400ms ease-out' };
+  // «Ir» de misiones y recursos: vuela a la zona pintada que toca y abre la tarjeta (si ya estás ahí, sólo la tarjeta)
+  const irDestino = (mi, e) => {
+    try {
+      const dest = zonaPintadaDe(mi?.ir, mi?.tarjeta); ir(dest, e);
+      const tag = mi?.tarjeta || (mi?.ir?.tipo && mi.ir.tipo !== 'punto' && mi.ir.tipo !== 'mapa' ? mi.ir : null);
+      if (tag) setTimeout(() => onTag(tag, null), dest === nivel ? 0 : SALIDA_MS + 120);
+    } catch (err) { console.warn('[ciudad] ir desde la vista pintada', err); }
+  };
+  const tactil = useMemo(esTactil, []);
+  const boton = (activo) => ({ border: 0, borderRadius: 999, padding: tactil ? '11px 16px' : '7px 13px', minHeight: tactil ? 44 : undefined, font: `600 ${tactil ? 14.5 : 12.5}px -apple-system, sans-serif`, touchAction: 'manipulation', cursor: 'pointer', background: activo ? '#2f5d47' : PAPEL.crema, color: activo ? '#fff' : PAPEL.texto, boxShadow: '0 2px 10px rgba(0,0,0,.18)' });
+  return (
+    <div ref={caja} style={{ position: 'absolute', inset: 0, zIndex: 15, background: salida ? '#eef3f5' : PAPEL.mar, transition: 'background 300ms', overflow: 'hidden' }}>
       <Nubes key={nivel} />
-      {nivel === 'mexico' && <Mexico modelo={modelo} t={t} onTag={onTag} irZona={setNivel} />}
-      {nivel === 'acteck' && <ZonaActeck modelo={modelo} t={t} onTag={onTag} />}
-      {nivel === 'manzanillo' && <ZonaManzanillo modelo={modelo} t={t} onTag={onTag} />}
+      <div style={{ position: 'absolute', inset: 0, ...escena, pointerEvents: salida ? 'none' : 'auto' }}>
+        {nivel === 'mexico' && <Mexico modelo={modelo} t={t} onTag={onTag} irZona={ir} />}
+        {nivel === 'acteck' && <ZonaActeck modelo={modelo} t={t} onTag={onTag} />}
+        {nivel === 'manzanillo' && <ZonaManzanillo modelo={modelo} t={t} onTag={onTag} />}
+        <SombrasNubes t={t} />
+      </div>
       <div style={{ position: 'absolute', left: 12, top: 12, display: 'flex', gap: 6, flexWrap: 'wrap', zIndex: 2 }}>
-        <button type="button" style={boton(nivel === 'mexico')} onClick={() => setNivel('mexico')}>🗺 México</button>
-        <button type="button" style={boton(nivel === 'acteck')} onClick={() => setNivel('acteck')}>🏠 Base</button>
-        <button type="button" style={boton(nivel === 'manzanillo')} onClick={() => setNivel('manzanillo')}>⚓ Manzanillo</button>
+        <button type="button" style={boton(nivel === 'mexico')} onClick={() => ir('mexico')}>🗺 México</button>
+        <button type="button" style={boton(nivel === 'acteck')} onClick={() => ir('acteck')}>🏠 Base</button>
+        <button type="button" style={boton(nivel === 'manzanillo')} onClick={() => ir('manzanillo')}>⚓ Manzanillo</button>
         <button type="button" style={boton(false)} onClick={onCerrar} title="Volver a la Ciudad 3D de antes">Vista 3D</button>
       </div>
+      {barra && !salida && barra((destino) => irDestino({ ir: destino }))}
+      {!salida && <PanelHoy misiones={misiones} onIr={irDestino} />}
       <div style={{ position: 'absolute', right: 10, bottom: 8, font: '11px -apple-system, sans-serif', color: '#fff', textShadow: '0 1px 2px #000', zIndex: 2 }}>{nivel === 'mexico' ? 'Acteck Ciudad' : 'Imagen pintada a partir de Map data ©Google'}</div>
     </div>
   );
