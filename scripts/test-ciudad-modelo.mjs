@@ -5377,3 +5377,13 @@ test('Etapa 9 · atraque en Manzanillo: navega, gira y queda atracado; ángulo p
   assert.equal(anguloEntre(10, 20, 9), 20);
   assert.equal(anguloEntre(null, 'x', 0.5), 0);
 });
+
+test('Etapa 9 · descarga en Manzanillo: baja, lleva y deja, desfasados', () => {
+  const { faseDescarga } = MODELO;
+  assert.deepEqual(faseDescarga(0, 0, 30), { estado: 'baja', f: 0 });
+  assert.equal(faseDescarga(12, 0, 30).estado, 'lleva');
+  assert.equal(faseDescarga(27, 0, 30).estado, 'deja');
+  assert.equal(faseDescarga(0, 1, 30).estado, 'lleva');
+  assert.equal(faseDescarga(NaN).estado, 'baja');
+  assert.ok(faseDescarga(-4, 3).f >= 0 && faseDescarga(-4, 3).f <= 1);
+});

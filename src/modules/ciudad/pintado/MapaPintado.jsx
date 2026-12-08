@@ -8,7 +8,7 @@
 // Todo lo tocable abre la tarjeta de siempre (tarjetaDe en modelo.js) con onTag(tag, {x, y}).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import MEXICO from '../../comercial/sellout/mexico-estados.json';
-import { CIUDADES, aPx, nombreCiudad, tituloContenedor, plural, pesosCorto, cuotaRitmo, CAPA_TONOS, andenesHoy, faseAnden, entradaBase, faseVisita, faseAtraque, anguloEntre } from '../modelo';
+import { CIUDADES, aPx, nombreCiudad, tituloContenedor, plural, pesosCorto, cuotaRitmo, CAPA_TONOS, andenesHoy, faseAnden, entradaBase, faseVisita, faseAtraque, anguloEntre, faseDescarga } from '../modelo';
 import { ZONAS, puntoEnZona } from './zonas';
 
 const PAPEL = { mar: '#5f8fa6', marClaro: '#7aa6ba', tierra: '#eadcb9', borde: '#b89c6c', texto: '#3a2f25', crema: 'rgba(255,253,248,.95)' };
@@ -394,6 +394,20 @@ function ZonaManzanillo({ modelo, t, onTag }) {
         </div>;
       });
     })()}
+    {/* Descarga: con un barco atracado, la grúa baja contenedores de Acteck al muelle y un tractocamión los lleva a su pila */}
+    {barcos.some((b) => Number(b.progreso) >= 0.75) && tarimas.slice(0, 2).map((tm, i) => {
+      const ra = z.anguloMuelle * Math.PI / 180, tierra = [Math.sin(ra), -Math.cos(ra)]; // normal del muelle hacia tierra
+      const [mx, my] = z.muelles[0], q0 = [mx + tierra[0] * 70 + Math.cos(ra) * (i ? 40 : -40), my + tierra[1] * 70 + Math.sin(ra) * (i ? 40 : -40)];
+      const pila = [z.patio[0] - 90 + (i % 4) * 60, z.patio[1] + 70 + Math.floor(i / 4) * 34], fd = faseDescarga(t, i), color = COLORES_CONT[(i * 2) % COLORES_CONT.length];
+      const rumbo = Math.atan2(pila[1] - q0[1], pila[0] - q0[0]) * 180 / Math.PI, en = (f) => (1 - Math.cos(f * Math.PI)) / 2;
+      const [cx, cy] = fd.estado === 'baja' ? q0 : fd.estado === 'lleva' ? [q0[0] + (pila[0] - q0[0]) * en(fd.f), q0[1] + (pila[1] - q0[1]) * en(fd.f)] : pila;
+      const titulo = `${tituloContenedor(tm.id)} · ${fd.estado === 'baja' ? 'bajando del barco' : fd.estado === 'lleva' ? 'rumbo al patio' : 'en su pila'}`;
+      const caja = fd.estado === 'baja' ? [mx + (q0[0] - mx) * fd.f, my + (q0[1] - my) * fd.f - Math.sin(fd.f * Math.PI) * 40] : null; // colgando de la grúa
+      return <div key={`d${tm.id || i}`} style={{ opacity: fd.estado === 'deja' ? Math.min(1, (1 - fd.f) * 2) : 1 }}>
+        <Camion x={cx} y={cy} ang={fd.estado === 'baja' ? z.anguloMuelle + 90 : rumbo} color={fd.estado === 'baja' ? '#9aa3ab' : color} titulo={titulo} onClick={tocar({ tipo: 'barco', id: tm.id, titulo: tituloContenedor(tm.id) })} />
+        {caja && <div style={{ position: 'absolute', left: caja[0], top: caja[1], width: 34, height: 12, background: color, borderTop: '2px solid rgba(255,255,255,.4)', transform: `translate(-50%, -50%) rotate(${z.anguloMuelle + 90}deg)`, boxShadow: '3px 6px 0 rgba(20,30,40,.3)', pointerEvents: 'none' }} />}
+      </div>;
+    })}
     {Array.from({ length: 8 }, (_, i) => <Persona key={`w${i}`} x={z.patio[0] - 120 + (i % 4) * 70 + Math.sin(t * 0.5 + i) * 10} y={z.patio[1] + 150 + Math.floor(i / 4) * 40} color="#ff8a1e" k={i} paso={Math.floor(t * 3 + i)} />)}
     {tarimas.slice(0, 8).map((tm, i) => <Pila key={tm.id || i} x={z.patio[0] - 90 + (i % 4) * 60} y={z.patio[1] + 70 + Math.floor(i / 4) * 34} n={2 + (i % 2)} base={i} titulo={tituloContenedor(tm.id)} onClick={tocar({ tipo: 'barco', id: tm.id, titulo: tituloContenedor(tm.id) })} />)}
     <div style={{ position: 'absolute', left: z.patio[0], top: z.patio[1] }}><Etiqueta escala={1 / zoom} onClick={tocar({ tipo: 'puerto', titulo: 'Puerto de Manzanillo' })}>Acteck en el puerto · {plural(tarimas.length, 'contenedor descargando', 'contenedores descargando')}</Etiqueta></div>

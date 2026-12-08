@@ -4075,6 +4075,15 @@ export function faseAtraque(t, periodo = 60) {
   if (u < 0.55) return { estado: 'gira', f: (u - 0.4) / 0.15 };
   return { estado: 'atracado', f: (u - 0.55) / 0.45 };
 }
+// Etapa 9 (4.28.48): descarga en Manzanillo pintado. Ciclo de cada contenedor de Acteck: la grúa lo baja del barco al
+// muelle (20 %), un tractocamión lo lleva a su pila del patio (60 %) y lo deja (20 %). Desfasados para no ir juntos.
+export function faseDescarga(t, i = 0, periodo = 30) {
+  const n = Number(t), p = Number(periodo) > 0 ? Number(periodo) : 30;
+  const u = ((((Number.isFinite(n) ? n : 0) / p + (Number(i) || 0) * 0.5) % 1) + 1) % 1;
+  if (u < 0.2) return { estado: 'baja', f: u / 0.2 };
+  if (u < 0.8) return { estado: 'lleva', f: (u - 0.2) / 0.6 };
+  return { estado: 'deja', f: (u - 0.8) / 0.2 };
+}
 export function anguloEntre(a, b, f) {
   const d = ((((Number(b) || 0) - (Number(a) || 0)) % 360) + 540) % 360 - 180, k = Math.min(Math.max(Number(f) || 0, 0), 1);
   return (Number(a) || 0) + d * k;
