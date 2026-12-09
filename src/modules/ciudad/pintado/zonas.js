@@ -6,7 +6,7 @@ const PPM = 4, AZ = 36 * Math.PI / 180, EL = 45 * Math.PI / 180, T = 1024;
 
 export const ZONAS = {
   acteck: {
-    nombre: 'Acteck · Industrial Los Belenes, Zapopan', imagen: '/ciudad/mapas/acteck.webp', miniatura: '/ciudad/mapas/acteck-2x.webp',
+    nombre: 'Acteck · Industrial Los Belenes, Zapopan', imagen: '/ciudad/mapas/acteck.webp', calles: '/ciudad/mapas/acteck-calles.json', miniatura: '/ciudad/mapas/acteck-2x.webp',
     lat: 20.73884, lon: -103.38790, r0: -2, c0: -2, ancho: 4096, alto: 4096, inicio: [2048, 2048], fondo: '#c9b58c',
     rutas: {
       // Avenida frente a las bodegas → Periférico Norte rumbo al sureste
@@ -31,5 +31,7 @@ export function puntoEnZona(z, lat, lon) {
   const Rn = a / Math.sqrt(1 - e2 * s * s), Rm = Rn * (1 - e2) / (1 - e2 * s * s);
   const E = (lon - z.lon) * Math.PI / 180 * Rn * Math.cos(la), N = (lat - z.lat) * Math.PI / 180 * Rm;
   const u = E * Math.cos(AZ) + N * Math.sin(AZ), v = -E * Math.sin(AZ) + N * Math.cos(AZ);
-  return { x: u * PPM - z.c0 * T, y: -(v * Math.sin(EL)) * PPM - z.r0 * T };
+  // La captura (scripts/ciudad/pintado/captura.html) mira hacia el sur: la imagen sale girada 180° contra el marco
+  // Este/Norte, por eso -u y +v (comprobado contra las calles de OpenStreetMap, 4.28.55).
+  return { x: -u * PPM - z.c0 * T, y: (v * Math.sin(EL)) * PPM - z.r0 * T };
 }
