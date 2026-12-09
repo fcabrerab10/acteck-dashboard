@@ -21,8 +21,7 @@ import { MESES, PROPIOS, OTROS_KEY, OCASIONAL, agregarClientes, filaOtros, aplan
 import { money, moneyFull, int, pct, signo, toneDe, toneCanal, labelCanal } from './analisis/formato';
 import DrillCliente from './analisis/DrillCliente';
 import PaginaCliente from './analisis/PaginaCliente';
-import { QuienSeMuevePanel, LlamarHoyPanel } from './analisis/RitmoPanels';
-import { useSellInDiaCartera } from './analisis/useAnalisisData';
+import { useMensual } from './sellout/datos';
 
 const MODOS = [{ id: 'mes', label: 'Mes' }, { id: 'ytd', label: 'YTD' }];
 const ORIGENES = [{ id: 'todos', label: 'Todos' }, { id: 'propios', label: 'Propios' }, { id: 'erp', label: 'ERP' }];
@@ -65,10 +64,18 @@ export default function AnalisisClientesGlobal({ inicial = null }) {
   const mesAuto = useMemo(() => ultimoMesConVenta(rows || [], anio) || (anio === hoy.getFullYear() ? hoy.getMonth() + 1 : 12), [rows, anio]);
   const mesMax = mesSel && mesSel <= mesAuto ? mesSel : mesAuto;
   const agg = useMemo(() => agregarClientes(rows || [], anio, mesMax, modo), [rows, anio, mesMax, modo]);
-  const diario = useSellInDiaCartera(true);
-  // Hooks ANTES del return de la página del cliente (si van después, React #300 al abrirla · 3.95.2).
-  const nombresClientes = useMemo(() => new Map(agg.clientes.map((c) => [c.cliente, { nombre: c.nombre, canal: c.canal }])), [agg.clientes]);
-  const clientesRecurrentes = useMemo(() => new Set(agg.clientes.filter((c) => !c.ocasional).map((c) => c.cliente)), [agg.clientes]);
+  // Sell out ÷ sell in de las cuentas que reportan (v5 · 2026-12-08): en Mes, el último mes con sell out ≤ el elegido.
+  const { data: mensualSO = [] } = useMensual(anio);
+  const soSi = useMemo(() => {
+    // El mes en curso trae pocas cuentas cargadas: en Mes se usa el último mes cerrado.
+    const topeMes = modo === 'mes' && anio === hoy.getFullYear() && mesMax === hoy.getMonth() + 1 ? mesMax - 1 : mesMax;
+    const del = mensualSO.filter((r) => Number(r.anio) === anio && Number(r.mes) <= topeMes && Number(r.importe) > 0);
+    const ult = del.reduce((m, r) => Math.max(m, Number(r.mes)), 0);
+    const usa = modo === 'mes' ? del.filter((r) => Number(r.mes) === ult) : del;
+    const con = usa.filter((r) => Number(r.sell_in) > 0);
+    const so = con.reduce((t, r) => t + Number(r.importe), 0), si = con.reduce((t, r) => t + Number(r.sell_in), 0);
+    return { razon: si > 0 ? so / si : null, so, cuentas: new Set(con.map((r) => r.cuenta)).size, etiqueta: !ult ? 'sin datos' : modo === 'mes' ? MESES[ult - 1] : `ene–${MESES[ult - 1].toLowerCase()}` };
+  }, [mensualSO, anio, mesMax, modo]);
   const global = useMemo(() => {
     const r = rows || [];
     const tm = totalesMensuales(r);
@@ -253,9 +260,11 @@ export default function AnalisisClientesGlobal({ inicial = null }) {
           ? <KpiCard medida={tooltip('pct_muc')} eyebrow={`Margen real · YTD ${anio}`} badge={global.margenYtd != null && global.margenYtdPrev != null ? { l: `${signo(global.margenYtd - global.margenYtdPrev)} pp`, tone: toneDe(global.margenYtd - global.margenYtdPrev) } : undefined}
               big={pct(global.margenYtd)} bigSmall={<>utilidad <Monto v={global.ytd.utilidad_comercial} chico /></>} sub={`${anio - 1}: ${pct(global.margenYtdPrev)} · antes de NC y bonif. ${pct(global.mcYtd)}`} />
           : <KpiCard eyebrow="Margen · YTD" big="—" bigSmall="sensible" sub={sensibleTip} />}
-        {cartera && <KpiCard eyebrow="En riesgo" badge={{ l: 'bajan más de 30 %', tone: cartera.riesgo > 0 ? 'red' : 'green' }} big={int(cartera.riesgo)} bigColor={cartera.riesgo > 0 ? theme.red : undefined}
-          sub={`de ${int(cartera.conVentaAnio)} clientes con venta en el año · contra ${anio - 1} a mismo día`} />}
-        {cartera && <KpiCard eyebrow={`Nuevos en ${anio}`} badge={{ l: 'sin compra el año anterior', tone: 'blue' }} big={int(cartera.nuevos)} sub={cartera.nuevos ? <><Monto v={cartera.nuevosMonto} /> acumulado</> : 'ninguno todavía'} />}
+        <KpiCard eyebrow={`Cuota de la cartera · ${periodoLbl}`} big={totales.pctCuota == null ? '—' : pct(totales.pctCuota, 0)}
+          bigColor={totales.pctCuota == null ? undefined : totales.pctCuota >= 100 ? theme.green : totales.pctCuota >= 85 ? theme.orange : theme.red}
+          sub={`${int(totales.clientesEnCuota)} de ${int(totales.clientesConCuota)} clientes en cuota`} />
+        <KpiCard eyebrow={`Sell out ÷ sell in · ${soSi.etiqueta}`} big={soSi.razon == null ? '—' : soSi.razon.toFixed(2)} bigSmall={soSi.razon == null ? undefined : 'veces'}
+          sub={soSi.cuentas ? <>{int(soSi.cuentas)} cuentas reportan · vendieron <Monto v={soSi.so} /></> : 'sin sell out cargado'} />
       </div>
 
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -293,12 +302,9 @@ export default function AnalisisClientesGlobal({ inicial = null }) {
                 ]} />
             </div>
           )
-          : <DrillCliente cliente={r} anio={anio} mesMax={mesMax} modo={modo} verSensible={verSensible} alertas={alertas} vista="preview" onAbrir={(c) => setPaginaCliente(c.cliente)} />
+          : <DrillCliente cliente={r} anio={anio} mesMax={mesMax} modo={modo} verSensible={verSensible} alertas={alertas} vista="preview" cuotas={cuotas} onAbrir={(c) => setPaginaCliente(c.cliente)} />
         )} />
 
-      {/* Quién se mueve · A quién llamar hoy (2026-10-08): sustituyen al Pareto y al Comparador. */}
-      <QuienSeMuevePanel diario={diario.data} cargando={diario.isLoading} nombres={nombresClientes} hoy={hoy} solo={clientesRecurrentes} onAbrir={(c) => setPaginaCliente(c)} />
-      <LlamarHoyPanel diario={diario.data} cargando={diario.isLoading} nombres={nombresClientes} hoy={hoy} solo={clientesRecurrentes} onAbrir={(c) => setPaginaCliente(c)} />
     </div>
   );
 }

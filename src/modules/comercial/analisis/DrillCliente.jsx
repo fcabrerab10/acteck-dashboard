@@ -19,13 +19,15 @@ import { useApoyoCliente } from '../sellin/datos';
 import { useMensual } from '../sellout/datos';
 import { semanasInventario } from '../sellout/calculo';
 import Monto, { CajaMonto } from '../../../components/kit/Monto';
+import SieteCifras from './SieteCifras';
+import { cifrasCliente } from './pagina';
 import { agruparApoyo, totalesApoyo, factBruta, pctSobre } from '../sellin/apoyo';
 
 const SEV_TONE = { critica: 'red', alta: 'orange', media: 'yellow', info: 'gray' };
 
 // vista 'preview' (fila expandida de la tabla, 2026-10-01): sell out resumido, KPIs, tendencia, categorías y top 5
 // SKUs + botón «Ver página completa»; vista 'completa' (pestaña Resumen de PaginaCliente): todo, con top 10, apoyo y alertas.
-export default function DrillCliente({ cliente, anio, mesMax, modo, verSensible, alertas = [], vista = 'preview', onAbrir }) {
+export default function DrillCliente({ cliente, anio, mesMax, modo, verSensible, alertas = [], vista = 'preview', onAbrir, cuotas = null }) {
   const completa = vista === 'completa';
   const { theme } = useTheme();
   const accent = theme.accent || '#007AFF', green = theme.green || '#34C759';
@@ -83,37 +85,11 @@ export default function DrillCliente({ cliente, anio, mesMax, modo, verSensible,
 
   // Vista previa (opción A, 2026-10-01): una sola tira con las 6 cifras que importan + trazo de 12 meses + botón.
   if (!completa) {
-    const periodo = modo === 'mes' ? `${MESES[mesMax - 1]} ${anio}` : `ene–${MESES[mesMax - 1].toLowerCase()} ${anio}`;
-    const yoyCur = cliente.yoy;
-    // Venta neta (ya sin notas de crédito ni bonificaciones) y margen real sobre ella · 2026-12-07.
-    const yoyYtd = cliente.ytdPrev?.venta_neta > 0 ? ((cliente.ytd.venta_neta - cliente.ytdPrev.venta_neta) / cliente.ytdPrev.venta_neta) * 100 : null;
-    // Sell out: último mes con venta (≤ mes elegido) de v_sellout_cuenta_mes; inventario y semanas si la fuente lo trae.
-    const so = cuentaSellOut ? mensualSO.filter((r) => r.cuenta === cuentaSellOut && N(r.anio) === anio && N(r.mes) <= mesMax && N(r.importe) > 0).sort((a, b) => N(b.mes) - N(a.mes))[0] : null;
-    const soSi = so && N(so.sell_in) > 0 ? (N(so.importe) / N(so.sell_in)) * 100 : null;
-    const pz3m = so ? mensualSO.filter((r) => r.cuenta === cuentaSellOut && idxMes(N(r.anio), N(r.mes)) >= idxMes(N(so.anio), N(so.mes)) - 3 && idxMes(N(r.anio), N(r.mes)) < idxMes(N(so.anio), N(so.mes))).reduce((s, r) => s + N(r.cantidad), 0) : 0;
-    const semInv = so && so.inv_piezas != null ? semanasInventario(N(so.inv_piezas), pz3m) : null;
-    const Cifra = ({ k, v, s, color }) => (
-      <div style={{ minWidth: 0 }}>
-        <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 8.5, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: theme.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{k}</div>
-        <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 15, fontWeight: 700, letterSpacing: '-0.01em', fontVariantNumeric: 'tabular-nums', color: theme.text, lineHeight: 1.2 }}>{v}</div>
-        {s != null && <div style={{ fontSize: 9.5, color: color || theme.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s}</div>}
-      </div>
-    );
-    const tono = (v) => (v == null ? undefined : v >= 0 ? green : theme.red);
+    // v5 (2026-12-08): las siete cifras que pidió Fernando, en cuadros de relleno suave y sin líneas.
+    const cifras = cifrasCliente({ cliente, anio, mesMax, cuotas, mensualSO, cuenta: cuentaSellOut });
     return (
-      <div style={{ padding: '10px 14px', background: theme.mode === 'dark' ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.015)', display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', fontFamily: TYPO.fontText }}>
-        {/* Las cifras se reparten solas; el trazo y el botón van aparte con su ancho (en el Duo el botón quedaba recortado dentro de una celda de 104 px). */}
-        <CajaMonto style={{ flex: '1 1 440px', minWidth: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(104px, 1fr))', gap: 12, alignItems: 'center' }}>
-        <Cifra k={`Venta neta ${periodo}`} v={<Monto v={cliente.cur.venta_neta} />} s={yoyCur != null ? `${signo(yoyCur, 0)} vs ${anio - 1}` : `sin ${anio - 1}`} color={tono(yoyCur)} />
-        <Cifra k={`YTD ${anio}`} v={<Monto v={cliente.ytd.venta_neta} />} s={yoyYtd != null ? `${signo(yoyYtd, 0)} vs ${anio - 1}` : `sin ${anio - 1}`} color={tono(yoyYtd)} />
-        <Cifra k={`Cuota ${modo === 'mes' ? MESES[mesMax - 1] : 'YTD'}`} v={cliente.cuota == null ? '—' : pct(cliente.pctCuota, 0)} s={cliente.cuota != null ? `de ${moneyFull(cliente.cuota)}` : 'sin cuota cargada'} />
-        <Cifra k={so ? `Sell out ${MESES[N(so.mes) - 1]}` : 'Sell out'} v={so ? <Monto v={N(so.importe)} /> : '—'} s={so ? (soSi != null ? `SO/SI ${pct(soSi, 0)}` : 'sin sell in ese mes') : cuentaSellOut ? 'sin venta este año' : 'no reporta'} />
-        <Cifra k="Inventario" v={so && so.inv_piezas != null ? `${int(N(so.inv_piezas))} pz` : '—'} s={so && so.inv_piezas != null ? (semInv != null ? `${semInv.toFixed(1)} semanas` : 'sin ritmo') : 'no reporta'} />
-        {verSensible
-          ? <Cifra k="Margen real · YTD" v={pct(margenDe(cliente.ytd))} s={`antes de NC y bonif. ${pct(mcDe(cliente.ytd))}`} />
-          : <Cifra k="Última compra" v={cliente.ultimaCompra ? `${MESES[cliente.ultimaCompra.mes - 1]} ${String(cliente.ultimaCompra.anio).slice(2)}` : '—'} s={`${cliente.mesesCompra12} de 12 meses con compra`} />}
-        </CajaMonto>
-        <div title="Venta neta · últimos 12 meses" style={{ flex: '0 0 110px' }}><GraficaLineas mini alto={38} datos={serie.map((d) => ({ x: d.label, v: d.venta_neta }))} series={[{ key: 'v', label: 'Venta neta', tipo: 'principal' }]} formato={money} /></div>
+      <div style={{ padding: '8px 10px 10px', display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', fontFamily: TYPO.fontText }}>
+        <SieteCifras chico cifras={cifras} anio={anio} verSensible={verSensible} style={{ flex: '1 1 520px' }} />
         {onAbrir && <span style={{ flex: '0 0 auto', marginLeft: 'auto' }}><Boton primario icon={ArrowUpRight} onClick={(e) => { e.stopPropagation(); onAbrir(cliente); }}>Ver página completa</Boton></span>}
       </div>
     );

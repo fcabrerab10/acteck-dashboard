@@ -98,11 +98,13 @@ test('Fila del celular: un renglón con dinero baja de renglón; una descripció
 test('las tarjetas principales de la web pasan el número, no el texto abreviado', () => {
   for (const [ruta, minimo] of [
     ['src/modules/general/Inicio.jsx', 5], ['src/modules/comercial/SellInCliente.jsx', 4], ['src/modules/comercial/SellOutGlobal.jsx', 2],
-    ['src/modules/comercial/AnalisisClientesGlobal.jsx', 2], ['src/modules/comercial/analisis/PaginaCliente.jsx', 2], ['src/modules/comercial/HomeClienteV3.jsx', 3],
+    ['src/modules/comercial/AnalisisClientesGlobal.jsx', 2], ['src/modules/comercial/HomeClienteV3.jsx', 3],
   ]) {
     const n = (leer(ruta).match(/\bmonto[=:]/g) || []).length;
     assert.ok(n >= minimo, `${ruta}: ${n} cifras con monto (mínimo ${minimo})`);
   }
+  // Página del cliente v5: sus cifras viven en SieteCifras (drill y página) y pasan por <Monto>.
+  assert.ok((leer('src/modules/comercial/analisis/SieteCifras.jsx').match(/<Monto v=/g) || []).length >= 5);
   for (const f of ['SellInClienteV2', 'SellInPcel', 'SellInDicotech', 'SellOutClienteV2', 'SellOutPcel', 'SellOutDicotech']) {
     assert.match(leer(`src/modules/comercial/${f}.jsx`), /<Monto v=\{/, `${f} usa Monto en su hero y sus tarjetas`);
   }
