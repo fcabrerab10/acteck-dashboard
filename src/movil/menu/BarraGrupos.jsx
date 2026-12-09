@@ -16,8 +16,8 @@ import { useResaltadoDeslizante } from '../../components/nav/Resaltado';
 import { ALTO_BARRA } from '../nav';
 
 const ENTRADAS = [
-  { id: 'inicio',             label: 'Inicio',    icon: LayoutGrid,    grupos: ['inicio'] },
-  { id: 'agenda',             label: 'Agenda',    icon: CalendarCheck, grupos: [], pagina: 'agenda' },
+  // Cabina (5.0.0): una sola entrada para el negocio y la Agenda (antes Inicio y Agenda por separado).
+  { id: 'inicio',             label: 'Cabina',    icon: LayoutGrid,    grupos: ['inicio'] },
   { id: 'direccionGeneral',   label: 'General',   icon: Landmark,   grupos: ['direccionGeneral'] },
   { id: 'direccionComercial', label: 'Comercial', icon: Briefcase,  grupos: ['direccionComercial'] },
   { id: 'clientesPropios',    label: 'Clientes',  icon: Users,      grupos: ['clientesPropios'] },
@@ -57,7 +57,7 @@ export default function BarraGrupos({ arbol, activo, onEntrada, perfil, badgeAge
       {res.pastilla}
       {entradas.map(({ id, label, icon: Icon }) => {
         const on = activo === id;
-        const badge = id === 'agenda' ? Number(badgeAgenda) || 0 : 0;
+        const badge = id === 'inicio' ? Number(badgeAgenda) || 0 : 0;
         return (
           <button key={id} ref={res.refItem(id)} type="button" onClick={() => onEntrada(id)} aria-current={on ? 'page' : undefined} aria-label={label}
             style={{

@@ -6,7 +6,8 @@ import React, { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'rea
 import { AlertTriangle, CalendarCheck, Check, CalendarClock, Sparkles, Play, Pause } from 'lucide-react';
 import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
-import { puedeVerPaginaGlobal, puedeEditarPestanaGlobal } from '../../../lib/permisos';
+import { puedeVerPaginaGlobal, puedeEditarPestanaGlobal, puedeVerInicio, puedeVerSensible } from '../../../lib/permisos';
+import FranjaCabina from '../../../modules/general/cabina/FranjaCabina';
 import { Cargando, Pill } from '../../../components/kit';
 import { useAgenda5, completarItem, crearDesdeCaptura, moverA, posponer, triage, descartar, cronometro, guardarRegistroDia, guardarCheckin } from '../../../modules/agenda5/datos';
 import { hoyDe, bandejaDe, pendientesDe, conteosMes, isoDia, sumarDias, fmtMin, fmtHora, fraseHoy, esDe, abierto } from '../../../modules/agenda5/calculo';
@@ -50,7 +51,7 @@ const MESES_C = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 
 const lunesDe = (iso) => { const d = new Date(`${iso}T12:00:00`); return isoDia(sumarDias(d, -((d.getDay() + 6) % 7))); };
 const TONO = { fecha: ['rgba(10,132,255,0.14)', '#0A84FF'], hora: ['rgba(10,132,255,0.14)', '#0A84FF'], duracion: ['rgba(10,132,255,0.14)', '#0A84FF'], cliente: ['rgba(255,159,10,0.16)', '#C77700'], persona: ['rgba(191,90,242,0.16)', '#9D4EDD'], prioridad: ['rgba(255,69,58,0.14)', '#FF453A'], tipo: ['rgba(48,209,88,0.16)', '#1E9E46'], categoria: ['rgba(120,120,128,0.16)', '#6E6E73'] };
 
-export default function AgendaM({ inicial, raiz = false }) {
+export default function AgendaM({ inicial, raiz = false, cabina = false }) {
   const { theme } = useTheme();
   const nav = useNav();
   const perfil = nav.perfil;
@@ -95,14 +96,18 @@ export default function AgendaM({ inicial, raiz = false }) {
   const irHoy = () => { setDia(hoyIso); setVista('hoy'); };
   const fechaSel = new Date(`${dia}T12:00:00`);
   const chip = (on) => ({ border: 0, borderRadius: 999, padding: '7px 13px', fontFamily: TYPO.fontDisplay, fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap', cursor: 'pointer', background: on ? theme.text : theme.surface, color: on ? theme.bg : theme.text, boxShadow: on ? 'none' : `inset 0 0 0 1px ${theme.border}`, display: 'inline-flex', alignItems: 'center', gap: 6, transition: 'background 220ms cubic-bezier(.32,.72,0,1), color 220ms' });
+  const enCabina = cabina && vista === 'hoy6';
+  const veNegocio = puedeVerInicio(perfil) && puedeVerSensible(perfil);
   const cabecera = (
     <>
-      <TituloGrande titulo={vista === 'hoy' ? (dia === hoyIso ? 'Horario' : `${fechaSel.getDate()} ${MESES_C[fechaSel.getMonth()]}`) : (VISTAS.find((v) => v.id === vista) || OTRAS.find((v) => v.id === vista))?.label}
+      <TituloGrande titulo={enCabina ? 'Cabina' : vista === 'hoy' ? (dia === hoyIso ? 'Horario' : `${fechaSel.getDate()} ${MESES_C[fechaSel.getMonth()]}`) : (VISTAS.find((v) => v.id === vista) || OTRAS.find((v) => v.id === vista))?.label}
         sub={vista === 'hoy' ? fechaLarga(fechaSel).replace(/^./, (c) => c.toUpperCase()) : fechaLarga(hoy).replace(/^./, (c) => c.toUpperCase())}
         derecha={<div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
           {vista === 'hoy' && dia !== hoyIso && <button type="button" onClick={irHoy} style={{ ...chip(false), padding: '6px 11px' }}>Hoy</button>}
           {visibles.length > 1 && visibles.map((p) => <button key={p.user_id} type="button" aria-label={p.nombre} onClick={() => setPropietario(p.user_id)} style={{ width: 32, height: 32, borderRadius: 16, padding: 0, border: `2px solid ${p.user_id === propietario ? theme.accent : 'transparent'}`, background: 'linear-gradient(135deg,#0A84FF,#5E5CE6)', color: '#fff', fontSize: 11, fontWeight: 700, fontFamily: TYPO.fontDisplay, opacity: p.user_id === propietario ? 1 : 0.55 }}>{String(p.nombre || '?').split(' ').map((x) => x[0]).slice(0, 2).join('')}</button>)}
         </div>} />
+      {/* Cabina (5.0.0): en la vista Hoy de la pestaña raíz, el negocio en seis cifras va arriba de la Agenda. */}
+      {enCabina && veNegocio && <div style={{ padding: '0 16px 12px' }}><FranjaCabina movil onNavegar={(ck, pagina) => nav.navegar({ pagina, clienteKey: ck || null })} /></div>}
       {/* Tira de la semana (iOS Calendar): L M M J V S D con puntos de carga; ‹ › cambian de semana. */}
       {vista === 'hoy' && (
         <div style={{ padding: '0 10px 6px' }}>

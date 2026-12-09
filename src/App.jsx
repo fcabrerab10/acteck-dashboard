@@ -36,6 +36,7 @@ import {
   puedeVerPestanaGlobal,
   puedeVerPaginaGlobal,
   puedeVerInicio,
+  puedeVerCabina,
 } from './lib/permisos';
 import { PerfilContext } from './lib/perfilContext';
 import { ThemeProvider } from './lib/themeContext';
@@ -412,7 +413,7 @@ export default function App() {
     // ── Navegación persistente (se guarda la pestaña al recargar) ──
     const GLOBAL_PAGES = React.useMemo(() => new Set(['inicio','resumen','reporte','resumenClientes','propuestas','forecastClientes','forecastReservas','ordenesCompra','agenda','adminInterna','telemetria','historialCambios','axonMexico','buscar','actualizacion']), []);
     const [paginaActiva, setPaginaActiva] = useState(() => {
-      try { const p = localStorage.getItem('nav_pagina') || 'inicio'; return p === 'adminInterna' ? 'agenda' : p; } catch { return 'inicio'; }
+      try { const p = localStorage.getItem('nav_pagina') || 'inicio'; return p === 'adminInterna' || p === 'agenda' ? 'inicio' : p; } catch { return 'inicio'; }
     });
     const [pagosCliente, setPagosCliente] = useState(null); // cliente preelegido al abrir Pagos desde un cliente o una alerta
     const [clienteActivo, setClienteActivo] = useState(() => {
@@ -436,9 +437,9 @@ export default function App() {
       const abrirEn = getPreferencias()?.menu?.inicio || 'inicio';
       const irA = (c, p) => { setVistaActual(null); setClienteActivo(c); setPaginaActiva(p); };
       if (abrirEn === 'inicio') {
-        if (puedeVerInicio(perfil)) irA(null, 'inicio');
+        if (puedeVerCabina(perfil)) irA(null, 'inicio');
         else { const n = nodosPlanos(construirArbol(perfil)).find((x) => x.tipo !== 'enlace'); if (n) irA(n.clienteKey || null, n.pagina); }
-      } else if (paginaActiva === 'inicio' && !puedeVerInicio(perfil)) {
+      } else if (paginaActiva === 'inicio' && !puedeVerCabina(perfil)) {
         const n = nodosPlanos(construirArbol(perfil)).find((x) => x.tipo !== 'enlace'); if (n) irA(n.clienteKey || null, n.pagina);
       }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -496,7 +497,8 @@ export default function App() {
     if (paginaId === 'producto360') { if (extra?.sku) setSku360(String(extra.sku).toUpperCase()); return; }
     setSku360(null);
     setPaginaExtra(extra);
-    if (paginaId === 'adminInterna') paginaId = 'agenda'; // página vieja "Pendientes & Calendario" → Agenda
+    // Agenda (y la vieja "Pendientes & Calendario") viven dentro de Cabina desde la 5.0.0; el `extra` llega a la Agenda.
+    if (paginaId === 'adminInterna' || paginaId === 'agenda') paginaId = 'inicio';
     // Pagos ya no es pestaña de cliente: cualquier enlace "cliente › Pagos" abre la pestaña global con ese cliente elegido.
     if (paginaId === 'pagos') { setPagosCliente(clienteId || null); setVistaActual(null); setClienteActivo(null); setPaginaActiva('pagos'); return; }
     if (paginaId === 'configuracion') { setVistaActual('configuracion'); return; }

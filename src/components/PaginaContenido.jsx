@@ -23,6 +23,7 @@ import {
   puedeVerPestanaGlobal,
   puedeVerPaginaGlobal,
   puedeVerInicio,
+  puedeVerCabina,
 } from '../lib/permisos';
 
 // ── Pantallas: React.lazy (cada una su chunk; ver CLAUDE.md §Rendimiento) ──
@@ -50,6 +51,7 @@ const SellOutDicotech        = lazy(() => import('../modules/comercial/SellOutDi
 const SellOutPcel            = lazy(() => import('../modules/comercial/SellOutPcel'));
 const EstadoResultados       = lazy(() => import('../modules/general/EstadoResultados'));
 const Inicio                 = lazy(() => import('../modules/general/Inicio'));
+const Cabina                 = lazy(() => import('../modules/general/Cabina'));
 const VisionGeneral          = lazy(() => import('../modules/comercial/VisionGeneral'));
 const ReporteTab             = lazy(() => import('../modules/comercial/ReporteTab'));
 const ResumenClientesTab     = lazy(() => import('../modules/comercial/ResumenClientesTab'));
@@ -141,15 +143,15 @@ export default function PaginaContenido({
     return sinCabecera ? conf : <ProveedorCabecera><CabeceraPantalla seccion={seccionDe('configuracion', null)} />{conf}</ProveedorCabecera>;
   }
 
-  const conCabecera = !sinCabecera && !['inicio', 'ciudad'].includes(pagina);
+  const conCabecera = !sinCabecera && !['inicio', 'agenda', 'ciudad'].includes(pagina);
   const Marco = conCabecera ? ProveedorCabecera : React.Fragment;
   return (
     <Marco>
       {conCabecera && <CabeceraPantalla seccion={seccionDe(pagina, clienteKey)} />}
       {pagina === 'inicio' && !clienteKey && (
-        puedeVerInicio(perfil)
-          ? (<Inicio onNavegar={onNavegar} />)
-          : <SinAcceso motivo="No tienes acceso a Inicio. Pídele a Fernando que te habilite Visión General o Resumen de Clientes." />
+        puedeVerCabina(perfil)
+          ? (<Cabina onNavegar={onNavegar} inicial={extra} />)
+          : <SinAcceso motivo="No tienes acceso a Cabina. Pídele a Fernando que te habilite la Agenda o Visión General." />
       )}
       {pagina === 'resumen' && (
         perfil?.es_super_admin
@@ -240,7 +242,7 @@ export default function PaginaContenido({
       {pagina === 'ciudad' && (perfil?.es_super_admin ? <Ciudad onNavegar={onNavegar} /> : <SinAcceso motivo="Acteck Ciudad está en construcción." />)}
       {pagina === 'agenda' && (
         puedeVerPaginaGlobal(perfil, 'agenda')
-          ? <Agenda onNavegar={onNavegar} inicial={extra} />
+          ? <Cabina onNavegar={onNavegar} inicial={extra} />
           : <SinAcceso motivo="No tienes acceso a la Agenda. Pídele a Fernando que te la habilite desde Administración." />
       )}
       {pagina === 'telemetria' && (

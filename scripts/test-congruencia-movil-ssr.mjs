@@ -267,7 +267,7 @@ test('TituloGrande · sección en su color encima del título (13 px), una sola 
   // Sin sección (pestañas raíz sin grupo, pruebas viejas): nada cambia.
   assert.ok(!render(h(TituloGrande, { titulo: 'Clientes' })).includes('data-seccion'));
   // Sección con el mismo nombre que el título (Inicio › Inicio · Digitalife › Digitalife): no se repite.
-  assert.ok(!render(h(SeccionContext.Provider, { value: seccionDeId('inicio') }, h(TituloGrande, { titulo: 'Inicio' }))).includes('data-seccion'));
+  assert.ok(!render(h(SeccionContext.Provider, { value: seccionDeId('inicio') }, h(TituloGrande, { titulo: 'Cabina' }))).includes('data-seccion'));
   assert.ok(!render(h(SeccionContext.Provider, { value: seccionDeId('digitalife:home') }, h(TituloGrande, { titulo: 'Digitalife' }))).includes('data-seccion'));
   // Se puede apagar en una pantalla concreta.
   assert.ok(!render(h(SeccionContext.Provider, { value: sec }, h(TituloGrande, { titulo: 'Sell In', seccion: false }))).includes('data-seccion'));

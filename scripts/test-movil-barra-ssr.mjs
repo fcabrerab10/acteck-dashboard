@@ -52,22 +52,25 @@ test('la Agenda es pestaña raíz del shell, no un push', () => {
   assert.equal(destino({ pagina: 'adminInterna' }).tab, 'agenda');
 });
 
-test('"Agenda" sale en la barra sólo con el permiso global agenda', () => {
+// Cabina (5.0.0 · 2026-12-08): Inicio y Agenda son UNA entrada (`inicio`, etiqueta «Cabina»).
+test('Cabina es una sola entrada: la ve quien veía Inicio o tiene Agenda', () => {
   assert.ok(puedeVerPaginaGlobal(SUPER, 'agenda'));
   assert.ok(puedeVerPaginaGlobal(KARO, 'agenda'));
   assert.equal(puedeVerPaginaGlobal(DAVID, 'agenda'), false);
   assert.equal(puedeVerPaginaGlobal(EXTERNO, 'agenda'), false);
 
-  assert.ok(ids(SUPER).includes('agenda'), 'el super admin ve Agenda');
-  assert.ok(ids(KARO).includes('agenda'), 'Karolina ve Agenda');
-  assert.ok(!ids(DAVID).includes('agenda'), 'David Millán NO ve Agenda');
-  assert.ok(!ids(EXTERNO).includes('agenda'), 'un externo NO ve Agenda');
+  for (const p of [SUPER, KARO, DAVID]) { assert.ok(ids(p).includes('inicio')); assert.ok(!ids(p).includes('agenda'), 'Agenda ya no es entrada aparte'); }
+  assert.ok(!ids(EXTERNO).includes('inicio'), 'un externo NO ve Cabina');
+  // Sólo con Agenda (sin Visión General) también hay Cabina.
+  assert.ok(ids({ user_id: 'u-x', permisos: { globales: { agenda: 'edit' } } }).includes('inicio'));
+  const cabina = entradasBarra(construirArbol(SUPER, { movil: true }), SUPER).find((e) => e.id === 'inicio');
+  assert.equal(cabina.label, 'Cabina');
 });
 
-test('el orden de la barra es Inicio · Agenda · … y no se movió lo demás', () => {
+test('el orden de la barra es Cabina · … y no se movió lo demás', () => {
   const l = ids(SUPER);
   // "General" no sale en el celular: su único nodo (Estado de Resultados) es soloWeb.
-  assert.deepEqual(l, ['inicio', 'agenda', 'direccionComercial', 'clientesPropios', 'interno']);
+  assert.deepEqual(l, ['inicio', 'direccionComercial', 'clientesPropios', 'interno']);
   assert.deepEqual(ids(DAVID).slice(0, 2), ['inicio', 'direccionComercial']);
   assert.deepEqual(ids(EXTERNO), ['clientesPropios']);
 });

@@ -31,7 +31,7 @@ import BarraGrupos from './menu/BarraGrupos';
 import Cajon, { anchoCajon } from './menu/Cajon';
 import HojaGrupo from './menu/HojaGrupo';
 
-const Inicio   = lazy(() => import('./pestanas/Inicio'));
+const Inicio   = lazy(() => import('./pestanas/CabinaM')); // Cabina (5.0.0): con Agenda la raíz es AgendaM con la franja arriba; sin ella, CabinaM
 const Clientes = lazy(() => import('./pestanas/Clientes'));
 const Alertas  = lazy(() => import('./pestanas/Alertas'));
 const Buscar   = lazy(() => import('./pestanas/Buscar'));
@@ -40,7 +40,7 @@ const PreferenciasHoja = lazy(() => import('../components/perfil/PreferenciasHoj
 
 const RAIZ = { inicio: Inicio, clientes: Clientes, alertas: Alertas, buscar: Buscar, agenda: Agenda };
 // Nodo del árbol que queda resaltado al estar en cada pestaña raíz (alertas y buscar no son nodos).
-const TAB_A_NODO = { inicio: 'inicio', agenda: 'agenda', clientes: 'resumenClientes' };
+const TAB_A_NODO = { inicio: 'inicio', agenda: 'inicio', clientes: 'resumenClientes' };   // Agenda vive en Cabina (nodo `inicio`)
 const LS_CANASTA = 'movil_canasta_v1';
 
 function Cargando() {
@@ -66,12 +66,15 @@ export default function MovilApp({ perfil, onCerrarSesion, inicial = null, onRut
 
   // Un externo (o quien no tenga Visión General / Resumen de Clientes) no ve Inicio: arranca en Clientes.
   const veInicio = puedeVerInicio(perfil);
+  // Cabina (5.0.0): con Agenda, la pestaña de arranque es `agenda` (AgendaM con la franja del negocio arriba).
+  const veAgendaIni = puedeVerPaginaGlobal(perfil, 'agenda');
+  const tabBase = veAgendaIni ? 'agenda' : veInicio ? 'inicio' : 'clientes';
   // Agenda es pestaña raíz sólo con el permiso global `agenda` (David Millán y los externos no la ven).
   const veAgenda = puedeVerPaginaGlobal(perfil, 'agenda');
-  const [tab, setTab] = useState(veInicio ? 'inicio' : 'clientes');
-  const [visitadas, setVisitadas] = useState(() => new Set([veInicio ? 'inicio' : 'clientes']));
+  const [tab, setTab] = useState(tabBase);
+  const [visitadas, setVisitadas] = useState(() => new Set([tabBase]));
   const [pilas, setPilas] = useState(() => Object.fromEntries(TABS_RAIZ.map((t) => [t, []]))); // tab → [{ key, el, fase }]
-  const [activoId, setActivoId] = useState(veInicio ? 'inicio' : 'clientesPropios');   // nodo del árbol resaltado en los menús
+  const [activoId, setActivoId] = useState(tabBase === 'clientes' ? 'clientesPropios' : 'inicio');   // nodo del árbol resaltado en los menús
   const [hoja, setHoja] = useState(null);               // { titulo, sub, alto, contenido, acciones, grupo? }
   const [hojaAbierta, setHojaAbierta] = useState(false);
   const [perfilAbierto, setPerfilAbierto] = useState(false);
@@ -117,8 +120,9 @@ export default function MovilApp({ perfil, onCerrarSesion, inicial = null, onRut
   const popTodo = useCallback((t = tab) => { setPilas((p) => ({ ...p, [t]: [] })); if (TAB_A_NODO[t]) setActivoId(TAB_A_NODO[t]); }, [tab]);
 
   const tabRef = useRef(tab); tabRef.current = tab;
-  const tabPrev = useRef(veInicio ? 'inicio' : 'clientes');
+  const tabPrev = useRef(tabBase);
   const irATab = useCallback((id) => {
+    if (id === 'inicio' && veAgenda) id = 'agenda';   // Cabina = la Agenda con la franja arriba
     if (!RAIZ[id] || (id === 'agenda' && !veAgenda)) return;
     setVisitadas((v) => (v.has(id) ? v : new Set(v).add(id)));
     if (tabRef.current === id) {
@@ -130,7 +134,7 @@ export default function MovilApp({ perfil, onCerrarSesion, inicial = null, onRut
     setTab(id);
   }, [popTodo, veAgenda]);
   // Lupa / campana: tocarlas con su pestaña al frente vuelve a la pestaña anterior.
-  const alternarTab = useCallback((id) => { if (tabRef.current === id) irATab(tabPrev.current || (veInicio ? 'inicio' : 'clientes')); else irATab(id); }, [irATab]);
+  const alternarTab = useCallback((id) => { if (tabRef.current === id) irATab(tabPrev.current || tabBase); else irATab(id); }, [irATab]);
 
   // ── Hoja ──
   const abrirHoja = useCallback((opts) => { setHoja(opts); setHojaAbierta(true); }, []);
@@ -241,7 +245,7 @@ export default function MovilApp({ perfil, onCerrarSesion, inicial = null, onRut
   // Una pantalla empujada desde otra pestaña (p. ej. Sell In abierto desde la Agenda) resalta SU grupo, no la pestaña raíz.
   const empujada = (pilas[tab] || []).length > 0 && activoId && activoId !== TAB_A_NODO[tab] && grupoActivo;
   const activoBarra = perfilAbierto ? 'perfil' : hojaAbierta && hoja?.grupo ? hoja.grupo
-    : empujada ? grupoActivo : tab === 'inicio' ? 'inicio' : tab === 'agenda' ? 'agenda' : tab === 'clientes' ? 'clientesPropios' : grupoActivo;
+    : empujada ? grupoActivo : tab === 'inicio' || tab === 'agenda' ? 'inicio' : tab === 'clientes' ? 'clientesPropios' : grupoActivo;
 
   return (
     <NavContext.Provider value={ctx}>
@@ -251,7 +255,7 @@ export default function MovilApp({ perfil, onCerrarSesion, inicial = null, onRut
           if (!visitadas.has(id) || (id === 'agenda' && !veAgenda)) return null;
           const Comp = RAIZ[id];
           // La Agenda es raíz: sin "‹ Atrás" (como Clientes) y con lo que traiga la notificación.
-          const propsRaiz = id === 'agenda' ? { raiz: true, inicial: agendaInicial } : null;
+          const propsRaiz = id === 'agenda' ? { raiz: true, inicial: agendaInicial, cabina: true } : null;
           // Una notificación nueva (`_n`) remonta la Agenda para que vuelva a abrir el ítem o la minuta.
           const claveRaiz = id === 'agenda' ? `${refreshKey}-${agendaInicial?._n || 0}` : refreshKey;
           const pila = pilas[id];

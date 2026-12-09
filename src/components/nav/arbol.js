@@ -37,10 +37,11 @@ const DESHABILITADAS = { pcel: { marketing: 'Pronto' } };
 // `color` se usa para los iconos de app en el modo iPhone y para acentos sutiles.
 const GRUPOS_BASE = [
   {
-    id: 'inicio', label: 'Inicio', icon: LayoutGrid, color: '#007AFF',
+    id: 'inicio', label: 'Cabina', icon: LayoutGrid, color: '#007AFF',
     nodos: [
-      { pagina: 'inicio', label: 'Inicio', icon: LayoutGrid },
-      { pagina: 'agenda', label: 'Agenda', icon: CalendarCheck }, // V3 · tareas, reuniones con minuta y calendario (sustituye a Pendientes & Calendario)
+      // Cabina (5.0.0 · 2026-12-08): el negocio en seis cifras + la Agenda. El id sigue siendo `inicio`; `agenda` ya no es nodo
+      // (cualquier enlace a `agenda` abre Cabina con su `extra`).
+      { pagina: 'inicio', label: 'Cabina', icon: LayoutGrid },
       { pagina: 'ciudad', label: 'Ciudad', icon: Building2, soloWeb: true, ver: (p) => !!p?.es_super_admin }, // Acteck Ciudad (etapa 1 · 2026-10-05): sólo Fernando mientras se construye
     ],
   },

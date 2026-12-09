@@ -108,6 +108,9 @@ export const puedeVerInicio = (perfil) =>
   || puedeVerPestanaGlobal(perfil, "vision_general")
   || puedeVerPestanaGlobal(perfil, "resumen_clientes");
 
+/** Cabina (5.0.0): la pestaña que junta el negocio (antes Inicio) y la Agenda. La ve quien veía cualquiera de las dos. */
+export const puedeVerCabina = (perfil) => puedeVerInicio(perfil) || puedeVerPestanaGlobal(perfil, "agenda");
+
 /** Mapa página del menú → permiso global (las páginas de cliente usan puedeVerPestanaCliente). */
 export const PAGINA_A_PERMISO_GLOBAL = {
   inicio:           "vision_general", // o resumen_clientes · ver puedeVerInicio()
@@ -139,7 +142,7 @@ export const PAGINA_A_PERMISO_GLOBAL = {
 export const puedeVerPaginaGlobal = (perfil, paginaId) => {
   if (!perfil) return false;
   if (perfil.es_super_admin) return true;
-  if (paginaId === "inicio") return puedeVerInicio(perfil);
+  if (paginaId === "inicio") return puedeVerCabina(perfil);
   // Agenda (V4 · 2026-09-21): ya NO basta con ser interno. Hace falta el permiso explícito
   // `globales.agenda` en 'ver' o 'edit' (o ser super admin), igual que la función RLS
   // agenda_puede_ver() de la migración 20260921_agenda_v4.sql. Decisión de Fernando:
