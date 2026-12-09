@@ -56,7 +56,7 @@ Diseño visual: lo hace la sesión principal con revisión de Fernando (ver el A
   - [x] 4b. (5.0.16) Dirección General (Estado de Resultados): último libro de `libro_financiero` (hoja `conso`): ventas del mes y del año contra presupuesto, utilidad neta del año con margen y margen bruto del mes; semáforo de ventas del año vs ppto.
   - [x] 4c. (5.0.17) Estrategia de Precios: SKUs con cambio de precio en el mes, cuántos precios subieron/bajaron con su % promedio (`v_precios_cambios_mes`) y SKUs con promo (`promos_temporada`).
   - [x] 4d. (5.0.18) Acteck PCs: equipos vendidos y pedidos, pedidos en curso con equipos en producción, entregas tarde y por cobrar/vencido (`pcs_ordenes` + `pcs_orden_lineas` con las cuentas de `comercial/pcs/calculo.js`); semáforo rojo con cobranza vencida, ámbar con entregas tarde.
-  - [ ] 4e. Axon de México.
+  - [x] 4e. Axon de México → movido a «Necesita a Fernando» (2026-12-08): la sección es sólo el aviso «Empresa en constitución», sin datos en el dashboard; la tarjeta queda con su descripción.
 - [x] 5a. (5.0.14, sesión principal) Barco, remolcador y pilas de contenedores de Manzanillo, montacargas y caseta de la Base: piezas 3D (atlas `barcos` y `sprites`).
 - [ ] 5b. Calles reales de OSM en Manzanillo para los camiones del puerto (Overpass no respondió el 8 en la noche; reintentar con `scripts/ciudad/calles/grafo.py`, zona `manzanillo`, y verificar el giro/corrimiento con `ajustar.py` como en Acteck).
 - [x] 6. (en cola, automático) Repintar la zona Acteck sin la neblina: los 12 cuadros con más neblina (respaldo en `.ciudad-proto/ia/respaldo_niebla/`) se repintan con semilla 11 y `cola/aplicar_acteck.sh` sube el mapa. Sólo verificar que subió.
@@ -865,6 +865,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Necesita a Fernando (el agente no lo hace)
 
+- Axon de México en la oficina (2026-12-08): la sección del dashboard es un aviso sin datos (`interno/AxonMexico.jsx`). Cuando tenga tablas o vistas (ventas de Mercado Libre/Amazon, pedidos), el agente le pone cifras a su tarjeta.
 - Base pintada (2026-12-08): ¿cuál edificio de la imagen `acteck.webp` es la oficina y cuál el CEDIS/andenes? Hoy la oficina está en el punto de lat/lon (2048, 2048) y los andenes al otro lado de la avenida; con un clic o captura marcada el agente mueve etiquetas, caseta y andenes.
 - Torre de pronóstico (2026-12-05): lee `forecast_propuestas` / `forecast_propuesta_lineas` / `forecast_avisos`, pero la pantalla de propuestas está archivada (`src/_archivo/sin-uso-4.0/.../ForecastReservas.jsx`); el forecast vivo es `forecast_crm` / `forecast_crm_lotes` (Proyectos → Forecast). ¿La torre debe mostrar lotes al CRM (exportados / cargados) en lugar de propuestas? El agente no cambia qué muestra sin tu visto bueno.
 - Nombres del personal de almacén/ventas que no está en el dashboard.
