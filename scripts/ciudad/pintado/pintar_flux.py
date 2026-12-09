@@ -7,7 +7,7 @@ Uso:
 """
 import argparse, os, subprocess, time
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 MFLUX = os.path.expanduser('~/acteck/ia/venv/bin/mflux-generate-flux2-edit')
 BASE = ('Change only the rendering style, do not move, add or remove anything: every building, roof, street, tree, car, court and field '
@@ -24,12 +24,14 @@ PROMPTS = {
          'clean simplified surfaces, soft cel shading, crisp dark outlines, like a cozy pixel-perfect game. Keep every roof in its ORIGINAL color: '
          'most metal roofs are light grey or white with ribs, only the ones that are really brown stay brown. ' + BASE.replace('rusty orange-brown metal roofs where they are rusty, ', ''),
     # interiores (2026-12-08, Fernando: «la oficina y la bodega con el estilo de Mini World… me gusta cómo se ven»)
-    'o': 'Stylized hand-painted isometric illustration of an office interior seen from above with the roof removed, for a cozy city-building video game map like a detailed miniature world: '
-         'soft painterly shading, warm afternoon light, crisp thin dark outlines, rich small details (keyboards, papers, plants, floor tiles, carpet texture, wall trim), natural colors. Keep every desk, chair, person, wall and object exactly where it is '
-         'with the same shape and the SAME COLORS (keep red stays red, blue stays blue, white stays white); do not add, remove, merge or move anything, do not add new walls, vehicles or furniture. No text, no watermark.',
-    'w': 'Stylized hand-painted isometric illustration of a large distribution warehouse interior seen from above with the roof removed, for a cozy city-building video game map like a detailed miniature world: '
-         'soft painterly shading, warm afternoon light, crisp thin dark outlines, rich small details (pallets, cardboard boxes, shrink wrap, floor markings, concrete floor texture, dock doors, forklifts, workers in safety vests), natural colors. Keep every rack, pallet, truck, person, wall and object exactly where it is '
-         'with the same shape and the SAME COLORS (keep red stays red, blue stays blue, white stays white); do not add, remove, merge or move anything, do not add new walls, vehicles or furniture. No text, no watermark.',
+    'o': ('Restyle this image as a stylized hand-painted isometric illustration for a cozy city-building video game, like a detailed miniature world: '
+          'soft painterly shading, warm light, crisp thin dark outlines, rich small details. This is an office seen from above with the roof removed, '
+          'with streets, parking and trees outside. Change ONLY the rendering style: keep every desk, chair, shelf, board, wall, carpet area, car, tree and '
+          'its color exactly where it is, same size, same count. Do not add rooms, walls, furniture or people. No text.'),
+    'w': ('Restyle this image as a stylized hand-painted isometric illustration for a cozy city-building video game, like a detailed miniature world: '
+          'soft painterly shading, warm light, crisp thin dark outlines, rich small details. This is a distribution warehouse seen from above with the roof '
+          'removed, with trucks, parking, a street and trees outside. Change ONLY the rendering style: keep every rack, pallet, box, forklift, truck, car, '
+          'wall, floor marking, tree and its color exactly where it is, same size, same count. Do not add rooms, walls, vehicles or people. No text.'),
     # sprites (2026-12-08, Fernando: «hazlos más estilo Mini World»): vehículos y gente sobre fondo gris liso
     's': 'Repaint these small 3D vehicles and people as a stylized hand-painted isometric illustration for a cozy city-building video game map: '
          'not photorealistic, soft painterly cel shading, crisp thin dark outlines, small details like windows, windshields, headlights, wheels, '
@@ -80,6 +82,7 @@ def main():
     a = argparse.ArgumentParser(); a.add_argument('entrada'); a.add_argument('salida')
     a.add_argument('--escala', type=float, default=1); a.add_argument('--recorte'); a.add_argument('--tam', type=int, default=1024); a.add_argument('--solape', type=int, default=192)
     a.add_argument('--prompt', default='a'); a.add_argument('--semilla', type=int, default=7); a.add_argument('--pasos', type=int, default=4); a.add_argument('--solo-color', action='store_true')
+    a.add_argument('--fondo', help='r,g,b del fondo liso del render: lo vacío no se pinta y al final vuelve a ser fondo (interiores)')
     o = a.parse_args()
     if o.solo_color: color_mw(Image.open(o.entrada)).save(o.salida); return
     src = Image.open(o.entrada).convert('RGB')
@@ -89,6 +92,11 @@ def main():
     xs = list(range(0, max(1, W - T) + 1, paso)); ys = list(range(0, max(1, H - T) + 1, paso))
     if xs[-1] + T < W: xs.append(W - T)
     if ys[-1] + T < H: ys.append(H - T)
+    mascara = None
+    if o.fondo:  # 2026-12-08: en un cuadro casi vacío FLUX inventaba un cuarto entero; lo que es fondo se queda como fondo
+        fc = np.array([float(v) for v in o.fondo.split(',')], np.float32)
+        m = (np.abs(np.asarray(src, np.float32) - fc).max(-1) > 14).astype(np.uint8) * 255
+        mascara = np.asarray(Image.fromarray(m).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(4)), np.float32)[..., None] / 255
     carpeta = os.path.splitext(o.salida)[0] + '_cuadros'; os.makedirs(carpeta, exist_ok=True)
     total, t0 = len(xs) * len(ys), time.time(); print(f'{W}x{H}, {total} cuadros', flush=True)
     env = dict(os.environ, HF_HOME=os.path.expanduser('~/acteck/ia/hf'))
@@ -97,6 +105,8 @@ def main():
             fin = os.path.join(carpeta, f'{j}_{i}.png')
             if os.path.exists(fin): continue
             ent = os.path.join(carpeta, f'{j}_{i}_ent.png'); src.crop((x, y, x + T, y + T)).save(ent); t = time.time()
+            if mascara is not None and mascara[y:y + T, x:x + T].mean() < .04:
+                src.crop((x, y, x + T, y + T)).save(fin); print(f'cuadro {j},{i} ({j * len(xs) + i + 1}/{total}) vacío, sin pintar', flush=True); continue
             r = subprocess.run([MFLUX, '--quantize', '4', '--low-ram', '--small-text-encoder', '--steps', str(o.pasos), '--seed', str(o.semilla),
                                 '--image-paths', ent, '--width', str(T), '--height', str(T), '--output', fin, '--prompt', PROMPTS[o.prompt]],
                                env=env, capture_output=True, text=True)
@@ -107,7 +117,9 @@ def main():
             f = os.path.join(carpeta, f'{j}_{i}.png')
             if not os.path.exists(f): continue
             acum[y:y + T, x:x + T] += np.asarray(Image.open(f).convert('RGB').resize((T, T)), np.float32) * vent; peso[y:y + T, x:x + T] += vent
-    out = Image.fromarray(np.clip(acum / np.maximum(peso, 1e-4), 0, 255).astype(np.uint8))
+    pint = acum / np.maximum(peso, 1e-4)
+    if mascara is not None: pint = pint * mascara + np.asarray(src, np.float32) * (1 - mascara)
+    out = Image.fromarray(np.clip(pint, 0, 255).astype(np.uint8))
     color_mw(out).save(o.salida); print(f'listo en {(time.time() - t0) / 60:.0f} min -> {o.salida}', flush=True)
 
 if __name__ == '__main__':

@@ -11,6 +11,7 @@ import { ESTILOS } from './estilos.js';
 import { taller } from './modelos.js';
 import { kit, semilla } from './kit.js';
 import { montar, camara, liberar } from './motor.js';
+import { texturizar } from './detalle.js';
 const E = { ...ESTILOS.find((e) => e.id === 'mini') }; E.post = null;
 const A = (fn, v, centro = [0, 0, 0]) => (raiz) => { const T = taller(E, raiz), K = kit(E, T, raiz), suelo = (w, d, c = 0x9cbf62) => T.caja(w, .2, d, c, 0, -.2, 0, raiz, { liso: true }); fn({ T, K, suelo, raiz }); return { centro, v, anim: [] }; };
 // Almacén Acteck por dentro (BORRADOR para revisar): nave de 36 × 24 m con muros cortados, 4 pasillos de racks,
@@ -45,7 +46,12 @@ function almacen({ T, K, suelo }) {
 const FICHAS = {
   oficina: A(({ K }) => K.oficinaActeck({}), 13.5, [0, 0, 1]),
   almacen: A(almacen, 19, [3, 0, 0]),
-  cedis: A(({ K }) => K.almacenActeck({}), 24, [6, 0, 0]),
+  cedis: A(({ T, K, raiz }) => {
+    T.caja(220, .1, 220, 0x93ad55, 0, -.4, 0, raiz, { liso: true });
+    K.calle({ x: 0, z: 30, largo: 160, ancho: 10 }); K.estacionamiento({ x: -10, z: -27, w: 40, d: 14 });
+    [[-40, -20], [-44, 0], [-40, 18], [-28, 24], [50, -26], [62, 20], [30, -30], [-20, -36], [70, -5]].forEach(([x, z], i) => K.frondoso(x, z, { s: 1.2 + (i % 3) * .2, r: Math.random }));
+    K.almacenActeck({}); texturizar(raiz);
+  }, 24, [6, 0, 0]),
   equipo: A(({ K, suelo }) => { suelo(6, 4, 0xe9e2d6); [[0, 0, false, true], [0, 1, true, false], [0, 2, false, false], [7, 4, true, true], [0, 5, false, false], [3, 6, true, false]].forEach(([at, pe, le, go], i) => K.personaMW({ x: -2.2 + (i % 3) * 2.2, z: i < 3 ? -.8 : .8, ry: (i - 2.5) * .15, i: i + 1, atuendo: at, peinado: pe, lentes: le, gorra: go, logo: true, pose: i === 4 ? 'senala' : 'parado' })); }, 2.4, [0, .9, 0]),
   vendedores: A(({ K, suelo }) => { suelo(6.5, 3.5, 0xdcb39b); [['portafolio', 'parado'], ['laptop', 'telefono'], ['muestrario', 'camina'], ['portafolio', 'camina'], ['laptop', 'parado']].forEach(([objeto, pose], i) => K.vendedor({ x: -2.4 + i * 1.2, z: 0, ry: .3, i, objeto, pose })); }, 3.2, [0, .9, 0]),
   peatones: A(({ K, suelo }) => { suelo(11, 4.5, 0xe9e2d6); for (let i = 0; i < 10; i++) K.personaMW({ x: -4.5 + i, z: (i % 2) * .8 - .4, i, atuendo: i, peinado: i % 8, lentes: i === 2 || i === 9, pose: i % 3 ? 'camina' : 'parado' }); }, 2.6, [0, .9, 0]),

@@ -9,12 +9,27 @@
 import * as THREE from 'three';
 import { ESTILOS } from './estilos.js';
 import { taller } from './modelos.js';
-import { kit } from './kit.js';
+import { kit, semilla } from './kit.js';
 import { montar, DIRC } from './motor.js';
+import { texturizar, sembrarDetalle } from './detalle.js';
+const DET = q0det();
+function q0det() { return new URLSearchParams(location.search).get('detalle') !== '0'; }
 const q = new URLSearchParams(location.search), PXM = +(q.get('px') || 60), E = { ...ESTILOS.find((e) => e.id === 'mini') }; E.post = null;
 let res = null;
-const { s, raiz } = montar(E, (r) => { const T = taller(E, r), K = kit(E, T, r); res = K.oficinaDashboard({}); return { centro: [0, 0, 0], v: 30, anim: [] }; });
-s.background = new THREE.Color(0xd6c8b0);
+const { s, raiz } = montar(E, (r) => { const T = taller(E, r), K = kit(E, T, r); res = K.oficinaDashboard({}); if (DET) { sembrarDetalle(r, T); texturizar(r); } return { centro: [0, 0, 0], v: 30, anim: [] }; });
+s.background = new THREE.Color(0x93ad55);
+// Exterior (fuera de `raiz`, no cambia el encuadre ni las zonas): sin fondo vacío la IA ya no inventa cuartos en las orillas.
+if (q.get('exterior') !== '0') {
+  const ext = new THREE.Group(); s.add(ext); const T2 = taller(E, ext), K2 = kit(E, T2, ext), r = semilla(9);
+  T2.caja(260, .1, 260, 0x93ad55, 0, -.45, 0, ext, { liso: true });
+  K2.calle({ x: 0, z: 24.5, largo: 150, ancho: 10, r });
+  K2.calle({ x: -36, z: 0, largo: 120, ancho: 8, eje: 'z', r });
+  K2.estacionamiento({ x: 0, z: 38, w: 60, d: 14, r }); K2.estacionamiento({ x: 37, z: -6, w: 22, d: 30, r });
+  T2.caja(60, .08, 14, 0x8d8a83, 0, -.1, -24, ext, { liso: true }); // patio de atrás
+  for (let i = 0; i < 26; i++) { const a = r() * Math.PI * 2, d = 34 + r() * 30; const x = Math.cos(a) * d * 1.3, z = Math.sin(a) * d; if (Math.abs(z - 24.5) < 8 || (Math.abs(x + 36) < 6) || (Math.abs(x) < 32 && Math.abs(z - 38) < 9) || (Math.abs(x - 37) < 13 && Math.abs(z + 6) < 17)) continue; K2.frondoso(x, z, { s: 1 + r() * .6, r }); }
+  [[-30, -22], [-26, -26], [30, -24], [44, -26], [-48, 8], [-48, -8], [50, 18]].forEach(([x, z]) => K2.frondoso(x, z, { s: 1.3, r }));
+  if (DET) texturizar(ext);
+}
 const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 900); cam.position.copy(DIRC).multiplyScalar(400); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
 const inv = cam.matrixWorldInverse.copy(cam.matrixWorld).invert(), b = new THREE.Box3().setFromObject(raiz);
 let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
