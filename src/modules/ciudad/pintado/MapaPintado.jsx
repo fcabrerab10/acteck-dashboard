@@ -449,7 +449,17 @@ function ZonaManzanillo({ modelo, t, onTag }) {
   const barcos = (modelo?.puerto?.barcos || []).slice(0, 6), tarimas = modelo?.puerto?.tarimas || [];
   const atlas = useAtlas();
   const tocar = (tag) => (e) => { e.stopPropagation(); onTag(tag, { x: e.clientX, y: e.clientY }); };
+  // 5b (5.0.19): tractocamiones por los carriles reales de la terminal (vías `service` de OpenStreetMap, grafo.py --servicio).
+  // Recorridos fijos por semilla; si el grafo no carga, el puerto se dibuja sin ellos.
+  const calles = useCalles(z.calles);
+  const tractos = useMemo(() => {
+    if (!calles) return [];
+    const { autos } = calles;
+    return Array.from({ length: 10 }, (_, i) => ({ tr: trazo(autos, paseo(autos, 5 + i * 7, { pasos: 60 })), v: 30 + (i % 3) * 6 })).filter((c) => c.tr);
+  }, [calles]);
   return <Visor zona={z}>{(zoom) => <>
+    {/* Tractocamiones de la terminal, por sus carriles */}
+    {tractos.map((c, i) => { const q = movil(c.tr, t, c.v, i / tractos.length); return q && <Pieza key={`tc${i}`} atlas={atlas} tipo="trailer" x={q.x} y={q.y} ang={q.ang} op={q.op} titulo="Tractocamión de la terminal" />; })}
     {/* Barcos: entre más avanzado su viaje, más cerca de su muelle */}
     {(() => {
       // Los más avanzados atracan, cada uno en su muelle; el resto espera fondeado en la bahía (sin encimarse).

@@ -1,6 +1,7 @@
 """Grafo de calles de una zona pintada a partir de OpenStreetMap (JSON de Overpass con `out geom`), en pixeles de la
 imagen completa, para que carros, camiones y gente de la vista pintada sigan las calles reales.
-Uso: python grafo.py osm.json zona salida.json
+Uso: python grafo.py osm.json zona salida.json [--servicio]
+  --servicio: también las vías `service` como locales (clase 4); en Manzanillo son los carriles de la terminal.
 Salida: { n: [[x, y], …] (pixeles enteros), v: [[clase, sentido, [i, j, …]], …] (vías de autos),
           p: [[clase, [i, …]], …] (andadores) }. clase: 0 autopista, 1 primaria, 2 secundaria, 3 terciaria, 4 local.
 sentido: 1 = sólo en el sentido de los puntos, 0 = doble. Datos © OpenStreetMap (ODbL)."""
@@ -8,6 +9,7 @@ import json, sys
 from proyectar import ZONAS, punto
 osm, zn, sal = sys.argv[1:4]; z = ZONAS[zn]; W = z['ancho']; M = 150
 CL = {'motorway': 0, 'trunk': 0, 'primary': 1, 'secondary': 2, 'tertiary': 3, 'unclassified': 4, 'residential': 4, 'living_street': 4}
+if '--servicio' in sys.argv[4:]: CL['service'] = 4
 PEA = {'footway', 'pedestrian', 'path'}
 idx, n, v, p = {}, [], [], []
 def nodo(i, g):

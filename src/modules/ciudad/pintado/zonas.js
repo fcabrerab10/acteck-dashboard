@@ -27,7 +27,7 @@ export const ZONAS = {
     ancho: 2856, alto: 1999, inicio: [1300, 1100], fondo: '#93ad55',
   },
   manzanillo: {
-    nombre: 'Puerto de Manzanillo · terminal de contenedores', imagen: '/ciudad/mapas/manzanillo.webp', miniatura: '/ciudad/mapas/manzanillo-2x.webp',
+    nombre: 'Puerto de Manzanillo · terminal de contenedores', imagen: '/ciudad/mapas/manzanillo.webp', calles: '/ciudad/mapas/manzanillo-calles.json', miniatura: '/ciudad/mapas/manzanillo-2x.webp',
     lat: 19.0706, lon: -104.2898, r0: -1, c0: -1, ancho: 3072, alto: 3072, inicio: [1500, 1450], fondo: '#3f6f86',
     muelles: [[1260, 1900], [1690, 1470], [2230, 1110], [2830, 820]],
     entradaMar: [2600, 2700], anguloMuelle: -40, patio: [1050, 1150],
