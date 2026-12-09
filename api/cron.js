@@ -68,6 +68,14 @@ async function upsertChunks(rows) {
 }
 
 // ═════════════════════ Tareas ═════════════════════
+// 5.0.22 (2026-12-09) · Fernando: «lo del correo vamos a quitarlo por el momento, ya no quiero que mande más correos».
+// Con CORREOS_APAGADOS ningún recordatorio, resumen ni aviso sale por correo (las tareas corren igual y las alertas
+// siguen en la campana). Única excepción: el vigilante del puente, que es la alarma de que las cargas fallaron.
+// Para volver a encenderlos: poner false.
+const CORREOS_APAGADOS = true;
+const transporteMudo = { sendMail: async (m) => ({ messageId: null, apagado: true, to: m?.to || null }) };
+const crearSMTP = (nodemailer, cfg) => (CORREOS_APAGADOS ? transporteMudo : nodemailer.createTransport(cfg));
+
 async function taskSyncMasterEmbarques() {
   if (!SHEET_ID) return { error: 'MASTER_EMBARQUES_SHEET_ID no configurada', status: 500 };
   // Itera todas las hojas históricas: 2026, 2025, 2024, 2022-2023.
@@ -208,7 +216,7 @@ async function taskRecordatorioEvaluacion() {
   }
 
   const { default: nodemailer } = await import('nodemailer');
-  const transporter = nodemailer.createTransport({
+  const transporter = crearSMTP(nodemailer, {
     host: 'smtp.gmail.com',
     port: 465,
     secure: true,
@@ -324,7 +332,7 @@ async function taskForecastAvisos() {
   }
 
   const { default: nodemailer } = await import('nodemailer');
-  const transporter = nodemailer.createTransport({
+  const transporter = crearSMTP(nodemailer, {
     host: 'smtp.gmail.com', port: 465, secure: true,
     auth: { user: SMTP_USER, pass: SMTP_PASS.replace(/\s+/g, '') },
   });
@@ -499,7 +507,7 @@ async function taskRecordatorioTracking() {
   }
 
   const { default: nodemailer } = await import('nodemailer');
-  const transporter = nodemailer.createTransport({
+  const transporter = crearSMTP(nodemailer, {
     host: 'smtp.gmail.com', port: 465, secure: true,
     auth: { user: SMTP_USER, pass: SMTP_PASS.replace(/\s+/g, '') },
   });
@@ -1773,7 +1781,7 @@ function crearTransporte() {
   if (!SMTP_USER || !SMTP_PASS) return null;
   return import('nodemailer').then(({ default: nodemailer }) => ({
     from: `"Dashboard Acteck" <${SMTP_USER}>`,
-    transporter: nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user: SMTP_USER, pass: SMTP_PASS.replace(/\s+/g, '') } }),
+    transporter: crearSMTP(nodemailer, { host: 'smtp.gmail.com', port: 465, secure: true, auth: { user: SMTP_USER, pass: SMTP_PASS.replace(/\s+/g, '') } }),
   }));
 }
 
