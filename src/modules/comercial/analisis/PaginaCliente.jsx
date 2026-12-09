@@ -84,17 +84,17 @@ export default function PaginaCliente({ cliente, anio, mesMax, modo, verSensible
         <div className="rej-2-1" style={{ display: 'grid', gap: 10, minWidth: 0 }}>
         <div style={{ background: RELLENO, borderRadius: 22, padding: '12px 10px 8px', minWidth: 0 }}>
           <div style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap', padding: '0 6px 4px', fontSize: 12, color: theme.textMuted }}>
-            <b style={{ fontSize: 14, color: theme.text }}>{anio} mes a mes</b>
-            <Leyenda color={theme.accent} texto="Le vendimos" />
-            {cuenta ? <Leyenda color={theme.green} texto="Vendió" /> : <span>no reporta sell out</span>}
-            {hayInv ? <Leyenda color={theme.textMuted} texto="Su inventario al cierre" /> : cuenta ? <span>no reporta inventario</span> : null}
+            <b style={{ fontSize: 14, color: theme.text }}>Sell in vs sell out · {anio}</b>
+            <Leyenda color={theme.accent} texto="Sell in" />
+            {cuenta ? <Leyenda color={theme.green} texto="Sell out" /> : <span>no reporta sell out</span>}
+            {hayInv ? <Leyenda color={theme.textMuted} texto="Inventario" /> : cuenta ? <span>no reporta inventario</span> : null}
           </div>
           <GraficaLineas alto={230} formato={money}
             datos={serie.map((d) => ({ x: d.x, sellIn: d.sellIn, sellOut: d.sellOut, inventario: d.inventario }))}
             series={[
-              { key: 'sellIn', label: 'Le vendimos', tipo: 'principal' },
-              ...(cuenta ? [{ key: 'sellOut', label: 'Vendió', tipo: 'linea', color: theme.green }] : []),
-              ...(hayInv ? [{ key: 'inventario', label: 'Su inventario', tipo: 'linea', color: theme.textMuted, dash: '5 5' }] : []),
+              { key: 'sellIn', label: 'Sell in', tipo: 'principal' },
+              ...(cuenta ? [{ key: 'sellOut', label: 'Sell out', tipo: 'linea', color: theme.green }] : []),
+              ...(hayInv ? [{ key: 'inventario', label: 'Inventario', tipo: 'linea', color: theme.textMuted, dash: '5 5' }] : []),
             ]} />
         </div>
         <PayCategorias share={share} anio={anio} activa={categoria} onElegir={(c) => setCategoria((x) => (x === c ? '' : c))} />

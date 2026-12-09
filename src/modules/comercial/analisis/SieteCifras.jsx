@@ -27,7 +27,7 @@ export default function SieteCifras({ cifras: c, anio, verSensible, chico = fals
       <Cifra k={`Año ${anio}`} v={<Monto v={c.anio.monto} />} s={yoy != null ? `${signo(yoy, 0)} vs ${anio - 1}` : `sin ${anio - 1}`} />
       <Cifra k={`Cuota · ${c.mes.etiqueta}`} v={c.cuota.pct == null ? '—' : pct(c.cuota.pct, 0)} color={tono(c.cuota.pct)} s={c.cuota.monto == null ? 'sin cuota cargada' : <>de <Monto v={c.cuota.monto} chico /></>} />
       <Cifra k={c.sellOut ? `Sell out · ${c.sellOut.etiqueta}` : 'Sell out'} v={c.sellOut ? <Monto v={c.sellOut.monto} /> : '—'}
-        s={c.sellOut ? (c.sellOut.soSi != null ? `${c.sellOut.soSi.toFixed(2)} de lo que compró` : 'sin sell in ese mes') : c.reporta ? 'sin venta este año' : 'no reporta'} />
+        s={c.sellOut ? (c.sellOut.soSi != null ? `SO/SI ${c.sellOut.soSi.toFixed(2)}` : 'sin sell in ese mes') : c.reporta ? 'sin venta este año' : 'no reporta'} />
       <Cifra k="Inventario" v={c.inventario ? (c.inventario.valor != null ? <Monto v={c.inventario.valor} /> : `${int(c.inventario.piezas)} pz`) : '—'}
         s={c.inventario ? `${int(c.inventario.piezas)} pz${c.inventario.semanas != null ? ` · ${c.inventario.semanas.toFixed(1)} sem` : ''}` : 'no reporta'} />
       {verSensible && <Cifra k={`Margen · ${anio}`} v={pct(c.margen)} s="tras NC y bonificaciones" />}
