@@ -45,6 +45,7 @@ function almacen({ T, K, suelo }) {
 const FICHAS = {
   oficina: A(({ K }) => K.oficinaActeck({}), 13.5, [0, 0, 1]),
   almacen: A(almacen, 19, [3, 0, 0]),
+  cedis: A(({ K }) => K.almacenActeck({}), 24, [6, 0, 0]),
   equipo: A(({ K, suelo }) => { suelo(6, 4, 0xe9e2d6); [[0, 0, false, true], [0, 1, true, false], [0, 2, false, false], [7, 4, true, true], [0, 5, false, false], [3, 6, true, false]].forEach(([at, pe, le, go], i) => K.personaMW({ x: -2.2 + (i % 3) * 2.2, z: i < 3 ? -.8 : .8, ry: (i - 2.5) * .15, i: i + 1, atuendo: at, peinado: pe, lentes: le, gorra: go, logo: true, pose: i === 4 ? 'senala' : 'parado' })); }, 2.4, [0, .9, 0]),
   vendedores: A(({ K, suelo }) => { suelo(6.5, 3.5, 0xdcb39b); [['portafolio', 'parado'], ['laptop', 'telefono'], ['muestrario', 'camina'], ['portafolio', 'camina'], ['laptop', 'parado']].forEach(([objeto, pose], i) => K.vendedor({ x: -2.4 + i * 1.2, z: 0, ry: .3, i, objeto, pose })); }, 3.2, [0, .9, 0]),
   peatones: A(({ K, suelo }) => { suelo(11, 4.5, 0xe9e2d6); for (let i = 0; i < 10; i++) K.personaMW({ x: -4.5 + i, z: (i % 2) * .8 - .4, i, atuendo: i, peinado: i % 8, lentes: i === 2 || i === 9, pose: i % 3 ? 'camina' : 'parado' }); }, 2.6, [0, .9, 0]),
@@ -64,7 +65,7 @@ const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawin
 for (const id of lista) {
   try {
     const { s, info } = montar(E, FICHAS[id]); s.background = null;
-    const W = 1400, H = 1050; R.setSize(W, H, false); R.setClearColor(0x000000, 0);
+    const W = +(q.get('w') || 1400), H = +(q.get('h') || 1050); R.setSize(W, H, false); R.setClearColor(0x000000, 0);
     const { c } = camara(info, W / H); R.render(s, c);
     const b = await new Promise((ok) => R.domElement.toBlob(ok, 'image/png'));
     await fetch('/guardar?nombre=ficha_' + id + '.png', { method: 'POST', body: b }); liberar(s);

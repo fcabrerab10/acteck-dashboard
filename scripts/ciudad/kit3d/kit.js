@@ -3090,5 +3090,74 @@ export function kit(E, T, raiz) {
     trabajador({ x: -1.2, z: 2.4, ry: 1.6, i: 3, herramienta: 'bandera', casco: 0x2f6db0, p: g }); trabajador({ x: 6.5, z: 4.5, ry: .3, i: 4, pose: 'caja', p: g }).position.y = -.5;
     return g;
   }
-  return { cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera, llanta, pilaLlantas, carrito, sombrilla, tallerMecanico, plazaComercial, supermercado, restauranteTerraza, motel, hastial, muroLamina, cortinaAnden, eolico, NAVES, naveIndustrial, naveDientes, cajaSeca, patioManiobras, basculaCamiones, tanqueElevado, celosia, aislador, torreAltaTension, cable, lineaAltaTension, transformador, subestacion, subestacionConLinea, silo, tolva, siloTolvas, concertina, bardaPerimetral, tarima, pilaTarimas, rolloCarton, tambo, contenedorBasura, patioMateriales, dosAguas, cupula, cruz, nino, escuela, iglesiaBarrio, catedral, torreta, ambulancia, patrulla, camionBomberos, hospital, estacionBomberos, estacionPolicia, cipres, tumba, panteon, kiosco, fuente, bancaHierro, farolPlaza, columpios, resbaladilla, subeBaja, aparatoGym, parque, plazaPrincipal, camastro, sillaSalvavidas, nadador, alberca, anillo, torreLuz, estadio, aro, canchaBasquet, canchaPadel, gradita, unidadDeportiva, luminaria, muroJersey, defensa, carrilesX, puenteVehicular, periferico, vagonLigero, trenLigero, vagonCarga, locomotora, viaTren, camionUrbano, parabus, estacionBRT, estacionamientoPisos, escaleraRecta, puentePeatonal, losa, casetaCobro, senal, tope, boyas, rejilla, bocaTormenta, cruceSenalizado, matojo, escombro, terrenoBaldio, mata, surcos, tractor, espantapajaros, sembradio, encino, eucalipto, bosqueEncinos, huizache, mezquite, nopal, agave, semidesierto, sauce, carrizo, rioCanal, presa, roca, cerro, maleta, camionForaneo, andenCentral, camionCarga, patioFletes, cono, camilla, ambulanciaMW, patrullaMW, atencionEmergencia, tubo, ruedaDelgada, conductor, bicicleta, motoMW, motocarro, repartoColonia, gruaTorre, retroexcavadora, obraConstruccion, plumaCruce, crucePaso, CONT, contenedorMar, tractoChasis, gruaRTG, straddleCarrier, patioContenedores, cascoBuque, castillo, chimenea, portacontenedores, granelero, remolcador, espuma, buquesPuerto, bita, defensaMuelle, cabo, escalerilla, muelle, muelleAtraque, faro, tetrapodo, rompeolas, bocanaPuerto, palapa, lancha, playa, bolsa, perro, carriola, peaton, paseoPeatones, trabajador, barreraObra, carritoAmbulante, ambulante, ambulantesObra };
+
+  // ── CEDIS / almacén Acteck por dentro (2026-12-08, propuesta para Fernando): nave de 48 × 30 m con muros cortados,
+  // 5 andenes con cortina y rampa niveladora, 5 hileras dobles de racks con tarimas, recibo y embarque con tarimas
+  // emplayadas, mesas de empaque con báscula, oficina de vidrio, carga de montacargas y cuadrilla con chaleco.
+  function almacenActeck({ x = 0, z = 0, ry = 0, p = raiz, r = semilla(77) } = {}) {
+    const g = grupo(x, 0, z, ry, p), W = 48, D = 30, PISO = 0xcfc8b8, MURO = 0xe6e0d2, AMA = 0xf2c23a, VERDE = 0x5f9a4a, PROD = [ROJO, 0x2b2b2e, 0xf4f1ea, ROJO, 0xc49a64];
+    // patio exterior, piso de concreto con juntas y franjas
+    caja(W + 34, .06, D + 14, 0x8d8a83, 9, -.06, 0, g, LS);
+    caja(W, .1, D, PISO, 0, 0, 0, g, LS);
+    for (let a = -W / 2 + 6; a < W / 2; a += 6) caja(.04, .005, D, tonoN(PISO, .9), a, .1, 0, g, LS);
+    for (let b = -D / 2 + 6; b < D / 2; b += 6) caja(W, .005, .04, tonoN(PISO, .9), 0, .1, b, g, LS);
+    // muros cortados a 1.6 m: block abajo, lámina arriba, pilastras
+    const muro = (w, d, mx, mz) => { caja(w, 1, d, 0xb9b3a6, mx, 0, mz, g, LS); caja(w, .6, d, MURO, mx, 1, mz, g, LS); };
+    muro(W + .3, .3, 0, -D / 2); muro(W + .3, .3, 0, D / 2); muro(.3, D, -W / 2, 0);
+    for (let a = -W / 2; a <= W / 2; a += 6) [-1, 1].forEach((sg) => caja(.45, 1.7, .45, 0x9a958a, a, 0, sg * D / 2, g, LS));
+    // muro de andenes (x = W/2) con 5 cortinas
+    const ZA = [-11, -5.5, 0, 5.5, 11];
+    let prev = -D / 2; ZA.forEach((za) => { const L = za - 1.7 - prev; if (L > 0) muro(.3, L, W / 2, prev + L / 2); prev = za + 1.7; }); muro(.3, D / 2 - prev, W / 2, prev + (D / 2 - prev) / 2);
+    ZA.forEach((za, i) => { cortinaAnden(W / 2, za, Math.PI / 2, g, i + 1); caja(3, .02, 4, AMA, W / 2 - 2.4, .1, za, g, LS); caja(2.6, .02, 3.4, 0x8f949a, W / 2 - 2.4, .11, za, g, LS); });
+    // afuera: tráileres en reversa a los andenes 1 y 3, torton en el 5, camioneta y conos
+    T.trailer(W / 2 + 10.2, ZA[0], Math.PI / 2, 'logo', g); T.trailer(W / 2 + 10.2, ZA[2], Math.PI / 2, 'logo', g);
+    camionCarga(W / 2 + 6.2, ZA[4], Math.PI / 2, g, { tipo: 'torton', c: 0xc9402e });
+    camionetaActeck({ x: W / 2 + 14, z: -D / 2 - 3, ry: Math.PI / 2, p: g });
+    [[W / 2 + 4, -D / 2 + 2], [W / 2 + 4, -2.7], [W / 2 + 4, 2.7]].forEach(([a, b]) => cono(a, b, g));
+    // racks: 5 hileras dobles × 5 módulos, con letrero de pasillo
+    for (let f = 0; f < 5; f++) {
+      const zf = -12.2 + f * 4.6;
+      for (let m = 0; m < 5; m++) { const xm = -19.5 + m * 5.5; T.rack(xm, zf, 0, [PROD[(f + m) % 5], PROD[(f + m + 2) % 5], 0xc49a64], g); T.rack(xm, zf + 1.25, 0, [PROD[(f + m + 1) % 5], 0xc49a64], g); }
+      T.letrero('ABCDE'[f], .7, .7, -22.6, 5.6, zf + .62, Math.PI / 2, g, { fondo: '#e8513a', color: '#ffffff' });
+      if (f < 4) { caja(27.6, .006, .1, AMA, -11.5, .1, zf + 2.15, g, LS); caja(27.6, .006, .1, AMA, -11.5, .1, zf + 3.05, g, LS); }
+    }
+    // pasillo peatonal verde y franja amarilla que separa racks de piso de maniobras
+    caja(.12, .006, D - 2, AMA, 6.3, .1, 0, g, LS); caja(1.2, .006, D - 2, VERDE, 7.3, .1, 0, g, LS); for (let b = -13; b < 14; b += 2) caja(1.2, .007, .25, 0xf4f1ea, 7.3, .1, b, g, LS);
+    // recibo y embarque: tarimas con cajas, algunas emplayadas, letreros de zona en el piso
+    for (let i = 0; i < 32; i++) {
+      const xi = 13.5 + (i % 4) * 1.7, zi = (i < 16 ? -12.4 : 3.2) + Math.floor((i % 16) / 4) * 1.6;
+      if (r() < .15) continue;
+      tarima(xi, .1, zi, g);
+      const n = 1 + (i % 3), col = PROD[i % 5];
+      for (let k = 0; k < n * 4; k++) { const fx = (k % 2) - .5, fz = (Math.floor(k / 2) % 2) - .5, fy = Math.floor(k / 4); caja(.55, .42, .55, col === 0xc49a64 ? col : k % 3 ? col : 0xc49a64, xi + fx * .56, .25 + fy * .43, zi + fz * .56, g, LS); }
+      if (i % 3 === 0) caja(1.16, n * .43 + .04, 1.16, 0xeef3f4, xi, .24, zi, g, { liso: true, vidrio: true });
+    }
+    T.letrero('RECIBO', 3.2, .7, 15.4, .12, -14.2, 0, g, { fondo: '#2f6db0', color: '#ffffff' });
+    T.letrero('EMBARQUE', 3.6, .7, 15.4, .12, 1.6, 0, g, { fondo: '#3f8a33', color: '#ffffff' });
+    // mesas de empaque: báscula, monitor, rollos de emplaye y cajas armándose
+    for (let k = 0; k < 4; k++) {
+      const zk = -6 + k * 3.2;
+      caja(2.4, .9, 1, 0x9a7a5a, 10.2, 0, zk, g, LS); caja(2.5, .05, 1.1, 0xe9e2d4, 10.2, .9, zk, g, LS);
+      caja(.5, .08, .5, 0x55585e, 9.5, .95, zk, g, LS); caja(.4, .3, .04, 0x2b2d33, 10.9, .95, zk - .35, g, LS); caja(.36, .24, .01, 0x76b6dc, 10.9, .98, zk - .33, g, LS);
+      cajaCarton(10.4, .95, zk + .1, .45, g); rolloCarton(11.6, .95, zk + .3, g, { R: .12, L: .45, acostado: true, c: 0xe8eef2 });
+      personaMW({ x: 10.2, z: zk + .85, ry: Math.PI, i: 20 + k, atuendo: 9, pose: k % 2 ? 'caja' : 'parado', p: g });
+    }
+    // oficina del almacén (vidrio) en la esquina
+    caja(7, .12, 5, 0xe9e2d4, -19.5, .1, 12, g, LS);
+    [[-19.5, 9.5, 7, .1], [-16, 12, .1, 5]].forEach(([a, b, w, d]) => { caja(w, 1.2, d, 0x9ec3d6, a, .1, b, g, { liso: true, vidrio: true }); caja(w, .08, d, 0x5a5d63, a, 1.3, b, g, LS); });
+    T.escritorio(-20.5, 12.6, 0, g); T.escritorio(-18, 12.6, 0, g); T.silla(-20.5, 13.4, 0, 0x2b2d33, g); T.silla(-18, 13.4, 0, 0x2b2d33, g);
+    personaMW({ x: -20.5, z: 13.3, ry: Math.PI, i: 31, atuendo: 0, logo: true, pose: 'sentado', p: g }); personaMW({ x: -17.6, z: 11, ry: -.6, i: 32, atuendo: 0, logo: true, pose: 'telefono', p: g });
+    T.letrero('CEDIS acteck.', 3.6, .7, -19.5, 1.5, 9.45, 0, g, { fondo: '#3a3c42', color: '#ffffff' });
+    // carga de montacargas: 2 estacionados con su cargador
+    [-11, -7].forEach((a, i) => { caja(2.6, .006, 3.4, AMA, a, .1, 12.4, g, LS); T.montacargas(a, 12.4, Math.PI, false, g); caja(.6, 1.2, .4, 0x3a3c42, a, .1, 14.4, g, LS); caja(.3, .2, .02, i ? 0x3f8a33 : 0xe3a13a, a, .9, 14.19, g, LS); });
+    // montacargas trabajando y cuadrilla
+    T.montacargas(-3, -7.6, -Math.PI / 2, true, g); T.montacargas(13.5, -8.5, Math.PI, true, g); T.montacargas(4, 9.6, Math.PI / 2, true, g);
+    [[-8, -3, 1.2, 'camina'], [-14, 6.4, 0, 'caja'], [17, -6.5, 2.4, 'camina'], [15, 6, -1, 'caja'], [2, 1.5, .5, 'camina'], [19.5, 10, -1.6, 'senala'], [-1, 11.5, 3, 'camina']].forEach(([a, b, rr, pose], i) => personaMW({ x: a, z: b, ry: rr, i: 40 + i, atuendo: 9, peinado: i % 8, gorra: i % 3 === 0, pose, p: g }));
+    // patín hidráulico con tarima, extintores y botes
+    tarima(1, .1, -2, g); caja(.6, .9, .1, 0x3a3c42, 1, .1, -2.7, g, LS); for (let k = 0; k < 4; k++) caja(.55, .42, .55, ROJO, .72 + (k % 2) * .56, .25, -2.28 + Math.floor(k / 2) * .56, g, LS);
+    [[-23.5, -10], [-23.5, 4], [23.4, -14]].forEach(([a, b]) => { cil(.13, .13, .55, 0xd8432c, a, .1, b, g); caja(.45, .2, .05, 0xd8432c, a, 1.2, b, g, LS); });
+    [[8.6, 13.8, 0x2f6db0], [9.3, 13.8, 0x3f8a33]].forEach(([a, b, c]) => cil(.3, .27, .8, c, a, .1, b, g));
+    return g;
+  }
+  return { almacenActeck, cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera, llanta, pilaLlantas, carrito, sombrilla, tallerMecanico, plazaComercial, supermercado, restauranteTerraza, motel, hastial, muroLamina, cortinaAnden, eolico, NAVES, naveIndustrial, naveDientes, cajaSeca, patioManiobras, basculaCamiones, tanqueElevado, celosia, aislador, torreAltaTension, cable, lineaAltaTension, transformador, subestacion, subestacionConLinea, silo, tolva, siloTolvas, concertina, bardaPerimetral, tarima, pilaTarimas, rolloCarton, tambo, contenedorBasura, patioMateriales, dosAguas, cupula, cruz, nino, escuela, iglesiaBarrio, catedral, torreta, ambulancia, patrulla, camionBomberos, hospital, estacionBomberos, estacionPolicia, cipres, tumba, panteon, kiosco, fuente, bancaHierro, farolPlaza, columpios, resbaladilla, subeBaja, aparatoGym, parque, plazaPrincipal, camastro, sillaSalvavidas, nadador, alberca, anillo, torreLuz, estadio, aro, canchaBasquet, canchaPadel, gradita, unidadDeportiva, luminaria, muroJersey, defensa, carrilesX, puenteVehicular, periferico, vagonLigero, trenLigero, vagonCarga, locomotora, viaTren, camionUrbano, parabus, estacionBRT, estacionamientoPisos, escaleraRecta, puentePeatonal, losa, casetaCobro, senal, tope, boyas, rejilla, bocaTormenta, cruceSenalizado, matojo, escombro, terrenoBaldio, mata, surcos, tractor, espantapajaros, sembradio, encino, eucalipto, bosqueEncinos, huizache, mezquite, nopal, agave, semidesierto, sauce, carrizo, rioCanal, presa, roca, cerro, maleta, camionForaneo, andenCentral, camionCarga, patioFletes, cono, camilla, ambulanciaMW, patrullaMW, atencionEmergencia, tubo, ruedaDelgada, conductor, bicicleta, motoMW, motocarro, repartoColonia, gruaTorre, retroexcavadora, obraConstruccion, plumaCruce, crucePaso, CONT, contenedorMar, tractoChasis, gruaRTG, straddleCarrier, patioContenedores, cascoBuque, castillo, chimenea, portacontenedores, granelero, remolcador, espuma, buquesPuerto, bita, defensaMuelle, cabo, escalerilla, muelle, muelleAtraque, faro, tetrapodo, rompeolas, bocanaPuerto, palapa, lancha, playa, bolsa, perro, carriola, peaton, paseoPeatones, trabajador, barreraObra, carritoAmbulante, ambulante, ambulantesObra };
 }
