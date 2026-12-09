@@ -64,7 +64,11 @@ function colocar(r, c) {
   cam.up.set(0, 1, 0); cam.lookAt(objetivo);
   cam.updateMatrixWorld(); cam.updateProjectionMatrix();
 }
-const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+// Temporizador en un Worker: el pane oculto frena setTimeout a 1/min, los Workers no.
+const reloj = new Worker(URL.createObjectURL(new Blob(['onmessage=(e)=>setTimeout(()=>postMessage(e.data[0]),e.data[1])'])));
+let nTimer = 0; const pendientes = new Map();
+reloj.onmessage = (e) => { const f = pendientes.get(e.data); pendientes.delete(e.data); f && f(); };
+const espera = (ms) => new Promise((ok) => { const id = ++nTimer; pendientes.set(id, ok); reloj.postMessage([id, ms]); });
 async function hastaCargar() {
   let quieto = 0;
   for (let i = 0; i < 600 && quieto < 8; i++) {
