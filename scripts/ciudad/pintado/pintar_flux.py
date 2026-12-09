@@ -98,6 +98,8 @@ def main():
         m = (np.abs(np.asarray(src, np.float32) - fc).max(-1) > 14).astype(np.uint8) * 255
         mascara = np.asarray(Image.fromarray(m).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(4)), np.float32)[..., None] / 255
     carpeta = os.path.splitext(o.salida)[0] + '_cuadros'; os.makedirs(carpeta, exist_ok=True)
+    fs = os.path.join(carpeta, 'semilla.txt')  # para repintar cuadros con otra semilla (p. ej. los que salieron con neblina)
+    if os.path.exists(fs): o.semilla = int(open(fs).read().strip() or o.semilla)
     total, t0 = len(xs) * len(ys), time.time(); print(f'{W}x{H}, {total} cuadros', flush=True)
     env = dict(os.environ, HF_HOME=os.path.expanduser('~/acteck/ia/hf'))
     for j, y in enumerate(ys):
