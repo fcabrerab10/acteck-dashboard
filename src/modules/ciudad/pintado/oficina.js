@@ -27,20 +27,65 @@ export const AREAS_OFICINA = {
   axonMexico:         { tipo: 'area',    pagina: 'axonMexico',        sub: 'Axon de México' },
 };
 
+// CEDIS por dentro (Etapa 11, mismo método): cada zona del almacén abre la sección que le corresponde.
+export const AREAS_CEDIS = {
+  racks:        { tipo: 'cedis', pagina: 'inventarioGlobal', sub: 'Inventario en el CEDIS' },
+  recibo:       { tipo: 'torre', pagina: 'forecastReservas', sub: 'Mercancía que llega: arribos y compras' },
+  empaque:      { tipo: 'area', area: 'tracking', pagina: 'ordenesCompra', sub: 'Pedidos surtiéndose y empacándose' },
+  embarque:     { tipo: 'area', area: 'tracking', pagina: 'ordenesCompra', sub: 'Pedidos listos para salir' },
+  andenes:      { tipo: 'area', area: 'tracking', pagina: 'ordenesCompra', sub: 'Camiones cargando y saliendo' },
+  oficinaCedis: { tipo: 'cedis', pagina: 'inventarioGlobal', sub: 'Control del CEDIS' },
+};
+
+// Tienda de un cliente por dentro (Etapa 11 · paso 8): se entra tocando una ciudad en el mapa de México y se ve su
+// tienda con más venta. Exhibidor y góndolas abren la tarjeta de ESA tienda (lo que Acteck le vende / lo que vende al
+// público); anaqueles, caja y bodega abren la sección del dashboard. Render: oficina.html?pieza=tienda → tienda.json.
+export const AREAS_TIENDA = {
+  exhibidor: { tipo: 'tienda', pagina: 'sellIn',            sub: 'Lo que Acteck le vende a esta tienda' },
+  gondolas:  { tipo: 'tienda', pagina: 'sellOut',           sub: 'Lo que la tienda le vende al público' },
+  anaqueles: { tipo: 'area',   pagina: 'estrategiaPrecios', sub: 'Precios por cliente y SKU', area: 'estrategiaPrecios' },
+  caja:      { tipo: 'banco',  pagina: 'cobranzaGlobal',    sub: 'Cartera y cobranza de los clientes' },
+  bodega:    { tipo: 'torre',  pagina: 'propuestas',        sub: 'Propuestas de compra: lo que toca resurtir' },
+};
+
+// Tiendas de una ciudad en el orden en que se recorren: primero las que vendieron este mes, luego por venta del mes.
+export function tiendasRecorrido(tiendas) {
+  const n = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+  return (Array.isArray(tiendas) ? tiendas : []).filter((t) => t && t.cuenta != null)
+    .map((t, i) => ({ t, i })).sort((a, b) => (b.t.vendioMes ? 1 : 0) - (a.t.vendioMes ? 1 : 0) || n(b.t.importe) - n(a.t.importe) || a.i - b.i).map((x) => x.t);
+}
+
+// Gente de la tienda: encargado en la caja, vendedor de Acteck en el exhibidor y clientes; sin lista real (ambiente)
+const TIPO_ROL_TIENDA = { encargado: 'calle3', vendedor: 'vendedor0' }, CLIENTES = ['calle0', 'calle5', 'calle7'];
+export function genteTienda(datos) {
+  let k = 0;
+  return (Array.isArray(datos?.puestos) ? datos.puestos : []).filter((p) => Array.isArray(p?.px)).map((p, i) => {
+    const tipo = TIPO_ROL_TIENDA[p.rol] || CLIENTES[k++ % CLIENTES.length];
+    const nombre = p.rol === 'encargado' ? 'Encargado de la tienda' : p.rol === 'vendedor' ? 'Vendedor de Acteck' : 'Cliente';
+    return { persona: { id: `tda${i}`, nombre }, x: p.px[0], y: p.px[1], estado: 'disponible', area: p.area, tipo };
+  });
+}
+
 // Color de cada grupo, el mismo del menú del dashboard (arbol.js)
 export const COLOR_GRUPO = { cabina: '#007AFF', direccionGeneral: '#5856D6', direccionComercial: '#00A3B4', clientesPropios: '#34C759', interno: '#AF52DE', axon: '#FF9500' };
 export const NOMBRE_GRUPO = { cabina: 'Cabina', direccionGeneral: 'Dirección General', direccionComercial: 'Dirección Comercial', clientesPropios: 'Clientes propios', interno: 'Interno', axon: 'Axon' };
 
 // Áreas tocables del JSON (las que tienen sección); los rectángulos de grupo (sin páginas) sólo dan el color del piso.
-export function areasTocables(datos) {
-  return (Array.isArray(datos?.areas) ? datos.areas : []).filter((a) => a && AREAS_OFICINA[a.id] && Array.isArray(a.poligono) && a.poligono.length >= 3);
+export function areasTocables(datos, defs = AREAS_OFICINA) {
+  return (Array.isArray(datos?.areas) ? datos.areas : []).filter((a) => a && defs[a.id] && Array.isArray(a.poligono) && a.poligono.length >= 3);
 }
 
 // Tag de la tarjeta de un área (lo que se le pasa a onTag / tarjetaDe)
-export function tagArea(area) {
-  const def = AREAS_OFICINA[area?.id];
+// `tienda` (sólo en la tienda por dentro) = { ciudad, cuenta, sucursal, titulo }: las áreas de tipo 'tienda' abren la
+// tarjeta de esa tienda; sin tienda caen en la tarjeta de su sección.
+export function tagArea(area, defs = AREAS_OFICINA, tienda = null) {
+  const def = defs[area?.id];
   if (!def) return null;
-  return { tipo: def.tipo, area: area.id, titulo: area.titulo, sub: def.sub, pagina: def.pagina, grupo: area.grupo };
+  if (def.tipo === 'tienda') {
+    if (tienda?.titulo && tienda.cuenta != null) return { tipo: 'tienda', titulo: tienda.titulo, ciudad: tienda.ciudad, cuenta: tienda.cuenta, sucursal: tienda.sucursal, sub: def.sub, pagina: def.pagina };
+    return { tipo: 'area', area: def.pagina, titulo: area.titulo, sub: def.sub, pagina: def.pagina, grupo: area.grupo };
+  }
+  return { tipo: def.tipo, area: def.area || area.id, titulo: area.titulo, sub: def.sub, pagina: def.pagina, grupo: area.grupo };
 }
 
 // Las áreas que ve un perfil: sólo las de secciones que puede abrir (si no hay función de permisos, todas)
@@ -86,7 +131,12 @@ export function sentarPersonas(personas, datos) {
     if (!p) p = puestos.find((q) => q.libre);
     if (!p) break; // más personas que escritorios: las demás no caben (la tarjeta de Cabina sigue contándolas)
     p.libre = false;
-    out.push({ persona, x: p.px[0], y: p.px[1], estado, area: p.area });
+    out.push({ persona, x: p.px[0], y: p.px[1], estado, area: p.area, sentado: !!p.sentado, ry: Number.isFinite(p.ry) ? p.ry : null });
   }
   return out;
+}
+
+// Almacenistas del CEDIS: uno en cada puesto (no hay lista de personas del almacén en el dashboard; son ambiente)
+export function almacenistas(datos) {
+  return (Array.isArray(datos?.puestos) ? datos.puestos : []).filter((p) => Array.isArray(p?.px)).map((p, i) => ({ persona: { id: `alm${i}`, nombre: p.area === 'oficinaCedis' ? 'Control del CEDIS' : 'Almacenista' }, x: p.px[0], y: p.px[1], estado: 'disponible', area: p.area, tipo: p.area === 'oficinaCedis' ? 'acteck0' : i % 2 ? 'almacen1' : 'almacen0' }));
 }

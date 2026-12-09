@@ -30,3 +30,14 @@ const muchos = sentarPersonas(Array.from({ length: 200 }, (_, i) => ({ id: i, no
 assert.equal(new Set(muchos.map((x) => `${x.x},${x.y}`)).size, muchos.length, 'sin dos en el mismo escritorio');
 assert.deepEqual(sentarPersonas(null, datos), []); assert.deepEqual(sentarPersonas(P, null).length, 0);
 console.log('oficina: ok ·', areas.length, 'áreas ·', datos.puestos.length, 'puestos');
+{ // CEDIS por dentro: sus seis zonas existen, no se enciman y abren su sección
+  const { AREAS_CEDIS, almacenistas } = await import('../src/modules/ciudad/pintado/oficina.js');
+  const dc = JSON.parse(readFileSync(new URL('../public/ciudad/mapas/cedis.json', import.meta.url)));
+  const ac = areasTocables(dc, AREAS_CEDIS);
+  for (const id of Object.keys(AREAS_CEDIS)) assert.ok(ac.some((a) => a.id === id), `CEDIS: falta ${id}`);
+  for (const a of ac) assert.equal(ac.filter((b) => dentro(centroDe(a.poligono), b.poligono)).length, 1, `CEDIS: ${a.id} se encima`);
+  for (const a of ac) { const tg = tagArea(a, AREAS_CEDIS); assert.ok(tg.pagina); assert.ok(Array.isArray(tarjetaDe(tg, {}).numeros)); }
+  assert.equal(tagArea(ac.find((a) => a.id === 'andenes'), AREAS_CEDIS).area, 'tracking');
+  assert.ok(almacenistas(dc).length >= 6 && almacenistas(null).length === 0);
+  console.log('cedis: ok ·', ac.length, 'zonas');
+}

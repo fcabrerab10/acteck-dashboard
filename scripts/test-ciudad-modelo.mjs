@@ -5398,3 +5398,141 @@ test('zonaPintadaDe: el «Ir» de misiones y recursos lleva a su zona pintada', 
   assert.equal(zonaPintadaDe(null), 'mexico');
   assert.equal(zonaPintadaDe('x', 5), 'mexico');
 });
+
+test('Etapa 11 · 4a: venta del mes y tarjeta de Sell In de la oficina', () => {
+  const { ventaDelMes } = MODELO;
+  assert.equal(ventaDelMes([{ fact_neta: 1000 }, { fact_neta: '$2,500' }, null, { fact_neta: null }, { cliente: 'x' }]), 3500);
+  assert.equal(ventaDelMes([]), null);
+  assert.equal(ventaDelMes('basura'), null);
+  const cuotas = new Map([['pcel', { venta: 500, cuota: 1000 }], ['ct', { venta: 0, cuota: 0 }]]);
+  const t = tarjetaDe({ tipo: 'area', area: 'sellIn', titulo: 'Sell In' }, { hoyIso: '2026-12-15', kpis: { vendedores: 3, camiones: 2 }, cuotas, ventaMes: 1234000 });
+  const n = Object.fromEntries(t.numeros);
+  assert.equal(n['Venta del mes'], MODELO.pesosCorto(1234000));
+  assert.ok(n['Cuota del mes'].startsWith('50'));
+  assert.ok(n['Cuota del mes'].includes('ritmo'));
+  assert.ok(n['Clientes con cuota']);
+  assert.equal(n['Vendedores en ruta'], '3');
+  assert.ok(t.numeros.length <= 4);
+  assert.equal(t.estado, 'verde'); // 50 % de cuota al día 15 de 31 (48 %) va al ritmo
+  // Sin cuotas ni venta: como antes (vendedores y camiones), sin semáforo
+  const s = tarjetaDe({ tipo: 'area', area: 'sellIn', titulo: 'Sell In' }, { kpis: { vendedores: 1, camiones: 4 } });
+  assert.deepEqual(s.numeros.map((x) => x[0]), ['Vendedores en ruta', 'Camiones en ruta']);
+});
+
+test('Etapa 11 · 4b: Estado de Resultados en la tarjeta de Dirección General', () => {
+  const { resultadosDelLibro } = MODELO;
+  const f = (anio, mes, clave, columna, valor) => ({ anio, mes, clave, columna, valor });
+  const filas = [
+    f(2026, 10, 'ventas', 'real_mes', 9e6),
+    f(2026, 11, 'ventas', 'real_mes', '10,000,000'), f(2026, 11, 'ventas', 'ppto_mes', 8e6),
+    f(2026, 11, 'ventas', 'real_acum', 90e6), f(2026, 11, 'ventas', 'ppto_acum', 100e6),
+    f(2026, 11, 'utilidad_neta', 'real_acum', 4.5e6), f(2026, 11, 'utilidad_bruta', 'real_mes', 2.5e6),
+    f(2025, 12, 'ventas', 'real_mes', 50e6), null, { anio: 'x', mes: 3, clave: 'ventas', columna: 'real_mes', valor: 1 },
+    { hoja: 'gastos', anio: 2027, mes: 1, clave: 'ventas', columna: 'real_mes', valor: 1 },
+  ];
+  const r = resultadosDelLibro(filas);
+  assert.equal(r.anio, 2026); assert.equal(r.mes, 11); assert.equal(r.mesNombre, 'noviembre');
+  assert.equal(r.ventasMes, 10e6); assert.equal(r.alcanceMes, 1.25); assert.equal(r.alcanceAcum, 0.9);
+  assert.equal(r.margenNetoAcum, 0.05); assert.equal(r.margenBrutoMes, 0.25);
+  assert.equal(resultadosDelLibro([]), null);
+  assert.equal(resultadosDelLibro('basura'), null);
+  const t = tarjetaDe({ tipo: 'area', area: 'direccionGeneral', titulo: 'Dirección General', sub: 'Estado de Resultados' }, { kpis: {}, resultados: r });
+  const n = Object.fromEntries(t.numeros);
+  assert.ok(n['Ventas de noviembre'].includes('125'));
+  assert.ok(n['Ventas 2026'].includes('90'));
+  assert.ok(n['Utilidad neta 2026'].includes('margen 5'));
+  assert.ok(n['Margen bruto de noviembre'].startsWith('25'));
+  assert.ok(t.sub.includes('noviembre 2026'));
+  assert.equal(t.estado, 'ambar'); // 90 % del presupuesto del año
+  assert.ok(t.numeros.length <= 4);
+  // Sin libro: la tarjeta sólo explica la sección
+  const s = tarjetaDe({ tipo: 'area', area: 'direccionGeneral', titulo: 'Dirección General' }, { kpis: {} });
+  assert.ok(!s.numeros || !s.numeros.length);
+  assert.ok(!s.estado);
+});
+
+test('Etapa 11 · 4c: cambios de precio y promos en la tarjeta de Estrategia de Precios', () => {
+  const { preciosDelMes } = MODELO;
+  const hoy = new Date(2026, 11, 8);
+  const c = (sku, lista, tipo, delta_pct, anio = 2026, mes = 12) => ({ sku, lista, anio, mes, tipo, delta_pct });
+  const cambios = [
+    c('A1', 'AAA', 'subio', 10), c('A1', 'AA', 'subio', '4'), c('B2', 'AAA', 'bajo', -6),
+    c('C3', 'AAA', 'nuevo', null), c('D4', 'AAA', 'subio', 50, 2026, 11), null, c('E5', 'AAA', 'sin_cambio', 0),
+  ];
+  const p = preciosDelMes(cambios, [{ sku: 'A1' }, { sku: 'A1' }, { sku: 'Z9' }, { sku: '' }, null], hoy);
+  assert.equal(p.mesNombre, 'diciembre');
+  assert.equal(p.skusCambio, 2); assert.equal(p.subieron, 2); assert.equal(p.bajaron, 1);
+  assert.equal(p.subePct, 7); assert.equal(p.bajaPct, -6); assert.equal(p.conPromo, 2);
+  assert.equal(preciosDelMes([], [], hoy), null);
+  assert.equal(preciosDelMes('basura', null, hoy), null);
+  const t = tarjetaDe({ tipo: 'area', area: 'estrategiaPrecios', titulo: 'Estrategia de Precios' }, { kpis: {}, precios: p });
+  const n = Object.fromEntries(t.numeros);
+  assert.equal(n['SKUs con cambio de precio en diciembre'], '2');
+  assert.ok(n['Precios que subieron'].startsWith('2') && n['Precios que subieron'].includes('+7'));
+  assert.ok(n['Precios que bajaron'].includes('−6'));
+  assert.equal(n['SKUs con promo este mes'], '2');
+  assert.ok(t.numeros.length <= 4); assert.ok(!t.estado);
+  // Mes sin cambios pero con promos
+  const q = tarjetaDe({ tipo: 'area', area: 'estrategiaPrecios', titulo: 'Estrategia de Precios' }, { kpis: {}, precios: preciosDelMes([], [{ sku: 'X' }], hoy) });
+  assert.deepEqual(q.numeros, [['SKUs con cambio de precio en diciembre', 'ninguno'], ['SKUs con promo este mes', '1']]);
+  // Sin datos: sólo la descripción
+  const s = tarjetaDe({ tipo: 'area', area: 'estrategiaPrecios', titulo: 'Estrategia de Precios' }, { kpis: {} });
+  assert.ok(!s.numeros || !s.numeros.length);
+});
+
+test('Etapa 11 · 4d: proyecto Acteck PCs en su tarjeta de la oficina', () => {
+  const { pcsDelProyecto } = MODELO;
+  const ordenes = [
+    { id: 'a', fecha: '2026-11-02', cliente: 'X', estado: 'entregada', factura_cliente: 'F1', factura_cliente_vence: '2026-12-01' },
+    { id: 'b', fecha: '2026-12-01', cliente: 'Y', estado: 'produccion', fecha_entrega: '2026-12-05' },
+    { id: 'c', fecha: '2026-12-07', cliente: 'Z', estado: 'recibida', fecha_entrega: '2026-12-20' },
+    { id: 'd', fecha: '2026-12-03', cliente: 'Z', estado: 'cancelada' }, null,
+  ];
+  const lineas = [
+    { orden_id: 'a', sku_modelo: 'PC1', equipos: 60, precio: 10000 },
+    { orden_id: 'b', sku_modelo: 'PC1', equipos: 120, precio: 10000 },
+    { orden_id: 'c', sku_modelo: 'PC2', equipos: 30, precio: 12000 },
+    { orden_id: 'd', sku_modelo: 'PC2', equipos: 99, precio: 1 },
+  ];
+  const p = pcsDelProyecto(ordenes, lineas, '2026-12-08');
+  assert.equal(p.pedidos, 3); assert.equal(p.equipos, 210); assert.equal(p.abiertos, 2);
+  assert.equal(p.enProduccion, 120); assert.equal(p.tarde, 1);
+  assert.equal(p.porCobrar, 600000); assert.equal(p.vencido, 600000);
+  assert.equal(pcsDelProyecto([], [], '2026-12-08'), null);
+  assert.equal(pcsDelProyecto('basura', null, '2026-12-08'), null);
+  const t = tarjetaDe({ tipo: 'area', area: 'acteckPcs', titulo: 'Acteck PCs' }, { kpis: {}, pcs: p });
+  const n = Object.fromEntries(t.numeros);
+  assert.equal(n['Equipos vendidos'], '210 en 3 pedidos');
+  assert.ok(n['Pedidos en curso'].startsWith('2') && n['Pedidos en curso'].includes('120 equipos en producción'));
+  assert.equal(n['Entregas tarde'], '1');
+  assert.ok(n['Por cobrar'].includes('vencido'));
+  assert.equal(t.estado, 'rojo'); assert.ok(t.numeros.length <= 4);
+  // Al corriente: verde y sin renglón de entregas tarde
+  const v = tarjetaDe({ tipo: 'area', area: 'acteckPcs', titulo: 'Acteck PCs' }, { kpis: {}, pcs: pcsDelProyecto([ordenes[2]], lineas, '2026-12-08') });
+  assert.equal(v.estado, 'verde'); assert.ok(!v.numeros.some((x) => x[0] === 'Entregas tarde'));
+  const s = tarjetaDe({ tipo: 'area', area: 'acteckPcs', titulo: 'Acteck PCs' }, { kpis: {} });
+  assert.ok(!s.numeros || !s.numeros.length); assert.ok(!s.estado);
+});
+
+test('tienda por dentro: orden de recorrido, tags con la tienda y gente (Etapa 11 · paso 8)', async () => {
+  const O = await import('../src/modules/ciudad/pintado/oficina.js');
+  const ts = [{ cuenta: 'a', importe: 900 }, { cuenta: 'b', importe: 100, vendioMes: true }, { cuenta: 'c', importe: 500, vendioMes: true }, null, { importe: 5 }];
+  assert.deepEqual(O.tiendasRecorrido(ts).map((x) => x.cuenta), ['c', 'b', 'a']);
+  assert.deepEqual(O.tiendasRecorrido(null), []);
+  const ex = { id: 'exhibidor', titulo: 'Exhibidor Acteck', grupo: 'direccionComercial' };
+  const tda = { ciudad: 'LEON', cuenta: 'c', sucursal: 'Centro', titulo: 'Tienda Centro' };
+  assert.deepEqual(O.tagArea(ex, O.AREAS_TIENDA, tda), { tipo: 'tienda', titulo: 'Tienda Centro', ciudad: 'LEON', cuenta: 'c', sucursal: 'Centro', sub: O.AREAS_TIENDA.exhibidor.sub, pagina: 'sellIn' });
+  assert.equal(O.tagArea(ex, O.AREAS_TIENDA).tipo, 'area', 'sin tienda cae en la tarjeta de la sección');
+  assert.equal(O.tagArea(ex, O.AREAS_TIENDA).area, 'sellIn');
+  assert.equal(O.tagArea({ id: 'caja', titulo: 'Caja' }, O.AREAS_TIENDA, tda).tipo, 'banco');
+  assert.equal(O.tagArea({ id: 'anaqueles', titulo: 'Anaqueles' }, O.AREAS_TIENDA, tda).area, 'estrategiaPrecios');
+  const g = O.genteTienda({ puestos: [{ area: 'caja', rol: 'encargado', px: [1, 2] }, { area: 'exhibidor', rol: 'vendedor', px: [3, 4] }, { area: 'gondolas', rol: 'cliente', px: [5, 6] }, { area: 'x' }] });
+  assert.deepEqual(g.map((x) => x.tipo), ['calle3', 'vendedor0', 'calle0']);
+  assert.equal(g[1].persona.nombre, 'Vendedor de Acteck');
+  assert.deepEqual(O.genteTienda(null), []);
+  // el JSON del render trae las 5 áreas con su polígono y todas tienen definición
+  const { readFileSync } = await import('node:fs');
+  const d = JSON.parse(readFileSync(new URL('../public/ciudad/mapas/tienda.json', import.meta.url)));
+  assert.equal(O.areasTocables(d, O.AREAS_TIENDA).length, 5);
+  assert.equal(O.genteTienda(d).length, 5);
+});

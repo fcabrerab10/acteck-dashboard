@@ -558,7 +558,7 @@ export function kit(E, T, raiz) {
   const PROD = {
     electronica: [bocina, audifonos, teclado, bocina], papeleria: [cuaderno, mochila, plumas, cuaderno], computo: [monitor, teclado, monitor, audifonos],
   };
-  function tiendaCliente({ x = 0, z = 0, ry = 0, giro = 'electronica', interior = false, w = 12, d = 11, p = raiz, r = semilla(21) } = {}) {
+  function tiendaCliente({ x = 0, z = 0, ry = 0, giro = 'electronica', interior = false, w = 12, d = 11, p = raiz, r = semilla(21), gente = true } = {}) {
     const G = GIROS[giro] ?? GIROS.electronica, P = PROD[giro] ?? PROD.electronica, g = grupo(x, 0, z, ry, p), COL = [ROJO, 0x2b2b2e, 0x2f6db0, 0xe3a13a, 0x3f8a33, 0x7a4fa0];
     const llenar = (k) => (i, y, q, aw) => { const n = 4; for (let j = 0; j < n; j++) P[(i + j + k) % P.length](-aw / 2 + aw / n * (j + .5), y, 0, COL[(i * 2 + j + k) % COL.length], q); };
     if (!interior) {
@@ -584,13 +584,35 @@ export function kit(E, T, raiz) {
       [-1, 1].forEach((s) => [-2, 0, 2].forEach((b, k) => anaquel(s * (w / 2 - .45), b - .5, s * -Math.PI / 2, g, { w: 1.9, prof: .5, llenar: llenar(k + (s > 0 ? 2 : 0)) })));
       [-1.5, 1.5].forEach((a, k) => { anaquel(a, -1.2, 0, g, { w: 2.4, prof: .45, niveles: [.1, .55, 1.0], llenar: llenar(k + 1) }); anaquel(a, -.72, Math.PI, g, { w: 2.4, prof: .45, niveles: [.1, .55, 1.0], llenar: llenar(k + 3) }); });
       const mo = grupo(w / 2 - 2.2, 0, d / 2 - 2.3, 0, g); caja(2.6, 1, .6, 0xf4f1ea, 0, 0, 0, mo, LS); caja(2.65, .05, .65, 0x6e4529, 0, 1, 0, mo, LS); caja(.36, .25, .3, 0x2b2b2e, -.6, 1.05, 0, mo, LS); caja(.3, .2, .02, 0x7fa8c4, -.6, 1.08, -.16, mo, LS); caja(.4, .3, .4, 0x9a9690, .5, 1.05, 0, mo, LS);
-      personaMW({ x: w / 2 - 2.2, z: d / 2 - 3, ry: 0, i: 2, atuendo: 1, peinado: 5, pose: 'parado', p: g });
+      if (gente) personaMW({ x: w / 2 - 2.2, z: d / 2 - 3, ry: 0, i: 2, atuendo: 1, peinado: 5, pose: 'parado', p: g });
       exhibidorActeck({ x: -2.6, z: d / 2 - 1.6, ry: Math.PI * .1, p: g });
       cajaCarton(-w / 2 + 1.2, 0, -d / 2 + .8, .5, g); cajaCarton(-w / 2 + 1.25, .4, -d / 2 + .8, .45, g, .3); cajaCarton(-w / 2 + 1.8, 0, -d / 2 + .85, .5, g, .2);
-      personaMW({ x: 0, z: .8, ry: Math.PI * .5, i: 6, atuendo: 6, peinado: 1, pose: 'senala', p: g });
-      vendedor({ x: -1.8, z: d / 2 - 2.3, ry: Math.PI * .9, i: 0, objeto: 'laptop', pose: 'parado', p: g });
+      if (gente) personaMW({ x: 0, z: .8, ry: Math.PI * .5, i: 6, atuendo: 6, peinado: 1, pose: 'senala', p: g });
+      if (gente) vendedor({ x: -1.8, z: d / 2 - 2.3, ry: Math.PI * .9, i: 0, objeto: 'laptop', pose: 'parado', p: g });
     }
     return g;
+  }
+
+  // Tienda de un cliente por dentro para la vista pintada (Etapa 11 · paso 8): la tienda sin gente (la pone la app
+  // como sprites en sus puestos) y sus zonas tocables, cada una una sección del dashboard vista desde ese cliente.
+  // Exhibidor Acteck → Sell In · góndolas → Sell Out · caja → cobranza · bodega del fondo → propuestas de compra.
+  function tiendaDashboard({ giro = 'electronica', w = 12, d = 11, p = raiz } = {}) {
+    const g = tiendaCliente({ giro, interior: true, w, d, gente: false, p });
+    const areas = [
+      { id: 'exhibidor', grupo: 'direccionComercial', titulo: 'Exhibidor Acteck', paginas: ['sellIn'], rect: [-4, d / 2 - 2.6, -1.2, d / 2 - .4] },
+      { id: 'gondolas', grupo: 'direccionComercial', titulo: 'Góndolas · Sell Out', paginas: ['sellOut'], rect: [-3.4, -2.3, 3.4, .4] },
+      { id: 'anaqueles', grupo: 'direccionComercial', titulo: 'Anaqueles · Precios', paginas: ['estrategiaPrecios'], rect: [-w / 2, -3.6, -w / 2 + 1.4, 2.6] },
+      { id: 'caja', grupo: 'clientesPropios', titulo: 'Caja · Cobranza', paginas: ['cobranzaGlobal'], rect: [w / 2 - 3.8, d / 2 - 3.2, w / 2 - .6, d / 2 - 1.6] },
+      { id: 'bodega', grupo: 'clientesPropios', titulo: 'Bodega · Resurtido', paginas: ['propuestas'], rect: [-w / 2, -d / 2, -w / 2 + 3, -d / 2 + 2] },
+    ];
+    const puestos = [
+      { area: 'caja', x: w / 2 - 2.2, z: d / 2 - 3, ry: 0, rol: 'encargado' },
+      { area: 'exhibidor', x: -1.8, z: d / 2 - 2.3, ry: Math.PI * .9, rol: 'vendedor' },
+      { area: 'gondolas', x: 0, z: .9, ry: Math.PI * .5, rol: 'cliente' },
+      { area: 'anaqueles', x: -w / 2 + 2, z: -1, ry: -Math.PI / 2, rol: 'cliente' },
+      { area: 'gondolas', x: 3.4, z: -2.6, ry: Math.PI, rol: 'cliente' },
+    ];
+    return { g, areas, puestos, rutas: [] };
   }
 
   // ── Vivienda ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -3095,7 +3117,7 @@ export function kit(E, T, raiz) {
   // 5 andenes con cortina y rampa niveladora, 5 hileras dobles de racks con tarimas, recibo y embarque con tarimas
   // emplayadas, mesas de empaque con báscula, oficina de vidrio, carga de montacargas y cuadrilla con chaleco.
   function almacenActeck({ x = 0, z = 0, ry = 0, p = raiz, r = semilla(77) } = {}) {
-    const g = grupo(x, 0, z, ry, p), W = 48, D = 30, PISO = 0xcfc8b8, MURO = 0xe6e0d2, AMA = 0xf2c23a, VERDE = 0x5f9a4a, PROD = [ROJO, 0x2b2b2e, 0xf4f1ea, ROJO, 0xc49a64];
+    const g = grupo(x, 0, z, ry, p), areas = [], puestos = [], W = 48, D = 30, PISO = 0xcfc8b8, MURO = 0xe6e0d2, AMA = 0xf2c23a, VERDE = 0x5f9a4a, PROD = [ROJO, 0x2b2b2e, 0xf4f1ea, ROJO, 0xc49a64];
     // patio exterior, piso de concreto con juntas y franjas
     caja(W + 34, .06, D + 14, 0x8d8a83, 9, -.06, 0, g, LS);
     caja(W, .1, D, PISO, 0, 0, 0, g, LS);
@@ -3140,24 +3162,34 @@ export function kit(E, T, raiz) {
       caja(2.4, .9, 1, 0x9a7a5a, 10.2, 0, zk, g, LS); caja(2.5, .05, 1.1, 0xe9e2d4, 10.2, .9, zk, g, LS);
       caja(.5, .08, .5, 0x55585e, 9.5, .95, zk, g, LS); caja(.4, .3, .04, 0x2b2d33, 10.9, .95, zk - .35, g, LS); caja(.36, .24, .01, 0x76b6dc, 10.9, .98, zk - .33, g, LS);
       cajaCarton(10.4, .95, zk + .1, .45, g); rolloCarton(11.6, .95, zk + .3, g, { R: .12, L: .45, acostado: true, c: 0xe8eef2 });
-      personaMW({ x: 10.2, z: zk + .85, ry: Math.PI, i: 20 + k, atuendo: 9, pose: k % 2 ? 'caja' : 'parado', p: g });
     }
     // oficina del almacén (vidrio) en la esquina
     caja(7, .12, 5, 0xe9e2d4, -19.5, .1, 12, g, LS);
     [[-19.5, 9.5, 7, .1], [-16, 12, .1, 5]].forEach(([a, b, w, d]) => { caja(w, 1.2, d, 0x9ec3d6, a, .1, b, g, { liso: true, vidrio: true }); caja(w, .08, d, 0x5a5d63, a, 1.3, b, g, LS); });
     T.escritorio(-20.5, 12.6, 0, g); T.escritorio(-18, 12.6, 0, g); T.silla(-20.5, 13.4, 0, 0x2b2d33, g); T.silla(-18, 13.4, 0, 0x2b2d33, g);
-    personaMW({ x: -20.5, z: 13.3, ry: Math.PI, i: 31, atuendo: 0, logo: true, pose: 'sentado', p: g }); personaMW({ x: -17.6, z: 11, ry: -.6, i: 32, atuendo: 0, logo: true, pose: 'telefono', p: g });
     T.letrero('CEDIS acteck.', 3.6, .7, -19.5, 1.5, 9.45, 0, g, { fondo: '#3a3c42', color: '#ffffff' });
     // carga de montacargas: 2 estacionados con su cargador
     [-11, -7].forEach((a, i) => { caja(2.6, .006, 3.4, AMA, a, .1, 12.4, g, LS); T.montacargas(a, 12.4, Math.PI, false, g); caja(.6, 1.2, .4, 0x3a3c42, a, .1, 14.4, g, LS); caja(.3, .2, .02, i ? 0x3f8a33 : 0xe3a13a, a, .9, 14.19, g, LS); });
     // montacargas trabajando y cuadrilla
     T.montacargas(-3, -7.6, -Math.PI / 2, true, g); T.montacargas(13.5, -8.5, Math.PI, true, g); T.montacargas(4, 9.6, Math.PI / 2, true, g);
-    [[-8, -3, 1.2, 'camina'], [-14, 6.4, 0, 'caja'], [17, -6.5, 2.4, 'camina'], [15, 6, -1, 'caja'], [2, 1.5, .5, 'camina'], [19.5, 10, -1.6, 'senala'], [-1, 11.5, 3, 'camina']].forEach(([a, b, rr, pose], i) => personaMW({ x: a, z: b, ry: rr, i: 40 + i, atuendo: 9, peinado: i % 8, gorra: i % 3 === 0, pose, p: g }));
     // patín hidráulico con tarima, extintores y botes
     tarima(1, .1, -2, g); caja(.6, .9, .1, 0x3a3c42, 1, .1, -2.7, g, LS); for (let k = 0; k < 4; k++) caja(.55, .42, .55, ROJO, .72 + (k % 2) * .56, .25, -2.28 + Math.floor(k / 2) * .56, g, LS);
     [[-23.5, -10], [-23.5, 4], [23.4, -14]].forEach(([a, b]) => { cil(.13, .13, .55, 0xd8432c, a, .1, b, g); caja(.45, .2, .05, 0xd8432c, a, 1.2, b, g, LS); });
     [[8.6, 13.8, 0x2f6db0], [9.3, 13.8, 0x3f8a33]].forEach(([a, b, c]) => cil(.3, .27, .8, c, a, .1, b, g));
-    return g;
+    // zonas tocables (rectángulos en el suelo) y puestos de los almacenistas, para la vista pintada (Etapa 11)
+    areas.push({ id: 'racks', grupo: 'direccionComercial', titulo: 'Racks · Inventario', paginas: ['inventarioGlobal'], rect: [-22.6, -13.4, 5.8, 10.2] });
+    areas.push({ id: 'recibo', grupo: 'clientesPropios', titulo: 'Recibo', paginas: ['forecastReservas'], rect: [12.2, -14.8, 21.4, -6.6] });
+    areas.push({ id: 'empaque', grupo: 'clientesPropios', titulo: 'Empaque', paginas: ['ordenesCompra'], rect: [8.4, -7.2, 12.2, 6.6] });
+    areas.push({ id: 'embarque', grupo: 'clientesPropios', titulo: 'Embarque', paginas: ['ordenesCompra'], rect: [12.2, 1.6, 21.4, 9.6] });
+    areas.push({ id: 'andenes', grupo: 'clientesPropios', titulo: 'Andenes', paginas: ['ordenesCompra'], rect: [21.4, -14.8, 40, 14.8] });
+    areas.push({ id: 'oficinaCedis', grupo: 'direccionComercial', titulo: 'Oficina del CEDIS', paginas: ['inventarioGlobal'], rect: [-23.8, 9.4, -15.8, 14.8] });
+    for (let k = 0; k < 4; k++) puestos.push({ area: 'empaque', x: 10.2, z: -6 + k * 3.2 + .85, ry: Math.PI });
+    puestos.push({ area: 'oficinaCedis', x: -20.5, z: 13.3, ry: Math.PI }, { area: 'oficinaCedis', x: -17.6, z: 11, ry: -.6 });
+    [[-8, -3.2], [-14, 6.4], [17, -6.5], [15, 6], [2, 1.5], [19.5, 10], [-1, 11.5], [-4, -10.5], [0, 3.6]].forEach(([px2, pz]) => puestos.push({ area: 'almacen', x: px2, z: pz, ry: 0 }));
+    // rutas de los montacargas (vueltas por los pasillos y de recibo a embarque), en el suelo
+    const rutas = [0, 1, 2].map((f) => { const za = -12.2 + f * 4.6 + 2.93; return [[14, -9 + f * 2], [7.2, za], [-21, za], [-21, za + .01], [7.2, za + .02], [14, -9 + f * 2 + .01]]; });
+    rutas.push([[13.5, -10], [13.5, 4], [18, 4], [18, -10], [13.5, -10.01]]);
+    return { g, areas, puestos, rutas };
   }
 
   // ── Oficina Acteck = el dashboard hecho lugar (Etapa 11 · 2026-12-08) ─────────────────────────────────────────────
@@ -3190,7 +3222,15 @@ export function kit(E, T, raiz) {
   function islaVacia(x, z, g, { tabique = ROJO, n = 4 } = {}) { const q = grupo(x, 0, z, 0, g); caja(3.3, .45, .05, tabique, 0, .74, 0, q, LS);
     [[-1, 1], [1, 1], [-1, -1], [1, -1]].slice(0, n).forEach(([sx, sz]) => { const ry = sz > 0 ? 0 : Math.PI; T.escritorio(sx * .82, sz * .42, ry, q); T.silla(sx * .82, sz * 1.2, ry, 0x2b2d33, q); });
     return q; }
-  function tapete(x, z, w, d, c, g) { caja(w, .012, d, c, x, .05, z, g, LS); caja(w + .12, .008, d + .12, tonoN(c, .85), x, .048, z, g, LS); }
+  function tapete(x, z, w, d, c, g, borde) { caja(w, .012, d, c, x, .05, z, g, LS); caja(w + .12, .008, d + .12, tonoN(c, .85), x, .048, z, g, LS);
+    if (borde != null) { [[w, .18, 0, -d / 2], [w, .18, 0, d / 2], [.18, d, -w / 2, 0], [.18, d, w / 2, 0]].forEach(([a, b, dx, dz]) => caja(a, .014, b, borde, x + dx, .052, z + dz, g, LS)); } }
+  // Relleno de una estación (para que el pintado con IA no tenga huecos que inventar): archivero, librero, planta, sillas de visita y bote
+  function rellenoEstacion(q, g, k = 0) {
+    archivero(q.cx - q.w / 2 + .6, q.cz - q.d / 2 + .7, 0, g); T.librero(q.cx + q.w / 2 - 1.2, q.cz - q.d / 2 + .5, 0, g);
+    T.planta(q.cx - q.w / 2 + .6, q.cz + q.d / 2 - .6, k % 2, 1.1, g); T.planta(q.cx + q.w / 2 - .6, q.cz + q.d / 2 - .6, (k + 1) % 2, .9, g);
+    sillaSimple(q.cx - q.w / 2 + 1.4, q.cz + q.d / 2 - .7, Math.PI, 0x6b7f99, g); sillaSimple(q.cx - q.w / 2 + 2.1, q.cz + q.d / 2 - .7, Math.PI, 0x6b7f99, g);
+    cil(.16, .14, .38, 0x55585e, q.cx + q.w / 2 - 1.2, 0, q.cz + q.d / 2 - .6, g);
+  }
   function oficinaDashboard({ x = 0, z = 0, ry = 0, p = raiz } = {}) {
     const g = grupo(x, 0, z, ry, p), areas = [], puestos = [];
     const personaOrig = T.persona; T.persona = () => grupo(0, 0, 0, 0, g); // sin gente: la app pone a las personas reales
@@ -3211,7 +3251,7 @@ export function kit(E, T, raiz) {
     puestos.push({ area: 'direccionGeneral', x: a.cx, z: a.cz - 2.7, ry: 0, sentado: true });
     a = area('salaJuntas', 'cabina', 'Sala de juntas', ['agenda'], X0 + 8.5, Z0, X0 + 17.5, -7, { piso: false });
     salaJuntas({ x: a.cx, z: a.cz, w: a.w, d: a.d, p: g, vidrio: ['S'] });
-    a = area('interno', 'interno', 'Interno', ['telemetria', 'historialCambios', 'configuracion'], X0 + 17.5, Z0, X0 + 25.5, -7);
+    a = area('interno', 'interno', 'Interno', ['telemetria', 'historialCambios', 'configuracion'], X0 + 17.5, Z0, X0 + 25.5, -7, { tono: .08 });
     muros(grupo(a.cx, 0, a.cz, 0, g), a.w, a.d, { vidrio: ['S'] }); servidores(a.cx - 2, Z0 + .8, 0, g, 3); pantallaPared(a.cx + 2.2, Z0 + .3, 0, g, 0x1e1f24, 2.2);
     T.escritorio(a.cx + 1.6, a.cz + .8, Math.PI, g); T.silla(a.cx + 1.6, a.cz + 1.6, Math.PI, 0x2b2d33, g); T.escritorio(a.cx - 1.4, a.cz + .8, Math.PI, g); T.silla(a.cx - 1.4, a.cz + 1.6, Math.PI, 0x2b2d33, g);
     puestos.push({ area: 'interno', x: a.cx + 1.6, z: a.cz + 1.5, ry: Math.PI, sentado: true }, { area: 'interno', x: a.cx - 1.4, z: a.cz + 1.5, ry: Math.PI, sentado: true });
@@ -3233,9 +3273,9 @@ export function kit(E, T, raiz) {
       [[a.cx - 3.6, a.cz + 6], [a.cx + 3.6, a.cz + 6], [a.cx - 3.6, a.cz - 1]].forEach(([px2, pz]) => T.planta(px2, pz, 0, 1.3, g));
     }
     // ── Dirección Comercial: piso abierto con una estación por sección
-    area('direccionComercial', 'direccionComercial', 'Dirección Comercial', [], X0 + 9, -7, X0 + 31, -Z0, { tono: .1 });
+    area('direccionComercial', 'direccionComercial', 'Dirección Comercial', [], X0 + 9, -7, X0 + 31, -Z0, { tono: .05 });
     for (let i = X0 + 10; i < X0 + 31; i += 1) caja(.02, .01, D / 2 + 6.5, 0xc4bdb0, i, .1, (-7 - Z0) / 2 + 1.3, g, LS);
-    const est = (id, titulo, pag, x0, z0, x1, z1, hacer, sillas = 0) => { const b = area(id, 'direccionComercial', titulo, [pag], x0, z0, x1, z1, { tono: .32 }); tapete(b.cx, b.cz, b.w - .6, b.d - .6, mezcla(GRUPO_COLOR.direccionComercial, PISO, .45), g); hacer(b); return b; };
+    const est = (id, titulo, pag, x0, z0, x1, z1, hacer, sillas = 0) => { const b = area(id, 'direccionComercial', titulo, [pag], x0, z0, x1, z1, { tono: .08 }); tapete(b.cx, b.cz, b.w - .6, b.d - .6, 0xc9c2b4, g, mezcla(GRUPO_COLOR.direccionComercial, 0x9a9284, .7)); hacer(b); if (id !== 'acteckPcs' && id !== 'inventarioGlobal') rellenoEstacion(b, g, x0 | 0); return b; };
     const islaCon = (b, tab) => { islaVacia(b.cx, b.cz + .6, g, { tabique: tab }); [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([sx, sz]) => puestos.push({ area: b.id ?? null, x: b.cx + sx * .82, z: b.cz + .6 + sz * 1.12, ry: sz > 0 ? Math.PI : 0, sentado: true })); };
     let b;
     b = est('analisisClientes', 'Análisis por Cliente', 'analisisClientes', X0 + 9.5, -6.5, X0 + 16.5, -.5, (q) => { pizarron(q.cx, q.cz - 2.6, 0, g, { barras: [.9, .5, .3, .7, .45], colores: [ROJO, 0xff9500, 0x0ea5e9, 0x3f8a33, 0x7a4fa0] }); }); b.id = 'analisisClientes'; islaCon(b, 0x00a3b4);
@@ -3251,8 +3291,8 @@ export function kit(E, T, raiz) {
     // pasillo de entrada y plantas
     [X0 + 21, X0 + 25, X0 + 29].forEach((xx) => T.planta(xx, 10, 0, 1.3, g));
     // ── Clientes propios (derecha): un tablero por sección y las mesas de cada cliente con su color
-    area('clientesPropios', 'clientesPropios', 'Clientes propios', [], X0 + 31, -7, -X0, -Z0, { tono: .1 });
-    const ec = (id, titulo, pag, x0, z0, x1, z1, hacer) => { const q = area(id, 'clientesPropios', titulo, [pag], x0, z0, x1, z1, { tono: .32 }); tapete(q.cx, q.cz, q.w - .6, q.d - .6, mezcla(GRUPO_COLOR.clientesPropios, PISO, .45), g); hacer(q); return q; };
+    area('clientesPropios', 'clientesPropios', 'Clientes propios', [], X0 + 31, -7, -X0, -Z0, { tono: .04 });
+    const ec = (id, titulo, pag, x0, z0, x1, z1, hacer) => { const q = area(id, 'clientesPropios', titulo, [pag], x0, z0, x1, z1, { tono: .06 }); tapete(q.cx, q.cz, q.w - .6, q.d - .6, 0xd2c6b0, g, mezcla(GRUPO_COLOR.clientesPropios, 0x9a9284, .7)); hacer(q); rellenoEstacion(q, g, x0 | 0); return q; };
     b = ec('pagos', 'Pagos', 'pagos', X0 + 31.5, -6.5, X0 + 38.5, -.5, (q) => { T.escritorio(q.cx, q.cz + .3, 0, g); T.silla(q.cx, q.cz + 1.1, 0, 0x2b2d33, g); caja(.3, .12, .2, GRAF, q.cx + .5, .77, q.cz + .3, g, LS); cajaFuerte(q.cx + 2.4, q.cz - 2.4, g); pantallaPared(q.cx - .8, q.cz - 2.8, 0, g, 0x1e1f24, 2.2); });
     puestos.push({ area: 'pagos', x: b.cx, z: b.cz + 1, ry: Math.PI, sentado: true });
     b = ec('propuestas', 'Propuestas', 'propuestas', X0 + 38.5, -6.5, -X0 - .5, -.5, (q) => { mesaJunta(q.cx, q.cz + .4, g, 4); for (let k = 0; k < 3; k++) caja(.3, .04, .22, [ROJO, 0x2f6db0, 0x3f8a33][k], q.cx - .7 + k * .7, .78, q.cz + .4, g, LS); pizarron(q.cx, q.cz - 2.6, 0, g, { barras: [.3, .5, .8], colores: [0x34c759] }); });
@@ -3265,7 +3305,7 @@ export function kit(E, T, raiz) {
     [[ROJO, 'digitalife'], [0xff9500, 'pcel'], [0x0ea5e9, 'dicotech']].forEach(([c, k], i) => { const xx = X0 + 33.2 + i * 4.4; islaVacia(xx, 10.5, g, { tabique: c }); caja(.08, 2.2, .08, GRAF, xx + 1.8, 0, 9.2, g, LS); caja(.7, .45, .02, c, xx + 2.15, 1.7, 9.2, g, LS);
       [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([sx, sz]) => puestos.push({ area: 'clientesPropios', cliente: k, x: xx + sx * .82, z: 10.5 + sz * 1.12, ry: sz > 0 ? Math.PI : 0, sentado: true })); });
     // Axon de México: mostrador-tienda junto a la entrada
-    a = area('axonMexico', 'axon', 'Axon de México', ['axonMexico'], X0 + 19.5, 6.5, X0 + 31, -Z0, { tono: .25 });
+    a = area('axonMexico', 'axon', 'Axon de México', ['axonMexico'], X0 + 19.5, 6.5, X0 + 31, -Z0, { tono: .1 });
     caja(4, 1, .8, 0x2b2d33, a.cx, 0, a.cz + .8, g, LS); caja(4.02, .14, .82, 0xff9500, a.cx, .86, a.cz + .8, g, LS); [-1.5, 0, 1.5].forEach((dx, i) => { cil(.22, .22, 1, 0xf4f1ea, a.cx + dx, 0, a.cz - 1.5, g); audifonos(a.cx + dx, 1, a.cz - 1.5, [ROJO, 0x2b2b2e, 0x2f6db0][i], g); });
     puestos.push({ area: 'axonMexico', x: a.cx, z: a.cz + 1.5, ry: Math.PI, sentado: false });
     // entrada: tapete, letrero y plantas
@@ -3274,5 +3314,5 @@ export function kit(E, T, raiz) {
     T.persona = personaOrig;
     return { g, areas, puestos };
   }
-  return { oficinaDashboard, almacenActeck, cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera, llanta, pilaLlantas, carrito, sombrilla, tallerMecanico, plazaComercial, supermercado, restauranteTerraza, motel, hastial, muroLamina, cortinaAnden, eolico, NAVES, naveIndustrial, naveDientes, cajaSeca, patioManiobras, basculaCamiones, tanqueElevado, celosia, aislador, torreAltaTension, cable, lineaAltaTension, transformador, subestacion, subestacionConLinea, silo, tolva, siloTolvas, concertina, bardaPerimetral, tarima, pilaTarimas, rolloCarton, tambo, contenedorBasura, patioMateriales, dosAguas, cupula, cruz, nino, escuela, iglesiaBarrio, catedral, torreta, ambulancia, patrulla, camionBomberos, hospital, estacionBomberos, estacionPolicia, cipres, tumba, panteon, kiosco, fuente, bancaHierro, farolPlaza, columpios, resbaladilla, subeBaja, aparatoGym, parque, plazaPrincipal, camastro, sillaSalvavidas, nadador, alberca, anillo, torreLuz, estadio, aro, canchaBasquet, canchaPadel, gradita, unidadDeportiva, luminaria, muroJersey, defensa, carrilesX, puenteVehicular, periferico, vagonLigero, trenLigero, vagonCarga, locomotora, viaTren, camionUrbano, parabus, estacionBRT, estacionamientoPisos, escaleraRecta, puentePeatonal, losa, casetaCobro, senal, tope, boyas, rejilla, bocaTormenta, cruceSenalizado, matojo, escombro, terrenoBaldio, mata, surcos, tractor, espantapajaros, sembradio, encino, eucalipto, bosqueEncinos, huizache, mezquite, nopal, agave, semidesierto, sauce, carrizo, rioCanal, presa, roca, cerro, maleta, camionForaneo, andenCentral, camionCarga, patioFletes, cono, camilla, ambulanciaMW, patrullaMW, atencionEmergencia, tubo, ruedaDelgada, conductor, bicicleta, motoMW, motocarro, repartoColonia, gruaTorre, retroexcavadora, obraConstruccion, plumaCruce, crucePaso, CONT, contenedorMar, tractoChasis, gruaRTG, straddleCarrier, patioContenedores, cascoBuque, castillo, chimenea, portacontenedores, granelero, remolcador, espuma, buquesPuerto, bita, defensaMuelle, cabo, escalerilla, muelle, muelleAtraque, faro, tetrapodo, rompeolas, bocanaPuerto, palapa, lancha, playa, bolsa, perro, carriola, peaton, paseoPeatones, trabajador, barreraObra, carritoAmbulante, ambulante, ambulantesObra };
+  return { oficinaDashboard, almacenActeck, tiendaDashboard, cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera, llanta, pilaLlantas, carrito, sombrilla, tallerMecanico, plazaComercial, supermercado, restauranteTerraza, motel, hastial, muroLamina, cortinaAnden, eolico, NAVES, naveIndustrial, naveDientes, cajaSeca, patioManiobras, basculaCamiones, tanqueElevado, celosia, aislador, torreAltaTension, cable, lineaAltaTension, transformador, subestacion, subestacionConLinea, silo, tolva, siloTolvas, concertina, bardaPerimetral, tarima, pilaTarimas, rolloCarton, tambo, contenedorBasura, patioMateriales, dosAguas, cupula, cruz, nino, escuela, iglesiaBarrio, catedral, torreta, ambulancia, patrulla, camionBomberos, hospital, estacionBomberos, estacionPolicia, cipres, tumba, panteon, kiosco, fuente, bancaHierro, farolPlaza, columpios, resbaladilla, subeBaja, aparatoGym, parque, plazaPrincipal, camastro, sillaSalvavidas, nadador, alberca, anillo, torreLuz, estadio, aro, canchaBasquet, canchaPadel, gradita, unidadDeportiva, luminaria, muroJersey, defensa, carrilesX, puenteVehicular, periferico, vagonLigero, trenLigero, vagonCarga, locomotora, viaTren, camionUrbano, parabus, estacionBRT, estacionamientoPisos, escaleraRecta, puentePeatonal, losa, casetaCobro, senal, tope, boyas, rejilla, bocaTormenta, cruceSenalizado, matojo, escombro, terrenoBaldio, mata, surcos, tractor, espantapajaros, sembradio, encino, eucalipto, bosqueEncinos, huizache, mezquite, nopal, agave, semidesierto, sauce, carrizo, rioCanal, presa, roca, cerro, maleta, camionForaneo, andenCentral, camionCarga, patioFletes, cono, camilla, ambulanciaMW, patrullaMW, atencionEmergencia, tubo, ruedaDelgada, conductor, bicicleta, motoMW, motocarro, repartoColonia, gruaTorre, retroexcavadora, obraConstruccion, plumaCruce, crucePaso, CONT, contenedorMar, tractoChasis, gruaRTG, straddleCarrier, patioContenedores, cascoBuque, castillo, chimenea, portacontenedores, granelero, remolcador, espuma, buquesPuerto, bita, defensaMuelle, cabo, escalerilla, muelle, muelleAtraque, faro, tetrapodo, rompeolas, bocanaPuerto, palapa, lancha, playa, bolsa, perro, carriola, peaton, paseoPeatones, trabajador, barreraObra, carritoAmbulante, ambulante, ambulantesObra };
 }

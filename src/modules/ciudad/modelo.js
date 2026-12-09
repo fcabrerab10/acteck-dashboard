@@ -7,6 +7,7 @@
 // Regla de Fernando: NADA escala por el tamaño del cliente; lo que se ve es actividad (luces, movimiento).
 import { estadoCobertura, PERFILES } from '../../lib/cobertura.js';
 import { normalizarMarca, marcaDeSku } from '../../lib/marcas.js';
+import { pedidos as pedidosPcs, resumen as resumenPcs } from '../comercial/pcs/calculo.js'; // Acteck PCs: mismas cuentas que la sección (archivo puro)
 
 
 // 4.7.15: `numero()` lee montos y conteos en texto con «$», comas o espacios («$5,000», « 1,200 ») como número (antes 0:
@@ -1514,6 +1515,84 @@ export function cuotaRitmo(m, cuentas = []) {
   return { tono: r >= 1 ? 'verde' : r >= 0.8 ? 'ambar' : 'rojo', pct, ritmo: Math.round(ritmo * 100), n: cs.length, venta, cuota: cuo };
 }
 
+// Venta facturada del mes de todos los clientes (Etapa 11 · paso 4a, tarjeta de Sell In en la oficina): suma `fact_neta` de las
+// filas de `v_analisis_cliente_mes` del mes (las mismas de la capa «Cuota»). Sin filas válidas → null (la tarjeta no la muestra).
+export function ventaDelMes(filas = []) {
+  const vs = comoLista(filas).filter((r) => r && r.fact_neta != null && r.fact_neta !== '').map((r) => numero(r.fact_neta));
+  return vs.length ? vs.reduce((s, v) => s + v, 0) : null;
+}
+
+// Estado de Resultados (Etapa 11 · paso 4b, tarjeta de Dirección General en la oficina): filas de la hoja `conso` de
+// `libro_financiero` (anio, mes, clave, columna, valor; columnas real_mes/ppto_mes/real_acum/ppto_acum), las mismas que lee
+// la sección. Toma el último libro con ventas del mes y saca ventas del mes y del año contra presupuesto, utilidad neta
+// acumulada con su margen y el margen bruto del mes. Sin libro → null (la tarjeta sólo explica la sección).
+const MESES_LIBRO = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+export function resultadosDelLibro(filas = []) {
+  const v = new Map();
+  for (const r of comoLista(filas)) {
+    if (!r || (r.hoja && r.hoja !== 'conso') || r.valor == null || r.valor === '') continue;
+    const anio = Number(r.anio), mes = Number(r.mes), x = numero(r.valor);
+    if (!Number.isInteger(anio) || !(mes >= 1 && mes <= 12) || !Number.isFinite(x)) continue;
+    v.set(`${anio}|${mes}|${r.clave}|${r.columna || 'valor'}`, x);
+  }
+  const g = (a, m, clave, col) => (v.has(`${a}|${m}|${clave}|${col}`) ? v.get(`${a}|${m}|${clave}|${col}`) : null);
+  let ult = null;
+  for (const k of v.keys()) {
+    const [a, m, clave, col] = k.split('|');
+    if (clave !== 'ventas' || col !== 'real_mes') continue;
+    const p = Number(a) * 100 + Number(m);
+    if (!ult || p > ult.p) ult = { p, anio: Number(a), mes: Number(m) };
+  }
+  if (!ult) return null;
+  const { anio, mes } = ult;
+  const div = (x, y) => (x == null || y == null || y === 0 ? null : x / y);
+  const ventasMes = g(anio, mes, 'ventas', 'real_mes'), ventasAcum = g(anio, mes, 'ventas', 'real_acum');
+  const utilidadNetaAcum = g(anio, mes, 'utilidad_neta', 'real_acum'), brutaMes = g(anio, mes, 'utilidad_bruta', 'real_mes');
+  return {
+    anio, mes, mesNombre: MESES_LIBRO[mes - 1],
+    ventasMes, alcanceMes: div(ventasMes, g(anio, mes, 'ventas', 'ppto_mes')),
+    ventasAcum, alcanceAcum: div(ventasAcum, g(anio, mes, 'ventas', 'ppto_acum')),
+    utilidadNetaAcum, margenNetoAcum: div(utilidadNetaAcum, ventasAcum),
+    margenBrutoMes: div(brutaMes, ventasMes),
+  };
+}
+
+// Estrategia de Precios (Etapa 11 · paso 4c, tarjeta del área en la oficina): filas de `v_precios_cambios_mes` (sku, lista,
+// anio, mes, delta_pct, tipo 'subio'/'bajo'/'nuevo'/'sin_cambio'; último precio de cada SKU y lista) y de `promos_temporada`
+// del mes (sku), las mismas que lee la sección. Cuenta los cambios del mes de `hoy` como la sección (cada SKU × lista que
+// subió o bajó), los SKUs distintos que cambiaron, el % promedio de cada lado y los SKUs con promo. Sin filas → null.
+export function preciosDelMes(cambios = [], promos = [], hoy = new Date()) {
+  const cs = comoLista(cambios).filter(Boolean), ps = comoLista(promos).filter(Boolean);
+  if (!cs.length && !ps.length) return null; // sin permiso o sin datos: la tarjeta sólo explica la sección
+  const anio = hoy.getFullYear(), mes = hoy.getMonth() + 1;
+  const sube = { n: 0, suma: 0, conPct: 0 }, baja = { n: 0, suma: 0, conPct: 0 }, skus = new Set();
+  for (const c of cs) {
+    if (Number(c.anio) !== anio || Number(c.mes) !== mes || (c.tipo !== 'subio' && c.tipo !== 'bajo')) continue;
+    const lado = c.tipo === 'subio' ? sube : baja;
+    lado.n += 1; skus.add(String(c.sku || '').trim());
+    const d = c.delta_pct == null || c.delta_pct === '' ? NaN : numero(c.delta_pct);
+    if (Number.isFinite(d)) { lado.suma += d; lado.conPct += 1; }
+  }
+  const prom = (l) => (l.conPct ? l.suma / l.conPct : null);
+  const conPromo = new Set(ps.map((p) => String(p.sku || '').trim()).filter(Boolean)).size;
+  return { anio, mes, mesNombre: MESES_LIBRO[mes - 1], skusCambio: skus.size, subieron: sube.n, bajaron: baja.n, subePct: prom(sube), bajaPct: prom(baja), conPromo };
+}
+
+// Acteck PCs (Etapa 11 · paso 4d, tarjeta del área en la oficina): filas de `pcs_ordenes` y `pcs_orden_lineas`, las mismas
+// de la sección, con sus propias cuentas (`pedidos`/`resumen` de comercial/pcs/calculo.js): equipos y pedidos del proyecto,
+// pedidos abiertos con equipos en producción, entregas tarde y cobranza (por cobrar y vencida). Sin pedidos → null.
+export function pcsDelProyecto(ordenes = [], lineas = [], hoyISO = '') {
+  const os = comoLista(ordenes).filter((o) => o && o.id != null);
+  if (!os.length) return null;
+  const peds = pedidosPcs({ ordenes: os, lineas: comoLista(lineas).filter(Boolean), costos: [] }, hoyISO);
+  const r = resumenPcs(peds, hoyISO);
+  const abiertos = peds.filter((p) => ['recibida', 'produccion', 'enviada'].includes(p.etapa));
+  return {
+    pedidos: r.pedidos, equipos: r.equipos, abiertos: abiertos.length, enProduccion: r.enProduccion,
+    tarde: peds.filter((p) => p.entregaTarde).length, porCobrar: r.porCobrar, vencido: r.vencido,
+  };
+}
+
 // Cuota por cuenta (capa «Cuota», 3.90.49): filas de `v_cuota_erp_mes` del mes (cliente_erp, cuenta_sellout, cuota_venta) y
 // de `mv_analisis_cliente_mes` del mes (cliente = código ERP, fact_neta), las mismas de Análisis → Map(cuenta → { venta, cuota }).
 // La venta se suma sólo de los clientes ERP con cuota (su cuenta sale de la fila de cuota); el % se saca al agregar, nunca se suma.
@@ -2902,7 +2981,58 @@ export function tarjetaDe(tag, modelo) {
     else if (tag.area === 'sellOut') { t.numeros = [['Tiendas que vendieron', `${num(k.tiendasVendieron)} de ${num(k.tiendas)}`], ['Ciudades', num(k.ciudades)]]; t.estado = numero(k.tiendas) > 0 && numero(k.tiendasVendieron) / numero(k.tiendas) < .5 ? 'ambar' : null; }
     else if (tag.area === 'tracking') { t.numeros = [['Camiones en ruta', num(k.camiones ?? sn(m.camionesTodos).length)], ['OC detenidas', num(m.ocDetenidas)]]; t.estado = numero(m.ocDetenidas) > 0 ? 'ambar' : 'verde'; }
     else if (tag.area === 'interno') t.numeros = [['Personas en la oficina', num(sn(m.oficina?.personas).length)]];
-    else if (tag.area === 'sellIn') t.numeros = [['Vendedores en ruta', num(k.vendedores)], ['Camiones en ruta', num(k.camiones)]];
+    else if (tag.area === 'direccionGeneral') {
+      // Etapa 11 · paso 4b: último libro del Estado de Resultados (`m.resultados`, de resultadosDelLibro). El semáforo es el
+      // de la sección para ventas contra presupuesto del año: ≥ 100 % verde, ≥ 85 % ámbar, si no rojo. Sin libro, sin cifras.
+      const r = m.resultados;
+      if (r && r.mes) {
+        const pp = (x) => (x == null ? '' : `${porcentaje(Math.round(x * 100))} del ppto`);
+        const pc = (x) => (x == null ? '' : porcentaje(Math.round(x * 1000) / 10));
+        t.sub = unirTexto(t.sub, `libro de ${r.mesNombre} ${r.anio}`);
+        t.numeros = [];
+        if (r.ventasMes != null) t.numeros.push([`Ventas de ${r.mesNombre}`, unirTexto(pesosCorto(r.ventasMes), pp(r.alcanceMes))]);
+        if (r.ventasAcum != null) t.numeros.push([`Ventas ${r.anio}`, unirTexto(pesosCorto(r.ventasAcum), pp(r.alcanceAcum))]);
+        if (r.utilidadNetaAcum != null) t.numeros.push([`Utilidad neta ${r.anio}`, unirTexto(pesosCorto(r.utilidadNetaAcum), r.margenNetoAcum == null ? '' : `margen ${pc(r.margenNetoAcum)}`)]);
+        if (r.margenBrutoMes != null) t.numeros.push([`Margen bruto de ${r.mesNombre}`, pc(r.margenBrutoMes)]);
+        if (r.alcanceAcum != null) t.estado = r.alcanceAcum >= 1 ? 'verde' : r.alcanceAcum >= 0.85 ? 'ambar' : 'rojo';
+      }
+    }
+    else if (tag.area === 'acteckPcs') {
+      // Etapa 11 · paso 4d: proyecto Acteck PCs (`m.pcs`, de pcsDelProyecto). Rojo si hay cobranza vencida, ámbar si hay
+      // entregas tarde, verde si todo va al corriente. Sin pedidos (o sin permiso), sólo la descripción.
+      const p = m.pcs;
+      if (p && p.pedidos) {
+        t.numeros = [
+          ['Equipos vendidos', `${num(p.equipos)} en ${num(p.pedidos)} pedido${p.pedidos === 1 ? '' : 's'}`],
+          ['Pedidos en curso', p.abiertos ? unirTexto(num(p.abiertos), p.enProduccion ? `${num(p.enProduccion)} equipos en producción` : '') : 'ninguno'],
+        ];
+        if (p.tarde) t.numeros.push(['Entregas tarde', num(p.tarde)]);
+        if (p.porCobrar) t.numeros.push(['Por cobrar', unirTexto(pesos(p.porCobrar), p.vencido ? `${pesos(p.vencido)} vencido` : 'al corriente')]);
+        t.estado = p.vencido > 0 ? 'rojo' : p.tarde ? 'ambar' : 'verde';
+      }
+    }
+    else if (tag.area === 'estrategiaPrecios') {
+      // Etapa 11 · paso 4c: cambios de precio del mes y SKUs con promo (`m.precios`, de preciosDelMes). Sin semáforo: subir o
+      // bajar precios no es bueno ni malo por sí solo. Sin datos (o sin permiso), sólo la descripción.
+      const p = m.precios;
+      if (p && p.mes) {
+        const pc = (x, signo) => (x == null ? '' : `${signo}${porcentaje(Math.round(Math.abs(x) * 10) / 10)} promedio`);
+        t.numeros = [[`SKUs con cambio de precio en ${p.mesNombre}`, p.skusCambio ? num(p.skusCambio) : 'ninguno']];
+        if (p.subieron) t.numeros.push(['Precios que subieron', unirTexto(num(p.subieron), pc(p.subePct, '+'))]);
+        if (p.bajaron) t.numeros.push(['Precios que bajaron', unirTexto(num(p.bajaron), pc(p.bajaPct, '−'))]);
+        t.numeros.push(['SKUs con promo este mes', num(p.conPromo)]);
+      }
+    }
+    else if (tag.area === 'sellIn') {
+      // Etapa 11 · paso 4a: venta facturada del mes (todos los clientes, `m.ventaMes`) y avance contra la cuota de las cuentas
+      // con cuota (`cuotaRitmo` sobre todas las de `m.cuotas`), el mismo semáforo que la capa «Cuota». Sin datos, como antes.
+      const cq = m.cuotas instanceof Map ? cuotaRitmo(m, [...m.cuotas.keys()]) : null;
+      t.numeros = [];
+      if (Number.isFinite(m.ventaMes)) t.numeros.push(['Venta del mes', pesos(m.ventaMes)]);
+      if (cq) { t.numeros.push(['Cuota del mes', `${porcentaje(cq.pct)} · ritmo ${porcentaje(cq.ritmo)}`], ['Clientes con cuota', `${pesosCorto(cq.venta)} de ${pesosCorto(cq.cuota)}`]); t.cuota = cq.tono; t.estado = cq.tono; }
+      t.numeros.push(['Vendedores en ruta', num(k.vendedores)]);
+      if (t.numeros.length < 4) t.numeros.push(['Camiones en ruta', num(k.camiones)]);
+    }
   } else if (tag.tipo === 'ciudad') {
     const d = sn(m.distritos).find((x) => x.ciudad === tag.ciudad) || tag.distrito;
     if (d) {
