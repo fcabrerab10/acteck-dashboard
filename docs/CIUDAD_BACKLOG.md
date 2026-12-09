@@ -55,7 +55,7 @@ Diseño visual: lo hace la sesión principal con revisión de Fernando (ver el A
   - [x] 4a. (5.0.15) Sell In: venta del mes (`v_analisis_cliente_mes`) y avance contra cuota con su ritmo y semáforo.
   - [x] 4b. (5.0.16) Dirección General (Estado de Resultados): último libro de `libro_financiero` (hoja `conso`): ventas del mes y del año contra presupuesto, utilidad neta del año con margen y margen bruto del mes; semáforo de ventas del año vs ppto.
   - [x] 4c. (5.0.17) Estrategia de Precios: SKUs con cambio de precio en el mes, cuántos precios subieron/bajaron con su % promedio (`v_precios_cambios_mes`) y SKUs con promo (`promos_temporada`).
-  - [ ] 4d. Acteck PCs.
+  - [x] 4d. (5.0.18) Acteck PCs: equipos vendidos y pedidos, pedidos en curso con equipos en producción, entregas tarde y por cobrar/vencido (`pcs_ordenes` + `pcs_orden_lineas` con las cuentas de `comercial/pcs/calculo.js`); semáforo rojo con cobranza vencida, ámbar con entregas tarde.
   - [ ] 4e. Axon de México.
 - [x] 5a. (5.0.14, sesión principal) Barco, remolcador y pilas de contenedores de Manzanillo, montacargas y caseta de la Base: piezas 3D (atlas `barcos` y `sprites`).
 - [ ] 5b. Calles reales de OSM en Manzanillo para los camiones del puerto (Overpass no respondió el 8 en la noche; reintentar con `scripts/ciudad/calles/grafo.py`, zona `manzanillo`, y verificar el giro/corrimiento con `ajustar.py` como en Acteck).
@@ -879,6 +879,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-08 23:00 · v5.0.18 · Oficina: la tarjeta de Acteck PCs trae cifras del proyecto (equipos y pedidos, en curso y en producción, entregas tarde, por cobrar/vencido) con `pcsDelProyecto()` que reusa `pedidos`/`resumen` de la sección; el harness copia `comercial/pcs/calculo.js` (sin él no dibujaba).
 - 2026-12-08 22:57 · v5.0.17 · Oficina: la tarjeta de Estrategia de Precios trae cifras del mes: SKUs con cambio de precio, precios que subieron y bajaron con su % promedio (`preciosDelMes()` sobre `v_precios_cambios_mes`) y SKUs con promo (`promos_temporada`); sin permiso de precios, sólo la descripción.
 - 2026-12-08 22:38 · v5.0.16 · Oficina: la tarjeta de Dirección General muestra el último Estado de Resultados (ventas del mes y del año vs presupuesto, utilidad neta y margen bruto) desde `libro_financiero`.
 - 2026-12-08 22:16 · v5.0.15 · Oficina: la tarjeta del área Sell In ya trae cifras: venta facturada del mes (todos los clientes, `ventaDelMes()` sobre `v_analisis_cliente_mes`), % de cuota con el ritmo del mes y venta vs cuota de los clientes con cuota (mismo semáforo que la capa «Cuota»); sin datos queda como antes. +1 prueba. Harness simulado sin errores (no hay token para `--real`).

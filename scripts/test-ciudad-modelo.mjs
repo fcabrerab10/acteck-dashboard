@@ -5479,3 +5479,37 @@ test('Etapa 11 · 4c: cambios de precio y promos en la tarjeta de Estrategia de 
   const s = tarjetaDe({ tipo: 'area', area: 'estrategiaPrecios', titulo: 'Estrategia de Precios' }, { kpis: {} });
   assert.ok(!s.numeros || !s.numeros.length);
 });
+
+test('Etapa 11 · 4d: proyecto Acteck PCs en su tarjeta de la oficina', () => {
+  const { pcsDelProyecto } = MODELO;
+  const ordenes = [
+    { id: 'a', fecha: '2026-11-02', cliente: 'X', estado: 'entregada', factura_cliente: 'F1', factura_cliente_vence: '2026-12-01' },
+    { id: 'b', fecha: '2026-12-01', cliente: 'Y', estado: 'produccion', fecha_entrega: '2026-12-05' },
+    { id: 'c', fecha: '2026-12-07', cliente: 'Z', estado: 'recibida', fecha_entrega: '2026-12-20' },
+    { id: 'd', fecha: '2026-12-03', cliente: 'Z', estado: 'cancelada' }, null,
+  ];
+  const lineas = [
+    { orden_id: 'a', sku_modelo: 'PC1', equipos: 60, precio: 10000 },
+    { orden_id: 'b', sku_modelo: 'PC1', equipos: 120, precio: 10000 },
+    { orden_id: 'c', sku_modelo: 'PC2', equipos: 30, precio: 12000 },
+    { orden_id: 'd', sku_modelo: 'PC2', equipos: 99, precio: 1 },
+  ];
+  const p = pcsDelProyecto(ordenes, lineas, '2026-12-08');
+  assert.equal(p.pedidos, 3); assert.equal(p.equipos, 210); assert.equal(p.abiertos, 2);
+  assert.equal(p.enProduccion, 120); assert.equal(p.tarde, 1);
+  assert.equal(p.porCobrar, 600000); assert.equal(p.vencido, 600000);
+  assert.equal(pcsDelProyecto([], [], '2026-12-08'), null);
+  assert.equal(pcsDelProyecto('basura', null, '2026-12-08'), null);
+  const t = tarjetaDe({ tipo: 'area', area: 'acteckPcs', titulo: 'Acteck PCs' }, { kpis: {}, pcs: p });
+  const n = Object.fromEntries(t.numeros);
+  assert.equal(n['Equipos vendidos'], '210 en 3 pedidos');
+  assert.ok(n['Pedidos en curso'].startsWith('2') && n['Pedidos en curso'].includes('120 equipos en producción'));
+  assert.equal(n['Entregas tarde'], '1');
+  assert.ok(n['Por cobrar'].includes('vencido'));
+  assert.equal(t.estado, 'rojo'); assert.ok(t.numeros.length <= 4);
+  // Al corriente: verde y sin renglón de entregas tarde
+  const v = tarjetaDe({ tipo: 'area', area: 'acteckPcs', titulo: 'Acteck PCs' }, { kpis: {}, pcs: pcsDelProyecto([ordenes[2]], lineas, '2026-12-08') });
+  assert.equal(v.estado, 'verde'); assert.ok(!v.numeros.some((x) => x[0] === 'Entregas tarde'));
+  const s = tarjetaDe({ tipo: 'area', area: 'acteckPcs', titulo: 'Acteck PCs' }, { kpis: {} });
+  assert.ok(!s.numeros || !s.numeros.length); assert.ok(!s.estado);
+});

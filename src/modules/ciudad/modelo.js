@@ -7,6 +7,7 @@
 // Regla de Fernando: NADA escala por el tamaño del cliente; lo que se ve es actividad (luces, movimiento).
 import { estadoCobertura, PERFILES } from '../../lib/cobertura.js';
 import { normalizarMarca, marcaDeSku } from '../../lib/marcas.js';
+import { pedidos as pedidosPcs, resumen as resumenPcs } from '../comercial/pcs/calculo.js'; // Acteck PCs: mismas cuentas que la sección (archivo puro)
 
 
 // 4.7.15: `numero()` lee montos y conteos en texto con «$», comas o espacios («$5,000», « 1,200 ») como número (antes 0:
@@ -1577,6 +1578,21 @@ export function preciosDelMes(cambios = [], promos = [], hoy = new Date()) {
   return { anio, mes, mesNombre: MESES_LIBRO[mes - 1], skusCambio: skus.size, subieron: sube.n, bajaron: baja.n, subePct: prom(sube), bajaPct: prom(baja), conPromo };
 }
 
+// Acteck PCs (Etapa 11 · paso 4d, tarjeta del área en la oficina): filas de `pcs_ordenes` y `pcs_orden_lineas`, las mismas
+// de la sección, con sus propias cuentas (`pedidos`/`resumen` de comercial/pcs/calculo.js): equipos y pedidos del proyecto,
+// pedidos abiertos con equipos en producción, entregas tarde y cobranza (por cobrar y vencida). Sin pedidos → null.
+export function pcsDelProyecto(ordenes = [], lineas = [], hoyISO = '') {
+  const os = comoLista(ordenes).filter((o) => o && o.id != null);
+  if (!os.length) return null;
+  const peds = pedidosPcs({ ordenes: os, lineas: comoLista(lineas).filter(Boolean), costos: [] }, hoyISO);
+  const r = resumenPcs(peds, hoyISO);
+  const abiertos = peds.filter((p) => ['recibida', 'produccion', 'enviada'].includes(p.etapa));
+  return {
+    pedidos: r.pedidos, equipos: r.equipos, abiertos: abiertos.length, enProduccion: r.enProduccion,
+    tarde: peds.filter((p) => p.entregaTarde).length, porCobrar: r.porCobrar, vencido: r.vencido,
+  };
+}
+
 // Cuota por cuenta (capa «Cuota», 3.90.49): filas de `v_cuota_erp_mes` del mes (cliente_erp, cuenta_sellout, cuota_venta) y
 // de `mv_analisis_cliente_mes` del mes (cliente = código ERP, fact_neta), las mismas de Análisis → Map(cuenta → { venta, cuota }).
 // La venta se suma sólo de los clientes ERP con cuota (su cuenta sale de la fila de cuota); el % se saca al agregar, nunca se suma.
@@ -2979,6 +2995,20 @@ export function tarjetaDe(tag, modelo) {
         if (r.utilidadNetaAcum != null) t.numeros.push([`Utilidad neta ${r.anio}`, unirTexto(pesosCorto(r.utilidadNetaAcum), r.margenNetoAcum == null ? '' : `margen ${pc(r.margenNetoAcum)}`)]);
         if (r.margenBrutoMes != null) t.numeros.push([`Margen bruto de ${r.mesNombre}`, pc(r.margenBrutoMes)]);
         if (r.alcanceAcum != null) t.estado = r.alcanceAcum >= 1 ? 'verde' : r.alcanceAcum >= 0.85 ? 'ambar' : 'rojo';
+      }
+    }
+    else if (tag.area === 'acteckPcs') {
+      // Etapa 11 · paso 4d: proyecto Acteck PCs (`m.pcs`, de pcsDelProyecto). Rojo si hay cobranza vencida, ámbar si hay
+      // entregas tarde, verde si todo va al corriente. Sin pedidos (o sin permiso), sólo la descripción.
+      const p = m.pcs;
+      if (p && p.pedidos) {
+        t.numeros = [
+          ['Equipos vendidos', `${num(p.equipos)} en ${num(p.pedidos)} pedido${p.pedidos === 1 ? '' : 's'}`],
+          ['Pedidos en curso', p.abiertos ? unirTexto(num(p.abiertos), p.enProduccion ? `${num(p.enProduccion)} equipos en producción` : '') : 'ninguno'],
+        ];
+        if (p.tarde) t.numeros.push(['Entregas tarde', num(p.tarde)]);
+        if (p.porCobrar) t.numeros.push(['Por cobrar', unirTexto(pesos(p.porCobrar), p.vencido ? `${pesos(p.vencido)} vencido` : 'al corriente')]);
+        t.estado = p.vencido > 0 ? 'rojo' : p.tarde ? 'ambar' : 'verde';
       }
     }
     else if (tag.area === 'estrategiaPrecios') {

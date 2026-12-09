@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
 import { fetchAll, cachedQuery } from '../../lib/queries';
-import { construirModelo, ponerPosEnPuerto, topSkus, cuotasPorCuenta, ventaDelMes, resultadosDelLibro, preciosDelMes, diaLocal, fuenteSync } from './modelo';
+import { construirModelo, ponerPosEnPuerto, topSkus, cuotasPorCuenta, ventaDelMes, resultadosDelLibro, preciosDelMes, pcsDelProyecto, diaLocal, fuenteSync } from './modelo';
 import { PUENTE } from '../settings/importador/config'; // nombres de las fuentes para la bitácora (archivo sin imports)
 import { venceEn, estaVencido } from '../comercial/pagosv3/estados'; // banco: mismas reglas de vencimiento que la bandeja de Pagos
 
@@ -30,6 +30,11 @@ export function useCiudadData(enabled = true) {
       const preciosP = Promise.all([
         seg(fetchAll('v_precios_cambios_mes', 'sku,lista,anio,mes,delta_pct,tipo', (q) => q.eq('anio', anio).eq('mes', mes).in('tipo', ['subio', 'bajo'])), 'cambios de precio'),
         seg(fetchAll('promos_temporada', 'sku', (q) => q.eq('anio', anio).eq('mes', mes)), 'promos del mes'),
+      ]);
+      // Oficina · Acteck PCs (Etapa 11 · 4d): pedidos del proyecto y sus líneas (tablas chicas). Si fallan, sólo la descripción.
+      const pcsP = Promise.all([
+        seg(fetchAll('pcs_ordenes', 'id,fecha,cliente,estado,fecha_entrega,factura_cliente,factura_cliente_vence,cobrado_at,factura_decme,factura_decme_monto,pagado_decme_at'), 'pedidos PCs'),
+        seg(fetchAll('pcs_orden_lineas', 'orden_id,sku_modelo,equipos,precio,costo'), 'líneas PCs'),
       ]);
       const [perfiles, inventario, contenedores, sucursales, vendedoresMayoristas, vendedoresErp, cuentas, facturas, agendaHoy, reunionesHoy, viajesHoy, alertasOc, cuentaMes, clientesFinales, cartera, envios, pagos, forecast, avisosForecast, inventarioSku, marcasSku, demandaSku, cuotaMes, ventaMes, pagosHechos, syncUlt] = await Promise.all([
         seg(fetchAll('perfiles', 'user_id,nombre,email,puesto,rol,tipo,activo,avatar_url'), 'perfiles'),
@@ -77,6 +82,7 @@ export function useCiudadData(enabled = true) {
       modelo.crudos = crudos; // barra de tiempo: la ciudad se rearma con datosEnFecha(crudos, fecha)
       modelo.pagosHechos = pagosHechos; modelo.ultimaSync = syncUlt[0] ? { ...syncUlt[0], fuente: fuenteSync(syncUlt[0], PUENTE) } : null; // bitácora: si fallan, quedan vacíos
       try { modelo.cuotas = cuotasPorCuenta(cuotaMes, ventaMes); } catch (e) { console.warn('[ciudad] cuotas', e); } // capa «Cuota»: falla sola
+      try { const [po, pl] = await pcsP; modelo.pcs = pcsDelProyecto(po, pl, hoyIso); } catch (e) { console.warn('[ciudad] Acteck PCs', e); } // tarjeta de Acteck PCs: falla sola
       try { const [cp, pr] = await preciosP; modelo.precios = preciosDelMes(cp, pr, hoy); } catch (e) { console.warn('[ciudad] precios del mes', e); } // tarjeta de Precios: falla sola
       try { modelo.resultados = resultadosDelLibro(await libroP); } catch (e) { console.warn('[ciudad] estado de resultados', e); } // tarjeta de Dirección: falla sola
       try { modelo.ventaMes = ventaDelMes(ventaMes); } catch (e) { console.warn('[ciudad] venta del mes', e); } // tarjeta de Sell In: falla sola

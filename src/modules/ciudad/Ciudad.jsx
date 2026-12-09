@@ -40,7 +40,7 @@ export default function Ciudad({ onNavegar }) {
     if (!modeloHoy?.crudos || !mo || mo.id === 'hoy') return modeloHoy;
     try {
       const m = construirModelo(datosEnFecha(modeloHoy.crudos, mo.fecha), mo.fecha);
-      m.pagosHechos = modeloHoy.pagosHechos; m.ultimaSync = modeloHoy.ultimaSync; m.momento = mo; m.resultados = modeloHoy.resultados; m.precios = modeloHoy.precios; // el libro es cierre mensual: igual en todo momento
+      m.pagosHechos = modeloHoy.pagosHechos; m.ultimaSync = modeloHoy.ultimaSync; m.momento = mo; m.resultados = modeloHoy.resultados; m.precios = modeloHoy.precios; m.pcs = modeloHoy.pcs; // el libro es cierre mensual: igual en todo momento
       if (mo.fecha.getMonth() === new Date().getMonth()) { m.cuotas = modeloHoy.cuotas; m.ventaMes = modeloHoy.ventaMes; }
       return m;
     } catch (e) { console.warn('[ciudad] barra de tiempo', e); return modeloHoy; }
