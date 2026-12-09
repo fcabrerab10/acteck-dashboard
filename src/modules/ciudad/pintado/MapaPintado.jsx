@@ -10,6 +10,20 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import MEXICO from '../../comercial/sellout/mexico-estados.json';
 import { CIUDADES, aPx, nombreCiudad, tituloContenedor, plural, pesosCorto, cuotaRitmo, CAPA_TONOS, andenesHoy, faseAnden, entradaBase, faseVisita, faseAtraque, anguloEntre, faseDescarga, zonaPintadaDe } from '../modelo';
 import { ZONAS, puntoEnZona } from './zonas';
+import { armarGrafo, paseo, camino, nodoCercano, trazo, movil, alcanzables } from './calles';
+
+// Calles reales de la zona (OSM, 4.28.55): grafo de autos y de peatones; null mientras carga o si falla (sin tráfico).
+const cacheCalles = {};
+function useCalles(url) {
+  const [g, setG] = useState(() => cacheCalles[url] || null);
+  useEffect(() => {
+    if (!url || cacheCalles[url]) return undefined;
+    let vivo = true;
+    fetch(url).then((r) => (r.ok ? r.json() : null)).then((d) => { if (!d) return; cacheCalles[url] = { autos: armarGrafo(d), gente: armarGrafo(d, { peatonal: true }) }; if (vivo) setG(cacheCalles[url]); }).catch(() => {});
+    return () => { vivo = false; };
+  }, [url]);
+  return g;
+}
 
 const PAPEL = { mar: '#5f8fa6', marClaro: '#7aa6ba', tierra: '#eadcb9', borde: '#b89c6c', texto: '#3a2f25', crema: 'rgba(255,253,248,.95)' };
 
@@ -347,11 +361,32 @@ function ZonaActeck({ modelo, t, onTag }) {
   const ac = puntoEnZona(z, z.lat, z.lon);
   const ent = entradaBase(); // guardia y visitas según la hora
   const ra = z.anguloAnden * Math.PI / 180, dir = [Math.cos(ra), Math.sin(ra)], hacia = [-Math.sin(ra), Math.cos(ra)]; // a lo largo de la avenida / hacia la nave
+  const calles = useCalles(z.calles);
+  // Recorridos fijos por semilla (no cambian entre cuadros): carros, salidas de camión CEDIS → Periférico y gente
+  const trafico = useMemo(() => {
+    if (!calles) return { carros: [], salidas: [], gente: [] };
+    const { autos, gente } = calles, COL = ['#d8d4cc', '#2f4f7a', '#8c2a22', '#4a4a4a', '#e8e2d2', '#c9a227', '#3f6f4f'];
+    const carros = Array.from({ length: 26 }, (_, i) => {
+      const ruta = paseo(autos, 11 + i * 7, { pasos: 70, clases: i % 3 === 0 ? [0, 1, 2] : undefined });
+      const auto = ruta.some(([, c]) => c === 0);
+      return { tr: trazo(autos, ruta, { extra: auto ? (i % 2) * 12 : 0 }), v: auto ? 90 : 38 + (i % 4) * 6, color: COL[i % COL.length] };
+    }).filter((c) => c.tr);
+    const [ax, ay] = z.andenes[0], ini = nodoCercano(autos, ax, ay);
+    const salidas = [];
+    if (ini >= 0) {
+      // salidas por la autopista: los nodos alcanzables donde termina (orilla del mapa), uno a cada lado
+      const autopista = alcanzables(autos, ini, (i) => !autos.ady[i].length && autos.n[i] && autos.ady.some((a) => a.some((e) => e.a === i && e.c === 0)));
+      const lejos = [...autopista].sort((p, q) => autos.n[q][0] - autos.n[p][0]).slice(0, 1).concat([...autopista].sort((p, q) => autos.n[p][0] - autos.n[q][0]).slice(0, 1));
+      for (const fin of lejos) { const cm = camino(autos, ini, fin), tr = cm.length > 1 && trazo(autos, cm); if (tr) salidas.push(tr); }
+    }
+    const pers = Array.from({ length: 40 }, (_, i) => ({ tr: trazo(gente, paseo(gente, 300 + i * 13, { pasos: 30 }), { banqueta: true, lado: i % 2 ? 1 : -1 }), v: 5 + (i % 3) * 1.5 })).filter((p) => p.tr);
+    return { carros, salidas, gente: pers };
+  }, [calles, z]);
   return <Visor zona={z}>{(zoom) => <>
-    {/* Carros en el Periférico, en ambos sentidos */}
-    {Array.from({ length: 16 }, (_, i) => { const ida = i % 2 === 0, r = ida ? z.rutas.periferico : [...z.rutas.periferico].reverse(), q = aLoLargo(r, t * 0.018 + i / 16); return <Carro key={i} x={q.x + (ida ? 12 : -12)} y={q.y + (ida ? -9 : 9)} ang={q.ang} color={['#d8d4cc', '#2f4f7a', '#8c2a22', '#4a4a4a', '#e8e2d2'][i % 5]} />; })}
-    {/* Camiones de Acteck: salen del CEDIS por la avenida y toman el Periférico */}
-    {camiones.map((c, i) => { const q = aLoLargo(z.rutas.salida, t * 0.012 + i / camiones.length); return <Camion key={c.folio || i} x={q.x} y={q.y} ang={q.ang} escala={1} titulo={c.cliente} onClick={tocar({ tipo: 'camion', folio: c.folio })} />; })}
+    {/* Carros por su carril (por la derecha) en las calles reales; los de la autopista, más rápidos */}
+    {trafico.carros.map((c, i) => { const q = movil(c.tr, t, c.v, i / trafico.carros.length); return q && <div key={i} style={{ opacity: q.op }}><Carro x={q.x} y={q.y} ang={q.ang} color={c.color} /></div>; })}
+    {/* Camiones de Acteck: salen del CEDIS por la calle y toman el Periférico */}
+    {camiones.map((c, i) => { const tr = trafico.salidas[i % Math.max(1, trafico.salidas.length)], q = movil(tr, t, 34, i / Math.max(1, camiones.length)); return q && <div key={c.folio || i} style={{ opacity: q.op }}><Camion x={q.x} y={q.y} ang={q.ang} escala={1} titulo={c.cliente} onClick={tocar({ tipo: 'camion', folio: c.folio })} /></div>; })}
     {/* Andenes del CEDIS: cada factura de hoy llega por la avenida, carga con su montacargas y sale */}
     {anden.andenes.map((c) => {
       const [sx, sy] = z.andenes[c.anden], fa = faseAnden(t, c.anden), d = fa.estado === 'llega' ? -((1 - fa.f) ** 2) * 260 : fa.estado === 'sale' ? fa.f ** 2 * 260 : 0;
@@ -363,8 +398,8 @@ function ZonaActeck({ modelo, t, onTag }) {
         {fa.estado === 'carga' && <Montacargas x={sx - dir[0] * 10 + hacia[0] * mk} y={sy - dir[1] * 10 + hacia[1] * mk} ang={z.anguloAnden - 90} carga={Math.sin(fa.f * Math.PI * 8) < 0} />}
       </div>;
     })}
-    {/* Peatones por la banqueta de la avenida (ida y vuelta) */}
-    {Array.from({ length: 10 }, (_, i) => { const ida = i % 2 === 0, r = ida ? z.rutas.salida.slice(0, 3) : [...z.rutas.salida.slice(0, 3)].reverse(), q = aLoLargo(r, t * 0.004 + i / 10); return <Persona key={`p${i}`} x={q.x + (ida ? 34 : -34)} y={q.y + (ida ? 24 : -24)} color={PLAYERAS[i % PLAYERAS.length]} k={i} paso={Math.floor(t * 4 + i)} />; })}
+    {/* Peatones por las banquetas (de los dos lados) y andadores */}
+    {trafico.gente.map((p, i) => { const q = movil(p.tr, t, p.v, i / trafico.gente.length); return q && <div key={`p${i}`} style={{ opacity: q.op }}><Persona x={q.x} y={q.y} color={PLAYERAS[i % PLAYERAS.length]} k={i} paso={Math.floor(t * 4 + i)} /></div>; })}
     {/* Entrada de la oficina: caseta con guardia (de noche con lámpara) y, en horario, visitas que llegan, se registran y entran */}
     {(() => {
       const cx = ac.x + hacia[0] * 22 + dir[0] * 24, cy = ac.y + hacia[1] * 22 + dir[1] * 24, frente = [ac.x + hacia[0] * 40 + dir[0] * 14, ac.y + hacia[1] * 40 + dir[1] * 14];
@@ -470,7 +505,7 @@ function PanelHoy({ misiones, onIr }) {
   );
 }
 
-export default function MapaPintado({ modelo, onTag, onCerrar, misiones, barra }) {
+export default function MapaPintado({ modelo, onTag, onCerrar, onMiniWorld, misiones, barra }) {
   const [nivel, setNivel] = useState('mexico');
   const [salida, setSalida] = useState(null); // { tipo: 'acercar' | 'alejar', o: 'x% y%' } mientras se va el nivel actual
   const [llegada, setLlegada] = useState(null); // igual, durante el primer cuadro del nivel nuevo
@@ -521,6 +556,7 @@ export default function MapaPintado({ modelo, onTag, onCerrar, misiones, barra }
         <button type="button" style={boton(nivel === 'acteck')} onClick={() => ir('acteck')}>🏠 Base</button>
         <button type="button" style={boton(nivel === 'manzanillo')} onClick={() => ir('manzanillo')}>⚓ Manzanillo</button>
         <button type="button" style={boton(false)} onClick={onCerrar} title="Volver a la Ciudad 3D de antes">Vista 3D</button>
+        {onMiniWorld && <button type="button" style={boton(false)} onClick={onMiniWorld} title="Ver Mini World tal cual (de Marcelo Eduardo), sólo por curiosidad">🌎 Mini World</button>}
       </div>
       {barra && !salida && barra((destino) => irDestino({ ir: destino }))}
       {!salida && <PanelHoy misiones={misiones} onIr={irDestino} />}
