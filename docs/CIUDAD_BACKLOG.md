@@ -39,6 +39,14 @@ Principios que no se rompen en ninguna etapa:
 
 ## Pendientes (en orden)
 
+### Etapa 11 · La oficina Acteck = el dashboard hecho lugar (aprobada por Fernando 2026-12-08; va PRIMERO)
+Fernando: «me encanta la idea… una parte importante es que sea 100 % funcional, que se pueda navegar súper bien y que sea entendible; punto 2, el diseño hazlo a la perfección como acordamos, no importa que te tardes más… más adelante trabajaremos con ciertos agentes que vivirán en esa oficina».
+Objetivo: otra manera de ver el dashboard. Cada área de la oficina = una sección real del dashboard, con sus cifras vivas (mismos datos, sin fuentes nuevas); tocar el área abre su tarjeta con 2–4 cifras clave y «Abrir en el dashboard» (navega a la sección). Personas en su lugar según presencia (disponible / reunión / viaje). Globitos rojo/ámbar cuando algo pide atención.
+Áreas ↔ secciones: Dirección (Cabina + Visión General) · Ventas en islas (Sell In, Resumen de Clientes, Análisis por Cliente) · Pizarrón (Sell Out) · Crédito y Cobranza (Crédito y Cobranza, Pagos) · Planeación (Proyectos y forecast, S&OP) · Precios y Marketing (Estrategia de Precios, Marketing) · Exhibición (Inventario) · Bodega/puerta al CEDIS (Tracking Pedidos → almacén y Manzanillo) · Sala de juntas (Agenda) · Recepción (bandeja/pendientes) · Contabilidad (Estado de Resultados).
+Diseño: estilo Mini World a la perfección (3D del catálogo → pintado con FLUX por cuadros acercados, `pintar_flux.py --prompt o`), letreros legibles por área. Se entra desde la vista pintada (tocar la oficina) como un nivel más. Las zonas tocables salen del mismo render 3D (polígonos exportados), no a mano.
+Paso 2 (después, NO ahora): cada escritorio es un «puesto» que puede ocupar una persona o un agente (trabajando / esperando / terminado; lo que entrega cae en Recepción). Modelar `puestos` desde el paso 1 para no rehacer.
+Diseño visual: lo hace la sesión principal con revisión de Fernando (ver el ALTO de la Etapa 10); el agente nocturno no cambia el diseño de la oficina.
+
 ### Etapa 10 · Catálogo 3D estilo Mini World (aprobada por Fernando 2026-12-07; va ANTES que la Etapa 9)
 Meta: un catálogo enorme de piezas 3D para armar la Ciudad y luego pintarla con IA (FLUX.2 local) hasta que se parezca a Mini World. Fernando: «muchísimos elementos, lo más parecido a Mini World». Referencia visual: https://miniworld.marceloeduardo.com/cidades/ (NO copiar sus imágenes ni código; sólo inspirarse en proporciones, colores y nivel de detalle).
 Código: `scripts/ciudad/kit3d/` (three 0.160 por CDN). `kit.js` = piezas; `elementos.html` = catálogo (grupos → tarjetas `[nombre, nota, A(fn, v, centro)]`); `estilos.js`/`modelos.js` = primitivas por estilo (taller: caja, cil, esf, grupo, letrero, persona, carro, trailer…); `motor.js` = luces/cámara 45°/36°/fusión de geometría. Fachadas con textura de canvas (`lienzo()` en kit.js): agrega tipos nuevos ahí.
