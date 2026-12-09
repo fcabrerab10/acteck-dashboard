@@ -1,0 +1,32 @@
+// Pruebas de src/modules/ciudad/pintado/oficina.js con el JSON real de la oficina (Etapa 11).
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { AREAS_OFICINA, areasTocables, tagArea, sentarPersonas, dentro, centroDe, areasVisibles } from '../src/modules/ciudad/pintado/oficina.js';
+import { tarjetaDe } from '../src/modules/ciudad/modelo.js';
+const datos = JSON.parse(readFileSync(new URL('../public/ciudad/mapas/oficina.json', import.meta.url)));
+const areas = areasTocables(datos);
+// todas las secciones del mapa tienen su área en el render, con polígono y etiqueta dentro de la imagen
+for (const id of Object.keys(AREAS_OFICINA)) assert.ok(areas.some((a) => a.id === id), `falta el área ${id}`);
+for (const a of areas) {
+  assert.ok(a.poligono.every(([x, y]) => x >= 0 && y >= 0 && x <= datos.ancho && y <= datos.alto), `${a.id} fuera de la imagen`);
+  assert.ok(dentro(centroDe(a.poligono), a.poligono), `${a.id}: su centro cae dentro`);
+}
+// las áreas tocables no se enciman (el centro de cada una sólo cae en la suya)
+for (const a of areas) assert.equal(areas.filter((b) => dentro(centroDe(a.poligono), b.poligono)).length, 1, `${a.id} se encima`);
+// cada tag abre su sección y tarjetaDe no truena con modelo vacío ni con datos
+for (const a of areas) { const tg = tagArea(a); assert.ok(tg.pagina && tg.titulo); const tj = tarjetaDe(tg, {}); assert.ok(tj && Array.isArray(tj.numeros)); }
+assert.equal(tagArea({ id: 'noExiste' }), null);
+// permisos: sólo las secciones que el perfil puede abrir
+assert.deepEqual(areasVisibles(areas, (p) => p === 'sellIn').map((a) => a.id), ['sellIn']);
+// personas: cada quien en un escritorio distinto; reunión → sala de juntas; más personas que puestos no truena
+const P = [{ id: 1, nombre: 'Ana', rol: 'direccion' }, { id: 2, nombre: 'Beto', rol: 'finanzas' }, { id: 3, nombre: 'Caro', rol: 'comercial', presencia: { estado: 'reunion' } }, { id: 4, nombre: 'Dani', rol: 'comercial', presencia: { estado: 'viaje' } }];
+const s = sentarPersonas(P, datos);
+assert.equal(s.length, 4);
+assert.equal(s.find((x) => x.persona.id === 1).area, 'direccionGeneral');
+assert.ok(['cobranzaGlobal', 'pagos'].includes(s.find((x) => x.persona.id === 2).area));
+const sala = areas.find((a) => a.id === 'salaJuntas');
+assert.ok(dentro([s.find((x) => x.persona.id === 3).x, s.find((x) => x.persona.id === 3).y], sala.poligono), 'en reunión → sala de juntas');
+const muchos = sentarPersonas(Array.from({ length: 200 }, (_, i) => ({ id: i, nombre: `P${i}`, rol: 'comercial' })), datos);
+assert.equal(new Set(muchos.map((x) => `${x.x},${x.y}`)).size, muchos.length, 'sin dos en el mismo escritorio');
+assert.deepEqual(sentarPersonas(null, datos), []); assert.deepEqual(sentarPersonas(P, null).length, 0);
+console.log('oficina: ok ·', areas.length, 'áreas ·', datos.puestos.length, 'puestos');

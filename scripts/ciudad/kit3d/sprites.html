@@ -14,7 +14,7 @@ import { taller } from './modelos.js';
 import { kit } from './kit.js';
 import { montar, DIRC, liberar } from './motor.js';
 const E = { ...ESTILOS.find((e) => e.id === 'mini') }; E.post = null;
-const PXM = 22;
+const q0 = new URLSearchParams(location.search), PXM = +(q0.get('pxm') || 22), SOLO_GENTE = q0.get('gente') === '1', PRE = SOLO_GENTE ? 'sprg_' : 'spr_';
 const COCHES = [0xe9e4da, 0xb9bcbf, 0x6d7075, 0x2e3033, 0xa8473a, 0x4d6480, 0xcdbb98, 0x7a2f2a];
 const P = {
   trailer: (T) => T.trailer(0, 0, 0),
@@ -32,7 +32,7 @@ const GENTE = {
 };
 const q = new URLSearchParams(location.search), solo = q.get('solo');
 const tareas = [];
-for (const t of Object.keys(P)) for (let k = 0; k < 8; k++) tareas.push({ t, k, f: null });
+if (!SOLO_GENTE) for (const t of Object.keys(P)) for (let k = 0; k < 8; k++) tareas.push({ t, k, f: null });
 for (const t of Object.keys(GENTE)) for (let k = 0; k < 8; k++) for (const f of [1, -1]) tareas.push({ t, k, f });
 const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.shadowMap.enabled = false;
 const indice = {};
@@ -59,10 +59,10 @@ for (const { t, k, f } of tareas) {
   const o = new THREE.Vector3(0, 0, 0).applyMatrix4(inv), ax = (o.x - x0) * PXM, ay = (y1 - o.y) * PXM;
   const nombre = `${t}_${k}${f === null ? '' : f > 0 ? '_a' : '_b'}`;
   const blob = await new Promise((ok) => R.domElement.toBlob(ok, 'image/png'));
-  await fetch('/guardar?nombre=spr_' + nombre + '.png', { method: 'POST', body: blob });
+  await fetch('/guardar?nombre=' + PRE + nombre + '.png', { method: 'POST', body: blob });
   indice[nombre] = [W, H, +ax.toFixed(1), +ay.toFixed(1)]; liberar(s);
   if (++n % 20 === 0) document.getElementById('estado').textContent = n + ' …';
 }
-await fetch('/guardar?nombre=spr_indice' + (solo ? '_' + solo : '') + '.json', { method: 'POST', body: JSON.stringify({ pxm: PXM, rumbos: 8, sprites: indice }) });
+await fetch('/guardar?nombre=' + PRE + 'indice' + (solo ? '_' + solo : '') + '.json', { method: 'POST', body: JSON.stringify({ pxm: PXM, rumbos: 8, sprites: indice }) });
 document.getElementById('estado').textContent = 'listo ' + n;
 </script></body></html>

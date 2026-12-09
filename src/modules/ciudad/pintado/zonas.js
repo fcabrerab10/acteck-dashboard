@@ -16,6 +16,11 @@ export const ZONAS = {
     // Andenes del CEDIS (4.28.45): cajones junto a la banqueta frente a la nave café, a lo largo de la avenida (-27°)
     andenes: [[2120, 2075], [2179, 2045], [2238, 2015], [2297, 1985]], anguloAnden: -27,
   },
+  // Oficina Acteck por dentro (Etapa 11): render 3D pintado; zonas tocables y escritorios en `datos` (oficina.html)
+  oficina: {
+    nombre: 'Oficina Acteck por dentro', imagen: '/ciudad/mapas/oficina.webp', datos: '/ciudad/mapas/oficina.json',
+    ancho: 2663, alto: 1914, inicio: [1330, 960], fondo: '#d6c8b0',
+  },
   manzanillo: {
     nombre: 'Puerto de Manzanillo · terminal de contenedores', imagen: '/ciudad/mapas/manzanillo.webp', miniatura: '/ciudad/mapas/manzanillo-2x.webp',
     lat: 19.0706, lon: -104.2898, r0: -1, c0: -1, ancho: 3072, alto: 3072, inicio: [1500, 1450], fondo: '#3f6f86',
