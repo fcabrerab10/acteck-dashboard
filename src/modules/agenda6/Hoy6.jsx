@@ -96,7 +96,8 @@ export default function Hoy6({ d, uid, propietario, personasPorId, puedeEditar, 
         {e.h.deHoy.length === 0 && e.h.hechasHoy.length === 0 && <div style={{ padding: '18px 12px', textAlign: 'center', color: theme.textMuted, fontSize: 13 }}>Nada para hoy todavía. {puedeEditar ? 'Pulsa N y escribe como hablas.' : ''}</div>}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           {e.h.deHoy.map((it, k) => fila(it, e.quedo.length + k))}
-          {e.h.hechasHoy.map((it) => <FilaRapida key={it.id} item={it} uid={uid} personasPorId={personasPorId} personas={d.personas} hoyIso={hoyIso} puedeEditar={puedeEditar} onAbrir={onAbrirItem} compacta />)}
+          {/* Lo hecho ya no se lista aquí: vive en «Lo que hice» (5.0.3) para que Hoy sólo traiga lo pendiente. */}
+          {e.h.hechasHoy.length > 0 && <button type="button" onClick={() => onIrA?.('hecho')} style={{ alignSelf: 'flex-start', marginTop: 6, border: 0, borderRadius: 999, padding: '7px 14px', background: 'rgba(120,120,128,0.12)', color: theme.textMuted, fontFamily: TYPO.fontText, fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}>✓ {e.h.hechasHoy.length} {e.h.hechasHoy.length === 1 ? 'hecha' : 'hechas'} hoy · Ver</button>}
         </div>
       </div>
 

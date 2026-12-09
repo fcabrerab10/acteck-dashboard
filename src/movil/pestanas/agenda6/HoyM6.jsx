@@ -58,7 +58,7 @@ export default function HoyM6({ d, uid, propietario, personasPorId, puedeEditar,
         accion={puedeEditar && e.fase !== 'organizar' && e.fase !== 'cerrado' ? accionTit('Reorganizar', () => onOrganizar?.(e)) : undefined}>
         {e.h.deHoy.length === 0 && e.h.hechasHoy.length === 0 && <div style={{ padding: '18px 16px', textAlign: 'center', color: theme.textMuted, fontSize: 13.5 }}>Nada para hoy todavía. Toca «Nuevo» abajo y escribe como hablas.</div>}
         {e.h.deHoy.map((it) => fila(it))}
-        {e.h.hechasHoy.map((it) => fila(it, { gestos: false }))}
+        {e.h.hechasHoy.length > 0 && <Fila alto={48} titulo={`${e.h.hechasHoy.length} ${e.h.hechasHoy.length === 1 ? 'hecha' : 'hechas'} hoy`} sub="Ver lo que hice" onClick={() => onIrA?.('hecho')} />}
       </ListaAgrupada>
       {(e.h.reunionesHoy.length > 0 || e.h.googleHoy.length > 0) && (
         <ListaAgrupada titulo="Reuniones de hoy" meta={`${e.h.reunionesHoy.length + e.h.googleHoy.length}`} style={{ marginTop: 14 }}>

@@ -5,7 +5,8 @@
 // Módulos: Hoy · Bandeja · Pendientes · Reuniones (minutas de la V4 dentro del nuevo armazón) · Ideas · Registro del día ·
 // Semana · Equipo. Captura rápida con N o ⌘⇧N en lenguaje natural (agenda5/interpretar.js).
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Sun, Inbox, CheckSquare, Users, Lightbulb, BookOpen, CalendarRange, UserCheck, ChevronDown, Send, Building2, MoreHorizontal } from 'lucide-react';
+import { Sun, Inbox, CheckSquare, Users, Lightbulb, BookOpen, CalendarRange, UserCheck, ChevronDown, Send, Building2, MoreHorizontal, CheckCheck } from 'lucide-react';
+import LoHecho from '../agenda6/LoHecho';
 import { useTheme } from '../../lib/themeContext';
 import { TYPO } from '../../lib/themeTokens';
 import { elevation } from '../../lib/elevation';
@@ -44,7 +45,7 @@ const MODULOS = [
   { id: 'hoy6', label: 'Hoy', icon: Sun, tecla: '1' }, { id: 'pendientes', label: 'Pendientes', icon: CheckSquare, tecla: '2' }, { id: 'mande', label: 'Lo que mandé', icon: Send, tecla: '3' },
   { id: 'clientes', label: 'Por cliente', icon: Building2, tecla: '4' }, { id: 'reuniones', label: 'Reuniones', icon: Users, tecla: '5' }, { id: 'semana', label: 'Semana', icon: CalendarRange, tecla: '6' },
   { id: 'hoy', label: 'Horario', icon: Sun, mas: true }, { id: 'dia', label: 'Armar · Guía · Cierre', icon: BookOpen, mas: true }, { id: 'bandeja', label: 'Bandeja', icon: Inbox, mas: true },
-  { id: 'ideas', label: 'Ideas', icon: Lightbulb, mas: true }, { id: 'registro', label: 'Registro del día', icon: BookOpen, mas: true }, { id: 'equipo', label: 'Equipo', icon: UserCheck, mas: true },
+  { id: 'ideas', label: 'Ideas', icon: Lightbulb, mas: true }, { id: 'hecho', label: 'Lo que hice', icon: CheckCheck, mas: true }, { id: 'registro', label: 'Registro del día', icon: BookOpen, mas: true }, { id: 'equipo', label: 'Equipo', icon: UserCheck, mas: true },
 ];
 const VISTA_INICIAL = { dia: 'hoy6', hoy: 'hoy6', horario: 'hoy' };
 
@@ -152,6 +153,7 @@ export default function Agenda5({ onNavegar, inicial = null, encima = null }) {
         {modulo === 'reuniones' && minuta && <Minuta reunion={minuta} items={d.items} reuniones={d.reuniones} personas={d.personas} personasPorId={d.personasPorId} porId={d.porId} hoy={hoy} uid={uid} puedeEditar={puedeEditar} comentariosPor={comentariosPor}
           onClose={() => setMinutaId(null)} onEditar={(r) => setFormReunion({ reunion: r })} onNavegar={onNavegar} onVerReuniones={() => setMinutaId(null)} google={{ ...d.googleEstado, eventos: d.google }} />}
         {modulo === 'ideas' && <Ideas {...comunes} />}
+        {modulo === 'hecho' && <LoHecho {...comunes} hoy={hoy} verEquipo={!!perfil?.es_super_admin} />}
         {modulo === 'registro' && <Registro {...comunes} persona={persona} />}
         {modulo === 'semana' && <Semana {...comunes} />}
         {modulo === 'equipo' && <Equipo {...comunes} personas={d.personas} yo={yo} perfil={perfil} onVerAgenda={(p) => { setPropietario(p.user_id); setModulo('hoy'); }} />}

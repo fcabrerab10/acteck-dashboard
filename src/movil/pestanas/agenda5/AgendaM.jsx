@@ -8,6 +8,7 @@ import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { puedeVerPaginaGlobal, puedeEditarPestanaGlobal, puedeVerInicio, puedeVerSensible } from '../../../lib/permisos';
 import { SinLineas } from '../../piezas/ListaAgrupada';
+import LoHecho from '../../../modules/agenda6/LoHecho';
 import FranjaCabina from '../../../modules/general/cabina/FranjaCabina';
 import { Cargando, Pill } from '../../../components/kit';
 import { useAgenda5, completarItem, crearDesdeCaptura, moverA, posponer, triage, descartar, cronometro, guardarRegistroDia, guardarCheckin } from '../../../modules/agenda5/datos';
@@ -42,7 +43,7 @@ const VISTAS = [{ id: 'hoy6', label: 'Hoy' }, { id: 'pendientes', label: 'Pendie
 const VISTA_INICIAL = { dia: 'hoy6', hoy: 'hoy6', horario: 'hoy' };
 // «Más» (2026-11-18): Semana, Ideas y Equipo ya tienen su vista como en la web (MasVistasM, se descarga al abrirlas).
 // Equipo sólo aparece si la persona puede ver la agenda de alguien más (mismo criterio del selector de persona).
-const OTRAS = [{ id: 'semana', label: 'Semana', sub: 'carga por día y objetivos' }, { id: 'ideas', label: 'Ideas' }, { id: 'equipo', label: 'Equipo', sub: 'lo que trae cada quien hoy · check-in', equipo: true },
+const OTRAS = [{ id: 'hecho', label: 'Lo que hice', sub: 'lo hecho por día' }, { id: 'semana', label: 'Semana', sub: 'carga por día y objetivos' }, { id: 'ideas', label: 'Ideas' }, { id: 'equipo', label: 'Equipo', sub: 'lo que trae cada quien hoy · check-in', equipo: true },
   { id: 'hoy', label: 'Horario del día' }, { id: 'dia', label: 'Armar · Guía · Cierre' }, { id: 'bandeja', label: 'Bandeja' }];
 const SemanaM = lazy(() => import('./MasVistasM').then((m) => ({ default: m.SemanaM })));
 const IdeasM = lazy(() => import('./MasVistasM').then((m) => ({ default: m.IdeasM })));
@@ -145,6 +146,7 @@ export default function AgendaM({ inicial, raiz = false, cabina = false }) {
     <AgendaCtx.Provider value={ctx}><SinLineas>
       {cabecera}
       {vista === 'hoy6' && <HoyM6 {...com} horas={horas} persona={personaVista} onOrganizar={(estado) => setOrganiza({ estado })} onIrA={setVista} />}
+      {vista === 'hecho' && <LoHecho {...com} movil verEquipo={!!perfil?.es_super_admin} />}
       {vista === 'mande' && <MandeM {...com} />}
       {vista === 'clientes' && <PorClienteM {...com} onNuevo={(t) => { setCapInicial(t); setRapida(true); }} />}
       {vista === 'dia' && <DiaM {...com} perfil={perfil} />}
