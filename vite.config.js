@@ -29,7 +29,7 @@ function maquetaDatos() {
       try { for (const l of readFileSync('.env.local', 'utf8').split('\n')) { const m = l.match(/^([A-Z_]+)=(.*)$/); if (m) env[m[1]] = m[2].trim().replace(/^"|"$/g, ''); } } catch { env = {}; }
       const base = env.VITE_SUPABASE_URL, llave = env.SUPABASE_SERVICE_ROLE_KEY;
       server.middlewares.use('/__sb', async (req, res) => {
-        const lectura = req.method === 'GET' || req.method === 'HEAD' || (req.method === 'POST' && /^\/rest\/v1\/rpc\/inicio_datos(\?|$)/.test(req.url));
+        const lectura = req.method === 'GET' || req.method === 'HEAD' || (req.method === 'POST' && /^\/rest\/v1\/rpc\/(inicio_datos|sellin_sku_filtrado)(\?|$)/.test(req.url));
         if (!base || !llave || !lectura || !req.url.startsWith('/rest/v1/')) { res.statusCode = 403; res.setHeader('content-type', 'application/json'); res.end('{"message":"maqueta: sólo lectura"}'); return; }
         try {
           let cuerpo;

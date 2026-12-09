@@ -103,7 +103,7 @@ function FilaOpcion({ theme, opcion, on, onToggle, onSolo, multiple }) {
           transition: `background ${DUR.tap}ms ${EASE}, border-color ${DUR.tap}ms ${EASE}`,
         }}>{on && <Check size={10} strokeWidth={3} />}</span>
         <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{opcion.label ?? opcion.id}</span>
-        <span style={{ fontSize: 10.5, color: theme.textMuted, fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>{fmt(opcion.n)}</span>
+        <span style={{ fontSize: 10.5, color: theme.textMuted, fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>{opcion.nota ?? fmt(opcion.n)}</span>
       </button>
       {onSolo && (
         <button type="button" onClick={onSolo} title="Dejar sólo esta opción en el grupo"

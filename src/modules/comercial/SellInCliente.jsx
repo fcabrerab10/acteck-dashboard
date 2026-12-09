@@ -99,6 +99,35 @@ function useErpSkuAnio(anios, enabled) {
     ),
   });
 }
+/** Clientes y vendedores con venta (para los filtros de la tabla): código, nombre y lo facturado en los dos años. */
+function useOpcionesClienteVendedor(anios) {
+  return useQuery({
+    queryKey: ['sellin_global', 'opciones_cliente_vendedor', anios],
+    queryFn: () => fetchAllQ(() => supabase.from('v_ventas_vendedor_cliente_mes').select('cliente,cliente_nombre,vendedor,fact_neta').in('anio', anios), { orderCol: 'cliente', label: 'opciones cliente/vendedor' }),
+  });
+}
+/** Detalle por SKU sólo de los clientes y vendedores elegidos (RPC `sellin_sku_filtrado`, una llamada por año). */
+function useFactFiltrada(anios, clientes, vendedores) {
+  const activo = clientes.length > 0 || vendedores.length > 0;
+  return useQuery({
+    queryKey: ['sellin_global', 'sku_filtrado', anios, clientes, vendedores],
+    enabled: activo,
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const partes = await Promise.all(anios.map(async (y) => {
+        const { data, error } = await supabase.rpc('sellin_sku_filtrado', { p_anios: [y], p_clientes: clientes.length ? clientes : null, p_vendedores: vendedores.length ? vendedores : null });
+        if (error) throw error;
+        return data || [];
+      }));
+      const filas = [];
+      for (const r of partes.flat()) {
+        const pz = r.piezas || [], mo = r.monto || [];
+        for (let i = 0; i < 12; i++) { const p = Number(pz[i]) || 0, m = Number(mo[i]) || 0; if (p || m) filas.push({ sku: r.sku, canal: r.canal, es_clave: true, anio: r.anio, mes: i + 1, piezas: p, monto: m }); }
+      }
+      return filas;
+    },
+  });
+}
 function useStockSku() {
   return useQuery({ queryKey: ['sellin_global', 'stock'], queryFn: () => fetchAll('v_inventario_comercial', 'sku,disponible') });
 }
@@ -138,9 +167,9 @@ function SellInGlobal({ sensible }) {
     const c = typeof document !== 'undefined' ? document.documentElement.dataset.contenido : '';
     return new Set(c === 'angosto' ? [anio] : [anioPrev, anio]);   // en horizontal (medio) va completo: los dos años, deslizando de lado
   });
-  const [consolidado, setConsolidado] = useState(true); // true = todos los canales · false = sólo clientes clave (digitalife/pcel/dicotech)
+  const consolidado = true; // 5.0.25: salió el botón «Todos los canales · Clientes clave»; ahora se filtra por Cliente y Vendedor
   const [busqueda, setBusqueda] = useState('');
-  const [sel, setSel] = useState({ marca: new Set(), categoria: new Set(), rdmp: new Set(), canal: new Set() });
+  const [sel, setSel] = useState({ marca: new Set(), categoria: new Set(), rdmp: new Set(), canal: new Set(), cliente: new Set(), vendedor: new Set() });
   const [flags, setFlags] = useState({ ventaMes: false, stock: false });
   const [orden, setOrden] = useState(null); // { col, dir } · null = orden del roadmap
   const [skuAbierto, setSkuAbierto] = useState(null);
@@ -160,6 +189,26 @@ function SellInGlobal({ sensible }) {
   const { data: cuotasData, isLoading: lCuotas } = useCuotasGlobal(anio);
   const { data: erp = [], isFetching: lErp } = useErpSkuAnio(aniosErp, sensible);
   const { data: stock = [] } = useStockSku();
+  // Filtros Cliente y Vendedor (5.0.25): con alguno elegido, la tabla se arma con lo vendido sólo a ellos.
+  const { data: opcCV = [] } = useOpcionesClienteVendedor(useMemo(() => [anioPrev, anio], [anioPrev, anio]));
+  const clientesSel = useMemo(() => Array.from(sel.cliente).sort(), [sel.cliente]);
+  const vendedoresSel = useMemo(() => Array.from(sel.vendedor).sort(), [sel.vendedor]);
+  const filtrado = clientesSel.length > 0 || vendedoresSel.length > 0;
+  const { data: factFiltrada, isFetching: lFiltrada, error: eFiltrada } = useFactFiltrada(aniosFetch, clientesSel, vendedoresSel);
+  const factTabla = filtrado ? (factFiltrada || []) : fact;
+  const opcionesCV = useMemo(() => {
+    const c = new Map(), v = new Map();
+    for (const r of opcCV) {
+      const m = N(r.fact_neta);
+      if (r.cliente) { const it = c.get(r.cliente) || { id: r.cliente, label: r.cliente_nombre || r.cliente, n: 0 }; it.n += m; c.set(r.cliente, it); }
+      const vn = String(r.vendedor || '').trim().toUpperCase() || 'SIN VENDEDOR';
+      const iv = v.get(vn) || { id: vn, label: vn.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase()), n: 0 }; iv.n += m; v.set(vn, iv);
+    }
+    // Dos clientes con el mismo nombre (Ingram, PCH) llevan su código para distinguirse.
+    const nombres = new Map(); for (const it of c.values()) nombres.set(it.label, (nombres.get(it.label) || 0) + 1);
+    const lista = (m) => Array.from(m.values()).filter((x) => x.n > 0).sort((a, b) => b.n - a.n).map((x) => ({ ...x, nota: fmtMoneyShort(x.n) }));
+    return { clientes: lista(c).slice(0, 400).map((x) => (nombres.get(x.label) > 1 ? { ...x, label: `${x.label} · ${x.id}` } : x)), vendedores: lista(v) };
+  }, [opcCV]);
   const { data: netaRows } = useVentaNetaCanal(aniosFetch);
   // `${anio}|${mes}` → venta neta de la empresa, y `${canal}|${anio}|${mes}` → la del canal. null = aún sin dato.
   const neta = useMemo(() => {
@@ -272,7 +321,7 @@ function SellInGlobal({ sensible }) {
   // ── Tabla por SKU: piezas por sku × año × mes según consolidado / canal ──
   const porSku = useMemo(() => {
     const m = new Map(); // sku → { piezas: {y: [12]}, monto: {y:[12]}, canales: Set }
-    for (const r of fact) {
+    for (const r of factTabla) {
       if (!consolidado && !r.es_clave) continue;
       const ck = String(r.canal || 'otros').toUpperCase();
       if (sel.canal.size > 0 && !sel.canal.has(ck)) continue;
@@ -282,9 +331,9 @@ function SellInGlobal({ sensible }) {
       it.canales.add(ck);
     }
     return m;
-  }, [fact, consolidado, sel.canal, aniosFetch]);
+  }, [factTabla, consolidado, sel.canal, aniosFetch]);
   // canales por SKU sin el filtro de canal (para los conteos de la pill Canal)
-  const canalesSku = useMemo(() => { const m = new Map(); for (const r of fact) { if (!consolidado && !r.es_clave) continue; if (!m.has(r.sku)) m.set(r.sku, new Set()); m.get(r.sku).add(String(r.canal || 'otros').toUpperCase()); } return m; }, [fact, consolidado]);
+  const canalesSku = useMemo(() => { const m = new Map(); for (const r of factTabla) { if (!consolidado && !r.es_clave) continue; if (!m.has(r.sku)) m.set(r.sku, new Set()); m.get(r.sku).add(String(r.canal || 'otros').toUpperCase()); } return m; }, [factTabla, consolidado]);
 
   const candidatos = useMemo(() => {
     const toks = tokens(busqueda);
@@ -295,13 +344,14 @@ function SellInGlobal({ sensible }) {
       if (toks.length && !coincide(hay, toks)) continue;
       if (familiaSel && capitalizar(r.familia || 'Sin familia') !== familiaSel) continue;
       const d = porSku.get(r.sku);
+      if (filtrado && !d) continue; // con cliente o vendedor elegido sólo salen los SKUs que se les vendieron
       const pzAct = d?.piezas[anio] || Array(12).fill(0);
       // marca normalizada; si el roadmap aún no la trae (SKU nuevo, p. ej. Audive AV-*)
       // se infiere del prefijo para que la faceta Marca no lo mande a "—".
       out.push({ ...r, marca: normalizarMarca(r.marca) || marcaDeSku(r.sku) || '', categoriaCap: catCap, rdmp: r.rdmp || '', canales: canalesSku.get(r.sku) || new Set(), ventaMes: pzAct[mesActual - 1] > 0, stock: (stockMap.get(r.sku) || 0) > 0, d });
     }
     return out;
-  }, [roadmap, busqueda, familiaSel, porSku, canalesSku, stockMap, anio, mesActual]);
+  }, [roadmap, busqueda, familiaSel, porSku, canalesSku, stockMap, anio, mesActual, filtrado]);
 
   const pasa = (r, omitir) => (
     (omitir === 'marca' || sel.marca.size === 0 || sel.marca.has(r.marca || '—'))
@@ -325,15 +375,17 @@ function SellInGlobal({ sensible }) {
       { id: 'categoria', label: 'Categoría', sel: sel.categoria, opciones: opciones(conteo('categoria', 'categoria', (r) => [r.categoriaCap || '—']), sel.categoria) },
       { id: 'rdmp', label: 'Roadmap', sel: sel.rdmp, opciones: opciones(conteo('rdmp', 'rdmp', (r) => [r.rdmp || '—']), sel.rdmp, (v) => v, (v) => roadmapTone(v)) },
       { id: 'canal', label: 'Canal', sel: sel.canal, opciones: opciones(conteo('canal', 'canal', (r) => Array.from(r.canales)), new Set([...sel.canal, ...todosCanales]), canalLabel, canalTone) },
+      { id: 'cliente', label: 'Cliente', sel: sel.cliente, opciones: opcionesCV.clientes },
+      { id: 'vendedor', label: 'Vendedor', sel: sel.vendedor, opciones: opcionesCV.vendedores },
     ];
-  }, [candidatos, sel, flags, canalesSku]);
+  }, [candidatos, sel, flags, canalesSku, opcionesCV]);
   const togglesFiltro = useMemo(() => [
     { id: 'ventaMes', label: `Sólo con venta en ${MESES[mesActual - 1]}`, on: flags.ventaMes, n: candidatos.filter((r) => pasa(r, 'ventaMes') && r.ventaMes).length },
     { id: 'stock', label: 'Sólo con stock', on: flags.stock, n: candidatos.filter((r) => pasa(r, 'stock') && r.stock).length },
   ], [candidatos, sel, flags, mesActual]);
-  const activos = sel.marca.size + sel.categoria.size + sel.rdmp.size + sel.canal.size + (flags.ventaMes ? 1 : 0) + (flags.stock ? 1 : 0);
+  const activos = sel.marca.size + sel.categoria.size + sel.rdmp.size + sel.canal.size + sel.cliente.size + sel.vendedor.size + (flags.ventaMes ? 1 : 0) + (flags.stock ? 1 : 0);
   const onToggleSel = (g, v) => setSel((p) => { const n = new Set(p[g]); if (n.has(v)) n.delete(v); else n.add(v); return { ...p, [g]: n }; });
-  const limpiar = () => { setSel({ marca: new Set(), categoria: new Set(), rdmp: new Set(), canal: new Set() }); setFlags({ ventaMes: false, stock: false }); };
+  const limpiar = () => { setSel({ marca: new Set(), categoria: new Set(), rdmp: new Set(), canal: new Set(), cliente: new Set(), vendedor: new Set() }); setFlags({ ventaMes: false, stock: false }); };
 
   const filas = useMemo(() => {
     const rows = [];
@@ -399,9 +451,9 @@ function SellInGlobal({ sensible }) {
     cols.push({ key: 'd12', label: 'Δ 12 m', align: 'right', width: 70, sort: true, desde: 900,
       render: (r) => (r.d12 == null ? <span style={{ color: theme.textSubtle }}>—</span> : <span title={`${ventana12}: ${fmtInt(r.pz12)} vs ${fmtInt(r.pz12Prev)} pz un año antes`}><DeltaPill value={r.d12} /></span>),
       renderTotal: (v) => (v == null ? '—' : <DeltaPill value={v} />) });
-    if (sensible) cols.push({ key: 'mc', label: `MC % ${String(anio).slice(2)}`, align: 'right', width: 62, sort: true, desde: 900, render: (r) => (r.mc == null ? <span style={{ color: theme.textSubtle }}>{lErp ? '…' : '—'}</span> : <span style={{ color: r.mc >= 25 ? green : r.mc >= 15 ? theme.text : orange, fontWeight: 600 }}>{fmtPct(r.mc, 1)}</span>), renderTotal: (v) => (v == null ? '—' : fmtPct(v, 1)) });
+    if (sensible && !filtrado) cols.push({ key: 'mc', label: `MC % ${String(anio).slice(2)}`, align: 'right', width: 62, sort: true, desde: 900, render: (r) => (r.mc == null ? <span style={{ color: theme.textSubtle }}>{lErp ? '…' : '—'}</span> : <span style={{ color: r.mc >= 25 ? green : r.mc >= 15 ? theme.text : orange, fontWeight: 600 }}>{fmtPct(r.mc, 1)}</span>), renderTotal: (v) => (v == null ? '—' : fmtPct(v, 1)) });
     return cols;
-  }, [aniosSelOrd, maxCelda, sensible, anio, mesActual, theme, lErp, ventana12]);
+  }, [aniosSelOrd, maxCelda, sensible, anio, mesActual, theme, lErp, ventana12, filtrado]);
   const grupos2 = useMemo(() => [
     { label: '', colSpan: 4 },
     ...aniosSelOrd.map((y) => ({ label: y === anio ? `${y} · en curso` : y, colSpan: 12, color: anioColor(y, aniosSelOrd, theme) })),
@@ -541,8 +593,6 @@ function SellInGlobal({ sensible }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
             {orden && <Boton icon={RotateCcw} onClick={() => setOrden(null)} title="Volver al orden del roadmap">Orden roadmap</Boton>}
             {segAnios}
-            <Segmented value={consolidado ? 'todos' : 'clave'} onChange={(v) => setConsolidado(v === 'todos')}
-              options={[{ id: 'todos', label: 'Todos los canales', title: 'Todos los clientes y canales del ERP' }, { id: 'clave', label: 'Clientes clave', title: 'Sólo Digitalife, PCEL y Dicotech' }]} />
             <AccionesCabecera><ExportMenu titulo="Sell In consolidado" subtitulo={aniosSelOrd.join(' · ')} excel={excel} pdf={{ ref: rootRef }} deshabilitado={!filas.length} /></AccionesCabecera>
           </div>
         )}>
@@ -552,7 +602,7 @@ function SellInGlobal({ sensible }) {
             buscador={<Buscador value={busqueda} onChange={setBusqueda} resultados={`${filas.length} SKU${filas.length === 1 ? '' : 's'}`} title="Cualquier palabra, cualquier orden, sin acentos · descripción, marca, categoría, familia, roadmap o parte del SKU" />} />
           <TablaCompacta columnas={columnas} grupos={grupos2} filas={filas} rowKey={(r) => r.sku} totales={totales} maxHeight="72vh" dense
             orden={orden || undefined} onSort={onSort} onRowClick={(r) => setSkuAbierto((s) => (s === r.sku ? null : r.sku))} expandidoKey={skuAbierto}
-            vacio={busqueda || activos ? 'Ningún SKU coincide con la búsqueda y los filtros.' : 'Sin SKUs en el roadmap.'}
+            vacio={eFiltrada ? `No se pudo filtrar: ${String(eFiltrada.message || eFiltrada)}` : filtrado && lFiltrada ? 'Cargando…' : busqueda || activos ? 'Ningún SKU coincide con la búsqueda y los filtros.' : 'Sin SKUs en el roadmap.'}
             renderExpandido={(r) => <DrillSku sku={r.sku} info={r} anio={anio} anioPrev={anioPrev} mesActual={mesActual} sensible={sensible} />} />
         </div>
       </Panel>
