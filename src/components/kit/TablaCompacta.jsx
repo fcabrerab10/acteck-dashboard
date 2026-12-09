@@ -12,6 +12,7 @@
 // (la lista de la vista dividida, que vive junto a su detalle). `envolver: true` en una columna deja que su título
 // baje de renglón (títulos largos sobre columnas angostas: «Margen Mayoreo AAA»).
 import React, { useEffect, useRef, useState } from 'react';
+import { SinLineasCtx } from './Panel';
 import { ArrowUp, ArrowDown, ArrowUpDown } from 'lucide-react';
 import { useTheme } from '../../lib/themeContext';
 import { TYPO } from '../../lib/themeTokens';
@@ -28,6 +29,7 @@ export default function TablaCompacta({ columnas: columnasTodas, filas, rowKey =
   const props = arguments[0];
   const { theme } = useTheme();
   const hair = `1px solid ${theme.divider || theme.border}`;
+  const sinLineas = React.useContext(SinLineasCtx); // estilo v5: dentro de una pantalla sin líneas la caja de la tabla no lleva borde
   // Ancho visible del contenedor: el drill de una fila (renderExpandido) se pinta sticky a ese ancho,
   // para que nunca haya que desplazarse horizontalmente para verlo aunque la tabla sea más ancha.
   const scrollRef = useRef(null);
@@ -158,7 +160,7 @@ export default function TablaCompacta({ columnas: columnasTodas, filas, rowKey =
       style={{ ...(pegar ? { overflow: 'clip' }
         : sinAnidar ? { overflowX: 'auto', overflowY: 'hidden', overscrollBehaviorX: 'contain' }
         : { overflow: 'auto', maxHeight: typeof maxHeight === 'number' ? `min(${maxHeight}px, max(320px, calc(100dvh - 170px)))` : maxHeight }),
-      WebkitOverflowScrolling: 'touch', borderRadius: 12, border: `1px solid ${theme.border}`, background: theme.surface }}>
+      WebkitOverflowScrolling: 'touch', borderRadius: sinLineas ? 16 : 12, border: sinLineas ? 0 : `1px solid ${theme.border}`, background: theme.surface }}>
       <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 0 }}>
         <thead>
           {grupos && (

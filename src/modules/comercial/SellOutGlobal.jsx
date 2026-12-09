@@ -21,7 +21,8 @@ import FrescuraPill from '../../components/FrescuraPill';
 import { Hero, KpiCard, Pill, DeltaPill, Segmented, TablaCompacta, Panel, Boton, Cargando, toast, AccionesCabecera, ControlesCabecera, useEnCabecera } from '../../components/kit';
 import { moneyCompact } from '../../lib/format';
 import { GraficaLineas } from '../../components/kit';
-import Monto from '../../components/kit/Monto';
+import Monto, { MontoAuto } from '../../components/kit/Monto';
+import { SinLineasCtx } from '../../components/kit/Panel';
 import Buscador from './sellin/Buscador';
 import Filtros from './sellin/Filtros';
 import DrillCuenta from './sellout/DrillCuenta';
@@ -243,8 +244,17 @@ export default function SellOutGlobal() {
   const nFiltros = (canalSel !== 'todos' ? 1 : 0) + (origen !== 'todos' ? 1 : 0) + (dimSel ? 1 : 0) + (estadoSel ? 1 : 0) + Object.values(flags).filter(Boolean).length;
   const limpiar = () => { setCanalSel('todos'); setOrigen('todos'); setDimSel(null); setEstadoSel(null); setFlags({ caen: false, sinCliente: false, conInv: false }); };
 
+  // Estilo v5 (5.0.27): un recuadro, cuadros de relleno suave y sin líneas; la franja trae lo mismo que el hero y las tarjetas.
+  const tile = { background: 'rgba(120,120,128,0.12)', borderRadius: 22, padding: '13px 14px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 };
+  const tEti = { fontSize: 12, color: theme.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' };
+  const tNum = { fontFamily: TYPO.fontRounded || TYPO.fontDisplay, fontSize: 21, fontWeight: 700, lineHeight: 1.15, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' };
+  const tSub = { fontSize: 11.5, color: theme.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' };
+  const tono = (v) => (v == null ? theme.textMuted : v >= 0 ? theme.green : theme.red);
+  const pctSinEstadoAlto = totalesGlobal.pctSinEstado > 25;
+
   return (
-    <div ref={rootRef} data-stagger style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 10, background: theme.bg, color: theme.text, fontFamily: TYPO.fontText, minHeight: '100%' }}>
+    <SinLineasCtx.Provider value>
+    <div ref={rootRef} data-stagger style={{ margin: '6px 4px', padding: 16, borderRadius: 28, display: 'flex', flexDirection: 'column', gap: 12, background: theme.surface, color: theme.text, fontFamily: TYPO.fontText }}>
       <div style={enCabecera ? { display: 'none' } : { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <ControlesCabecera>
@@ -265,37 +275,49 @@ export default function SellOutGlobal() {
         </div>
       </div>
 
-      <Hero eyebrow={`Dirección Comercial · Sell Out · ${periodoLbl}`} dot={false}
-        titulo={fraseHero(totalesGlobal, anio, mes, activas, conFuente)}
-        sub={subHero(canales, totalesGlobal, activas, conFuente, caen, conInvNombres)}
-        stats={[
-          { k: `Sell out ${mesLbl}`, monto: totalesGlobal.importe, sub: `${totalesGlobal.yoy == null ? 'sin comparativo' : `${fmtSigno(totalesGlobal.yoy)} vs ${anio - 1}`} · ${fmtInt(totalesGlobal.cantidad)} pz` },
-          { k: `YTD ${anio}`, monto: totalesGlobal.ytd, sub: totalesGlobal.yoyYtd == null ? `sin ${anio - 1}` : `${fmtSigno(totalesGlobal.yoyYtd)} vs ${anio - 1}` },
-          { k: 'Sell out / sell in', v: totalesGlobal.soSi == null ? '—' : fmtPct(totalesGlobal.soSi), sub: 'del mes' },
-          { k: 'Cuentas en cuota', v: `${fmtInt(totalesGlobal.enCuota)} de ${fmtInt(totalesGlobal.conCuota)}`,
-            sub: totalesGlobal.pctCuota == null ? 'sin cuota cargada' : `${fmtPct(totalesGlobal.pctCuota)} de su cuota · con venta neta` },
-        ]}>
-        <div style={{ marginTop: 8 }}>
-          <FrescuraPill pantalla="sellOutGlobal" detallado inverso
-            etiquetas={{ sellout_general: 'Puente', sellout_pcel: 'PCEL', inventario_cliente: 'Inv. clientes' }} />
+      <div className="rej-cifras-v5 rej-cifras-8" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.45fr) repeat(3, minmax(0, 1fr))', gap: 10 }}>
+        <div style={{ ...tile, gridRow: 'span 2', background: theme.text, color: theme.bg, justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+            <span style={{ ...tEti, color: 'inherit', opacity: 0.7 }}>Sell out · {mesLbl}</span>
+            <span style={{ ...tNum, fontSize: 30 }}><MontoAuto v={totalesGlobal.importe} /></span>
+            <span style={{ ...tSub, color: 'inherit', opacity: 0.7 }}>{totalesGlobal.yoy == null ? 'sin comparativo' : `${fmtSigno(totalesGlobal.yoy)} YoY`} · {fmtInt(totalesGlobal.cantidad)} pz</span>
+            <span style={{ ...tSub, color: 'inherit', opacity: 0.7 }}>{activas} de {conFuente} cuentas con venta</span>
+          </div>
+          <FrescuraPill pantalla="sellOutGlobal" detallado inverso etiquetas={{ sellout_general: 'Puente', sellout_pcel: 'PCEL', inventario_cliente: 'Inv. clientes' }} />
         </div>
-      </Hero>
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 8 }}>
-        <KpiCard eyebrow="Inventario en clientes" badge={{ l: `${totalesGlobal.conInventario} clientes`, tone: 'blue' }}
-          monto={totalesGlobal.invValor} bigSmall={`${fmtInt(totalesGlobal.invPiezas)} pz`}
-          sub={semanasTexto(filasBase)} />
-        <KpiCard eyebrow={`Clientes finales · ${mesLbl}`} badge={kpiBadge(filasBase, 'cfNuevos', '+', 'nuevos')}
-          big={fmtInt(sumar(filasBase, 'clientesFinales'))} bigSmall="en el mes"
-          sub={`recompra ${fmtPct(promedioPonderado(filasBase, 'cfRecompra', 'clientesFinales'))} · ${fmtInt(sumar(filasBase, 'cfPerdidos'))} perdidos vs el mes anterior`} />
-        <KpiCard eyebrow="Vendedores activos" badge={{ l: 'mayoreo', tone: 'gray' }}
-          big={fmtInt(sumar(filasBase, 'vendedores'))}
-          sub={`${fmtInt(sumar(filasBase, 'vendRecurrentes'))} venden los últimos 3 meses · ${fmtInt(sumar(filasBase, 'vendNuevos'))} nuevos · ${fmtInt(sumar(filasBase, 'vendPerdidos'))} perdidos`} />
-        <KpiCard eyebrow="Sin estado / sin cliente final"
-          badge={totalesGlobal.pctSinEstado != null ? { l: fmtPct(totalesGlobal.pctSinEstado), tone: totalesGlobal.pctSinEstado > 25 ? 'orange' : 'gray' } : undefined}
-          monto={totalesGlobal.sinEstado} bigSmall="del mayoreo"
-          bigColor={totalesGlobal.pctSinEstado > 25 ? theme.orange : undefined}
-          sub={sinDatoTexto(filasBase)} />
+        <div style={tile}>
+          <span style={tEti}>Año {anio}</span>
+          <span style={tNum}><MontoAuto v={totalesGlobal.ytd} /></span>
+          <span style={{ ...tSub, color: tono(totalesGlobal.yoyYtd) }}>{totalesGlobal.yoyYtd == null ? `sin ${anio - 1}` : `${fmtSigno(totalesGlobal.yoyYtd)} YoY`}</span>
+        </div>
+        <div style={tile}>
+          <span style={tEti}>SO/SI · {mesLbl}</span>
+          <span style={tNum}>{totalesGlobal.soSi == null ? '—' : fmtPct(totalesGlobal.soSi)}</span>
+          <span style={tSub}>Sell in <Monto v={totalesGlobal.sellIn} chico /></span>
+        </div>
+        <div style={tile}>
+          <span style={tEti}>Cuentas en cuota</span>
+          <span style={tNum}>{fmtInt(totalesGlobal.enCuota)} de {fmtInt(totalesGlobal.conCuota)}</span>
+          <span style={tSub}>{totalesGlobal.pctCuota == null ? 'sin cuota' : `${fmtPct(totalesGlobal.pctCuota)} de cuota · venta neta`}</span>
+        </div>
+        <div style={tile}>
+          <span style={tEti}>Inventario en clientes</span>
+          <span style={tNum}><MontoAuto v={totalesGlobal.invValor} /></span>
+          <span style={tSub} title={semanasTexto(filasBase)}>{fmtInt(totalesGlobal.invPiezas)} pz · {totalesGlobal.conInventario} clientes</span>
+          <span style={{ ...tSub, whiteSpace: 'normal' }}>{semanasTexto(filasBase)}</span>
+        </div>
+        <div style={tile}>
+          <span style={tEti}>Clientes finales · {mesLbl}</span>
+          <span style={tNum}>{fmtInt(sumar(filasBase, 'clientesFinales'))}</span>
+          <span style={tSub}>+{fmtInt(sumar(filasBase, 'cfNuevos'))} nuevos · {fmtInt(sumar(filasBase, 'cfPerdidos'))} perdidos</span>
+          <span style={{ ...tSub, whiteSpace: 'normal', color: pctSinEstadoAlto ? theme.orange : theme.textMuted }} title={sinDatoTexto(filasBase)}>recompra {fmtPct(promedioPonderado(filasBase, 'cfRecompra', 'clientesFinales'))} · sin estado <Monto v={totalesGlobal.sinEstado} chico />{totalesGlobal.pctSinEstado != null ? ` (${fmtPct(totalesGlobal.pctSinEstado)})` : ''}</span>
+        </div>
+        <div style={tile}>
+          <span style={tEti}>Vendedores activos</span>
+          <span style={tNum}>{fmtInt(sumar(filasBase, 'vendedores'))}</span>
+          <span style={tSub}>{fmtInt(sumar(filasBase, 'vendNuevos'))} nuevos · {fmtInt(sumar(filasBase, 'vendPerdidos'))} perdidos</span>
+          <span style={tSub}>{fmtInt(sumar(filasBase, 'vendRecurrentes'))} venden 3 meses seguidos</span>
+        </div>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.5fr) minmax(0, 1fr)', gap: 8 }}>
@@ -382,6 +404,7 @@ export default function SellOutGlobal() {
         )}
       </Panel>
     </div>
+    </SinLineasCtx.Provider>
   );
 }
 

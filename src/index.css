@@ -385,3 +385,6 @@ html[data-contenido="angosto"] .tabla-sku > table > thead th button > svg { disp
 html[data-contenido="medio"] .rej-cifras-v5 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
 html[data-contenido="angosto"] .rej-cifras-v5 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 html[data-contenido="angosto"] .rej-cifras-v5 > :first-child, html[data-contenido="medio"] .rej-cifras-v5 > :first-child { grid-column: 1 / -1; }
+
+/* Sell out v5: franja de ocho cuadros (protagonista de dos renglones). En angosto/medio el protagonista va arriba, a todo lo ancho. */
+html[data-contenido="angosto"] .rej-cifras-8 > :first-child, html[data-contenido="medio"] .rej-cifras-8 > :first-child { grid-row: auto !important; }
