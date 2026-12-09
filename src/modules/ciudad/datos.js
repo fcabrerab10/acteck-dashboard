@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
 import { fetchAll, cachedQuery } from '../../lib/queries';
-import { construirModelo, ponerPosEnPuerto, topSkus, cuotasPorCuenta, ventaDelMes, diaLocal, fuenteSync } from './modelo';
+import { construirModelo, ponerPosEnPuerto, topSkus, cuotasPorCuenta, ventaDelMes, resultadosDelLibro, diaLocal, fuenteSync } from './modelo';
 import { PUENTE } from '../settings/importador/config'; // nombres de las fuentes para la bitácora (archivo sin imports)
 import { venceEn, estaVencido } from '../comercial/pagosv3/estados'; // banco: mismas reglas de vencimiento que la bandeja de Pagos
 
@@ -22,6 +22,9 @@ export function useCiudadData(enabled = true) {
       // Si una capa falla (vista sin permiso, timeout) la ciudad se dibuja sin ella en vez de no dibujarse.
       const seg = (p, nombre) => Promise.resolve(p).catch((e) => { console.warn(`[ciudad] ${nombre}:`, e?.message || e); return []; });
       const mes = hoy.getMonth() + 1; const mesPrev = mes === 1 ? 12 : mes - 1;
+      // Oficina · Dirección General (Etapa 11 · 4b): hoja `conso` del Estado de Resultados (sólo ventas y utilidades, este año y el
+      // pasado para enero). Va en paralelo; si falla, la tarjeta sólo explica la sección.
+      const libroP = seg(fetchAll('libro_financiero', 'anio,mes,clave,columna,valor', (q) => q.eq('hoja', 'conso').in('anio', [anio - 1, anio]).in('clave', ['ventas', 'utilidad_bruta', 'utilidad_neta'])), 'estado de resultados');
       const [perfiles, inventario, contenedores, sucursales, vendedoresMayoristas, vendedoresErp, cuentas, facturas, agendaHoy, reunionesHoy, viajesHoy, alertasOc, cuentaMes, clientesFinales, cartera, envios, pagos, forecast, avisosForecast, inventarioSku, marcasSku, demandaSku, cuotaMes, ventaMes, pagosHechos, syncUlt] = await Promise.all([
         seg(fetchAll('perfiles', 'user_id,nombre,email,puesto,rol,tipo,activo,avatar_url'), 'perfiles'),
         // 4.19.118: «Agotados con demanda» del CEDIS (misma vista que Inicio); si falla, el CEDIS sale sin ese renglón.
@@ -68,6 +71,7 @@ export function useCiudadData(enabled = true) {
       modelo.crudos = crudos; // barra de tiempo: la ciudad se rearma con datosEnFecha(crudos, fecha)
       modelo.pagosHechos = pagosHechos; modelo.ultimaSync = syncUlt[0] ? { ...syncUlt[0], fuente: fuenteSync(syncUlt[0], PUENTE) } : null; // bitácora: si fallan, quedan vacíos
       try { modelo.cuotas = cuotasPorCuenta(cuotaMes, ventaMes); } catch (e) { console.warn('[ciudad] cuotas', e); } // capa «Cuota»: falla sola
+      try { modelo.resultados = resultadosDelLibro(await libroP); } catch (e) { console.warn('[ciudad] estado de resultados', e); } // tarjeta de Dirección: falla sola
       try { modelo.ventaMes = ventaDelMes(ventaMes); } catch (e) { console.warn('[ciudad] venta del mes', e); } // tarjeta de Sell In: falla sola
       // Números de PO de los contenedores dibujados (tarjeta del barco). Consulta chica; si falla, la tarjeta muestra sólo el conteo.
       const ids = [...(modelo.puerto?.barcos || []), ...(modelo.puerto?.tarimas || [])].map((b) => b.id).filter(Boolean);

@@ -53,7 +53,7 @@ Diseño visual: lo hace la sesión principal con revisión de Fernando (ver el A
 - [x] 3. (5.0.13, sesión principal) Gente sentada en los escritorios de la oficina (sprites `personaMW` pose sentado, 8 rumbos, atlas `gente`).
 - [ ] 4. Cifras para las áreas sin datos (mismos datos del dashboard; tarjetaDe `tipo: 'area'`). Partido en pasos:
   - [x] 4a. (5.0.15) Sell In: venta del mes (`v_analisis_cliente_mes`) y avance contra cuota con su ritmo y semáforo.
-  - [ ] 4b. Dirección General (Estado de Resultados): ubicar la vista que usa la sección en `src/` y sacar 2–3 cifras del mes.
+  - [x] 4b. (5.0.16) Dirección General (Estado de Resultados): último libro de `libro_financiero` (hoja `conso`): ventas del mes y del año contra presupuesto, utilidad neta del año con margen y margen bruto del mes; semáforo de ventas del año vs ppto.
   - [ ] 4c. Estrategia de Precios.
   - [ ] 4d. Acteck PCs.
   - [ ] 4e. Axon de México.
@@ -879,6 +879,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-08 22:38 · v5.0.16 · Oficina: la tarjeta de Dirección General muestra el último Estado de Resultados (ventas del mes y del año vs presupuesto, utilidad neta y margen bruto) desde `libro_financiero`.
 - 2026-12-08 22:16 · v5.0.15 · Oficina: la tarjeta del área Sell In ya trae cifras: venta facturada del mes (todos los clientes, `ventaDelMes()` sobre `v_analisis_cliente_mes`), % de cuota con el ritmo del mes y venta vs cuota de los clientes con cuota (mismo semáforo que la capa «Cuota»); sin datos queda como antes. +1 prueba. Harness simulado sin errores (no hay token para `--real`).
 - 2026-12-08 03:13 · v4.28.50 · Vista pintada en celular/iPad: botones + / − de 44 px abajo a la izquierda en Base y Manzanillo, doble toque = acercar ×2, arrastrar ya no abre fichas, al soltar un dedo del pellizco la vista sigue sin brincar (también en México), el pellizco respeta el zoom máximo sin correr la vista, botones de nivel de 44 px con `pointer: coarse` y panel «Acteck hoy» que cabe en el celular. Probado con Chrome sin ventana emulando un celular de 390 px (pellizco, botones y límites), sin errores.
 - 2026-12-08 03:08 · v4.28.49 · Vista pintada: panel plegable «Acteck hoy» abajo a la derecha (las mismas `misionesDelDia()` de la Ciudad 3D) y la barra de recursos de Inicio arriba a la derecha; «Ir» y cada recurso vuelan con la transición a su zona pintada (`zonaPintadaDe()`: contenedores/puerto → Manzanillo, oficina/CEDIS/banco/sala → Base, ciudades → México) y abren su tarjeta. +1 prueba. Probado en `pintado-dev?atracar` con Chrome sin ventana, sin errores.

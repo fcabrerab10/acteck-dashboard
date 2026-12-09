@@ -5418,3 +5418,35 @@ test('Etapa 11 · 4a: venta del mes y tarjeta de Sell In de la oficina', () => {
   const s = tarjetaDe({ tipo: 'area', area: 'sellIn', titulo: 'Sell In' }, { kpis: { vendedores: 1, camiones: 4 } });
   assert.deepEqual(s.numeros.map((x) => x[0]), ['Vendedores en ruta', 'Camiones en ruta']);
 });
+
+test('Etapa 11 · 4b: Estado de Resultados en la tarjeta de Dirección General', () => {
+  const { resultadosDelLibro } = MODELO;
+  const f = (anio, mes, clave, columna, valor) => ({ anio, mes, clave, columna, valor });
+  const filas = [
+    f(2026, 10, 'ventas', 'real_mes', 9e6),
+    f(2026, 11, 'ventas', 'real_mes', '10,000,000'), f(2026, 11, 'ventas', 'ppto_mes', 8e6),
+    f(2026, 11, 'ventas', 'real_acum', 90e6), f(2026, 11, 'ventas', 'ppto_acum', 100e6),
+    f(2026, 11, 'utilidad_neta', 'real_acum', 4.5e6), f(2026, 11, 'utilidad_bruta', 'real_mes', 2.5e6),
+    f(2025, 12, 'ventas', 'real_mes', 50e6), null, { anio: 'x', mes: 3, clave: 'ventas', columna: 'real_mes', valor: 1 },
+    { hoja: 'gastos', anio: 2027, mes: 1, clave: 'ventas', columna: 'real_mes', valor: 1 },
+  ];
+  const r = resultadosDelLibro(filas);
+  assert.equal(r.anio, 2026); assert.equal(r.mes, 11); assert.equal(r.mesNombre, 'noviembre');
+  assert.equal(r.ventasMes, 10e6); assert.equal(r.alcanceMes, 1.25); assert.equal(r.alcanceAcum, 0.9);
+  assert.equal(r.margenNetoAcum, 0.05); assert.equal(r.margenBrutoMes, 0.25);
+  assert.equal(resultadosDelLibro([]), null);
+  assert.equal(resultadosDelLibro('basura'), null);
+  const t = tarjetaDe({ tipo: 'area', area: 'direccionGeneral', titulo: 'Dirección General', sub: 'Estado de Resultados' }, { kpis: {}, resultados: r });
+  const n = Object.fromEntries(t.numeros);
+  assert.ok(n['Ventas de noviembre'].includes('125'));
+  assert.ok(n['Ventas 2026'].includes('90'));
+  assert.ok(n['Utilidad neta 2026'].includes('margen 5'));
+  assert.ok(n['Margen bruto de noviembre'].startsWith('25'));
+  assert.ok(t.sub.includes('noviembre 2026'));
+  assert.equal(t.estado, 'ambar'); // 90 % del presupuesto del año
+  assert.ok(t.numeros.length <= 4);
+  // Sin libro: la tarjeta sólo explica la sección
+  const s = tarjetaDe({ tipo: 'area', area: 'direccionGeneral', titulo: 'Dirección General' }, { kpis: {} });
+  assert.ok(!s.numeros || !s.numeros.length);
+  assert.ok(!s.estado);
+});
