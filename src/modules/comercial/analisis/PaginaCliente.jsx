@@ -23,8 +23,8 @@ import { cifrasCliente, serieMesAMes, filasProductos, tonoInventario, shareCateg
 import SieteCifras from './SieteCifras';
 
 const RELLENO = 'rgba(120,120,128,0.12)';
-const UNIDADES = [{ id: 'piezas', label: 'Piezas' }, { id: 'pesos', label: 'Pesos' }];
-const VER = [{ id: 'ambos', label: 'Sell in y sell out' }, { id: 'si', label: 'Sólo sell in' }, { id: 'so', label: 'Sólo sell out' }];
+const UNIDADES = [{ id: 'piezas', label: 'Piezas' }, { id: 'pesos', label: '$' }];
+const VER = [{ id: 'ambos', label: 'Sell in y sell out' }, { id: 'si', label: 'Sell in' }, { id: 'so', label: 'Sell out' }];
 const VENTANAS = [{ id: 6, label: '6 meses' }, { id: 12, label: '12 meses' }];
 
 export default function PaginaCliente({ cliente, anio, mesMax, modo, verSensible, cuotas, onVolver, periodo = null }) {
@@ -121,7 +121,7 @@ export function Productos({ detalle, skuSO, inventario, rd, anio, mesMax, cuenta
   // Qué se ve en cada mes: los dos (sell in arriba, sell out abajo en chico, como en Propuestas), o uno solo.
   const [verSel, setVer] = useState('ambos');
   const ver = cuenta ? verSel : 'si';
-  const [tope, setTope] = useState(150);
+  const [tope, setTope] = useState(400);
   const { meses, filas, total, categorias } = useMemo(() => filasProductos({ detalle, skuSO, inventario, rd, anio, mesMax, nMeses, unidad }), [detalle, skuSO, inventario, rd, anio, mesMax, nMeses, unidad]);
   const vistas = useMemo(() => {
     const q = busca.trim().toLowerCase();
@@ -133,12 +133,14 @@ export function Productos({ detalle, skuSO, inventario, rd, anio, mesMax, cuenta
   const fila = { display: 'grid', gridTemplateColumns: cols, columnGap: 4, alignItems: 'center', padding: '0 8px', fontSize: 11.5, lineHeight: '20px', fontVariantNumeric: 'tabular-nums' };
   const num = { textAlign: 'right', whiteSpace: 'nowrap', overflow: 'hidden' };
   const par = { display: 'block', padding: '0 4px' };
+  const cSi = theme.accent, cSo = theme.green;
   const Par = ({ si, so }) => (ver === 'ambos' ? (
     <span style={{ ...par, padding: '2px 4px' }}>
-      <span style={{ ...num, display: 'block', fontWeight: 600, lineHeight: '15px' }}>{fmt(si)}</span>
-      <span style={{ ...num, display: 'block', fontSize: 10, lineHeight: '12px', color: theme.textMuted }}>{fmt(so)}</span>
+      <span style={{ ...num, display: 'block', fontWeight: 600, lineHeight: '15px', color: si ? cSi : theme.textMuted }}>{fmt(si)}</span>
+      <span style={{ ...num, display: 'block', fontSize: 10, lineHeight: '12px', color: so ? cSo : theme.textMuted }}>{fmt(so)}</span>
     </span>
-  ) : <span style={{ ...par, ...num, fontWeight: 600 }}>{fmt(ver === 'so' ? so : si)}</span>);
+  ) : <span style={{ ...par, ...num, fontWeight: 600, color: (ver === 'so' ? so : si) ? (ver === 'so' ? cSo : cSi) : theme.textMuted }}>{fmt(ver === 'so' ? so : si)}</span>);
+  const Punto = ({ color, children }) => <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' }}><span style={{ width: 7, height: 7, borderRadius: 999, background: color }} />{children}</span>;
   const colorInv = (f) => { const t = tonoInventario(f); return t === 'rojo' ? theme.red : t === 'naranja' ? theme.orange : theme.text; };
   const sel = { height: 28, padding: '0 10px', border: 0, borderRadius: 999, fontSize: 12, background: theme.surface, color: theme.text, fontFamily: TYPO.fontText, cursor: 'pointer' };
 
@@ -150,15 +152,20 @@ export function Productos({ detalle, skuSO, inventario, rd, anio, mesMax, cuenta
         <MenuFiltro titulo="Ver en" opciones={UNIDADES} valor={unidad} onElegir={setUnidad} />
         <MenuFiltro titulo="Meses" opciones={VENTANAS} valor={nMeses} onElegir={setNMeses} />
         {categorias.length > 1 && <MenuFiltro titulo="Categoría" opciones={[{ id: '', label: 'Todas las categorías' }, ...categorias.map((c) => ({ id: c, label: c }))]} valor={categoria} onElegir={setCategoria} />}
+        <span style={{ display: 'inline-flex', gap: 10, flexWrap: 'wrap', fontSize: 11, color: theme.textMuted }}>
+          {ver !== 'so' && <Punto color={cSi}>Sell in{ver === 'ambos' ? ' (arriba)' : ''}</Punto>}
+          {ver !== 'si' && <Punto color={cSo}>Sell out{ver === 'ambos' ? ' (abajo)' : ''}</Punto>}
+          {total.hayInv && <><Punto color={theme.red}>Inventario en cero o de más</Punto><Punto color={theme.orange}>Inventario bajo</Punto></>}
+        </span>
         <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 6, background: theme.surface, borderRadius: 999, height: 28, padding: '0 10px', minWidth: 170 }}>
           <Search size={12} style={{ color: theme.textMuted }} />
           <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar producto" style={{ flex: 1, minWidth: 0, border: 0, outline: 'none', background: 'transparent', fontSize: 12, color: theme.text, fontFamily: 'inherit' }} />
           {busca && <button type="button" onClick={() => setBusca('')} style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', color: theme.textMuted, display: 'inline-flex' }}><X size={12} /></button>}
         </span>
       </div>
-      <div className="caja-alta" style={{ overflowX: 'auto' }}>
+      <div style={{ overflow: 'auto', maxHeight: 'min(430px, calc(100dvh - 220px))', borderRadius: 12, WebkitOverflowScrolling: 'touch' }}>
         <div style={{ minWidth: 56 * (meses.length + 1) + 270 }}>
-          <div style={{ ...fila, fontSize: 10.5, color: theme.textMuted, paddingBottom: 2 }}>
+          <div style={{ ...fila, fontSize: 10.5, color: theme.textMuted, lineHeight: '24px', position: 'sticky', top: 0, zIndex: 2, background: theme.surface, borderRadius: 8 }}>
             <button type="button" onClick={() => setOrden('sku')} style={{ textAlign: 'left', background: 'none', border: 0, padding: 0, cursor: 'pointer', font: 'inherit', color: orden === 'sku' ? theme.text : theme.textMuted, fontWeight: orden === 'sku' ? 700 : 500 }}>Producto · {int(vistas.length)}</button>
             {meses.map((m) => <span key={m.k} style={{ ...par, ...num }}>{m.etiqueta}</span>)}
             <button type="button" onClick={() => setOrden(ver === 'so' ? 'totSo' : 'totSi')} title="Ordenar por total" style={{ ...par, ...num, background: 'none', border: 0, cursor: 'pointer', font: 'inherit', color: /^tot/.test(orden) ? theme.text : theme.textMuted, fontWeight: /^tot/.test(orden) ? 700 : 500 }}>Total</button>
@@ -176,7 +183,7 @@ export function Productos({ detalle, skuSO, inventario, rd, anio, mesMax, cuenta
             </div>
           ))}
           {vistas.length > 0 && (
-            <div style={{ ...fila, marginTop: 3, fontWeight: 600, background: theme.surface, lineHeight: '22px' }}>
+            <div style={{ ...fila, fontWeight: 600, background: theme.surface, lineHeight: '22px', position: 'sticky', bottom: 0, zIndex: 2, borderRadius: 8 }}>
               <span>Total{categoria ? ` · ${categoria}` : ' del cliente'}</span>
               {meses.map((m, j) => <Par key={m.k} si={vistas.reduce((s, f) => s + f.si[j], 0)} so={vistas.reduce((s, f) => s + f.so[j], 0)} />)}
               <Par si={vistas.reduce((s, f) => s + f.totSi, 0)} so={vistas.reduce((s, f) => s + f.totSo, 0)} />
@@ -187,9 +194,7 @@ export function Productos({ detalle, skuSO, inventario, rd, anio, mesMax, cuenta
       </div>
       {vistas.length > tope && <div style={{ textAlign: 'center', paddingTop: 8 }}><Boton onClick={() => setTope((t) => t + 300)}>Mostrar {int(Math.min(300, vistas.length - tope))} más</Boton></div>}
       {!vistas.length && <div style={{ padding: '18px 10px', fontSize: 12, color: theme.textMuted, textAlign: 'center' }}>{cargando ? 'Cargando productos…' : 'Sin productos en estos meses.'}</div>}
-      <div style={{ padding: '8px 10px 0', fontSize: 11, color: theme.textMuted }}>
-        {!cuenta ? 'Este cliente no reporta sell out' : ver === 'ambos' ? 'Arriba el sell in · abajo en chico el sell out' : ver === 'so' ? 'Sell out del cliente' : 'Sell in (lo que le vendimos)'}{total.hayInv ? ' · inventario en rojo = en cero y sí lo vende, o más de 12 semanas en piso' : cuenta ? ' · no reporta inventario' : ''}.
-      </div>
+      {!cuenta && <div style={{ padding: '8px 10px 0', fontSize: 11, color: theme.textMuted }}>Este cliente no reporta sell out ni inventario.</div>}
     </div>
   );
 }
