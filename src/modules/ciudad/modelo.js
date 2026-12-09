@@ -2894,6 +2894,15 @@ export function tarjetaDe(tag, modelo) {
     const r = m.torre;
     t.numeros = [['Propuestas abiertas', num(r.abiertas)], ['SKUs confirmados', `${num(r.confirmadas)} de ${num(r.lineas)}`], ['Comprados', num(r.compradas)], ['Arribos 7 días', `${num(r.arribos7)}${numero(r.atrasados) > 0 ? ` · ${plural(numero(r.atrasados), 'atrasado')}` : ''}`]]; // 4.7.23: «1» en texto = singular
     t.estado = numero(r.atrasados) > 0 ? 'rojo' : numero(r.arribos7) > 0 ? 'ambar' : 'verde';
+  } else if (tag.tipo === 'area') {
+    // Áreas de la oficina sin tarjeta propia (Etapa 11 · 2026-12-08): las cifras que ya tiene la Ciudad para esa sección;
+    // si no hay, la tarjeta sólo explica qué es y abre la sección (`pagina`).
+    const k = m.kpis || {};
+    if (tag.area === 'analisisClientes') t.numeros = [['Clientes finales', num(k.clientesFinales)], ['Ciudades con tiendas', num(k.ciudades)], ['Tiendas', num(k.tiendas)]];
+    else if (tag.area === 'sellOut') { t.numeros = [['Tiendas que vendieron', `${num(k.tiendasVendieron)} de ${num(k.tiendas)}`], ['Ciudades', num(k.ciudades)]]; t.estado = numero(k.tiendas) > 0 && numero(k.tiendasVendieron) / numero(k.tiendas) < .5 ? 'ambar' : null; }
+    else if (tag.area === 'tracking') { t.numeros = [['Camiones en ruta', num(k.camiones ?? sn(m.camionesTodos).length)], ['OC detenidas', num(m.ocDetenidas)]]; t.estado = numero(m.ocDetenidas) > 0 ? 'ambar' : 'verde'; }
+    else if (tag.area === 'interno') t.numeros = [['Personas en la oficina', num(sn(m.oficina?.personas).length)]];
+    else if (tag.area === 'sellIn') t.numeros = [['Vendedores en ruta', num(k.vendedores)], ['Camiones en ruta', num(k.camiones)]];
   } else if (tag.tipo === 'ciudad') {
     const d = sn(m.distritos).find((x) => x.ciudad === tag.ciudad) || tag.distrito;
     if (d) {

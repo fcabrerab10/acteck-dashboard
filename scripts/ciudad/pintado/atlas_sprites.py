@@ -7,11 +7,12 @@ import json, sys
 from PIL import Image
 sys.path.insert(0, __import__('os').path.dirname(__file__))
 from pintar_flux import color_mw
-ren, sal = sys.argv[1:3]; DEST = 14
-I = json.load(open(f'{ren}/spr_indice.json')); k = DEST / I['pxm']
+import os
+ren, sal = sys.argv[1:3]; DEST = float(os.environ.get('DEST', 14)); PRE = os.environ.get('PRE', 'spr_'); NOMBRE = os.environ.get('NOMBRE', 'sprites')
+I = json.load(open(f'{ren}/{PRE}indice.json')); k = DEST / I['pxm']
 piezas = []
 for n, (W, H, ax, ay) in I['sprites'].items():
-    im = Image.open(f'{ren}/spr_{n}.png').convert('RGBA'); b = im.getbbox()
+    im = Image.open(f'{ren}/{PRE}{n}.png').convert('RGBA'); b = im.getbbox()
     if not b: continue
     im = im.crop(b); im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
     piezas.append((n, im, (ax - b[0]) * k, (ay - b[1]) * k))
@@ -23,7 +24,7 @@ alto = y + h
 fondo = Image.new('RGB', (AN, alto), (138, 135, 127)); alfa = Image.new('L', (AN, alto), 0)
 for n, im, x, y, ax, ay in pos: fondo.paste(im, (x, y), im); alfa.paste(im.getchannel('A'), (x, y))
 atlas = color_mw(fondo).convert('RGBA'); atlas.putalpha(alfa)
-atlas.save(f'{sal}/sprites.webp', quality=90, method=6)
+atlas.save(f'{sal}/{NOMBRE}.webp', quality=90, method=6)
 json.dump({'m': DEST, 'r': I['rumbos'], 'f': {n: [x, y, im.width, im.height, round(ax, 1), round(ay, 1)] for n, im, x, y, ax, ay in pos}},
-          open(f'{sal}/sprites.json', 'w'), separators=(',', ':'))
+          open(f'{sal}/{NOMBRE}.json', 'w'), separators=(',', ':'))
 print(len(pos), 'sprites', atlas.size)

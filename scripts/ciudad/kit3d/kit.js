@@ -3159,5 +3159,120 @@ export function kit(E, T, raiz) {
     [[8.6, 13.8, 0x2f6db0], [9.3, 13.8, 0x3f8a33]].forEach(([a, b, c]) => cil(.3, .27, .8, c, a, .1, b, g));
     return g;
   }
-  return { almacenActeck, cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera, llanta, pilaLlantas, carrito, sombrilla, tallerMecanico, plazaComercial, supermercado, restauranteTerraza, motel, hastial, muroLamina, cortinaAnden, eolico, NAVES, naveIndustrial, naveDientes, cajaSeca, patioManiobras, basculaCamiones, tanqueElevado, celosia, aislador, torreAltaTension, cable, lineaAltaTension, transformador, subestacion, subestacionConLinea, silo, tolva, siloTolvas, concertina, bardaPerimetral, tarima, pilaTarimas, rolloCarton, tambo, contenedorBasura, patioMateriales, dosAguas, cupula, cruz, nino, escuela, iglesiaBarrio, catedral, torreta, ambulancia, patrulla, camionBomberos, hospital, estacionBomberos, estacionPolicia, cipres, tumba, panteon, kiosco, fuente, bancaHierro, farolPlaza, columpios, resbaladilla, subeBaja, aparatoGym, parque, plazaPrincipal, camastro, sillaSalvavidas, nadador, alberca, anillo, torreLuz, estadio, aro, canchaBasquet, canchaPadel, gradita, unidadDeportiva, luminaria, muroJersey, defensa, carrilesX, puenteVehicular, periferico, vagonLigero, trenLigero, vagonCarga, locomotora, viaTren, camionUrbano, parabus, estacionBRT, estacionamientoPisos, escaleraRecta, puentePeatonal, losa, casetaCobro, senal, tope, boyas, rejilla, bocaTormenta, cruceSenalizado, matojo, escombro, terrenoBaldio, mata, surcos, tractor, espantapajaros, sembradio, encino, eucalipto, bosqueEncinos, huizache, mezquite, nopal, agave, semidesierto, sauce, carrizo, rioCanal, presa, roca, cerro, maleta, camionForaneo, andenCentral, camionCarga, patioFletes, cono, camilla, ambulanciaMW, patrullaMW, atencionEmergencia, tubo, ruedaDelgada, conductor, bicicleta, motoMW, motocarro, repartoColonia, gruaTorre, retroexcavadora, obraConstruccion, plumaCruce, crucePaso, CONT, contenedorMar, tractoChasis, gruaRTG, straddleCarrier, patioContenedores, cascoBuque, castillo, chimenea, portacontenedores, granelero, remolcador, espuma, buquesPuerto, bita, defensaMuelle, cabo, escalerilla, muelle, muelleAtraque, faro, tetrapodo, rompeolas, bocanaPuerto, palapa, lancha, playa, bolsa, perro, carriola, peaton, paseoPeatones, trabajador, barreraObra, carritoAmbulante, ambulante, ambulantesObra };
+
+  // ── Oficina Acteck = el dashboard hecho lugar (Etapa 11 · 2026-12-08) ─────────────────────────────────────────────
+  // Mismo orden que el menú del dashboard (src/components/nav/arbol.js): Cabina (recepción), Dirección General,
+  // Dirección Comercial (piso abierto, una estación por sección), Clientes propios, Interno; más sala de juntas (Agenda)
+  // y la bodega con la puerta al CEDIS (Tracking Pedidos). El piso de cada grupo lleva el color de su grupo en el menú,
+  // apagado. Sin gente: la app pone encima a las personas reales. Devuelve { g, areas } con el rectángulo de cada área
+  // (para exportar las zonas tocables) y los puestos (escritorios) donde la app sienta a cada quien.
+  const GRUPO_COLOR = { cabina: 0x007aff, direccionGeneral: 0x5856d6, direccionComercial: 0x00a3b4, clientesPropios: 0x34c759, interno: 0xaf52de, axon: 0xff9500, otro: 0x9a9284 };
+  const mezcla = (c, base, k) => new THREE.Color(base).lerp(new THREE.Color(c), k).getHex();
+  function pizarron(x, z, ry, g, { barras = [.4, .7, .55, .9, .65], colores = [0x3f8a33, 0x2f6db0, ROJO, 0xe3a13a, 0x3f8a33], ancho = 2.6, linea = false } = {}) {
+    const q = grupo(x, 0, z, ry, g); [-1, 1].forEach((s2) => caja(.06, 1.9, .06, GRAF, s2 * (ancho / 2 - .1), 0, 0, q, LS));
+    caja(ancho, 1.3, .06, 0xfdfbf6, 0, .7, 0, q, LS); caja(ancho + .1, .06, .1, GRAF, 0, .68, .02, q, LS); caja(ancho + .1, .05, .08, GRAF, 0, 2.0, 0, q, LS);
+    const n = barras.length, bw = (ancho - .6) / n;
+    barras.forEach((h, i) => caja(bw * .6, h * .9, .012, colores[i % colores.length], -ancho / 2 + .3 + bw * (i + .5), .8, .04, q, LS));
+    if (linea) for (let i = 0; i < n - 1; i++) { const a = caja(bw, .03, .012, ROJO, -ancho / 2 + .3 + bw * (i + 1), .8 + (barras[i] + barras[i + 1]) / 2 * .9, .05, q, LS); a.rotation.z = Math.atan2((barras[i + 1] - barras[i]) * .9, bw); }
+    return q;
+  }
+  function pantallaPared(x, z, ry, g, c = 0x1e1f24, ancho = 2.4) { const q = grupo(x, 0, z, ry, g); caja(ancho, 1.35, .08, c, 0, 1.0, 0, q, LS); caja(ancho - .16, 1.2, .01, 0x2a3442, 0, 1.08, .045, q, LS);
+    [[0x3f8a33, -.75], [0x76b6dc, -.25], [0xe3a13a, .25], [ROJO, .75]].forEach(([cc, a], i) => { caja(ancho / 5, .34, .012, cc, a * ancho / 2.4, 1.55, .05, q, LS); caja(ancho / 5, .26, .012, i % 2 ? 0xf4f1ea : 0x9fb6c8, a * ancho / 2.4, 1.15, .05, q, LS); });
+    return q; }
+  function archivero(x, z, ry, g, c = 0x8f949a) { const q = grupo(x, 0, z, ry, g); caja(.5, 1.3, .6, c, 0, 0, 0, q, LS); for (let k = 0; k < 4; k++) { caja(.44, .28, .01, tonoN(c, 1.1), 0, .08 + k * .31, .305, q, LS); caja(.12, .03, .02, GRAF, 0, .3 + k * .31, .31, q, LS); } return q; }
+  function cajaFuerte(x, z, g) { const q = grupo(x, 0, z, 0, g); caja(.6, .7, .6, 0x3a3d42, 0, 0, 0, q, LS); cil(.1, .1, .03, 0xc9c6bf, 0, .4, .31, q, { rx: Math.PI / 2 }); return q; }
+  function servidores(x, z, ry, g, n = 3) { const q = grupo(x, 0, z, ry, g); for (let i = 0; i < n; i++) { const a = (i - (n - 1) / 2) * .75; caja(.65, 2, .9, 0x1f2126, a, 0, 0, q, LS); for (let k = 0; k < 9; k++) { caja(.55, .14, .01, 0x2e3138, a, .2 + k * .2, .455, q, LS); caja(.04, .03, .012, [0x3fd46a, 0x3fd46a, 0x76b6dc, 0xe3a13a][(k + i) % 4], a + .2, .25 + k * .2, .46, q, LS); } } return q; }
+  function bancoPC(x, z, ry, g) { const q = grupo(x, 0, z, ry, g); caja(3.2, .06, .9, 0xc9b28c, 0, .88, 0, q, LS); [-1.5, 1.5].forEach((a) => caja(.08, .88, .8, GRAF, a, 0, 0, q, LS));
+    [-1.1, -.2, .7].forEach((a, i) => { caja(.22, .46, .46, [GRAF, ROJO, 0xf4f1ea][i], a, .94, .05, q, LS); caja(.2, .03, .44, 0x76b6dc, a, 1.2, .05, q, LS); });
+    caja(.5, .32, .04, 0x2b2d33, 1.3, .94, -.25, q, LS); caja(.46, .26, .01, 0x76b6dc, 1.3, .98, -.225, q, LS); teclado(1.3, .94, .15, ROJO, q);
+    for (let k = 0; k < 3; k++) cajaCarton(-1.2 + k * .6, 0, .9, .5, q); return q; }
+  function mesaJunta(x, z, g, n = 6, c = 0xf4efe4) { const q = grupo(x, 0, z, 0, g); caja(2.6, .06, 1.2, c, 0, .72, 0, q, LS); [-1, 1].forEach((s2) => caja(.2, .72, .6, GRAF, s2 * .9, 0, 0, q, LS)); for (let i = 0; i < n / 2; i++) { const a = -.85 + i * .85; T.silla(a, .95, 0, 0x2b2d33, q); T.silla(a, -.95, Math.PI, 0x2b2d33, q); } return q; }
+  function islaVacia(x, z, g, { tabique = ROJO, n = 4 } = {}) { const q = grupo(x, 0, z, 0, g); caja(3.3, .45, .05, tabique, 0, .74, 0, q, LS);
+    [[-1, 1], [1, 1], [-1, -1], [1, -1]].slice(0, n).forEach(([sx, sz]) => { const ry = sz > 0 ? 0 : Math.PI; T.escritorio(sx * .82, sz * .42, ry, q); T.silla(sx * .82, sz * 1.2, ry, 0x2b2d33, q); });
+    return q; }
+  function tapete(x, z, w, d, c, g) { caja(w, .012, d, c, x, .05, z, g, LS); caja(w + .12, .008, d + .12, tonoN(c, .85), x, .048, z, g, LS); }
+  function oficinaDashboard({ x = 0, z = 0, ry = 0, p = raiz } = {}) {
+    const g = grupo(x, 0, z, ry, p), areas = [], puestos = [];
+    const personaOrig = T.persona; T.persona = () => grupo(0, 0, 0, 0, g); // sin gente: la app pone a las personas reales
+    const W = 46, D = 31, X0 = -W / 2, Z0 = -D / 2, PISO = 0xd9d2c4;
+    caja(W + 1.2, .14, D + 1.2, 0xbdb5a6, 0, -.14, 0, g, LS); caja(W + 6, .12, 4.4, BANQ, 0, -.16, D / 2 + 2.8, g, LS);
+    // muro perimetral cortado
+    const MP = 0xe9e2d4, perim = (w, d, mx, mz) => { caja(w, 1.3, d, MP, mx, 0, mz, g, LS); caja(w + .02, .05, d + .02, 0x8d7f74, mx, 1.3, mz, g, LS); };
+    perim(W, .25, 0, Z0); perim(.25, D, X0, 0); perim(.25, D, -X0, 0); perim(W / 2 - 3, .25, X0 + (W / 2 - 3) / 2, -Z0); perim(W / 2 - 3, .25, -X0 - (W / 2 - 3) / 2, -Z0);
+    const area = (id, grupoMenu, titulo, paginas, x0, z0, x1, z1, { piso = true, tono = .2 } = {}) => {
+      const c = mezcla(GRUPO_COLOR[grupoMenu] || GRUPO_COLOR.otro, PISO, tono);
+      if (piso) caja(x1 - x0, .05, z1 - z0, c, (x0 + x1) / 2, 0, (z0 + z1) / 2, g, LS);
+      areas.push({ id, grupo: grupoMenu, titulo, paginas, rect: [x0, z0, x1, z1] });
+      return { cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, w: x1 - x0, d: z1 - z0 };
+    };
+    // ── fila del fondo (z −15.5 … −7): Dirección General, Sala de juntas, Interno, comedor, baños, bodega → CEDIS
+    let a = area('direccionGeneral', 'direccionGeneral', 'Dirección General', ['estadoResultados'], X0, Z0, X0 + 8.5, -7, { piso: false });
+    direccion({ x: a.cx, z: a.cz, w: a.w, d: a.d, p: g, vidrio: ['S', 'E'] }); pantallaPared(a.cx + 2.2, Z0 + .3, 0, g, 0x1e1f24, 2);
+    puestos.push({ area: 'direccionGeneral', x: a.cx, z: a.cz - 2.7, ry: 0, sentado: true });
+    a = area('salaJuntas', 'cabina', 'Sala de juntas', ['agenda'], X0 + 8.5, Z0, X0 + 17.5, -7, { piso: false });
+    salaJuntas({ x: a.cx, z: a.cz, w: a.w, d: a.d, p: g, vidrio: ['S'] });
+    a = area('interno', 'interno', 'Interno', ['telemetria', 'historialCambios', 'configuracion'], X0 + 17.5, Z0, X0 + 25.5, -7);
+    muros(grupo(a.cx, 0, a.cz, 0, g), a.w, a.d, { vidrio: ['S'] }); servidores(a.cx - 2, Z0 + .8, 0, g, 3); pantallaPared(a.cx + 2.2, Z0 + .3, 0, g, 0x1e1f24, 2.2);
+    T.escritorio(a.cx + 1.6, a.cz + .8, Math.PI, g); T.silla(a.cx + 1.6, a.cz + 1.6, Math.PI, 0x2b2d33, g); T.escritorio(a.cx - 1.4, a.cz + .8, Math.PI, g); T.silla(a.cx - 1.4, a.cz + 1.6, Math.PI, 0x2b2d33, g);
+    puestos.push({ area: 'interno', x: a.cx + 1.6, z: a.cz + 1.5, ry: Math.PI, sentado: true }, { area: 'interno', x: a.cx - 1.4, z: a.cz + 1.5, ry: Math.PI, sentado: true });
+    comedor({ x: X0 + 29.25, z: (Z0 - 7) / 2, w: 7.5, d: D / 2 - 7 + .5, p: g });
+    banos({ x: X0 + 34.75, z: (Z0 - 7) / 2, w: 3.5, d: D / 2 - 7 + .5, p: g });
+    a = area('tracking', 'clientesPropios', 'Tracking Pedidos', ['ordenesCompra'], X0 + 36.5, Z0, -X0, -7, { piso: false });
+    bodegaChica({ x: a.cx, z: a.cz, w: a.w, d: a.d, p: g });
+    caja(2.4, 2.6, .2, 0x77797f, -X0 - .2, 0, a.cz, g, { liso: true }); caja(2.2, 2.4, .05, 0xc9ced2, -X0 - .3, .05, a.cz, g, { liso: true, ry: Math.PI / 2 }); // puerta al CEDIS
+    // ── Cabina (recepción) al frente a la izquierda
+    a = area('cabina', 'cabina', 'Cabina', ['inicio'], X0, -7, X0 + 9, -Z0, { piso: false });
+    recepcion({ x: a.cx, z: a.cz, w: a.w, d: a.d, p: g, abierto: ['N', 'E'] }); pantallaPared(a.cx, a.cz - a.d / 2 + .9, 0, g, 0x1e1f24, 3);
+    puestos.push({ area: 'cabina', x: a.cx, z: a.cz - a.d / 2 + 2, ry: 0, sentado: false });
+    { // sala de espera y la pantalla de las seis cifras de Cabina al centro de la recepción
+      const zc = a.cz + 1.2; tapete(a.cx, zc, 5.6, 4.2, 0xc9b28c, g);
+      sofa(a.cx - 2.2, zc, Math.PI / 2, 0x6b7f99, g, 2.6); sofa(a.cx + 2.2, zc, -Math.PI / 2, 0x6b7f99, g, 2.6); sofa(a.cx, zc + 1.8, Math.PI, 0x6b7f99, g, 2.6);
+      caja(1.6, .4, .9, MADERA, a.cx, 0, zc, g, LS); caja(.4, .02, .3, 0xfdfbf6, a.cx - .3, .4, zc, g, LS); T.planta(a.cx + .5, zc, 1, .5, g).position.y = .4;
+      const zt = a.cz - 3.2, t2 = grupo(a.cx, 0, zt, 0, g); caja(.3, 1.2, .3, GRAF, 0, 0, 0, t2, LS); caja(3.4, 2, .14, 0x1e1f24, 0, 1.1, 0, t2, LS);
+      for (let k = 0; k < 6; k++) { const cx = -1.05 + (k % 3) * 1.05, cy = 1.25 + Math.floor(k / 3) * .9; caja(.95, .8, .01, 0x2a3442, cx, cy, .075, t2, LS); caja(.7, .18, .012, [0x3f8a33, 0x76b6dc, 0xe3a13a, ROJO, 0x3f8a33, 0x76b6dc][k], cx, cy + .45, .08, t2, LS); caja(.5, .1, .012, 0xf4f1ea, cx, cy + .2, .08, t2, LS); }
+      [[a.cx - 3.6, a.cz + 6], [a.cx + 3.6, a.cz + 6], [a.cx - 3.6, a.cz - 1]].forEach(([px2, pz]) => T.planta(px2, pz, 0, 1.3, g));
+    }
+    // ── Dirección Comercial: piso abierto con una estación por sección
+    area('direccionComercial', 'direccionComercial', 'Dirección Comercial', [], X0 + 9, -7, X0 + 31, -Z0, { tono: .1 });
+    for (let i = X0 + 10; i < X0 + 31; i += 1) caja(.02, .01, D / 2 + 6.5, 0xc4bdb0, i, .1, (-7 - Z0) / 2 + 1.3, g, LS);
+    const est = (id, titulo, pag, x0, z0, x1, z1, hacer, sillas = 0) => { const b = area(id, 'direccionComercial', titulo, [pag], x0, z0, x1, z1, { tono: .32 }); tapete(b.cx, b.cz, b.w - .6, b.d - .6, mezcla(GRUPO_COLOR.direccionComercial, PISO, .45), g); hacer(b); return b; };
+    const islaCon = (b, tab) => { islaVacia(b.cx, b.cz + .6, g, { tabique: tab }); [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([sx, sz]) => puestos.push({ area: b.id ?? null, x: b.cx + sx * .82, z: b.cz + .6 + sz * 1.12, ry: sz > 0 ? Math.PI : 0, sentado: true })); };
+    let b;
+    b = est('analisisClientes', 'Análisis por Cliente', 'analisisClientes', X0 + 9.5, -6.5, X0 + 16.5, -.5, (q) => { pizarron(q.cx, q.cz - 2.6, 0, g, { barras: [.9, .5, .3, .7, .45], colores: [ROJO, 0xff9500, 0x0ea5e9, 0x3f8a33, 0x7a4fa0] }); }); b.id = 'analisisClientes'; islaCon(b, 0x00a3b4);
+    b = est('sellIn', 'Sell In', 'sellIn', X0 + 16.5, -6.5, X0 + 23.5, -.5, (q) => { pizarron(q.cx, q.cz - 2.6, 0, g, { barras: [.4, .55, .6, .75, .9], colores: [0x2f6db0], linea: true }); for (let k = 0; k < 4; k++) cajaCarton(q.cx + 2.6, k * .4, q.cz - 2.2 + (k % 2) * .1, .5, g); }); b.id = 'sellIn'; islaCon(b, 0x2f6db0);
+    b = est('sellOut', 'Sell Out', 'sellOut', X0 + 23.5, -6.5, X0 + 30.5, -.5, (q) => { pizarron(q.cx, q.cz - 2.6, 0, g, { barras: [.6, .8, .5, .95, .7, .85], colores: [0x3f8a33, 0xe3a13a], ancho: 3.2 }); }); b.id = 'sellOut'; islaCon(b, 0x3f8a33);
+    b = est('inventarioGlobal', 'Inventario', 'inventarioGlobal', X0 + 9.5, -.5, X0 + 16.5, 6.5, (q) => { const COL = [ROJO, 0x2b2b2e, 0x2f6db0, 0x7a8088, 0x3f8a33]; const llenar = (i, y, qq, aw) => { for (let j = 0; j < 4; j++) { const xx = -aw / 2 + aw / 4 * (j + .5), c = COL[(i + j) % 5]; if (i === 0) mochila(xx, y, 0, c, qq); else if (i === 1) audifonos(xx, y, 0, c, qq); else if (i === 2) teclado(xx, y, 0, c, qq); else bocina(xx, y, 0, c, qq); } }; [-2.1, 0, 2.1].forEach((dx) => anaquel(q.cx + dx, q.cz - 2.6, 0, g, { llenar })); caja(2.2, .9, 1, 0xf4f1ea, q.cx, 0, q.cz + 1, g, LS); caja(2.22, .1, 1.02, ROJO, q.cx, .8, q.cz + 1, g, LS); laptop(q.cx - .5, .9, q.cz + 1, 0, g); audifonos(q.cx + .4, .9, q.cz + 1, 0x2b2b2e, g); });
+    puestos.push({ area: 'inventarioGlobal', x: b.cx + 1.4, z: b.cz + 1.9, ry: Math.PI, sentado: false });
+    b = est('cobranzaGlobal', 'Cobranza', 'cobranzaGlobal', X0 + 16.5, -.5, X0 + 23.5, 6.5, (q) => { archivero(q.cx - 2.4, q.cz - 2.6, 0, g); archivero(q.cx - 1.8, q.cz - 2.6, 0, g); cajaFuerte(q.cx + 2.5, q.cz - 2.5, g); for (let k = 0; k < 5; k++) caja(.3, .02, .22, 0xfdfbf6, q.cx - .6 + k * .05, .79 + k * .02, q.cz + .3, g, LS); }); b.id = 'cobranzaGlobal'; islaCon(b, 0xe3a13a);
+    b = est('forecastClientes', 'S&OP', 'forecastClientes', X0 + 23.5, -.5, X0 + 30.5, 6.5, (q) => { mesaRedonda(q.cx, q.cz + .5, g, .8); [0, 1, 2, 3, 4].forEach((j) => { const t = j * Math.PI * 2 / 5; sillaSimple(q.cx + Math.sin(t) * 1.25, q.cz + .5 + Math.cos(t) * 1.25, t + Math.PI, 0x2b2d33, g); }); pizarron(q.cx, q.cz - 2.6, 0, g, { barras: [.5, .55, .7, .6, .8, .75], colores: [0x7a4fa0, 0x76b6dc], linea: true, ancho: 3.2 }); });
+    [0, 1, 2].forEach((j) => { const t = j * Math.PI * 2 / 5; puestos.push({ area: 'forecastClientes', x: b.cx + Math.sin(t) * 1.25, z: b.cz + .5 + Math.cos(t) * 1.25, ry: t + Math.PI, sentado: true }); });
+    b = est('acteckPcs', 'Acteck PCs', 'acteckPcs', X0 + 9.5, 6.5, X0 + 19.5, 13.5, (q) => { bancoPC(q.cx - 1.6, q.cz - 1.2, 0, g); bancoPC(q.cx + 2.2, q.cz - 1.2, 0, g); for (let k = 0; k < 6; k++) cajaCarton(q.cx - 4 + (k % 3) * .6, (k > 2 ? .4 : 0), q.cz + 1.8, .55, g); });
+    puestos.push({ area: 'acteckPcs', x: b.cx - 1.6, z: b.cz - .4, ry: Math.PI, sentado: false }, { area: 'acteckPcs', x: b.cx + 2.2, z: b.cz - .4, ry: Math.PI, sentado: false });
+    // pasillo de entrada y plantas
+    [X0 + 21, X0 + 25, X0 + 29].forEach((xx) => T.planta(xx, 10, 0, 1.3, g));
+    // ── Clientes propios (derecha): un tablero por sección y las mesas de cada cliente con su color
+    area('clientesPropios', 'clientesPropios', 'Clientes propios', [], X0 + 31, -7, -X0, -Z0, { tono: .1 });
+    const ec = (id, titulo, pag, x0, z0, x1, z1, hacer) => { const q = area(id, 'clientesPropios', titulo, [pag], x0, z0, x1, z1, { tono: .32 }); tapete(q.cx, q.cz, q.w - .6, q.d - .6, mezcla(GRUPO_COLOR.clientesPropios, PISO, .45), g); hacer(q); return q; };
+    b = ec('pagos', 'Pagos', 'pagos', X0 + 31.5, -6.5, X0 + 38.5, -.5, (q) => { T.escritorio(q.cx, q.cz + .3, 0, g); T.silla(q.cx, q.cz + 1.1, 0, 0x2b2d33, g); caja(.3, .12, .2, GRAF, q.cx + .5, .77, q.cz + .3, g, LS); cajaFuerte(q.cx + 2.4, q.cz - 2.4, g); pantallaPared(q.cx - .8, q.cz - 2.8, 0, g, 0x1e1f24, 2.2); });
+    puestos.push({ area: 'pagos', x: b.cx, z: b.cz + 1, ry: Math.PI, sentado: true });
+    b = ec('propuestas', 'Propuestas', 'propuestas', X0 + 38.5, -6.5, -X0 - .5, -.5, (q) => { mesaJunta(q.cx, q.cz + .4, g, 4); for (let k = 0; k < 3; k++) caja(.3, .04, .22, [ROJO, 0x2f6db0, 0x3f8a33][k], q.cx - .7 + k * .7, .78, q.cz + .4, g, LS); pizarron(q.cx, q.cz - 2.6, 0, g, { barras: [.3, .5, .8], colores: [0x34c759] }); });
+    [-1, 1].forEach((s2) => puestos.push({ area: 'propuestas', x: b.cx + s2 * .85, z: b.cz + 1.3, ry: Math.PI, sentado: true }));
+    b = ec('estrategiaPrecios', 'Estrategia de Precios', 'estrategiaPrecios', X0 + 31.5, -.5, X0 + 38.5, 6.5, (q) => { pizarron(q.cx, q.cz - 2.6, 0, g, { barras: [.7, .5, .9, .4], colores: [0xe3a13a, ROJO] }); T.escritorio(q.cx, q.cz + .5, 0, g); T.silla(q.cx, q.cz + 1.3, 0, 0x2b2d33, g); for (let k = 0; k < 6; k++) caja(.16, .1, .02, 0xf2c23a, q.cx + 2.3, 1.2 + (k % 3) * .25, q.cz - 2.55 + Math.floor(k / 3) * .01, g, LS); });
+    puestos.push({ area: 'estrategiaPrecios', x: b.cx, z: b.cz + 1.2, ry: Math.PI, sentado: true });
+    b = ec('forecastReservas', 'Proyectos y forecast', 'forecastReservas', X0 + 38.5, -.5, -X0 - .5, 6.5, (q) => { mesaRedonda(q.cx, q.cz + .5, g, .7); caja(.9, .02, .6, 0xdfe7ee, q.cx, .76, q.cz + .5, g, LS); pizarron(q.cx, q.cz - 2.6, 0, g, { barras: [.35, .5, .62, .8, .9], colores: [0x34c759], linea: true }); });
+    puestos.push({ area: 'forecastReservas', x: b.cx + 1, z: b.cz + 1.2, ry: Math.PI, sentado: false });
+    // mesas por cliente (Digitalife, PCEL, Dicotech) con su color, hacia el frente
+    [[ROJO, 'digitalife'], [0xff9500, 'pcel'], [0x0ea5e9, 'dicotech']].forEach(([c, k], i) => { const xx = X0 + 33.2 + i * 4.4; islaVacia(xx, 10.5, g, { tabique: c }); caja(.08, 2.2, .08, GRAF, xx + 1.8, 0, 9.2, g, LS); caja(.7, .45, .02, c, xx + 2.15, 1.7, 9.2, g, LS);
+      [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([sx, sz]) => puestos.push({ area: 'clientesPropios', cliente: k, x: xx + sx * .82, z: 10.5 + sz * 1.12, ry: sz > 0 ? Math.PI : 0, sentado: true })); });
+    // Axon de México: mostrador-tienda junto a la entrada
+    a = area('axonMexico', 'axon', 'Axon de México', ['axonMexico'], X0 + 19.5, 6.5, X0 + 31, -Z0, { tono: .25 });
+    caja(4, 1, .8, 0x2b2d33, a.cx, 0, a.cz + .8, g, LS); caja(4.02, .14, .82, 0xff9500, a.cx, .86, a.cz + .8, g, LS); [-1.5, 0, 1.5].forEach((dx, i) => { cil(.22, .22, 1, 0xf4f1ea, a.cx + dx, 0, a.cz - 1.5, g); audifonos(a.cx + dx, 1, a.cz - 1.5, [ROJO, 0x2b2b2e, 0x2f6db0][i], g); });
+    puestos.push({ area: 'axonMexico', x: a.cx, z: a.cz + 1.5, ry: Math.PI, sentado: false });
+    // entrada: tapete, letrero y plantas
+    caja(5.5, .02, 1.6, 0x8a6a4a, 0, .05, -Z0 - 1, g, LS); caja(3.4, 1.1, .5, GRAF, -X0 - 6, 0, -Z0 + 2, g, LS); T.letrero('acteck.', 3, .8, -X0 - 6, .6, -Z0 + 2.26, 0, g, { fondo: '#e8513a', color: '#ffffff' });
+    [-4, 4].forEach((dx) => T.planta(dx, -Z0 + 1.2, 0, 1.4, g));
+    T.persona = personaOrig;
+    return { g, areas, puestos };
+  }
+  return { oficinaDashboard, almacenActeck, cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera, llanta, pilaLlantas, carrito, sombrilla, tallerMecanico, plazaComercial, supermercado, restauranteTerraza, motel, hastial, muroLamina, cortinaAnden, eolico, NAVES, naveIndustrial, naveDientes, cajaSeca, patioManiobras, basculaCamiones, tanqueElevado, celosia, aislador, torreAltaTension, cable, lineaAltaTension, transformador, subestacion, subestacionConLinea, silo, tolva, siloTolvas, concertina, bardaPerimetral, tarima, pilaTarimas, rolloCarton, tambo, contenedorBasura, patioMateriales, dosAguas, cupula, cruz, nino, escuela, iglesiaBarrio, catedral, torreta, ambulancia, patrulla, camionBomberos, hospital, estacionBomberos, estacionPolicia, cipres, tumba, panteon, kiosco, fuente, bancaHierro, farolPlaza, columpios, resbaladilla, subeBaja, aparatoGym, parque, plazaPrincipal, camastro, sillaSalvavidas, nadador, alberca, anillo, torreLuz, estadio, aro, canchaBasquet, canchaPadel, gradita, unidadDeportiva, luminaria, muroJersey, defensa, carrilesX, puenteVehicular, periferico, vagonLigero, trenLigero, vagonCarga, locomotora, viaTren, camionUrbano, parabus, estacionBRT, estacionamientoPisos, escaleraRecta, puentePeatonal, losa, casetaCobro, senal, tope, boyas, rejilla, bocaTormenta, cruceSenalizado, matojo, escombro, terrenoBaldio, mata, surcos, tractor, espantapajaros, sembradio, encino, eucalipto, bosqueEncinos, huizache, mezquite, nopal, agave, semidesierto, sauce, carrizo, rioCanal, presa, roca, cerro, maleta, camionForaneo, andenCentral, camionCarga, patioFletes, cono, camilla, ambulanciaMW, patrullaMW, atencionEmergencia, tubo, ruedaDelgada, conductor, bicicleta, motoMW, motocarro, repartoColonia, gruaTorre, retroexcavadora, obraConstruccion, plumaCruce, crucePaso, CONT, contenedorMar, tractoChasis, gruaRTG, straddleCarrier, patioContenedores, cascoBuque, castillo, chimenea, portacontenedores, granelero, remolcador, espuma, buquesPuerto, bita, defensaMuelle, cabo, escalerilla, muelle, muelleAtraque, faro, tetrapodo, rompeolas, bocanaPuerto, palapa, lancha, playa, bolsa, perro, carriola, peaton, paseoPeatones, trabajador, barreraObra, carritoAmbulante, ambulante, ambulantesObra };
 }
