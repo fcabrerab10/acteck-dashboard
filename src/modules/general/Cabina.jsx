@@ -1,7 +1,7 @@
 // Cabina (5.0.0 · 2026-12-08) — sustituye a Inicio y a la pestaña Agenda. Fernando: «la app de agenda me encanta
 // tal cual, hay que integrarla; la pestaña de inicio hay que hacerla desde 0».
-//   Arriba: el negocio en seis cifras (cabina/FranjaCabina) — sólo quien ve la empresa con información sensible.
-//   Abajo: la Agenda de siempre (agenda5/Agenda5), sin cambios — sólo con el permiso global `agenda`.
+//   La Agenda de siempre (agenda5/Agenda5) — sólo con el permiso global `agenda` — y, dentro de su vista Hoy, el
+//   negocio en ocho cifras (cabina/FranjaCabina) — sólo quien ve la empresa con información sensible.
 // Quien no tiene ninguna de las dos pero sí veía Inicio (sus clientes) conserva esa vista.
 import React, { lazy, Suspense } from 'react';
 import { useTheme } from '../../lib/themeContext';
@@ -29,8 +29,10 @@ export default function Cabina({ onNavegar, inicial = null }) {
         <h1 style={{ margin: 0, fontFamily: TYPO.fontDisplay, fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em', color: theme.text }}>Cabina</h1>
         <span style={{ fontSize: 12.5, color: theme.textMuted }}>{hoy.charAt(0).toUpperCase() + hoy.slice(1)}</span>
       </div>
-      {veNegocio && <FranjaCabina onNavegar={onNavegar} />}
-      {veAgenda && <Suspense fallback={<Cargando pantalla="agenda" />}><Agenda onNavegar={onNavegar} inicial={inicial} /></Suspense>}
+      {/* Diseño híbrido (5.0.1): con Agenda, las cifras van DENTRO de su recuadro, arriba de la vista Hoy. */}
+      {veAgenda
+        ? <Suspense fallback={<Cargando pantalla="agenda" />}><Agenda onNavegar={onNavegar} inicial={inicial} encima={veNegocio ? <FranjaCabina onNavegar={onNavegar} /> : null} /></Suspense>
+        : <div style={{ background: theme.surface, borderRadius: 28, padding: 14 }}><FranjaCabina onNavegar={onNavegar} /></div>}
     </div>
   );
 }

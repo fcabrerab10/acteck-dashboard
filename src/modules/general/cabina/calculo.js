@@ -1,7 +1,8 @@
 // Cabina · motor puro de la franja de negocio (5.0.0 · 2026-12-08).
 // Fernando: «me importa la facturación, lo pendiente por facturar, la mercancía en camino y el inventario actual»,
-// más sell out y margen. Seis cifras y nada más; facturación y sell out se voltean entre el mes y el año a hoy.
-//   armarCabina({ medidas, cuotaAnual, cuotasMes, sellout, inventario, apartado, transito, precios, hoy }) → { facturacion, porFacturar, enCamino, inventario, sellOut, margen }
+// más sell out, margen, devoluciones y bonificaciones. Ocho cifras; las de un período se voltean entre el mes y el año a hoy.
+//   armarCabina({ medidas, cuotaAnual, cuotasMes, sellout, inventario, surtido, transito, precios, hoy })
+//     → { facturacion, porFacturar, enCamino, inventario, sellOut, devoluciones, bonificaciones, margen }
 // Reglas que ya existían y aquí se respetan:
 //   · el % de cuota se mide con VENTA NETA (4.22.0); la cifra grande es lo facturado (Fact Neta);
 //   · los % nunca se promedian: se recalculan con los totales;
@@ -46,7 +47,7 @@ export function enCaminoDe({ transito = [], precios = [], tc = 17, anio, mes }) 
   return { total: total || null, esteMes, sinPrecio, proximo };
 }
 
-export function armarCabina({ medidas = [], cuotaAnual = null, cuotasMes = [], sellout = [], inventario = null, apartado = [], transito = [], precios = [], hoy = new Date() } = {}) {
+export function armarCabina({ medidas = [], cuotaAnual = null, cuotasMes = [], sellout = [], inventario = null, surtido = null, transito = [], precios = [], hoy = new Date() } = {}) {
   const anio = hoy.getFullYear(), mes = hoy.getMonth() + 1;
   const delAnio = (medidas || []).filter((m) => Number(m.anio) === anio);
   const m = delAnio.find((x) => Number(x.mes) === mes) || null;
@@ -81,8 +82,17 @@ export function armarCabina({ medidas = [], cuotaAnual = null, cuotasMes = [], s
     previo: prev ? { pct: div(N(prev.contribucion), N(prev.fact_neta)), etiqueta: MESES_CORTOS[mes - 2] } : null,
   };
 
-  const conApartado = (apartado || []).filter((r) => N(r.valor_apartado) > 0);
-  const porFacturar = { monto: apartado ? conApartado.reduce((s, r) => s + N(r.valor_apartado), 0) : null, productos: conApartado.length };
+  // Por facturar = SÓLO lo que ya está en orden de surtido (OS). El ERP todavía no nos manda las OS; el inventario
+  // apartado (existencia − disponible) NO sirve: mezcla reservados y sale muy arriba (Fernando, 2026-12-08). Mientras
+  // no llegue `surtido` (monto de las OS abiertas) la cifra queda en null: no se inventa.
+  const porFacturar = surtido && surtido.monto != null ? { monto: N(surtido.monto), ordenes: N(surtido.ordenes) } : { monto: null, ordenes: 0 };
+
+  // Devoluciones y bonificaciones: en positivo, con su peso sobre lo facturado bruto (mes y año a hoy).
+  const resta = (k) => ({
+    mes: { monto: m ? Math.abs(N(m[k])) : null, pct: m ? div(Math.abs(N(m[k])), N(m.fact_bruta)) : null, etiqueta: MESES_CORTOS[mes - 1] },
+    anio: { monto: delAnio.length ? Math.abs(suma(k)) : null, pct: delAnio.length ? div(Math.abs(suma(k)), suma('fact_bruta')) : null, etiqueta: `${anio} a hoy` },
+  });
+  const devoluciones = resta('devoluciones'), bonificaciones = resta('bonificaciones');
 
   const usd = N(inventario?.compra_usd_pendiente), mx17 = N(inventario?.costo_compra_tc17);
   const tc = usd > 0 && mx17 > 0 ? mx17 / usd : 17;
@@ -90,7 +100,7 @@ export function armarCabina({ medidas = [], cuotaAnual = null, cuotasMes = [], s
 
   const inv = inventario ? { monto: N(inventario.inv_actual) || null, piezas: N(inventario.inv_actual_piezas), dias: inventario.dias_inv != null ? Math.round(N(inventario.dias_inv)) : null } : { monto: null, piezas: 0, dias: null };
 
-  return { anio, mes, facturacion, porFacturar, enCamino, inventario: inv, sellOut, margen };
+  return { anio, mes, facturacion, porFacturar, enCamino, inventario: inv, sellOut, devoluciones, bonificaciones, margen };
 }
 
 /** Tono de la barra de cuota (mismo criterio que Inicio): rojo < 60 · naranja < 85 · azul < 100 · verde. */

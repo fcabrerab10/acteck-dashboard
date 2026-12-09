@@ -29,7 +29,7 @@ export function AgendaDividida({ children, detalle = null, itemId = null }) {
     <div data-agenda-dividida={abierta ? 'si' : 'no'} style={abierta ? { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(320px, 46%)', gap: 14, alignItems: 'start' } : undefined}>
       <div style={{ minWidth: 0 }}>{children}</div>
       {abierta && (
-        <aside style={{ position: 'sticky', top: 8, minWidth: 0, maxHeight: 'calc(100dvh - 120px)', overflowY: 'auto', WebkitOverflowScrolling: 'touch', borderLeft: `1px solid ${theme.border}`, paddingLeft: 14 }}>
+        <aside style={{ position: 'sticky', top: 8, minWidth: 0, maxHeight: 'calc(100dvh - 120px)', overflowY: 'auto', WebkitOverflowScrolling: 'touch', paddingLeft: 14 }}>
           {/* La fila abierta queda marcada en la lista (FilaRapida y FilaTarea llevan su id en un data-atributo). */}
           {sel && <style>{`[data-fila-rapida=${sel}], [data-agenda-item=${sel}] { background: ${resalte} !important; }`}</style>}
           {detalle}

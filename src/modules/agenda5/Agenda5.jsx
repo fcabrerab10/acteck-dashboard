@@ -8,6 +8,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Sun, Inbox, CheckSquare, Users, Lightbulb, BookOpen, CalendarRange, UserCheck, ChevronDown, Send, Building2, MoreHorizontal } from 'lucide-react';
 import { useTheme } from '../../lib/themeContext';
 import { TYPO } from '../../lib/themeTokens';
+import { elevation } from '../../lib/elevation';
 import { EASE, DUR } from '../../lib/motion';
 import { usePerfil } from '../../lib/perfilContext';
 import { puedeVerPaginaGlobal, puedeEditarPestanaGlobal } from '../../lib/permisos';
@@ -47,7 +48,8 @@ const MODULOS = [
 ];
 const VISTA_INICIAL = { dia: 'hoy6', hoy: 'hoy6', horario: 'hoy' };
 
-export default function Agenda5({ onNavegar, inicial = null }) {
+// `encima`: lo que Cabina pone arriba de la vista Hoy, dentro del mismo recuadro (las cifras del negocio).
+export default function Agenda5({ onNavegar, inicial = null, encima = null }) {
   const perfil = usePerfil();
   const { theme } = useTheme();
   const [uid, setUid] = useState(null);
@@ -112,10 +114,11 @@ export default function Agenda5({ onNavegar, inicial = null }) {
   const nav = { borderRadius: 9, padding: '7px 10px', display: 'flex', alignItems: 'center', gap: 9, fontSize: 13, cursor: 'pointer', color: theme.text, transition: `background ${DUR.state}ms ${EASE}`, border: 0, background: 'transparent', width: '100%', textAlign: 'left', fontFamily: TYPO.fontText };
   let grupoAnt = null;
   return (
-    <div ref={refCont} style={{ display: 'grid', gridTemplateColumns: '208px minmax(0, 1fr)', gap: 0, minHeight: 'min(640px, calc(100dvh - 140px))', background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 14, overflow: 'hidden', fontFamily: TYPO.fontText, color: theme.text }}>
-      <aside style={{ background: theme.surface2 || theme.surfaceHover || 'rgba(120,120,128,0.06)', borderRight: `1px solid ${theme.border}`, padding: '12px 10px', display: 'flex', flexDirection: 'column', gap: 2 }}>
+    <div ref={refCont} style={{ display: 'grid', gridTemplateColumns: '208px minmax(0, 1fr)', gap: 0, minHeight: 'min(640px, calc(100dvh - 140px))', background: theme.surface, borderRadius: 28, padding: 14, boxShadow: elevation(theme, 'tarjeta'), fontFamily: TYPO.fontText, color: theme.text }}>
+      {encima && modulo === 'hoy6' && <div style={{ gridColumn: '1 / -1', marginBottom: 18 }}>{encima}</div>}
+      <aside style={{ padding: '2px 8px 2px 0', display: 'flex', flexDirection: 'column', gap: 2 }}>
         <div style={{ position: 'relative', marginBottom: 8 }}>
-          <button type="button" onClick={() => setMenuPersona((v) => !v)} style={{ ...nav, background: theme.surface, border: `1px solid ${theme.border}`, padding: '8px 10px' }}>
+          <button type="button" onClick={() => setMenuPersona((v) => !v)} style={{ ...nav, background: 'rgba(120,120,128,0.12)', padding: '8px 10px', borderRadius: 12 }}>
             <Avatar persona={persona} size={28} /><span style={{ minWidth: 0 }}><b style={{ display: 'block', fontSize: 13, lineHeight: 1.1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{persona?.nombre?.split(' ')[0] || 'Yo'}</b><small style={{ fontSize: 10.5, color: theme.textMuted }}>{esMia ? 'mi agenda' : puedeEditar ? 'puedes editar' : 'sólo lectura'}</small></span>{visibles.length > 1 && <ChevronDown size={14} style={{ marginLeft: 'auto', color: theme.textMuted }} />}
           </button>
           {menuPersona && visibles.length > 1 && (
@@ -135,7 +138,7 @@ export default function Agenda5({ onNavegar, inicial = null }) {
         <button type="button" onClick={() => setVerMas((v) => !v)} style={{ ...nav, color: theme.textMuted, fontSize: 12 }}><MoreHorizontal size={15} />{verMas ? 'Menos' : 'Más'}</button>
         <div style={{ marginTop: 'auto', fontSize: 10.5, color: theme.textMuted, padding: '8px 10px', lineHeight: 1.5 }}>{puedeEditar ? <><b>N</b> captura · <b>1–6</b> módulos · <b>H</b> hecha · <b>M</b> mañana</> : 'Sólo lectura'}</div>
       </aside>
-      <main style={{ padding: '16px 18px', minWidth: 0, animation: `agIn ${DUR.content}ms ${EASE} both` }} key={modulo + propietario}>
+      <main style={{ padding: '4px 6px 6px 14px', minWidth: 0, animation: `agIn ${DUR.content}ms ${EASE} both` }} key={modulo + propietario}>
         <style>{`@keyframes agIn { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }`}</style>
         <AgendaDividida itemId={enLinea ? hojaItem.id : null} detalle={enLinea ? hojaItemEl(true) : null}>
         {modulo === 'hoy6' && <Hoy6 {...comunes} horas={horas} persona={persona} onIrA={setModulo} onOrganizar={(estado) => setOrganiza({ estado })} />}

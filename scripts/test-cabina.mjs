@@ -17,13 +17,12 @@ globalThis.removeEventListener ??= () => {};
 const hoy = new Date(2026, 11, 8);
 const base = {
   medidas: [
-    { anio: 2026, mes: 11, fact_neta: 75e6, venta_neta: 67e6, contribucion: 17.2e6, utilidad_comercial: 9.7e6 },
-    { anio: 2026, mes: 12, fact_neta: 6.8e6, venta_neta: 6.5e6, contribucion: 1.25e6, utilidad_comercial: 0.95e6 },
+    { anio: 2026, mes: 11, fact_bruta: 75.4e6, fact_neta: 75e6, venta_neta: 67e6, devoluciones: -0.4e6, bonificaciones: -7.4e6, contribucion: 17.2e6, utilidad_comercial: 9.7e6 },
+    { anio: 2026, mes: 12, fact_bruta: 8e6, fact_neta: 6.8e6, venta_neta: 6.5e6, devoluciones: -0.8e6, bonificaciones: -0.3e6, contribucion: 1.25e6, utilidad_comercial: 0.95e6 },
   ],
   cuotaAnual: 720e6,
   sellout: [{ anio: 2026, mes: 11, importe: 60e6 }, { anio: 2026, mes: 11, importe: 6e6 }, { anio: 2026, mes: 12, importe: 1.6e6 }, { anio: 2026, mes: 12, importe: null }],
   inventario: { inv_actual: 169.5e6, inv_actual_piezas: 777991, dias_inv: 127.3, compra_usd_pendiente: 100, costo_compra_tc17: 1700 },
-  apartado: [{ sku: 'A', valor_apartado: 10e6 }, { sku: 'B', valor_apartado: 14.6e6 }, { sku: 'C', valor_apartado: 0 }],
   transito: [{ sku: 'A', embarques_detalle: [{ po: 'P1', eta: '2026-12-27', cantidad: 100 }, { po: 'P2', eta: '2027-02-10', cantidad: 50 }, { po: 'P9', eta: '2026-12-20', cantidad: 10 }] }],
   precios: [{ po: 'P1', codigo: 'A', unit_price: 10 }, { po: 'P2', codigo: 'A', unit_price: 20 }],
   hoy,
@@ -44,13 +43,17 @@ test('enCaminoDe: monto por embarque, lo que llega este mes y lo que no tiene pr
   assert.equal(r.proximo, '2026-12-27');
 });
 
-test('armarCabina: seis cifras; el % de cuota va con venta neta y el sell out enseña el último mes cerrado', () => {
+test('armarCabina: ocho cifras; el % de cuota va con venta neta y el sell out enseña el último mes cerrado', () => {
   const c = armarCabina(base);
   assert.equal(c.facturacion.mes.monto, 6.8e6);
   assert.equal(Math.round(c.facturacion.mes.pct * 1000), Math.round((6.5e6 / 60e6) * 1000));   // venta neta ÷ cuota
   assert.equal(c.facturacion.anio.monto, 81.8e6);
   assert.equal(c.facturacion.anio.cuota, 720e6);
-  assert.equal(c.porFacturar.monto, 24.6e6); assert.equal(c.porFacturar.productos, 2);
+  assert.equal(c.porFacturar.monto, null, 'sin órdenes de surtido del ERP no hay cifra (nunca el apartado)');
+  assert.equal(armarCabina({ ...base, surtido: { monto: 1.2e6, ordenes: 14 } }).porFacturar.monto, 1.2e6);
+  assert.equal(c.devoluciones.mes.monto, 0.8e6); assert.equal(c.devoluciones.mes.pct, 0.1);
+  assert.equal(c.devoluciones.anio.monto, 1.2e6);
+  assert.equal(c.bonificaciones.mes.monto, 0.3e6); assert.equal(c.bonificaciones.anio.monto, 7.7e6);
   assert.equal(c.inventario.dias, 127);
   assert.equal(c.sellOut.mes.etiqueta, 'nov'); assert.equal(c.sellOut.mes.monto, 66e6);
   assert.deepEqual(c.sellOut.mes.enCurso, { monto: 1.6e6, etiqueta: 'dic' });
@@ -61,10 +64,10 @@ test('armarCabina: seis cifras; el % de cuota va con venta neta y el sell out en
 });
 
 test('armarCabina sin datos: nulos, nunca ceros inventados', () => {
-  const c = armarCabina({ hoy, apartado: null });
+  const c = armarCabina({ hoy });
   assert.equal(c.facturacion.mes.monto, null); assert.equal(c.facturacion.mes.pct, null);
   assert.equal(c.sellOut.mes.monto, null); assert.equal(c.margen.pct, null);
-  assert.equal(c.porFacturar.monto, null); assert.equal(c.enCamino.total, null); assert.equal(c.inventario.monto, null);
+  assert.equal(c.porFacturar.monto, null); assert.equal(c.devoluciones.mes.monto, null); assert.equal(c.enCamino.total, null); assert.equal(c.inventario.monto, null);
   assert.equal(tonoCuota(null), 'gris'); assert.equal(tonoCuota(1.02), 'verde'); assert.equal(tonoCuota(0.5), 'rojo');
 });
 
@@ -74,16 +77,16 @@ const { ThemeProvider } = await vite.ssrLoadModule('/src/lib/themeContext.jsx');
 const { FranjaCabinaVista } = await vite.ssrLoadModule('/src/modules/general/cabina/FranjaCabina.jsx');
 const pintar = (props) => renderToString(React.createElement(ThemeProvider, null, React.createElement(FranjaCabinaVista, props))).replace(/<!-- -->/g, '');
 
-test('FranjaCabinaVista: las seis tarjetas, la marca de voltear y las dos caras', () => {
+test('FranjaCabinaVista: las ocho tarjetas, la marca de voltear y las dos caras', () => {
   const cabina = armarCabina(base);
   const mes = pintar({ cabina });
-  for (const t of ['Facturación · dic', 'Por facturar · en surtido', 'En camino', 'Inventario actual', 'Sell out · nov', 'Margen · dic']) assert.ok(mes.includes(t), t);
-  assert.equal((mes.match(/⇄ año/g) || []).length, 2, 'facturación y sell out avisan que se voltean');
+  for (const t of ['Facturación · dic', 'Por facturar · en surtido', 'En camino', 'Inventario actual', 'Sell out · nov', 'Devoluciones · dic', 'Bonificaciones · dic', 'Margen · dic']) assert.ok(mes.includes(t), t);
+  assert.equal((mes.match(/data-voltea="anio"/g) || []).length, 4, 'las cuatro de período avisan que se voltean');
+  assert.ok(mes.includes('falta conectar las órdenes de surtido'));
   assert.ok(mes.includes('venta neta')); assert.ok(mes.includes('dic lleva')); assert.ok(mes.includes('llega en dic'));
-  const anio = pintar({ cabina, caras: { facturacion: true, sellOut: true } });
+  const anio = pintar({ cabina, caras: { facturacion: true, sellOut: true, devoluciones: true } });
   assert.ok(anio.includes('Facturación · 2026 a hoy')); assert.ok(anio.includes('Sell out · 2026 a hoy'));
-  assert.equal((anio.match(/⇄ mes/g) || []).length, 2);
-  const movil = pintar({ cabina, movil: true });
-  assert.ok(movil.includes('repeat(2, minmax(0, 1fr))'));
+  assert.equal((anio.match(/data-voltea="mes"/g) || []).length, 3); assert.ok(anio.includes('Devoluciones · 2026 a hoy'));
+  assert.ok(!/1px solid/.test(mes), 'estilo v5: sin líneas');
   assert.equal(pintar({ cabina: null }), '');
 });
