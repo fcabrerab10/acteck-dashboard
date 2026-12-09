@@ -54,8 +54,9 @@ Diseño visual: lo hace la sesión principal con revisión de Fernando (ver el A
 - [ ] 4. Cifras para las áreas sin datos: Dirección General (Estado de Resultados), Sell In (ventas del mes vs cuota), Estrategia de Precios, Acteck PCs, Axon. Mismos datos del dashboard; tarjetaDe `tipo: 'area'`.
 - [x] 5a. (5.0.14, sesión principal) Barco, remolcador y pilas de contenedores de Manzanillo, montacargas y caseta de la Base: piezas 3D (atlas `barcos` y `sprites`).
 - [ ] 5b. Calles reales de OSM en Manzanillo para los camiones del puerto (Overpass no respondió el 8 en la noche; reintentar con `scripts/ciudad/calles/grafo.py`, zona `manzanillo`, y verificar el giro/corrimiento con `ajustar.py` como en Acteck).
-- [ ] 6. Repintar la zona Acteck sin la neblina en las uniones de cuadros.
-- [ ] 7. Más ciudad: alrededores de Acteck y el Periférico (captura de Google + pintado).
+- [x] 6. (en cola, automático) Repintar la zona Acteck sin la neblina: los 12 cuadros con más neblina (respaldo en `.ciudad-proto/ia/respaldo_niebla/`) se repintan con semilla 11 y `cola/aplicar_acteck.sh` sube el mapa. Sólo verificar que subió.
+- [x] 7a. (sesión principal, en curso) Captura 6×6 (r −3…2, c −3…2) con `captura.html` en el puerto 4174 → `cola/mosaico_6x6.sh` arma `.ciudad-proto/acteck_mosaico_6x6.png` y lo forma en la cola (→ `.ciudad-proto/ia/acteck6_flux.png`, ~7 h de pintado).
+- [ ] 7b. Integrar el mapa 6×6 cuando termine de pintarse (NO antes): en `pintado/zonas.js` la zona acteck pasa a r0 = c0 = −3, ancho = alto = 6144, y todas sus coordenadas en pixeles (inicio, rutas, andenes) +1024; regenerar `public/ciudad/mapas/acteck-calles.json` con `scripts/ciudad/calles/grafo.py` (ZONAS en `proyectar.py` con r0/c0 = −3 y ancho 6144) y revisar que calles y andenes caigan en su lugar; imágenes 2048/1024 como en `cola/aplicar_acteck.sh`.
 - [ ] 8. Tiendas de clientes por dentro (catálogo `tiendaCliente`) como nivel al tocar una tienda.
 - [ ] 9. Sucursales de clientes: ESPERA la lista de Fernando (clientes, sucursales, dirección).
 
