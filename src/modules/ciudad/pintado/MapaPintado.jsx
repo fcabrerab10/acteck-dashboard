@@ -120,9 +120,9 @@ function useAtlas(nombre = 'sprites') {
   return a;
 }
 // tipo: 'trailer' | 'torton' | 'camioneta' | 'micro' | 'taxi' | 'coche0'…'coche7' | 'acteck0'… | 'almacen0'… | 'vendedor0'… | 'calle0'…
-function Pieza({ atlas, tipo, x, y, ang = 0, paso, titulo, onClick, op = 1, pxm = ESCALA_PIEZA }) {
+function Pieza({ atlas, tipo, x, y, ang = 0, paso, titulo, onClick, op = 1, pxm = ESCALA_PIEZA, rumbo, sentado }) {
   if (!atlas) return null;
-  const k = rumboDe(ang), f = atlas.f[`${tipo}_${k}${paso == null ? '' : paso % 2 ? '_b' : '_a'}`];
+  const k = Number.isInteger(rumbo) ? ((rumbo % 8) + 8) % 8 : rumboDe(ang), f = atlas.f[`${tipo}_${k}${sentado ? '_s' : paso == null ? '' : paso % 2 ? '_b' : '_a'}`] || atlas.f[`${tipo}_${k}_a`];
   if (!f) return null;
   const e = pxm / atlas.m, [fx, fy, w, h, ax, ay] = f;
   return <div title={titulo} onClick={onClick} style={{ position: 'absolute', left: x - ax * e, top: y - ay * e, width: w * e, height: h * e, opacity: op, zIndex: Math.round(y), cursor: onClick ? 'pointer' : 'default', pointerEvents: onClick ? 'auto' : 'none', backgroundImage: `url(${atlas.src})`, backgroundPosition: `${-fx * e}px ${-fy * e}px`, backgroundSize: `${2048 * e}px auto`, backgroundRepeat: 'no-repeat', filter: 'drop-shadow(2px 3px 1px rgba(40,30,20,.35))' }} />;
@@ -442,6 +442,7 @@ function ZonaActeck({ modelo, t, onTag, irZona }) {
 const cacheInterior = {};
 const TONO_PUNTO = { rojo: '#d0453a', ambar: '#e39a2c', verde: '#3f9a52' };
 const PERSONA_ROL = { direccion: 'acteck1', finanzas: 'acteck2', comercial: 'acteck0' };
+const rumboRy = (ry) => Math.round(ry / (Math.PI / 4)); // ry del 3D (escritorio) → rumbo del sprite
 function ZonaOficina({ modelo, t, onTag, cual = 'oficina' }) {
   const z = ZONAS[cual], atlas = useAtlas('gente'), defs = cual === 'cedis' ? AREAS_CEDIS : AREAS_OFICINA;
   const [datos, setDatos] = useState(cacheInterior[cual] || null);
@@ -464,7 +465,7 @@ function ZonaOficina({ modelo, t, onTag, cual = 'oficina' }) {
     </svg>
     {gente.map(({ persona, x, y, estado }, i) => estado === 'viaje'
       ? <div key={persona.id || i} title={`${persona.nombre} · de viaje`} style={{ position: 'absolute', left: x, top: y, transform: `translate(-50%, -100%) scale(${1 / zoom})`, transformOrigin: '50% 100%', zIndex: 4000, background: PAPEL.crema, borderRadius: 999, padding: '2px 7px', font: '600 11px -apple-system, sans-serif', color: PAPEL.texto, boxShadow: '0 1px 5px rgba(0,0,0,.2)', pointerEvents: 'none', whiteSpace: 'nowrap' }}>✈ {persona.nombre?.split(' ')[0] || 'De viaje'}</div>
-      : <Pieza key={persona.id || i} atlas={atlas} tipo={gente[i].tipo || PERSONA_ROL[persona.rol] || 'acteck0'} x={x} y={y} ang={estado === 'reunion' ? 180 + i * 50 : 60} paso={Math.floor(t * 0.6 + i) % 6 === 0 ? 1 : 0} pxm={(datos?.pxm || 40) * 1.15} titulo={`${persona.nombre}${estado === 'reunion' ? ' · en reunión' : ''}`} onClick={(e) => { e.stopPropagation(); onTag(cual === 'cedis' ? { tipo: 'cedis', titulo: 'CEDIS', pagina: 'inventarioGlobal' } : { tipo: 'oficina', titulo: 'Cabina', sub: persona.nombre, pagina: 'inicio' }, { x: e.clientX, y: e.clientY }); }} />)}
+      : <Pieza key={persona.id || i} atlas={atlas} tipo={gente[i].tipo || PERSONA_ROL[persona.rol] || 'acteck0'} x={x} y={y} ang={estado === 'reunion' ? 180 + i * 50 : 60} sentado={gente[i].sentado && estado !== 'reunion'} rumbo={gente[i].sentado && gente[i].ry != null && estado !== 'reunion' ? rumboRy(gente[i].ry) : undefined} paso={Math.floor(t * 0.6 + i) % 6 === 0 ? 1 : 0} pxm={(datos?.pxm || 40) * 1.15} titulo={`${persona.nombre}${estado === 'reunion' ? ' · en reunión' : ''}`} onClick={(e) => { e.stopPropagation(); onTag(cual === 'cedis' ? { tipo: 'cedis', titulo: 'CEDIS', pagina: 'inventarioGlobal' } : { tipo: 'oficina', titulo: 'Cabina', sub: persona.nombre, pagina: 'inicio' }, { x: e.clientX, y: e.clientY }); }} />)}
     {/* montacargas por los pasillos (rutas del render 3D) */}
     {(datos?.rutas || []).map((ru, i) => { if (!Array.isArray(ru) || ru.length < 2) return null; const q = aLoLargo(ru, t * 0.012 + i * 0.27); return <Pieza key={`m${i}`} atlas={atlas} tipo="montacargas" x={q.x} y={q.y} ang={q.ang} pxm={(datos?.pxm || 30) * 1.1} titulo="Montacargas" />; })}
     {areas.map((a) => { const c = COLOR_GRUPO[a.grupo] || '#2f5d47', est = estados[a.id], [x, y] = a.etiqueta;

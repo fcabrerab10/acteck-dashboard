@@ -96,7 +96,7 @@ export function sentarPersonas(personas, datos) {
     if (!p) p = puestos.find((q) => q.libre);
     if (!p) break; // más personas que escritorios: las demás no caben (la tarjeta de Cabina sigue contándolas)
     p.libre = false;
-    out.push({ persona, x: p.px[0], y: p.px[1], estado, area: p.area });
+    out.push({ persona, x: p.px[0], y: p.px[1], estado, area: p.area, sentado: !!p.sentado, ry: Number.isFinite(p.ry) ? p.ry : null });
   }
   return out;
 }

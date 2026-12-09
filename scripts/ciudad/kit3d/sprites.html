@@ -36,6 +36,7 @@ const tareas = [];
 if (!SOLO_GENTE) for (const t of Object.keys(P)) for (let k = 0; k < 8; k++) tareas.push({ t, k, f: null });
 else for (let k = 0; k < 8; k++) tareas.push({ t: 'montacargas', k, f: null });
 for (const t of Object.keys(GENTE)) for (let k = 0; k < 8; k++) for (const f of [1, -1]) tareas.push({ t, k, f });
+if (SOLO_GENTE) for (const t of ['acteck0', 'acteck1', 'acteck2', 'calle0', 'calle1', 'calle2', 'calle3', 'calle4']) for (let k = 0; k < 8; k++) tareas.push({ t, k, f: 's' });
 const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.shadowMap.enabled = false;
 const indice = {};
 let n = 0;
@@ -45,7 +46,7 @@ for (const { t, k, f } of tareas) {
   const { s, raiz } = montar(E, (r) => {
     const g = new THREE.Group(); g.rotation.y = ry; r.add(g);
     const T2 = taller(E, g), K2 = kit(E, T2, g);
-    if (f === null) P[t](T2, K2); else { const o = GENTE[t]; o.vend ? K2.vendedor({ i: o.i, objeto: o.vend, pose: 'camina', zancada: f }) : K2.personaMW({ ...o, pose: 'camina', zancada: f }); }
+    if (f === null) P[t](T2, K2); else if (f === 's') K2.personaMW({ ...GENTE[t], pose: 'sentado' }); else { const o = GENTE[t]; o.vend ? K2.vendedor({ i: o.i, objeto: o.vend, pose: 'camina', zancada: f }) : K2.personaMW({ ...o, pose: 'camina', zancada: f }); }
     return { centro: [0, 0, 0], v: 12, anim: [] };
   });
   s.background = null;
@@ -59,7 +60,7 @@ for (const { t, k, f } of tareas) {
   const W = Math.ceil((x1 - x0) * PXM), H = Math.ceil((y1 - y0) * PXM); R.setSize(W, H, false); R.setClearColor(0, 0);
   R.render(s, cam);
   const o = new THREE.Vector3(0, 0, 0).applyMatrix4(inv), ax = (o.x - x0) * PXM, ay = (y1 - o.y) * PXM;
-  const nombre = `${t}_${k}${f === null ? '' : f > 0 ? '_a' : '_b'}`;
+  const nombre = `${t}_${k}${f === null ? '' : f === 's' ? '_s' : f > 0 ? '_a' : '_b'}`;
   const blob = await new Promise((ok) => R.domElement.toBlob(ok, 'image/png'));
   await fetch('/guardar?nombre=' + PRE + nombre + '.png', { method: 'POST', body: blob });
   indice[nombre] = [W, H, +ax.toFixed(1), +ay.toFixed(1)]; liberar(s);
