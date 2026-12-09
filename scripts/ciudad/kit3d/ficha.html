@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Fichas para revisión</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>body{margin:0;font:14px system-ui;background:#222;color:#eee}</style></head>
+<body><p id="estado">renderizando…</p>
+<script type="module">
+// Fichas de revisión (2026-12-08): cada pieza con la cámara del mapa pintado (45°/36°), fondo transparente, guardadas
+// en .ciudad-proto/ia/render/ficha_<id>.png por servidor-render.mjs. ?solo=id para una.
+import * as THREE from 'three';
+import { ESTILOS } from './estilos.js';
+import { taller } from './modelos.js';
+import { kit, semilla } from './kit.js';
+import { montar, camara, liberar } from './motor.js';
+const E = { ...ESTILOS.find((e) => e.id === 'mini') }; E.post = null;
+const A = (fn, v, centro = [0, 0, 0]) => (raiz) => { const T = taller(E, raiz), K = kit(E, T, raiz), suelo = (w, d, c = 0x9cbf62) => T.caja(w, .2, d, c, 0, -.2, 0, raiz, { liso: true }); fn({ T, K, suelo, raiz }); return { centro, v, anim: [] }; };
+// Almacén Acteck por dentro (BORRADOR para revisar): nave de 36 × 24 m con muros cortados, 4 pasillos de racks,
+// zona de surtido con tarimas emplayadas, 3 andenes con cortina y un tráiler, montacargas y personal con chaleco.
+function almacen({ T, K, suelo }) {
+  suelo(44, 34, 0x9b968c);
+  const PISO = 0xd8d2c4, MURO = 0xe9e2d4, AMA = 0xf2c230;
+  T.caja(36, .1, 24, PISO, 0, 0, 0, undefined, { liso: true });
+  [[0, -12, 36, .3], [0, 12, 36, .3]].forEach(([x, z, w, d]) => T.caja(w, 1.4, d, MURO, x, 0, z, undefined, { liso: true }));
+  T.caja(.3, 1.4, 24, MURO, -18, 0, 0, undefined, { liso: true });
+  // muro de andenes (x = 18) con 3 huecos
+  [-10, -2, 6, 11.5].forEach((z, i) => T.caja(.3, 1.4, i === 3 ? 1 : 4, MURO, 18, 0, z, undefined, { liso: true }));
+  // franjas amarillas de pasillo y racks (4 filas dobles)
+  for (let f = 0; f < 4; f++) {
+    const z = -9 + f * 5;
+    for (let k = 0; k < 4; k++) { T.rack(-14 + k * 5.6, z - .65, 0, [0xe8513a, 0x2f6db0, 0xd9b07a]); T.rack(-14 + k * 5.6, z + .65, 0, [0xd9b07a, 0xe8513a]); }
+    T.caja(22.4, .02, .12, AMA, -5.6, .1, z + 2.4, undefined, { liso: true });
+  }
+  // zona de surtido: tarimas emplayadas con cajas Acteck
+  for (let i = 0; i < 8; i++) { const x = 10 + (i % 4) * 1.8, z = -8 + Math.floor(i / 4) * 2.2; T.caja(1.2, .15, 1, 0xc49a6c, x, .1, z, undefined, { liso: true }); T.caja(1.1, .5 + (i % 3) * .35, .95, i % 2 ? 0xd9b07a : 0xe8513a, x, .25, z, undefined, { liso: true }); }
+  T.letrero('SURTIDO', 2.4, .6, 12.5, 1.6, -10.8, 0, undefined, { fondo: '#e8513a', color: '#ffffff' });
+  // mesa de empaque y oficina del almacén
+  T.caja(3, .9, 1.2, 0x8a6a4a, 12, 0, 1.5, undefined, { liso: true });
+  T.caja(5, 1.4, 4, 0xf4f1ea, -15, 0, 9.5, undefined, { liso: true }); T.escritorio?.(-15.5, 9.5, 0);
+  // montacargas y personal
+  T.montacargas(-2.5, -6.5, Math.PI / 2, true); T.montacargas(8, 3, -Math.PI / 2, false);
+  [[11, -4, 0], [13.5, 1.8, 1], [6, -1.5, 2], [-8, 4, 0], [15, -8, 1]].forEach(([x, z, i], j) => K.personaMW({ x, z, ry: j, i: j + 3, atuendo: 9, pose: j % 2 ? 'caja' : 'camina' }));
+  // afuera: patio y tráiler en el andén del centro
+  T.trailer(26, -2, Math.PI / 2);
+  K.camionCarga(25, 6, Math.PI / 2, undefined, { tipo: 'torton', c: 0xe8513a });
+}
+const FICHAS = {
+  oficina: A(({ K }) => K.oficinaActeck({}), 13.5, [0, 0, 1]),
+  almacen: A(almacen, 19, [3, 0, 0]),
+  equipo: A(({ K, suelo }) => { suelo(6, 4, 0xe9e2d6); [[0, 0, false, true], [0, 1, true, false], [0, 2, false, false], [7, 4, true, true], [0, 5, false, false], [3, 6, true, false]].forEach(([at, pe, le, go], i) => K.personaMW({ x: -2.2 + (i % 3) * 2.2, z: i < 3 ? -.8 : .8, ry: (i - 2.5) * .15, i: i + 1, atuendo: at, peinado: pe, lentes: le, gorra: go, logo: true, pose: i === 4 ? 'senala' : 'parado' })); }, 2.4, [0, .9, 0]),
+  vendedores: A(({ K, suelo }) => { suelo(6.5, 3.5, 0xdcb39b); [['portafolio', 'parado'], ['laptop', 'telefono'], ['muestrario', 'camina'], ['portafolio', 'camina'], ['laptop', 'parado']].forEach(([objeto, pose], i) => K.vendedor({ x: -2.4 + i * 1.2, z: 0, ry: .3, i, objeto, pose })); }, 3.2, [0, .9, 0]),
+  peatones: A(({ K, suelo }) => { suelo(11, 4.5, 0xe9e2d6); for (let i = 0; i < 10; i++) K.personaMW({ x: -4.5 + i, z: (i % 2) * .8 - .4, i, atuendo: i, peinado: i % 8, lentes: i === 2 || i === 9, pose: i % 3 ? 'camina' : 'parado' }); }, 2.6, [0, .9, 0]),
+  camioneta: A(({ K, suelo }) => { suelo(10, 9, 0x56575c); K.camionetaActeck({ x: -2, z: .5, ry: .5 }); K.camionetaActeck({ x: 2.4, z: -.5, ry: Math.PI + .5, abierta: true }); }, 5.4, [0, 1, 0]),
+  trailer: A(({ T, suelo }) => { suelo(22, 8, 0x56575c); T.trailer(0, 0, Math.PI / 2); }, 7, [0, 1.5, 0]),
+  torton: A(({ K, suelo }) => { suelo(20, 10, 0x9b968c); K.camionCarga(-4.5, 0, 0, undefined, { tipo: 'rabon', c: 0xe8513a }); K.camionCarga(4.5, 0, 0, undefined, { tipo: 'torton', c: 0xe8513a }); }, 7, [0, 1.5, 0]),
+  coches: A(({ T, K, suelo }) => { suelo(22, 10, 0x56575c); T.carro(-8, 0, 0, 0xd8432c); T.carro(-4, 0, 0, 0x2f6db0, 'pickup'); K.taxi(0, 0, 0); K.microbus(5, .5, 0); T.carro(9.5, 0, 0, 0xe8e2d2); }, 6.5, [0, .8, 0]),
+  // sueltos, sin suelo, para pegarlos a escala sobre el mapa pintado (v fijo = 4 → 1050/8 = 131 px por metro)
+  s_trailer: A(({ T }) => T.trailer(0, 0, Math.PI / 2), 10, [0, 1.5, 0]),
+  s_carro: A(({ T }) => T.carro(0, 0, Math.PI / 2, 0x2f6db0), 4, [0, .8, 0]),
+  s_camioneta: A(({ K }) => K.camionetaActeck({ ry: Math.PI / 2 }), 4, [0, 1, 0]),
+  s_persona: A(({ K }) => K.personaMW({ i: 3, atuendo: 0, logo: true, pose: 'camina', ry: Math.PI / 2 }), 4, [0, .9, 0]),
+  s_almacenista: A(({ K }) => K.personaMW({ i: 5, atuendo: 9, pose: 'camina', ry: Math.PI / 2 }), 4, [0, .9, 0]),
+};
+const q = new URLSearchParams(location.search), lista = q.get('solo') ? [q.get('solo')] : Object.keys(FICHAS);
+const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.setPixelRatio(1);
+for (const id of lista) {
+  try {
+    const { s, info } = montar(E, FICHAS[id]); s.background = null;
+    const W = 1400, H = 1050; R.setSize(W, H, false); R.setClearColor(0x000000, 0);
+    const { c } = camara(info, W / H); R.render(s, c);
+    const b = await new Promise((ok) => R.domElement.toBlob(ok, 'image/png'));
+    await fetch('/guardar?nombre=ficha_' + id + '.png', { method: 'POST', body: b }); liberar(s);
+    document.getElementById('estado').textContent += ' ' + id;
+  } catch (e) { document.getElementById('estado').textContent += ' ERROR ' + id + ': ' + e.message; }
+}
+document.getElementById('estado').textContent += ' · listo';
+</script></body></html>
