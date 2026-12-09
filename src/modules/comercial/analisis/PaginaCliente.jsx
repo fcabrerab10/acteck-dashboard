@@ -6,7 +6,7 @@
 // Sin pestañas ni líneas. La versión anterior (Resumen · Sell In · Sell Out) está en src/_archivo/pagina-cliente-v4/.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, Search, X, Check, SlidersHorizontal } from 'lucide-react';
+import { ArrowLeft, Search, X, Check, ChevronDown } from 'lucide-react';
 import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { elevation } from '../../../lib/elevation';
@@ -24,6 +24,7 @@ import SieteCifras from './SieteCifras';
 
 const RELLENO = 'rgba(120,120,128,0.12)';
 const UNIDADES = [{ id: 'piezas', label: 'Piezas' }, { id: 'pesos', label: 'Pesos' }];
+const VER = [{ id: 'ambos', label: 'Sell in y sell out' }, { id: 'si', label: 'Sólo sell in' }, { id: 'so', label: 'Sólo sell out' }];
 const VENTANAS = [{ id: 6, label: '6 meses' }, { id: 12, label: '12 meses' }];
 
 export default function PaginaCliente({ cliente, anio, mesMax, modo, verSensible, cuotas, onVolver, periodo = null }) {
@@ -117,6 +118,9 @@ export function Productos({ detalle, skuSO, inventario, rd, anio, mesMax, cuenta
   const setCategoria = onCategoria;
   const [busca, setBusca] = useState('');
   const [orden, setOrden] = useState('totSi');
+  // Qué se ve en cada mes: los dos (sell in arriba, sell out abajo en chico, como en Propuestas), o uno solo.
+  const [verSel, setVer] = useState('ambos');
+  const ver = cuenta ? verSel : 'si';
   const [tope, setTope] = useState(150);
   const { meses, filas, total, categorias } = useMemo(() => filasProductos({ detalle, skuSO, inventario, rd, anio, mesMax, nMeses, unidad }), [detalle, skuSO, inventario, rd, anio, mesMax, nMeses, unidad]);
   const vistas = useMemo(() => {
@@ -125,20 +129,16 @@ export function Productos({ detalle, skuSO, inventario, rd, anio, mesMax, cuenta
       .sort((a, b) => (orden === 'sku' ? a.sku.localeCompare(b.sku) : (Number(b[orden]) || 0) - (Number(a[orden]) || 0)));
   }, [filas, categoria, busca, orden]);
   const fmt = unidad === 'pesos' ? (n) => (n ? compacto(n) : '—') : (n) => (n ? int(n) : '—');
-  const cols = `minmax(150px, 2.2fr) repeat(${meses.length + 1}, minmax(${cuenta ? (nMeses === 12 ? 84 : 96) : 52}px, 1fr))${total.hayInv ? ' minmax(96px, 1fr)' : ''}`;
-  const fila = { display: 'grid', gridTemplateColumns: cols, columnGap: 4, alignItems: 'stretch', padding: '0 8px', fontSize: 11.5, lineHeight: '20px', fontVariantNumeric: 'tabular-nums' };
+  const cols = `minmax(150px, 2.2fr) repeat(${meses.length + 1}, minmax(52px, 1fr))${total.hayInv ? ' minmax(96px, 1fr)' : ''}`;
+  const fila = { display: 'grid', gridTemplateColumns: cols, columnGap: 4, alignItems: 'center', padding: '0 8px', fontSize: 11.5, lineHeight: '20px', fontVariantNumeric: 'tabular-nums' };
   const num = { textAlign: 'right', whiteSpace: 'nowrap', overflow: 'hidden' };
-  const par = { display: 'grid', gridTemplateColumns: cuenta ? '1fr 1fr' : '1fr', columnGap: 6, borderRadius: 4, padding: '0 4px' };
-  const banda = (j) => (j % 2 ? null : { background: theme.mode === 'dark' ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.035)' });
-  const Par = ({ si, so, j }) => (
-    <span style={{ ...par, ...banda(j) }}>
-      <span style={{ ...num, fontWeight: 600 }}>{fmt(si)}</span>
-      {cuenta && <span style={{ ...num, color: theme.textMuted }}>{fmt(so)}</span>}
+  const par = { display: 'block', padding: '0 4px' };
+  const Par = ({ si, so }) => (ver === 'ambos' ? (
+    <span style={{ ...par, padding: '2px 4px' }}>
+      <span style={{ ...num, display: 'block', fontWeight: 600, lineHeight: '15px' }}>{fmt(si)}</span>
+      <span style={{ ...num, display: 'block', fontSize: 10, lineHeight: '12px', color: theme.textMuted }}>{fmt(so)}</span>
     </span>
-  );
-  const Sub = ({ j }) => (
-    <span style={{ ...par, ...banda(j) }}><span style={num}>Le vendí</span>{cuenta && <span style={num}>Vendió</span>}</span>
-  );
+  ) : <span style={{ ...par, ...num, fontWeight: 600 }}>{fmt(ver === 'so' ? so : si)}</span>);
   const colorInv = (f) => { const t = tonoInventario(f); return t === 'rojo' ? theme.red : t === 'naranja' ? theme.orange : theme.text; };
   const sel = { height: 28, padding: '0 10px', border: 0, borderRadius: 999, fontSize: 12, background: theme.surface, color: theme.text, fontFamily: TYPO.fontText, cursor: 'pointer' };
 
@@ -146,13 +146,10 @@ export function Productos({ detalle, skuSO, inventario, rd, anio, mesMax, cuenta
     <div style={{ background: RELLENO, borderRadius: 22, padding: '12px 6px 8px', minWidth: 0 }}>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', padding: '0 8px 8px' }}>
         <b style={{ fontSize: 14 }}>Productos</b>
-        <MenuFiltros grupos={[
-          { titulo: 'Ver en', opciones: UNIDADES, valor: unidad, onElegir: setUnidad },
-          { titulo: 'Meses', opciones: VENTANAS, valor: nMeses, onElegir: setNMeses },
-          { titulo: 'Categoría', opciones: [{ id: '', label: 'Todas' }, ...categorias.map((c) => ({ id: c, label: c }))], valor: categoria, onElegir: setCategoria },
-        ]} />
-        <span style={{ fontSize: 11.5, color: theme.textMuted }}>{unidad === 'pesos' ? 'Pesos' : 'Piezas'} · {nMeses} meses</span>
-        {categoria && <button type="button" onClick={() => setCategoria('')} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, height: 24, padding: '0 9px', border: 0, borderRadius: 999, background: theme.accent, color: '#fff', fontSize: 11.5, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>{categoria} <X size={11} /></button>}
+        {cuenta && <MenuFiltro titulo="Mostrar" opciones={VER} valor={verSel} onElegir={(v) => { setVer(v); setOrden(v === 'so' ? 'totSo' : 'totSi'); }} />}
+        <MenuFiltro titulo="Ver en" opciones={UNIDADES} valor={unidad} onElegir={setUnidad} />
+        <MenuFiltro titulo="Meses" opciones={VENTANAS} valor={nMeses} onElegir={setNMeses} />
+        {categorias.length > 1 && <MenuFiltro titulo="Categoría" opciones={[{ id: '', label: 'Todas las categorías' }, ...categorias.map((c) => ({ id: c, label: c }))]} valor={categoria} onElegir={setCategoria} />}
         <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 6, background: theme.surface, borderRadius: 999, height: 28, padding: '0 10px', minWidth: 170 }}>
           <Search size={12} style={{ color: theme.textMuted }} />
           <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar producto" style={{ flex: 1, minWidth: 0, border: 0, outline: 'none', background: 'transparent', fontSize: 12, color: theme.text, fontFamily: 'inherit' }} />
@@ -160,25 +157,19 @@ export function Productos({ detalle, skuSO, inventario, rd, anio, mesMax, cuenta
         </span>
       </div>
       <div className="caja-alta" style={{ overflowX: 'auto' }}>
-        <div style={{ minWidth: (cuenta ? (nMeses === 12 ? 88 : 100) : 56) * (meses.length + 1) + 270 }}>
-          <div style={{ ...fila, fontSize: 11, color: theme.text, fontWeight: 600 }}>
-            <span />
-            {meses.map((m, j) => <span key={m.k} style={{ ...par, ...banda(j), gridTemplateColumns: '1fr', textAlign: 'center' }}>{m.etiqueta}</span>)}
-            <span style={{ ...par, ...banda(meses.length), gridTemplateColumns: '1fr', textAlign: 'center' }}>Total</span>
-            {total.hayInv && <span style={{ textAlign: 'center' }}>Inventario</span>}
-          </div>
-          <div style={{ ...fila, fontSize: 10, color: theme.textMuted }}>
+        <div style={{ minWidth: 56 * (meses.length + 1) + 270 }}>
+          <div style={{ ...fila, fontSize: 10.5, color: theme.textMuted, paddingBottom: 2 }}>
             <button type="button" onClick={() => setOrden('sku')} style={{ textAlign: 'left', background: 'none', border: 0, padding: 0, cursor: 'pointer', font: 'inherit', color: orden === 'sku' ? theme.text : theme.textMuted, fontWeight: orden === 'sku' ? 700 : 500 }}>Producto · {int(vistas.length)}</button>
-            {meses.map((m, j) => <Sub key={m.k} j={j} />)}
-            <button type="button" onClick={() => setOrden(orden === 'totSi' ? 'totSo' : 'totSi')} title="Ordenar por total" style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', font: 'inherit', color: 'inherit', display: 'block' }}><Sub j={meses.length} /></button>
-            {total.hayInv && <button type="button" onClick={() => setOrden('inv')} title="Ordenar por inventario" style={{ ...par, gridTemplateColumns: '1fr 1fr', background: 'none', border: 0, cursor: 'pointer', font: 'inherit', color: 'inherit' }}><span style={num}>Piezas</span><span style={num}>Semanas</span></button>}
+            {meses.map((m) => <span key={m.k} style={{ ...par, ...num }}>{m.etiqueta}</span>)}
+            <button type="button" onClick={() => setOrden(ver === 'so' ? 'totSo' : 'totSi')} title="Ordenar por total" style={{ ...par, ...num, background: 'none', border: 0, cursor: 'pointer', font: 'inherit', color: /^tot/.test(orden) ? theme.text : theme.textMuted, fontWeight: /^tot/.test(orden) ? 700 : 500 }}>Total</button>
+            {total.hayInv && <button type="button" onClick={() => setOrden('inv')} title="Ordenar por inventario" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: 6, padding: '0 4px', background: 'none', border: 0, cursor: 'pointer', font: 'inherit', color: orden === 'inv' ? theme.text : theme.textMuted, fontWeight: orden === 'inv' ? 700 : 500 }}><span style={num}>Inv.</span><span style={num}>Sem.</span></button>}
           </div>
           {vistas.slice(0, tope).map((f, i) => (
             <div key={f.sku} style={{ ...fila, background: 'transparent' }} title={`${f.sku} · ${f.descripcion}`}>
               <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}><b style={{ fontWeight: 600 }}>{f.sku}</b><span style={{ color: theme.textMuted, marginLeft: 6, fontSize: 11 }}>{f.descripcion}</span></span>
-              {meses.map((m, j) => <Par key={m.k} j={j} si={f.si[j]} so={f.so[j]} />)}
-              <Par j={meses.length} si={f.totSi} so={f.totSo} />
-              {total.hayInv && <span style={{ ...par, gridTemplateColumns: '1fr 1fr' }}>
+              {meses.map((m, j) => <Par key={m.k} si={f.si[j]} so={f.so[j]} />)}
+              <Par si={f.totSi} so={f.totSo} />
+              {total.hayInv && <span style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: 6, padding: '0 4px' }}>
                 <span style={{ ...num, fontWeight: 600, color: f.inv == null ? theme.textMuted : colorInv(f) }}>{f.inv == null ? '—' : f.inv > 0 ? (unidad === 'pesos' && f.invValor != null ? compacto(f.invValor) : int(f.inv)) : '0'}</span>
                 <span style={{ ...num, color: theme.textMuted }}>{f.semanas == null ? '—' : f.semanas >= 100 ? '99+' : f.semanas.toFixed(0)}</span>
               </span>}
@@ -187,9 +178,9 @@ export function Productos({ detalle, skuSO, inventario, rd, anio, mesMax, cuenta
           {vistas.length > 0 && (
             <div style={{ ...fila, marginTop: 3, fontWeight: 600, background: theme.surface, lineHeight: '22px' }}>
               <span>Total{categoria ? ` · ${categoria}` : ' del cliente'}</span>
-              {meses.map((m, j) => <Par key={m.k} j={j} si={vistas.reduce((s, f) => s + f.si[j], 0)} so={vistas.reduce((s, f) => s + f.so[j], 0)} />)}
-              <Par j={meses.length} si={vistas.reduce((s, f) => s + f.totSi, 0)} so={vistas.reduce((s, f) => s + f.totSo, 0)} />
-              {total.hayInv && <span style={{ ...par, gridTemplateColumns: '1fr 1fr' }}><span style={num}>{total.hayInv ? (unidad === 'pesos' ? compacto(vistas.reduce((s, f) => s + (f.invValor || 0), 0)) : int(vistas.reduce((s, f) => s + (f.inv || 0), 0))) : '—'}</span><span /></span>}
+              {meses.map((m, j) => <Par key={m.k} si={vistas.reduce((s, f) => s + f.si[j], 0)} so={vistas.reduce((s, f) => s + f.so[j], 0)} />)}
+              <Par si={vistas.reduce((s, f) => s + f.totSi, 0)} so={vistas.reduce((s, f) => s + f.totSo, 0)} />
+              {total.hayInv && <span style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: 6, padding: '0 4px' }}><span style={num}>{total.hayInv ? (unidad === 'pesos' ? compacto(vistas.reduce((s, f) => s + (f.invValor || 0), 0)) : int(vistas.reduce((s, f) => s + (f.inv || 0), 0))) : '—'}</span><span /></span>}
             </div>
           )}
         </div>
@@ -197,7 +188,7 @@ export function Productos({ detalle, skuSO, inventario, rd, anio, mesMax, cuenta
       {vistas.length > tope && <div style={{ textAlign: 'center', paddingTop: 8 }}><Boton onClick={() => setTope((t) => t + 300)}>Mostrar {int(Math.min(300, vistas.length - tope))} más</Boton></div>}
       {!vistas.length && <div style={{ padding: '18px 10px', fontSize: 12, color: theme.textMuted, textAlign: 'center' }}>{cargando ? 'Cargando productos…' : 'Sin productos en estos meses.'}</div>}
       <div style={{ padding: '8px 10px 0', fontSize: 11, color: theme.textMuted }}>
-        {cuenta ? 'Cada mes: lo que le vendí y lo que vendió' : 'Este cliente no reporta sell out'}{total.hayInv ? ' · inventario en rojo = en cero y sí lo vende, o más de 12 semanas en piso' : cuenta ? ' · no reporta inventario' : ''}.
+        {!cuenta ? 'Este cliente no reporta sell out' : ver === 'ambos' ? 'Arriba el sell in · abajo en chico el sell out' : ver === 'so' ? 'Sell out del cliente' : 'Sell in (lo que le vendimos)'}{total.hayInv ? ' · inventario en rojo = en cero y sí lo vende, o más de 12 semanas en piso' : cuenta ? ' · no reporta inventario' : ''}.
       </div>
     </div>
   );
@@ -244,8 +235,8 @@ export function PayCategorias({ share, anio, activa, onElegir }) {
   );
 }
 
-/** Filtros escondidos en un botón: despliega una lista con el mismo menú flotante del dashboard (como Exportar). */
-function MenuFiltros({ grupos }) {
+/** Un botón por tipo de filtro (dice lo elegido): despliega su lista con el mismo menú flotante del dashboard (como Exportar). */
+function MenuFiltro({ titulo, opciones, valor, onElegir }) {
   const { theme } = useTheme();
   const ref = useRef(null);
   const [pos, setPos] = useState(null);
@@ -265,21 +256,17 @@ function MenuFiltros({ grupos }) {
     <>
       <button ref={ref} type="button" data-menu-filtros onClick={abrir}
         style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 28, padding: '0 12px', border: 0, borderRadius: 999, background: theme.surface, color: theme.text, fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
-        <SlidersHorizontal size={12} /> Filtros
+        {opciones.find((o) => o.id === valor)?.label || titulo} <ChevronDown size={12} style={{ color: theme.textMuted }} />
       </button>
       {pos && typeof document !== 'undefined' && createPortal(
         <div data-menu-filtros style={{ position: 'fixed', top: pos.top, left: pos.left, width: 240, maxHeight: pos.max, overflowY: 'auto', zIndex: 4000, padding: 6, background: theme.surface, borderRadius: 12, boxShadow: elevation(theme, 'flotante'), fontFamily: TYPO.fontText, color: theme.text }}>
-          {grupos.map((g) => (
-            <div key={g.titulo} style={{ paddingBottom: 4 }}>
-              <div style={{ padding: '6px 10px 2px', fontSize: 11, color: theme.textMuted }}>{g.titulo}</div>
-              {g.opciones.map((o) => (
-                <button key={String(o.id)} type="button" onClick={() => g.onElegir(o.id)}
-                  style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '7px 10px', border: 0, borderRadius: 8, background: g.valor === o.id ? (theme.surfaceHover || RELLENO) : 'transparent', color: theme.text, fontSize: 12.5, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit' }}>
-                  <span style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{o.label}</span>
-                  {g.valor === o.id && <Check size={13} style={{ color: theme.accent }} />}
-                </button>
-              ))}
-            </div>
+          <div style={{ padding: '6px 10px 2px', fontSize: 11, color: theme.textMuted }}>{titulo}</div>
+          {opciones.map((o) => (
+            <button key={String(o.id)} type="button" onClick={() => { onElegir(o.id); setPos(null); }}
+              style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '7px 10px', border: 0, borderRadius: 8, background: valor === o.id ? (theme.surfaceHover || RELLENO) : 'transparent', color: theme.text, fontSize: 12.5, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit' }}>
+              <span style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{o.label}</span>
+              {valor === o.id && <Check size={13} style={{ color: theme.accent }} />}
+            </button>
           ))}
         </div>, document.body)}
     </>
