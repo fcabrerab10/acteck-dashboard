@@ -5450,3 +5450,32 @@ test('Etapa 11 · 4b: Estado de Resultados en la tarjeta de Dirección General',
   assert.ok(!s.numeros || !s.numeros.length);
   assert.ok(!s.estado);
 });
+
+test('Etapa 11 · 4c: cambios de precio y promos en la tarjeta de Estrategia de Precios', () => {
+  const { preciosDelMes } = MODELO;
+  const hoy = new Date(2026, 11, 8);
+  const c = (sku, lista, tipo, delta_pct, anio = 2026, mes = 12) => ({ sku, lista, anio, mes, tipo, delta_pct });
+  const cambios = [
+    c('A1', 'AAA', 'subio', 10), c('A1', 'AA', 'subio', '4'), c('B2', 'AAA', 'bajo', -6),
+    c('C3', 'AAA', 'nuevo', null), c('D4', 'AAA', 'subio', 50, 2026, 11), null, c('E5', 'AAA', 'sin_cambio', 0),
+  ];
+  const p = preciosDelMes(cambios, [{ sku: 'A1' }, { sku: 'A1' }, { sku: 'Z9' }, { sku: '' }, null], hoy);
+  assert.equal(p.mesNombre, 'diciembre');
+  assert.equal(p.skusCambio, 2); assert.equal(p.subieron, 2); assert.equal(p.bajaron, 1);
+  assert.equal(p.subePct, 7); assert.equal(p.bajaPct, -6); assert.equal(p.conPromo, 2);
+  assert.equal(preciosDelMes([], [], hoy), null);
+  assert.equal(preciosDelMes('basura', null, hoy), null);
+  const t = tarjetaDe({ tipo: 'area', area: 'estrategiaPrecios', titulo: 'Estrategia de Precios' }, { kpis: {}, precios: p });
+  const n = Object.fromEntries(t.numeros);
+  assert.equal(n['SKUs con cambio de precio en diciembre'], '2');
+  assert.ok(n['Precios que subieron'].startsWith('2') && n['Precios que subieron'].includes('+7'));
+  assert.ok(n['Precios que bajaron'].includes('−6'));
+  assert.equal(n['SKUs con promo este mes'], '2');
+  assert.ok(t.numeros.length <= 4); assert.ok(!t.estado);
+  // Mes sin cambios pero con promos
+  const q = tarjetaDe({ tipo: 'area', area: 'estrategiaPrecios', titulo: 'Estrategia de Precios' }, { kpis: {}, precios: preciosDelMes([], [{ sku: 'X' }], hoy) });
+  assert.deepEqual(q.numeros, [['SKUs con cambio de precio en diciembre', 'ninguno'], ['SKUs con promo este mes', '1']]);
+  // Sin datos: sólo la descripción
+  const s = tarjetaDe({ tipo: 'area', area: 'estrategiaPrecios', titulo: 'Estrategia de Precios' }, { kpis: {} });
+  assert.ok(!s.numeros || !s.numeros.length);
+});

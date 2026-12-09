@@ -1556,6 +1556,27 @@ export function resultadosDelLibro(filas = []) {
   };
 }
 
+// Estrategia de Precios (Etapa 11 · paso 4c, tarjeta del área en la oficina): filas de `v_precios_cambios_mes` (sku, lista,
+// anio, mes, delta_pct, tipo 'subio'/'bajo'/'nuevo'/'sin_cambio'; último precio de cada SKU y lista) y de `promos_temporada`
+// del mes (sku), las mismas que lee la sección. Cuenta los cambios del mes de `hoy` como la sección (cada SKU × lista que
+// subió o bajó), los SKUs distintos que cambiaron, el % promedio de cada lado y los SKUs con promo. Sin filas → null.
+export function preciosDelMes(cambios = [], promos = [], hoy = new Date()) {
+  const cs = comoLista(cambios).filter(Boolean), ps = comoLista(promos).filter(Boolean);
+  if (!cs.length && !ps.length) return null; // sin permiso o sin datos: la tarjeta sólo explica la sección
+  const anio = hoy.getFullYear(), mes = hoy.getMonth() + 1;
+  const sube = { n: 0, suma: 0, conPct: 0 }, baja = { n: 0, suma: 0, conPct: 0 }, skus = new Set();
+  for (const c of cs) {
+    if (Number(c.anio) !== anio || Number(c.mes) !== mes || (c.tipo !== 'subio' && c.tipo !== 'bajo')) continue;
+    const lado = c.tipo === 'subio' ? sube : baja;
+    lado.n += 1; skus.add(String(c.sku || '').trim());
+    const d = c.delta_pct == null || c.delta_pct === '' ? NaN : numero(c.delta_pct);
+    if (Number.isFinite(d)) { lado.suma += d; lado.conPct += 1; }
+  }
+  const prom = (l) => (l.conPct ? l.suma / l.conPct : null);
+  const conPromo = new Set(ps.map((p) => String(p.sku || '').trim()).filter(Boolean)).size;
+  return { anio, mes, mesNombre: MESES_LIBRO[mes - 1], skusCambio: skus.size, subieron: sube.n, bajaron: baja.n, subePct: prom(sube), bajaPct: prom(baja), conPromo };
+}
+
 // Cuota por cuenta (capa «Cuota», 3.90.49): filas de `v_cuota_erp_mes` del mes (cliente_erp, cuenta_sellout, cuota_venta) y
 // de `mv_analisis_cliente_mes` del mes (cliente = código ERP, fact_neta), las mismas de Análisis → Map(cuenta → { venta, cuota }).
 // La venta se suma sólo de los clientes ERP con cuota (su cuenta sale de la fila de cuota); el % se saca al agregar, nunca se suma.
@@ -2958,6 +2979,18 @@ export function tarjetaDe(tag, modelo) {
         if (r.utilidadNetaAcum != null) t.numeros.push([`Utilidad neta ${r.anio}`, unirTexto(pesosCorto(r.utilidadNetaAcum), r.margenNetoAcum == null ? '' : `margen ${pc(r.margenNetoAcum)}`)]);
         if (r.margenBrutoMes != null) t.numeros.push([`Margen bruto de ${r.mesNombre}`, pc(r.margenBrutoMes)]);
         if (r.alcanceAcum != null) t.estado = r.alcanceAcum >= 1 ? 'verde' : r.alcanceAcum >= 0.85 ? 'ambar' : 'rojo';
+      }
+    }
+    else if (tag.area === 'estrategiaPrecios') {
+      // Etapa 11 · paso 4c: cambios de precio del mes y SKUs con promo (`m.precios`, de preciosDelMes). Sin semáforo: subir o
+      // bajar precios no es bueno ni malo por sí solo. Sin datos (o sin permiso), sólo la descripción.
+      const p = m.precios;
+      if (p && p.mes) {
+        const pc = (x, signo) => (x == null ? '' : `${signo}${porcentaje(Math.round(Math.abs(x) * 10) / 10)} promedio`);
+        t.numeros = [[`SKUs con cambio de precio en ${p.mesNombre}`, p.skusCambio ? num(p.skusCambio) : 'ninguno']];
+        if (p.subieron) t.numeros.push(['Precios que subieron', unirTexto(num(p.subieron), pc(p.subePct, '+'))]);
+        if (p.bajaron) t.numeros.push(['Precios que bajaron', unirTexto(num(p.bajaron), pc(p.bajaPct, '−'))]);
+        t.numeros.push(['SKUs con promo este mes', num(p.conPromo)]);
       }
     }
     else if (tag.area === 'sellIn') {

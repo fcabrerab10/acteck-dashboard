@@ -54,7 +54,7 @@ Diseño visual: lo hace la sesión principal con revisión de Fernando (ver el A
 - [ ] 4. Cifras para las áreas sin datos (mismos datos del dashboard; tarjetaDe `tipo: 'area'`). Partido en pasos:
   - [x] 4a. (5.0.15) Sell In: venta del mes (`v_analisis_cliente_mes`) y avance contra cuota con su ritmo y semáforo.
   - [x] 4b. (5.0.16) Dirección General (Estado de Resultados): último libro de `libro_financiero` (hoja `conso`): ventas del mes y del año contra presupuesto, utilidad neta del año con margen y margen bruto del mes; semáforo de ventas del año vs ppto.
-  - [ ] 4c. Estrategia de Precios.
+  - [x] 4c. (5.0.17) Estrategia de Precios: SKUs con cambio de precio en el mes, cuántos precios subieron/bajaron con su % promedio (`v_precios_cambios_mes`) y SKUs con promo (`promos_temporada`).
   - [ ] 4d. Acteck PCs.
   - [ ] 4e. Axon de México.
 - [x] 5a. (5.0.14, sesión principal) Barco, remolcador y pilas de contenedores de Manzanillo, montacargas y caseta de la Base: piezas 3D (atlas `barcos` y `sprites`).
@@ -879,6 +879,7 @@ Código: `src/modules/ciudad/pintado/` (MapaPintado.jsx, zonas.js); imágenes en
 
 ## Hecho
 
+- 2026-12-08 22:57 · v5.0.17 · Oficina: la tarjeta de Estrategia de Precios trae cifras del mes: SKUs con cambio de precio, precios que subieron y bajaron con su % promedio (`preciosDelMes()` sobre `v_precios_cambios_mes`) y SKUs con promo (`promos_temporada`); sin permiso de precios, sólo la descripción.
 - 2026-12-08 22:38 · v5.0.16 · Oficina: la tarjeta de Dirección General muestra el último Estado de Resultados (ventas del mes y del año vs presupuesto, utilidad neta y margen bruto) desde `libro_financiero`.
 - 2026-12-08 22:16 · v5.0.15 · Oficina: la tarjeta del área Sell In ya trae cifras: venta facturada del mes (todos los clientes, `ventaDelMes()` sobre `v_analisis_cliente_mes`), % de cuota con el ritmo del mes y venta vs cuota de los clientes con cuota (mismo semáforo que la capa «Cuota»); sin datos queda como antes. +1 prueba. Harness simulado sin errores (no hay token para `--real`).
 - 2026-12-08 03:13 · v4.28.50 · Vista pintada en celular/iPad: botones + / − de 44 px abajo a la izquierda en Base y Manzanillo, doble toque = acercar ×2, arrastrar ya no abre fichas, al soltar un dedo del pellizco la vista sigue sin brincar (también en México), el pellizco respeta el zoom máximo sin correr la vista, botones de nivel de 44 px con `pointer: coarse` y panel «Acteck hoy» que cabe en el celular. Probado con Chrome sin ventana emulando un celular de 390 px (pellizco, botones y límites), sin errores.
