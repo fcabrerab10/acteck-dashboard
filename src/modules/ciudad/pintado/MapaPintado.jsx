@@ -470,7 +470,7 @@ function PanelHoy({ misiones, onIr }) {
   );
 }
 
-export default function MapaPintado({ modelo, onTag, onCerrar, misiones, barra }) {
+export default function MapaPintado({ modelo, onTag, onCerrar, onMiniWorld, misiones, barra }) {
   const [nivel, setNivel] = useState('mexico');
   const [salida, setSalida] = useState(null); // { tipo: 'acercar' | 'alejar', o: 'x% y%' } mientras se va el nivel actual
   const [llegada, setLlegada] = useState(null); // igual, durante el primer cuadro del nivel nuevo
@@ -521,6 +521,7 @@ export default function MapaPintado({ modelo, onTag, onCerrar, misiones, barra }
         <button type="button" style={boton(nivel === 'acteck')} onClick={() => ir('acteck')}>🏠 Base</button>
         <button type="button" style={boton(nivel === 'manzanillo')} onClick={() => ir('manzanillo')}>⚓ Manzanillo</button>
         <button type="button" style={boton(false)} onClick={onCerrar} title="Volver a la Ciudad 3D de antes">Vista 3D</button>
+        {onMiniWorld && <button type="button" style={boton(false)} onClick={onMiniWorld} title="Ver Mini World tal cual (de Marcelo Eduardo), sólo por curiosidad">🌎 Mini World</button>}
       </div>
       {barra && !salida && barra((destino) => irDestino({ ir: destino }))}
       {!salida && <PanelHoy misiones={misiones} onIr={irDestino} />}
