@@ -5,6 +5,7 @@
 // REGLA: los % (MC, devoluciones) NO se suman ni se promedian — se recalculan sobre el
 // agregado con derivadas()/divide() de src/lib/medidas.js.
 import React, { useMemo, useState } from 'react';
+import BuscadorVentas from './BuscadorVentas';
 import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { agregar, divide, aPct, ETIQUETA, N as Nm } from '../../../lib/medidas';
@@ -23,7 +24,7 @@ export default function EquipoComercial({ anio, mes, sensible = false }) {
   const anioPrev = anio - 1;
   const [abierta, setAbierta] = useState(null);
   const [orden, setOrden] = useState({ col: 'ytd', dir: 'desc' });
-  const [panelAbierto, setPanelAbierto] = useState(false); // 2026-10-02: los datos se piden al abrir el panel
+  const [panelAbierto, setPanelAbierto] = useState(true); // 5.0.23: Fernando lo usa; abre de entrada, con el buscador de ventas arriba // 2026-10-02: los datos se piden al abrir el panel
   const { data: filasVista = [], isLoading } = useVendedores(anio, panelAbierto);
 
   const filas = useMemo(() => {
@@ -88,12 +89,9 @@ export default function EquipoComercial({ anio, mes, sensible = false }) {
   const meta = isLoading ? 'cargando…' : <>{MESES_LARGO[mes - 1]} <Monto v={totales.mes} /> · YTD <Monto v={totales.ytd} /> · {filas.length} vendedores · {ETIQUETA.fact_neta}</>;
 
   return (
-    <Panel titulo="Equipo comercial" meta={panelAbierto ? meta : 'toca para ver vendedores y clientes'} plegable abiertoInicial={false} onToggle={(v) => { if (v) setPanelAbierto(true); }} padding="8px 10px 10px">
+    <Panel titulo="Equipo comercial" meta={panelAbierto ? meta : 'toca para ver vendedores y clientes'} plegable abiertoInicial onToggle={(v) => { if (v) setPanelAbierto(true); }} padding="8px 10px 10px">
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <div style={{ fontSize: 10.5, color: theme.textMuted }}>
-          Vendedor de cada renglón del ERP (<span style={{ fontFamily: TYPO.fontDisplay }}>v_medidas_ventas_vendedor_mes</span>) · fact. neta, piezas y clientes atendidos del mes · Δ YoY sobre el YTD.
-          {sensible ? ' El % MC se recalcula sobre el agregado, nunca se promedia.' : ''} Toca una fila para ver sus 12 meses y sus clientes principales.
-        </div>
+        <BuscadorVentas anio={anio} anios={[anio, anioPrev]} />
         {isLoading ? <Skeleton h={200} r={10} /> : (
           <TablaCompacta columnas={columnas} filas={filas} rowKey={(r) => r.key} totales={totales} dense maxHeight="56vh"
             orden={orden} onSort={onSort}

@@ -1,7 +1,7 @@
 // Panel · contenedor de sección (radio 12, hairline) con título, meta y acciones; plegable opcional.
 // `elevable`: al pasar el cursor toma la sombra ELEV.hover (para paneles clicables o destacados).
 // `onToggle(abierto)`: avisa al padre al plegar/desplegar (para montar contenido pesado sólo al abrir).
-import React, { useRef, useState } from 'react';
+import React, { useContext, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { useTheme } from '../../lib/themeContext';
 import { TYPO } from '../../lib/themeTokens';
@@ -10,8 +10,13 @@ import { elevation } from '../../lib/elevation';
 import { esTactil } from '../../lib/tactil';
 import { CabeCtx, useCabe } from './Monto';
 
+/** Estilo v5 (2026-12-09): dentro de `<SinLineasCtx.Provider value>` los paneles van sin borde, sin sombra y sin raya
+ * bajo el título: relleno suave y radio 22. La pantalla rehecha envuelve su contenido; el resto del dashboard no cambia. */
+export const SinLineasCtx = React.createContext(false);
+
 export default function Panel({ titulo, meta, acciones, children, plegable = false, abiertoInicial = true, elevable = false, padding = 'var(--dens-panel-pad, 10px 12px)', style, id, onToggle }) {
   const { theme } = useTheme();
+  const sinLineas = useContext(SinLineasCtx);
   const [abierto, setAbierto] = useState(abiertoInicial);
   const [hover, setHover] = useState(false);
   const open = plegable ? abierto : true;
@@ -21,11 +26,11 @@ export default function Panel({ titulo, meta, acciones, children, plegable = fal
   const alternar = () => { const n = !abierto; setAbierto(n); onToggle?.(n); };
   return (
     <div id={id} onMouseEnter={elevable ? () => setHover(true) : undefined} onMouseLeave={elevable ? () => setHover(false) : undefined}
-      style={{ background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 16, fontFamily: TYPO.fontText,
-        boxShadow: elevation(theme, elevable && hover ? 'hover' : 'tarjeta'), transition: `box-shadow ${DUR.state}ms ${EASE}`, ...style }}>
+      style={{ ...(sinLineas ? { background: 'rgba(120,120,128,0.12)', border: 0, borderRadius: 22 } : { background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 16 }), fontFamily: TYPO.fontText,
+        boxShadow: sinLineas ? 'none' : elevation(theme, elevable && hover ? 'hover' : 'tarjeta'), transition: `box-shadow ${DUR.state}ms ${EASE}`, ...style }}>
       {(titulo || acciones) && (
         <div ref={refCab} onClick={plegable ? alternar : undefined}
-          style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, padding: '10px 12px', cursor: plegable ? 'pointer' : 'default', borderBottom: open && children ? `1px solid ${theme.border}` : 'none' }}>
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, padding: '10px 12px', cursor: plegable ? 'pointer' : 'default', borderBottom: open && children && !sinLineas ? `1px solid ${theme.border}` : 'none' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: '1 1 auto' }}>
             {plegable && <ChevronDown size={13} style={{ color: theme.textMuted, transform: open ? 'rotate(0)' : 'rotate(-90deg)', transition: `transform ${DUR.state}ms ${EASE}` }} />}
             <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 12.5, fontWeight: 600, letterSpacing: '-0.01em', color: theme.text, whiteSpace: 'nowrap' }}>{titulo}</span>

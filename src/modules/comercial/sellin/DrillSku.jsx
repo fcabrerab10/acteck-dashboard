@@ -19,20 +19,24 @@ import { textoDisponibilidad, compartir, copiar, fechaCorta, precio as fmtPrecio
 import { marcaDeSku, normalizarMarca, toneMarca } from '../../../lib/marcas';
 import { tonoCobertura, etiquetaCobertura } from '../inventario/constantes';
 import { MESES, N, fmtInt, fmtMoneyShort, fmtPct, pctDelta, capitalizar, canalLabel, canalTone, roadmapTone, ultimosMeses, mesesCerrados } from './textos';
+const fmtPz = (n) => Math.round(Math.abs(Number(n) || 0)).toLocaleString('es-MX');
+
 function useDrillSku(sku) {
   return useQuery({
     queryKey: ['sellin_global', 'drill', sku],
     enabled: !!sku,
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {
-      const [fact, erp, inv, tr, pr] = await Promise.all([
+      const [fact, erp, inv, tr, pr, dev] = await Promise.all([
         fetchAll('facturacion_clientes', 'sku,cliente_nombre,cliente_key,canal,anio,mes,piezas,monto', (q) => q.eq('sku', sku)),
         cachedQuery(supabase.from('v_sellin_global_sku_mes_erp').select('anio,mes,fact_neta,venta_neta,contribucion,devoluciones,rmas,bonificaciones,piezas').eq('sku', sku)),
         cachedQuery(supabase.from('v_inventario_comercial').select('sku,disponible,inventario').eq('sku', sku).maybeSingle()),
         cachedQuery(supabase.from('v_transito_sku').select('sku,cantidad,eta_mas_cercana,embarques,embarques_detalle').eq('sku', sku).maybeSingle()),
         cachedQuery(supabase.from('v_estrategia_precios_lista').select('lista,moneda,precio,anio,mes').eq('sku', sku)),
+        // 5.0.23 · Fernando: devoluciones y notas de crédito en PIEZAS; la vista mensual sólo las trae en dinero.
+        cachedQuery(supabase.from('v_erp_ventas_buscar').select('anio,mes,instruccion,piezas').eq('articulo', sku).eq('movimiento_venta', 'Devolucion Venta')),
       ]);
-      return { fact: fact || [], erp: erp.data || [], inv: inv.data || null, tr: tr.data || null, precios: pr.data || [] };
+      return { fact: fact || [], erp: erp.data || [], inv: inv.data || null, tr: tr.data || null, precios: pr.data || [], dev: dev.data || [] };
     },
   });
 }
@@ -56,15 +60,20 @@ export default function DrillSku({ sku, info = {}, anio, anioPrev, mesActual, se
     const precioReal = ytd.pz > 0 ? ytd.m / ytd.pz : null;
     // MC % YTD (ERP)
     let fn = 0, contrib = 0;
-    const erpMes = Array.from({ length: 12 }, () => ({ dev: 0, rma: 0, bon: 0, fn: 0 }));
+    const erpMes = Array.from({ length: 12 }, () => ({ dev: 0, rma: 0, bon: 0, fn: 0, pz: 0, devPz: 0, rmaPz: 0 }));
     for (const r of erp) {
       if (r.anio !== anio) continue;
       const i = N(r.mes) - 1; if (i < 0 || i > 11) continue;
-      erpMes[i] = { dev: N(r.devoluciones), rma: N(r.rmas), bon: N(r.bonificaciones), fn: N(r.fact_neta) };
+      erpMes[i] = { ...erpMes[i], dev: N(r.devoluciones), rma: N(r.rmas), bon: N(r.bonificaciones), fn: N(r.fact_neta), pz: N(r.piezas) };
       if (r.mes <= mesActual) { fn += N(r.fact_neta); contrib += N(r.contribucion); }
     }
     const mc = fn ? (contrib / fn) * 100 : null;
-    const erpTot = erpMes.reduce((s, x) => ({ dev: s.dev + x.dev, rma: s.rma + x.rma, bon: s.bon + x.bon, fn: s.fn + x.fn }), { dev: 0, rma: 0, bon: 0, fn: 0 });
+    for (const r of (data?.dev || [])) {
+      if (N(r.anio) !== anio) continue;
+      const i = N(r.mes) - 1; if (i < 0 || i > 11) continue;
+      if (/nota credito/i.test(r.instruccion || '')) erpMes[i].rmaPz += Math.abs(N(r.piezas)); else erpMes[i].devPz += Math.abs(N(r.piezas));
+    }
+    const erpTot = erpMes.reduce((s, x) => ({ dev: s.dev + x.dev, rma: s.rma + x.rma, bon: s.bon + x.bon, fn: s.fn + x.fn, pz: s.pz + x.pz, devPz: s.devPz + x.devPz, rmaPz: s.rmaPz + x.rmaPz }), { dev: 0, rma: 0, bon: 0, fn: 0, pz: 0, devPz: 0, rmaPz: 0 });
     // Heatmap clientes × últimos 6 meses · Pareto 80 %
     const meses = ultimosMeses(6);
     const idx = new Map(meses.map((m, i) => [m.key, i]));
@@ -237,22 +246,22 @@ export default function DrillSku({ sku, info = {}, anio, anioPrev, mesActual, se
       </div>
 
       {/* Devoluciones · notas de crédito · bonificaciones por mes (ERP) */}
-      <Panel titulo={`Devoluciones · Notas de crédito · Bonificaciones ${anio}`} meta="ERP · montos del mes (sin IVA)" padding="0" plegable abiertoInicial={false}>
+      <Panel titulo={`Devoluciones · Notas de crédito ${anio}`} meta="piezas" padding="0" plegable abiertoInicial={false}>
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 0 }}>
             <thead><tr><th style={{ ...th, textAlign: 'left' }}>Concepto</th>{MESES.map((m) => <th key={m} style={th}>{m}</th>)}<th style={th}>Total</th></tr></thead>
             <tbody>
-              {[['Devoluciones', 'dev'], ['Notas de crédito', 'rma'], ['Bonificaciones', 'bon']].map(([lbl, k]) => (
+              {[['Devoluciones', 'devPz'], ['Notas de crédito', 'rmaPz']].map(([lbl, k]) => (
                 <tr key={k}>
                   <td style={{ ...td, textAlign: 'left', fontFamily: TYPO.fontText, fontWeight: 500 }}>{lbl}</td>
-                  {calc.erpMes.map((x, i) => <td key={i} style={{ ...td, color: x[k] ? (theme.red || '#FF3B30') : (theme.textSubtle || theme.textMuted) }}>{x[k] ? fmtMoneyShort(Math.abs(x[k])) : '—'}</td>)}
-                  <td style={{ ...td, fontWeight: 700, color: calc.erpTot[k] ? (theme.red || '#FF3B30') : theme.textMuted }}>{calc.erpTot[k] ? fmtMoneyShort(Math.abs(calc.erpTot[k])) : '—'}</td>
+                  {calc.erpMes.map((x, i) => <td key={i} style={{ ...td, color: x[k] ? (theme.red || '#FF3B30') : (theme.textSubtle || theme.textMuted) }}>{x[k] ? fmtPz(x[k]) : '—'}</td>)}
+                  <td style={{ ...td, fontWeight: 700, color: calc.erpTot[k] ? (theme.red || '#FF3B30') : theme.textMuted }}>{calc.erpTot[k] ? fmtPz(calc.erpTot[k]) : '—'}</td>
                 </tr>
               ))}
               <tr>
-                <td style={{ ...td, textAlign: 'left', fontFamily: TYPO.fontText, color: theme.textMuted, borderBottom: 0 }}>Fact. Neta</td>
-                {calc.erpMes.map((x, i) => <td key={i} style={{ ...td, color: theme.textMuted, borderBottom: 0 }}>{x.fn ? fmtMoneyShort(x.fn) : '—'}</td>)}
-                <td style={{ ...td, color: theme.textMuted, fontWeight: 600, borderBottom: 0 }} title={formatMXN(calc.erpTot.fn)}>{calc.erpTot.fn ? fmtMoneyShort(calc.erpTot.fn) : '—'}</td>
+                <td style={{ ...td, textAlign: 'left', fontFamily: TYPO.fontText, color: theme.textMuted, borderBottom: 0 }}>Piezas netas</td>
+                {calc.erpMes.map((x, i) => <td key={i} style={{ ...td, color: theme.textMuted, borderBottom: 0 }}>{x.pz ? fmtPz(x.pz) : '—'}</td>)}
+                <td style={{ ...td, color: theme.textMuted, fontWeight: 600, borderBottom: 0 }} >{calc.erpTot.pz ? fmtPz(calc.erpTot.pz) : '—'}</td>
               </tr>
             </tbody>
           </table>

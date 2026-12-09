@@ -24,13 +24,13 @@ import { cuotas as cuotasMedida, tooltip } from '../../lib/medidas';
 import { Hero, KpiCard, Pill, DeltaPill, Segmented, TablaCompacta, HeatCell, Panel, Boton, Cargando, toast, GraficaLineas, AccionesCabecera, ControlesCabecera, useEnCabecera, Monto } from '../../components/kit';
 import ExportMenu from '../../components/ExportMenu';
 import SinAcceso from '../../components/SinAcceso';
-import ComparadorPeriodos from './ComparadorPeriodos';
 import { textoResumenMesCanal, compartir, copiar } from '../../lib/whatsapp';
 import Buscador from './sellin/Buscador';
 import Filtros from './sellin/Filtros';
 import DrillSku from './sellin/DrillSku';
 import { marcaDeSku, normalizarMarca } from '../../lib/marcas';
-import ApoyoComercial from './sellin/ApoyoComercial';
+import { SinLineasCtx } from '../../components/kit/Panel';
+import { MontoAuto } from '../../components/kit/Monto';
 import EquipoComercial from './sellin/EquipoComercial';
 import { resumenSellIn } from './sellin/resumen';
 import { ventanasDesdeAnios, columnasVentana } from './sellout/skuAnual';
@@ -435,8 +435,15 @@ function SellInGlobal({ sensible }) {
     </div>
   );
 
+  // Estilo v5 (5.0.23): un recuadro grande y dentro tarjetas de relleno suave, sin líneas.
+  const tile = { background: 'rgba(120,120,128,0.12)', borderRadius: 22, padding: '13px 14px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 };
+  const tEti = { fontSize: 12, color: theme.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' };
+  const tNum = { fontFamily: TYPO.fontRounded || TYPO.fontDisplay, fontSize: 21, fontWeight: 700, lineHeight: 1.15, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' };
+  const tSub = { fontSize: 11.5, color: theme.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' };
+
   return (
-    <div ref={rootRef} data-stagger style={{ padding: '10px 6px', display: 'flex', flexDirection: 'column', gap: 10, background: theme.bg, color: theme.text, fontFamily: TYPO.fontText, minHeight: '100%' }}>
+    <SinLineasCtx.Provider value>
+    <div ref={rootRef} data-stagger style={{ margin: '6px 4px', padding: 16, borderRadius: 28, display: 'flex', flexDirection: 'column', gap: 12, background: theme.surface, color: theme.text, fontFamily: TYPO.fontText }}>
       {/* Período: Mes · YTD + mes (manda en hero, KPIs, composición y columnas de comparación) */}
       <div style={enCabecera ? { display: 'none' } : { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', padding: '0 2px' }}>
         <ControlesCabecera>
@@ -446,38 +453,39 @@ function SellInGlobal({ sensible }) {
         </ControlesCabecera>
       </div>
 
-      {/* Hero */}
-      <Hero eyebrow={`Dirección Comercial · Sell In consolidado · ${r.periodoLbl}`} titulo={frase}
-        sub={`Facturación de todos los clientes y canales (ERP) · cuota ${cuotas.fuente === 'cuotas_canales' ? 'anual TOTAL / 12' : 'Σ cuota ideal de los clientes'} · ${fmtInt(global.skusAnio)} SKUs con venta en ${anio}`}
-        stats={[
-          { k: etqPeriodo, medida: tooltip('fact_neta', modo === 'mes' ? 'mes' : `YTD ${anio}`), monto: r.cur.fact_neta, sub: r.cuotaPeriodo && r.pctCuota != null ? <>venta neta <Monto v={r.cur.venta_neta} chico /> · {r.pctCuota.toFixed(0)} % de cuota</> : `${fmtInt(r.cur.piezas)} pz`, color: r.pctCuota == null ? undefined : r.pctCuota >= 100 ? green : r.pctCuota < 60 ? orange : undefined },
-          { k: etqOtro, medida: tooltip('fact_neta', modo === 'mes' ? `YTD ${anio}` : 'mes'), monto: r.otro.fact_neta, sub: r.yoyOtro != null ? `${r.yoyOtro >= 0 ? '↑' : '↓'} ${Math.abs(r.yoyOtro).toFixed(1)} % vs ${anioPrev}` : `${fmtInt(r.otro.piezas)} pz`, color: r.yoyOtro == null ? undefined : r.yoyOtro >= 0 ? green : red },
-          { k: modo === 'mes' ? 'Cuota del mes' : 'Cuota a la fecha', medida: tooltip('cuota_venta'), monto: r.cuotaPeriodo || null, sub: r.cuotaPeriodo ? (!r.hayNeta ? 'venta neta sin cargar' : r.cur.venta_neta >= r.cuotaPeriodo ? <>superada por <Monto v={r.cur.venta_neta - r.cuotaPeriodo} chico /></> : <>faltan <Monto v={r.cuotaPeriodo - r.cur.venta_neta} chico /> de venta neta</>) : 'sin cuota cargada' },
-        ]}>
-        <div style={{ marginTop: 10, maxWidth: 460 }}>
-          <div style={{ position: 'relative', height: 5, borderRadius: 999, background: theme.mode === 'dark' ? 'rgba(29,29,31,0.16)' : 'rgba(245,245,247,0.18)', overflow: 'hidden' }}>
-            <div style={{ position: 'absolute', inset: '0 auto 0 0', width: `${Math.min(100, Math.max(0, r.pctCuota ?? 0))}%`, background: r.pctCuota == null ? theme.textMuted : r.pctCuota >= 100 ? green : r.pctCuota >= 85 ? blue : r.pctCuota >= 60 ? orange : red, borderRadius: 999, transition: 'width 600ms cubic-bezier(0.32,0.72,0,1)' }} />
-            {r.pctCuota != null && modo === 'mes' && enCurso && <div style={{ position: 'absolute', top: 0, bottom: 0, left: `${Math.min(100, (hoy.getDate() / diasMes) * 100)}%`, width: 1, background: theme.mode === 'dark' ? 'rgba(29,29,31,0.6)' : 'rgba(245,245,247,0.7)' }} title="Avance del calendario" />}
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
-            <Boton primario icon={Share2} onClick={onCompartirResumen} title="WhatsApp / compartir · sin datos sensibles">Compartir resumen de {MESES[mesActual - 1].toLowerCase()} por canal</Boton>
-            <Boton icon={Copy} onClick={onCopiarResumen} title="Copiar el resumen">Copiar</Boton>
-            <span style={{ fontSize: 10.5, color: theme.mode === 'dark' ? 'rgba(29,29,31,0.66)' : 'rgba(245,245,247,0.66)' }}>{canales.length} canales · {enCurso ? `día ${hoy.getDate()} de ${diasMes}` : 'mes cerrado'}</span>
-          </div>
+      {/* Cifras del período (v5): una protagonista con su barra de cuota y cuatro de apoyo */}
+      <div className="rej-cifras-v5" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.5fr) repeat(4, minmax(0, 1fr))', gap: 10 }}>
+        <div style={{ ...tile, background: theme.text, color: theme.bg }}>
+          <span style={{ ...tEti, color: 'inherit', opacity: 0.7 }}>Sell in · {modo === 'mes' ? MESES[mesActual - 1].toLowerCase() : 'año'}</span>
+          <span style={{ ...tNum, fontSize: 30 }}><MontoAuto v={r.cur.fact_neta} /></span>
+          {r.cuotaPeriodo ? <>
+            <div style={{ height: 6, borderRadius: 999, background: 'rgba(120,120,128,0.35)', overflow: 'hidden', margin: '4px 0 2px' }}>
+              <div style={{ height: '100%', width: `${Math.min(100, Math.max(0, r.pctCuota ?? 0))}%`, borderRadius: 999, background: r.pctCuota == null ? theme.textMuted : r.pctCuota >= 100 ? green : r.pctCuota >= 85 ? blue : r.pctCuota >= 60 ? orange : red }} />
+            </div>
+            <span style={{ ...tSub, color: 'inherit', opacity: 0.7 }}>{r.pctCuota != null ? `${r.pctCuota.toFixed(0)}% de cuota` : 'Cuota'} · <Monto v={r.cuotaPeriodo} chico /></span>
+          </> : <span style={{ ...tSub, color: 'inherit', opacity: 0.7 }}>sin cuota</span>}
         </div>
-      </Hero>
-
-      {/* KPIs del período */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8 }}>
-        <KpiCard medida={tooltip('pct_cuota_neta', modo === 'mes' ? undefined : 'YTD')} eyebrow={`Venta neta · ${etqPeriodo}`} badge={{ l: r.pctCuota != null ? `${r.pctCuota.toFixed(0)} % cuota` : 'sin cuota', tone: tonoPct(r.pctCuota) }} monto={r.hayNeta ? r.cur.venta_neta : r.cur.fact_neta} bigSmall={r.cuotaPeriodo ? <>/ <Monto v={r.cuotaPeriodo} chico /></> : undefined} sub={<>facturado <Monto v={r.cur.fact_neta} /> · {fmtInt(r.cur.piezas)} piezas</>} progress={r.pctCuota ?? undefined} />
-        <KpiCard medida={tooltip('pct_cuota_neta', modo === 'mes' ? 'YTD' : undefined)} eyebrow={`Venta neta · ${etqOtro}`} badge={{ l: r.pctOtro != null ? `${r.pctOtro.toFixed(0)} % cuota` : 'sin cuota', tone: tonoPct(r.pctOtro) }} monto={r.hayNeta ? r.otro.venta_neta : r.otro.fact_neta} bigSmall={r.cuotaOtro ? <>/ <Monto v={r.cuotaOtro} chico /></> : undefined} sub={<>facturado <Monto v={r.otro.fact_neta} /> · {fmtInt(r.otro.piezas)} piezas{modo === 'mes' ? ` · ${fmtInt(global.skusAnio)} SKUs` : ''}</>} progress={r.pctOtro ?? undefined} />
-        <KpiCard eyebrow={`${modo === 'mes' ? mesLargo : `YTD ${anio}`} ${yoyLbl} · YoY`} badge={r.yoy != null ? { l: `${r.yoy >= 0 ? '↑' : '↓'} ${Math.abs(r.yoy).toFixed(1)} %`, tone: r.yoy >= 0 ? 'green' : 'red' } : undefined} monto={r.cur.fact_neta} bigSmall={<>vs <Monto v={r.prevComparable} chico /></>} bigColor={r.yoy == null ? undefined : r.yoy >= 0 ? green : red}
-          sub={r.piezasPrevComparable ? `${r.cur.piezas >= r.piezasPrevComparable ? '↑' : '↓'} ${fmtInt(Math.abs(r.cur.piezas - r.piezasPrevComparable))} pz ${yoyLbl}` : `${fmtInt(r.cur.piezas)} pz`} />
-        <KpiCard eyebrow={`${MESES[mesActual - 1]} vs ${momLabel} · MoM`} badge={mom != null ? { l: `${mom >= 0 ? '↑' : '↓'} ${Math.abs(mom).toFixed(1)} %`, tone: mom >= 0 ? 'green' : 'red' } : undefined} monto={mtd} bigSmall={<>vs <Monto v={momPrev} chico /></>} bigColor={mom == null ? undefined : mom >= 0 ? green : red} sub={momPzPrev ? `${mtdPz >= momPzPrev ? '↑' : '↓'} ${fmtInt(Math.abs(mtdPz - momPzPrev))} pz${enCurso ? ' · mes completo vs parcial' : ''}` : `${fmtInt(mtdPz)} pz`} />
+        <div style={tile}>
+          <span style={tEti}>{modo === 'mes' ? 'Año' : MESES[mesActual - 1]}</span>
+          <span style={tNum}><MontoAuto v={r.otro.fact_neta} /></span>
+          <span style={tSub}>{r.pctOtro != null ? `${r.pctOtro.toFixed(0)}% de cuota` : `${fmtInt(r.otro.piezas)} pz`}</span>
+        </div>
+        <div style={tile}>
+          <span style={tEti}>Mes pasado</span>
+          <span style={tNum}><MontoAuto v={momPrev} /></span>
+          <span style={{ ...tSub, color: mom == null ? theme.textMuted : mom >= 0 ? green : red }}>{mom != null ? `${mom >= 0 ? '+' : '−'}${Math.abs(mom).toFixed(0)}%` : momLabel}</span>
+        </div>
+        <div style={tile}>
+          <span style={tEti}>{modo === 'mes' ? `${MESES[mesActual - 1]} ${anioPrev}` : anioPrev}</span>
+          <span style={tNum}><MontoAuto v={r.prevComparable} /></span>
+          <span style={{ ...tSub, color: r.yoy == null ? theme.textMuted : r.yoy >= 0 ? green : red }}>{r.yoy != null ? `${r.yoy >= 0 ? '+' : '−'}${Math.abs(r.yoy).toFixed(1)}%` : '—'}</span>
+        </div>
+        <div style={tile}>
+          <span style={tEti}>Piezas</span>
+          <span style={tNum}>{fmtInt(r.cur.piezas)}</span>
+          <span style={tSub}>{r.piezasPrevComparable ? `${anioPrev} ${fmtInt(r.piezasPrevComparable)}` : ' '}</span>
+        </div>
       </div>
-
-      {/* Comparador de periodos */}
-      <ComparadorPeriodos clienteKey={null} ocultarSensible={!sensible} />
 
       {/* Evolución mensual + composición por familia */}
       <Panel titulo="Evolución mensual" meta={`${anio} vs ${anioPrev} · monto facturado${familiaSel ? ` · familia ${familiaSel}` : ''}`}
@@ -486,7 +494,7 @@ function SellInGlobal({ sensible }) {
           <GraficaLineas datos={chartData.map((d) => ({ x: d.mes, act: d.act, prev: d.prev, cuota: d.cuota }))}
             series={[{ key: 'act', label: String(anio), tipo: 'principal' }, { key: 'prev', label: String(anioPrev), tipo: 'anterior' }, ...(cuotas.anual > 0 && !familiaSel ? [{ key: 'cuota', label: 'Cuota', tipo: 'cuota' }] : [])]}
             formato={fmtMoneyShort} alto={210} mesActivo={mesActual - 1} />
-          <div style={{ borderLeft: `1px solid ${theme.divider || theme.border}`, paddingLeft: 18, minWidth: 0 }}>
+          <div style={{ minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 6 }}>
               <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 12, fontWeight: 600, color: theme.text }}>Composición por familia · {modo === 'mes' ? MESES[mesActual - 1] : 'YTD'}</span>
               <span style={{ fontSize: 10, color: theme.textMuted }}>{familias.length} · clic filtra</span>
@@ -546,8 +554,8 @@ function SellInGlobal({ sensible }) {
       </Panel>
 
       {/* Lo que ya estaba en erp_ventas y no se veía: el apoyo por concepto y el equipo comercial */}
-      <ApoyoComercial anio={anio} mes={mesActual} />
       <EquipoComercial anio={anio} mes={mesActual} sensible={sensible} />
     </div>
+    </SinLineasCtx.Provider>
   );
 }
