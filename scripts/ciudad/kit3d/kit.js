@@ -3095,7 +3095,7 @@ export function kit(E, T, raiz) {
   // 5 andenes con cortina y rampa niveladora, 5 hileras dobles de racks con tarimas, recibo y embarque con tarimas
   // emplayadas, mesas de empaque con báscula, oficina de vidrio, carga de montacargas y cuadrilla con chaleco.
   function almacenActeck({ x = 0, z = 0, ry = 0, p = raiz, r = semilla(77) } = {}) {
-    const g = grupo(x, 0, z, ry, p), W = 48, D = 30, PISO = 0xcfc8b8, MURO = 0xe6e0d2, AMA = 0xf2c23a, VERDE = 0x5f9a4a, PROD = [ROJO, 0x2b2b2e, 0xf4f1ea, ROJO, 0xc49a64];
+    const g = grupo(x, 0, z, ry, p), areas = [], puestos = [], W = 48, D = 30, PISO = 0xcfc8b8, MURO = 0xe6e0d2, AMA = 0xf2c23a, VERDE = 0x5f9a4a, PROD = [ROJO, 0x2b2b2e, 0xf4f1ea, ROJO, 0xc49a64];
     // patio exterior, piso de concreto con juntas y franjas
     caja(W + 34, .06, D + 14, 0x8d8a83, 9, -.06, 0, g, LS);
     caja(W, .1, D, PISO, 0, 0, 0, g, LS);
@@ -3140,24 +3140,34 @@ export function kit(E, T, raiz) {
       caja(2.4, .9, 1, 0x9a7a5a, 10.2, 0, zk, g, LS); caja(2.5, .05, 1.1, 0xe9e2d4, 10.2, .9, zk, g, LS);
       caja(.5, .08, .5, 0x55585e, 9.5, .95, zk, g, LS); caja(.4, .3, .04, 0x2b2d33, 10.9, .95, zk - .35, g, LS); caja(.36, .24, .01, 0x76b6dc, 10.9, .98, zk - .33, g, LS);
       cajaCarton(10.4, .95, zk + .1, .45, g); rolloCarton(11.6, .95, zk + .3, g, { R: .12, L: .45, acostado: true, c: 0xe8eef2 });
-      personaMW({ x: 10.2, z: zk + .85, ry: Math.PI, i: 20 + k, atuendo: 9, pose: k % 2 ? 'caja' : 'parado', p: g });
     }
     // oficina del almacén (vidrio) en la esquina
     caja(7, .12, 5, 0xe9e2d4, -19.5, .1, 12, g, LS);
     [[-19.5, 9.5, 7, .1], [-16, 12, .1, 5]].forEach(([a, b, w, d]) => { caja(w, 1.2, d, 0x9ec3d6, a, .1, b, g, { liso: true, vidrio: true }); caja(w, .08, d, 0x5a5d63, a, 1.3, b, g, LS); });
     T.escritorio(-20.5, 12.6, 0, g); T.escritorio(-18, 12.6, 0, g); T.silla(-20.5, 13.4, 0, 0x2b2d33, g); T.silla(-18, 13.4, 0, 0x2b2d33, g);
-    personaMW({ x: -20.5, z: 13.3, ry: Math.PI, i: 31, atuendo: 0, logo: true, pose: 'sentado', p: g }); personaMW({ x: -17.6, z: 11, ry: -.6, i: 32, atuendo: 0, logo: true, pose: 'telefono', p: g });
     T.letrero('CEDIS acteck.', 3.6, .7, -19.5, 1.5, 9.45, 0, g, { fondo: '#3a3c42', color: '#ffffff' });
     // carga de montacargas: 2 estacionados con su cargador
     [-11, -7].forEach((a, i) => { caja(2.6, .006, 3.4, AMA, a, .1, 12.4, g, LS); T.montacargas(a, 12.4, Math.PI, false, g); caja(.6, 1.2, .4, 0x3a3c42, a, .1, 14.4, g, LS); caja(.3, .2, .02, i ? 0x3f8a33 : 0xe3a13a, a, .9, 14.19, g, LS); });
     // montacargas trabajando y cuadrilla
     T.montacargas(-3, -7.6, -Math.PI / 2, true, g); T.montacargas(13.5, -8.5, Math.PI, true, g); T.montacargas(4, 9.6, Math.PI / 2, true, g);
-    [[-8, -3, 1.2, 'camina'], [-14, 6.4, 0, 'caja'], [17, -6.5, 2.4, 'camina'], [15, 6, -1, 'caja'], [2, 1.5, .5, 'camina'], [19.5, 10, -1.6, 'senala'], [-1, 11.5, 3, 'camina']].forEach(([a, b, rr, pose], i) => personaMW({ x: a, z: b, ry: rr, i: 40 + i, atuendo: 9, peinado: i % 8, gorra: i % 3 === 0, pose, p: g }));
     // patín hidráulico con tarima, extintores y botes
     tarima(1, .1, -2, g); caja(.6, .9, .1, 0x3a3c42, 1, .1, -2.7, g, LS); for (let k = 0; k < 4; k++) caja(.55, .42, .55, ROJO, .72 + (k % 2) * .56, .25, -2.28 + Math.floor(k / 2) * .56, g, LS);
     [[-23.5, -10], [-23.5, 4], [23.4, -14]].forEach(([a, b]) => { cil(.13, .13, .55, 0xd8432c, a, .1, b, g); caja(.45, .2, .05, 0xd8432c, a, 1.2, b, g, LS); });
     [[8.6, 13.8, 0x2f6db0], [9.3, 13.8, 0x3f8a33]].forEach(([a, b, c]) => cil(.3, .27, .8, c, a, .1, b, g));
-    return g;
+    // zonas tocables (rectángulos en el suelo) y puestos de los almacenistas, para la vista pintada (Etapa 11)
+    areas.push({ id: 'racks', grupo: 'direccionComercial', titulo: 'Racks · Inventario', paginas: ['inventarioGlobal'], rect: [-22.6, -13.4, 5.8, 10.2] });
+    areas.push({ id: 'recibo', grupo: 'clientesPropios', titulo: 'Recibo', paginas: ['forecastReservas'], rect: [12.2, -14.8, 21.4, -6.6] });
+    areas.push({ id: 'empaque', grupo: 'clientesPropios', titulo: 'Empaque', paginas: ['ordenesCompra'], rect: [8.4, -7.2, 12.2, 6.6] });
+    areas.push({ id: 'embarque', grupo: 'clientesPropios', titulo: 'Embarque', paginas: ['ordenesCompra'], rect: [12.2, 1.6, 21.4, 9.6] });
+    areas.push({ id: 'andenes', grupo: 'clientesPropios', titulo: 'Andenes', paginas: ['ordenesCompra'], rect: [21.4, -14.8, 40, 14.8] });
+    areas.push({ id: 'oficinaCedis', grupo: 'direccionComercial', titulo: 'Oficina del CEDIS', paginas: ['inventarioGlobal'], rect: [-23.8, 9.4, -15.8, 14.8] });
+    for (let k = 0; k < 4; k++) puestos.push({ area: 'empaque', x: 10.2, z: -6 + k * 3.2 + .85, ry: Math.PI });
+    puestos.push({ area: 'oficinaCedis', x: -20.5, z: 13.3, ry: Math.PI }, { area: 'oficinaCedis', x: -17.6, z: 11, ry: -.6 });
+    [[-8, -3.2], [-14, 6.4], [17, -6.5], [15, 6], [2, 1.5], [19.5, 10], [-1, 11.5], [-4, -10.5], [0, 3.6]].forEach(([px2, pz]) => puestos.push({ area: 'almacen', x: px2, z: pz, ry: 0 }));
+    // rutas de los montacargas (vueltas por los pasillos y de recibo a embarque), en el suelo
+    const rutas = [0, 1, 2].map((f) => { const za = -12.2 + f * 4.6 + 2.93; return [[14, -9 + f * 2], [7.2, za], [-21, za], [-21, za + .01], [7.2, za + .02], [14, -9 + f * 2 + .01]]; });
+    rutas.push([[13.5, -10], [13.5, 4], [18, 4], [18, -10], [13.5, -10.01]]);
+    return { g, areas, puestos, rutas };
   }
 
   // ── Oficina Acteck = el dashboard hecho lugar (Etapa 11 · 2026-12-08) ─────────────────────────────────────────────

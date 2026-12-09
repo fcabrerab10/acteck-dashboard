@@ -27,20 +27,30 @@ export const AREAS_OFICINA = {
   axonMexico:         { tipo: 'area',    pagina: 'axonMexico',        sub: 'Axon de México' },
 };
 
+// CEDIS por dentro (Etapa 11, mismo método): cada zona del almacén abre la sección que le corresponde.
+export const AREAS_CEDIS = {
+  racks:        { tipo: 'cedis', pagina: 'inventarioGlobal', sub: 'Inventario en el CEDIS' },
+  recibo:       { tipo: 'torre', pagina: 'forecastReservas', sub: 'Mercancía que llega: arribos y compras' },
+  empaque:      { tipo: 'area', area: 'tracking', pagina: 'ordenesCompra', sub: 'Pedidos surtiéndose y empacándose' },
+  embarque:     { tipo: 'area', area: 'tracking', pagina: 'ordenesCompra', sub: 'Pedidos listos para salir' },
+  andenes:      { tipo: 'area', area: 'tracking', pagina: 'ordenesCompra', sub: 'Camiones cargando y saliendo' },
+  oficinaCedis: { tipo: 'cedis', pagina: 'inventarioGlobal', sub: 'Control del CEDIS' },
+};
+
 // Color de cada grupo, el mismo del menú del dashboard (arbol.js)
 export const COLOR_GRUPO = { cabina: '#007AFF', direccionGeneral: '#5856D6', direccionComercial: '#00A3B4', clientesPropios: '#34C759', interno: '#AF52DE', axon: '#FF9500' };
 export const NOMBRE_GRUPO = { cabina: 'Cabina', direccionGeneral: 'Dirección General', direccionComercial: 'Dirección Comercial', clientesPropios: 'Clientes propios', interno: 'Interno', axon: 'Axon' };
 
 // Áreas tocables del JSON (las que tienen sección); los rectángulos de grupo (sin páginas) sólo dan el color del piso.
-export function areasTocables(datos) {
-  return (Array.isArray(datos?.areas) ? datos.areas : []).filter((a) => a && AREAS_OFICINA[a.id] && Array.isArray(a.poligono) && a.poligono.length >= 3);
+export function areasTocables(datos, defs = AREAS_OFICINA) {
+  return (Array.isArray(datos?.areas) ? datos.areas : []).filter((a) => a && defs[a.id] && Array.isArray(a.poligono) && a.poligono.length >= 3);
 }
 
 // Tag de la tarjeta de un área (lo que se le pasa a onTag / tarjetaDe)
-export function tagArea(area) {
-  const def = AREAS_OFICINA[area?.id];
+export function tagArea(area, defs = AREAS_OFICINA) {
+  const def = defs[area?.id];
   if (!def) return null;
-  return { tipo: def.tipo, area: area.id, titulo: area.titulo, sub: def.sub, pagina: def.pagina, grupo: area.grupo };
+  return { tipo: def.tipo, area: def.area || area.id, titulo: area.titulo, sub: def.sub, pagina: def.pagina, grupo: area.grupo };
 }
 
 // Las áreas que ve un perfil: sólo las de secciones que puede abrir (si no hay función de permisos, todas)
@@ -89,4 +99,9 @@ export function sentarPersonas(personas, datos) {
     out.push({ persona, x: p.px[0], y: p.px[1], estado, area: p.area });
   }
   return out;
+}
+
+// Almacenistas del CEDIS: uno en cada puesto (no hay lista de personas del almacén en el dashboard; son ambiente)
+export function almacenistas(datos) {
+  return (Array.isArray(datos?.puestos) ? datos.puestos : []).filter((p) => Array.isArray(p?.px)).map((p, i) => ({ persona: { id: `alm${i}`, nombre: p.area === 'oficinaCedis' ? 'Control del CEDIS' : 'Almacenista' }, x: p.px[0], y: p.px[1], estado: 'disponible', area: p.area, tipo: p.area === 'oficinaCedis' ? 'acteck0' : i % 2 ? 'almacen1' : 'almacen0' }));
 }

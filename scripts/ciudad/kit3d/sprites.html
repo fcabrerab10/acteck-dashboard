@@ -21,6 +21,7 @@ const P = {
   torton: (T, K) => K.camionCarga(0, 0, 0, undefined, { tipo: 'torton', c: 0xc9402e }),
   camioneta: (T, K) => K.camionetaActeck({}),
   micro: (T, K) => K.microbus(0, 0, 0),
+  montacargas: (T) => T.montacargas(0, 0, 0, true),
   taxi: (T, K) => K.taxi(0, 0, 0),
   ...Object.fromEntries(COCHES.map((c, i) => ['coche' + i, (T) => T.carro(0, 0, 0, c, i % 3 === 2 ? 'pickup' : undefined)])),
 };
@@ -33,6 +34,7 @@ const GENTE = {
 const q = new URLSearchParams(location.search), solo = q.get('solo');
 const tareas = [];
 if (!SOLO_GENTE) for (const t of Object.keys(P)) for (let k = 0; k < 8; k++) tareas.push({ t, k, f: null });
+else for (let k = 0; k < 8; k++) tareas.push({ t: 'montacargas', k, f: null });
 for (const t of Object.keys(GENTE)) for (let k = 0; k < 8; k++) for (const f of [1, -1]) tareas.push({ t, k, f });
 const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.shadowMap.enabled = false;
 const indice = {};
