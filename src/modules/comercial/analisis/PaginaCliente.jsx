@@ -149,15 +149,15 @@ export function Productos({ detalle, skuSO, inventario, rd, anio, mesMax, cuenta
     <div style={{ background: RELLENO, borderRadius: 22, padding: '12px 6px 8px', minWidth: 0 }}>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', padding: '0 8px 8px' }}>
         <b style={{ fontSize: 14 }}>Productos</b>
-        {cuenta && <MenuFiltro titulo="Mostrar" opciones={VER} valor={verSel} onElegir={(v) => { setVer(v); setOrden(v === 'so' ? 'totSo' : 'totSi'); }} />}
-        <MenuFiltro titulo="Ver en" opciones={UNIDADES} valor={unidad} onElegir={setUnidad} />
-        <MenuFiltro titulo="Meses" opciones={VENTANAS} valor={nMeses} onElegir={setNMeses} />
-        {categorias.length > 1 && <MenuFiltro titulo="Categoría" opciones={[{ id: '', label: 'Todas las categorías' }, ...categorias.map((c) => ({ id: c, label: c }))]} valor={categoria} onElegir={setCategoria} />}
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: theme.surface, borderRadius: 999, height: 28, padding: '0 10px', width: 190, boxSizing: 'border-box' }}>
           <Search size={12} style={{ color: theme.textMuted }} />
           <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar producto" style={{ flex: 1, minWidth: 0, border: 0, outline: 'none', background: 'transparent', fontSize: 12, color: theme.text, fontFamily: 'inherit' }} />
           {busca && <button type="button" onClick={() => setBusca('')} style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', color: theme.textMuted, display: 'inline-flex' }}><X size={12} /></button>}
         </span>
+        {cuenta && <MenuFiltro titulo="Mostrar" opciones={VER} valor={verSel} onElegir={(v) => { setVer(v); setOrden(v === 'so' ? 'totSo' : 'totSi'); }} />}
+        <MenuFiltro titulo="Ver en" opciones={UNIDADES} valor={unidad} onElegir={setUnidad} />
+        <MenuFiltro titulo="Meses" opciones={VENTANAS} valor={nMeses} onElegir={setNMeses} />
+        {categorias.length > 1 && <MenuFiltro titulo="Categoría" opciones={[{ id: '', label: 'Todas las categorías' }, ...categorias.map((c) => ({ id: c, label: c }))]} valor={categoria} onElegir={setCategoria} />}
         {ver !== 'si' && (
           <span style={{ marginLeft: 'auto', display: 'inline-flex', gap: 8, alignItems: 'center', fontSize: 11, color: theme.textMuted }}>
             SO/SI <Punto color={theme.green}>≥ 50%</Punto><Punto color={theme.orange}>&lt; 50%</Punto><Punto color={theme.red}>&lt; 25%</Punto>
