@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Oficina dashboard</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>body{margin:0;font:14px system-ui;background:#222;color:#eee}img{max-width:100%}</style></head>
+<body><p id="estado">renderizando…</p><img id="vista" alt="">
+<script type="module">
+// Oficina Acteck = dashboard (Etapa 11): render limpio para pintar + zonas tocables y puestos en pixeles de la imagen.
+// Guarda .ciudad-proto/ia/render/oficina_dash.png y oficina_dash.json. ?px=60 pixeles por metro (en pantalla).
+import * as THREE from 'three';
+import { ESTILOS } from './estilos.js';
+import { taller } from './modelos.js';
+import { kit } from './kit.js';
+import { montar, DIRC } from './motor.js';
+const q = new URLSearchParams(location.search), PXM = +(q.get('px') || 60), E = { ...ESTILOS.find((e) => e.id === 'mini') }; E.post = null;
+let res = null;
+const { s, raiz } = montar(E, (r) => { const T = taller(E, r), K = kit(E, T, r); res = K.oficinaDashboard({}); return { centro: [0, 0, 0], v: 30, anim: [] }; });
+s.background = new THREE.Color(0xd6c8b0);
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 900); cam.position.copy(DIRC).multiplyScalar(400); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
+const inv = cam.matrixWorldInverse.copy(cam.matrixWorld).invert(), b = new THREE.Box3().setFromObject(raiz);
+let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+for (const cx of [b.min.x, b.max.x]) for (const cy of [b.min.y, b.max.y]) for (const cz of [b.min.z, b.max.z]) { const v = new THREE.Vector3(cx, cy, cz).applyMatrix4(inv); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
+const m = 1.5; x0 -= m; x1 += m; y0 -= m; y1 += m; Object.assign(cam, { left: x0, right: x1, top: y1, bottom: y0 }); cam.updateProjectionMatrix();
+const W = Math.round((x1 - x0) * PXM), H = Math.round((y1 - y0) * PXM);
+s.traverse((o) => { if (o.isDirectionalLight && o.castShadow) { o.shadow.mapSize.set(8192, 8192); Object.assign(o.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40 }); o.shadow.camera.updateProjectionMatrix(); } });
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.setPixelRatio(1); R.setSize(W, H, false);
+R.render(s, cam);
+const px = (X, Y, Z) => { const v = new THREE.Vector3(X, Y, Z).applyMatrix4(inv); return [+((v.x - x0) * PXM).toFixed(1), +((y1 - v.y) * PXM).toFixed(1)]; };
+const datos = { ancho: W, alto: H, pxm: PXM,
+  areas: res.areas.map((a) => { const [ax, az, bx, bz] = a.rect; return { ...a, poligono: [px(ax, .05, az), px(bx, .05, az), px(bx, .05, bz), px(ax, .05, bz)], etiqueta: px((ax + bx) / 2, 2.8, (az + bz) / 2) }; }),
+  puestos: res.puestos.map((p) => ({ ...p, px: px(p.x, 0, p.z) })) };
+const blob = await new Promise((ok) => R.domElement.toBlob(ok, 'image/png'));
+await fetch('/guardar?nombre=oficina_dash.png', { method: 'POST', body: blob });
+await fetch('/guardar?nombre=oficina_dash.json', { method: 'POST', body: JSON.stringify(datos) });
+document.getElementById('vista').src = URL.createObjectURL(blob);
+document.getElementById('estado').textContent = `listo ${W}×${H} · ${datos.areas.length} áreas · ${datos.puestos.length} puestos`;
+</script></body></html>
