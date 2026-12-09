@@ -11,7 +11,7 @@ import { Ahora } from '../agenda5/Hoy';
 import { cronometro } from '../agenda5/datos';
 import { fmtMin } from '../agenda5/calculo';
 import { nombreClienteAgenda } from '../agenda5/base/etiquetas';
-import { estadoDelDia, fraseDia, delegadas, sumarDiasIso } from './calculo';
+import { estadoDelDia, fraseDia, delegadas, recibidas, sumarDiasIso } from './calculo';
 import { accionItem, cerrarDiaV6, useMovidas, organizadoHoy } from './datos';
 import { FilaRapida, MovidasHoy, TarjetaInversa, BotonInv, fechaCorta, primerNombre } from './piezas';
 
@@ -36,7 +36,12 @@ export default function Hoy6({ d, uid, propietario, personasPorId, puedeEditar, 
     const lim = sumarDiasIso(hoyIso, 7);
     return (d.items || []).filter((it) => (it.estado === 'abierta' || it.estado === 'arrastrada') && ((it.responsables || []).includes(propietario) || (!(it.responsables || []).length && it.propietario === propietario)) && it.cuando && it.cuando > hoyIso && it.cuando <= lim).sort((a, b) => a.cuando.localeCompare(b.cuando) || (a.hora || '99').localeCompare(b.hora || '99')).slice(0, 8);
   }, [d.items, propietario, hoyIso]);
-  const lista = useMemo(() => [...e.quedo, ...e.h.deHoy], [e.quedo, e.h.deHoy]);
+  // Te mandaron (5.0.21): lo abierto que otra persona te asignó va en su propia sección, con quién y cuándo; no se repite abajo.
+  const teMandaron = useMemo(() => recibidas(d.items, propietario, { personasPorId }), [d.items, propietario, personasPorId]);
+  const idsMandados = useMemo(() => new Set(teMandaron.map((it) => it.id)), [teMandaron]);
+  const quedo = useMemo(() => e.quedo.filter((it) => !idsMandados.has(it.id)), [e.quedo, idsMandados]);
+  const deHoy = useMemo(() => e.h.deHoy.filter((it) => !idsMandados.has(it.id)), [e.h.deHoy, idsMandados]);
+  const lista = useMemo(() => [...quedo, ...deHoy], [quedo, deHoy]);
 
   // Teclado: ↑↓ H M ↵ Esc
   const [sel, setSel] = useState(-1);
@@ -67,7 +72,7 @@ export default function Hoy6({ d, uid, propietario, personasPorId, puedeEditar, 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }} data-hoy6>
       <Titulo meta={meta} acciones={<div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-        {puedeEditar && e.fase !== 'cerrado' && e.fase !== 'organizar' && <Pill size="sm" tone="gray" style={{ cursor: 'pointer' }} onClick={organizar}>Reorganizar</Pill>}
+        {puedeEditar && e.fase !== 'cerrado' && e.fase !== 'organizar' && <Pill size="sm" tone="gray" style={{ cursor: 'pointer' }} onClick={organizar}>Acomodar</Pill>}
         {puedeEditar && <Pill size="sm" tone="blue" style={{ cursor: 'pointer' }} onClick={onCapturar}>+ Nuevo (N)</Pill>}
       </div>}>Hoy</Titulo>
 
@@ -76,7 +81,7 @@ export default function Hoy6({ d, uid, propietario, personasPorId, puedeEditar, 
         <TarjetaInversa eyebrow="Antes de empezar">
           <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 19, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.2 }}>{fraseDia(e, nombre)}</div>
           <div style={{ fontSize: 12.5, opacity: 0.7 }}>{e.ayerSinCerrar ? `${fechaCorta(e.ayerIso)} quedó sin cerrar (${e.ayer.hechas} de ${e.ayer.total}). ` : ''}{e.h.reunionesHoy.length ? `${e.h.reunionesHoy.length} reunión${e.h.reunionesHoy.length === 1 ? '' : 'es'} hoy.` : ''}</div>
-          {puedeEditar && <div style={{ display: 'flex', gap: 6 }}><BotonInv primario onClick={organizar}>Organizar mi día</BotonInv></div>}
+          {puedeEditar && <div style={{ display: 'flex', gap: 6 }}><BotonInv primario onClick={organizar}>Acomodar</BotonInv></div>}
         </TarjetaInversa>
       )}
       {e.fase === 'trabajar' && <Ahora h={e.h} hoyIso={hoyIso} puedeEditar={puedeEditar} onAbrirItem={onAbrirItem} onAbrirReunion={onAbrirReunion} onToggle={toggle} onCrono={crono} />}
@@ -89,13 +94,19 @@ export default function Hoy6({ d, uid, propietario, personasPorId, puedeEditar, 
         </TarjetaInversa>
       )}
 
+      {teMandaron.length > 0 && (
+        <div data-te-mandaron><Seccion meta={`${teMandaron.length}`}>Te mandaron</Seccion>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>{teMandaron.map((it) => fila(it, -2, { mostrarFecha: true, extra: <Pill size="xs" tone="blue">{`${primerNombre(it.de) || 'Alguien'} · ${fechaCorta(String(it.created_at || '').slice(0, 10))}`}</Pill> }))}</div>
+        </div>
+      )}
+
       {/* Tu día */}
-      {e.quedo.length > 0 && <div><Seccion meta={`${e.quedo.length}`}>De antes</Seccion><div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>{e.quedo.map((it, k) => fila(it, k, { mostrarFecha: true }))}</div></div>}
+      {quedo.length > 0 && <div><Seccion meta={`${quedo.length}`}>De antes</Seccion><div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>{quedo.map((it, k) => fila(it, k, { mostrarFecha: true }))}</div></div>}
       <div>
-        <Seccion meta={`${e.h.deHoy.length} abiertas · ${e.h.hechasHoy.length} hechas`}>Tu día</Seccion>
-        {e.h.deHoy.length === 0 && e.h.hechasHoy.length === 0 && <div style={{ padding: '18px 12px', textAlign: 'center', color: theme.textMuted, fontSize: 13 }}>Nada para hoy todavía. {puedeEditar ? 'Pulsa N y escribe como hablas.' : ''}</div>}
+        <Seccion meta={`${deHoy.length} abiertas · ${e.h.hechasHoy.length} hechas`}>Tu día</Seccion>
+        {deHoy.length === 0 && e.h.hechasHoy.length === 0 && <div style={{ padding: '18px 12px', textAlign: 'center', color: theme.textMuted, fontSize: 13 }}>Nada para hoy todavía. {puedeEditar ? 'Pulsa N y escribe como hablas.' : ''}</div>}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          {e.h.deHoy.map((it, k) => fila(it, e.quedo.length + k))}
+          {deHoy.map((it, k) => fila(it, quedo.length + k))}
           {/* Lo hecho ya no se lista aquí: vive en «Lo que hice» (5.0.3) para que Hoy sólo traiga lo pendiente. */}
           {e.h.hechasHoy.length > 0 && <button type="button" onClick={() => onIrA?.('hecho')} style={{ alignSelf: 'flex-start', marginTop: 6, border: 0, borderRadius: 999, padding: '7px 14px', background: 'rgba(120,120,128,0.12)', color: theme.textMuted, fontFamily: TYPO.fontText, fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}>✓ {e.h.hechasHoy.length} {e.h.hechasHoy.length === 1 ? 'hecha' : 'hechas'} hoy · Ver</button>}
         </div>

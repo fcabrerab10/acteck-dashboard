@@ -37,8 +37,32 @@ export function estadoDelDia({ items = [], uid, hoy = new Date(), horas = HORAS_
   const quedo = h.deAyer.slice().sort((a, b) => String(a.cuando || a.fecha_limite || '').localeCompare(String(b.cuando || b.fecha_limite || '')));
   const total = h.deHoy.length + h.hechasHoy.length;
   const avance = { hechas: h.hechasHoy.length, total, pct: total ? Math.round((h.hechasHoy.length / total) * 100) : 0 };
-  const fase = cerradoHoy ? 'cerrado' : momento === 'cierre' ? 'cierre' : (!organizadoHoy && (momento === 'antes' || momento === 'trabajar') && !regHoy?.organizado_at) ? 'organizar' : 'trabajar';
+  // 5.0.21: «organizar» sólo cuando hay atrasados que acomodar; sin ellos el día arranca directo.
+  const fase = cerradoHoy ? 'cerrado' : momento === 'cierre' ? 'cierre' : (quedo.length > 0 && !organizadoHoy && (momento === 'antes' || momento === 'trabajar') && !regHoy?.organizado_at) ? 'organizar' : 'trabajar';
   return { momento, fase, hoyIso, ayerIso, ayer, ayerSinCerrar, quedo, h, avance, cerradoHoy, regHoy, regAyer };
+}
+
+/**
+ * Reglas del pop-up «Tu día» (5.0.21 · 2026-12-09, fijadas por Fernando): sale UNA vez al día, de lunes a viernes, entre
+ * la hora de inicio de la persona y las 12:00, sólo al entrar a Cabina y sólo si hay atrasados. `visto` = ya salió hoy
+ * (en este aparato o en otro: organizado_at del registro del día).
+ */
+export const TOPE_POPUP_MIN = 12 * 60;
+export function debeSalirTuDia({ ahora = new Date(), horas = HORAS_DEFAULT, atrasados = 0, visto = false, enCabina = false } = {}) {
+  if (visto || !enCabina || atrasados <= 0) return false;
+  const dia = ahora.getDay();
+  if (dia === 0 || dia === 6) return false;
+  const [hh, mm] = String({ ...HORAS_DEFAULT, ...(horas || {}) }.armar || '09:00').split(':').map(Number);
+  const m = ahora.getHours() * 60 + ahora.getMinutes();
+  return m >= (hh * 60 + (mm || 0)) && m < TOPE_POPUP_MIN;
+}
+
+/** Lo que me mandaron: abiertas donde soy responsable y las creó otra persona; la más reciente primero. */
+export function recibidas(items = [], uid, { personasPorId = new Map() } = {}) {
+  return items
+    .filter((it) => abierto(it) && it.creado_por && it.creado_por !== uid && (it.responsables || []).includes(uid))
+    .map((it) => ({ ...it, de: personasPorId.get(it.creado_por) || null, fecha: it.cuando || it.fecha_limite || null }))
+    .sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
 }
 
 /** Último día anterior a hoy en el que el usuario tenía algo (para saber si quedó sin cerrar). Mira hasta 7 días atrás. */

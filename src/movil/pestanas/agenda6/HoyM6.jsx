@@ -10,7 +10,7 @@ import { Ahora } from '../../../modules/agenda5/Hoy';
 import { cronometro } from '../../../modules/agenda5/datos';
 import { fmtMin } from '../../../modules/agenda5/calculo';
 import { nombreClienteAgenda } from '../../../modules/agenda5/base/etiquetas';
-import { fraseDia, delegadas, sumarDiasIso } from '../../../modules/agenda6/calculo';
+import { fraseDia, delegadas, recibidas, sumarDiasIso } from '../../../modules/agenda6/calculo';
 import { accionItem, useMovidas } from '../../../modules/agenda6/datos';
 import { useEstadoDia, CierraDia } from '../../../modules/agenda6/Hoy6';
 import { MovidasHoy, TarjetaInversa, BotonInv, fechaCorta, primerNombre } from '../../../modules/agenda6/piezas';
@@ -24,6 +24,10 @@ export default function HoyM6({ d, uid, propietario, personasPorId, puedeEditar,
   const movidas = useMovidas(propietario, hoyIso, esMia);
   const mandadas = useMemo(() => delegadas(d.items, propietario, hoy, { personasPorId }), [d.items, propietario, hoy, personasPorId]);
   const despues = useMemo(() => { const lim = sumarDiasIso(hoyIso, 7); return (d.items || []).filter((it) => (it.estado === 'abierta' || it.estado === 'arrastrada') && ((it.responsables || []).includes(propietario) || (!(it.responsables || []).length && it.propietario === propietario)) && it.cuando && it.cuando > hoyIso && it.cuando <= lim).sort((a, b) => a.cuando.localeCompare(b.cuando)).slice(0, 6); }, [d.items, propietario, hoyIso]);
+  const teMandaron = useMemo(() => recibidas(d.items, propietario, { personasPorId }), [d.items, propietario, personasPorId]);
+  const idsMandados = useMemo(() => new Set(teMandaron.map((it) => it.id)), [teMandaron]);
+  const quedo = e.quedo.filter((it) => !idsMandados.has(it.id));
+  const deHoy = e.h.deHoy.filter((it) => !idsMandados.has(it.id));
   const toggle = (it, hecha) => accionItem(it, hecha ? 'hecha' : 'reabrir', { hoyIso }).catch(() => {});
   const crono = (it, acc) => cronometro(it, acc).catch((err) => toast.error(err.message));
   const nombre = primerNombre(persona);
@@ -37,7 +41,7 @@ export default function HoyM6({ d, uid, propietario, personasPorId, puedeEditar,
           <TarjetaInversa eyebrow="Antes de empezar" onClick={puedeEditar ? () => onOrganizar?.(e) : undefined}>
             <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.2 }}>{fraseDia(e, nombre)}</div>
             <div style={{ fontSize: 13, opacity: 0.7 }}>{e.ayerSinCerrar ? `${fechaCorta(e.ayerIso)} quedó sin cerrar (${e.ayer.hechas} de ${e.ayer.total}). ` : ''}{e.h.reunionesHoy.length ? `${e.h.reunionesHoy.length} reunión${e.h.reunionesHoy.length === 1 ? '' : 'es'} hoy.` : ''}</div>
-            {puedeEditar && <div><BotonInv primario onClick={() => onOrganizar?.(e)} style={{ minHeight: 44, padding: '0 18px' }}>Organizar mi día</BotonInv></div>}
+            {puedeEditar && <div><BotonInv primario onClick={() => onOrganizar?.(e)} style={{ minHeight: 44, padding: '0 18px' }}>Acomodar</BotonInv></div>}
           </TarjetaInversa>
         )}
         {e.fase === 'trabajar' && <Ahora h={e.h} hoyIso={hoyIso} puedeEditar={puedeEditar} onAbrirItem={abrirItem} onAbrirReunion={abrirMinuta} onToggle={toggle} onCrono={crono} compacta />}
@@ -49,15 +53,20 @@ export default function HoyM6({ d, uid, propietario, personasPorId, puedeEditar,
           </TarjetaInversa>
         )}
       </P>
-      {e.quedo.length > 0 && (
-        <ListaAgrupada titulo="De antes" meta={`${e.quedo.length}`} style={{ marginTop: 14 }}>
-          {e.quedo.map((it) => <React.Fragment key={it.id}>{fila(it, { mostrarFecha: true, izquierda: 'hoy' })}{puedeEditar && <AccionesM acciones={[{ label: 'Hoy', tone: 'blue', onClick: () => accionItem(it, 'hoy', { hoyIso }).catch(() => {}) }, { label: 'Semana', onClick: () => accionItem(it, 'semana', { hoyIso }).catch(() => {}) }, { label: 'Ya no', tone: 'red', onClick: () => accionItem(it, 'yano', { hoyIso }).catch(() => {}) }]} />}</React.Fragment>)}
+      {teMandaron.length > 0 && (
+        <ListaAgrupada titulo="Te mandaron" meta={`${teMandaron.length}`} style={{ marginTop: 14 }}>
+          {teMandaron.map((it) => fila(it, { mostrarFecha: true, izquierda: 'hoy', extra: <span style={{ fontSize: 11.5, fontWeight: 600, color: theme.accent, whiteSpace: 'nowrap' }}>{`${primerNombre(it.de) || 'Alguien'} · ${fechaCorta(String(it.created_at || '').slice(0, 10))}`}</span> }))}
         </ListaAgrupada>
       )}
-      <ListaAgrupada titulo="Tu día" meta={`${e.h.deHoy.length} abiertas · ${e.h.hechasHoy.length} hechas${e.h.minTareas ? ` · ${fmtMin(e.h.minTareas)}` : ''}`} style={{ marginTop: 14 }}
-        accion={puedeEditar && e.fase !== 'organizar' && e.fase !== 'cerrado' ? accionTit('Reorganizar', () => onOrganizar?.(e)) : undefined}>
-        {e.h.deHoy.length === 0 && e.h.hechasHoy.length === 0 && <div style={{ padding: '18px 16px', textAlign: 'center', color: theme.textMuted, fontSize: 13.5 }}>Nada para hoy todavía. Toca «Nuevo» abajo y escribe como hablas.</div>}
-        {e.h.deHoy.map((it) => fila(it))}
+      {quedo.length > 0 && (
+        <ListaAgrupada titulo="De antes" meta={`${quedo.length}`} style={{ marginTop: 14 }}>
+          {quedo.map((it) => <React.Fragment key={it.id}>{fila(it, { mostrarFecha: true, izquierda: 'hoy' })}{puedeEditar && <AccionesM acciones={[{ label: 'Hoy', tone: 'blue', onClick: () => accionItem(it, 'hoy', { hoyIso }).catch(() => {}) }, { label: 'Semana', onClick: () => accionItem(it, 'semana', { hoyIso }).catch(() => {}) }, { label: 'Ya no', tone: 'red', onClick: () => accionItem(it, 'yano', { hoyIso }).catch(() => {}) }]} />}</React.Fragment>)}
+        </ListaAgrupada>
+      )}
+      <ListaAgrupada titulo="Tu día" meta={`${deHoy.length} abiertas · ${e.h.hechasHoy.length} hechas${e.h.minTareas ? ` · ${fmtMin(e.h.minTareas)}` : ''}`} style={{ marginTop: 14 }}
+        accion={puedeEditar && e.fase !== 'organizar' && e.fase !== 'cerrado' ? accionTit('Acomodar', () => onOrganizar?.(e)) : undefined}>
+        {deHoy.length === 0 && e.h.hechasHoy.length === 0 && <div style={{ padding: '18px 16px', textAlign: 'center', color: theme.textMuted, fontSize: 13.5 }}>Nada para hoy todavía. Toca «Nuevo» abajo y escribe como hablas.</div>}
+        {deHoy.map((it) => fila(it))}
         {e.h.hechasHoy.length > 0 && <Fila alto={48} titulo={`${e.h.hechasHoy.length} ${e.h.hechasHoy.length === 1 ? 'hecha' : 'hechas'} hoy`} sub="Ver lo que hice" onClick={() => onIrA?.('hecho')} />}
       </ListaAgrupada>
       {(e.h.reunionesHoy.length > 0 || e.h.googleHoy.length > 0) && (

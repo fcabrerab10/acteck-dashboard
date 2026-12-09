@@ -630,7 +630,7 @@ export default function App() {
       )}
 
       {showUpload && React.createElement(UploadModalX, { onClose: function() { setShowUpload(false); } })}
-      {perfil && !arranque && <Suspense fallback={null}><OrganizaGlobal movil={!!mobile} /></Suspense>}
+      {perfil && !arranque && <Suspense fallback={null}><OrganizaGlobal movil={!!mobile} enCabina={!clienteActivo && ['inicio', 'agenda', 'adminInterna'].includes(paginaActiva)} /></Suspense>}
       {perfil && !mobile && sku360 && <Suspense fallback={null}><Producto360Hoja sku={sku360} onClose={() => setSku360(null)} /></Suspense>}
 
       <Toaster />

@@ -66,7 +66,7 @@ export async function fetchAgenda() {
 }
 
 export function useAgendaDatos({ enabled = true } = {}) {
-  const q = useQuery({ queryKey: KEY_AGENDA, queryFn: fetchAgenda, staleTime: STALE_MS, refetchOnWindowFocus: true, enabled });
+  const q = useQuery({ queryKey: KEY_AGENDA, queryFn: fetchAgenda, staleTime: STALE_MS, refetchOnWindowFocus: true, refetchInterval: STALE_MS, enabled }); // cada minuto con la pestaña a la vista: lo que te mandan llega solo
   const { personas, personasPorId, cargando: cargandoP } = usePersonas();
   const items = q.data?.items || [];
   const reuniones = q.data?.reuniones || [];

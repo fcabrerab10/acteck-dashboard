@@ -1,39 +1,76 @@
-// Agenda «que te lleva» (V6 · 2026-10-08) · el pop-up «Organiza tu día» montado en TODA la app (web y celular): sale la
-// primera vez que entras en el día, en cualquier pestaña, mientras sea tu agenda y tengas permiso. Se recuerda por día
-// en localStorage y en agenda_registro_dia.organizado_at. Se carga perezoso desde App.jsx; sólo usa la cache de la Agenda.
-import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+// Pop-up «Tu día» montado en toda la app (web y celular) · reglas de la 5.0.21 (2026-12-09, fijadas por Fernando):
+//   · una sola vez al día; cerrarlo con × ya no lo trae de vuelta (al abrirse se marca como visto, aquí y en la base,
+//     así tampoco sale en otro aparato) · lunes a viernes · de tu hora de inicio a las 12:00 · sólo al entrar a Cabina ·
+//     sólo si hay atrasados · si el último día con actividad no se cerró, se cierra solo, sin preguntar · para quien edita
+//     su Agenda (Fernando y Karolina, cada quien con sus horas). Para abrirlo a mano: «Acomodar» en Hoy.
+// También avisa con un toast cuando alguien te manda una actividad (la Agenda se vuelve a leer cada minuto).
+import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { usePerfil } from '../../lib/perfilContext';
 import { usePreferencias } from '../../lib/preferencias';
 import { puedeVerPaginaGlobal, puedeEditarPestanaGlobal } from '../../lib/permisos';
+import { toast } from '../../components/kit';
 import { useAgenda5 } from '../agenda5/datos';
 import { horasDe } from '../agenda5/dia/datos';
-import { estadoDelDia, isoDe } from './calculo';
-import { organizadoHoy, recordarOrganizado } from './datos';
+import { estadoDelDia, debeSalirTuDia, recibidas, isoDe } from './calculo';
+import { organizadoHoy, marcarOrganizado, cerrarDiaV6 } from './datos';
 
 const OrganizaDia = lazy(() => import('./OrganizaDia'));
 const OrganizaDiaM = lazy(() => import('../../movil/pestanas/agenda6/OrganizaDiaM'));
 
-export default function OrganizaGlobal({ movil = false }) {
+const LS_VISTAS = (u) => `agenda_recibidas_vistas_${u}`;
+const leerVistas = (u) => { try { const v = JSON.parse(localStorage.getItem(LS_VISTAS(u)) || 'null'); return Array.isArray(v) ? v : null; } catch { return null; } };
+const guardarVistas = (u, ids) => { try { localStorage.setItem(LS_VISTAS(u), JSON.stringify(ids.slice(-300))); } catch { /* sin storage */ } };
+
+export default function OrganizaGlobal({ movil = false, enCabina = false }) {
   const perfil = usePerfil();
   const prefs = usePreferencias();
   const uid = perfil?.user_id || null;
   const puede = !!perfil && puedeVerPaginaGlobal(perfil, 'agenda') && puedeEditarPestanaGlobal(perfil, 'agenda');
   const d = useAgenda5({ enabled: puede });
   const horas = useMemo(() => ({ ...horasDe(null), ...(prefs?.agenda?.horas || perfil?.preferencias?.agenda?.horas || {}) }), [prefs, perfil]);
-  const [cerrado, setCerrado] = useState(false);
-  const [org, setOrg] = useState(() => (uid ? organizadoHoy(uid) : true));
-  useEffect(() => { if (uid) setOrg(organizadoHoy(uid)); }, [uid]);
+  const [abierto, setAbierto] = useState(false);
   const hoy = useMemo(() => new Date(), []);
   const hoyIso = isoDe(hoy);
-  const estado = useMemo(() => (puede && uid && d.items ? estadoDelDia({ items: d.items, uid, hoy: new Date(), horas, registros: d.registros || [], organizadoHoy: org, reuniones: d.reuniones || [], google: d.google || [] }) : null), [puede, uid, d.items, d.registros, d.reuniones, d.google, horas, org]);
-  // Si ya se organizó desde otro dispositivo (registro con organizado_at), no molestar aquí.
-  useEffect(() => { if (estado?.regHoy?.organizado_at && uid && !org) { recordarOrganizado(uid, hoyIso); setOrg(true); } }, [estado, uid, org, hoyIso]);
-  // Sólo desarrollo: `?organiza` abre el pop-up a cualquier hora para revisar su forma.
+  const listo = puede && !!uid && !d.cargando && Array.isArray(d.items);
+  const estado = useMemo(() => (listo ? estadoDelDia({ items: d.items, uid, hoy: new Date(), horas, registros: d.registros || [], organizadoHoy: organizadoHoy(uid), reuniones: d.reuniones || [], google: d.google || [] }) : null), [listo, uid, d.items, d.registros, d.reuniones, d.google, horas]);
+
+  // El último día con actividad que quedó sin cerrar se cierra solo (lo abierto ya sale como atrasado).
+  const cerrados = useRef(new Set());
+  useEffect(() => {
+    if (!estado?.ayerSinCerrar || !estado.ayerIso || cerrados.current.has(estado.ayerIso)) return;
+    cerrados.current.add(estado.ayerIso);
+    cerrarDiaV6(uid, estado.ayerIso, { resumen: 'Cerrado solo al día siguiente' }, []).catch(() => {});
+  }, [estado, uid]);
+
+  // ¿Sale? Se decide al entrar a Cabina y al volver a la ventana; al abrirse queda marcado como visto.
   const forzar = import.meta.env.DEV && typeof window !== 'undefined' && /[?&]organiza\b/.test(window.location?.search || '');
-  const abierto = !!estado && (forzar || (estado.fase === 'organizar' && !org)) && !cerrado && !d.cargando;
-  if (!abierto) return null;
-  const cerrar = () => { setCerrado(true); try { sessionStorage.setItem(`agenda_org_luego_${hoyIso}`, '1'); } catch { /* sin storage */ } };
-  const listo = () => { setOrg(true); setCerrado(true); };
-  const props = { abierto: true, onClose: cerrar, onListo: listo, d, uid, propietario: uid, hoy, hoyIso, horas, estado, puedeEditar: true, nombre: String(perfil?.nombre || '').split(' ')[0] };
+  const [vuelta, setVuelta] = useState(0);
+  useEffect(() => {
+    const h = () => { if (document.visibilityState === 'visible') setVuelta((n) => n + 1); };
+    document.addEventListener('visibilitychange', h); return () => document.removeEventListener('visibilitychange', h);
+  }, []);
+  useEffect(() => {
+    if (!estado || abierto) return;
+    const visto = organizadoHoy(uid) || !!estado.regHoy?.organizado_at;
+    if (forzar || debeSalirTuDia({ ahora: new Date(), horas, atrasados: estado.quedo.length, visto, enCabina })) {
+      setAbierto(true);
+      if (!forzar) marcarOrganizado(uid, hoyIso).catch(() => {});
+    }
+  }, [estado, enCabina, vuelta]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Aviso al momento: «Karolina te mandó: …». La primera vez en un aparato sólo avisa lo de las últimas 24 h.
+  useEffect(() => {
+    if (!listo) return;
+    const rec = recibidas(d.items, uid, { personasPorId: d.personasPorId });
+    const vistas = leerVistas(uid);
+    const hace24 = new Date(Date.now() - 864e5).toISOString();
+    const nuevas = rec.filter((it) => (vistas ? !vistas.includes(it.id) : String(it.created_at || '') > hace24));
+    if (nuevas.length || !vistas) guardarVistas(uid, [...(vistas || []), ...rec.map((it) => it.id).filter((id) => !(vistas || []).includes(id))]);
+    for (const it of nuevas.slice(0, 3)) toast.info(`${String(it.de?.nombre || 'Alguien').split(' ')[0]} te mandó: ${it.titulo}`);
+  }, [listo, d.items, d.personasPorId, uid]);
+
+  if (!abierto || !estado) return null;
+  const cerrar = () => setAbierto(false);
+  const props = { abierto: true, onClose: cerrar, onListo: cerrar, hoy, hoyIso, estado, puedeEditar: true };
   return <Suspense fallback={null}>{movil ? <OrganizaDiaM {...props} /> : <OrganizaDia {...props} />}</Suspense>;
 }

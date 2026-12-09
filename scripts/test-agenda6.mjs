@@ -106,12 +106,36 @@ test('movidas: antesDe y cambiosDe', () => {
 });
 
 test('SSR web: Hoy6 · Lo que mandé · Por cliente · Organiza', () => {
-  const s1 = h(Hoy6, comW); sano(s1, 'Hoy6'); assert.match(s1, /Tu día/); assert.match(s1, /T b/); assert.match(s1, /De antes/); assert.match(s1, /Lo que mandé/); assert.match(s1, /Organizar mi día|Ahora|Lo que toca/);
+  const s1 = h(Hoy6, comW); sano(s1, 'Hoy6'); assert.match(s1, /Tu día/); assert.match(s1, /T b/); assert.match(s1, /De antes/); assert.match(s1, /Lo que mandé/); assert.match(s1, /Acomodar|Ahora|Lo que toca/);
   const s2 = h(Mande, comW); sano(s2, 'Mande'); assert.match(s2, /Vencidas/); assert.match(s2, /T m2/); assert.match(s2, /Karolina/);
   const s3 = h(PorCliente, comW); sano(s3, 'PorCliente'); assert.match(s3, /Digitalife/); assert.match(s3, /acuerdos/); assert.match(s3, /Reunión/);
   const e = c.estadoDelDia({ items: itemsHoy, uid: U, hoy: hoyReal, horas, registros: [], organizadoHoy: false });
   const s4 = h(OrganizaCuerpo, { d, uid: U, propietario: U, hoy: hoyReal, hoyIso: hoyRealIso, horas, estado: e, puedeEditar: true }); sano(s4, 'Organiza');
-  assert.match(s4, /no se cerró|Tus pendientes/); assert.doesNotMatch(s4, /El negocio propone/); // paso 0 (ayer sin cerrar) o paso 1
+  assert.match(s4, /Atrasados/); assert.match(s4, /Reuniones/); assert.match(s4, /Empezar/); assert.doesNotMatch(s4, /Agregar|en este orden/);
+  const s5 = h(OrganizaCuerpo, { hoyIso: hoyRealIso, estado: e, puedeEditar: true, movil: true }); sano(s5, 'Organiza celular');
+});
+
+test('pop-up «Tu día»: cuándo sale', () => {
+  const base = { horas: { armar: '09:00' }, atrasados: 3, visto: false, enCabina: true };
+  const en = (iso) => new Date(iso);
+  assert.equal(c.debeSalirTuDia({ ...base, ahora: en('2026-12-09T10:00:00') }), true);       // miércoles 10:00
+  assert.equal(c.debeSalirTuDia({ ...base, ahora: en('2026-12-09T08:30:00') }), false);      // antes de su inicio
+  assert.equal(c.debeSalirTuDia({ ...base, ahora: en('2026-12-09T12:00:00') }), false);      // ya pasó el mediodía
+  assert.equal(c.debeSalirTuDia({ ...base, ahora: en('2026-12-12T10:00:00') }), false);      // sábado
+  assert.equal(c.debeSalirTuDia({ ...base, ahora: en('2026-12-09T10:00:00'), atrasados: 0 }), false);
+  assert.equal(c.debeSalirTuDia({ ...base, ahora: en('2026-12-09T10:00:00'), visto: true }), false);
+  assert.equal(c.debeSalirTuDia({ ...base, ahora: en('2026-12-09T10:00:00'), enCabina: false }), false);
+});
+
+test('te mandaron: abiertas que otra persona me asignó', () => {
+  const its = [
+    { id: 'a', estado: 'abierta', creado_por: K, propietario: K, responsables: [U], created_at: '2026-12-09T19:37:00Z', cuando: '2026-12-09' },
+    { id: 'b', estado: 'abierta', creado_por: U, propietario: U, responsables: [U], created_at: '2026-12-09T10:00:00Z' },
+    { id: 'c', estado: 'hecha', creado_por: K, propietario: K, responsables: [U], created_at: '2026-12-08T10:00:00Z' },
+    { id: 'd', estado: 'abierta', creado_por: K, propietario: K, responsables: [J], created_at: '2026-12-08T10:00:00Z' },
+  ];
+  const r = c.recibidas(its, U, { personasPorId: pp });
+  assert.deepEqual(r.map((x) => x.id), ['a']); assert.match(r[0].de.nombre, /Karolina/);
 });
 test('SSR celular: HoyM6 · MandeM · PorClienteM', () => {
   const s1 = h(HoyM6, comM); sano(s1, 'HoyM6'); assert.match(s1, /Tu día/); assert.match(s1, /Desliza/); assert.match(s1, /Lo que mandé/);
