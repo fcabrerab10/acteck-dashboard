@@ -18,6 +18,7 @@ import {
 import { skusDeCuenta, alertasDeCuenta, porEstado, agregarDimension as agregarDim, clientesFinalesDelMes as clientesFinales, MESES, ultimosMeses, idxMes, yoy, N } from './calculo';
 import { fmtMoney, fmtInt, fmtPct, fmtSigno, capitalizarEstado, textoEstatusCuenta } from './textos';
 
+const ALTO = 330; // v5: todas las pestañas del drill miden lo mismo que el Resumen
 const CLIENTE_POR_CUENTA = Object.fromEntries(Object.entries(CUENTA_POR_CLIENTE).map(([k, v]) => [v, k]));
 
 export default function DrillCuenta({ fila, anio, mes, corteDia, estadoSel, onEstado }) {
@@ -66,23 +67,23 @@ export default function DrillCuenta({ fila, anio, mes, corteDia, estadoSel, onEs
   const fondo = theme.mode === 'dark' ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.015)';
 
   return (
-    <div style={{ padding: '8px 10px 10px', background: fondo, display: 'flex', flexDirection: 'column', gap: 8, fontFamily: TYPO.fontText }}>
+    <div data-drill-cuenta style={{ padding: '8px 10px 10px', background: fondo, display: 'flex', flexDirection: 'column', gap: 8, fontFamily: TYPO.fontText }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         <Segmented options={pestanas} value={tabActiva} onChange={setTab} />
         <span style={{ fontSize: 10.5, color: theme.textMuted }}>
-          {fila.nombre} · {MESES[mes - 1].toLowerCase()} {anio}{corteDia && corteDia < 28 ? ` al día ${corteDia}` : ''} · sin IVA
+          {MESES[mes - 1].toLowerCase()} {anio}{corteDia && corteDia < 28 ? ` al día ${corteDia}` : ''} · sin IVA
         </span>
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
-          <Boton icon={Share2} onClick={compartir}>Compartir estatus</Boton>
-          {clienteKey && <Boton icon={ArrowUpRight} onClick={irACliente}>Ir a {fila.nombre.split(' ')[0]} › Sell Out</Boton>}
+          <Boton icon={Share2} onClick={compartir} title="Copiar el estatus de la cuenta">Compartir</Boton>
+          {clienteKey && <Boton icon={ArrowUpRight} onClick={irACliente} title={`Ir a ${fila.nombre.split(' ')[0]} › Sell Out`}>Abrir Sell Out</Boton>}
         </div>
       </div>
 
       {tabActiva === 'resumen' && <ResumenSellOut cuenta={cuenta} anio={anio} mes={mes} corteDia={corteDia} />}
 
       {tabActiva === 'skus' && (
-        skuQ.isLoading ? <Cargando pantalla="selloutDrill" minHeight={240} /> : (
-          <TablaCompacta dense maxHeight={420} rowKey={(r) => r.sku}
+        skuQ.isLoading ? <Cargando pantalla="selloutDrill" minHeight={ALTO} /> : (
+          <TablaCompacta dense maxHeight={ALTO} rowKey={(r) => r.sku}
             filas={skus}
             vacio="Sin SKUs con venta en los últimos 12 meses."
             columnas={[
@@ -103,9 +104,9 @@ export default function DrillCuenta({ fila, anio, mes, corteDia, estadoSel, onEs
       )}
 
       {tabActiva === 'inventario' && (
-        invQ.isLoading ? <Cargando pantalla="selloutDrill" minHeight={240} /> : (
+        invQ.isLoading ? <Cargando pantalla="selloutDrill" minHeight={ALTO} /> : (
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.5fr) minmax(0, 1fr)', gap: 8 }}>
-            <TablaCompacta dense maxHeight={380} rowKey={(r) => r.sku}
+            <TablaCompacta dense maxHeight={ALTO} rowKey={(r) => r.sku}
               filas={[...inv].sort((a, b) => N(b.valor) - N(a.valor))}
               vacio="Este cliente no reporta inventario."
               columnas={[
@@ -115,7 +116,7 @@ export default function DrillCuenta({ fila, anio, mes, corteDia, estadoSel, onEs
                 { key: 'valor', label: 'Valor', render: (r) => fmtMoney(r.valor) },
                 ...(campos.hay('dias_sin_venta') ? [{ key: 'dias_sin_venta', label: 'Días s/venta', width: 78, render: (r) => (r.dias_sin_venta == null ? '—' : <span style={{ color: N(r.dias_sin_venta) >= 30 ? theme.red : theme.text }}>{fmtInt(r.dias_sin_venta)}</span>) }] : []),
               ]} />
-            <TablaCompacta dense maxHeight={380} rowKey={(r) => `${r.anio}-${r.mes}`}
+            <TablaCompacta dense maxHeight={ALTO} rowKey={(r) => `${r.anio}-${r.mes}`}
               filas={[...(invMesQ.data || [])].sort((a, b) => idxMes(N(b.anio), N(b.mes)) - idxMes(N(a.anio), N(a.mes)))}
               vacio="Sin fotos de inventario por mes."
               columnas={[
@@ -129,9 +130,9 @@ export default function DrillCuenta({ fila, anio, mes, corteDia, estadoSel, onEs
       )}
 
       {tabActiva === 'sucursales' && (
-        sucQ.isLoading || venQ.isLoading ? <Cargando pantalla="selloutDrill" minHeight={240} /> : (
+        sucQ.isLoading || venQ.isLoading ? <Cargando pantalla="selloutDrill" minHeight={ALTO} /> : (
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.15fr)', gap: 8 }}>
-            <TablaCompacta dense maxHeight={360} rowKey={(r) => r.sucursal}
+            <TablaCompacta dense maxHeight={ALTO} rowKey={(r) => r.sucursal}
               filas={agregarDim(sucQ.data || [], 'sucursal', anio, mes)}
               vacio="Esta cuenta no reporta sucursales."
               columnas={[
@@ -141,7 +142,7 @@ export default function DrillCuenta({ fila, anio, mes, corteDia, estadoSel, onEs
                 { key: 'vendedores', label: 'Vend.', width: 52, render: (r) => fmtInt(r.vendedores) },
                 { key: 'top', label: 'Top vendedor', align: 'left', maxWidth: 140, render: (r) => r.top_vendedor || '—' },
               ]} />
-            <TablaCompacta dense maxHeight={360} rowKey={(r) => r.clave}
+            <TablaCompacta dense maxHeight={ALTO} rowKey={(r) => r.clave}
               filas={agregarDim(venQ.data || [], 'vendedor', anio, mes)}
               vacio="Esta cuenta no reporta vendedores."
               columnas={[
@@ -161,10 +162,10 @@ export default function DrillCuenta({ fila, anio, mes, corteDia, estadoSel, onEs
       )}
 
       {tabActiva === 'clientes' && (
-        cfQ.isLoading ? <Cargando pantalla="selloutDrill" minHeight={240} /> : (() => {
+        cfQ.isLoading ? <Cargando pantalla="selloutDrill" minHeight={ALTO} /> : (() => {
           const cf = clientesFinales(cfQ.data || [], anio, mes);
           return (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', fontSize: 11 }}>
                 <Pill tone="gray">{fmtInt(cf.activos)} en el mes</Pill>
                 <Pill tone="green">+{fmtInt(cf.nuevos)} nuevos</Pill>
@@ -172,7 +173,7 @@ export default function DrillCuenta({ fila, anio, mes, corteDia, estadoSel, onEs
                 {fila.cfRecompra != null && <Pill tone="blue">recompra {fmtPct(fila.cfRecompra)}</Pill>}
                 {fila.cfTicket != null && <Pill tone="gray">ticket {fmtMoney(fila.cfTicket)}</Pill>}
               </div>
-              <TablaCompacta dense maxHeight={380} rowKey={(r) => r.cliente_final}
+              <TablaCompacta dense maxHeight={ALTO - 30} rowKey={(r) => r.cliente_final}
                 filas={cf.filas}
                 vacio="Esta cuenta no reporta cliente final."
                 columnas={[
@@ -189,9 +190,9 @@ export default function DrillCuenta({ fila, anio, mes, corteDia, estadoSel, onEs
       )}
 
       {tabActiva === 'mapa' && (
-        edoQ.isLoading ? <Cargando pantalla="selloutDrill" minHeight={300} /> : (
-          <Suspense fallback={<Cargando pantalla="selloutDrill" minHeight={340} />}>
-            <MapaMexico datos={estados} seleccion={estadoSel} onSelect={onEstado} alto={340} />
+        edoQ.isLoading ? <Cargando pantalla="selloutDrill" minHeight={ALTO} /> : (
+          <Suspense fallback={<Cargando pantalla="selloutDrill" minHeight={ALTO} />}>
+            <MapaMexico datos={estados} seleccion={estadoSel} onSelect={onEstado} alto={ALTO} />
           </Suspense>
         )
       )}
