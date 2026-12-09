@@ -3200,7 +3200,15 @@ export function kit(E, T, raiz) {
   function islaVacia(x, z, g, { tabique = ROJO, n = 4 } = {}) { const q = grupo(x, 0, z, 0, g); caja(3.3, .45, .05, tabique, 0, .74, 0, q, LS);
     [[-1, 1], [1, 1], [-1, -1], [1, -1]].slice(0, n).forEach(([sx, sz]) => { const ry = sz > 0 ? 0 : Math.PI; T.escritorio(sx * .82, sz * .42, ry, q); T.silla(sx * .82, sz * 1.2, ry, 0x2b2d33, q); });
     return q; }
-  function tapete(x, z, w, d, c, g) { caja(w, .012, d, c, x, .05, z, g, LS); caja(w + .12, .008, d + .12, tonoN(c, .85), x, .048, z, g, LS); }
+  function tapete(x, z, w, d, c, g, borde) { caja(w, .012, d, c, x, .05, z, g, LS); caja(w + .12, .008, d + .12, tonoN(c, .85), x, .048, z, g, LS);
+    if (borde != null) { [[w, .18, 0, -d / 2], [w, .18, 0, d / 2], [.18, d, -w / 2, 0], [.18, d, w / 2, 0]].forEach(([a, b, dx, dz]) => caja(a, .014, b, borde, x + dx, .052, z + dz, g, LS)); } }
+  // Relleno de una estación (para que el pintado con IA no tenga huecos que inventar): archivero, librero, planta, sillas de visita y bote
+  function rellenoEstacion(q, g, k = 0) {
+    archivero(q.cx - q.w / 2 + .6, q.cz - q.d / 2 + .7, 0, g); T.librero(q.cx + q.w / 2 - 1.2, q.cz - q.d / 2 + .5, 0, g);
+    T.planta(q.cx - q.w / 2 + .6, q.cz + q.d / 2 - .6, k % 2, 1.1, g); T.planta(q.cx + q.w / 2 - .6, q.cz + q.d / 2 - .6, (k + 1) % 2, .9, g);
+    sillaSimple(q.cx - q.w / 2 + 1.4, q.cz + q.d / 2 - .7, Math.PI, 0x6b7f99, g); sillaSimple(q.cx - q.w / 2 + 2.1, q.cz + q.d / 2 - .7, Math.PI, 0x6b7f99, g);
+    cil(.16, .14, .38, 0x55585e, q.cx + q.w / 2 - 1.2, 0, q.cz + q.d / 2 - .6, g);
+  }
   function oficinaDashboard({ x = 0, z = 0, ry = 0, p = raiz } = {}) {
     const g = grupo(x, 0, z, ry, p), areas = [], puestos = [];
     const personaOrig = T.persona; T.persona = () => grupo(0, 0, 0, 0, g); // sin gente: la app pone a las personas reales
@@ -3221,7 +3229,7 @@ export function kit(E, T, raiz) {
     puestos.push({ area: 'direccionGeneral', x: a.cx, z: a.cz - 2.7, ry: 0, sentado: true });
     a = area('salaJuntas', 'cabina', 'Sala de juntas', ['agenda'], X0 + 8.5, Z0, X0 + 17.5, -7, { piso: false });
     salaJuntas({ x: a.cx, z: a.cz, w: a.w, d: a.d, p: g, vidrio: ['S'] });
-    a = area('interno', 'interno', 'Interno', ['telemetria', 'historialCambios', 'configuracion'], X0 + 17.5, Z0, X0 + 25.5, -7);
+    a = area('interno', 'interno', 'Interno', ['telemetria', 'historialCambios', 'configuracion'], X0 + 17.5, Z0, X0 + 25.5, -7, { tono: .08 });
     muros(grupo(a.cx, 0, a.cz, 0, g), a.w, a.d, { vidrio: ['S'] }); servidores(a.cx - 2, Z0 + .8, 0, g, 3); pantallaPared(a.cx + 2.2, Z0 + .3, 0, g, 0x1e1f24, 2.2);
     T.escritorio(a.cx + 1.6, a.cz + .8, Math.PI, g); T.silla(a.cx + 1.6, a.cz + 1.6, Math.PI, 0x2b2d33, g); T.escritorio(a.cx - 1.4, a.cz + .8, Math.PI, g); T.silla(a.cx - 1.4, a.cz + 1.6, Math.PI, 0x2b2d33, g);
     puestos.push({ area: 'interno', x: a.cx + 1.6, z: a.cz + 1.5, ry: Math.PI, sentado: true }, { area: 'interno', x: a.cx - 1.4, z: a.cz + 1.5, ry: Math.PI, sentado: true });
@@ -3243,9 +3251,9 @@ export function kit(E, T, raiz) {
       [[a.cx - 3.6, a.cz + 6], [a.cx + 3.6, a.cz + 6], [a.cx - 3.6, a.cz - 1]].forEach(([px2, pz]) => T.planta(px2, pz, 0, 1.3, g));
     }
     // ── Dirección Comercial: piso abierto con una estación por sección
-    area('direccionComercial', 'direccionComercial', 'Dirección Comercial', [], X0 + 9, -7, X0 + 31, -Z0, { tono: .1 });
+    area('direccionComercial', 'direccionComercial', 'Dirección Comercial', [], X0 + 9, -7, X0 + 31, -Z0, { tono: .05 });
     for (let i = X0 + 10; i < X0 + 31; i += 1) caja(.02, .01, D / 2 + 6.5, 0xc4bdb0, i, .1, (-7 - Z0) / 2 + 1.3, g, LS);
-    const est = (id, titulo, pag, x0, z0, x1, z1, hacer, sillas = 0) => { const b = area(id, 'direccionComercial', titulo, [pag], x0, z0, x1, z1, { tono: .32 }); tapete(b.cx, b.cz, b.w - .6, b.d - .6, mezcla(GRUPO_COLOR.direccionComercial, PISO, .45), g); hacer(b); return b; };
+    const est = (id, titulo, pag, x0, z0, x1, z1, hacer, sillas = 0) => { const b = area(id, 'direccionComercial', titulo, [pag], x0, z0, x1, z1, { tono: .08 }); tapete(b.cx, b.cz, b.w - .6, b.d - .6, 0xc9c2b4, g, mezcla(GRUPO_COLOR.direccionComercial, 0x9a9284, .7)); hacer(b); if (id !== 'acteckPcs' && id !== 'inventarioGlobal') rellenoEstacion(b, g, x0 | 0); return b; };
     const islaCon = (b, tab) => { islaVacia(b.cx, b.cz + .6, g, { tabique: tab }); [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([sx, sz]) => puestos.push({ area: b.id ?? null, x: b.cx + sx * .82, z: b.cz + .6 + sz * 1.12, ry: sz > 0 ? Math.PI : 0, sentado: true })); };
     let b;
     b = est('analisisClientes', 'Análisis por Cliente', 'analisisClientes', X0 + 9.5, -6.5, X0 + 16.5, -.5, (q) => { pizarron(q.cx, q.cz - 2.6, 0, g, { barras: [.9, .5, .3, .7, .45], colores: [ROJO, 0xff9500, 0x0ea5e9, 0x3f8a33, 0x7a4fa0] }); }); b.id = 'analisisClientes'; islaCon(b, 0x00a3b4);
@@ -3261,8 +3269,8 @@ export function kit(E, T, raiz) {
     // pasillo de entrada y plantas
     [X0 + 21, X0 + 25, X0 + 29].forEach((xx) => T.planta(xx, 10, 0, 1.3, g));
     // ── Clientes propios (derecha): un tablero por sección y las mesas de cada cliente con su color
-    area('clientesPropios', 'clientesPropios', 'Clientes propios', [], X0 + 31, -7, -X0, -Z0, { tono: .1 });
-    const ec = (id, titulo, pag, x0, z0, x1, z1, hacer) => { const q = area(id, 'clientesPropios', titulo, [pag], x0, z0, x1, z1, { tono: .32 }); tapete(q.cx, q.cz, q.w - .6, q.d - .6, mezcla(GRUPO_COLOR.clientesPropios, PISO, .45), g); hacer(q); return q; };
+    area('clientesPropios', 'clientesPropios', 'Clientes propios', [], X0 + 31, -7, -X0, -Z0, { tono: .04 });
+    const ec = (id, titulo, pag, x0, z0, x1, z1, hacer) => { const q = area(id, 'clientesPropios', titulo, [pag], x0, z0, x1, z1, { tono: .06 }); tapete(q.cx, q.cz, q.w - .6, q.d - .6, 0xd2c6b0, g, mezcla(GRUPO_COLOR.clientesPropios, 0x9a9284, .7)); hacer(q); rellenoEstacion(q, g, x0 | 0); return q; };
     b = ec('pagos', 'Pagos', 'pagos', X0 + 31.5, -6.5, X0 + 38.5, -.5, (q) => { T.escritorio(q.cx, q.cz + .3, 0, g); T.silla(q.cx, q.cz + 1.1, 0, 0x2b2d33, g); caja(.3, .12, .2, GRAF, q.cx + .5, .77, q.cz + .3, g, LS); cajaFuerte(q.cx + 2.4, q.cz - 2.4, g); pantallaPared(q.cx - .8, q.cz - 2.8, 0, g, 0x1e1f24, 2.2); });
     puestos.push({ area: 'pagos', x: b.cx, z: b.cz + 1, ry: Math.PI, sentado: true });
     b = ec('propuestas', 'Propuestas', 'propuestas', X0 + 38.5, -6.5, -X0 - .5, -.5, (q) => { mesaJunta(q.cx, q.cz + .4, g, 4); for (let k = 0; k < 3; k++) caja(.3, .04, .22, [ROJO, 0x2f6db0, 0x3f8a33][k], q.cx - .7 + k * .7, .78, q.cz + .4, g, LS); pizarron(q.cx, q.cz - 2.6, 0, g, { barras: [.3, .5, .8], colores: [0x34c759] }); });
@@ -3275,7 +3283,7 @@ export function kit(E, T, raiz) {
     [[ROJO, 'digitalife'], [0xff9500, 'pcel'], [0x0ea5e9, 'dicotech']].forEach(([c, k], i) => { const xx = X0 + 33.2 + i * 4.4; islaVacia(xx, 10.5, g, { tabique: c }); caja(.08, 2.2, .08, GRAF, xx + 1.8, 0, 9.2, g, LS); caja(.7, .45, .02, c, xx + 2.15, 1.7, 9.2, g, LS);
       [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([sx, sz]) => puestos.push({ area: 'clientesPropios', cliente: k, x: xx + sx * .82, z: 10.5 + sz * 1.12, ry: sz > 0 ? Math.PI : 0, sentado: true })); });
     // Axon de México: mostrador-tienda junto a la entrada
-    a = area('axonMexico', 'axon', 'Axon de México', ['axonMexico'], X0 + 19.5, 6.5, X0 + 31, -Z0, { tono: .25 });
+    a = area('axonMexico', 'axon', 'Axon de México', ['axonMexico'], X0 + 19.5, 6.5, X0 + 31, -Z0, { tono: .1 });
     caja(4, 1, .8, 0x2b2d33, a.cx, 0, a.cz + .8, g, LS); caja(4.02, .14, .82, 0xff9500, a.cx, .86, a.cz + .8, g, LS); [-1.5, 0, 1.5].forEach((dx, i) => { cil(.22, .22, 1, 0xf4f1ea, a.cx + dx, 0, a.cz - 1.5, g); audifonos(a.cx + dx, 1, a.cz - 1.5, [ROJO, 0x2b2b2e, 0x2f6db0][i], g); });
     puestos.push({ area: 'axonMexico', x: a.cx, z: a.cz + 1.5, ry: Math.PI, sentado: false });
     // entrada: tapete, letrero y plantas
