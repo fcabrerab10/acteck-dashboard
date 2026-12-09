@@ -403,15 +403,15 @@ export function kit(E, T, raiz) {
   ];
   const PEINADOS = ['corto', 'largo', 'chongo', 'coleta', 'rapado', 'rizado', 'copete', 'barba'];
   const POSES = ['parado', 'camina', 'sentado', 'telefono', 'caja', 'senala'];
-  function personaMW({ x = 0, z = 0, ry = 0, i = 0, atuendo, peinado, pose = 'parado', lentes = false, gorra = false, casco: cascoObra, logo, p = raiz } = {}) {
+  function personaMW({ x = 0, z = 0, ry = 0, i = 0, atuendo, peinado, pose = 'parado', lentes = false, gorra = false, casco: cascoObra, logo, zancada = 1, p = raiz } = {}) {
     const A = ATUENDOS[(atuendo ?? i) % ATUENDOS.length], pe = PEINADOS[(peinado ?? i) % PEINADOS.length], k = E.cabeza ?? 1;
     const piel = E.piel ?? PIEL_MW[i % PIEL_MW.length], pelo = PELO_MW[(i * 2 + 1) % PELO_MW.length], cp = { crudo: !!E.piel, liso: true };
     const g = grupo(x, 0, z, ry, p), sent = pose === 'sentado', cam = pose === 'camina', cadera = sent ? .47 : .85;
     // piernas: cadera → muslo → rodilla → espinilla → zapato
     [-1, 1].forEach((s) => {
-      const h = grupo(s * .085, cadera, 0, 0, g); h.rotation.x = sent ? -Math.PI / 2 : cam ? s * .38 : 0;
+      const h = grupo(s * .085, cadera, 0, 0, g); h.rotation.x = sent ? -Math.PI / 2 : cam ? s * .38 * zancada : 0;
       caja(.13, .4, .14, A.falda && !sent ? piel : A.p, 0, -.4, 0, h, LS);
-      const r = grupo(0, -.4, 0, 0, h); r.rotation.x = sent ? Math.PI / 2 : cam && s > 0 ? .25 : 0;
+      const r = grupo(0, -.4, 0, 0, h); r.rotation.x = sent ? Math.PI / 2 : cam && s * zancada > 0 ? .25 : 0;
       caja(.12, .38, .13, A.falda ? piel : A.p, 0, -.38, 0, r, LS); caja(.13, .07, .22, 0x2b2622, 0, -.45, .04, r, LS);
     });
     caja(.3, .14, .18, A.p, 0, cadera - .07, 0, g, LS);
@@ -425,7 +425,7 @@ export function kit(E, T, raiz) {
     [-1, 1].forEach((s) => {
       const sh = grupo(s * .22, ys, 0, 0, g); sh.rotation.z = s * .1;
       let ax = 0, ex = 0;
-      if (cam) ax = s > 0 ? -.4 : .4; if (sent) { ax = -.55; ex = -.9; } if (carga) { ax = -.95; ex = -.55; } if (pose === 'empuja') { ax = -1; ex = -.25; }
+      if (cam) ax = (s * zancada > 0 ? -.4 : .4) * Math.abs(zancada); if (sent) { ax = -.55; ex = -.9; } if (carga) { ax = -.95; ex = -.55; } if (pose === 'empuja') { ax = -1; ex = -.25; }
       if (telefono && s > 0) { ax = -.35; ex = -2.45; sh.rotation.z = .35; } if (senala && s > 0) { ax = -1.45; sh.rotation.z = .25; }
       sh.rotation.x = ax; caja(.1, .3, .11, A.vestido ? piel : A.c, 0, -.3, 0, sh, LS);
       const el = grupo(0, -.3, 0, 0, sh); el.rotation.x = ex; caja(.09, .27, .1, A.vestido ? piel : A.c, 0, -.27, 0, el, LS); esf(.055, piel, 0, -.31, 0, el, cp);
@@ -457,9 +457,9 @@ export function kit(E, T, raiz) {
 
   // ── Vendedores: en ruta con portafolio/laptop/muestrario, camioneta utilitaria Acteck y visita a tienda ─────────
   const BLANCO = 0xf6f3ec;
-  function vendedor({ x = 0, z = 0, ry = 0, i = 0, objeto = 'portafolio', pose = 'parado', p = raiz } = {}) {
+  function vendedor({ x = 0, z = 0, ry = 0, i = 0, objeto = 'portafolio', pose = 'parado', zancada = 1, p = raiz } = {}) {
     const ATV = [0, 9, 3, 0, 4, 9], g = grupo(x, 0, z, ry, p);
-    personaMW({ i, atuendo: ATV[i % ATV.length], peinado: [0, 6, 1, 4, 3, 7][i % 6], pose, lentes: i % 3 === 1, gorra: false, logo: true, p: g });
+    personaMW({ i, atuendo: ATV[i % ATV.length], peinado: [0, 6, 1, 4, 3, 7][i % 6], pose, zancada, lentes: i % 3 === 1, gorra: false, logo: true, p: g });
     const ax = pose === 'camina' ? .4 : 0, yh = 1.37 - .6 * Math.cos(ax), zh = -.6 * Math.sin(ax);
     if (objeto === 'portafolio') {
       const q = grupo(-.25, yh, zh, 0, g); caja(.04, .07, .02, 0x231b16, -.05, -.07, 0, q, LS); caja(.04, .07, .02, 0x231b16, .05, -.07, 0, q, LS); caja(.14, .02, .025, 0x231b16, 0, -.02, 0, q, LS);

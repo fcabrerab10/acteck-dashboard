@@ -23,6 +23,11 @@ PROMPTS = {
     'e': 'Turn this aerial photo into a stylized hand-painted isometric illustration for a city-building video game map: not photorealistic, '
          'clean simplified surfaces, soft cel shading, crisp dark outlines, like a cozy pixel-perfect game. Keep every roof in its ORIGINAL color: '
          'most metal roofs are light grey or white with ribs, only the ones that are really brown stay brown. ' + BASE.replace('rusty orange-brown metal roofs where they are rusty, ', ''),
+    # sprites (2026-12-08, Fernando: «hazlos más estilo Mini World»): vehículos y gente sobre fondo gris liso
+    's': 'Repaint these small 3D vehicles and people as a stylized hand-painted isometric illustration for a cozy city-building video game map: '
+         'not photorealistic, soft painterly cel shading, crisp thin dark outlines, small details like windows, windshields, headlights, wheels, '
+         'roof lines, faces and clothes folds. Muted natural colors. Keep every vehicle and every person exactly where it is, same size, same '
+         'direction and same colors; do not add, remove, merge or move anything. Keep the plain flat grey ground empty and uniform. No text, no watermark.',
     'c': 'Turn this 3D render into a detailed isometric illustration for a city-building video game map. ' + BASE,
 }
 

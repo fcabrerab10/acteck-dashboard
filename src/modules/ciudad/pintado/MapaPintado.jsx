@@ -54,25 +54,12 @@ function useReloj() {
 }
 
 const Etiqueta = ({ children, onClick, tono, escala = 1, style }) => (
-  <button type="button" onClick={onClick} style={{ position: 'absolute', transform: `translate(-50%, -100%) scale(${escala})`, transformOrigin: '50% 100%', border: tono ? `2px solid ${tono}` : 0, background: PAPEL.crema, color: PAPEL.texto, borderRadius: 999, padding: '5px 11px', font: '700 12.5px -apple-system, BlinkMacSystemFont, sans-serif', whiteSpace: 'nowrap', boxShadow: '0 3px 12px rgba(0,0,0,.25)', cursor: 'pointer', ...style }}>{children}</button>
+  <button type="button" onClick={onClick} style={{ position: 'absolute', transform: `translate(-50%, -100%) scale(${escala})`, transformOrigin: '50% 100%', border: tono ? `2px solid ${tono}` : 0, background: PAPEL.crema, color: PAPEL.texto, borderRadius: 999, padding: '5px 11px', font: '700 12.5px -apple-system, BlinkMacSystemFont, sans-serif', whiteSpace: 'nowrap', boxShadow: '0 3px 12px rgba(0,0,0,.25)', cursor: 'pointer', zIndex: 5000, ...style }}>{children}</button>
 );
 
 // Sprites estilo pixel (crispEdges): vistos desde arriba, girados según la calle. Unidades del SVG = pixeles de la
 // imagen pintada (4 px por metro): un tráiler ≈ 64 × 12, un carro ≈ 18 × 9, un portacontenedores ≈ 180 × 34.
 const sprite = (x, y, ang, w, h) => ({ position: 'absolute', left: x, top: y, width: w, height: h, transform: `translate(-50%, -50%) rotate(${ang}deg)`, filter: 'drop-shadow(2px 3px 0 rgba(40,30,20,.35))', overflow: 'visible' });
-const Camion = ({ x, y, ang, color = '#d8432c', escala = 1, onClick, titulo }) => (
-  <svg onClick={onClick} viewBox="0 0 64 14" shapeRendering="crispEdges" style={{ ...sprite(x, y, ang, 64 * escala, 14 * escala), cursor: onClick ? 'pointer' : 'default' }}>{titulo && <title>{titulo}</title>}
-    <rect x="1" y="0" width="5" height="2" fill="#2a2522" /><rect x="1" y="12" width="5" height="2" fill="#2a2522" /><rect x="36" y="0" width="5" height="2" fill="#2a2522" /><rect x="36" y="12" width="5" height="2" fill="#2a2522" /><rect x="53" y="0" width="5" height="2" fill="#2a2522" /><rect x="53" y="12" width="5" height="2" fill="#2a2522" />
-    <rect x="0" y="1" width="47" height="12" fill="#f7f4ec" /><rect x="0" y="1" width="47" height="3" fill="#fffdf7" /><rect x="0" y="10" width="47" height="3" fill="#d9d2c2" />
-    <rect x="3" y="5" width="18" height="4" fill={color} /><rect x="0" y="1" width="1" height="12" fill="#b9b0a0" />
-    <rect x="48" y="2" width="15" height="10" fill={color} /><rect x="48" y="2" width="15" height="2" fill="#ef6a4f" /><rect x="58" y="3" width="4" height="8" fill="#5b7f9c" /><rect x="59" y="4" width="2" height="2" fill="#a9c7dc" />
-  </svg>
-);
-const Carro = ({ x, y, ang, color }) => (
-  <svg viewBox="0 0 18 9" shapeRendering="crispEdges" style={sprite(x, y, ang, 18, 9)}>
-    <rect x="1" y="0" width="16" height="9" fill={color} /><rect x="5" y="1" width="8" height="7" fill="rgba(255,255,255,.35)" /><rect x="12" y="1" width="3" height="7" fill="#4b6a84" /><rect x="3" y="1" width="2" height="7" fill="#4b6a84" /><rect x="1" y="0" width="16" height="1" fill="rgba(255,255,255,.4)" />
-  </svg>
-);
 // Montacargas pixel (4.28.45): cuerpo amarillo, mástil y uñas con tarima; ~14 × 9 px de la imagen.
 const Montacargas = ({ x, y, ang, carga }) => (
   <svg viewBox="0 0 16 10" shapeRendering="crispEdges" style={sprite(x, y, ang, 16, 10)}>
@@ -106,20 +93,42 @@ const Pila = ({ x, y, n = 3, base = 0, onClick, titulo }) => (
   </svg>
 );
 
-// Persona pixel (estilo Mini World, un poco exagerada para que se vea): pelo, cara, playera de color y piernas que
-// alternan al caminar. 10 × 16 px de la imagen, con su sombrita.
-const PIELES = ['#f0c9a0', '#d9a57b', '#b97f57', '#8d5a3b'], PELOS = ['#2a2120', '#5a3a24', '#1c1a1a', '#a0703c'];
-const Persona = ({ x, y, color = '#2f6db0', paso = 0, k = 0, titulo, onClick }) => {
-  const pie = PIELES[k % PIELES.length], pelo = PELOS[(k >> 1) % PELOS.length], a = paso % 2;
-  return <svg onClick={onClick} viewBox="0 0 10 16" shapeRendering="crispEdges" style={{ position: 'absolute', left: x, top: y, width: 10, height: 16, transform: 'translate(-50%, -100%)', overflow: 'visible', cursor: onClick ? 'pointer' : 'default' }}>{titulo && <title>{titulo}</title>}
-    <ellipse cx="6" cy="15.5" rx="4" ry="1.4" fill="rgba(40,30,20,.28)" />
-    <rect x="3" y="0" width="4" height="2" fill={pelo} /><rect x="3" y="2" width="4" height="3" fill={pie} /><rect x="3" y="2" width="1" height="1" fill={pelo} />
-    <rect x="2" y="5" width="6" height="5" fill={color} /><rect x="2" y="5" width="6" height="1" fill="rgba(255,255,255,.3)" />
-    <rect x={a ? 1 : 2} y="6" width="1" height="3" fill={pie} /><rect x={a ? 8 : 7} y="6" width="1" height="3" fill={pie} />
-    <rect x={a ? 3 : 3} y="10" width="2" height={a ? 5 : 4} fill="#3a3f52" /><rect x="5" y="10" width="2" height={a ? 4 : 5} fill="#3a3f52" />
-  </svg>;
-};
-const PLAYERAS = ['#d8432c', '#2f6db0', '#e3a13a', '#3f8a33', '#7a4fa0', '#f4f1ea', '#1f9e9a'];
+// ── Piezas 3D del catálogo (4.28.56 · 2026-12-08): Fernando eligió «1.6×, 8 direcciones» en lugar de los pixeles planos.
+// Atlas public/ciudad/sprites/ (kit3d/sprites.html → pintado/atlas_sprites.py, con la paleta del mapa). Cada pieza tiene
+// 8 rumbos con la cámara del mapa; se elige el más parecido a la dirección en pantalla. La gente trae 2 zancadas (_a/_b).
+const ESCALA_PIEZA = 4 * 1.6; // pixeles de la imagen pintada por metro (4) × 1.6
+// ángulo en pantalla (grados, y hacia abajo) de cada rumbo k·45° con la cámara 45°/36°
+const RUMBOS_PANT = Array.from({ length: 8 }, (_, k) => {
+  const a = k * Math.PI / 4, dx = Math.sin(a), dz = Math.cos(a), AZ = 36 * Math.PI / 180, S = Math.SQRT1_2;
+  return Math.atan2(-(dx * S * Math.sin(AZ) - dz * S * Math.cos(AZ)), dx * Math.cos(AZ) + dz * Math.sin(AZ)) * 180 / Math.PI;
+});
+export function rumboDe(ang) {
+  let mejor = 0, m = Infinity;
+  RUMBOS_PANT.forEach((r, k) => { const d = Math.abs(((ang - r) % 360 + 540) % 360 - 180); if (d < m) { m = d; mejor = k; } });
+  return mejor;
+}
+let atlasPiezas = null;
+function useAtlas() {
+  const [a, setA] = useState(atlasPiezas);
+  useEffect(() => {
+    if (atlasPiezas) return undefined;
+    let vivo = true;
+    fetch('/ciudad/sprites/sprites.json').then((r) => (r.ok ? r.json() : null)).then((d) => { if (!d) return; atlasPiezas = d; if (vivo) setA(d); }).catch(() => {});
+    return () => { vivo = false; };
+  }, []);
+  return a;
+}
+// tipo: 'trailer' | 'torton' | 'camioneta' | 'micro' | 'taxi' | 'coche0'…'coche7' | 'acteck0'… | 'almacen0'… | 'vendedor0'… | 'calle0'…
+function Pieza({ atlas, tipo, x, y, ang = 0, paso, titulo, onClick, op = 1 }) {
+  if (!atlas) return null;
+  const k = rumboDe(ang), f = atlas.f[`${tipo}_${k}${paso == null ? '' : paso % 2 ? '_b' : '_a'}`];
+  if (!f) return null;
+  const e = ESCALA_PIEZA / atlas.m, [fx, fy, w, h, ax, ay] = f;
+  return <div title={titulo} onClick={onClick} style={{ position: 'absolute', left: x - ax * e, top: y - ay * e, width: w * e, height: h * e, opacity: op, zIndex: Math.round(y), cursor: onClick ? 'pointer' : 'default', pointerEvents: onClick ? 'auto' : 'none', backgroundImage: 'url(/ciudad/sprites/sprites.webp)', backgroundPosition: `${-fx * e}px ${-fy * e}px`, backgroundSize: `${2048 * e}px auto`, backgroundRepeat: 'no-repeat', filter: 'drop-shadow(2px 3px 1px rgba(40,30,20,.35))' }} />;
+}
+const COCHES_TIPO = ['coche0', 'coche1', 'coche2', 'coche3', 'coche4', 'coche5', 'coche6', 'coche7', 'taxi', 'coche1', 'micro', 'coche3'];
+const GENTE_TIPO = ['calle0', 'calle1', 'acteck0', 'calle2', 'calle3', 'vendedor0', 'calle4', 'calle5', 'almacen0', 'calle6', 'acteck1', 'calle7', 'calle8', 'vendedor1'];
+
 
 // ── Visor de imagen pintada con zoom y arrastre (como Mini World) ────────────────────────────────────────────────────
 // Botones grandes + / − (celular e iPad, 4.28.50): 44 px, abajo a la izquierda; no arrastran la vista.
@@ -361,15 +370,15 @@ function ZonaActeck({ modelo, t, onTag }) {
   const ac = puntoEnZona(z, z.lat, z.lon);
   const ent = entradaBase(); // guardia y visitas según la hora
   const ra = z.anguloAnden * Math.PI / 180, dir = [Math.cos(ra), Math.sin(ra)], hacia = [-Math.sin(ra), Math.cos(ra)]; // a lo largo de la avenida / hacia la nave
-  const calles = useCalles(z.calles);
+  const calles = useCalles(z.calles), atlas = useAtlas();
   // Recorridos fijos por semilla (no cambian entre cuadros): carros, salidas de camión CEDIS → Periférico y gente
   const trafico = useMemo(() => {
     if (!calles) return { carros: [], salidas: [], gente: [] };
-    const { autos, gente } = calles, COL = ['#d8d4cc', '#2f4f7a', '#8c2a22', '#4a4a4a', '#e8e2d2', '#c9a227', '#3f6f4f'];
+    const { autos, gente } = calles;
     const carros = Array.from({ length: 26 }, (_, i) => {
       const ruta = paseo(autos, 11 + i * 7, { pasos: 70, clases: i % 3 === 0 ? [0, 1, 2] : undefined });
       const auto = ruta.some(([, c]) => c === 0);
-      return { tr: trazo(autos, ruta, { extra: auto ? (i % 2) * 12 : 0 }), v: auto ? 90 : 38 + (i % 4) * 6, color: COL[i % COL.length] };
+      return { tr: trazo(autos, ruta, { extra: auto ? (i % 2) * 12 : 0 }), v: auto ? 90 : 38 + (i % 4) * 6, tipo: COCHES_TIPO[i % COCHES_TIPO.length] };
     }).filter((c) => c.tr);
     const [ax, ay] = z.andenes[0], ini = nodoCercano(autos, ax, ay);
     const salidas = [];
@@ -384,9 +393,9 @@ function ZonaActeck({ modelo, t, onTag }) {
   }, [calles, z]);
   return <Visor zona={z}>{(zoom) => <>
     {/* Carros por su carril (por la derecha) en las calles reales; los de la autopista, más rápidos */}
-    {trafico.carros.map((c, i) => { const q = movil(c.tr, t, c.v, i / trafico.carros.length); return q && <div key={i} style={{ opacity: q.op }}><Carro x={q.x} y={q.y} ang={q.ang} color={c.color} /></div>; })}
+    {trafico.carros.map((c, i) => { const q = movil(c.tr, t, c.v, i / trafico.carros.length); return q && <Pieza key={i} atlas={atlas} tipo={c.tipo} x={q.x} y={q.y} ang={q.ang} op={q.op} />; })}
     {/* Camiones de Acteck: salen del CEDIS por la calle y toman el Periférico */}
-    {camiones.map((c, i) => { const tr = trafico.salidas[i % Math.max(1, trafico.salidas.length)], q = movil(tr, t, 34, i / Math.max(1, camiones.length)); return q && <div key={c.folio || i} style={{ opacity: q.op }}><Camion x={q.x} y={q.y} ang={q.ang} escala={1} titulo={c.cliente} onClick={tocar({ tipo: 'camion', folio: c.folio })} /></div>; })}
+    {camiones.map((c, i) => { const tr = trafico.salidas[i % Math.max(1, trafico.salidas.length)], q = movil(tr, t, 34, i / Math.max(1, camiones.length)); return q && <Pieza key={c.folio || i} atlas={atlas} tipo={i % 3 === 1 ? 'torton' : 'trailer'} x={q.x} y={q.y} ang={q.ang} op={q.op} titulo={c.cliente} onClick={tocar({ tipo: 'camion', folio: c.folio })} />; })}
     {/* Andenes del CEDIS: cada factura de hoy llega por la avenida, carga con su montacargas y sale */}
     {anden.andenes.map((c) => {
       const [sx, sy] = z.andenes[c.anden], fa = faseAnden(t, c.anden), d = fa.estado === 'llega' ? -((1 - fa.f) ** 2) * 260 : fa.estado === 'sale' ? fa.f ** 2 * 260 : 0;
@@ -394,12 +403,12 @@ function ZonaActeck({ modelo, t, onTag }) {
       const ida = fa.estado === 'carga' ? (Math.sin(fa.f * Math.PI * 8) + 1) / 2 : 0, mk = 14 + ida * 26; // montacargas: de la caja a la nave y de regreso
       const titulo = `Andén ${c.anden + 1} · ${c.cliente || 'factura'}${c.ciudad ? ` → ${nombreCiudad(c.ciudad)}` : ''}`;
       return <div key={c.folio} style={{ opacity: op }}>
-        <Camion x={sx + dir[0] * d} y={sy + dir[1] * d} ang={z.anguloAnden} titulo={titulo} onClick={tocar({ tipo: 'camion', folio: c.folio })} />
+        <Pieza atlas={atlas} tipo="trailer" x={sx + dir[0] * d} y={sy + dir[1] * d} ang={z.anguloAnden} titulo={titulo} onClick={tocar({ tipo: 'camion', folio: c.folio })} />
         {fa.estado === 'carga' && <Montacargas x={sx - dir[0] * 10 + hacia[0] * mk} y={sy - dir[1] * 10 + hacia[1] * mk} ang={z.anguloAnden - 90} carga={Math.sin(fa.f * Math.PI * 8) < 0} />}
       </div>;
     })}
     {/* Peatones por las banquetas (de los dos lados) y andadores */}
-    {trafico.gente.map((p, i) => { const q = movil(p.tr, t, p.v, i / trafico.gente.length); return q && <div key={`p${i}`} style={{ opacity: q.op }}><Persona x={q.x} y={q.y} color={PLAYERAS[i % PLAYERAS.length]} k={i} paso={Math.floor(t * 4 + i)} /></div>; })}
+    {trafico.gente.map((p, i) => { const q = movil(p.tr, t, p.v, i / trafico.gente.length); return q && <Pieza key={`p${i}`} atlas={atlas} tipo={GENTE_TIPO[i % GENTE_TIPO.length]} x={q.x} y={q.y} ang={q.ang} op={q.op} paso={Math.floor(t * 3 + i)} />; })}
     {/* Entrada de la oficina: caseta con guardia (de noche con lámpara) y, en horario, visitas que llegan, se registran y entran */}
     {(() => {
       const cx = ac.x + hacia[0] * 22 + dir[0] * 24, cy = ac.y + hacia[1] * 22 + dir[1] * 24, frente = [ac.x + hacia[0] * 40 + dir[0] * 14, ac.y + hacia[1] * 40 + dir[1] * 14];
@@ -407,17 +416,17 @@ function ZonaActeck({ modelo, t, onTag }) {
       return <>
         <Caseta x={cx} y={cy} ang={z.anguloAnden} abierta={ent.visitas > 0} />
         {ent.noche && <div style={{ position: 'absolute', left: cx + hacia[0] * 14, top: cy + hacia[1] * 14 - 10, width: 26, height: 26, transform: 'translate(-50%, -50%)', borderRadius: '50%', background: 'radial-gradient(rgba(255,226,140,.55), rgba(255,226,140,0) 70%)', pointerEvents: 'none' }} />}
-        <Persona x={cx + hacia[0] * 14 + Math.sin(t * 0.4) * 1.5} y={cy + hacia[1] * 14} color="#26324a" k={5} paso={Math.floor(t * 0.7) % 5 === 0 ? 1 : 0} titulo={ent.noche ? 'Guardia · turno de noche' : 'Guardia · entrada de la oficina'} onClick={vigila} />
+        <Pieza atlas={atlas} tipo="calle3" x={cx + hacia[0] * 14 + Math.sin(t * 0.4) * 1.5} y={cy + hacia[1] * 14} ang={z.anguloAnden + 90} paso={Math.floor(t * 0.7) % 5 === 0 ? 1 : 0} titulo={ent.noche ? 'Guardia · turno de noche' : 'Guardia · entrada de la oficina'} onClick={vigila} />
         {Array.from({ length: ent.visitas }, (_, i) => {
           const fv = faseVisita(t, i), ini = [frente[0] - dir[0] * 190, frente[1] - dir[1] * 190];
           const [px, py] = fv.estado === 'camina' ? [ini[0] + (frente[0] - ini[0]) * fv.f, ini[1] + (frente[1] - ini[1]) * fv.f] : fv.estado === 'registra' ? frente : [frente[0] + (ac.x - frente[0]) * fv.f, frente[1] + (ac.y - frente[1]) * fv.f];
           const op = fv.estado === 'camina' ? Math.min(1, fv.f * 4) : fv.estado === 'entra' ? Math.min(1, (1 - fv.f) * 3) : 1;
-          return <div key={`v${i}`} style={{ opacity: op }}><Persona x={px - dir[0] * i * 9} y={py - dir[1] * i * 9} color={['#f4f1ea', '#7a4fa0'][i % 2]} k={i + 9} paso={fv.estado === 'registra' ? 0 : Math.floor(t * 4 + i)} titulo={fv.estado === 'registra' ? 'Visita · registrándose con el guardia' : 'Visita a Acteck'} onClick={vigila} /></div>;
+          return <Pieza key={`v${i}`} atlas={atlas} tipo={['vendedor0', 'calle5'][i % 2]} x={px - dir[0] * i * 9} y={py - dir[1] * i * 9} ang={fv.estado === 'camina' ? z.anguloAnden : z.anguloAnden + 90} op={op} paso={fv.estado === 'registra' ? 0 : Math.floor(t * 3 + i)} titulo={fv.estado === 'registra' ? 'Visita · registrándose con el guardia' : 'Visita a Acteck'} onClick={vigila} />;
         })}
       </>;
     })()}
     {/* El equipo de hoy, afuera de la oficina: nombre al pasar el mouse, toca para abrir la oficina */}
-    {(modelo?.oficina?.personas || []).slice(0, 14).map((pe, i) => <Persona key={pe.nombre || i} x={ac.x - 70 + (i % 7) * 16 + Math.sin(t * 0.6 + i) * 2} y={ac.y - 40 + Math.floor(i / 7) * 18} color={PLAYERAS[(i + 2) % PLAYERAS.length]} k={i + 3} paso={Math.floor(t * 1.5 + i) % 4 === 0 ? 1 : 0} titulo={pe.nombre} onClick={tocar({ tipo: 'oficina', titulo: 'Oficina Acteck' })} />)}
+    {(modelo?.oficina?.personas || []).slice(0, 14).map((pe, i) => <Pieza key={pe.nombre || i} atlas={atlas} tipo={['acteck0', 'acteck1', 'acteck2', 'vendedor0', 'almacen0'][i % 5]} x={ac.x - 70 + (i % 7) * 16 + Math.sin(t * 0.6 + i) * 2} y={ac.y - 40 + Math.floor(i / 7) * 18} ang={90 + (i % 3) * 30} paso={Math.floor(t * 1.5 + i) % 4 === 0 ? 1 : 0} titulo={pe.nombre} onClick={tocar({ tipo: 'oficina', titulo: 'Oficina Acteck' })} />)}
     <div style={{ position: 'absolute', left: ac.x - 40, top: ac.y - 150 }}><Etiqueta escala={1 / zoom} onClick={tocar({ tipo: 'oficina', titulo: 'Oficina Acteck' })}>acteck. · Oficina</Etiqueta></div>
     <div style={{ position: 'absolute', left: ac.x + 140, top: ac.y - 40 }}><Etiqueta escala={1 / zoom} onClick={tocar({ tipo: 'cedis', titulo: 'CEDIS' })}>CEDIS · {pesosCorto(modelo?.cedis?.valor)}</Etiqueta></div>
     {anden.total > 0 && <div style={{ position: 'absolute', left: z.andenes[0][0] - 30, top: z.andenes[0][1] + 70 }}><Etiqueta escala={1 / zoom} tono="#2f5d47" onClick={tocar({ tipo: 'cedis', titulo: 'CEDIS' })}>🚚 Andenes · {plural(anden.total, 'factura de hoy', 'facturas de hoy')}{anden.resto ? ` (${anden.resto} en fila)` : ''}</Etiqueta></div>}
@@ -428,6 +437,7 @@ function ZonaActeck({ modelo, t, onTag }) {
 function ZonaManzanillo({ modelo, t, onTag }) {
   const z = ZONAS.manzanillo;
   const barcos = (modelo?.puerto?.barcos || []).slice(0, 6), tarimas = modelo?.puerto?.tarimas || [];
+  const atlas = useAtlas();
   const tocar = (tag) => (e) => { e.stopPropagation(); onTag(tag, { x: e.clientX, y: e.clientY }); };
   return <Visor zona={z}>{(zoom) => <>
     {/* Barcos: entre más avanzado su viaje, más cerca de su muelle */}
@@ -466,11 +476,11 @@ function ZonaManzanillo({ modelo, t, onTag }) {
       const titulo = `${tituloContenedor(tm.id)} · ${fd.estado === 'baja' ? 'bajando del barco' : fd.estado === 'lleva' ? 'rumbo al patio' : 'en su pila'}`;
       const caja = fd.estado === 'baja' ? [mx + (q0[0] - mx) * fd.f, my + (q0[1] - my) * fd.f - Math.sin(fd.f * Math.PI) * 40] : null; // colgando de la grúa
       return <div key={`d${tm.id || i}`} style={{ opacity: fd.estado === 'deja' ? Math.min(1, (1 - fd.f) * 2) : 1 }}>
-        <Camion x={cx} y={cy} ang={fd.estado === 'baja' ? z.anguloMuelle + 90 : rumbo} color={fd.estado === 'baja' ? '#9aa3ab' : color} titulo={titulo} onClick={tocar({ tipo: 'barco', id: tm.id, titulo: tituloContenedor(tm.id) })} />
+        <Pieza atlas={atlas} tipo="trailer" x={cx} y={cy} ang={fd.estado === 'baja' ? z.anguloMuelle + 90 : rumbo} titulo={titulo} onClick={tocar({ tipo: 'barco', id: tm.id, titulo: tituloContenedor(tm.id) })} />
         {caja && <div style={{ position: 'absolute', left: caja[0], top: caja[1], width: 34, height: 12, background: color, borderTop: '2px solid rgba(255,255,255,.4)', transform: `translate(-50%, -50%) rotate(${z.anguloMuelle + 90}deg)`, boxShadow: '3px 6px 0 rgba(20,30,40,.3)', pointerEvents: 'none' }} />}
       </div>;
     })}
-    {Array.from({ length: 8 }, (_, i) => <Persona key={`w${i}`} x={z.patio[0] - 120 + (i % 4) * 70 + Math.sin(t * 0.5 + i) * 10} y={z.patio[1] + 150 + Math.floor(i / 4) * 40} color="#ff8a1e" k={i} paso={Math.floor(t * 3 + i)} />)}
+    {Array.from({ length: 8 }, (_, i) => <Pieza key={`w${i}`} atlas={atlas} tipo={i % 2 ? 'almacen1' : 'almacen0'} x={z.patio[0] - 120 + (i % 4) * 70 + Math.sin(t * 0.5 + i) * 10} y={z.patio[1] + 150 + Math.floor(i / 4) * 40} ang={Math.cos(t * 0.5 + i) > 0 ? 0 : 180} paso={Math.floor(t * 3 + i)} />)}
     {tarimas.slice(0, 8).map((tm, i) => <Pila key={tm.id || i} x={z.patio[0] - 90 + (i % 4) * 60} y={z.patio[1] + 70 + Math.floor(i / 4) * 34} n={2 + (i % 2)} base={i} titulo={tituloContenedor(tm.id)} onClick={tocar({ tipo: 'barco', id: tm.id, titulo: tituloContenedor(tm.id) })} />)}
     <div style={{ position: 'absolute', left: z.patio[0], top: z.patio[1] }}><Etiqueta escala={1 / zoom} onClick={tocar({ tipo: 'puerto', titulo: 'Puerto de Manzanillo' })}>Acteck en el puerto · {plural(tarimas.length, 'contenedor descargando', 'contenedores descargando')}</Etiqueta></div>
     {barcos[0] && <div style={{ position: 'absolute', left: z.entradaMar[0] - 200, top: z.entradaMar[1] - 120 }}><Etiqueta escala={1 / zoom} tono="#2f6db0" onClick={tocar({ tipo: 'puerto', titulo: 'Puerto de Manzanillo' })}>🚢 {plural(barcos.length, 'barco en camino', 'barcos en camino')}</Etiqueta></div>}
