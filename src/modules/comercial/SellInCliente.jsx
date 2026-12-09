@@ -453,37 +453,41 @@ function SellInGlobal({ sensible }) {
         </ControlesCabecera>
       </div>
 
-      {/* Cifras del período (v5): una protagonista con su barra de cuota y cuatro de apoyo */}
-      <div className="rej-cifras-v5" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.5fr) repeat(4, minmax(0, 1fr))', gap: 10 }}>
+      {/* Cifras del período (v5): la MISMA información que traían el hero y las cuatro tarjetas, en seis cuadros */}
+      <div className="rej-cifras-v5" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.45fr) repeat(5, minmax(0, 1fr))', gap: 10 }}>
         <div style={{ ...tile, background: theme.text, color: theme.bg }}>
           <span style={{ ...tEti, color: 'inherit', opacity: 0.7 }}>Sell in · {modo === 'mes' ? MESES[mesActual - 1].toLowerCase() : 'año'}</span>
           <span style={{ ...tNum, fontSize: 30 }}><MontoAuto v={r.cur.fact_neta} /></span>
-          {r.cuotaPeriodo ? <>
-            <div style={{ height: 6, borderRadius: 999, background: 'rgba(120,120,128,0.35)', overflow: 'hidden', margin: '4px 0 2px' }}>
-              <div style={{ height: '100%', width: `${Math.min(100, Math.max(0, r.pctCuota ?? 0))}%`, borderRadius: 999, background: r.pctCuota == null ? theme.textMuted : r.pctCuota >= 100 ? green : r.pctCuota >= 85 ? blue : r.pctCuota >= 60 ? orange : red }} />
-            </div>
-            <span style={{ ...tSub, color: 'inherit', opacity: 0.7 }}>{r.pctCuota != null ? `${r.pctCuota.toFixed(0)}% de cuota` : 'Cuota'} · <Monto v={r.cuotaPeriodo} chico /></span>
-          </> : <span style={{ ...tSub, color: 'inherit', opacity: 0.7 }}>sin cuota</span>}
+          <div style={{ height: 6, borderRadius: 999, background: 'rgba(120,120,128,0.35)', overflow: 'hidden', margin: '4px 0 2px' }}>
+            <div style={{ height: '100%', width: `${Math.min(100, Math.max(0, r.pctCuota ?? 0))}%`, borderRadius: 999, background: r.pctCuota == null ? theme.textMuted : r.pctCuota >= 100 ? green : r.pctCuota >= 85 ? blue : r.pctCuota >= 60 ? orange : red }} />
+          </div>
+          <span style={{ ...tSub, color: 'inherit', opacity: 0.7 }}>{r.hayNeta ? <>venta neta <Monto v={r.cur.venta_neta} chico />{r.pctCuota != null ? ` · ${r.pctCuota.toFixed(0)}% de cuota` : ''}</> : 'venta neta sin cargar'}</span>
         </div>
         <div style={tile}>
-          <span style={tEti}>{modo === 'mes' ? 'Año' : MESES[mesActual - 1]}</span>
+          <span style={tEti}>{modo === 'mes' ? 'Cuota del mes' : 'Cuota a la fecha'}</span>
+          <span style={tNum}>{r.cuotaPeriodo ? <MontoAuto v={r.cuotaPeriodo} /> : '—'}</span>
+          <span style={{ ...tSub, color: !r.cuotaPeriodo || !r.hayNeta ? theme.textMuted : r.cur.venta_neta >= r.cuotaPeriodo ? green : theme.textMuted }}>{!r.cuotaPeriodo ? 'sin cuota' : !r.hayNeta ? 'venta neta sin cargar' : r.cur.venta_neta >= r.cuotaPeriodo ? <>superada por <Monto v={r.cur.venta_neta - r.cuotaPeriodo} chico /></> : <>faltan <Monto v={r.cuotaPeriodo - r.cur.venta_neta} chico /></>}</span>
+        </div>
+        <div style={tile}>
+          <span style={tEti}>{modo === 'mes' ? `Año ${anio}` : MESES[mesActual - 1]}</span>
           <span style={tNum}><MontoAuto v={r.otro.fact_neta} /></span>
-          <span style={tSub}>{r.pctOtro != null ? `${r.pctOtro.toFixed(0)}% de cuota` : `${fmtInt(r.otro.piezas)} pz`}</span>
+          <span style={tSub}>{r.hayNeta ? <>venta neta <Monto v={r.otro.venta_neta} chico /></> : `${fmtInt(r.otro.piezas)} pz`}</span>
+          <span style={{ ...tSub, whiteSpace: 'normal' }}>{r.pctOtro != null ? `${r.pctOtro.toFixed(0)}% de cuota` : 'sin cuota'}{r.yoyOtro != null ? <span style={{ color: r.yoyOtro >= 0 ? green : red }}> · {r.yoyOtro >= 0 ? '+' : '−'}{Math.abs(r.yoyOtro).toFixed(1)}% YoY</span> : null}</span>
         </div>
         <div style={tile}>
-          <span style={tEti}>Mes pasado</span>
-          <span style={tNum}><MontoAuto v={momPrev} /></span>
-          <span style={{ ...tSub, color: mom == null ? theme.textMuted : mom >= 0 ? green : red }}>{mom != null ? `${mom >= 0 ? '+' : '−'}${Math.abs(mom).toFixed(0)}%` : momLabel}</span>
-        </div>
-        <div style={tile}>
-          <span style={tEti}>{modo === 'mes' ? `${MESES[mesActual - 1]} ${anioPrev}` : anioPrev}</span>
+          <span style={tEti}>{modo === 'mes' ? `${MESES[mesActual - 1]} ${anioPrev}` : anioPrev} · YoY</span>
           <span style={tNum}><MontoAuto v={r.prevComparable} /></span>
-          <span style={{ ...tSub, color: r.yoy == null ? theme.textMuted : r.yoy >= 0 ? green : red }}>{r.yoy != null ? `${r.yoy >= 0 ? '+' : '−'}${Math.abs(r.yoy).toFixed(1)}%` : '—'}</span>
+          <span style={{ ...tSub, color: r.yoy == null ? theme.textMuted : r.yoy >= 0 ? green : red }}>{r.yoy != null ? `${r.yoy >= 0 ? '+' : '−'}${Math.abs(r.yoy).toFixed(1)}%${enCurso ? ' a mismo día' : ''}` : '—'}</span>
+        </div>
+        <div style={tile}>
+          <span style={tEti} title={momLabel}>{MESES[(mesActual + 10) % 12]} · MoM</span>
+          <span style={tNum}><MontoAuto v={momPrev} /></span>
+          <span style={{ ...tSub, color: mom == null ? theme.textMuted : mom >= 0 ? green : red }}>{mom != null ? `${mom >= 0 ? '+' : '−'}${Math.abs(mom).toFixed(1)}%` : '—'}</span>
         </div>
         <div style={tile}>
           <span style={tEti}>Piezas</span>
           <span style={tNum}>{fmtInt(r.cur.piezas)}</span>
-          <span style={tSub}>{r.piezasPrevComparable ? `${anioPrev} ${fmtInt(r.piezasPrevComparable)}` : ' '}</span>
+          <span style={tSub}>{r.piezasPrevComparable ? `${r.cur.piezas >= r.piezasPrevComparable ? '+' : '−'}${fmtInt(Math.abs(r.cur.piezas - r.piezasPrevComparable))} pz YoY` : ' '}</span>
         </div>
       </div>
 
