@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../../lib/supabase';
 import { fetchAll, cachedQuery } from '../../lib/queries';
-import { construirModelo, ponerPosEnPuerto, topSkus, cuotasPorCuenta, diaLocal, fuenteSync } from './modelo';
+import { construirModelo, ponerPosEnPuerto, topSkus, cuotasPorCuenta, ventaDelMes, diaLocal, fuenteSync } from './modelo';
 import { PUENTE } from '../settings/importador/config'; // nombres de las fuentes para la bitácora (archivo sin imports)
 import { venceEn, estaVencido } from '../comercial/pagosv3/estados'; // banco: mismas reglas de vencimiento que la bandeja de Pagos
 
@@ -68,6 +68,7 @@ export function useCiudadData(enabled = true) {
       modelo.crudos = crudos; // barra de tiempo: la ciudad se rearma con datosEnFecha(crudos, fecha)
       modelo.pagosHechos = pagosHechos; modelo.ultimaSync = syncUlt[0] ? { ...syncUlt[0], fuente: fuenteSync(syncUlt[0], PUENTE) } : null; // bitácora: si fallan, quedan vacíos
       try { modelo.cuotas = cuotasPorCuenta(cuotaMes, ventaMes); } catch (e) { console.warn('[ciudad] cuotas', e); } // capa «Cuota»: falla sola
+      try { modelo.ventaMes = ventaDelMes(ventaMes); } catch (e) { console.warn('[ciudad] venta del mes', e); } // tarjeta de Sell In: falla sola
       // Números de PO de los contenedores dibujados (tarjeta del barco). Consulta chica; si falla, la tarjeta muestra sólo el conteo.
       const ids = [...(modelo.puerto?.barcos || []), ...(modelo.puerto?.tarimas || [])].map((b) => b.id).filter(Boolean);
       if (ids.length) ponerPosEnPuerto(modelo.puerto, await seg(fetchAll('embarques_compras', 'contenedor,po', (q) => q.in('contenedor', ids)), 'POs por contenedor'));

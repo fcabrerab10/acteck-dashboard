@@ -41,7 +41,7 @@ export default function Ciudad({ onNavegar }) {
     try {
       const m = construirModelo(datosEnFecha(modeloHoy.crudos, mo.fecha), mo.fecha);
       m.pagosHechos = modeloHoy.pagosHechos; m.ultimaSync = modeloHoy.ultimaSync; m.momento = mo;
-      if (mo.fecha.getMonth() === new Date().getMonth()) m.cuotas = modeloHoy.cuotas;
+      if (mo.fecha.getMonth() === new Date().getMonth()) { m.cuotas = modeloHoy.cuotas; m.ventaMes = modeloHoy.ventaMes; }
       return m;
     } catch (e) { console.warn('[ciudad] barra de tiempo', e); return modeloHoy; }
   }, [modeloHoy, momentos, momento]);

@@ -1514,6 +1514,13 @@ export function cuotaRitmo(m, cuentas = []) {
   return { tono: r >= 1 ? 'verde' : r >= 0.8 ? 'ambar' : 'rojo', pct, ritmo: Math.round(ritmo * 100), n: cs.length, venta, cuota: cuo };
 }
 
+// Venta facturada del mes de todos los clientes (Etapa 11 · paso 4a, tarjeta de Sell In en la oficina): suma `fact_neta` de las
+// filas de `v_analisis_cliente_mes` del mes (las mismas de la capa «Cuota»). Sin filas válidas → null (la tarjeta no la muestra).
+export function ventaDelMes(filas = []) {
+  const vs = comoLista(filas).filter((r) => r && r.fact_neta != null && r.fact_neta !== '').map((r) => numero(r.fact_neta));
+  return vs.length ? vs.reduce((s, v) => s + v, 0) : null;
+}
+
 // Cuota por cuenta (capa «Cuota», 3.90.49): filas de `v_cuota_erp_mes` del mes (cliente_erp, cuenta_sellout, cuota_venta) y
 // de `mv_analisis_cliente_mes` del mes (cliente = código ERP, fact_neta), las mismas de Análisis → Map(cuenta → { venta, cuota }).
 // La venta se suma sólo de los clientes ERP con cuota (su cuenta sale de la fila de cuota); el % se saca al agregar, nunca se suma.
@@ -2902,7 +2909,16 @@ export function tarjetaDe(tag, modelo) {
     else if (tag.area === 'sellOut') { t.numeros = [['Tiendas que vendieron', `${num(k.tiendasVendieron)} de ${num(k.tiendas)}`], ['Ciudades', num(k.ciudades)]]; t.estado = numero(k.tiendas) > 0 && numero(k.tiendasVendieron) / numero(k.tiendas) < .5 ? 'ambar' : null; }
     else if (tag.area === 'tracking') { t.numeros = [['Camiones en ruta', num(k.camiones ?? sn(m.camionesTodos).length)], ['OC detenidas', num(m.ocDetenidas)]]; t.estado = numero(m.ocDetenidas) > 0 ? 'ambar' : 'verde'; }
     else if (tag.area === 'interno') t.numeros = [['Personas en la oficina', num(sn(m.oficina?.personas).length)]];
-    else if (tag.area === 'sellIn') t.numeros = [['Vendedores en ruta', num(k.vendedores)], ['Camiones en ruta', num(k.camiones)]];
+    else if (tag.area === 'sellIn') {
+      // Etapa 11 · paso 4a: venta facturada del mes (todos los clientes, `m.ventaMes`) y avance contra la cuota de las cuentas
+      // con cuota (`cuotaRitmo` sobre todas las de `m.cuotas`), el mismo semáforo que la capa «Cuota». Sin datos, como antes.
+      const cq = m.cuotas instanceof Map ? cuotaRitmo(m, [...m.cuotas.keys()]) : null;
+      t.numeros = [];
+      if (Number.isFinite(m.ventaMes)) t.numeros.push(['Venta del mes', pesos(m.ventaMes)]);
+      if (cq) { t.numeros.push(['Cuota del mes', `${porcentaje(cq.pct)} · ritmo ${porcentaje(cq.ritmo)}`], ['Clientes con cuota', `${pesosCorto(cq.venta)} de ${pesosCorto(cq.cuota)}`]); t.cuota = cq.tono; t.estado = cq.tono; }
+      t.numeros.push(['Vendedores en ruta', num(k.vendedores)]);
+      if (t.numeros.length < 4) t.numeros.push(['Camiones en ruta', num(k.camiones)]);
+    }
   } else if (tag.tipo === 'ciudad') {
     const d = sn(m.distritos).find((x) => x.ciudad === tag.ciudad) || tag.distrito;
     if (d) {

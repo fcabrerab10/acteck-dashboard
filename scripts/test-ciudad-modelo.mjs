@@ -5398,3 +5398,23 @@ test('zonaPintadaDe: el «Ir» de misiones y recursos lleva a su zona pintada', 
   assert.equal(zonaPintadaDe(null), 'mexico');
   assert.equal(zonaPintadaDe('x', 5), 'mexico');
 });
+
+test('Etapa 11 · 4a: venta del mes y tarjeta de Sell In de la oficina', () => {
+  const { ventaDelMes } = MODELO;
+  assert.equal(ventaDelMes([{ fact_neta: 1000 }, { fact_neta: '$2,500' }, null, { fact_neta: null }, { cliente: 'x' }]), 3500);
+  assert.equal(ventaDelMes([]), null);
+  assert.equal(ventaDelMes('basura'), null);
+  const cuotas = new Map([['pcel', { venta: 500, cuota: 1000 }], ['ct', { venta: 0, cuota: 0 }]]);
+  const t = tarjetaDe({ tipo: 'area', area: 'sellIn', titulo: 'Sell In' }, { hoyIso: '2026-12-15', kpis: { vendedores: 3, camiones: 2 }, cuotas, ventaMes: 1234000 });
+  const n = Object.fromEntries(t.numeros);
+  assert.equal(n['Venta del mes'], MODELO.pesosCorto(1234000));
+  assert.ok(n['Cuota del mes'].startsWith('50'));
+  assert.ok(n['Cuota del mes'].includes('ritmo'));
+  assert.ok(n['Clientes con cuota']);
+  assert.equal(n['Vendedores en ruta'], '3');
+  assert.ok(t.numeros.length <= 4);
+  assert.equal(t.estado, 'verde'); // 50 % de cuota al día 15 de 31 (48 %) va al ritmo
+  // Sin cuotas ni venta: como antes (vendedores y camiones), sin semáforo
+  const s = tarjetaDe({ tipo: 'area', area: 'sellIn', titulo: 'Sell In' }, { kpis: { vendedores: 1, camiones: 4 } });
+  assert.deepEqual(s.numeros.map((x) => x[0]), ['Vendedores en ruta', 'Camiones en ruta']);
+});
