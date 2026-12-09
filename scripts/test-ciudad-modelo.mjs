@@ -5513,3 +5513,26 @@ test('Etapa 11 · 4d: proyecto Acteck PCs en su tarjeta de la oficina', () => {
   const s = tarjetaDe({ tipo: 'area', area: 'acteckPcs', titulo: 'Acteck PCs' }, { kpis: {} });
   assert.ok(!s.numeros || !s.numeros.length); assert.ok(!s.estado);
 });
+
+test('tienda por dentro: orden de recorrido, tags con la tienda y gente (Etapa 11 · paso 8)', async () => {
+  const O = await import('../src/modules/ciudad/pintado/oficina.js');
+  const ts = [{ cuenta: 'a', importe: 900 }, { cuenta: 'b', importe: 100, vendioMes: true }, { cuenta: 'c', importe: 500, vendioMes: true }, null, { importe: 5 }];
+  assert.deepEqual(O.tiendasRecorrido(ts).map((x) => x.cuenta), ['c', 'b', 'a']);
+  assert.deepEqual(O.tiendasRecorrido(null), []);
+  const ex = { id: 'exhibidor', titulo: 'Exhibidor Acteck', grupo: 'direccionComercial' };
+  const tda = { ciudad: 'LEON', cuenta: 'c', sucursal: 'Centro', titulo: 'Tienda Centro' };
+  assert.deepEqual(O.tagArea(ex, O.AREAS_TIENDA, tda), { tipo: 'tienda', titulo: 'Tienda Centro', ciudad: 'LEON', cuenta: 'c', sucursal: 'Centro', sub: O.AREAS_TIENDA.exhibidor.sub, pagina: 'sellIn' });
+  assert.equal(O.tagArea(ex, O.AREAS_TIENDA).tipo, 'area', 'sin tienda cae en la tarjeta de la sección');
+  assert.equal(O.tagArea(ex, O.AREAS_TIENDA).area, 'sellIn');
+  assert.equal(O.tagArea({ id: 'caja', titulo: 'Caja' }, O.AREAS_TIENDA, tda).tipo, 'banco');
+  assert.equal(O.tagArea({ id: 'anaqueles', titulo: 'Anaqueles' }, O.AREAS_TIENDA, tda).area, 'estrategiaPrecios');
+  const g = O.genteTienda({ puestos: [{ area: 'caja', rol: 'encargado', px: [1, 2] }, { area: 'exhibidor', rol: 'vendedor', px: [3, 4] }, { area: 'gondolas', rol: 'cliente', px: [5, 6] }, { area: 'x' }] });
+  assert.deepEqual(g.map((x) => x.tipo), ['calle3', 'vendedor0', 'calle0']);
+  assert.equal(g[1].persona.nombre, 'Vendedor de Acteck');
+  assert.deepEqual(O.genteTienda(null), []);
+  // el JSON del render trae las 5 áreas con su polígono y todas tienen definición
+  const { readFileSync } = await import('node:fs');
+  const d = JSON.parse(readFileSync(new URL('../public/ciudad/mapas/tienda.json', import.meta.url)));
+  assert.equal(O.areasTocables(d, O.AREAS_TIENDA).length, 5);
+  assert.equal(O.genteTienda(d).length, 5);
+});

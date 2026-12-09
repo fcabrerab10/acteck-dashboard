@@ -558,7 +558,7 @@ export function kit(E, T, raiz) {
   const PROD = {
     electronica: [bocina, audifonos, teclado, bocina], papeleria: [cuaderno, mochila, plumas, cuaderno], computo: [monitor, teclado, monitor, audifonos],
   };
-  function tiendaCliente({ x = 0, z = 0, ry = 0, giro = 'electronica', interior = false, w = 12, d = 11, p = raiz, r = semilla(21) } = {}) {
+  function tiendaCliente({ x = 0, z = 0, ry = 0, giro = 'electronica', interior = false, w = 12, d = 11, p = raiz, r = semilla(21), gente = true } = {}) {
     const G = GIROS[giro] ?? GIROS.electronica, P = PROD[giro] ?? PROD.electronica, g = grupo(x, 0, z, ry, p), COL = [ROJO, 0x2b2b2e, 0x2f6db0, 0xe3a13a, 0x3f8a33, 0x7a4fa0];
     const llenar = (k) => (i, y, q, aw) => { const n = 4; for (let j = 0; j < n; j++) P[(i + j + k) % P.length](-aw / 2 + aw / n * (j + .5), y, 0, COL[(i * 2 + j + k) % COL.length], q); };
     if (!interior) {
@@ -584,13 +584,35 @@ export function kit(E, T, raiz) {
       [-1, 1].forEach((s) => [-2, 0, 2].forEach((b, k) => anaquel(s * (w / 2 - .45), b - .5, s * -Math.PI / 2, g, { w: 1.9, prof: .5, llenar: llenar(k + (s > 0 ? 2 : 0)) })));
       [-1.5, 1.5].forEach((a, k) => { anaquel(a, -1.2, 0, g, { w: 2.4, prof: .45, niveles: [.1, .55, 1.0], llenar: llenar(k + 1) }); anaquel(a, -.72, Math.PI, g, { w: 2.4, prof: .45, niveles: [.1, .55, 1.0], llenar: llenar(k + 3) }); });
       const mo = grupo(w / 2 - 2.2, 0, d / 2 - 2.3, 0, g); caja(2.6, 1, .6, 0xf4f1ea, 0, 0, 0, mo, LS); caja(2.65, .05, .65, 0x6e4529, 0, 1, 0, mo, LS); caja(.36, .25, .3, 0x2b2b2e, -.6, 1.05, 0, mo, LS); caja(.3, .2, .02, 0x7fa8c4, -.6, 1.08, -.16, mo, LS); caja(.4, .3, .4, 0x9a9690, .5, 1.05, 0, mo, LS);
-      personaMW({ x: w / 2 - 2.2, z: d / 2 - 3, ry: 0, i: 2, atuendo: 1, peinado: 5, pose: 'parado', p: g });
+      if (gente) personaMW({ x: w / 2 - 2.2, z: d / 2 - 3, ry: 0, i: 2, atuendo: 1, peinado: 5, pose: 'parado', p: g });
       exhibidorActeck({ x: -2.6, z: d / 2 - 1.6, ry: Math.PI * .1, p: g });
       cajaCarton(-w / 2 + 1.2, 0, -d / 2 + .8, .5, g); cajaCarton(-w / 2 + 1.25, .4, -d / 2 + .8, .45, g, .3); cajaCarton(-w / 2 + 1.8, 0, -d / 2 + .85, .5, g, .2);
-      personaMW({ x: 0, z: .8, ry: Math.PI * .5, i: 6, atuendo: 6, peinado: 1, pose: 'senala', p: g });
-      vendedor({ x: -1.8, z: d / 2 - 2.3, ry: Math.PI * .9, i: 0, objeto: 'laptop', pose: 'parado', p: g });
+      if (gente) personaMW({ x: 0, z: .8, ry: Math.PI * .5, i: 6, atuendo: 6, peinado: 1, pose: 'senala', p: g });
+      if (gente) vendedor({ x: -1.8, z: d / 2 - 2.3, ry: Math.PI * .9, i: 0, objeto: 'laptop', pose: 'parado', p: g });
     }
     return g;
+  }
+
+  // Tienda de un cliente por dentro para la vista pintada (Etapa 11 · paso 8): la tienda sin gente (la pone la app
+  // como sprites en sus puestos) y sus zonas tocables, cada una una sección del dashboard vista desde ese cliente.
+  // Exhibidor Acteck → Sell In · góndolas → Sell Out · caja → cobranza · bodega del fondo → propuestas de compra.
+  function tiendaDashboard({ giro = 'electronica', w = 12, d = 11, p = raiz } = {}) {
+    const g = tiendaCliente({ giro, interior: true, w, d, gente: false, p });
+    const areas = [
+      { id: 'exhibidor', grupo: 'direccionComercial', titulo: 'Exhibidor Acteck', paginas: ['sellIn'], rect: [-4, d / 2 - 2.6, -1.2, d / 2 - .4] },
+      { id: 'gondolas', grupo: 'direccionComercial', titulo: 'Góndolas · Sell Out', paginas: ['sellOut'], rect: [-3.4, -2.3, 3.4, .4] },
+      { id: 'anaqueles', grupo: 'direccionComercial', titulo: 'Anaqueles · Precios', paginas: ['estrategiaPrecios'], rect: [-w / 2, -3.6, -w / 2 + 1.4, 2.6] },
+      { id: 'caja', grupo: 'clientesPropios', titulo: 'Caja · Cobranza', paginas: ['cobranzaGlobal'], rect: [w / 2 - 3.8, d / 2 - 3.2, w / 2 - .6, d / 2 - 1.6] },
+      { id: 'bodega', grupo: 'clientesPropios', titulo: 'Bodega · Resurtido', paginas: ['propuestas'], rect: [-w / 2, -d / 2, -w / 2 + 3, -d / 2 + 2] },
+    ];
+    const puestos = [
+      { area: 'caja', x: w / 2 - 2.2, z: d / 2 - 3, ry: 0, rol: 'encargado' },
+      { area: 'exhibidor', x: -1.8, z: d / 2 - 2.3, ry: Math.PI * .9, rol: 'vendedor' },
+      { area: 'gondolas', x: 0, z: .9, ry: Math.PI * .5, rol: 'cliente' },
+      { area: 'anaqueles', x: -w / 2 + 2, z: -1, ry: -Math.PI / 2, rol: 'cliente' },
+      { area: 'gondolas', x: 3.4, z: -2.6, ry: Math.PI, rol: 'cliente' },
+    ];
+    return { g, areas, puestos, rutas: [] };
   }
 
   // ── Vivienda ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -3292,5 +3314,5 @@ export function kit(E, T, raiz) {
     T.persona = personaOrig;
     return { g, areas, puestos };
   }
-  return { oficinaDashboard, almacenActeck, cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera, llanta, pilaLlantas, carrito, sombrilla, tallerMecanico, plazaComercial, supermercado, restauranteTerraza, motel, hastial, muroLamina, cortinaAnden, eolico, NAVES, naveIndustrial, naveDientes, cajaSeca, patioManiobras, basculaCamiones, tanqueElevado, celosia, aislador, torreAltaTension, cable, lineaAltaTension, transformador, subestacion, subestacionConLinea, silo, tolva, siloTolvas, concertina, bardaPerimetral, tarima, pilaTarimas, rolloCarton, tambo, contenedorBasura, patioMateriales, dosAguas, cupula, cruz, nino, escuela, iglesiaBarrio, catedral, torreta, ambulancia, patrulla, camionBomberos, hospital, estacionBomberos, estacionPolicia, cipres, tumba, panteon, kiosco, fuente, bancaHierro, farolPlaza, columpios, resbaladilla, subeBaja, aparatoGym, parque, plazaPrincipal, camastro, sillaSalvavidas, nadador, alberca, anillo, torreLuz, estadio, aro, canchaBasquet, canchaPadel, gradita, unidadDeportiva, luminaria, muroJersey, defensa, carrilesX, puenteVehicular, periferico, vagonLigero, trenLigero, vagonCarga, locomotora, viaTren, camionUrbano, parabus, estacionBRT, estacionamientoPisos, escaleraRecta, puentePeatonal, losa, casetaCobro, senal, tope, boyas, rejilla, bocaTormenta, cruceSenalizado, matojo, escombro, terrenoBaldio, mata, surcos, tractor, espantapajaros, sembradio, encino, eucalipto, bosqueEncinos, huizache, mezquite, nopal, agave, semidesierto, sauce, carrizo, rioCanal, presa, roca, cerro, maleta, camionForaneo, andenCentral, camionCarga, patioFletes, cono, camilla, ambulanciaMW, patrullaMW, atencionEmergencia, tubo, ruedaDelgada, conductor, bicicleta, motoMW, motocarro, repartoColonia, gruaTorre, retroexcavadora, obraConstruccion, plumaCruce, crucePaso, CONT, contenedorMar, tractoChasis, gruaRTG, straddleCarrier, patioContenedores, cascoBuque, castillo, chimenea, portacontenedores, granelero, remolcador, espuma, buquesPuerto, bita, defensaMuelle, cabo, escalerilla, muelle, muelleAtraque, faro, tetrapodo, rompeolas, bocanaPuerto, palapa, lancha, playa, bolsa, perro, carriola, peaton, paseoPeatones, trabajador, barreraObra, carritoAmbulante, ambulante, ambulantesObra };
+  return { oficinaDashboard, almacenActeck, tiendaDashboard, cuerpo, casaTeja, casaAzotea, casaAngosta, depto, local, torreOficina, torreCristal, frondoso, jacaranda, palma, pino, bosque, planta, calle, avenida, cebra, glorieta, lago, cancha, estacionamiento, microbus, taxi, manzana, recepcion, areaVentas, direccion, salaJuntas, comedor, banos, exhibicion, bodegaChica, oficinaActeck, personaMW, ATUENDOS, PEINADOS, POSES, vendedor, camionetaActeck, muestrario, exhibidorActeck, visitaTienda, tiendaCliente, GIROS, casaFracc, fraccionamiento, obraNegra, casaLadrillo, herreria, bugambilia, casaColonial, arcada, casaDosAguas, vecindad, lavadero, tendedero, condominio, unidadHab, calentadorSolar, parabolica, jaulaTendido, bodegaAzotea, escaleraMarina, azoteaCompleta, tiendaConveniencia, lona, refrescos, huacal, banquito, tienditaAbarrotes, puestoTacos, GIROS_TIANGUIS, puestoTianguis, tianguis, mercadoMunicipal, gasolinera, llanta, pilaLlantas, carrito, sombrilla, tallerMecanico, plazaComercial, supermercado, restauranteTerraza, motel, hastial, muroLamina, cortinaAnden, eolico, NAVES, naveIndustrial, naveDientes, cajaSeca, patioManiobras, basculaCamiones, tanqueElevado, celosia, aislador, torreAltaTension, cable, lineaAltaTension, transformador, subestacion, subestacionConLinea, silo, tolva, siloTolvas, concertina, bardaPerimetral, tarima, pilaTarimas, rolloCarton, tambo, contenedorBasura, patioMateriales, dosAguas, cupula, cruz, nino, escuela, iglesiaBarrio, catedral, torreta, ambulancia, patrulla, camionBomberos, hospital, estacionBomberos, estacionPolicia, cipres, tumba, panteon, kiosco, fuente, bancaHierro, farolPlaza, columpios, resbaladilla, subeBaja, aparatoGym, parque, plazaPrincipal, camastro, sillaSalvavidas, nadador, alberca, anillo, torreLuz, estadio, aro, canchaBasquet, canchaPadel, gradita, unidadDeportiva, luminaria, muroJersey, defensa, carrilesX, puenteVehicular, periferico, vagonLigero, trenLigero, vagonCarga, locomotora, viaTren, camionUrbano, parabus, estacionBRT, estacionamientoPisos, escaleraRecta, puentePeatonal, losa, casetaCobro, senal, tope, boyas, rejilla, bocaTormenta, cruceSenalizado, matojo, escombro, terrenoBaldio, mata, surcos, tractor, espantapajaros, sembradio, encino, eucalipto, bosqueEncinos, huizache, mezquite, nopal, agave, semidesierto, sauce, carrizo, rioCanal, presa, roca, cerro, maleta, camionForaneo, andenCentral, camionCarga, patioFletes, cono, camilla, ambulanciaMW, patrullaMW, atencionEmergencia, tubo, ruedaDelgada, conductor, bicicleta, motoMW, motocarro, repartoColonia, gruaTorre, retroexcavadora, obraConstruccion, plumaCruce, crucePaso, CONT, contenedorMar, tractoChasis, gruaRTG, straddleCarrier, patioContenedores, cascoBuque, castillo, chimenea, portacontenedores, granelero, remolcador, espuma, buquesPuerto, bita, defensaMuelle, cabo, escalerilla, muelle, muelleAtraque, faro, tetrapodo, rompeolas, bocanaPuerto, palapa, lancha, playa, bolsa, perro, carriola, peaton, paseoPeatones, trabajador, barreraObra, carritoAmbulante, ambulante, ambulantesObra };
 }

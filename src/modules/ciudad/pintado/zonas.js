@@ -26,6 +26,11 @@ export const ZONAS = {
     nombre: 'CEDIS Acteck por dentro', imagen: '/ciudad/mapas/cedis.webp', datos: '/ciudad/mapas/cedis.json',
     ancho: 2856, alto: 1999, inicio: [1300, 1100], fondo: '#93ad55',
   },
+  // Tienda de un cliente por dentro (Etapa 11 · paso 8): render 3D (oficina.html?pieza=tienda); se entra tocando una ciudad
+  tienda: {
+    nombre: 'Tienda del cliente por dentro', imagen: '/ciudad/mapas/tienda.webp', datos: '/ciudad/mapas/tienda.json',
+    ancho: 1920, alto: 1619, inicio: [960, 760], fondo: '#93ad55',
+  },
   manzanillo: {
     nombre: 'Puerto de Manzanillo · terminal de contenedores', imagen: '/ciudad/mapas/manzanillo.webp', calles: '/ciudad/mapas/manzanillo-calles.json', miniatura: '/ciudad/mapas/manzanillo-2x.webp',
     lat: 19.0706, lon: -104.2898, r0: -1, c0: -1, ancho: 3072, alto: 3072, inicio: [1500, 1450], fondo: '#3f6f86',

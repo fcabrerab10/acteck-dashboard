@@ -8,9 +8,9 @@
 // Todo lo tocable abre la tarjeta de siempre (tarjetaDe en modelo.js) con onTag(tag, {x, y}).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import MEXICO from '../../comercial/sellout/mexico-estados.json';
-import { CIUDADES, aPx, nombreCiudad, tituloContenedor, plural, pesosCorto, cuotaRitmo, CAPA_TONOS, andenesHoy, faseAnden, entradaBase, faseVisita, faseAtraque, anguloEntre, faseDescarga, zonaPintadaDe, tarjetaDe } from '../modelo';
+import { CIUDADES, aPx, nombreCiudad, tituloContenedor, plural, pesosCorto, cuotaRitmo, CAPA_TONOS, andenesHoy, faseAnden, entradaBase, faseVisita, faseAtraque, anguloEntre, faseDescarga, zonaPintadaDe, tarjetaDe, nombreTienda } from '../modelo';
 import { ZONAS, puntoEnZona } from './zonas';
-import { areasTocables, tagArea, sentarPersonas, almacenistas, AREAS_OFICINA, AREAS_CEDIS, COLOR_GRUPO, NOMBRE_GRUPO } from './oficina';
+import { areasTocables, tagArea, sentarPersonas, almacenistas, genteTienda, tiendasRecorrido, AREAS_OFICINA, AREAS_CEDIS, AREAS_TIENDA, COLOR_GRUPO, NOMBRE_GRUPO } from './oficina';
 import { armarGrafo, paseo, camino, nodoCercano, trazo, movil, alcanzables } from './calles';
 
 // Calles reales de la zona (OSM, 4.28.55): grafo de autos y de peatones; null mientras carga o si falla (sin tráfico).
@@ -207,7 +207,7 @@ const MiniEdificio = ({ x, y, tipo }) => {
 };
 const colorTono = (t) => `#${(CAPA_TONOS[t] ?? CAPA_TONOS.gris).toString(16).padStart(6, '0')}`;
 
-function Mexico({ modelo, t, onTag, irZona }) {
+function Mexico({ modelo, t, onTag, irZona, irTienda }) {
   const [hover, setHover] = useState(null); const [busca, setBusca] = useState('');
   const p = (c) => { const k = CIUDADES[c]; return k ? aPx(k.lon, k.lat) : null; };
   const gdl = p('GUADALAJARA'), mzo = p('MANZANILLO');
@@ -299,7 +299,9 @@ function Mexico({ modelo, t, onTag, irZona }) {
           let cq = null; try { cq = cuotaRitmo(modelo, (d.tiendas || []).filter((x) => !x.reparto).map((x) => x.cuenta)); } catch { cq = null; }
           const tipo = activas >= 5 ? 'oficina' : conCamion.has(d.ciudad) ? 'bodega' : activas ? 'tienda' : 'casitas';
           const texto = `${nombreCiudad(d.ciudad)}${activas ? ` · ${plural(activas, 'tienda activa', 'tiendas activas')}` : ''}${cq ? ` · cuota ${cq.pct} %` : ''}`;
-          return <g key={d.ciudad} onClick={tocar({ tipo: 'ciudad', ciudad: d.ciudad, titulo: nombreCiudad(d.ciudad) })} onMouseEnter={() => setHover({ x: q.X, y: q.Y, texto })} style={{ cursor: 'pointer' }}>
+          // con tiendas: entra a su tienda por dentro (la tarjeta de la ciudad queda en el letrero de la tienda)
+          const abrir = tocar({ tipo: 'ciudad', ciudad: d.ciudad, titulo: nombreCiudad(d.ciudad) });
+          return <g key={d.ciudad} onClick={(e) => { if (irTienda && (d.tiendas || []).length) { e.stopPropagation(); irTienda(d.ciudad, e); } else abrir(e); }} onMouseEnter={() => setHover({ x: q.X, y: q.Y, texto })} style={{ cursor: 'pointer' }}>
             <ellipse cx={q.X} cy={q.Y + 1.5} rx="9.5" ry="8" fill="rgba(40,60,30,.25)" />
             {cq && <circle cx={q.X} cy={q.Y} r="10.9" fill="none" stroke={colorTono(cq.tono)} strokeWidth="2.2" />}
             <circle cx={q.X} cy={q.Y} r="9" fill={activas ? '#c9d36a' : '#b7c48d'} stroke="#f4f0cf" strokeWidth="1.3" />
@@ -411,8 +413,8 @@ const cacheInterior = {};
 const TONO_PUNTO = { rojo: '#d0453a', ambar: '#e39a2c', verde: '#3f9a52' };
 const PERSONA_ROL = { direccion: 'acteck1', finanzas: 'acteck2', comercial: 'acteck0' };
 const rumboRy = (ry) => Math.round(ry / (Math.PI / 4)); // ry del 3D (escritorio) → rumbo del sprite
-function ZonaOficina({ modelo, t, onTag, cual = 'oficina' }) {
-  const z = ZONAS[cual], atlas = useAtlas('gente'), defs = cual === 'cedis' ? AREAS_CEDIS : AREAS_OFICINA;
+function ZonaOficina({ modelo, t, onTag, cual = 'oficina', tienda = null }) {
+  const z = ZONAS[cual], atlas = useAtlas('gente'), defs = cual === 'cedis' ? AREAS_CEDIS : cual === 'tienda' ? AREAS_TIENDA : AREAS_OFICINA;
   const [datos, setDatos] = useState(cacheInterior[cual] || null);
   const [sobre, setSobre] = useState(null);
   useEffect(() => {
@@ -422,9 +424,9 @@ function ZonaOficina({ modelo, t, onTag, cual = 'oficina' }) {
     return () => { vivo = false; };
   }, [z.datos, cual]);
   const areas = useMemo(() => areasTocables(datos, defs), [datos, defs]);
-  const estados = useMemo(() => Object.fromEntries(areas.map((a) => { try { return [a.id, tarjetaDe(tagArea(a, defs), modelo)?.estado || null]; } catch { return [a.id, null]; } })), [areas, modelo]);
-  const gente = useMemo(() => { try { return cual === 'cedis' ? almacenistas(datos) : sentarPersonas(modelo?.oficina?.personas, datos); } catch { return []; } }, [modelo, datos, cual]);
-  const tocar = (a) => (e) => { e.stopPropagation(); onTag(tagArea(a, defs), { x: e.clientX, y: e.clientY }); };
+  const estados = useMemo(() => Object.fromEntries(areas.map((a) => { try { return [a.id, tarjetaDe(tagArea(a, defs, tienda), modelo)?.estado || null]; } catch { return [a.id, null]; } })), [areas, modelo, tienda]);
+  const gente = useMemo(() => { try { return cual === 'cedis' ? almacenistas(datos) : cual === 'tienda' ? genteTienda(datos) : sentarPersonas(modelo?.oficina?.personas, datos); } catch { return []; } }, [modelo, datos, cual]);
+  const tocar = (a) => (e) => { e.stopPropagation(); onTag(tagArea(a, defs, tienda), { x: e.clientX, y: e.clientY }); };
   return <Visor zona={z}>{(zoom) => <>
     <svg width={z.ancho} height={z.alto} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible', zIndex: 1 }}>
       {areas.map((a) => { const c = COLOR_GRUPO[a.grupo] || '#2f5d47', on = sobre === a.id; return <polygon key={a.id} points={a.poligono.map((p) => p.join(',')).join(' ')}
@@ -440,7 +442,7 @@ function ZonaOficina({ modelo, t, onTag, cual = 'oficina' }) {
       return <button key={`e${a.id}`} type="button" onClick={tocar(a)} onPointerEnter={() => setSobre(a.id)} onPointerLeave={() => setSobre((s) => (s === a.id ? null : s))}
         style={{ position: 'absolute', left: x, top: y, transform: `translate(-50%, -100%) scale(${Math.min(2.2, 1 / zoom)})`, transformOrigin: '50% 100%', zIndex: 5000, display: 'flex', alignItems: 'center', gap: 6, border: 0, borderLeft: `4px solid ${c}`, borderRadius: 10, padding: '5px 10px 5px 8px', background: sobre === a.id ? '#fff' : PAPEL.crema, color: PAPEL.texto, font: '700 12.5px -apple-system, BlinkMacSystemFont, sans-serif', whiteSpace: 'nowrap', boxShadow: sobre === a.id ? `0 4px 16px ${c}66` : '0 3px 10px rgba(0,0,0,.22)', cursor: 'pointer' }}>
         {est && <i style={{ width: 8, height: 8, borderRadius: 4, background: TONO_PUNTO[est] || '#c9bfa6', flex: 'none' }} />}{a.titulo}</button>; })}
-    {!datos && <div style={{ position: 'absolute', left: z.ancho / 2, top: z.alto / 2, transform: 'translate(-50%, -50%)', background: PAPEL.crema, borderRadius: 12, padding: '10px 14px', font: '600 14px -apple-system, sans-serif', color: PAPEL.texto }}>{cual === 'cedis' ? 'Abriendo el CEDIS…' : 'Abriendo la oficina…'}</div>}
+    {!datos && <div style={{ position: 'absolute', left: z.ancho / 2, top: z.alto / 2, transform: 'translate(-50%, -50%)', background: PAPEL.crema, borderRadius: 12, padding: '10px 14px', font: '600 14px -apple-system, sans-serif', color: PAPEL.texto }}>{cual === 'cedis' ? 'Abriendo el CEDIS…' : cual === 'tienda' ? 'Abriendo la tienda…' : 'Abriendo la oficina…'}</div>}
   </>}</Visor>;
 }
 
@@ -537,6 +539,7 @@ function PanelHoy({ misiones, onIr }) {
 
 export default function MapaPintado({ modelo, onTag, onCerrar, onMiniWorld, misiones, barra }) {
   const [nivel, setNivel] = useState('mexico');
+  const [enTienda, setEnTienda] = useState(null); // { ciudad, i }: qué tienda se ve por dentro (Etapa 11 · paso 8)
   const [salida, setSalida] = useState(null); // { tipo: 'acercar' | 'alejar', o: 'x% y%' } mientras se va el nivel actual
   const [llegada, setLlegada] = useState(null); // igual, durante el primer cuadro del nivel nuevo
   const caja = useRef(null); const origenes = useRef({}); const reloj = useRef(null);
@@ -570,17 +573,22 @@ export default function MapaPintado({ modelo, onTag, onCerrar, onMiniWorld, misi
       if (tag) setTimeout(() => onTag(tag, null), dest === nivel ? 0 : SALIDA_MS + 120);
     } catch (err) { console.warn('[ciudad] ir desde la vista pintada', err); }
   };
+  // Tienda por dentro: las tiendas de la ciudad tocada, en orden de recorrido; ◀ ▶ cambia de tienda sin salir del nivel
+  const tiendasCiudad = useMemo(() => { try { return enTienda ? tiendasRecorrido((modelo?.distritos || []).find((d) => d.ciudad === enTienda.ciudad)?.tiendas) : []; } catch { return []; } }, [modelo, enTienda]);
+  const tiendaVista = useMemo(() => { const x = tiendasCiudad.length ? tiendasCiudad[((enTienda?.i || 0) % tiendasCiudad.length + tiendasCiudad.length) % tiendasCiudad.length] : null; if (!x) return null; try { return { ciudad: enTienda.ciudad, cuenta: x.cuenta, sucursal: x.sucursal, titulo: nombreTienda(x), vendioMes: !!x.vendioMes }; } catch { return null; } }, [tiendasCiudad, enTienda]);
+  const irTienda = (ciudad, e) => { setEnTienda({ ciudad, i: 0 }); ir('tienda', e); };
   const tactil = useMemo(esTactil, []);
   const boton = (activo) => ({ border: 0, borderRadius: 999, padding: tactil ? '11px 16px' : '7px 13px', minHeight: tactil ? 44 : undefined, font: `600 ${tactil ? 14.5 : 12.5}px -apple-system, sans-serif`, touchAction: 'manipulation', cursor: 'pointer', background: activo ? '#2f5d47' : PAPEL.crema, color: activo ? '#fff' : PAPEL.texto, boxShadow: '0 2px 10px rgba(0,0,0,.18)' });
   return (
     <div ref={caja} style={{ position: 'absolute', inset: 0, zIndex: 15, background: salida ? '#eef3f5' : PAPEL.mar, transition: 'background 300ms', overflow: 'hidden' }}>
       <Nubes key={nivel} />
       <div style={{ position: 'absolute', inset: 0, ...escena, pointerEvents: salida ? 'none' : 'auto' }}>
-        {nivel === 'mexico' && <Mexico modelo={modelo} t={t} onTag={onTag} irZona={ir} />}
+        {nivel === 'mexico' && <Mexico modelo={modelo} t={t} onTag={onTag} irZona={ir} irTienda={irTienda} />}
         {nivel === 'acteck' && <ZonaActeck modelo={modelo} t={t} onTag={onTag} irZona={ir} />}
         {nivel === 'manzanillo' && <ZonaManzanillo modelo={modelo} t={t} onTag={onTag} />}
         {nivel === 'oficina' && <ZonaOficina modelo={modelo} t={t} onTag={onTag} />}
         {nivel === 'cedis' && <ZonaOficina key="cedis" cual="cedis" modelo={modelo} t={t} onTag={onTag} />}
+        {nivel === 'tienda' && <ZonaOficina key="tienda" cual="tienda" tienda={tiendaVista} modelo={modelo} t={t} onTag={onTag} />}
         <SombrasNubes t={t} />
       </div>
       <div style={{ position: 'absolute', left: 12, top: 12, display: 'flex', gap: 6, flexWrap: 'wrap', zIndex: 2 }}>
@@ -592,9 +600,15 @@ export default function MapaPintado({ modelo, onTag, onCerrar, onMiniWorld, misi
         <button type="button" style={boton(false)} onClick={onCerrar} title="Volver a la Ciudad 3D de antes">Vista 3D</button>
         {onMiniWorld && <button type="button" style={boton(false)} onClick={onMiniWorld} title="Ver Mini World tal cual (de Marcelo Eduardo), sólo por curiosidad">🌎 Mini World</button>}
       </div>
+      {nivel === 'tienda' && !salida && enTienda && <div style={{ position: 'absolute', left: '50%', top: tactil ? 70 : 54, transform: 'translateX(-50%)', zIndex: 2, display: 'flex', alignItems: 'center', gap: 6, maxWidth: 'calc(100% - 24px)', background: PAPEL.crema, borderRadius: 999, padding: '4px 6px', boxShadow: '0 2px 10px rgba(0,0,0,.2)', font: '600 12.5px -apple-system, sans-serif', color: PAPEL.texto }}>
+        {tiendasCiudad.length > 1 && <button type="button" aria-label="Tienda anterior" style={{ ...boton(false), padding: tactil ? '8px 12px' : '3px 9px' }} onClick={() => setEnTienda((v) => ({ ...v, i: (v.i || 0) - 1 }))}>◀</button>}
+        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', padding: '0 4px' }}>🏪 {tiendaVista ? tiendaVista.titulo : 'Sin tiendas'}{tiendasCiudad.length > 1 ? ` · ${(((enTienda.i || 0) % tiendasCiudad.length) + tiendasCiudad.length) % tiendasCiudad.length + 1} de ${tiendasCiudad.length}` : ''}</span>
+        <button type="button" title="Tarjeta de la ciudad" style={{ ...boton(false), padding: tactil ? '8px 12px' : '3px 9px' }} onClick={(e) => onTag({ tipo: 'ciudad', ciudad: enTienda.ciudad, titulo: nombreCiudad(enTienda.ciudad) }, { x: e.clientX, y: e.clientY })}>{nombreCiudad(enTienda.ciudad)}</button>
+        {tiendasCiudad.length > 1 && <button type="button" aria-label="Tienda siguiente" style={{ ...boton(false), padding: tactil ? '8px 12px' : '3px 9px' }} onClick={() => setEnTienda((v) => ({ ...v, i: (v.i || 0) + 1 }))}>▶</button>}
+      </div>}
       {barra && !salida && barra((destino) => irDestino({ ir: destino }))}
       {!salida && <PanelHoy misiones={misiones} onIr={irDestino} />}
-      <div style={{ position: 'absolute', right: 10, bottom: 8, font: '11px -apple-system, sans-serif', color: '#fff', textShadow: '0 1px 2px #000', zIndex: 2 }}>{nivel === 'mexico' ? 'Acteck Ciudad' : (nivel === 'oficina' || nivel === 'cedis') ? 'Toca un área para ver sus cifras y abrirla en el dashboard' : 'Imagen pintada a partir de Map data ©Google'}</div>
+      <div style={{ position: 'absolute', right: 10, bottom: 8, font: '11px -apple-system, sans-serif', color: '#fff', textShadow: '0 1px 2px #000', zIndex: 2 }}>{nivel === 'mexico' ? 'Acteck Ciudad' : (nivel === 'oficina' || nivel === 'cedis' || nivel === 'tienda') ? 'Toca un área para ver sus cifras y abrirla en el dashboard' : 'Imagen pintada a partir de Map data ©Google'}</div>
     </div>
   );
 }

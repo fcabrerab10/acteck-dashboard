@@ -16,14 +16,19 @@ const DET = q0det();
 function q0det() { return new URLSearchParams(location.search).get('detalle') !== '0'; }
 const q = new URLSearchParams(location.search), PXM = +(q.get('px') || 60), E = { ...ESTILOS.find((e) => e.id === 'mini') }; E.post = null;
 let res = null;
-const PIEZA = q.get('pieza') || 'oficina', CEDIS = PIEZA === 'cedis';
-const { s, raiz } = montar(E, (r) => { const T = taller(E, r), K = kit(E, T, r); res = CEDIS ? K.almacenActeck({}) : K.oficinaDashboard({}); if (DET) { sembrarDetalle(r, T); texturizar(r); } return { centro: [0, 0, 0], v: 30, anim: [] }; });
+const PIEZA = q.get('pieza') || 'oficina', CEDIS = PIEZA === 'cedis', TIENDA = PIEZA === 'tienda';
+const { s, raiz } = montar(E, (r) => { const T = taller(E, r), K = kit(E, T, r); res = CEDIS ? K.almacenActeck({}) : TIENDA ? K.tiendaDashboard({ giro: q.get('giro') || 'electronica' }) : K.oficinaDashboard({}); if (DET) { sembrarDetalle(r, T); texturizar(r); } return { centro: [0, 0, 0], v: 30, anim: [] }; });
 s.background = new THREE.Color(0x93ad55);
 // Exterior (fuera de `raiz`, no cambia el encuadre ni las zonas): sin fondo vacío la IA ya no inventa cuartos en las orillas.
 if (q.get('exterior') !== '0') {
   const ext = new THREE.Group(); s.add(ext); const T2 = taller(E, ext), K2 = kit(E, T2, ext), r = semilla(9);
   T2.caja(260, .1, 260, 0x93ad55, 0, -.45, 0, ext, { liso: true });
-  if (CEDIS) {
+  if (TIENDA) { // la tienda en su cuadra: banqueta y calle al frente, estacionamiento y un local vecino
+    K2.calle({ x: 0, z: 12.6, largo: 120, ancho: 9, r });
+    K2.estacionamiento({ x: -15, z: 0, w: 14, d: 11, r }); K2.tiendaCliente({ x: 14, z: 0, giro: 'computo', p: ext }); // a la izquierda nada alto: taparía los anaqueles
+    T2.caja(44, .08, 8, 0x8d8a83, 0, -.1, -9.5, ext, { liso: true });
+    [[-20, -12], [-8, -14], [6, -13], [20, -11]].forEach(([x, z]) => K2.frondoso(x, z, { s: 1.1, r }));
+  } else if (CEDIS) {
     K2.calle({ x: 8, z: 30, largo: 170, ancho: 10, r }); K2.estacionamiento({ x: -12, z: -30, w: 40, d: 14, r });
     [[-40, -20], [-44, 0], [-40, 18], [-30, 24], [58, -28], [64, 24], [30, -32], [-34, -34], [72, -4], [46, 36], [-20, 40]].forEach(([x, z], i) => K2.frondoso(x, z, { s: 1.2 + (i % 3) * .2, r }));
     for (let i = 0; i < 70; i++) { const x = -60 + r() * 150, z = -80 + r() * 140; if ((x > -36 && x < 54 && z > -26 && z < 26) || (z > 22 && z < 38) || (x > -34 && x < 10 && z > -40 && z < -20)) continue; K2.frondoso(x, z, { s: .9 + r() * .7, r }); }
