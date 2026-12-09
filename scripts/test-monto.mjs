@@ -100,7 +100,7 @@ test('las tarjetas principales de la web pasan el número, no el texto abreviado
     ['src/modules/general/Inicio.jsx', 5], ['src/modules/comercial/SellInCliente.jsx', 4], ['src/modules/comercial/SellOutGlobal.jsx', 2],
     ['src/modules/comercial/AnalisisClientesGlobal.jsx', 2], ['src/modules/comercial/HomeClienteV3.jsx', 3],
   ]) {
-    const n = (leer(ruta).match(/\bmonto[=:]/g) || []).length;
+    const n = (leer(ruta).match(/\bmonto[=:]|<MontoAuto v=/g) || []).length; // v5: las franjas de cifras usan <MontoAuto>
     assert.ok(n >= minimo, `${ruta}: ${n} cifras con monto (mínimo ${minimo})`);
   }
   // Página del cliente v5: sus cifras viven en SieteCifras (drill y página) y pasan por <Monto>.
