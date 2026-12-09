@@ -19,7 +19,7 @@ import { useDetalleCliente } from './useAnalisisData';
 import { MESES } from './calc';
 import { money, int, toneCanal, labelCanal } from './formato';
 import { libroCliente } from './excelCliente';
-import { cifrasCliente, serieMesAMes, filasProductos, tonoInventario, shareCategorias } from './pagina';
+import { cifrasCliente, serieMesAMes, filasProductos, tonoInventario, tonoSellOut, shareCategorias } from './pagina';
 import SieteCifras from './SieteCifras';
 
 const RELLENO = 'rgba(120,120,128,0.12)';
@@ -133,13 +133,14 @@ export function Productos({ detalle, skuSO, inventario, rd, anio, mesMax, cuenta
   const fila = { display: 'grid', gridTemplateColumns: cols, columnGap: 4, alignItems: 'center', padding: '0 8px', fontSize: 11.5, lineHeight: '20px', fontVariantNumeric: 'tabular-nums' };
   const num = { textAlign: 'right', whiteSpace: 'nowrap', overflow: 'hidden' };
   const par = { display: 'block', padding: '0 4px' };
-  const cSi = theme.accent, cSo = theme.green;
+  // Sell in normal; el sell out se pinta según la regla de 60 días (vender al menos la mitad de lo que compra en el mes).
+  const cSo = (si, so) => { const t = tonoSellOut(si, so); return t === 'rojo' ? theme.red : t === 'naranja' ? theme.orange : t === 'verde' ? theme.green : theme.textMuted; };
   const Par = ({ si, so }) => (ver === 'ambos' ? (
     <span style={{ ...par, padding: '2px 4px' }}>
-      <span style={{ ...num, display: 'block', fontWeight: 600, lineHeight: '15px', color: si ? cSi : theme.textMuted }}>{fmt(si)}</span>
-      <span style={{ ...num, display: 'block', fontSize: 10, lineHeight: '12px', color: so ? cSo : theme.textMuted }}>{fmt(so)}</span>
+      <span style={{ ...num, display: 'block', fontWeight: 600, lineHeight: '15px', color: si ? theme.text : theme.textMuted }}>{fmt(si)}</span>
+      <span style={{ ...num, display: 'block', fontSize: 10, lineHeight: '12px', fontWeight: 600, color: cSo(si, so) }}>{fmt(so)}</span>
     </span>
-  ) : <span style={{ ...par, ...num, fontWeight: 600, color: (ver === 'so' ? so : si) ? (ver === 'so' ? cSo : cSi) : theme.textMuted }}>{fmt(ver === 'so' ? so : si)}</span>);
+  ) : <span style={{ ...par, ...num, fontWeight: 600, color: ver === 'so' ? (so ? cSo(si, so) : theme.textMuted) : si ? theme.text : theme.textMuted }}>{fmt(ver === 'so' ? so : si)}</span>);
   const Punto = ({ color, children }) => <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' }}><span style={{ width: 7, height: 7, borderRadius: 999, background: color }} />{children}</span>;
   const colorInv = (f) => { const t = tonoInventario(f); return t === 'rojo' ? theme.red : t === 'naranja' ? theme.orange : theme.text; };
   const sel = { height: 28, padding: '0 10px', border: 0, borderRadius: 999, fontSize: 12, background: theme.surface, color: theme.text, fontFamily: TYPO.fontText, cursor: 'pointer' };
@@ -153,9 +154,8 @@ export function Productos({ detalle, skuSO, inventario, rd, anio, mesMax, cuenta
         <MenuFiltro titulo="Meses" opciones={VENTANAS} valor={nMeses} onElegir={setNMeses} />
         {categorias.length > 1 && <MenuFiltro titulo="Categoría" opciones={[{ id: '', label: 'Todas las categorías' }, ...categorias.map((c) => ({ id: c, label: c }))]} valor={categoria} onElegir={setCategoria} />}
         <span style={{ display: 'inline-flex', gap: 10, flexWrap: 'wrap', fontSize: 11, color: theme.textMuted }}>
-          {ver !== 'so' && <Punto color={cSi}>Sell in{ver === 'ambos' ? ' (arriba)' : ''}</Punto>}
-          {ver !== 'si' && <Punto color={cSo}>Sell out{ver === 'ambos' ? ' (abajo)' : ''}</Punto>}
-          {total.hayInv && <><Punto color={theme.red}>Inventario en cero o de más</Punto><Punto color={theme.orange}>Inventario bajo</Punto></>}
+          {ver !== 'si' && <><span>Sell out{ver === 'ambos' ? ' (abajo)' : ''}:</span><Punto color={theme.green}>la mitad o más del sell in</Punto><Punto color={theme.orange}>menos de la mitad</Punto><Punto color={theme.red}>menos de la cuarta parte</Punto></>}
+          
         </span>
         <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 6, background: theme.surface, borderRadius: 999, height: 28, padding: '0 10px', minWidth: 170 }}>
           <Search size={12} style={{ color: theme.textMuted }} />

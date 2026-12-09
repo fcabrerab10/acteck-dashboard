@@ -135,3 +135,13 @@ export function shareCategorias({ detalle = [], rd = new Map(), anio, mesMax, to
   const resto = orden.slice(top), m = resto.reduce((s, c) => s + c.monto, 0);
   return [...orden.slice(0, top), { nombre: 'Otras', monto: m, pct: (m / total) * 100, otros: true }];
 }
+
+/**
+ * Tono del sell out de un mes contra su sell in (regla de 60 días de Fernando: vender al menos la mitad de lo que compra).
+ * Sin sell in ese mes no hay contra qué medir → null. verde ≥ 50 % · naranja ≥ 25 % · rojo menos.
+ */
+export function tonoSellOut(si, so) {
+  if (!(N(si) > 0)) return null;
+  const r = N(so) / N(si);
+  return r >= 0.5 ? 'verde' : r >= 0.25 ? 'naranja' : 'rojo';
+}

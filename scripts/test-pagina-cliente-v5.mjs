@@ -2,7 +2,7 @@
 //   node --test scripts/test-pagina-cliente-v5.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cifrasCliente, serieMesAMes, filasProductos, tonoInventario } from '../src/modules/comercial/analisis/pagina.js';
+import { cifrasCliente, serieMesAMes, filasProductos, tonoInventario, tonoSellOut } from '../src/modules/comercial/analisis/pagina.js';
 import { idxMes } from '../src/modules/comercial/analisis/calc.js';
 
 const mensual = new Map([[idxMes(2026, 10), { venta_neta: 100, fact_neta: 120 }], [idxMes(2026, 11), { venta_neta: 150, fact_neta: 160 }]]);
@@ -42,4 +42,11 @@ test('productos: sell in y sell out por mes, totales, inventario y tono', () => 
   assert.equal(b.totSo, 26); assert.equal(tonoInventario(b), 'rojo'); // agotado que sí vende
   assert.ok(!r.filas.some((f) => f.sku === 'AC-9')); // sin venta ni stock no sale
   assert.equal(r.total.totSo, 39); assert.equal(r.total.hayInv, true);
+});
+
+test('sell out contra sell in: regla de 60 días (vender la mitad de lo que compra)', () => {
+  assert.equal(tonoSellOut(200, 20), 'rojo');
+  assert.equal(tonoSellOut(200, 60), 'naranja');
+  assert.equal(tonoSellOut(200, 100), 'verde');
+  assert.equal(tonoSellOut(0, 50), null);
 });
