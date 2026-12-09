@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Sprites de la vista pintada</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>body{margin:0;font:14px system-ui;background:#222;color:#eee}</style></head>
+<body><p id="estado">renderizando…</p>
+<script type="module">
+// Sprites de vehículos y gente para la vista pintada (4.28.56 · 2026-12-08, Fernando eligió «1.6×, 8 direcciones»):
+// cada pieza sola, cámara del mapa (45°/36°), fondo transparente, 8 rumbos (y 2 zancadas la gente), a PXM px por metro.
+// Guarda .ciudad-proto/ia/render/spr/<t>_<rumbo>[_<zancada>].png y spr/indice.json con el ancla (pie en el suelo).
+// Después: scripts/ciudad/pintado/atlas_sprites.py arma el atlas con la paleta del mapa.
+import * as THREE from 'three';
+import { ESTILOS } from './estilos.js';
+import { taller } from './modelos.js';
+import { kit } from './kit.js';
+import { montar, DIRC, liberar } from './motor.js';
+const E = { ...ESTILOS.find((e) => e.id === 'mini') }; E.post = null;
+const PXM = 22;
+const COCHES = [0xe9e4da, 0xb9bcbf, 0x6d7075, 0x2e3033, 0xa8473a, 0x4d6480, 0xcdbb98, 0x7a2f2a];
+const P = {
+  trailer: (T) => T.trailer(0, 0, 0),
+  torton: (T, K) => K.camionCarga(0, 0, 0, undefined, { tipo: 'torton', c: 0xc9402e }),
+  camioneta: (T, K) => K.camionetaActeck({}),
+  micro: (T, K) => K.microbus(0, 0, 0),
+  taxi: (T, K) => K.taxi(0, 0, 0),
+  ...Object.fromEntries(COCHES.map((c, i) => ['coche' + i, (T) => T.carro(0, 0, 0, c, i % 3 === 2 ? 'pickup' : undefined)])),
+};
+const GENTE = {
+  acteck0: { atuendo: 0, peinado: 0, logo: true, i: 1 }, acteck1: { atuendo: 0, peinado: 1, logo: true, i: 2, lentes: true }, acteck2: { atuendo: 0, peinado: 2, logo: true, i: 3, gorra: true },
+  almacen0: { atuendo: 9, i: 4 }, almacen1: { atuendo: 9, i: 5, peinado: 4 },
+  vendedor0: { vend: 'portafolio', i: 5 }, vendedor1: { vend: 'laptop', i: 6 },
+  ...Object.fromEntries(Array.from({ length: 9 }, (_, k) => ['calle' + k, { atuendo: k + 1, peinado: (k * 3) % 8, i: k + 7, lentes: k % 4 === 2 }])),
+};
+const q = new URLSearchParams(location.search), solo = q.get('solo');
+const tareas = [];
+for (const t of Object.keys(P)) for (let k = 0; k < 8; k++) tareas.push({ t, k, f: null });
+for (const t of Object.keys(GENTE)) for (let k = 0; k < 8; k++) for (const f of [1, -1]) tareas.push({ t, k, f });
+const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.shadowMap.enabled = false;
+const indice = {};
+let n = 0;
+for (const { t, k, f } of tareas) {
+  if (solo && !t.startsWith(solo)) continue;
+  const ry = k * Math.PI / 4;
+  const { s, raiz } = montar(E, (r) => {
+    const g = new THREE.Group(); g.rotation.y = ry; r.add(g);
+    const T2 = taller(E, g), K2 = kit(E, T2, g);
+    if (f === null) P[t](T2, K2); else { const o = GENTE[t]; o.vend ? K2.vendedor({ i: o.i, objeto: o.vend, pose: 'camina', zancada: f }) : K2.personaMW({ ...o, pose: 'camina', zancada: f }); }
+    return { centro: [0, 0, 0], v: 12, anim: [] };
+  });
+  s.background = null;
+  // encuadre: caja de la pieza proyectada a la vista
+  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 800); cam.position.copy(DIRC).multiplyScalar(300); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
+  const inv = cam.matrixWorldInverse.copy(cam.matrixWorld).invert(), b = new THREE.Box3().setFromObject(raiz);
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const cx of [b.min.x, b.max.x]) for (const cy of [b.min.y, b.max.y]) for (const cz of [b.min.z, b.max.z]) { const v = new THREE.Vector3(cx, cy, cz).applyMatrix4(inv); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
+  const m = .15; x0 -= m; x1 += m; y0 -= m; y1 += m;
+  Object.assign(cam, { left: x0, right: x1, top: y1, bottom: y0 }); cam.updateProjectionMatrix();
+  const W = Math.ceil((x1 - x0) * PXM), H = Math.ceil((y1 - y0) * PXM); R.setSize(W, H, false); R.setClearColor(0, 0);
+  R.render(s, cam);
+  const o = new THREE.Vector3(0, 0, 0).applyMatrix4(inv), ax = (o.x - x0) * PXM, ay = (y1 - o.y) * PXM;
+  const nombre = `${t}_${k}${f === null ? '' : f > 0 ? '_a' : '_b'}`;
+  const blob = await new Promise((ok) => R.domElement.toBlob(ok, 'image/png'));
+  await fetch('/guardar?nombre=spr_' + nombre + '.png', { method: 'POST', body: blob });
+  indice[nombre] = [W, H, +ax.toFixed(1), +ay.toFixed(1)]; liberar(s);
+  if (++n % 20 === 0) document.getElementById('estado').textContent = n + ' …';
+}
+await fetch('/guardar?nombre=spr_indice' + (solo ? '_' + solo : '') + '.json', { method: 'POST', body: JSON.stringify({ pxm: PXM, rumbos: 8, sprites: indice }) });
+document.getElementById('estado').textContent = 'listo ' + n;
+</script></body></html>

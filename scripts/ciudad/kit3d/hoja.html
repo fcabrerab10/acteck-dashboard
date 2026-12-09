@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Hoja de sprites</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>body{margin:0;font:14px system-ui;background:#222;color:#eee}</style></head>
+<body><p id="estado">renderizando…</p>
+<script type="module">
+// Hoja de sprites para pintar con la IA (2026-12-08, Fernando: «los camiones, la gente y los carros cortan el estilo»):
+// vehículos y gente con la cámara del mapa sobre asfalto del color del mapa, en 4 rumbos (ry 0, 90, 180, 270°).
+// Guarda hoja_<n>_color.png (para FLUX) y hoja_<n>_mascara.png (blanco = pieza) en .ciudad-proto/ia/render/.
+import * as THREE from 'three';
+import { ESTILOS } from './estilos.js';
+import { taller } from './modelos.js';
+import { kit } from './kit.js';
+import { montar, camara, liberar } from './motor.js';
+const E = { ...ESTILOS.find((e) => e.id === 'mini') }; E.post = null;
+const q = new URLSearchParams(location.search), hoja = q.get('hoja') || 'grandes', TAM = 2048;
+const RUMBOS = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
+// Colores apagados como los coches de Mini World (blanco hueso, plata, gris, negro, rojo quemado, azul grisáceo, beige)
+const COCHES = [0xe9e4da, 0xb9bcbf, 0x6d7075, 0x2e3033, 0xa8473a, 0x4d6480, 0xcdbb98, 0x7a2f2a];
+function construir(raiz) {
+  const T = taller(E, raiz), K = kit(E, T, raiz);
+  const pon = [];
+  const FILAS = { grandes: [['trailer', 21], ['torton', 13], ['camioneta', 9], ['micro', 11]], coches: [...COCHES.map((c, i) => ['coche' + i, 7]), ['taxi', 7]] }[hoja];
+  if (FILAS) {
+    const alto = FILAS.reduce((s2, [, p]) => s2 + p + 3, 0); let z = -alto / 2;
+    FILAS.forEach(([t, paso]) => {
+      z += (paso + 3) / 2;
+      RUMBOS.forEach((ry, k) => {
+        const x = (k - 1.5) * (paso + 4), zz = z;
+        if (t === 'trailer') T.trailer(x, zz, ry);
+        else if (t === 'torton') K.camionCarga(x, zz, ry, undefined, { tipo: 'torton', c: 0xc9402e });
+        else if (t === 'camioneta') K.camionetaActeck({ x, z: zz, ry });
+        else if (t === 'taxi') K.taxi(x, zz, ry);
+        else if (t === 'micro') K.microbus(x, zz, ry);
+        else { const i = +t.slice(5); T.carro(x, zz, ry, COCHES[i], i % 3 === 2 ? 'pickup' : undefined); }
+        pon.push([t, k, x, .8, zz]);
+      });
+      z += (paso + 3) / 2;
+    });
+    const ancho = Math.max(...FILAS.map(([, p]) => p + 4)) * 4;
+    return { centro: [0, 1, 0], v: Math.max(ancho, alto) * (hoja === 'grandes' ? .5 : .43), pon };
+  }
+  // gente: 16 personas (equipo Acteck, almacén, vendedores y calle), caminando, en 4 rumbos
+  for (let i = 0; i < 16; i++) RUMBOS.forEach((ry, k) => {
+    const n = i * 4 + k, x = ((n % 8) - 3.5) * 2.8, z = (Math.floor(n / 8) - 3.5) * 2.8;
+    if (i < 3) K.personaMW({ x, z, ry, i: i + 1, atuendo: 0, peinado: i, logo: true, pose: 'camina' });
+    else if (i < 5) K.personaMW({ x, z, ry, i: i + 4, atuendo: 9, pose: 'camina' });
+    else if (i < 7) K.vendedor({ x, z, ry, i, objeto: i % 2 ? 'laptop' : 'portafolio', pose: 'camina' });
+    else K.personaMW({ x, z, ry, i, atuendo: i, peinado: i % 8, pose: 'camina' });
+    pon.push([i < 3 ? 'acteck' + i : i < 5 ? 'almacen' + (i - 3) : i < 7 ? 'vendedor' + (i - 5) : 'calle' + (i - 7), k, x, .8, z]);
+  });
+  return { centro: [0, .9, 0], v: 15.5, pon };
+}
+// el acomodo de vehículos: reparte cada tipo en su propia fila
+let PON = [];
+const { s, raiz, info } = montar(E, (r) => { const inf = construir(r); PON = inf.pon; return { centro: inf.centro, v: inf.v, anim: [] }; });
+s.background = new THREE.Color(0x77756f);
+const piso = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshLambertMaterial({ color: 0x8a877f })); piso.rotation.x = -Math.PI / 2; piso.position.y = -.01; piso.receiveShadow = true; s.add(piso);
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.setPixelRatio(1); R.setSize(TAM, TAM, false);
+s.traverse((o) => { if (o.isDirectionalLight && o.castShadow) { o.shadow.mapSize.set(8192, 8192); const m = info.v * 1.6; Object.assign(o.shadow.camera, { left: -m, right: m, top: m, bottom: -m }); o.shadow.camera.updateProjectionMatrix(); } });
+const { c } = camara(info, 1);
+const guarda = async (n) => { R.render(s, c); const b = await new Promise((ok) => R.domElement.toBlob(ok, 'image/png')); await fetch('/guardar?nombre=' + n, { method: 'POST', body: b }); };
+// dónde quedó cada pieza en la hoja (pixeles), para recortarla después
+c.updateMatrixWorld(); c.matrixWorldInverse.copy(c.matrixWorld).invert();
+const lugares = PON.map(([t, k, x, y, z]) => { const v = new THREE.Vector3(x, y, z).project(c); return { t, rumbo: k, px: Math.round((v.x + 1) / 2 * TAM), py: Math.round((1 - v.y) / 2 * TAM) }; });
+await fetch('/guardar?nombre=' + `hoja_${hoja}_lugares.json`, { method: 'POST', body: JSON.stringify(lugares) });
+if (q.get('solo') === 'lugares') { document.getElementById('estado').textContent = 'lugares ' + hoja; throw 0; }
+await guarda(`hoja_${hoja}_color.png`);
+// máscara: piezas en blanco puro, sin piso ni luces
+piso.visible = false; s.background = new THREE.Color(0); const blanco = new THREE.MeshBasicMaterial({ color: 0xffffff });
+raiz.traverse((o) => { if (o.isMesh) o.material = blanco; }); R.shadowMap.enabled = false;
+await guarda(`hoja_${hoja}_mascara.png`);
+document.getElementById('estado').textContent = 'listo ' + hoja;
+</script></body></html>
