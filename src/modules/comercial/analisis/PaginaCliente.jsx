@@ -82,14 +82,14 @@ export default function PaginaCliente({ cliente, anio, mesMax, modo, verSensible
         <SieteCifras cifras={cifras} anio={anio} verSensible={verSensible} />
 
         <div className="rej-2-1" style={{ display: 'grid', gap: 10, minWidth: 0 }}>
-        <div style={{ background: RELLENO, borderRadius: 22, padding: '12px 10px 8px', minWidth: 0 }}>
+        <div style={{ background: RELLENO, borderRadius: 22, padding: '10px 10px 6px', minWidth: 0 }}>
           <div style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap', padding: '0 6px 4px', fontSize: 12, color: theme.textMuted }}>
             <b style={{ fontSize: 14, color: theme.text }}>Sell in vs sell out · {anio}</b>
             <Leyenda color={theme.accent} texto="Sell in" />
             {cuenta ? <Leyenda color={theme.green} texto="Sell out" /> : <span>no reporta sell out</span>}
             {hayInv ? <Leyenda color={theme.textMuted} texto="Inventario" /> : cuenta ? <span>no reporta inventario</span> : null}
           </div>
-          <GraficaLineas alto={230} formato={money}
+          <GraficaLineas alto={165} formato={money}
             datos={serie.map((d) => ({ x: d.x, sellIn: d.sellIn, sellOut: d.sellOut, inventario: d.inventario }))}
             series={[
               { key: 'sellIn', label: 'Sell in', tipo: 'principal' },
@@ -153,15 +153,16 @@ export function Productos({ detalle, skuSO, inventario, rd, anio, mesMax, cuenta
         <MenuFiltro titulo="Ver en" opciones={UNIDADES} valor={unidad} onElegir={setUnidad} />
         <MenuFiltro titulo="Meses" opciones={VENTANAS} valor={nMeses} onElegir={setNMeses} />
         {categorias.length > 1 && <MenuFiltro titulo="Categoría" opciones={[{ id: '', label: 'Todas las categorías' }, ...categorias.map((c) => ({ id: c, label: c }))]} valor={categoria} onElegir={setCategoria} />}
-        <span style={{ display: 'inline-flex', gap: 10, flexWrap: 'wrap', fontSize: 11, color: theme.textMuted }}>
-          {ver !== 'si' && <><span>Sell out{ver === 'ambos' ? ' (abajo)' : ''}:</span><Punto color={theme.green}>la mitad o más del sell in</Punto><Punto color={theme.orange}>menos de la mitad</Punto><Punto color={theme.red}>menos de la cuarta parte</Punto></>}
-          
-        </span>
-        <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 6, background: theme.surface, borderRadius: 999, height: 28, padding: '0 10px', minWidth: 170 }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: theme.surface, borderRadius: 999, height: 28, padding: '0 10px', width: 190, boxSizing: 'border-box' }}>
           <Search size={12} style={{ color: theme.textMuted }} />
           <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar producto" style={{ flex: 1, minWidth: 0, border: 0, outline: 'none', background: 'transparent', fontSize: 12, color: theme.text, fontFamily: 'inherit' }} />
           {busca && <button type="button" onClick={() => setBusca('')} style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', color: theme.textMuted, display: 'inline-flex' }}><X size={12} /></button>}
         </span>
+        {ver !== 'si' && (
+          <span style={{ marginLeft: 'auto', display: 'inline-flex', gap: 8, alignItems: 'center', fontSize: 11, color: theme.textMuted }}>
+            SO/SI <Punto color={theme.green}>≥ 50%</Punto><Punto color={theme.orange}>&lt; 50%</Punto><Punto color={theme.red}>&lt; 25%</Punto>
+          </span>
+        )}
       </div>
       <div style={{ overflow: 'auto', maxHeight: 'min(430px, calc(100dvh - 220px))', borderRadius: 12, WebkitOverflowScrolling: 'touch' }}>
         <div style={{ minWidth: 56 * (meses.length + 1) + 270 }}>
@@ -207,11 +208,11 @@ export function PayCategorias({ share, anio, activa, onElegir }) {
   const R = 52, G = 20, C = 2 * Math.PI * R;
   let acum = 0;
   return (
-    <div style={{ background: RELLENO, borderRadius: 22, padding: '12px 14px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div style={{ background: RELLENO, borderRadius: 22, padding: '10px 14px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
       <b style={{ fontSize: 14 }}>Categorías · {anio}</b>
       {!share.length ? <span style={{ fontSize: 12, color: theme.textMuted }}>Sin ventas en el año.</span> : (
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', flex: 1 }}>
-          <svg viewBox="0 0 150 150" width="132" height="132" role="img" aria-label="Participación por categoría" style={{ flex: '0 0 auto' }}>
+          <svg viewBox="0 0 150 150" width="104" height="104" role="img" aria-label="Participación por categoría" style={{ flex: '0 0 auto' }}>
             <g transform="rotate(-90 75 75)">
               {share.map((c, i) => {
                 const largo = (c.pct / 100) * C, off = -acum; acum += largo;
@@ -226,7 +227,7 @@ export function PayCategorias({ share, anio, activa, onElegir }) {
           <div style={{ flex: '1 1 130px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
             {share.map((c, i) => (
               <button key={c.nombre} type="button" disabled={c.otros} title={`${c.nombre} · ${money(c.monto)}`} onClick={() => onElegir(c.nombre)}
-                style={{ display: 'grid', gridTemplateColumns: '10px minmax(0,1fr) auto', gap: 6, alignItems: 'center', padding: '2px 6px', border: 0, borderRadius: 8, cursor: c.otros ? 'default' : 'pointer', textAlign: 'left', font: 'inherit', fontSize: 11.5, lineHeight: '19px', color: theme.text, background: activa === c.nombre ? theme.surface : 'transparent', opacity: !activa || activa === c.nombre ? 1 : 0.55, fontVariantNumeric: 'tabular-nums' }}>
+                style={{ display: 'grid', gridTemplateColumns: '10px minmax(0,1fr) auto', gap: 6, alignItems: 'center', padding: '2px 6px', border: 0, borderRadius: 8, cursor: c.otros ? 'default' : 'pointer', textAlign: 'left', font: 'inherit', fontSize: 11.5, lineHeight: '17px', color: theme.text, background: activa === c.nombre ? theme.surface : 'transparent', opacity: !activa || activa === c.nombre ? 1 : 0.55, fontVariantNumeric: 'tabular-nums' }}>
                 <span style={{ width: 8, height: 8, borderRadius: 999, background: COLORES[i % COLORES.length] }} />
                 <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.nombre}</span>
                 <b style={{ fontWeight: 600, minWidth: 30, textAlign: 'right' }}>{c.pct.toFixed(0)}%</b>
@@ -235,7 +236,6 @@ export function PayCategorias({ share, anio, activa, onElegir }) {
           </div>
         </div>
       )}
-      <span style={{ fontSize: 11, color: theme.textMuted }}>Toca una categoría y la tabla de productos se queda con ella.</span>
     </div>
   );
 }
