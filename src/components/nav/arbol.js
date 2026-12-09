@@ -12,7 +12,7 @@ import {
   BarChart3, ClipboardList, TrendingUp, FileCheck, Megaphone, Wallet, CreditCard, History, Building2,
   Shield, Users, Briefcase, Landmark, Store, CalendarCheck, MonitorSmartphone,
 } from 'lucide-react';
-import { puedeVerPaginaGlobal, puedeVerCliente, puedeVerPestanaCliente } from '../../lib/permisos';
+import { puedeVerPaginaGlobal, puedeVerPestanaGlobal, puedeVerCliente, puedeVerPestanaCliente } from '../../lib/permisos';
 import { MARCAS_CASA_LABEL } from '../../lib/marcas';
 
 // ─── Clientes propios ───
@@ -141,6 +141,11 @@ export function construirArbol(perfil, { movil = false } = {}) {
         .filter((c) => c.nodos.length > 0);
     }
     if (nodos.length === 0 && clientes.length === 0) continue;
+    // Cabina sólo existe con Agenda; sin ella (David Millán) la pestaña sigue siendo el «Inicio» de antes.
+    if (g.id === 'inicio' && !puedeVerPestanaGlobal(perfil, 'agenda')) {
+      grupos.push({ ...g, label: 'Inicio', nodos: nodos.map((n) => (n.pagina === 'inicio' ? { ...n, label: 'Inicio', grupoLabel: 'Inicio' } : { ...n, grupoLabel: 'Inicio' })), clientes });
+      continue;
+    }
     grupos.push({ ...g, nodos, clientes });
   }
   return grupos;

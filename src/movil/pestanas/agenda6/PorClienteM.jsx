@@ -35,7 +35,7 @@ export default function PorClienteM({ d, uid, propietario, personasPorId, puedeE
               {g.items.map((it) => <FilaM6 key={it.id} item={it} uid={uid} personasPorId={personasPorId} hoyIso={hoyIso} puedeEditar={puedeEditar} onAbrir={abrirItem} mostrarFecha extra={it.reunionTitulo ? <span>minuta {fechaCorta(it.reunionFecha)}</span> : null} />)}
               <div style={{ display: 'flex', gap: 8, padding: '6px 12px 12px' }}>
                 {puedeEditar && <button type="button" onClick={() => onNuevo?.(`${nombreClienteAgenda(g.cliente)}: `)} style={{ minHeight: 40, flex: 1, border: 0, borderRadius: 11, background: `${theme.accent}14`, color: theme.accent, fontFamily: TYPO.fontDisplay, fontWeight: 700, fontSize: 13 }}>+ Nuevo para {nombreClienteAgenda(g.cliente)}</button>}
-                {reunion && <button type="button" onClick={() => abrirMinuta?.(reunion)} style={{ minHeight: 40, flex: 1, border: `1px solid ${theme.border}`, borderRadius: 11, background: 'transparent', color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 700, fontSize: 13 }}>Minuta {fechaCorta(g.proximaReunion)}</button>}
+                {reunion && <button type="button" onClick={() => abrirMinuta?.(reunion)} style={{ minHeight: 40, flex: 1, border: 0, borderRadius: 11, background: 'transparent', color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 700, fontSize: 13 }}>Minuta {fechaCorta(g.proximaReunion)}</button>}
               </div>
             </div>
           )}

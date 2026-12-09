@@ -7,6 +7,7 @@ import { AlertTriangle, CalendarCheck, Check, CalendarClock, Sparkles, Play, Pau
 import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { puedeVerPaginaGlobal, puedeEditarPestanaGlobal, puedeVerInicio, puedeVerSensible } from '../../../lib/permisos';
+import { SinLineas } from '../../piezas/ListaAgrupada';
 import FranjaCabina from '../../../modules/general/cabina/FranjaCabina';
 import { Cargando, Pill } from '../../../components/kit';
 import { useAgenda5, completarItem, crearDesdeCaptura, moverA, posponer, triage, descartar, cronometro, guardarRegistroDia, guardarCheckin } from '../../../modules/agenda5/datos';
@@ -95,7 +96,7 @@ export default function AgendaM({ inicial, raiz = false, cabina = false }) {
   const moverSemana = (n) => { setDia(isoDia(sumarDias(new Date(`${dia}T12:00:00`), 7 * n))); };
   const irHoy = () => { setDia(hoyIso); setVista('hoy'); };
   const fechaSel = new Date(`${dia}T12:00:00`);
-  const chip = (on) => ({ border: 0, borderRadius: 999, padding: '7px 13px', fontFamily: TYPO.fontDisplay, fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap', cursor: 'pointer', background: on ? theme.text : theme.surface, color: on ? theme.bg : theme.text, boxShadow: on ? 'none' : `inset 0 0 0 1px ${theme.border}`, display: 'inline-flex', alignItems: 'center', gap: 6, transition: 'background 220ms cubic-bezier(.32,.72,0,1), color 220ms' });
+  const chip = (on) => ({ border: 0, borderRadius: 999, padding: '7px 13px', fontFamily: TYPO.fontDisplay, fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap', cursor: 'pointer', background: on ? theme.text : theme.surface, color: on ? theme.bg : theme.text, boxShadow: on ? 'none' : 'none', display: 'inline-flex', alignItems: 'center', gap: 6, transition: 'background 220ms cubic-bezier(.32,.72,0,1), color 220ms' });
   const enCabina = cabina && vista === 'hoy6';
   const veNegocio = puedeVerInicio(perfil) && puedeVerSensible(perfil);
   const cabecera = (
@@ -123,7 +124,7 @@ export default function AgendaM({ inicial, raiz = false, cabina = false }) {
             </div>
             <button type="button" onClick={() => moverSemana(1)} aria-label="Semana siguiente" style={{ border: 0, background: 'transparent', color: theme.textMuted, width: 28, height: 44, display: 'grid', placeItems: 'center' }}><ChevronRight size={18} /></button>
           </div>
-          {verMes && <div style={{ margin: '4px 6px 6px', background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 14, padding: '10px 12px' }}><MiniMes mes={mes} setMes={setMes} dia={dia} onDia={(iso) => { setDia(iso); setVerMes(false); }} conteos={conteos} hoyIso={hoyIso} /></div>}
+          {verMes && <div style={{ margin: '4px 6px 6px', background: theme.surface, border: 0, borderRadius: 14, padding: '10px 12px' }}><MiniMes mes={mes} setMes={setMes} dia={dia} onDia={(iso) => { setDia(iso); setVerMes(false); }} conteos={conteos} hoyIso={hoyIso} /></div>}
         </div>
       )}
       {/* Chips: Día · Bandeja n · Pendientes n · Reuniones · Más (+ Mes en Día) */}
@@ -141,7 +142,7 @@ export default function AgendaM({ inicial, raiz = false, cabina = false }) {
   if (d.cargando || !propietario) return (<>{cabecera}<div style={{ padding: '0 16px' }}><Cargando pantalla="movilAgenda" /></div></>);
   const com = { d, uid, propietario, puedeEditar, esMia, hoy, abrirItem, toggle, posponerM, personasPorId: d.personasPorId, nav, dia, abrirMinuta, abrirGuia: () => setGuia(true) };
   return (
-    <AgendaCtx.Provider value={ctx}>
+    <AgendaCtx.Provider value={ctx}><SinLineas>
       {cabecera}
       {vista === 'hoy6' && <HoyM6 {...com} horas={horas} persona={personaVista} onOrganizar={(estado) => setOrganiza({ estado })} onIrA={setVista} />}
       {vista === 'mande' && <MandeM {...com} />}
@@ -167,7 +168,7 @@ export default function AgendaM({ inicial, raiz = false, cabina = false }) {
       {organiza && <OrganizaDiaM abierto onClose={() => setOrganiza(null)} d={d} uid={uid} propietario={propietario} hoy={hoy} hoyIso={hoyIso} horas={horas} estado={organiza.estado} puedeEditar={puedeEditar} nombre={personaVista?.nombre?.split(' ')[0]} onAbrirItem={abrirItem} />}
       <GuiameM abierto={guia} onClose={() => setGuia(false)} d={d} propietario={propietario} hoy={hoy} puedeEditar={puedeEditar} abrirItem={abrirItem} />
       <CapturaHoja cfg={cap} personas={d.personas} reuniones={d.reuniones} hoy={hoy} subtareas={d.subtareas} puedeEditar={puedeEditar} onClose={() => setCap(null)} onAbrirMinuta={abrirMinuta} />
-    </AgendaCtx.Provider>
+    </SinLineas></AgendaCtx.Provider>
   );
 }
 
@@ -204,7 +205,7 @@ export function HoyM({ d, uid, propietario, puedeEditar, hoy, abrirItem, toggle,
         <div style={{ padding: '0 16px 10px' }}>
           <Ahora h={h} hoyIso={hoyIso} puedeEditar={puedeEditar} compacta onAbrirItem={abrirItem} onAbrirReunion={abrirMinuta} onToggle={toggle} onCrono={crono} />
           {puedeEditar && h.deHoy.length + h.deAyer.length > 0 && abrirGuia && (
-            <button type="button" onClick={abrirGuia} style={{ marginTop: 8, width: '100%', height: 42, borderRadius: 12, border: `1px solid ${theme.border}`, background: theme.surface, color: theme.text, fontFamily: TYPO.fontDisplay, fontSize: 14, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
+            <button type="button" onClick={abrirGuia} style={{ marginTop: 8, width: '100%', height: 42, borderRadius: 12, border: 0, background: theme.surface, color: theme.text, fontFamily: TYPO.fontDisplay, fontSize: 14, fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
               <Compass size={17} style={{ color: theme.accent }} />Guíame · {h.deHoy.length + h.deAyer.length} por hacer
             </button>
           )}
@@ -216,7 +217,7 @@ export function HoyM({ d, uid, propietario, puedeEditar, hoy, abrirItem, toggle,
       <ListaAgrupada titulo="Horario" meta={bloques.length ? `${bloques.length}` : undefined} style={{ marginTop: 4 }}>
         {bloques.length === 0 && <Vacio icon={null} titulo="Sin horarios" sub="Las tareas con hora y las reuniones salen aquí." style={{ padding: '16px' }} />}
         {bloques.map((b) => { const pasado = esHoy && b.fin < ahoraMin; const activo = esHoy && b.ini <= ahoraMin && ahoraMin < b.fin; const c = colorDe(b); return (
-          <button key={b.id} type="button" onClick={() => abrirBloque(b)} style={{ width: '100%', border: 0, background: activo ? `${theme.accent}10` : 'transparent', borderTop: `1px solid ${theme.border}`, padding: '10px 16px', display: 'flex', gap: 12, alignItems: 'stretch', textAlign: 'left', cursor: 'pointer', opacity: pasado && b.tipo !== 'hecha' ? 0.6 : 1 }}>
+          <button key={b.id} type="button" onClick={() => abrirBloque(b)} style={{ width: '100%', border: 0, background: activo ? `${theme.accent}10` : 'transparent', padding: '10px 16px', display: 'flex', gap: 12, alignItems: 'stretch', textAlign: 'left', cursor: 'pointer', opacity: pasado && b.tipo !== 'hecha' ? 0.6 : 1 }}>
             <div style={{ width: 44, flexShrink: 0, fontFamily: TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums', color: activo ? theme.accent : theme.textMuted, fontSize: 12.5, fontWeight: 600, lineHeight: 1.3 }}>{hhmm(b.ini)}<div style={{ fontWeight: 400, fontSize: 11, opacity: 0.8 }}>{hhmm(b.fin)}</div></div>
             <div style={{ width: 3, borderRadius: 2, background: c, flexShrink: 0 }} />
             <div style={{ minWidth: 0, flex: 1 }}>
@@ -251,7 +252,7 @@ export function GuiameM({ abierto, onClose, d, propietario, hoy, puedeEditar, ab
   const pos = h.hechasHoy.length + (s.cola.length - cola.length) + 1;
   const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
   const run = (fn, msg) => fn().then(() => { if (msg) toast.ok(msg); }).catch((e) => toast.error(e.message));
-  const btn = (primario) => ({ flex: 1, height: 48, borderRadius: 12, border: primario ? 0 : `1px solid ${theme.border}`, background: primario ? theme.accent : theme.surface, color: primario ? '#fff' : theme.text, fontFamily: TYPO.fontDisplay, fontSize: 14.5, fontWeight: 600, cursor: 'pointer' });
+  const btn = (primario) => ({ flex: 1, height: 48, borderRadius: 12, border: 0, background: primario ? theme.accent : theme.surface, color: primario ? '#fff' : theme.text, fontFamily: TYPO.fontDisplay, fontSize: 14.5, fontWeight: 600, cursor: 'pointer' });
   return (
     <HojaM abierto={abierto} onClose={onClose} titulo="Guíame" sub={it ? `${pos} de ${total} · ${s.vencidos ? `${s.vencidos} vencidos primero` : 'en orden de ataque'}` : 'Día completo'} alto="62vh">
       <div style={{ padding: '4px 16px 16px', display: 'flex', flexDirection: 'column', gap: 12, height: '100%', boxSizing: 'border-box' }}>
@@ -296,7 +297,7 @@ export function BandejaM({ d, uid, propietario, puedeEditar, hoy, abrirItem, per
       <ListaAgrupada titulo="Por clasificar" meta={`${lista.length}`} pie="Lo que capturas sin fecha cae aquí. Elige a dónde va.">
         {lista.length === 0 && <Vacio icon={null} titulo="Bandeja vacía" style={{ padding: '18px 16px' }} />}
         {lista.map((it) => (
-          <div key={it.id} style={{ padding: '10px 16px', borderTop: `1px solid ${theme.border}` }}>
+          <div key={it.id} style={{ padding: '10px 16px' }}>
             <div onClick={() => abrirItem(it)} style={{ fontSize: 14, color: theme.text }}><Pill size="xs" tone={it.tipo === 'idea' ? 'purple' : 'blue'} style={{ marginRight: 6 }}>{it.tipo}</Pill>{it.titulo}</div>
             {puedeEditar && <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
               {[['Hoy', 'blue', () => triage(it, { tipo: it.tipo === 'idea' ? 'tarea' : it.tipo, cuando: isoDia(hoy) })], ['Mañana', 'gray', () => triage(it, { tipo: it.tipo === 'idea' ? 'tarea' : it.tipo, cuando: isoDia(sumarDias(hoy, 1)) })], ['Idea', 'purple', () => triage(it, { tipo: 'idea' })], ['Cuando sea', 'gray', () => triage(it, { tipo: 'tarea' })], ['7 días', 'orange', () => posponer(it, 7)], ['✕', 'red', () => descartar(it)]].map(([l, tone, fn]) => <Pill key={l} tone={tone} onClick={() => run(fn, l === '✕' ? 'Descartada' : `→ ${l}`)} style={{ cursor: 'pointer', padding: '5px 11px' }}>{l}</Pill>)}

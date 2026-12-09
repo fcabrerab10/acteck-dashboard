@@ -65,6 +65,8 @@ test('Cabina es una sola entrada: la ve quien veía Inicio o tiene Agenda', () =
   assert.ok(ids({ user_id: 'u-x', permisos: { globales: { agenda: 'edit' } } }).includes('inicio'));
   const cabina = entradasBarra(construirArbol(SUPER, { movil: true }), SUPER).find((e) => e.id === 'inicio');
   assert.equal(cabina.label, 'Cabina');
+  // Sin Agenda (David) la entrada sigue llamándose «Inicio»: la versión anterior de todo.
+  assert.equal(entradasBarra(construirArbol(DAVID, { movil: true }), DAVID).find((e) => e.id === 'inicio').label, 'Inicio');
 });
 
 test('el orden de la barra es Cabina · … y no se movió lo demás', () => {

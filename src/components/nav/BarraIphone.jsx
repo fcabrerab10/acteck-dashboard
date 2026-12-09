@@ -32,7 +32,7 @@ export default function BarraIphone({ arbol, favoritos, toggleFavorito, estado, 
   const activoBarra = hoja == null ? activoId : hoja;
   const res = useResaltadoDeslizante(activoBarra, { theme, radio: 999 });
   const entradas = [
-    { id: 'inicio',   label: 'Cabina',   icon: LayoutGrid, onClick: () => inicio && irANodo(inicio, navegar) },
+    { id: 'inicio',   label: inicio?.label || 'Cabina',   icon: LayoutGrid, onClick: () => inicio && irANodo(inicio, navegar) },
     { id: 'clientes', label: 'Clientes', icon: Users,      onClick: () => setHoja('clientes') },
     { id: 'alertas',  label: 'Alertas',  icon: Bell,       onClick: () => setHoja('alertas') },
     { id: 'buscar',   label: 'Buscar',   icon: Search,     onClick: () => onAbrirPaleta?.() },

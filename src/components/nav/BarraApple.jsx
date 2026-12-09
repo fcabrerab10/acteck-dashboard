@@ -68,7 +68,7 @@ export default function BarraApple({ arbol, favoritos, toggleFavorito, estado, o
         <span style={{ width: 1, height: 18, background: 'rgba(255,255,255,0.14)', margin: '0 8px' }} />
 
         {inicio && (
-          <ItemBarra label="Cabina" activo={grupoActivo === 'inicio'} innerRef={res.refItem('inicio')} onClick={() => irANodo(inicio, onNavegar)} onMouseEnter={() => abrir(null)} />
+          <ItemBarra label={inicio?.label || 'Cabina'} activo={grupoActivo === 'inicio'} innerRef={res.refItem('inicio')} onClick={() => irANodo(inicio, onNavegar)} onMouseEnter={() => abrir(null)} />
         )}
         {grupos.map((gr) => (
           <ItemBarra key={gr.id} label={CORTO[gr.id] || gr.label} activo={grupoActivo === gr.id} abierto={abierto === gr.id} chevron innerRef={res.refItem(gr.id)}

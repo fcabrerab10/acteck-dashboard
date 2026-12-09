@@ -31,7 +31,7 @@ import BarraGrupos from './menu/BarraGrupos';
 import Cajon, { anchoCajon } from './menu/Cajon';
 import HojaGrupo from './menu/HojaGrupo';
 
-const Inicio   = lazy(() => import('./pestanas/CabinaM')); // Cabina (5.0.0): con Agenda la raíz es AgendaM con la franja arriba; sin ella, CabinaM
+const Inicio   = lazy(() => import('./pestanas/Inicio'));   // sin Agenda (David): el Inicio de antes. Con Agenda la raíz es AgendaM con la franja de Cabina arriba
 const Clientes = lazy(() => import('./pestanas/Clientes'));
 const Alertas  = lazy(() => import('./pestanas/Alertas'));
 const Buscar   = lazy(() => import('./pestanas/Buscar'));

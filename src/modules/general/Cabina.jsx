@@ -21,7 +21,8 @@ export default function Cabina({ onNavegar, inicial = null }) {
   const { theme } = useTheme();
   const veNegocio = veNegocioCabina(perfil);
   const veAgenda = puedeVerPaginaGlobal(perfil, 'agenda');
-  if (!veNegocio && !veAgenda) return <Suspense fallback={<Cargando pantalla="inicio" />}><Inicio onNavegar={onNavegar} /></Suspense>;
+  // Sin Agenda (David Millán) = la versión anterior de todo: el Inicio de antes, sin ideas nuevas (Fernando, 2026-12-08).
+  if (!veAgenda) return <Suspense fallback={<Cargando pantalla="inicio" />}><Inicio onNavegar={onNavegar} /></Suspense>;
   const hoy = new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
   return (
     <div data-stagger style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -30,9 +31,7 @@ export default function Cabina({ onNavegar, inicial = null }) {
         <span style={{ fontSize: 12.5, color: theme.textMuted }}>{hoy.charAt(0).toUpperCase() + hoy.slice(1)}</span>
       </div>
       {/* Diseño híbrido (5.0.1): con Agenda, las cifras van DENTRO de su recuadro, arriba de la vista Hoy. */}
-      {veAgenda
-        ? <Suspense fallback={<Cargando pantalla="agenda" />}><Agenda onNavegar={onNavegar} inicial={inicial} encima={veNegocio ? <FranjaCabina onNavegar={onNavegar} /> : null} /></Suspense>
-        : <div style={{ background: theme.surface, borderRadius: 28, padding: 14 }}><FranjaCabina onNavegar={onNavegar} /></div>}
+      <Suspense fallback={<Cargando pantalla="agenda" />}><Agenda onNavegar={onNavegar} inicial={inicial} encima={veNegocio ? <FranjaCabina onNavegar={onNavegar} /> : null} /></Suspense>
     </div>
   );
 }

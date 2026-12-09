@@ -45,7 +45,7 @@ export function AccionesM({ acciones = [] }) {
   const { theme } = useTheme();
   return (
     <div style={{ display: 'flex', gap: 6, padding: '0 12px 8px 62px' }}>
-      {acciones.map((a) => <button key={a.label} type="button" onClick={(e) => { e.stopPropagation(); a.onClick?.(); }} style={{ flex: 1, minHeight: 40, border: `1px solid ${a.tone === 'red' ? theme.red : a.tone === 'blue' ? theme.accent : theme.border}`, borderRadius: 11, background: a.tone === 'blue' ? theme.accent : theme.surface, color: a.tone === 'blue' ? '#fff' : a.tone === 'red' ? theme.red : theme.text, fontFamily: TYPO.fontDisplay, fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>{a.label}</button>)}
+      {acciones.map((a) => <button key={a.label} type="button" onClick={(e) => { e.stopPropagation(); a.onClick?.(); }} style={{ flex: 1, minHeight: 40, border: 0, borderRadius: 11, background: a.tone === 'blue' ? theme.accent : theme.surface, color: a.tone === 'blue' ? '#fff' : a.tone === 'red' ? theme.red : theme.text, fontFamily: TYPO.fontDisplay, fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>{a.label}</button>)}
     </div>
   );
 }

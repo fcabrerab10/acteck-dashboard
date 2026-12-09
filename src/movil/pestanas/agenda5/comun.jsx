@@ -65,7 +65,7 @@ export function ChipM({ children, on, onClick, tone, style }) {
   const inv = theme.surfaceInverse || '#000', invTxt = theme.textOnInverse || '#F5F5F7';
   const [bg, col] = tone ? toneColors(theme, tone) : [theme.surface, theme.textMuted];
   return (
-    <button type="button" onClick={onClick} style={{ border: `1px solid ${on ? inv : theme.border}`, borderRadius: 999, padding: '5px 11px', minHeight: 30, fontSize: 12, fontFamily: TYPO.fontText, fontWeight: on ? 600 : 500, background: on ? inv : bg, color: on ? invTxt : col, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 5, whiteSpace: 'nowrap', transition: `background ${DUR.state}ms ${EASE}, color ${DUR.state}ms ${EASE}`, ...style }}>
+    <button type="button" onClick={onClick} style={{ border: 0, boxShadow: on ? 'none' : 'inset 0 0 0 100px rgba(120,120,128,0.12)', borderRadius: 999, padding: '5px 11px', minHeight: 30, fontSize: 12, fontFamily: TYPO.fontText, fontWeight: on ? 600 : 500, background: on ? inv : bg, color: on ? invTxt : col, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 5, whiteSpace: 'nowrap', transition: `background ${DUR.state}ms ${EASE}, color ${DUR.state}ms ${EASE}`, ...style }}>
       {children}
     </button>
   );
@@ -156,7 +156,7 @@ export function FilaGesto({ children, onDerecha, onIzquierda, labelDerecha = 'He
 // ─── Tarjetas ───
 const base = (theme, { late, meet, sys, hecha }) => ({
   background: sys ? (theme.mode === 'dark' ? theme.surfaceHover : 'rgba(120,120,128,0.10)') : theme.surface,
-  border: `1px solid ${theme.border}`, borderLeft: late ? `3px solid ${theme.red}` : meet ? `3px solid ${theme.purple || theme.indigo}` : `1px solid ${theme.border}`,
+  border: 0, borderLeft: late ? `3px solid ${theme.red}` : meet ? `3px solid ${theme.purple || theme.indigo}` : 0,
   borderRadius: 12, padding: '10px 12px', boxShadow: sys ? 'none' : elevation(theme, 'reposo'), fontFamily: TYPO.fontText,
   display: 'flex', gap: 10, alignItems: 'flex-start', color: theme.text, opacity: hecha ? 0.55 : 1, boxSizing: 'border-box', width: '100%', textAlign: 'left',
 });

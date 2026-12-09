@@ -29,7 +29,8 @@ export function entradasBarra(arbol, perfil) {
   const lista = Array.isArray(arbol) ? arbol : [];
   const tiene = (id) => { const g = lista.find((x) => x.id === id); return !!g && (g.nodos.length > 0 || (g.clientes || []).length > 0); };
   // 'inicio' sólo si el árbol trae el grupo inicio con nodos (construirArbol ya aplica puedeVerInicio).
-  return ENTRADAS.filter((e) => (e.pagina ? puedeVerPaginaGlobal(perfil, e.pagina) : e.grupos.some(tiene)));
+  const nombre = (e) => (e.id === 'inicio' ? { ...e, label: lista.find((x) => x.id === 'inicio')?.label || e.label } : e);   // «Inicio» para quien no tiene Agenda
+  return ENTRADAS.filter((e) => (e.pagina ? puedeVerPaginaGlobal(perfil, e.pagina) : e.grupos.some(tiene))).map(nombre);
 }
 
 export default function BarraGrupos({ arbol, activo, onEntrada, perfil, badgeAgenda = 0, compacto = false, oculta = false }) {

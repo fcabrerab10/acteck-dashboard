@@ -24,8 +24,14 @@ export function TituloSeccionM({ children, meta, accion, style }) {
   );
 }
 
+// Estilo de la versión 5 (sin líneas): la pantalla que ya se rehízo envuelve su contenido en <SinLineas> y sus
+// listas pierden el borde y las rayas entre renglones (radio 20). Se aplica pestaña por pestaña; el resto no cambia.
+const SinLineasCtx = React.createContext(false);
+export function SinLineas({ children }) { return <SinLineasCtx.Provider value>{children}</SinLineasCtx.Provider>; }
+
 export default function ListaAgrupada({ titulo, meta, accion, pie, children, style }) {
   const { theme } = useTheme();
+  const v5 = React.useContext(SinLineasCtx);
   const items = React.Children.toArray(children).filter(Boolean);
   // Listas largas (SKUs, clientes, movimientos): `content-visibility: auto` deja que
   // el navegador se salte el layout y el pintado de las filas fuera de pantalla. El
@@ -37,9 +43,9 @@ export default function ListaAgrupada({ titulo, meta, accion, pie, children, sty
   return (
     <section style={{ padding: '0 16px', ...style }}>
       {titulo && <TituloSeccionM meta={meta} accion={accion}>{titulo}</TituloSeccionM>}
-      <div style={{ background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, overflow: 'hidden' }}>
+      <div style={{ background: theme.surface, border: v5 ? 0 : `1px solid ${theme.border}`, borderRadius: v5 ? 20 : 12, overflow: 'hidden', padding: v5 ? '4px 0' : 0 }}>
         {items.map((ch, i) => (
-          <div key={ch.key ?? i} style={{ borderTop: i === 0 ? 0 : `1px solid ${theme.border}`, ...saltar }}>{ch}</div>
+          <div key={ch.key ?? i} style={{ borderTop: i === 0 || v5 ? 0 : `1px solid ${theme.border}`, ...saltar }}>{ch}</div>
         ))}
       </div>
       {pie && <div style={{ fontSize: 11.5, color: theme.textSubtle || theme.textMuted, padding: '6px 12px 0', lineHeight: 1.4 }}>{pie}</div>}
