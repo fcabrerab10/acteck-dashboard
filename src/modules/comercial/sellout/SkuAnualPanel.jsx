@@ -19,9 +19,9 @@ export function actividadSkus(filas = [], todos = []) {
   return { activos, sinMovimiento, roadmap: roadmap.length };
 }
 
-export default function SkuAnualPanel({ titulo = 'Detalle por SKU · 12 meses', usar, anio, mes, nota }) {
+export default function SkuAnualPanel({ titulo = 'Detalle por SKU · 12 meses', usar, anio, mes, nota, abiertoInicial = false }) {
   const { theme } = useTheme();
-  const [abierto, setAbierto] = useState(false);
+  const [abierto, setAbierto] = useState(abiertoInicial);
   const [modo, setModo] = useState('monto');
   const [q, setQ] = useState('');
   const [limite, setLimite] = useState(100);
@@ -52,7 +52,7 @@ export default function SkuAnualPanel({ titulo = 'Detalle por SKU · 12 meses', 
     { key: '_delta', label: 'Δ', sort: true, render: (r) => (r._delta == null ? '—' : <DeltaPill value={r._delta} />) },
   ];
   return (
-    <Panel titulo={titulo} plegable abiertoInicial={false} onToggle={(o) => { if (o) setAbierto(true); }} padding="6px 12px 10px"
+    <Panel titulo={titulo} plegable abiertoInicial={abiertoInicial} onToggle={(o) => { if (o) setAbierto(true); }} padding="6px 12px 10px"
       meta={abierto && !isLoading ? `${int(act.activos)} SKUs activos en ${columnas[11]} de ${int(act.roadmap)} del roadmap · ${int(act.sinMovimiento)} sin movimiento en 3 meses` : 'toda la empresa, mes a mes, con el cambio contra el año anterior'}
       acciones={abierto ? (
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
@@ -62,7 +62,7 @@ export default function SkuAnualPanel({ titulo = 'Detalle por SKU · 12 meses', 
       ) : null}>
       {abierto && (isLoading ? <div style={{ fontSize: 12, color: theme.textMuted, padding: 8 }}>Cargando…</div> : (
         <>
-          <TablaCompacta dense maxHeight={520} columnas={cols} filas={visibles.slice(0, limite)} rowKey={(r) => r.sku} orden={orden} onSort={alOrdenar} vacio="Sin ventas en la ventana. Revisa el período o la búsqueda." />
+          <TablaCompacta dense maxHeight={abiertoInicial ? 430 : 520} columnas={cols} filas={visibles.slice(0, limite)} rowKey={(r) => r.sku} orden={orden} onSort={alOrdenar} vacio="Sin ventas en la ventana. Revisa el período o la búsqueda." />
           {visibles.length > limite && <div style={{ marginTop: 8 }}><Boton onClick={() => setLimite((n) => n + 100)}>Mostrar más ({int(visibles.length - limite)} restantes)</Boton></div>}
           {nota && <div style={{ fontSize: 10.5, color: theme.textSubtle || theme.textMuted, marginTop: 6 }}>{nota}</div>}
         </>

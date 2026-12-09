@@ -21,14 +21,17 @@ import {
 import { fmtMoney, fmtInt, fmtPct, fmtSigno, capitalizarEstado } from './textos';
 import { MontoAuto } from '../../../components/kit/Monto';
 
+// Estilo v5 (5.0.29): cuadros de relleno suave, sin borde; títulos en minúsculas normales.
+const RELLENO = 'rgba(120,120,128,0.12)';
+const TIT = (theme) => ({ fontSize: 11, color: theme.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' });
+
 function Caja({ titulo, children, ancho = 1, style }) {
   const { theme } = useTheme();
   return (
     <div style={{
-      gridColumn: `span ${ancho}`, background: theme.surface, border: `1px solid ${theme.border}`,
-      borderRadius: 12, padding: '10px 12px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2, ...style,
+      gridColumn: `span ${ancho}`, background: RELLENO, borderRadius: 16, padding: '8px 11px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1, ...style,
     }}>
-      <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.08em', color: theme.textMuted, fontWeight: 600 }}>{titulo}</div>
+      <div style={TIT(theme)}>{titulo}</div>
       {children}
     </div>
   );
@@ -37,7 +40,7 @@ function Cifra({ v, sub, color }) {
   const { theme } = useTheme();
   return (
     <>
-      <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 20, fontWeight: 600, letterSpacing: '-0.025em', color: color || theme.text, fontVariantNumeric: 'tabular-nums', lineHeight: 1.15 }}>{v}</div>
+      <div style={{ fontFamily: TYPO.fontRounded || TYPO.fontDisplay, fontSize: 18, fontWeight: 700, color: color || theme.text, fontVariantNumeric: 'tabular-nums', lineHeight: 1.15, whiteSpace: 'nowrap' }}>{v}</div>
       {sub && <div style={{ fontSize: 10.5, color: theme.textMuted, fontVariantNumeric: 'tabular-nums' }}>{sub}</div>}
     </>
   );
@@ -87,13 +90,15 @@ export default function ResumenSellOut({ cuenta, anio, mes, corteDia, compacto =
     ...(hayInv ? [{ key: 'inv', label: 'Inventario en el cliente', tipo: 'linea', color: theme.orange }] : []),
   ];
   const proyeccion = ritmoProyectado(fila.importe, corte, anio, mes);
-  const cols = compacto ? 2 : 4;
+  const cols = compacto ? 2 : 12;
+  const u = compacto ? 1 : 2;           // ancho de cada cifra
+  const uLista = compacto ? 2 : 3;      // top SKUs y categorías
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap: 8, fontFamily: TYPO.fontText, minWidth: 0 }}>
-      <Caja titulo={`Sell out · ${MESES[mes - 1]} ${anio}`} ancho={compacto ? 1 : 1}>
+    <div className={compacto ? undefined : 'rso-12'} style={{ display: 'grid', gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap: 8, fontFamily: TYPO.fontText, minWidth: 0 }}>
+      <Caja titulo={`Sell out · ${MESES[mes - 1].toLowerCase()} ${anio}`} ancho={u}>
         <Cifra v={<MontoAuto v={fila.importe} />}
-          sub={`${fmtInt(fila.cantidad)} pz · ${fila.yoy == null ? 'sin comparativo' : `${fmtSigno(fila.yoy)} vs ${MESES[mes - 1].toLowerCase()} ${anio - 1} a mismo día`}`} />
+          sub={`${fmtInt(fila.cantidad)} pz · ${fila.yoy == null ? 'sin comparativo' : `${fmtSigno(fila.yoy)} YoY a mismo día`}`} />
         {proyeccion != null && corte < 28 && (
           <div style={{ fontSize: 10, color: theme.textMuted, marginTop: 2 }}>ritmo del mes ≈ <MontoAuto v={proyeccion} chico /></div>
         )}
@@ -101,33 +106,33 @@ export default function ResumenSellOut({ cuenta, anio, mes, corteDia, compacto =
 
       {/* El valor del inventario del cliente es dato clave para Fernando: la caja siempre está;
           si la fuente no lo reporta, lo dice en vez de desaparecer. */}
-      <Caja titulo="Inventario del cliente">
+      <Caja titulo="Inventario" ancho={u}>
         {hayInv ? (
           <Cifra v={<MontoAuto v={fila.invValor} />}
-            sub={`${fmtInt(fila.invPiezas)} pz · ${fmtInt(fila.invSkus)} SKUs con stock${fila.invSemanas != null ? ` · ${fila.invSemanas.toFixed(1)} semanas` : ''}`} />
+            sub={`${fmtInt(fila.invPiezas)} pz · ${fmtInt(fila.invSkus)} SKUs${fila.invSemanas != null ? ` · ${fila.invSemanas.toFixed(1)} sem` : ''}`} />
         ) : (
-          <Cifra v="—" sub="esta fuente no reporta inventario" color={theme.textMuted} />
+          <Cifra v="—" sub="no reporta inventario" color={theme.textMuted} />
         )}
       </Caja>
 
-      <Caja titulo="Ticket promedio">
+      <Caja titulo="Ticket promedio" ancho={u}>
         {fila.ticket != null ? (
-          <Cifra v={<MontoAuto v={fila.ticket} />} sub={`${fmtInt(fila.facturas)} facturas en ${MESES[mes - 1].toLowerCase()}`} />
+          <Cifra v={<MontoAuto v={fila.ticket} />} sub={`${fmtInt(fila.facturas)} facturas`} />
         ) : (
-          <Cifra v="—" sub="esta fuente no trae folio de factura" color={theme.textMuted} />
+          <Cifra v="—" sub="la fuente no trae factura" color={theme.textMuted} />
         )}
       </Caja>
 
-      <Caja titulo="Sell out vs sell in">
+      <Caja titulo="SO/SI" ancho={u}>
         <Cifra v={fila.soSi == null ? '—' : fmtPct(fila.soSi)}
-          sub={fila.sellIn == null || fila.sellIn <= 0 ? 'sin sell in en el mes' : <>sell in {MESES[mes - 1].toLowerCase()} <MontoAuto v={fila.sellIn} chico /></>}
+          sub={fila.sellIn == null || fila.sellIn <= 0 ? 'sin sell in en el mes' : <>Sell in <MontoAuto v={fila.sellIn} chico /></>}
           color={fila.soSi != null && fila.soSi < 60 ? theme.orange : undefined} />
       </Caja>
 
       {/* Cuota del mes (RevkoBi), medida con venta neta. Sin cuota cargada lo dice, no desaparece. */}
-      <Caja titulo={`Cuota · ${MESES[mes - 1]} ${anio}`}>
+      <Caja titulo={`Cuota · ${MESES[mes - 1].toLowerCase()}`} ancho={u}>
         {fila.cuota == null ? (
-          <Cifra v="—" sub="este cliente no tiene cuota cargada" color={theme.textMuted} />
+          <Cifra v="—" sub="sin cuota" color={theme.textMuted} />
         ) : fila.pctCuota == null ? (
           <Cifra v="—" sub={<>cuota <MontoAuto v={fila.cuota} chico /> · sin venta neta del mes</>} color={theme.textMuted} />
         ) : (
@@ -135,17 +140,13 @@ export default function ResumenSellOut({ cuenta, anio, mes, corteDia, compacto =
             <Cifra v={fmtPct(fila.pctCuota)}
               sub={<><MontoAuto v={fila.ventaNeta} chico /> netos de <MontoAuto v={fila.cuota} chico /></>}
               color={fila.pctCuota >= 100 ? theme.green : fila.pctCuota >= 85 ? undefined : theme.orange} />
-            <div style={{ marginTop: 3 }}>
-              <Pill tone={toneCuota(fila.pctCuota)} size="xs">
-                {fila.faltaCuota > 0 ? `faltan ${fmtMoney(fila.faltaCuota)}` : `${fmtMoney(-fila.faltaCuota)} arriba de la cuota`}
-              </Pill>
-            </div>
+            <div style={{ fontSize: 10.5, color: fila.faltaCuota > 0 ? theme.textMuted : theme.green }}>{fila.faltaCuota > 0 ? `faltan ${fmtMoney(fila.faltaCuota)}` : `${fmtMoney(-fila.faltaCuota)} arriba`}</div>
           </>
         )}
       </Caja>
 
       {!compacto && (
-        <Caja titulo="Alertas">
+        <Caja titulo="Alertas" ancho={u}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 4 }}>
             {alertas.sinStockConVenta > 0 && <Pill tone="orange" size="xs">{fmtInt(alertas.sinStockConVenta)} SKUs sin stock con venta</Pill>}
             {campos.hay('dias_sin_venta') && alertas.sinVenta30 > 0 && <Pill tone="red" size="xs">{fmtInt(alertas.sinVenta30)} SKUs sin venta 30+ d</Pill>}
@@ -154,15 +155,15 @@ export default function ResumenSellOut({ cuenta, anio, mes, corteDia, compacto =
         </Caja>
       )}
 
-      <div style={{ gridColumn: `span ${cols}`, background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '10px 12px', minWidth: 0 }}>
-        <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.08em', color: theme.textMuted, fontWeight: 600, marginBottom: 4 }}>
-          Evolución 12 meses{hayInv ? ' · sell out, sell in e inventario' : ' · sell out y sell in'}
+      <div className="rso-ancho" style={{ gridColumn: `span ${compacto ? 2 : 6}`, background: RELLENO, borderRadius: 16, padding: '8px 11px', minWidth: 0 }}>
+        <div style={{ ...TIT(theme), marginBottom: 2 }}>
+          12 meses{hayInv ? ' · Sell out, Sell in e Inventario' : ' · Sell out y Sell in'}
         </div>
-        <GraficaLineas datos={serie} series={series} alto={compacto ? 150 : 190} formato={modoPiezas ? fmtInt : moneyCompact} />
+        <GraficaLineas datos={serie} series={series} alto={150} formato={modoPiezas ? fmtInt : moneyCompact} />
       </div>
 
-      <div style={{ gridColumn: `span ${Math.min(cols, 2)}`, minWidth: 0 }}>
-        <TablaCompacta dense maxHeight={200} rowKey={(r) => r.sku}
+      <div style={{ gridColumn: `span ${uLista}`, minWidth: 0, background: RELLENO, borderRadius: 16, overflow: 'hidden' }}>
+        <TablaCompacta dense maxHeight={212} rowKey={(r) => r.sku}
           filas={skus.filter((s) => s.mesActual > 0).slice(0, 8)}
           vacio="Sin SKUs con venta este mes."
           columnas={[
@@ -175,8 +176,8 @@ export default function ResumenSellOut({ cuenta, anio, mes, corteDia, compacto =
           ]} />
       </div>
 
-      <div style={{ gridColumn: `span ${Math.min(cols, 2)}`, background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '10px 12px', minWidth: 0 }}>
-        <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.08em', color: theme.textMuted, fontWeight: 600, marginBottom: 5 }}>Categorías del mes</div>
+      <div style={{ gridColumn: `span ${uLista}`, background: RELLENO, borderRadius: 16, padding: '8px 11px', minWidth: 0 }}>
+        <div style={{ ...TIT(theme), marginBottom: 5 }}>Categorías del mes</div>
         {categorias.length === 0 && <div style={{ fontSize: 11, color: theme.textMuted }}>Sin venta este mes.</div>}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           {categorias.map((c) => (

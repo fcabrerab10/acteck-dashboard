@@ -66,7 +66,7 @@ export default function DrillCuenta({ fila, anio, mes, corteDia, estadoSel, onEs
   const fondo = theme.mode === 'dark' ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.015)';
 
   return (
-    <div style={{ padding: 12, background: fondo, display: 'flex', flexDirection: 'column', gap: 10, fontFamily: TYPO.fontText }}>
+    <div style={{ padding: '8px 10px 10px', background: fondo, display: 'flex', flexDirection: 'column', gap: 8, fontFamily: TYPO.fontText }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         <Segmented options={pestanas} value={tabActiva} onChange={setTab} />
         <span style={{ fontSize: 10.5, color: theme.textMuted }}>

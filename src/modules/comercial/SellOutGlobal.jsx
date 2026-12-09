@@ -363,6 +363,9 @@ export default function SellOutGlobal() {
         </Panel>
       </div>
 
+      {/* 5.0.29 (Fernando): primero el detalle por SKU, abierto; después la lista de clientes */}
+      <Suspense fallback={null}><SkuAnualPanel titulo="Detalle por SKU · 12 meses" abiertoInicial usar={useSkuAnio} anio={anio} mes={mes} nota="Todas las cuentas que reportan sell out · montos sin IVA." /></Suspense>
+
       <Filtros
         buscador={<Buscador value={busqueda} onChange={setBusqueda} resultados={busqueda ? `${filas.length}` : null}
           placeholder="Buscar por nombre o Nº de cliente…" width={280} />}
@@ -393,8 +396,6 @@ export default function SellOutGlobal() {
         onRowClick={(f) => { if (f.sinFuente) return; setAbierto((k) => (k === f.cuenta ? null : f.cuenta)); }}
         expandidoKey={abierto}
         renderExpandido={(f) => <DrillCuenta fila={f} anio={anio} mes={mes} corteDia={corteDia} estadoSel={estadoSel} onEstado={setEstadoSel} />} />
-
-      <Suspense fallback={null}><SkuAnualPanel titulo="Sell out por SKU · 12 meses" usar={useSkuAnio} anio={anio} mes={mes} nota="Todas las cuentas que reportan sell out · montos sin IVA." /></Suspense>
 
       <Panel titulo="Mapa · dónde se vende" meta={`${MESES[mes - 1]} ${anio} · Medir · Cuentas · Tiempo · sólo las fuentes que traen estado del cliente final`} plegable abiertoInicial={false} onToggle={setMapaAbierto}>
         {(mapaAbierto || estadoSel) && (
