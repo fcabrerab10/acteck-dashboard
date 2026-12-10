@@ -406,3 +406,6 @@ html[data-contenido="angosto"] .sop5-camino { grid-template-columns: minmax(0, 1
 html[data-contenido="angosto"] .rso-12, html[data-contenido="medio"] .rso-12 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 html[data-contenido="angosto"] .rso-12 > *, html[data-contenido="medio"] .rso-12 > * { grid-column: span 1 !important; }
 html[data-contenido="angosto"] .rso-12 > .rso-ancho, html[data-contenido="medio"] .rso-12 > .rso-ancho { grid-column: 1 / -1 !important; }
+
+/* Estrategia de Precios v5 · el desglose del SKU se apila en contenido angosto */
+html[data-contenido="angosto"] .precios5-drill, html[data-contenido="medio"] .precios5-drill { grid-template-columns: minmax(0, 1fr) !important; }

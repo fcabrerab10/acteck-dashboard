@@ -30,7 +30,7 @@ export function useDatosPrecios(sensible) {
     staleTime: STALE,
     queryFn: async () => {
       const hoy = new Date();
-      const [precios, bajos, promos, cambios, costos, desde] = await Promise.all([
+      const [precios, bajos, promos, cambios, costos, desde, fechas] = await Promise.all([
         fetchPreciosLista(),
         fetchAll('v_estrategia_precios_bajo', 'sku,cliente_bajo,precio_bajo,piezas_bajo'),
         fetchAll('promos_temporada', 'sku,campania,promo_pct,anio,mes,descripcion', (q) => q.eq('anio', hoy.getFullYear()).eq('mes', hoy.getMonth() + 1)),
@@ -42,8 +42,10 @@ export function useDatosPrecios(sensible) {
         // costo 0) y además devuelve 1 fila por SKU que el Map colapsaba.
         sensible ? fetchAll('v_medidas_inventario_sku', 'articulo,costo_promedio,inv_actual_disponible') : Promise.resolve([]),
         cachedQuery(supabase.from('precios_historico').select('primera_vez').order('primera_vez', { ascending: true }).limit(1).maybeSingle()),
+        // v5 (2026-12-09) · cuándo son esos precios: una fila por lista. Si falla, la tarjeta sale sin fechas.
+        fetchAll('v_precios_fechas_lista', 'lista,anio,mes,vigente_desde,ultimo_cambio,cambios_despues,skus,revisado').catch(() => []),
       ]);
-      return { precios, bajos, promos, cambios, costos, historicoDesde: desde?.data?.primera_vez || null };
+      return { precios, bajos, promos, cambios, costos, fechas, historicoDesde: desde?.data?.primera_vez || null };
     },
   });
   return {

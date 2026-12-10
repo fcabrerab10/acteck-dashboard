@@ -257,3 +257,87 @@ export function leerMiPrecio() {
 export function guardarMiPrecio(mapa) {
   try { localStorage.setItem(MI_PRECIO_KEY, JSON.stringify(mapa)); } catch { /* sin storage */ }
 }
+
+// ── Estrategia de Precios v5 (2026-12-09) · drill simple ─────────────────────────────────────────────────────────
+const _idx = (anio, mes) => Number(anio) * 12 + Number(mes) - 1;
+
+/** A quién se le ha facturado este SKU y a qué precio. periodo '3m' = mes en curso + 3 anteriores · 'anio' = el año. */
+export function facturadoPorCliente(fact, precios, promo, { anio, periodo = '3m', hoy = new Date() } = {}) {
+  const tope = _idx(hoy.getFullYear(), hoy.getMonth() + 1);
+  const by = new Map();
+  for (const x of fact || []) {
+    if (!x.cliente_nombre) continue;
+    const i = _idx(x.anio, x.mes);
+    if (periodo === '3m' ? (i < tope - 3 || i > tope) : Number(x.anio) !== Number(anio)) continue;
+    const pz = N(x.piezas), monto = N(x.monto);
+    if (!by.has(x.cliente_nombre)) by.set(x.cliente_nombre, { cliente: x.cliente_nombre, cliente_key: x.cliente_key, canal: x.canal, piezas: 0, monto: 0, min: null, max: null, ultimo: null });
+    const it = by.get(x.cliente_nombre); it.piezas += pz; it.monto += monto;
+    if (pz > 0 && monto > 0) {
+      const p = monto / pz;
+      if (it.min == null || p < it.min) it.min = p;
+      if (it.max == null || p > it.max) it.max = p;
+      if (!it.ultimo || i > _idx(it.ultimo.anio, it.ultimo.mes)) it.ultimo = { anio: Number(x.anio), mes: Number(x.mes) };
+    }
+  }
+  return [...by.values()].filter((c) => c.piezas > 0 && c.monto > 0).map((c) => {
+    const lista = listaDeCliente(c);
+    const precioLista = precioEfectivo(precios, promo, lista);
+    const real = c.monto / c.piezas;
+    return { ...c, lista, real, precioLista, difPct: precioLista > 0 ? ((real - precioLista) / precioLista) * 100 : null };
+  }).sort((a, b) => b.piezas - a.piezas);
+}
+
+/**
+ * Precio más bajo facturado en el año (por cliente y mes). No cuentan los regalos ni pagos en especie (precio menor al
+ * 20 % de la lista de referencia) y, si hay meses de 10 pz o más, sólo esos.
+ */
+export function precioMasBajo(fact, anio, precioRef = null) {
+  const piso = precioRef > 0 ? precioRef * 0.2 : 0;
+  const cand = [];
+  for (const x of fact || []) {
+    const pz = N(x.piezas), monto = N(x.monto);
+    if (Number(x.anio) !== Number(anio) || !x.cliente_nombre || pz <= 0 || monto <= 0) continue;
+    const precio = monto / pz;
+    if (precio < piso) continue;
+    cand.push({ precio, cliente: x.cliente_nombre, anio: Number(x.anio), mes: Number(x.mes), piezas: pz });
+  }
+  const serios = cand.filter((c) => c.piezas >= 10);
+  const lista = serios.length ? serios : cand;
+  return lista.length ? lista.reduce((p, q) => (q.precio < p.precio ? q : p)) : null;
+}
+
+/** Evolución del precio · n meses: precio de la lista (arrastrado) y precio promedio facturado de cada mes. */
+export function serieEvolucion(histSerie, fact, lista, { n = 12, hoy = new Date() } = {}) {
+  const tope = _idx(hoy.getFullYear(), hoy.getMonth() + 1);
+  const deLista = new Map();
+  for (const p of histSerie || []) if (p[lista] != null) deLista.set(_idx(p.anio, p.mes), N(p[lista]));
+  const venta = new Map();
+  for (const x of fact || []) { const i = _idx(x.anio, x.mes); const v = venta.get(i) || { pz: 0, monto: 0 }; v.pz += N(x.piezas); v.monto += N(x.monto); venta.set(i, v); }
+  const out = [];
+  let ult = null;
+  for (const [i, v] of [...deLista.entries()].sort((a, b) => a[0] - b[0])) { if (i < tope - n + 1) ult = v; }
+  for (let i = tope - n + 1; i <= tope; i++) {
+    if (deLista.has(i)) ult = deLista.get(i);
+    const v = venta.get(i);
+    out.push({ anio: Math.floor(i / 12), mes: (i % 12) + 1, lista: ult, facturado: v && v.pz > 0 && v.monto > 0 ? v.monto / v.pz : null, piezas: v ? v.pz : 0 });
+  }
+  return out;
+}
+
+/** Tarjeta «cuándo son esos precios»: resumen de v_precios_fechas_lista. */
+export function resumenFechas(fechas) {
+  const filas = (fechas || []).filter((x) => x.vigente_desde);
+  if (!filas.length) return null;
+  const periodo = filas.reduce((a, b) => (b.anio * 100 + b.mes > a.anio * 100 + a.mes ? b : a));
+  const delPeriodo = filas.filter((x) => x.anio === periodo.anio && x.mes === periodo.mes);
+  const min = (k) => delPeriodo.map((x) => x[k]).filter(Boolean).sort()[0] || null;
+  const max = (k, arr = delPeriodo) => arr.map((x) => x[k]).filter(Boolean).sort().slice(-1)[0] || null;
+  const ultimo = max('ultimo_cambio');
+  const listasUlt = delPeriodo.filter((x) => x.ultimo_cambio === ultimo && N(x.cambios_despues) > 0);
+  return {
+    anio: periodo.anio, mes: periodo.mes, vigenteDesde: min('vigente_desde'), revisado: max('revisado', filas), ultimoCambio: ultimo,
+    cambiosDespues: delPeriodo.reduce((s2, x) => s2 + N(x.cambios_despues), 0), listasUltimo: listasUlt.map((x) => x.lista),
+    atrasadas: filas.filter((x) => x.anio * 100 + x.mes < periodo.anio * 100 + periodo.mes).map((x) => x.lista),
+    filas: [...filas].sort((a, b) => N(b.skus) - N(a.skus)),
+  };
+}

@@ -1,4 +1,6 @@
-// Estrategia de Precios · V3 (kit): Hero narrativo → 4 KpiCard → buscador + filtros pills → tabla SKU × listas
+// Estrategia de Precios · v5 (2026-12-09): recuadro sin líneas → franja de cifras con la tarjeta «cuándo son esos
+// precios» (v_precios_fechas_lista) → buscador + filtros → tabla SKU × listas. Sin calculadora (sigue en el celular).
+// Antes · V3 (kit): Hero narrativo → 4 KpiCard → buscador + filtros pills → tabla SKU × listas
 // (drill por SKU) → Panel plegable "Precio bajo accionable". Lógica en ./precios/ (datos.js, calculo.js, textos.js).
 // Datos: precios_sku la REEMPLAZA el puente cada hora (sólo el mes actual); el histórico vive en precios_historico
 // (trigger, acumula desde 2026-09-11) y v_precios_cambios_mes. Margen/costo sólo con puedeVerSensible(perfil)
@@ -13,14 +15,31 @@ import { usePerfil } from '../../lib/perfilContext';
 import { puedeVerPestanaGlobal, puedeVerSensible } from '../../lib/permisos';
 import { fecha as fmtFecha } from '../../lib/format';
 import BuscadorEntiende from './sellin/BuscadorEntiende';
-import CalculadoraPanel from './precios/CalculadoraPanel';
+import { Recuadro, Cifras, RELLENO } from '../../components/kit/EstiloV5';
 import Filtros from './sellin/Filtros';
 import TablaPrecios from './precios/TablaPrecios';
 import PanelPrecioBajo from './precios/PanelPrecioBajo';
 import { useDatosPrecios } from './precios/datos';
-import { FILTROS_VACIOS, conBusqueda, nActivos, listasVisibles, listasDeDatos, pasaTodos, facetas as calcFacetas, construirFilas, resumen, filasPrecioBajo, ordenar, precioEfectivo, leerMiPrecio, guardarMiPrecio } from './precios/calculo';
+import { FILTROS_VACIOS, conBusqueda, nActivos, listasVisibles, listasDeDatos, pasaTodos, facetas as calcFacetas, construirFilas, resumen, filasPrecioBajo, ordenar, precioEfectivo, leerMiPrecio, guardarMiPrecio, resumenFechas } from './precios/calculo';
 import { usePreferencias, setPreferencia } from '../../lib/preferencias';
 import { listaLbl, roadmapTone, fmtInt, fmtPct, fmtMoneyShort, MESES_LARGO } from './precios/textos';
+
+const MES_CORTO = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+/** «1 dic» en hora de la Ciudad de México. */
+function diaMes(iso) {
+  if (!iso) return '—';
+  const d = new Date(new Date(iso).toLocaleString('en-US', { timeZone: 'America/Mexico_City' }));
+  return `${d.getDate()} ${MES_CORTO[d.getMonth()]}`;
+}
+/** «hoy 19:06» · «ayer 19:06» · «7 dic 19:06». */
+function cuando(iso) {
+  if (!iso) return '—';
+  const tz = (x) => new Date(new Date(x).toLocaleString('en-US', { timeZone: 'America/Mexico_City' }));
+  const d = tz(iso), h = tz(Date.now());
+  const dias = Math.round((new Date(h.getFullYear(), h.getMonth(), h.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+  const hora = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+  return `${dias === 0 ? 'hoy' : dias === 1 ? 'ayer' : diaMes(iso)} ${hora}`;
+}
 
 export default function EstrategiaPrecios({ inicial = null } = {}) {
   const perfil = usePerfil();
@@ -35,8 +54,10 @@ function Pantalla({ sensible, inicial = null }) {
   const { roadmap, datos, loading, error } = useDatosPrecios(sensible);
   const [f, setF] = useState(FILTROS_VACIOS);
   const [orden, setOrden] = useState(null);
-  const [skuAbierto, setSkuAbierto] = useState(null);
+  // Llegar con un SKU (p. ej. «Calcular precio» de Producto 360) abre su desglose: la calculadora ya no está aquí.
+  const [skuAbierto, setSkuAbierto] = useState(inicial?.sku ? String(inicial.sku).toUpperCase() : null);
   const [bajoAbrir, setBajoAbrir] = useState(0);
+  const [verFechas, setVerFechas] = useState(false);
   // Lista contra la que se calcula el margen de la tabla y el KPI (preferencia del usuario) y "Mi precio" por SKU (local).
   const { prefs } = usePreferencias();
   const prefLista = prefs?.precios?.listaMargen;
@@ -85,6 +106,7 @@ function Pantalla({ sensible, inicial = null }) {
 
   const historicoDesde = datos?.historicoDesde ? fmtFecha(datos.historicoDesde) : null;
   const nCambios = kpi.subieron + kpi.bajaron;
+  const fechas = resumenFechas(datos?.fechas);
   const narrativa = `${fmtInt(kpi.conPrecio)} SKUs con precio de ${fmtInt(filas.length)}${activos || f.q ? ' filtrados' : ''}. `
     + (nCambios ? `${fmtInt(nCambios)} cambios de precio este mes (${kpi.subieron} subieron, ${kpi.bajaron} bajaron). ` : 'Sin cambios de precio registrados este mes. ')
     + (kpi.nBajo ? `${fmtInt(kpi.nBajo)} SKUs facturados debajo de su lista: ${fmtMoneyShort(kpi.dejado)} dejados en la mesa.` : 'Ningún cliente facturado debajo de su lista.');
@@ -102,36 +124,38 @@ function Pantalla({ sensible, inicial = null }) {
   ];
 
   return (
-    <div ref={rootRef} data-stagger style={{ padding: '10px 6px', background: theme.bg, color: theme.text, fontFamily: TYPO.fontText, minHeight: '100%', display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <Hero eyebrow={`Dirección Comercial · ${MESES_LARGO[hoy.getMonth()]} ${hoy.getFullYear()}`} titulo="Estrategia de Precios." sub={narrativa}
-        stats={[
-          { k: 'SKUs con precio', v: fmtInt(kpi.conPrecio), sub: `de ${fmtInt(filas.length)}` },
-          { k: 'Listas', v: fmtInt(listasTodas.length), sub: listasTodas.length > listas.length ? `${listas.length} en la tabla · filtra para ver más` : 'Mayoreo AAA primero' },
-          { k: 'Promos vigentes', v: fmtInt(kpi.promos), sub: kpi.promos ? 'ya aplicadas en listas' : undefined },
-        ]} />
+    <Recuadro>
+    <div ref={rootRef} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <Cifras cols={sensible ? 7 : 6} cifras={[ /* la protagonista ocupa dos columnas */
+        { pro: true, eti: fechas ? `Precios de ${MESES_LARGO[fechas.mes - 1].toLowerCase()} ${fechas.anio}` : 'Precios vigentes',
+          v: <span style={{ fontSize: 20 }}>{fechas?.vigenteDesde ? `Vigentes desde el ${diaMes(fechas.vigenteDesde)}` : 'Sin fecha registrada'}</span>,
+          sub: fechas ? `Revisados contra el ERP ${cuando(fechas.revisado)}` : undefined,
+          nota: fechas ? (fechas.cambiosDespues
+            ? `Último cambio ${diaMes(fechas.ultimoCambio)} · ${fmtInt(fechas.cambiosDespues)} precio${fechas.cambiosDespues === 1 ? '' : 's'}${fechas.listasUltimo.length ? ` en ${fechas.listasUltimo.map(listaLbl).join(', ')}` : ''}`
+            : 'Sin cambios desde que se publicaron') : undefined,
+          onClick: fechas ? () => setVerFechas((v) => !v) : undefined,
+          extra: fechas ? <span style={{ fontSize: 11, opacity: 0.62, marginTop: 2 }}>{verFechas ? 'Ocultar fechas por lista' : 'Ver fechas por lista'}</span> : null },
+        { eti: 'Cambios este mes', v: fmtInt(nCambios), sub: nCambios ? `${kpi.bajaron} bajaron · ${kpi.subieron} subieron` : 'sin cambios' },
+        { eti: 'Precio bajo', v: fmtInt(kpi.nBajo), chico: 'SKUs', color: kpi.nBajo ? (theme.orange || '#FF9500') : undefined, onClick: abrirBajo,
+          sub: kpi.nBajo ? <><Monto v={kpi.dejado} chico /> debajo de lista</> : 'nadie debajo de su lista' },
+        sensible && { eti: `Margen ${listaLbl(listaMargen)}`, v: kpi.margenAAA != null ? fmtPct(kpi.margenAAA, 1) : '—',
+          color: kpi.margenAAA == null ? undefined : kpi.margenAAA < 10 ? (theme.red || '#FF3B30') : kpi.margenAAA < 20 ? (theme.orange || '#FF9500') : undefined,
+          sub: kpi.margenN ? `promedio de ${fmtInt(kpi.margenN)} SKUs` : undefined },
+        { eti: 'Promos vigentes', v: fmtInt(kpi.promos), chico: 'SKUs', sub: kpi.promos ? 'ya aplicadas en listas' : undefined },
+        { eti: 'Sin precio en una lista', v: fmtInt(kpi.sinPrecio), chico: 'SKUs', color: kpi.sinPrecio ? (theme.orange || '#FF9500') : undefined, sub: `${fmtInt(kpi.conPrecio)} con precio · ${listasTodas.length} listas` },
+      ]} />
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 8 }}>
-        <KpiCard eyebrow="Cambios de precio este mes" badge={historicoDesde ? { l: `desde ${historicoDesde}`, tone: 'gray' } : undefined}
-          big={fmtInt(nCambios)} bigSmall={nCambios ? `${kpi.subieron} subieron · ${kpi.bajaron} bajaron` : 'sin cambios'}
-          sub={`vs el mes anterior con dato · ${MESES_LARGO[periodo.mes - 1]} · el histórico acumula desde ${historicoDesde || 'hoy'}`} />
-        <KpiCard eyebrow="Precio bajo" badge={kpi.nBajo ? { l: 'ver detalle', tone: 'orange' } : undefined} onClick={abrirBajo}
-          big={fmtInt(kpi.nBajo)} bigSmall="SKUs" bigColor={kpi.nBajo ? (theme.orange || '#FF9500') : undefined}
-          sub={kpi.nBajo ? <><Monto v={kpi.dejado} /> dejados en la mesa · clientes debajo de su lista</> : 'Nadie facturado debajo de su lista'} />
-        {sensible ? (
-          <KpiCard eyebrow={`Margen promedio ${listaLbl(listaMargen)}`} big={kpi.margenAAA != null ? fmtPct(kpi.margenAAA, 1) : '—'} bigSmall={kpi.margenN ? `${fmtInt(kpi.margenN)} SKUs` : undefined}
-            bigColor={kpi.margenAAA == null ? undefined : kpi.margenAAA < 10 ? (theme.red || '#FF3B30') : kpi.margenAAA < 20 ? (theme.orange || '#FF9500') : undefined}
-            sub={`(precio ${listaLbl(listaMargen)} − Costo Promedio) / precio · promedio simple por SKU con costo · cambia la lista arriba de la tabla`}
-            medida="Medida: Costo Promedio · Promedio de costopromedio con CostoInventario ≠ 0" />
-        ) : (
-          <KpiCard eyebrow="Promos vigentes" big={fmtInt(kpi.promos)} bigSmall="SKUs" sub="ya aplicadas en las listas (promos_temporada)" />
-        )}
-        <KpiCard eyebrow="Sin precio en alguna lista" big={fmtInt(kpi.sinPrecio)} bigSmall="SKUs" bigColor={kpi.sinPrecio ? (theme.orange || '#FF9500') : undefined}
-          sub={`de ${fmtInt(filas.length)} · falta precio en al menos una de las ${listasTodas.length} listas`} />
-      </div>
-
-      {/* Calculadora de precio (2026-10-06): la del celular, con la misma propuesta en curso. */}
-      <CalculadoraPanel catalogo={roadmap} filasPorSku={filasPorSku} sensible={sensible} perfil={perfil} skuInicial={inicial?.sku ? String(inicial.sku).toUpperCase() : null}
-        onNavegar={(d) => window.dispatchEvent(new CustomEvent('acteck:navegar', { detail: d }))} />
+      {verFechas && fechas && (
+        <div style={{ background: RELLENO, borderRadius: 22, padding: '12px 14px', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))', gap: '8px 18px' }}>
+          {fechas.filas.map((x) => (
+            <div key={x.lista} style={{ minWidth: 0, fontSize: 11.5, lineHeight: 1.4 }}>
+              <div style={{ fontFamily: TYPO.fontDisplay, fontWeight: 600, fontSize: 12.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{listaLbl(x.lista)} <span style={{ color: theme.textMuted, fontWeight: 400 }}>· {fmtInt(x.skus)} SKUs</span></div>
+              <div style={{ color: x.anio * 100 + x.mes < fechas.anio * 100 + fechas.mes ? (theme.orange || '#FF9500') : theme.textMuted }}>{MESES_LARGO[x.mes - 1]} {x.anio} · desde el {diaMes(x.vigente_desde)}</div>
+              <div style={{ color: theme.textMuted }}>{Number(x.cambios_despues) ? `último cambio ${diaMes(x.ultimo_cambio)} (${fmtInt(x.cambios_despues)})` : 'sin cambios después'} · revisada {cuando(x.revisado)}</div>
+            </div>
+          ))}
+        </div>
+      )}
 
       <Panel titulo="Buscar y filtrar" meta={`${fmtInt(filas.length)} de ${fmtInt(todas.length)} SKUs · ${listas.length} de ${listasTodas.length} listas en la tabla${listasTodas.length > listas.length ? ' (usa el filtro "Listas" para ver las demás; el drill y el Excel las llevan todas)' : ''}${orden ? ' · ordenado por columna' : ''}`}
         acciones={<AccionesCabecera><ExportMenu titulo="Lista de Precios" subtitulo={`${MESES_LARGO[hoy.getMonth()]} ${hoy.getFullYear()}`} excel={excel} pdf={{ ref: rootRef }} deshabilitado={!filas.length} /></AccionesCabecera>}>
@@ -155,5 +179,6 @@ function Pantalla({ sensible, inicial = null }) {
 
       <PanelPrecioBajo filas={bajas} abrir={bajoAbrir} />
     </div>
+    </Recuadro>
   );
 }

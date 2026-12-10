@@ -79,7 +79,7 @@ export default function Simulador({ row, listasConPrecio, precioDe, costo = 0, s
           </div>
 
           {s && (
-            <div style={{ display: 'grid', gridTemplateColumns: sensible ? 'repeat(4, minmax(0, 1fr))' : 'repeat(3, minmax(0, 1fr))', gap: 10, marginTop: 10, paddingTop: 10, borderTop: `1px solid ${theme.divider || theme.border}` }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(128px, 1fr))', gap: 10, marginTop: 10 }}>
               {dato('Cliente ve (con IVA)', fmtMoney(s.conIva), `sin IVA ${fmtMoney(precioNuevo)}`)}
               {sensible && dato('Margen', s.margenPct != null ? fmtPct(s.margenPct, 1) : '—', s.margenActualPct != null ? `hoy ${fmtPct(s.margenActualPct, 1)} · costo ${fmtMoney(costo)}` : 'sin costo promedio',
                 s.margenPct == null ? undefined : s.margenPct < 10 ? (theme.red || '#FF3B30') : s.margenPct < 20 ? (theme.orange || '#FF9500') : undefined)}

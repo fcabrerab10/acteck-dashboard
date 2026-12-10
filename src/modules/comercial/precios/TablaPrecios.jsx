@@ -64,7 +64,7 @@ export default function TablaPrecios({ filas, listas, sensible, orden, onSort, s
           <input type="number" inputMode="decimal" min="0" step="0.01" value={v ?? ''} placeholder="$"
             onChange={(e) => onMiPrecio?.(r.sku, e.target.value)}
             title={r.costo > 0 ? `costo promedio ${fmtMoney(r.costo)} · escribe un precio sin IVA` : 'sin costo promedio: no se puede calcular margen'}
-            style={{ width: 74, height: 22, borderRadius: 6, border: `1px solid ${v ? (theme.accent || '#007AFF') : theme.border}`, background: theme.bg, color: theme.text, fontFamily: TYPO.fontDisplay, fontSize: 11, fontVariantNumeric: 'tabular-nums', textAlign: 'right', padding: '0 6px', outline: 'none' }} />
+            style={{ width: 74, height: 22, borderRadius: 6, border: `1px solid ${v ? (theme.accent || '#007AFF') : 'transparent'}`, background: 'rgba(120,120,128,0.18)', color: theme.text, fontFamily: TYPO.fontDisplay, fontSize: 11, fontVariantNumeric: 'tabular-nums', textAlign: 'right', padding: '0 6px', outline: 'none' }} />
           <span style={{ minWidth: 44, textAlign: 'right', color: m == null ? theme.textSubtle : tonoMargen(m), fontWeight: 600 }}>{m == null ? '—' : fmtPct(m, 1)}</span>
         </span>
       );
