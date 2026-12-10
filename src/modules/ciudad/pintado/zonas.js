@@ -7,14 +7,15 @@ const PPM = 4, AZ = 36 * Math.PI / 180, EL = 45 * Math.PI / 180, T = 1024;
 export const ZONAS = {
   acteck: {
     nombre: 'Acteck · Industrial Los Belenes, Zapopan', imagen: '/ciudad/mapas/acteck.webp', calles: '/ciudad/mapas/acteck-calles.json', miniatura: '/ciudad/mapas/acteck-2x.webp',
-    lat: 20.73884, lon: -103.38790, r0: -2, c0: -2, ancho: 4096, alto: 4096, inicio: [2048, 2048], fondo: '#c9b58c',
+    lat: 20.73884, lon: -103.38790, // Mapa 6×6 (Etapa 11 · 7b): cuadros r/c −3…2, 6144 px por lado (antes 4×4 de 4096: todo se corrió +1024).
+    r0: -3, c0: -3, ancho: 6144, alto: 6144, inicio: [3072, 3072], fondo: '#c9b58c',
     rutas: {
       // Avenida frente a las bodegas → Periférico Norte rumbo al sureste
-      salida: [[2080, 2020], [1820, 2160], [1560, 2300], [1600, 2400], [2400, 2720], [3000, 3040], [4090, 3440]],
-      periferico: [[240, 1520], [1000, 2080], [1600, 2400], [2400, 2720], [3000, 3040], [4096, 3440]],
+      salida: [[3104, 3044], [2844, 3184], [2584, 3324], [2624, 3424], [3424, 3744], [4024, 4064], [5114, 4464]],
+      periferico: [[1264, 2544], [2024, 3104], [2624, 3424], [3424, 3744], [4024, 4064], [5120, 4464]],
     },
     // Andenes del CEDIS (4.28.45): cajones junto a la banqueta frente a la nave café, a lo largo de la avenida (-27°)
-    andenes: [[2120, 2075], [2179, 2045], [2238, 2015], [2297, 1985]], anguloAnden: -27,
+    andenes: [[3144, 3099], [3203, 3069], [3262, 3039], [3321, 3009]], anguloAnden: -27,
   },
   // Oficina Acteck por dentro (Etapa 11): render 3D pintado; zonas tocables y escritorios en `datos` (oficina.html)
   oficina: {

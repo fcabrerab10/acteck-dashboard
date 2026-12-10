@@ -3,7 +3,7 @@ src/modules/ciudad/pintado/zonas.js#puntoEnZona) y dibuja una revisión encima d
 Uso: python proyectar.py osm.json zona(acteck|manzanillo) mapa.webp salida_revision.jpg"""
 import json, math, sys
 from PIL import Image, ImageDraw
-ZONAS = {'acteck': dict(lat=20.73884, lon=-103.38790, r0=-2, c0=-2, ancho=4096, dx=-8, dy=76),
+ZONAS = {'acteck': dict(lat=20.73884, lon=-103.38790, r0=-3, c0=-3, ancho=6144, dx=-8, dy=76),
          'manzanillo': dict(lat=19.0706, lon=-104.2898, r0=-1, c0=-1, ancho=3072)}
 PPM, AZ, EL, T = 4, math.radians(36), math.radians(45), 1024
 def punto(z, lat, lon):
