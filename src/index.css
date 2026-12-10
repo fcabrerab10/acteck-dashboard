@@ -394,6 +394,10 @@ html[data-contenido="angosto"] .inv5-top, html[data-contenido="medio"] .inv5-top
 html[data-contenido="angosto"] .inv5-dos, html[data-contenido="medio"] .inv5-dos { grid-template-columns: minmax(0, 1fr) !important; }
 html[data-contenido="angosto"] .inv-leyenda { grid-template-columns: minmax(0, 1fr) !important; }
 
+/* Desglose del SKU en Inventario (v5): seis cifras y dos columnas; en angosto/medio, cifras de tres en tres y una columna. */
+html[data-contenido="angosto"] .inv5-drill-cifras, html[data-contenido="medio"] .inv5-drill-cifras { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+html[data-contenido="angosto"] .inv5-drill-dos, html[data-contenido="medio"] .inv5-drill-dos { grid-template-columns: minmax(0, 1fr) !important; }
+
 /* Drill de la cuenta en Sell out (v5): seis cifras + gráfica + dos listas en 12 columnas; en angosto/medio, de dos en dos. */
 html[data-contenido="angosto"] .rso-12, html[data-contenido="medio"] .rso-12 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 html[data-contenido="angosto"] .rso-12 > *, html[data-contenido="medio"] .rso-12 > * { grid-column: span 1 !important; }
