@@ -398,6 +398,10 @@ html[data-contenido="angosto"] .inv-leyenda { grid-template-columns: minmax(0, 1
 html[data-contenido="angosto"] .inv5-drill-cifras, html[data-contenido="medio"] .inv5-drill-cifras { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
 html[data-contenido="angosto"] .inv5-drill-dos, html[data-contenido="medio"] .inv5-drill-dos { grid-template-columns: minmax(0, 1fr) !important; }
 
+/* S&OP v5: «En camino» + Mi export; apilados cuando el contenido es angosto o medio. */
+html[data-contenido="angosto"] .sop5-top, html[data-contenido="medio"] .sop5-top,
+html[data-contenido="angosto"] .sop5-camino { grid-template-columns: minmax(0, 1fr) !important; }
+
 /* Drill de la cuenta en Sell out (v5): seis cifras + gráfica + dos listas en 12 columnas; en angosto/medio, de dos en dos. */
 html[data-contenido="angosto"] .rso-12, html[data-contenido="medio"] .rso-12 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 html[data-contenido="angosto"] .rso-12 > *, html[data-contenido="medio"] .rso-12 > * { grid-column: span 1 !important; }

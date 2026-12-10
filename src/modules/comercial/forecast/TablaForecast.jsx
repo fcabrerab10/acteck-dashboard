@@ -6,7 +6,6 @@ import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { EASE, DUR } from '../../../lib/motion';
 import { TablaCompacta, Pill } from '../../../components/kit';
-import { roadmapTone } from '../sellin/textos';
 import { fmtInt, fmtDias, tonoCobertura, MONO } from '../inventario/constantes';
 import DrillSku from './DrillSku';
 
@@ -86,11 +85,13 @@ export function SugeridoCompraCell({ r, enExport, cantidadEnExport, onAgregarSol
 export default function TablaForecast({
   rows, expandedSku, setExpandedSku, sortCol, sortDir, onSort,
   onAgregarSolicitud, skusEnBorrador, lineasBorrador, puedeEditar, sensible, facturacion, facturacionMes, metaBySku, maxHeight = '72vh', vacio, onPo,
+  meses = [], tc = null,
 }) {
   const { theme } = useTheme();
   const dash = <span style={{ color: theme.textSubtle || theme.textMuted }}>—</span>;
   const lineaDe = (sku) => (skusEnBorrador.has(sku) ? lineasBorrador.find((l) => l.sku === sku) : null);
 
+  const maxArr = Math.max(1, ...rows.map((r) => Math.max(0, ...meses.map((_, k) => r[`arr${k}`] || 0))));
   const columnas = [
     { key: 'sku', label: 'SKU', align: 'left', width: 96, sort: true, mono: true, render: (r) => (
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
@@ -98,26 +99,31 @@ export default function TablaForecast({
         <span style={{ fontFamily: MONO, fontSize: 11, color: theme.accent, fontWeight: 600 }}>{r.sku}</span>
       </span>
     ) },
-    { key: 'descripcion', label: 'Descripción', align: 'left', maxWidth: 360, render: (r) => <span title={r.descripcion} style={{ fontFamily: TYPO.fontText, fontSize: 12, color: theme.text }}>{r.descripcion || '—'}</span> },
-    { key: 'roadmapEstado', label: 'Roadmap', align: 'center', width: 64, render: (r) => (r.roadmapEstado ? <Pill tone={roadmapTone(r.roadmapEstado)} size="xs">{r.roadmapEstado}</Pill> : dash) },
-    { key: 'inv', label: 'Inv', width: 64, sort: true, render: (r) => fmtInt(r.inv), renderTotal: (v) => fmtInt(v) },
-    // Tránsito = lo que YA embarcó (v_transito_sku). Si no hay tránsito pero sí una PO colocada al
-    // proveedor todavía pendiente (compras_oc), se pinta la píldora informativa "PO n pz": no cambia
-    // la brecha ni el sugerido, sólo evita volver a pedir algo que ya está pedido.
-    { key: 'traCant', label: 'Tránsito', width: 78, sort: true, render: (r) => (
-      r.traCant > 0 ? fmtInt(r.traCant)
-        : r.poPendiente?.sinTransito
-          ? <Pill tone="purple" size="xs" title={`PO colocada y pendiente, aún sin embarcar: ${r.poPendiente.pos.map((p) => `${p.po || 's/n'} · ${fmtInt(p.piezas)} pz`).join(' · ')}`}>PO {fmtInt(r.poPendiente.piezas)} pz</Pill>
-          : dash
-    ), renderTotal: (v) => fmtInt(v) },
-    { key: 'traEta', label: 'Arribo', width: 76, sort: true, render: (r) => (r.traEta ? <span style={{ fontFamily: TYPO.fontText, fontSize: 11.5 }}>{fmtEtaCorta(r.traEta)}</span> : <span style={{ color: theme.textSubtle || theme.textMuted, fontFamily: TYPO.fontText, fontSize: 11 }}>{r.poPendiente?.sinTransito ? 'sin embarcar' : 'sin OC'}</span>) },
-    { key: 'demandaMesErp', label: 'Dem 3m', width: 80, sort: true, title: 'Ritmo mensual ERP · promedio 3 meses (todos los clientes)', render: (r) => <>{fmtInt(r.demandaMesErp)}<span style={{ color: theme.textMuted, marginLeft: 3, fontSize: 10 }}>pz/m</span></>, renderTotal: (v) => fmtInt(v) },
-    { key: 'coberturaDiasErp', label: 'Días inv', align: 'center', width: 72, sort: true, render: (r) => (
+    { key: 'descripcion', label: 'Descripción', align: 'left', maxWidth: 300, render: (r) => <span title={`${r.descripcion || ''}${r.roadmapEstado ? ` · roadmap ${r.roadmapEstado}` : ''}`} style={{ fontFamily: TYPO.fontText, fontSize: 12, color: theme.text }}>{r.descripcion || '—'}</span> },
+    { key: 'inv', label: 'Inventario', width: 74, sort: true, render: (r) => <span style={Number(r.inv) <= 0 && Number(r.demandaMesErp) > 0 ? { color: theme.red, fontWeight: 600 } : undefined}>{fmtInt(r.inv)}</span>, renderTotal: (v) => fmtInt(v) },
+    { key: 'coberturaDiasErp', label: 'Días', align: 'center', width: 66, sort: true, title: 'Inventario entre la venta diaria de 3 meses cerrados', render: (r) => (
       r.coberturaDiasErp == null || !isFinite(r.coberturaDiasErp)
-        ? <Pill tone={Number(r.inv) > 0 ? 'gray' : 'red'} size="xs">{Number(r.inv) > 0 ? 'sin dem.' : 'agotado'}</Pill>
+        ? <Pill tone={Number(r.inv) > 0 ? 'gray' : 'red'} size="xs">{Number(r.inv) > 0 ? 'sin venta' : 'agotado'}</Pill>
         : <Pill tone={tonoCobertura(r.coberturaDiasErp, Number(r.inv) > 0)} size="xs">{fmtDias(r.coberturaDiasErp)}</Pill>
     ) },
-    { key: 'sugerido', label: 'Sugerido', width: 150, sort: true, render: (r) => {
+    { key: 'demandaMesErp', label: 'Venta/mes', width: 76, sort: true, desde: 760, title: 'Piezas por mes · promedio de 3 meses (todos los clientes)', render: (r) => fmtInt(r.demandaMesErp), renderTotal: (v) => fmtInt(v) },
+    // Tránsito = lo que ya está en el Master Embarques. Si no hay y sí una PO colocada al proveedor (compras_oc), se
+    // pinta «PO n»: no cambia el sugerido, sólo evita volver a pedir algo que ya está pedido.
+    { key: 'traCant', label: 'Tránsito', width: 76, sort: true, render: (r) => (
+      r.traCant > 0 ? <span style={{ color: theme.accent, fontWeight: 600 }}>{fmtInt(r.traCant)}</span>
+        : r.poPendiente?.sinTransito
+          ? <Pill tone="purple" size="xs" title={`PO colocada y pendiente, aún sin embarcar: ${r.poPendiente.pos.map((p) => `${p.po || 's/n'} · ${fmtInt(p.piezas)} pz`).join(' · ')}`}>PO {fmtInt(r.poPendiente.piezas)}</Pill>
+          : dash
+    ), renderTotal: (v) => fmtInt(v) },
+    // Arribos por mes (ETA a CEDIS) de los siguientes seis meses; lo vencido cuenta en el mes en curso.
+    ...meses.map((m, k) => ({
+      key: `arr${k}`, label: m.label, width: 62, sort: true, desde: 900, title: `Piezas que llegan en ${m.largo || m.label}`,
+      render: (r) => (r[`arr${k}`] > 0
+        ? <span style={{ display: 'inline-block', minWidth: 46, borderRadius: 8, padding: '0 6px', fontWeight: 600, background: `rgba(10,132,255,${(0.14 + 0.46 * Math.min(1, r[`arr${k}`] / (maxArr || 1))).toFixed(2)})` }}>{fmtInt(r[`arr${k}`])}</span>
+        : dash),
+      renderTotal: (v) => (v > 0 ? fmtInt(v) : '—'),
+    })),
+    { key: 'sugerido', label: 'Sugerido', width: 140, sort: true, render: (r) => {
       const l = lineaDe(r.sku);
       return <SugeridoCompraCell r={r} enExport={!!l} cantidadEnExport={l?.cantidad || 0} onAgregarSolicitud={onAgregarSolicitud} puedeEditar={puedeEditar} />;
     }, renderTotal: (v) => (v > 0 ? `${fmtInt(v)} pz` : '') },
@@ -129,6 +135,7 @@ export default function TablaForecast({
     traCant: rows.reduce((s, r) => s + (Number(r.traCant) || 0), 0),
     demandaMesErp: rows.reduce((s, r) => s + (Number(r.demandaMesErp) || 0), 0),
     sugerido: rows.reduce((s, r) => s + (Number(r.sugerido) > 0 ? Number(r.sugerido) : 0), 0),
+    ...Object.fromEntries(meses.map((_, k) => [`arr${k}`, rows.reduce((s, r) => s + (r[`arr${k}`] || 0), 0)])),
   };
 
   return (
@@ -148,7 +155,7 @@ export default function TablaForecast({
         const l = lineaDe(r.sku);
         return (
           <DrillSku r={r} onPo={onPo} enExport={!!l} cantidadEnExport={l?.cantidad || 0} onAgregarSolicitud={onAgregarSolicitud}
-            puedeEditar={puedeEditar} sensible={sensible} facturacion={facturacion} facturacionMes={facturacionMes} metaBySku={metaBySku} />
+            puedeEditar={puedeEditar} sensible={sensible} facturacion={facturacion} facturacionMes={facturacionMes} metaBySku={metaBySku} tc={tc} />
         );
       }}
     />

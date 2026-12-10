@@ -27,13 +27,14 @@ import { puedeEditarPestanaGlobal, puedeVerPestanaGlobal, puedeVerSensible } fro
 import { compartirArchivo } from '../../lib/compartirArchivo';
 import SinAcceso from '../../components/SinAcceso';
 import ExportMenu from '../../components/ExportMenu';
-import { Hero, KpiCard, Panel, Boton, Pill, Cargando, Segmented, toast, AccionesCabecera, ControlesCabecera, useEnCabecera } from '../../components/kit';
-import { inventarioDesdeVista, tooltip } from '../../lib/medidas';
-import { useMedidasInventario } from '../../lib/queries';
+import { Panel, Boton, Pill, Cargando, Segmented, toast, AccionesCabecera, ControlesCabecera, useEnCabecera } from '../../components/kit';
+import { SinLineasCtx } from '../../components/kit/Panel';
+import { MontoAuto } from '../../components/kit/Monto';
+import { useTipoCambio } from '../../lib/tipoCambio';
 import { HojaLateral } from '../../components/perfil/comun';
 import Buscador from './sellin/Buscador';
-import { MESES_LARGO } from './sellin/textos';
 import { fmtInt } from './inventario/constantes';
+import { compacto } from '../../lib/format';
 import { useForecastData } from './forecast/useForecastData';
 import { calcularForecast } from './forecast/calculo';
 import { useSolicitudes } from './forecast/useSolicitudes';
@@ -43,17 +44,11 @@ import FiltrosSOP from './forecast/FiltrosSOP';
 import TablaForecast, { fmtEtaCorta } from './forecast/TablaForecast';
 import ExportCart from './forecast/ExportCart';
 import ExportPreviewModal from './forecast/ExportPreviewModal';
-import UltimasComprasCard from './forecast/UltimasComprasCard';
-import ComprasEnCamino from './forecast/ComprasEnCamino';
-import TransitoTimeline from './forecast/TransitoTimeline';
 import TiemposProveedores from './forecast/TiemposProveedores';
 import Reuniones from './forecast/reuniones/Reuniones';
 import AgregarLineaModal from './forecast/AgregarLineaModal';
-import MisClientesPanel from './forecast/MisClientesPanel';
-import DemandaComprar from './forecast/DemandaComprar';
-import FichaPOHoja, { ArribosVista } from './forecast/FichaPOWeb';
-import { arribosPorPo } from './forecast/sopCalculo';
-import Monto from '../../components/kit/Monto';
+import FichaPOHoja from './forecast/FichaPOWeb';
+import { arribosPorPo, mesesDesde, estatusCorto } from './forecast/sopCalculo';
 import { useNavieraPorContenedor } from './forecast/useEmbarquesTiempos';
 import { guardarSnapshotMensual, esPerfilInterno } from './forecast/snapshot';
 
@@ -63,6 +58,28 @@ const HORIZONTE = 3;
 // no se recalcula el forecast.
 const FILAS_VISTAS = new WeakMap();
 const usd0 = (n) => `$${Math.round(n || 0).toLocaleString('es-MX')}`;
+const N_MESES = 6;
+/** Índice (0…5) del mes de llegada de una fecha ISO dentro de `meses`; antes del primero → 0; después del último → -1. */
+export function indiceMesArribo(iso, meses) {
+  if (!iso || !meses.length) return -1;
+  const k = `${Number(String(iso).slice(0, 4))}-${Number(String(iso).slice(5, 7))}`;
+  const i = meses.findIndex((m) => `${m.anio}-${m.mes}` === k);
+  if (i >= 0) return i;
+  const primero = `${meses[0].anio}-${String(meses[0].mes).padStart(2, '0')}-01`;
+  return String(iso).slice(0, 10) < primero ? 0 : -1;
+}
+/** Pone en cada fila arr0…arr5 = piezas que llegan en cada uno de los seis meses (muta y devuelve las filas). */
+export function conArribosPorMes(filas, meses) {
+  for (const r of filas) {
+    for (let k = 0; k < meses.length; k++) r[`arr${k}`] = 0;
+    for (const e of (r.embarques || [])) {
+      const pz = Number(e?.cantidad || 0);
+      const k = pz > 0 ? indiceMesArribo(e.eta, meses) : -1;
+      if (k >= 0) r[`arr${k}`] += pz;
+    }
+  }
+  return filas;
+}
 
 export default function ForecastClientesTab() {
   const perfil = usePerfil();
@@ -97,8 +114,9 @@ function ForecastPantalla({ perfil, sensible }) {
   const [agregandoTodos, setAgregandoTodos] = useState(false);
   // Ficha de PO (2026-11-18, del celular): PO abierta en la HojaLateral y panel «Lo que viene» (la naviera se pide al abrirlo).
   const [poAbierta, setPoAbierta] = useState(null);
-  const [verArribos, setVerArribos] = useState(false);
-  const navieraPor = useNavieraPorContenedor(verArribos || !!poAbierta);
+  const navieraPor = useNavieraPorContenedor(!!poAbierta);
+  // Montos en pesos al tipo de cambio del día (sin él, en dólares y se dice).
+  const { tc } = useTipoCambio();
 
   // Borrador activo: el más reciente si no hay uno elegido (o si el elegido desapareció).
   useEffect(() => {
@@ -112,7 +130,7 @@ function ForecastPantalla({ perfil, sensible }) {
     const llave = data._estado, dia = new Date().toDateString();
     const visto = llave ? FILAS_VISTAS.get(llave) : null;
     if (visto && visto.dia === dia) return visto.filas;
-    const filas = indexar(calcularForecast(data, HORIZONTE));
+    const filas = conArribosPorMes(indexar(calcularForecast(data, HORIZONTE)), mesesDesde(new Date(), N_MESES));
     if (llave) FILAS_VISTAS.set(llave, { dia, filas });
     return filas;
   }, [data]);
@@ -125,23 +143,7 @@ function ForecastPantalla({ perfil, sensible }) {
     return arribosPorPo({ transito: data.transito, porSku, navieraPor, hoy: new Date() });
   }, [data.loading, data.transito, rowsAll, navieraPor]);
   const poVista = useMemo(() => (poAbierta ? arribos.find((p) => p.po === poAbierta) || null : null), [poAbierta, arribos]);
-  const arribosMeta = useMemo(() => {
-    if (!arribos.length) return 'nada en camino en el Master Embarques';
-    const pzT = arribos.reduce((a, p) => a + p.piezas, 0), usdT = arribos.reduce((a, p) => a + p.usd, 0), venc = arribos.filter((p) => p.vencida).length;
-    return <>{arribos.length} PO · {fmtInt(pzT)} pz{sensible && usdT > 0 ? <> · <Monto v={usdT} /> USD</> : null}{venc ? ` · ${venc} con ETA vencida` : ''} · clic en una PO para su ficha</>;
-  }, [arribos, sensible]);
   const verSku = (sku) => { setPoAbierta(null); setBusqueda(sku); setExpandedSku(sku); };
-
-  // Compras en camino (compras_oc): resumen del Panel plegable. Informativo — no toca el sugerido.
-  const comprasMeta = useMemo(() => {
-    const prov = data.comprasPendientesProveedor || [];
-    if (!prov.length) return 'POs colocadas al proveedor · sin pendientes en el ERP';
-    const pz = prov.reduce((a, r) => a + (Number(r.piezas_pendientes) || 0), 0);
-    const usd = prov.reduce((a, r) => a + (Number(r.usd_pendiente) || 0), 0);
-    const pos = prov.reduce((a, r) => a + (Number(r.pos) || 0), 0);
-    const sinEmb = (data.comprasPendientes || []).filter((l) => !l.en_master_embarques).length;
-    return `${fmtInt(pos)} POs · ${fmtInt(pz)} pz${sensible ? ` · USD ${fmtInt(usd)}` : ''} · ${fmtInt(sinEmb)} renglones sin embarcar · no se restan del sugerido`;
-  }, [data.comprasPendientesProveedor, data.comprasPendientes, sensible]);
 
   // Foto mensual silenciosa (una vez al día por usuario, sólo internos).
   useEffect(() => { if (!data.loading && rowsAll.length) guardarSnapshotMensual(rowsAll, perfil); }, [data.loading, rowsAll, perfil]);
@@ -166,12 +168,6 @@ function ForecastPantalla({ perfil, sensible }) {
     return arr;
   }, [rowsFiltrados, sortCol, sortDir]);
   const onSort = (c) => { if (sortCol === c) setSortDir(sortDir === 'desc' ? 'asc' : 'desc'); else { setSortCol(c); setSortDir('desc'); } };
-
-  // Medida oficial [Dias de Inv] del director (global, en pesos a costo). El motor
-  // de S&OP necesita su propia cobertura POR SKU en piezas (no hay costo de venta
-  // por SKU), así que se muestran LAS DOS, cada una con su etiqueta.
-  const { data: medInvRow } = useMedidasInventario();
-  const medInv = useMemo(() => inventarioDesdeVista(medInvRow), [medInvRow]);
 
   // ── KPIs (sobre el universo completo, como el hero original) ──
   const kpis = useMemo(() => {
@@ -338,6 +334,7 @@ function ForecastPantalla({ perfil, sensible }) {
     } catch (e) { toast.error(`No se pudo compartir: ${e.message || e}`); }
   };
 
+  const mesesArribo = useMemo(() => mesesDesde(new Date(), N_MESES), []);
   // Excel de la tabla principal (columnas visibles); el export de solicitudes (excelSOP) es independiente.
   const excelTabla = () => ({
     titulo: 'S&OP · Detalle por SKU', archivo: 'SOP Detalle por SKU',
@@ -351,7 +348,7 @@ function ForecastPantalla({ perfil, sensible }) {
         { label: 'Proveedor', key: 'supplier', tipo: 'texto', ancho: 22 },
         { label: 'Inv', key: 'inv', tipo: 'numero' },
         { label: 'Tránsito', key: 'traCant', tipo: 'numero' },
-        { label: 'Arribo', key: 'traEta', tipo: 'fecha' },
+        ...mesesArribo.map((m, k) => ({ label: m.label, key: `arr${k}`, tipo: 'numero' })),
         { label: 'Dem 3m (pz/m)', key: 'demandaMesErp', tipo: 'numero', ancho: 13 },
         { label: 'Días inv', key: 'coberturaDiasErp', tipo: 'numero' },
         { label: 'Sugerido', key: 'sugerido', tipo: 'numero' },
@@ -361,7 +358,7 @@ function ForecastPantalla({ perfil, sensible }) {
       ],
       filas: rowsOrdenados.map((r) => ({
         sku: r.sku, descripcion: r.descripcion || '', roadmapEstado: r.roadmapEstado || '', supplier: r.supplier || '',
-        inv: Math.round(r.inv || 0), traCant: r.traCant > 0 ? Math.round(r.traCant) : null, traEta: r.traEta ? r.traEta.slice(0, 10) : null,
+        inv: Math.round(r.inv || 0), traCant: r.traCant > 0 ? Math.round(r.traCant) : null, ...Object.fromEntries(mesesArribo.map((_, k) => [`arr${k}`, r[`arr${k}`] > 0 ? Math.round(r[`arr${k}`]) : null])),
         demandaMesErp: Math.round(r.demandaMesErp || 0), coberturaDiasErp: r.coberturaDiasErp != null && isFinite(r.coberturaDiasErp) ? Math.round(r.coberturaDiasErp) : null,
         sugerido: Number(r.sugerido || 0) > 0 ? Math.round(r.sugerido) : null, contenedoresSugeridos: r.contenedoresSugeridos || null,
         ultimoCostoUsd: sensible ? Number(r.ultimoCostoUsd || 0) || null : undefined,
@@ -372,11 +369,27 @@ function ForecastPantalla({ perfil, sensible }) {
     }],
   });
 
+  // ── En camino (tarjeta principal): total, por estatus, por mes de llegada, siguiente arribo y vencidas ──
+  const enCamino = useMemo(() => {
+    const t = { usd: 0, pz: 0, pos: arribos.length, skus: new Set(), vencidas: 0, sinCosto: 0 };
+    const est = new Map();
+    const porMes = mesesArribo.map((m) => ({ ...m, usd: 0, pz: 0 }));
+    for (const p of arribos) {
+      t.usd += p.usd; t.pz += p.piezas; t.sinCosto += p.sinCosto || 0; if (p.vencida) t.vencidas += 1;
+      (p.skus || []).forEach((x) => t.skus.add(x.sku));
+      const e = p.estatus || 'SIN ESTATUS';
+      const o = est.get(e) || { estatus: e, usd: 0, pz: 0, pos: 0 };
+      o.usd += p.usd; o.pz += p.piezas; o.pos += 1; est.set(e, o);
+      const k = indiceMesArribo(p.eta, mesesArribo);
+      if (k >= 0) { porMes[k].usd += p.usd; porMes[k].pz += p.piezas; }
+    }
+    return { ...t, skus: t.skus.size, estatus: [...est.values()].sort((a, b) => b.usd - a.usd || b.pz - a.pz), porMes };
+  }, [arribos, mesesArribo]);
+
   if (data.loading) return <Cargando pantalla="forecastClientes" minHeight={520} />;
 
-  const hoy = new Date();
   const nSugeridos = kpis.conSugerido;
-  const hoyIso = isoLocal(hoy);
+  const hoyIso = isoLocal(new Date());
   const siguienteArribo = arribos.find((p) => p.eta && p.eta >= hoyIso) || null;
   const labelExport = `Export · ${lineasBorrador.length} SKU${lineasBorrador.length === 1 ? '' : 's'}${sensible ? ` · USD ${fmtInt(totalBorradorUsd)}` : ` · ${fmtInt(totalBorradorPz)} pz`}`;
 
@@ -440,101 +453,94 @@ function ForecastPantalla({ perfil, sensible }) {
     );
   }
 
-  return (
-    <div ref={rootRef} data-stagger style={{ display: 'flex', flexDirection: 'column', gap: 10, fontFamily: TYPO.fontText, color: theme.text, paddingBottom: puedeVerSol ? 64 : 0 }}>
-      {segmented}
-      <Hero
-        eyebrow={`Dirección Comercial · S&OP · ${MESES_LARGO[hoy.getMonth()]} ${hoy.getFullYear()}`}
-        titulo="Detalle por SKU · Planeación de compras."
-        sub={(
-          <>
-            <strong style={{ color: theme.textOnInverse || '#F5F5F7', fontWeight: 500 }}>{fmtInt(rowsAll.length)} SKUs</strong> del Reporte.
-            {kpis.conBrecha > 0 && <> <strong style={{ color: theme.red || '#FF6961', fontWeight: 500 }}>{fmtInt(kpis.conBrecha)} con brecha</strong> a 3 meses,</>}
-            {kpis.criticos > 0 && <> <strong style={{ color: theme.orange || '#FFB84D', fontWeight: 500 }}>{fmtInt(kpis.criticos)} con menos de 30 días</strong>,</>}
-            {' '}<strong style={{ color: theme.green || '#34D158', fontWeight: 500 }}>{fmtInt(kpis.sobrestock)} en sobre-stock</strong>.
-            {' '}Arma tu export seleccionando SKUs con la cantidad que necesites.
-          </>
-        )}
-        stats={[
-          { k: 'SKUs c/ brecha', v: fmtInt(kpis.conBrecha), sub: sensible ? `USD ${fmtInt(kpis.valorSugeridoUsd)} sugeridos` : `${fmtInt(kpis.sugeridoPz)} pz sugeridas`, color: theme.red || '#FF6961' },
-          { k: 'Sobre-stock', medida: 'Cobertura por SKU · piezas / (demanda ERP de 3 meses CERRADOS / 30). No es [Dias de Inv] del director.', v: fmtInt(kpis.sobrestock), sub: '> 90 d de cobertura por SKU', color: theme.green || '#34D158' },
-          { k: 'Días de Inv', medida: tooltip('dias_inv'), v: medInv?.dias_inv != null ? `${Math.round(medInv.dias_inv)} d` : '—', sub: 'medida del director · global a costo' },
-          { k: 'Export activo', v: sensible ? `USD ${fmtInt(totalBorradorUsd)}` : `${fmtInt(totalBorradorPz)} pz`, sub: `${lineasBorrador.length} SKUs${sensible ? ` · ${fmtInt(totalBorradorPz)} pz` : ` · ${fmtInt(totalBorradorCnt)} cnt`}` },
-        ]}
-      />
+  // Dinero: pesos al tipo de cambio del día; sin tipo de cambio, dólares.
+  const mon = tc ? '' : ' USD';
+  const enPesos = (usd) => Number(usd || 0) * (tc || 1);
+  const corto = (usd) => `$${compacto(enPesos(usd))}${mon}`;
+  const tile = { background: 'rgba(120,120,128,0.12)', borderRadius: 22, padding: '13px 14px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 };
+  const tEti = { fontSize: 12, color: theme.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' };
+  const tNum = { fontFamily: TYPO.fontRounded || TYPO.fontDisplay, fontSize: 21, fontWeight: 700, lineHeight: 1.15, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' };
+  const tSub = { fontSize: 11.5, color: theme.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' };
+  const sobre = { color: 'inherit', opacity: 0.66 };
+  const mesesConArribo = enCamino.porMes.filter((m) => m.pz > 0);
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 10 }}>
-        <KpiCard eyebrow="Sugerido de compra" badge={{ tone: nSugeridos ? 'blue' : 'gray', l: `${nSugeridos} SKUs` }}
-          big={sensible ? `USD ${fmtInt(kpis.valorSugeridoUsd)}` : `${fmtInt(kpis.sugeridoPz)} pz`}
-          bigSmall={sensible ? `${fmtInt(kpis.sugeridoPz)} pz` : `${fmtInt(kpis.sugeridoCnt)} cnt`}
-          sub="ritmo ERP 3 m + crecimiento + seguridad − stock − tránsito 3 m · contenedor con umbral 50 %"
-          onClick={() => setF((p) => ({ ...p, soloSugerido: !p.soloSugerido }))} />
-        <KpiCard eyebrow="Cobertura crítica" badge={{ tone: kpis.criticos ? 'red' : 'green', l: kpis.criticos ? 'atender' : 'ok' }}
-          big={fmtInt(kpis.criticos)} bigSmall={`de ${fmtInt(kpis.conDemanda)} con demanda`} bigColor={kpis.criticos ? theme.red : undefined}
-          sub="SKUs con menos de 30 días de inventario a ritmo ERP de 3 meses"
-          onClick={() => onToggle('estado', 'critico')} />
-        <KpiCard eyebrow="Tránsito" badge={{ tone: 'blue', l: `${kpis.enTransito} SKUs` }}
-          big={`${fmtInt(kpis.traPz)} pz`} bigSmall={kpis.proxEta ? `próx. ${fmtEtaCorta(kpis.proxEta)}` : 'sin OC'}
-          sub={siguienteArribo ? `siguiente: PO ${siguienteArribo.po} · ${siguienteArribo.nSkus} SKUs · ${fmtInt(siguienteArribo.piezas)} pz · clic para su ficha` : 'piezas en camino (v_transito_sku) · el sugerido descuenta lo que llega en 3 meses'}
-          onClick={siguienteArribo ? () => setPoAbierta(siguienteArribo.po) : undefined} />
-        <KpiCard eyebrow="Export activo" badge={{ tone: borradorActivo ? 'green' : 'gray', l: borradorActivo ? (borradorActivo.notas || `#${borradorActivo.id}`) : 'sin borrador' }}
-          big={`${lineasBorrador.length} SKUs`} bigSmall={sensible ? `USD ${fmtInt(totalBorradorUsd)}` : `${fmtInt(totalBorradorPz)} pz`}
-          sub={puedeVerSol ? `${fmtInt(totalBorradorCnt)} cnt · click para abrir Mi Export` : 'sin acceso a solicitudes'}
-          onClick={puedeVerSol ? () => setHojaExport(true) : undefined} />
+  return (
+    <SinLineasCtx.Provider value>
+    <div ref={rootRef} data-stagger style={{ margin: '6px 4px', padding: 16, borderRadius: 28, display: 'flex', flexDirection: 'column', gap: 12, background: theme.surface, fontFamily: TYPO.fontText, color: theme.text }}>
+      {segmented}
+
+      {/* En camino (única cifra de arriba que se usa) + Mi export */}
+      <div className="sop5-top" style={{ display: 'grid', gridTemplateColumns: puedeVerSol ? 'minmax(0, 2.6fr) minmax(0, 1fr)' : 'minmax(0, 1fr)', gap: 10 }}>
+        <div style={{ ...tile, background: theme.text, color: theme.bg, gap: 10 }}>
+          <div className="sop5-camino" style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0, 1fr)', gap: '8px 26px', alignItems: 'center' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+              <span style={{ ...tEti, ...sobre }}>En camino{sensible && tc ? ` · tipo de cambio ${tc.toFixed(2)}` : ''}</span>
+              <span style={{ ...tNum, fontSize: 30 }}>{sensible ? <><MontoAuto v={enPesos(enCamino.usd)} />{mon}</> : `${fmtInt(enCamino.pz)} pz`}</span>
+              <span style={{ ...tSub, ...sobre }}>{sensible ? `${fmtInt(enCamino.pz)} pz · ` : ''}{fmtInt(enCamino.pos)} POs · {fmtInt(enCamino.skus)} SKUs{sensible && tc ? ` · USD ${fmtInt(enCamino.usd)}` : ''}</span>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.max(1, Math.min(4, enCamino.estatus.length))}, minmax(0, 1fr))`, gap: 8 }}>
+              {enCamino.estatus.slice(0, 4).map((e) => (
+                <div key={e.estatus} style={{ background: 'rgba(120,120,128,0.16)', borderRadius: 14, padding: '7px 10px', minWidth: 0 }}>
+                  <div style={{ ...tEti, ...sobre, fontSize: 11, textTransform: 'capitalize' }}>{estatusCorto(e.estatus) || 'sin estatus'}</div>
+                  <div style={{ ...tNum, fontSize: 15 }}>{sensible ? corto(e.usd) : `${fmtInt(e.pz)} pz`}</div>
+                  <div style={{ ...tSub, ...sobre, fontSize: 11 }}>{sensible ? `${fmtInt(e.pz)} pz · ` : ''}{fmtInt(e.pos)} PO{e.pos === 1 ? '' : 's'}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: '4px 18px', flexWrap: 'wrap', fontSize: 12, alignItems: 'baseline' }}>
+            {siguienteArribo && (
+              <button type="button" onClick={() => setPoAbierta(siguienteArribo.po)} title="Abrir la ficha de la PO"
+                style={{ border: 0, background: 'transparent', padding: 0, font: 'inherit', color: 'inherit', cursor: 'pointer', textAlign: 'left' }}>
+                <span style={sobre}>Siguiente arribo: </span><b>PO {siguienteArribo.po} · {fmtEtaCorta(siguienteArribo.eta)} · {fmtInt(siguienteArribo.piezas)} pz · {siguienteArribo.nSkus} SKU{siguienteArribo.nSkus === 1 ? '' : 's'}</b>
+              </button>
+            )}
+            {mesesConArribo.length > 0 && (
+              <span><span style={sobre}>Llega en </span>{mesesConArribo.map((m, k) => <span key={m.key}>{k ? <span style={sobre}> · </span> : null}<span style={sobre}>{m.label.split(' ')[0]} </span><b>{sensible ? corto(m.usd) : `${fmtInt(m.pz)} pz`}</b></span>)}</span>
+            )}
+            {enCamino.vencidas > 0 && <span><b style={{ color: theme.red }}>{enCamino.vencidas} PO{enCamino.vencidas === 1 ? '' : 's'}</b><span style={sobre}> con fecha vencida</span></span>}
+            {!arribos.length && <span style={sobre}>Nada en camino en el Master Embarques.</span>}
+          </div>
+        </div>
+        {puedeVerSol && (
+          <div style={{ ...tile, justifyContent: 'space-between', gap: 8 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+              <span style={tEti}>Mi export{borradorActivo ? ` · ${borradorActivo.notas || `#${borradorActivo.id}`}` : ''}</span>
+              <span style={tNum}>{lineasBorrador.length} SKU{lineasBorrador.length === 1 ? '' : 's'}{sensible && totalBorradorUsd > 0 ? <> · {corto(totalBorradorUsd)}</> : ''}</span>
+              <span style={tSub}>{fmtInt(totalBorradorPz)} pz · {fmtInt(totalBorradorCnt)} cnt{sensible && tc && totalBorradorUsd > 0 ? ` · USD ${fmtInt(totalBorradorUsd)}` : ''}</span>
+            </div>
+            <Boton primario icon={ShoppingCart} onClick={() => setHojaExport(true)} style={{ alignSelf: 'flex-start' }}>Abrir Mi export</Boton>
+          </div>
+        )}
       </div>
 
-      {/* 2026-11-18 (del celular): demanda contra lo que tendremos y qué comprar ya. */}
-      <DemandaComprar rows={rowsAll} transito={data.transito} sensible={sensible} puedeEditar={puedeEditarSol} enSolicitud={skusEnBorrador}
-        onAgregar={onAgregarSolicitud} onAgregarTodos={agregarTodosSugeridos} agregando={agregandoTodos} onSku={verSku} />
-
-      {/* Buscador + filtros + acciones */}
-      <Panel padding="8px 12px">
-        <FiltrosSOP f={f} facetas={facetas} onToggle={onToggle} onSoloSugerido={(v) => setF((p) => ({ ...p, soloSugerido: v }))} nActivos={nActivos} onLimpiar={limpiar}
-          buscador={<Buscador value={busqueda} onChange={setBusqueda} resultados={busqueda ? `${fmtInt(rowsFiltrados.length)} SKUs` : null} placeholder="Buscar: mouse inalámbrico negro, AC-93, proveedor, familia, roadmap…" width={320} />}
-          resumen={<><strong style={{ color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{fmtInt(rowsOrdenados.length)}</strong> de {fmtInt(rowsAll.length)} SKUs</>}
-          acciones={puedeEditarSol ? (
-            <Boton primario icon={Plus} onClick={agregarTodosSugeridos} disabled={nSugeridos === 0 || agregandoTodos}
-              title={nSugeridos === 0 ? 'No hay SKUs con sugerido' : `Agregar ${nSugeridos} SKUs sugeridos al export activo`}>
-              {agregandoTodos ? 'Agregando…' : `Agregar todos al export (${nSugeridos})`}
-            </Boton>
-          ) : null} />
-      </Panel>
-
-      {/* 2026-10-06 (del celular): el forecast de los propios convertido en compra. */}
-      <MisClientesPanel data={data} rows={rowsAll} sensible={sensible} puedeEditar={puedeEditarSol} onAgregarSolicitud={(sku, piezas) => { const row = rowsAll.find((r) => r.sku === sku); if (!row) { toast.info(`${sku} no está en el universo del S&OP`); return; } const ppc = Number(row.piezasPorContenedor) || 0; setSkuParaAgregar({ ...row, sugerido: piezas, contenedoresSugeridos: ppc > 0 ? Math.ceil(piezas / ppc) : 0 }); }} />
-
-      <Panel titulo="Detalle por SKU" meta={`${fmtInt(rowsOrdenados.length)} SKUs · click en la fila para el drill · píldora verde = en export${sortCol ? '' : ' · orden del Reporte'}`}
+      {/* Detalle por SKU: inventario, días, venta, tránsito, arribos de seis meses y sugerido (agrega al export) */}
+      <Panel titulo="Detalle por SKU" meta={`${fmtInt(rowsOrdenados.length)} SKUs · piezas · tocar un SKU abre su desglose · el botón azul lo agrega al export${sortCol ? '' : ' · orden del Reporte'}`}
         acciones={<AccionesCabecera><ExportMenu titulo="S&OP" subtitulo={`Detalle por SKU · horizonte ${HORIZONTE} meses`} excel={excelTabla} pdf={{ ref: rootRef }} deshabilitado={!rowsOrdenados.length} /></AccionesCabecera>}
         padding="6px">
+        <div style={{ padding: '2px 6px 8px' }}>
+          <FiltrosSOP f={f} facetas={facetas} onToggle={onToggle} onSoloSugerido={(v) => setF((p) => ({ ...p, soloSugerido: v }))} nActivos={nActivos} onLimpiar={limpiar}
+            buscador={<Buscador value={busqueda} onChange={setBusqueda} resultados={busqueda ? `${fmtInt(rowsFiltrados.length)} SKUs` : null} placeholder="Buscar: mouse inalámbrico negro, AC-93, proveedor, familia, roadmap…" width={360} />}
+            resumen={<><strong style={{ color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{fmtInt(rowsOrdenados.length)}</strong> de {fmtInt(rowsAll.length)} SKUs</>}
+            acciones={puedeEditarSol ? (
+              <Boton primario icon={Plus} onClick={agregarTodosSugeridos} disabled={nSugeridos === 0 || agregandoTodos}
+                title={nSugeridos === 0 ? 'No hay SKUs con sugerido' : `Agregar ${nSugeridos} SKUs sugeridos al export activo`}>
+                {agregandoTodos ? 'Agregando…' : `Agregar todos al export (${nSugeridos})`}
+              </Boton>
+            ) : null} />
+        </div>
         <TablaForecast rows={rowsOrdenados} expandedSku={expandedSku} setExpandedSku={setExpandedSku}
-          sortCol={sortCol} sortDir={sortDir} onSort={onSort}
+          sortCol={sortCol} sortDir={sortDir} onSort={onSort} meses={mesesArribo} tc={tc}
           onAgregarSolicitud={onAgregarSolicitud} skusEnBorrador={skusEnBorrador} lineasBorrador={lineasBorrador} onPo={setPoAbierta}
           puedeEditar={puedeEditarSol} sensible={sensible} facturacion={data.facturacion} facturacionMes={data.facturacionMes} metaBySku={metaBySku}
+          maxHeight="max(520px, calc(100dvh - 300px))"
           vacio={busqueda || nActivos ? 'Ningún SKU coincide con la búsqueda y los filtros.' : 'Sin SKUs en el Reporte.'} />
-      </Panel>
-
-      <Panel plegable abiertoInicial={false} titulo="Lo que viene · arribos por PO" meta={arribosMeta} padding="6px" onToggle={setVerArribos}>
-        <ArribosVista arribos={arribos} sensible={sensible} onPo={(p) => setPoAbierta(p.po)} />
-      </Panel>
-
-      <Panel plegable abiertoInicial={false} titulo="Compras en camino · POs pendientes"
-        meta={comprasMeta} padding="10px 12px">
-        <ComprasEnCamino proveedores={data.comprasPendientesProveedor} lineas={data.comprasPendientes} sensible={sensible}
-          onSku={(sku) => { setBusqueda(sku); setExpandedSku(sku); }} />
-      </Panel>
-
-      <Panel plegable abiertoInicial={false} titulo="Últimas compras colocadas" meta="POs del Master Embarques · 6 meses · click en una PO para el detalle" padding="10px 12px">
-        <UltimasComprasCard embarques={data.embarques} sensible={sensible} />
-      </Panel>
-
-      <Panel plegable abiertoInicial={false} titulo="Calendario de tránsito" meta="qué llega cada mes · próximos 6 meses · click en el mes para familia → marca" padding="8px 12px">
-        <TransitoTimeline embarques={data.embarques} metaBySku={metaBySku} sensible={sensible} />
       </Panel>
 
       <TiemposProveedores ltPromedio={kpis.ltPromedio} sensible={sensible} />
 
-      {pillExport}
       {hojaExportUI}
     </div>
+    </SinLineasCtx.Provider>
   );
 }
