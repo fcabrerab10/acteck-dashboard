@@ -49,7 +49,7 @@ export default function HojaModelo({ sku, datos, sensible, perfil, onClose }) {
   const h3 = { fontFamily: TYPO.fontDisplay, fontSize: 12.5, fontWeight: 600, color: theme.text, margin: '18px 4px 8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 };
   const g2 = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, padding: '0 4px' };
   const alto = { height: 40, fontSize: 14 };
-  const caja = { background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 14, padding: 10 };
+  const caja = { background: 'rgba(120,120,128,0.12)', border: 0, borderRadius: 16, padding: 10 };
 
   return (
     <HojaLateral abierto onClose={onClose} theme={theme} ancho={600} titulo={sku} sub={`${m.upc ? `UPC ${m.upc} · ` : ''}${precio ? `lista ${money(precio)}` : 'sin precio de lista'}${sensible && hist[0] && precio ? ` · margen ${pct(((precio - hist[0].costo) / precio) * 100)}` : ''}`}>

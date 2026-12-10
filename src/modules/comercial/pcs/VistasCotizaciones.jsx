@@ -6,7 +6,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { money, int, fechaCorta } from '../../../lib/format.js';
-import { Hero, KpiCard, Panel, Pill, TablaCompacta, Monto } from '../../../components/kit';
+import { Panel, Pill, TablaCompacta, Monto } from '../../../components/kit';
+import { Cifras, RELLENO } from './EstiloV5';
 import CampoNumero from '../propuestas/CampoNumero';
 import { ETAPAS_COT, IVA, armarCotizaciones, fraseCotizaciones, resumenCar } from './cotizaciones.js';
 
@@ -30,7 +31,7 @@ function CeldaTexto({ valor, onGuardar, placeholder, ancho = 104 }) {
   useEffect(() => { setV(valor || ''); }, [valor]);
   const salir = () => { const t = v.trim(); if (t !== (valor || '')) onGuardar(t || null); };
   return <input value={v} placeholder={placeholder} aria-label={placeholder} onClick={(e) => e.stopPropagation()} onChange={(e) => setV(e.target.value)} onBlur={salir} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
-    style={{ width: ancho, height: 28, boxSizing: 'border-box', padding: '0 8px', borderRadius: 8, border: `1px solid ${theme.border}`, background: theme.surface, color: theme.text, fontFamily: TYPO.fontText, fontSize: 12.5, outline: 'none' }} />;
+    style={{ width: ancho, height: 28, boxSizing: 'border-box', padding: '0 8px', borderRadius: 9, border: 0, background: 'rgba(120,120,128,0.18)', color: theme.text, fontFamily: TYPO.fontText, fontSize: 12.5, outline: 'none' }} />;
 }
 
 export function CotizacionesVista({ datos, hoy, sensible = false, movil = false, onAbrir, onGuardar, abierta = null, renderDetalle, arriba = null, duo = false }) {
@@ -41,7 +42,7 @@ export function CotizacionesVista({ datos, hoy, sensible = false, movil = false,
   const r = a.resumen;
   const lista = a.cots.filter((c) => (etapa ? c.etapa === etapa : ver === 'todas' ? true : !['ganada', 'perdida'].includes(c.etapa)));
   const pad = movil ? '0 16px' : 0;
-  const tarjetaM = { background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 14, padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 4, cursor: 'pointer', minHeight: 44, color: theme.text };
+  const tarjetaM = { background: RELLENO, border: '1px solid transparent', borderRadius: 16, padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 4, cursor: 'pointer', minHeight: 44, color: theme.text };
   const precioDe = (c) => (c.n.precio == null ? (sensible && c.estimado ? <span style={{ color: theme.textMuted }}>≈ {money(c.estimado.costo)}{duo ? '' : ' costo'}</span> : '—') : !c.n.margen ? (sensible ? <span style={{ color: theme.textMuted }}>falta margen</span> : '—') : money(c.n.precio));
 
   const columnasAnchas = [
@@ -75,18 +76,16 @@ export function CotizacionesVista({ datos, hoy, sensible = false, movil = false,
 
   return (
     <div data-stagger style={{ display: 'flex', flexDirection: 'column', gap: 12, fontFamily: TYPO.fontText }}>
-      <div style={{ padding: pad }}>
-        <Hero eyebrow="Cotizaciones con DECME" titulo={fraseCotizaciones(r)}
-          sub={r.masVieja ? `La más vieja sin precio es del ${fechaCorta(r.masVieja)}. DECME cotiza con IVA; aquí se le quita, se agrega el margen y se regresa sin IVA.` : 'DECME cotiza con IVA; aquí se le quita, se agrega el margen y se regresa sin IVA.'} />
-      </div>
-      <div data-entrada-kpis style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(${movil ? 150 : 200}px, 1fr))`, gap: 10, padding: pad }}>
-        <KpiCard eyebrow="Esperando a DECME" big={int(r.sinPrecio)} sub={r.masVieja ? `la más vieja del ${fechaCorta(r.masVieja)}` : 'todas con precio'} />
-        <KpiCard eyebrow="Por regresar al cliente" big={int(r.etapas.cotizada || 0)} badge={r.vencidas ? { tone: 'red', l: `${r.vencidas} vencida${r.vencidas === 1 ? '' : 's'}` } : null} sub={`${int(r.etapas.enviada || 0)} ya enviada${(r.etapas.enviada || 0) === 1 ? '' : 's'}`} />
-        <KpiCard eyebrow="Piezas cotizadas" big={int(r.equipos)} sub={`en ${r.conPrecio} cotizaci${r.conPrecio === 1 ? 'ón' : 'ones'} con precio`} />
-        {sensible
-          ? <KpiCard eyebrow="Costo en juego" monto={r.costo} sub={r.utilidad > 0 ? <>utilidad con el margen puesto <Monto v={r.utilidad} chico /></> : 'sin IVA · aún sin margen'} />
-          : <KpiCard eyebrow="Ganadas" big={int(r.etapas.ganada || 0)} sub="con orden de compra" />}
-      </div>
+      {/* Franja v5: la misma información del hero y de las cuatro tarjetas */}
+      <Cifras movil={movil} pad={pad} cifras={[
+        { pro: true, eti: 'Cotizaciones con DECME · esperando precio', v: int(r.sinPrecio), sub: r.masVieja ? `la más vieja del ${fechaCorta(r.masVieja)}` : 'todas con precio',
+          nota: <>{fraseCotizaciones(r)} DECME cotiza con IVA; aquí se le quita, se agrega el margen y se regresa sin IVA.</> },
+        { eti: 'Por regresar al cliente', v: int(r.etapas.cotizada || 0), badge: r.vencidas ? { tone: 'red', l: `${r.vencidas} vencida${r.vencidas === 1 ? '' : 's'}` } : null, sub: `${int(r.etapas.enviada || 0)} ya enviada${(r.etapas.enviada || 0) === 1 ? '' : 's'}` },
+        { eti: 'Piezas cotizadas', v: int(r.equipos), sub: `en ${r.conPrecio} cotizaci${r.conPrecio === 1 ? 'ón' : 'ones'} con precio` },
+        sensible
+          ? { eti: 'Costo en juego', v: <Monto v={r.costo} />, sub: r.utilidad > 0 ? <>utilidad con el margen puesto <Monto v={r.utilidad} chico /></> : 'sin IVA · aún sin margen' }
+          : { eti: 'Ganadas', v: int(r.etapas.ganada || 0), sub: 'con orden de compra' },
+      ]} />
 
       <div style={{ padding: pad }}>
         <Panel titulo="Cotizaciones" meta={onGuardar && !movil ? 'escribe en la tabla: se guarda al salir del campo · toca el renglón para el detalle' : 'ofrecer → cotizar → margen → regresar la propuesta'}
@@ -108,12 +107,12 @@ export function CotizacionesVista({ datos, hoy, sensible = false, movil = false,
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {!lista.length && <div style={{ color: theme.textMuted, fontSize: 12.5, padding: 8 }}>Sin cotizaciones en esta vista.</div>}
               {lista.map((c) => (<React.Fragment key={c.id}>
-                <div role="button" onClick={() => onAbrir?.(c)} style={{ ...tarjetaM, borderColor: abierta === c.id ? theme.accent : theme.border }}>
+                <div role="button" onClick={() => onAbrir?.(c)} style={{ ...tarjetaM, background: abierta === c.id ? `${theme.accent}22` : RELLENO }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}><b style={{ fontSize: 13.5 }}>{c.folio ? `${c.folio} · ` : ''}{c.cliente || 'sin cliente'}</b><Pill tone={c.vig.tono}>{c.vig.texto}</Pill></div>
                   <div style={{ fontSize: 12, color: theme.textMuted }}>{config(c)}</div>
                   <div style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums', display: 'flex', justifyContent: 'space-between', gap: 8 }}><span>{c.equipos ? `${int(c.equipos)} piezas` : 'sin piezas'} · {LABEL[c.etapa]}{sensible && c.n.margen ? ` · margen ${pctTxt(c.n.margen)}` : ''}</span><span>{precioDe(c)}</span></div>
                 </div>
-                {abierta === c.id && renderDetalle ? <div style={{ border: `1px solid ${theme.accent}`, borderRadius: 14 }}>{renderDetalle(c)}</div> : null}
+                {abierta === c.id && renderDetalle ? <div style={{ background: RELLENO, borderRadius: 16 }}>{renderDetalle(c)}</div> : null}
               </React.Fragment>))}
             </div>
           ) : <TablaCompacta columnas={columnas} filas={lista} onRowClick={onAbrir} dividir={false} expandidoKey={renderDetalle ? abierta : undefined} renderExpandido={renderDetalle} vacio="Sin cotizaciones en esta vista. Captura una con «Nueva cotización»." />}
@@ -143,11 +142,12 @@ export function ComponentesVista({ datos, hoy, movil = false }) {
   const vacio = (t) => <div style={{ color: theme.textMuted, fontSize: 12.5, padding: '6px 0' }}>{t}</div>;
   return (
     <div data-stagger style={{ display: 'flex', flexDirection: 'column', gap: 12, fontFamily: TYPO.fontText }}>
-      <div style={{ padding: pad }}>
-        <Hero eyebrow="Componentes · deducido de las cotizaciones"
-          titulo={limpias.length ? `${limpias.length} diferencia${limpias.length === 1 ? '' : 's'} de precio por componente ya se ${limpias.length === 1 ? 'conoce' : 'conocen'}; ${a.movs.length ? `${a.movs.length} movimiento${a.movs.length === 1 ? '' : 's'} de precio registrado${a.movs.length === 1 ? '' : 's'}` : 'aún sin alzas ni bajas registradas'}.` : 'Aún no hay dos cotizaciones comparables para deducir componentes.'}
-          sub="DECME no desglosa. Cada diferencia sale de comparar dos cotizaciones que piden lo mismo salvo una característica. Todo sin IVA." />
-      </div>
+      <Cifras movil={movil} pad={pad} cifras={[
+        { pro: true, eti: 'Componentes · deducido de las cotizaciones', v: int(limpias.length), sub: `diferencia${limpias.length === 1 ? '' : 's'} de precio por componente`,
+          nota: 'DECME no desglosa. Cada diferencia sale de comparar dos cotizaciones que piden lo mismo salvo una característica. Todo sin IVA.' },
+        { eti: 'Alzas y bajas', v: int(a.movs.length), sub: a.movs.length ? 'movimientos de precio registrados' : 'aún sin alzas ni bajas registradas' },
+        { eti: 'Configuraciones con precio', v: int(configs.length), sub: 'de menor a mayor costo' },
+      ]} />
       <div style={{ display: 'grid', gridTemplateColumns: movil ? 'minmax(0, 1fr)' : 'repeat(auto-fit, minmax(420px, 1fr))', gap: 12, padding: pad, alignItems: 'start' }}>
         <Panel titulo="Cuánto vale cada cambio de componente" meta="diferencia por equipo, sin IVA">
           {!limpias.length && vacio('Captura las características de cada cotización (procesador, memoria, disco, tarjeta, gráfica, Windows) y aquí aparece cuánto cuesta cambiar cada una.')}

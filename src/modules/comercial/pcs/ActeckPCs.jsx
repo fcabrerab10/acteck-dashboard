@@ -9,7 +9,8 @@ import { TYPO } from '../../../lib/themeTokens';
 import { usePerfil } from '../../../lib/perfilContext';
 import { puedeVerSensible } from '../../../lib/permisos';
 import { money, moneyCompact, int, pct, fechaCorta, hoyISO } from '../../../lib/format.js';
-import { Hero, KpiCard, Panel, Pill, Segmented, TablaCompacta, Boton, Cargando, AccionesCabecera, Monto, toast } from '../../../components/kit';
+import { Panel, Pill, Segmented, TablaCompacta, Boton, Cargando, AccionesCabecera, Monto, toast } from '../../../components/kit';
+import { Recuadro, Cifras, RELLENO } from './EstiloV5';
 import { usePcs, guardarCotizacion } from './datos';
 import { armarCotizaciones } from './cotizaciones.js';
 import { CotizacionesVista, ComponentesVista } from './VistasCotizaciones';
@@ -70,22 +71,20 @@ export function ActeckPcsVista({ datos, hoy, sensible = false, movil = false, on
   ];
 
   const fila = { display: 'flex', justifyContent: 'space-between', gap: 12, padding: '7px 0', fontSize: 12.5, color: theme.text, fontVariantNumeric: 'tabular-nums' };
-  const tarjetaM = { background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 14, padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 4, cursor: 'pointer', minHeight: 44, color: theme.text };
+  const tarjetaM = { background: RELLENO, border: 0, borderRadius: 16, padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 4, cursor: 'pointer', minHeight: 44, color: theme.text };
 
   return (
     <div data-stagger style={{ display: 'flex', flexDirection: 'column', gap: 12, fontFamily: TYPO.fontText }}>
       {!movil && onNuevo && conBoton && <AccionesCabecera><Boton primario size="md" icon={Plus} onClick={onNuevo}>Nuevo pedido</Boton></AccionesCabecera>}
-      <div style={{ padding: pad }}>
-        <Hero eyebrow={r.diasPiloto ? `Piloto de 90 días · día ${r.diasPiloto}` : 'Acteck PCs · con Grupo DECME'} titulo={frase(r)} sub={sub || 'Tarima de 60 equipos · hasta 100 por día de producción · envío de 2 a 3 días.'}
-          stats={movil ? [] : [{ k: 'Tarimas', v: r.tarimas ? (Number.isInteger(r.tarimas) ? r.tarimas : r.tarimas.toFixed(1)) : '0', sub: `${r.clientes} cliente${r.clientes === 1 ? '' : 's'}` }]} />
-      </div>
-
-      <div data-entrada-kpis style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(${movil ? 150 : 200}px, 1fr))`, gap: 10, padding: pad }}>
-        <KpiCard eyebrow="Equipos vendidos" big={int(r.equipos)} sub={`${r.pedidos} pedido${r.pedidos === 1 ? '' : 's'} · ${int(r.enProduccion)} en producción`} />
-        <KpiCard eyebrow="Venta" monto={r.venta} sub={r.ticket ? `ticket ⌀ ${money(r.ticket)} por equipo` : 'sin pedidos'} />
-        <KpiCard eyebrow="Por cobrar" monto={r.porCobrar} badge={r.vencido ? { tone: 'red', l: `${moneyCompact(r.vencido)} vencido` } : null} sub={<>cobrado <Monto v={r.cobrado} /> · sin facturar <Monto v={r.sinFacturar} /></>} />
-        <KpiCard eyebrow="Por pagar a DECME" monto={r.porPagar} sub={<>pagado <Monto v={r.pagado} /></>} />
-      </div>
+      {/* Franja v5: la misma información del hero y de las cuatro tarjetas */}
+      <Cifras movil={movil} pad={pad} cifras={[
+        { pro: true, eti: r.diasPiloto ? `Equipos vendidos · piloto de 90 días · día ${r.diasPiloto}` : 'Equipos vendidos · con Grupo DECME', v: int(r.equipos),
+          sub: `${r.pedidos} pedido${r.pedidos === 1 ? '' : 's'} · ${int(r.enProduccion)} en producción · ${r.tarimas ? (Number.isInteger(r.tarimas) ? r.tarimas : r.tarimas.toFixed(1)) : '0'} tarimas · ${r.clientes} cliente${r.clientes === 1 ? '' : 's'}`,
+          nota: <>{frase(r)} {sub || 'Tarima de 60 equipos · hasta 100 por día de producción · envío de 2 a 3 días.'}</> },
+        { eti: 'Venta', v: <Monto v={r.venta} />, sub: r.ticket ? `ticket ⌀ ${money(r.ticket)} por equipo` : 'sin pedidos' },
+        { eti: 'Por cobrar', v: <Monto v={r.porCobrar} />, badge: r.vencido ? { tone: 'red', l: `${moneyCompact(r.vencido)} vencido` } : null, sub: <>cobrado <Monto v={r.cobrado} chico /> · sin facturar <Monto v={r.sinFacturar} chico /></> },
+        { eti: 'Por pagar a DECME', v: <Monto v={r.porPagar} />, sub: <>pagado <Monto v={r.pagado} chico /></> },
+      ]} />
 
       <div style={{ padding: pad }}>
         <Panel titulo="Pedidos" meta="de la orden de compra al cobro"
@@ -95,8 +94,8 @@ export function ActeckPcsVista({ datos, hoy, sensible = false, movil = false, on
               const on = etapa === e.id;
               return (
                 <button key={e.id} type="button" onClick={() => setEtapa(on ? null : e.id)}
-                  style={{ textAlign: 'left', border: 0, borderRadius: 12, padding: '8px 10px', minHeight: 44, cursor: 'pointer', background: on ? `${theme.accent}22` : (theme.surfaceHover || 'rgba(120,120,128,0.10)'), color: on ? theme.accent : theme.text }}>
-                  <span style={{ display: 'block', fontSize: 10, color: on ? theme.accent : theme.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.label}</span>
+                  style={{ textAlign: 'left', border: 0, borderRadius: 16, padding: '8px 12px', minHeight: 44, cursor: 'pointer', background: on ? `${theme.accent}22` : 'rgba(120,120,128,0.14)', color: on ? theme.accent : theme.text }}>
+                  <span style={{ display: 'block', fontSize: 11, color: on ? theme.accent : theme.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.label}</span>
                   <span style={{ fontFamily: TYPO.fontRounded, fontSize: 18, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{r.etapas[e.id] || 0}</span>
                 </button>
               );
@@ -143,7 +142,7 @@ export function ActeckPcsVista({ datos, hoy, sensible = false, movil = false, on
               <div style={fila}><span>Por cobrar {r.vencido ? <Pill tone="red" size="xs">{moneyCompact(r.vencido)} vencido</Pill> : null}</span><span>{money(r.porCobrar)}</span></div>
               <div style={fila}><span>Pagado a DECME</span><span>{money(r.pagado)}</span></div>
               <div style={fila}><span>Por pagar a DECME</span><span>{money(r.porPagar)}</span></div>
-              {sensible && <div style={{ ...fila, borderTop: `1px solid ${theme.border}`, marginTop: 4, paddingTop: 10 }}><b>Utilidad del proyecto</b><b>{r.utilidad == null ? 'faltan costos' : `${money(r.utilidad)} · ${pct(r.margen)}`}</b></div>}
+              {sensible && <div style={{ ...fila, background: 'rgba(120,120,128,0.14)', borderRadius: 12, marginTop: 6, padding: '9px 10px' }}><b>Utilidad del proyecto</b><b>{r.utilidad == null ? 'faltan costos' : `${money(r.utilidad)} · ${pct(r.margen)}`}</b></div>}
             </div>
           </Panel>
           <Panel titulo="Nuestros componentes dentro de las PCs" meta="lo que le vendemos a DECME">
@@ -184,7 +183,7 @@ export default function ActeckPCs({ movil = false }) {
     ? <Boton primario size="md" icon={Plus} onClick={() => setPedido('nuevo')}>Nuevo pedido</Boton>
     : <Boton primario size="md" icon={Plus} onClick={() => { setVista('cotizaciones'); setCot('nueva'); }}>{movil ? 'Cotización' : 'Nueva cotización'}</Boton>;
   return (
-    <>
+    <Recuadro movil={movil}>
       {!movil && <AccionesCabecera>{botones}</AccionesCabecera>}
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', padding: movil ? '0 16px 10px' : '0 0 12px' }}>
         <div style={{ overflowX: 'auto', maxWidth: '100%' }}><Segmented size="md" value={vista} onChange={setVista} options={vistas} /></div>
@@ -196,7 +195,7 @@ export default function ActeckPCs({ movil = false }) {
           onGuardar={(c, cambios) => guardarCotizacion({ id: c.id, ...cambios }, c, perfil).catch((e) => toast.error(`No se guardó: ${e.message}`))}
           abierta={cot && cot !== 'nueva' ? cot.id : null}
           renderDetalle={(c) => <HojaCotizacion key={c.id} cotizacion={c} armado={armado} datos={data} sensible={sensible} perfil={perfil} onClose={() => setCot(null)} />}
-          arriba={cot === 'nueva' ? <div style={{ border: `1px solid ${theme.accent}`, borderRadius: 14, marginBottom: 10 }}><HojaCotizacion key="nueva" cotizacion={null} armado={armado} datos={data} sensible={sensible} perfil={perfil} onClose={() => setCot(null)} /></div> : null} />
+          arriba={cot === 'nueva' ? <div style={{ background: RELLENO, borderRadius: 18, marginBottom: 10 }}><HojaCotizacion key="nueva" cotizacion={null} armado={armado} datos={data} sensible={sensible} perfil={perfil} onClose={() => setCot(null)} /></div> : null} />
       )}
       {vista === 'componentes' && sensible && <ComponentesVista datos={data} hoy={hoy} movil={movil} />}
       {vista === 'pedidos' && (
@@ -206,6 +205,6 @@ export default function ActeckPCs({ movil = false }) {
       )}
       {pedido && (pedido === 'nuevo' || !dividida) && <HojaPedido pedido={pedido === 'nuevo' ? null : pedido} datos={data} sensible={sensible} perfil={perfil} onClose={() => setPedido(null)} />}
       {modeloSku && <HojaModelo sku={modeloSku} datos={data} sensible={sensible} perfil={perfil} onClose={() => setModeloSku(null)} />}
-    </>
+    </Recuadro>
   );
 }

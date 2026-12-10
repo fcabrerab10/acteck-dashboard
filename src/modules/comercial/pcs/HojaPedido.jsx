@@ -73,7 +73,7 @@ export default function HojaPedido({ pedido, datos, sensible, perfil, onClose, e
       <div style={h3}>Modelos</div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '0 4px' }}>
         {lineas.map((l, i) => (
-          <div key={i} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: 8, alignItems: 'end', background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 14, padding: 10 }}>
+          <div key={i} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: 8, alignItems: 'end', background: 'rgba(120,120,128,0.12)', border: 0, borderRadius: 14, padding: 10 }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 8, minWidth: 0 }}>
               <Campo label="Modelo" style={{ gridColumn: '1 / -1' }}><Selector valor={l.sku_modelo} onChange={(v) => elegirModelo(i, v)} opciones={opcModelos} style={inputAlto} /></Campo>
               <Campo label="Equipos"><CampoNumero value={l.equipos} onChange={(v) => cambiarLinea(i, { equipos: v })} ancho="100%" alto={40} /></Campo>

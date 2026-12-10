@@ -56,10 +56,10 @@ export default function HojaCotizacion({ cotizacion, armado, datos, sensible, pe
   const copiar = async () => { try { await navigator.clipboard.writeText(texto); toast.ok('Texto copiado'); } catch { toast.error('No se pudo copiar'); } };
 
   // Compacto (Fernando, 2026-12-08): dos columnas —lo que se pidió | precio y propuesta—, campos de 32 px y sin textos de ayuda.
-  const h3 = { fontFamily: TYPO.fontDisplay, fontSize: 10.5, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: theme.textMuted, margin: '10px 0 5px' };
+  const h3 = { fontFamily: TYPO.fontDisplay, fontSize: 12, fontWeight: 600, color: theme.textMuted, margin: '10px 0 5px' };
   const g = (min) => ({ display: 'grid', gridTemplateColumns: `repeat(auto-fit, minmax(${min}px, 1fr))`, gap: 6 });
   const alto = { height: 32, fontSize: 12.5 };
-  const caja = { marginTop: 6, background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 10, padding: '6px 10px' };
+  const caja = { marginTop: 6, background: 'rgba(120,120,128,0.12)', border: 0, borderRadius: 14, padding: '7px 10px' };
   const ren = { display: 'flex', justifyContent: 'space-between', gap: 10, padding: '2px 0', fontSize: 12, color: theme.text, fontVariantNumeric: 'tabular-nums' };
   const N = (props) => <CampoNumero ancho="100%" alto={32} {...props} />;
 
@@ -115,7 +115,7 @@ export default function HojaCotizacion({ cotizacion, armado, datos, sensible, pe
                 {ESCALERA.map((m) => {
                   const on = Number(c.margen_pct) === m, precio = n.costo * (1 + m / 100);
                   return (
-                    <button key={m} type="button" onClick={() => set('margen_pct')(m)} style={{ textAlign: 'left', border: `1px solid ${on ? theme.accent : theme.border}`, borderRadius: 8, padding: '3px 7px', cursor: 'pointer', background: on ? `${theme.accent}22` : 'transparent', color: theme.text, fontVariantNumeric: 'tabular-nums', lineHeight: 1.25, minWidth: 0 }}>
+                    <button key={m} type="button" onClick={() => set('margen_pct')(m)} style={{ textAlign: 'left', border: 0, boxShadow: on ? `inset 0 0 0 1.5px ${theme.accent}` : 'none', borderRadius: 8, padding: '3px 7px', cursor: 'pointer', background: on ? `${theme.accent}22` : 'transparent', color: theme.text, fontVariantNumeric: 'tabular-nums', lineHeight: 1.25, minWidth: 0 }}>
                       <span style={{ display: 'block', fontSize: 10, color: on ? theme.accent : theme.textMuted }}>{m} %</span>
                       <b style={{ fontSize: 12 }}>{money(precio)}</b>
                     </button>
