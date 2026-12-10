@@ -7,9 +7,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Upload, Settings2, RefreshCw } from 'lucide-react';
 import { useTheme } from '../../../lib/themeContext';
-import { Panel, Segmented, Boton, Cargando, GraficaLineas } from '../../../components/kit';
+import { Panel, Segmented, Boton, Cargando } from '../../../components/kit';
 import { Recuadro, Cifras } from '../../../components/kit/EstiloV5';
-import { resumenPropuestas } from './resumen';
 import Monto from '../../../components/kit/Monto';
 import { moneyCompact, int, pct } from '../../../lib/format';
 import Buscador from '../sellin/Buscador';
@@ -73,11 +72,7 @@ export default function Landing({ propuestas, efectividades, cargando, ocupado, 
   const convProm = conEf.length ? conEf.reduce((s, e) => s + e.montoProp, 0) > 0
     ? (conEf.reduce((s, e) => s + Math.min(e.montoFact, e.montoProp), 0) / conEf.reduce((s, e) => s + e.montoProp, 0)) * 100 : null : null;
   const totalMes = delMes.reduce((s, p) => s + (Number(p.resumen?.total) || 0), 0);
-  // Propuesto vs facturado · 12 meses (2026-11-18, la misma serie del celular: propuestas/resumen.js#resumenPropuestas).
-  // Por mes objetivo: propuesto = enviadas + cerradas; facturado = lo que el cliente facturó en la ventana de cada una.
-  const serie12 = useMemo(() => resumenPropuestas({ propuestas, efectividades, anio: MES_ACTUAL.anio, mes: MES_ACTUAL.mes }).serie
-    .map((d) => ({ x: d.label, propuesto: d.propuesto || null, facturado: d.facturado, conv: d.propuesto > 0 && d.facturado != null ? (d.facturado / d.propuesto) * 100 : null })), [propuestas, efectividades]);
-  const prop12 = serie12.reduce((s, d) => s + (d.propuesto || 0), 0), fact12 = serie12.reduce((s, d) => s + (d.facturado || 0), 0);
+  // «Propuesto vs facturado · 12 meses» se quitó de la web el 2026-12-09 (Fernando: «no me gusta nada esa gráfica»).
 
   return (
     <div ref={refCont} data-stagger style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -105,17 +100,6 @@ export default function Landing({ propuestas, efectividades, cargando, ocupado, 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
         {CLIENTES.map((c) => <TarjetaCliente key={c.key} c={c} kpi={kpisCli[c.key]} propuestas={propuestas} ocupado={ocupado} onNueva={onNueva} onContinuar={onAbrir} />)}
       </div>
-
-      {prop12 > 0 && (
-        <Panel titulo="Propuesto vs facturado · 12 meses" meta={<>por mes objetivo · <Monto v={prop12} /> propuestos · <Monto v={fact12} /> facturados en su ventana ({pct((fact12 / prop12) * 100, 0)})</>} plegable padding="10px 12px">
-          <GraficaLineas datos={serie12} formato={moneyCompact} alto={190} mostrarMinMax={false}
-            series={[
-              { key: 'propuesto', label: 'Propuesto (enviadas + cerradas)', tipo: 'principal' },
-              { key: 'facturado', label: 'Facturado en la ventana', tipo: 'linea', color: theme.green },
-              { key: 'conv', label: 'Convertido', tipo: 'lectura', formato: (v) => (v == null ? '—' : pct(v, 0)) },
-            ]} />
-        </Panel>
-      )}
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         <Segmented value={filtroEst} onChange={setFiltroEst} options={[{ id: 'todas', label: 'Todas', badge: propuestas.length }, ...ESTADOS.map((e) => ({ id: e.id, label: e.label, badge: porEstado[e.id] }))]} />
