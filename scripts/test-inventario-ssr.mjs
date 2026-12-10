@@ -95,7 +95,9 @@ test('regla de ancho: ninguna tabla de Inventario pasa de 10 columnas', () => {
   // suficiente para atrapar una regresión (una columna nueva por almacén, por ejemplo).
   const cuenta = (src, nombre) => (src.match(new RegExp(`(?<=${nombre}\\s*=\\s*\\[)[\\s\\S]*?(?=\\n\\s*\\];)`))?.[0].match(/\bkey: '/g) || []).length;
   const casos = [
-    ['src/modules/comercial/InventarioGlobal.jsx', 'columnas', 9],
+    // v5 (5.0.31): «Detalle por SKU» aprobado con piezas por almacén: 8 columnas fijas + 5 por almacén generadas con
+    // `desde` (sólo se pintan si la tabla mide lo suficiente), así que en angosto siguen siendo 8.
+    ['src/modules/comercial/InventarioGlobal.jsx', 'columnas', 8],
     ['src/modules/comercial/inventario/ProximosArribos.jsx', 'columnas', 9],
     ['src/modules/comercial/inventario/ProximosArribos.jsx', 'colsSku', 5],
     ['src/modules/comercial/inventario/ApartadoPanel.jsx', 'columnas', 6],

@@ -7,8 +7,7 @@
 // Datos: inventario/useInventarioDatos.js · filtros: inventario/filtros.js · compartir: inventario/compartir.js.
 // Sensible (permisos.puedeVerSensible): sin él la pantalla se lee en piezas y días; nada de $ a costo.
 import React, { useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { Search, ChevronRight, Share2, X, FileSpreadsheet, ShoppingBasket } from 'lucide-react';
+import { ChevronRight, Share2, FileSpreadsheet, MessageCircle } from 'lucide-react';
 import { useTheme } from '../../lib/themeContext';
 import { TYPO } from '../../lib/themeTokens';
 import SinAcceso from '../../components/SinAcceso';
@@ -16,35 +15,37 @@ import ExportMenu from '../../components/ExportMenu';
 import FrescuraPill from '../../components/FrescuraPill';
 import { usePerfil } from '../../lib/perfilContext';
 import { puedeVerPestanaGlobal, puedeVerSensible } from '../../lib/permisos';
-import { Hero, KpiCard, Pill, Segmented, TablaCompacta, Panel, Boton, Filtros, SkeletonPantalla, toast, elevation, AccionesCabecera, ControlesCabecera, useEnCabecera } from '../../components/kit';
-import Monto from '../../components/kit/Monto';
+import { Pill, Segmented, TablaCompacta, Panel, Boton, Filtros, SkeletonPantalla, toast, elevation, AccionesCabecera, ControlesCabecera, useEnCabecera } from '../../components/kit';
+import { SinLineasCtx } from '../../components/kit/Panel';
+import { MontoAuto } from '../../components/kit/Monto';
 import { EASE, DUR } from '../../lib/motion';
 import { inventarioDesdeVista, tooltip } from '../../lib/medidas';
 import useInventarioDatos from './inventario/useInventarioDatos';
 import { agregarSkus } from './inventario/agregar';
 import SkuDrillDown from './inventario/SkuDrillDown';
-import ResumenSecundario from './inventario/ResumenSecundario';
 import ExcelClienteHoja from './inventario/ExcelClienteHoja';
-import ProximosArribos from './inventario/ProximosArribos';
-import HistoricoPanel, { fotoHace } from './inventario/HistoricoPanel';
 import BuscadorEntiende from './sellin/BuscadorEntiende';
-import StockCierrePanel from './inventario/StockCierrePanel';
 import { useQuery } from '@tanstack/react-query';
 import { fetchAll } from '../../lib/queries';
-import { cambioMesPasado, serieInventario, mixesInventario } from './inventario/calculoEmpresa';
-import { InventarioVsVentaPanel, ComposicionPanel } from './inventario/InventarioVentaPanel';
+import { mixesInventario } from './inventario/calculoEmpresa';
+import { InventarioAnual, ComposicionPay, DistribucionCompacta } from './inventario/BloquesV5';
 import { interpretarBusqueda } from '../../lib/buscarSku';
 import CompartirHoja from './inventario/CompartirHoja';
-import ApartadoPanel from './inventario/ApartadoPanel';
-import FueraDeVenta from './inventario/FueraDeVenta';
 import { FILTROS_VACIOS, ESTADOS, pasaTodos, facetas as calcularFacetas, nActivos as contarActivos } from './inventario/filtros';
 import {
-  CEDIS_CORTO, CEDIS_LISTA, ALMACENES_GRID, shortAlmacen, tipoDe,
-  COBERTURA_CRITICA, COBERTURA_SOBRESTOCK, N,
-  fmtCompact, fmtInt, fmtDias, fmtFechaCorta, tonoCobertura, tokensBusqueda,
+  CEDIS_CORTO, CEDIS_LISTA, ALMACENES_GRID, shortAlmacen, N,
+  fmtCompact, fmtInt, fmtFechaCorta, tonoCobertura, tokensBusqueda,
 } from './inventario/constantes';
 
 const MAX_FILAS = 300;
+const MAX_MENSAJE = 30; // SKUs que caben en un mensaje; más que eso se manda en Excel
+// Detalle por SKU (v5): piezas por almacén comercial. Web = Mercado Libre + e-commerce; Otros = el resto.
+const GRUPOS_ALM = [{ id: 'gdl', label: 'GDL', alms: [1] }, { id: 'mex', label: 'México', alms: [3] }, { id: 'col', label: 'Colotlán', alms: [2] }, { id: 'web', label: 'Web', alms: [9, 71] }];
+const EN_GRUPO = new Set(GRUPOS_ALM.flatMap((g) => g.alms));
+const pzGrupo = (r, id) => {
+  if (id === 'otros') return Object.keys(r.byAlm).reduce((s, a) => (EN_GRUPO.has(Number(a)) ? s : s + (r.byAlm[a]?.pz || 0)), 0);
+  return GRUPOS_ALM.find((g) => g.id === id).alms.reduce((s, a) => s + (r.byAlm[a]?.pz || 0), 0);
+};
 
 export default function InventarioGlobal() {
   const perfil = usePerfil();
@@ -58,17 +59,14 @@ function InventarioGlobalPantalla({ sensible }) {
   const { theme } = useTheme();
   const enCabecera = useEnCabecera(); // con cabecera común, selectores y Exportar suben ahí
   const rootRef = useRef(null); // raíz para exportar PDF
-  const { filas, loading, enriqueciendo, descripciones, transito, leadTime, demanda, historico, medidas, mesesRef, cargarTodas, cargandoTodas } = useInventarioDatos();
+  const { filas, loading, enriqueciendo, descripciones, transito, leadTime, demanda, medidas, cargarTodas, cargandoTodas } = useInventarioDatos();
   // Medidas oficiales del director: Inv Actual, Dias de Inv, Inv Total, Costo Promedio.
   // Mandan en el hero; el resto de la pantalla (facetas por CEDIS/almacén, cobertura
   // por SKU en piezas) sigue calculándose sobre el detalle, ya filtrado con la MISMA
   // regla (`en_inv_actual`), así que la suma cuadra al peso.
   const med = useMemo(() => inventarioDesdeVista(medidas), [medidas]);
-  // 2026-10-06 (del celular): cambio contra el cierre del mes pasado (v_inventario_cv_mes: inventario al cierre por mes).
+  // Inventario al cierre por mes (foto diaria): completa el comparativo anual donde el libro de los consultores no llega.
   const { data: cvMes = [] } = useQuery({ queryKey: ['inventario', 'cv_mes', 'serie'], staleTime: 5 * 60 * 1000, queryFn: () => fetchAll('v_inventario_cv_mes', 'anio,mes,fecha_cierre,inv_cierre_mes,inv_cierre_mes_piezas,cv_ultimos_3_meses,costo_venta_neta,piezas_venta_neta', (q) => q.gte('anio', new Date().getFullYear() - 2)).catch(() => []) });
-  const cambioMes = useMemo(() => cambioMesPasado({ medidas, meses: cvMes, sensible }), [medidas, cvMes, sensible]);
-  // 2026-11-18 (del celular): inventario al cierre vs venta promedio 3 m, 12 meses (misma consulta, mismo motor).
-  const serieInvVenta = useMemo(() => serieInventario({ meses: cvMes, sensible }), [cvMes, sensible]);
 
   // Alcance
   const [soloComerciales, setSoloComerciales] = useState(true);
@@ -79,10 +77,10 @@ function InventarioGlobalPantalla({ sensible }) {
   const [orden, setOrden] = useState({ col: 'valor', dir: 'desc' });
   const [skuAbierto, setSkuAbierto] = useState(null);
   const [exportando, setExportando] = useState(false);
-  // Canasta para compartir varios SKUs · compartirSkus = lista abierta en la hoja
-  const [canasta, setCanasta] = useState(() => new Set());
+  // Compartir inventario y tránsito: mensaje (lista de SKUs abierta en la hoja) o Excel para cliente con lo filtrado
   const [compartirSkus, setCompartirSkus] = useState(null);
-  const [excelCliente, setExcelCliente] = useState(null);   // 'canasta' | 'tabla' | null
+  const [excelCliente, setExcelCliente] = useState(false);
+  const [menuCompartir, setMenuCompartir] = useState(false);
 
   const categorias = useMemo(() => [...new Set(filas.map((r) => r.categoria).filter(Boolean))], [filas]);
   const f = useMemo(() => ({ ...filtros, tokens: tokensBusqueda(busqueda), interp: interpretarBusqueda(busqueda, { categorias }) }), [filtros, busqueda, categorias]);
@@ -93,17 +91,6 @@ function InventarioGlobalPantalla({ sensible }) {
   // de almacenes_config y no aplicaba el filtro de Rama = PRODUCTO.
   const filasAlcance = useMemo(() => filas.filter((r) => r.cedis && (!soloComerciales || r.en_inv_actual === true)), [filas, soloComerciales]);
   const filasEfectivas = useMemo(() => (cedisFiltro === 'TODOS' ? filasAlcance : filasAlcance.filter((r) => r.cedis === cedisFiltro)), [filasAlcance, cedisFiltro]);
-
-  const kpis = useMemo(() => {
-    let valor = 0, piezas = 0;
-    const skus = new Set(), almacenes = new Set(), cedis = new Set();
-    filasEfectivas.forEach((r) => {
-      valor += N(r.costoinventario); piezas += N(r.inventario);
-      if (r.articulo) skus.add(r.articulo);
-      almacenes.add(r.no_almacen); cedis.add(r.cedis);
-    });
-    return { valor, piezas, skus: skus.size, almacenes: almacenes.size, nCEDIS: cedis.size };
-  }, [filasEfectivas]);
 
   // 2026-11-18 (del celular): composición por categoría · marca · almacén del alcance elegido (mismo motor).
   const mixes = useMemo(() => mixesInventario(filasEfectivas.map((r) => ({ ...r, almacen_nombre: r.almacen_nombre || shortAlmacen(Number(r.no_almacen)) })), descripciones, { sensible }), [filasEfectivas, descripciones, sensible]);
@@ -119,19 +106,6 @@ function InventarioGlobalPantalla({ sensible }) {
     });
     const total = Array.from(m.values()).reduce((s, x) => s + (sensible ? x.valor : x.piezas), 0);
     return Array.from(m.values()).map((it) => ({ ...it, skus: it.skus.size, almacenes: it.almacenes.size, share: total > 0 ? ((sensible ? it.valor : it.piezas) / total) * 100 : 0 })).sort((a, b) => (sensible ? b.valor - a.valor : b.piezas - a.piezas));
-  }, [filasEfectivas, sensible]);
-
-  const porTipo = useMemo(() => {
-    const m = new Map();
-    filasEfectivas.forEach((r) => {
-      const t = tipoDe(Number(r.no_almacen));
-      if (!m.has(t)) m.set(t, { tipo: t, valor: 0, piezas: 0, skus: new Set() });
-      const it = m.get(t);
-      it.valor += N(r.costoinventario); it.piezas += N(r.inventario);
-      if (r.articulo) it.skus.add(r.articulo);
-    });
-    const total = Array.from(m.values()).reduce((s, x) => s + (sensible ? x.valor : x.piezas), 0);
-    return Array.from(m.values()).map((it) => ({ ...it, skus: it.skus.size, share: total > 0 ? ((sensible ? it.valor : it.piezas) / total) * 100 : 0 })).sort((a, b) => (sensible ? b.valor - a.valor : b.piezas - a.piezas));
   }, [filasEfectivas, sensible]);
 
   // ── SKU × almacén enriquecido: con el CEDIS elegido (pantalla) y sin él (conteo de la pill CEDIS) ──
@@ -170,7 +144,7 @@ function InventarioGlobalPantalla({ sensible }) {
     const valorReservado = universo.reduce((s, r) => s + N(r.valorRes), 0);
     return {
       valor, piezas, nSkus: universo.length, conStock: conStock.length,
-      agotados: agotados.length, criticos: criticos.length, sobrestock: sobre.length, enTransito: enTransito.length, riesgo: riesgo.length,
+      agotados: agotados.length, criticos: criticos.length, sanos: universo.filter((r) => r.estado === 'Sana').length, sobrestock: sobre.length, enTransito: enTransito.length, riesgo: riesgo.length,
       cobertura, demDia, transitoValor, transitoPz, transitoPos, transitoEta, valorSobre, piezasSobre, demandaPerdida,
       leadTime: conLt.length ? ltPond : null, ltMin, ltMax, nLt: conLt.length,
       reservado, valorReservado, disponible: piezas - reservado, valorDisponible: Math.max(0, valor - valorReservado),
@@ -184,7 +158,7 @@ function InventarioGlobalPantalla({ sensible }) {
     const { col, dir } = orden;
     const sgn = dir === 'asc' ? 1 : -1;
     const get = (r) => {
-      if (col.startsWith('alm_')) return r.byAlm[Number(col.slice(4))]?.pz || 0;
+      if (col.startsWith('g_')) return pzGrupo(r, col.slice(2));
       if (col === 'coberturaDias') return r.coberturaDias == null ? (r.tieneStock ? Infinity : -1) : r.coberturaDias;
       return r[col];
     };
@@ -232,11 +206,8 @@ function InventarioGlobalPantalla({ sensible }) {
   const soloEstado = (id) => setFiltros((prev) => ({ ...prev, estado: prev.estado.size === 1 && prev.estado.has(id) ? new Set() : new Set([id]) }));
   const onSort = (col) => setOrden((o) => (o.col === col ? { col, dir: o.dir === 'desc' ? 'asc' : 'desc' } : { col, dir: col === 'sku' || col === 'descripcion' || col === 'marca' ? 'asc' : 'desc' }));
 
-  // Canasta
-  const toggleCanasta = (sku) => setCanasta((prev) => { const next = new Set(prev); if (next.has(sku)) next.delete(sku); else next.add(sku); return next; });
   const porSku = useMemo(() => new Map(skuRowsTodos.map((r) => [r.sku, r])), [skuRowsTodos]);
   const filasCompartir = useMemo(() => (compartirSkus || []).map((s) => porSku.get(s)).filter(Boolean), [compartirSkus, porSku]);
-  const abrirCompartirCanasta = () => { if (canasta.size) setCompartirSkus([...canasta]); };
 
   // ── Export Excel (respeta filtros y orden aplicados; sin $ si no hay permiso sensible) ──
   const handleExport = async () => {
@@ -279,41 +250,6 @@ function InventarioGlobalPantalla({ sensible }) {
     }
   };
 
-  // ── Histórico: comparativo vs hace 30 días (o la primera foto) ──
-  const hist30 = useMemo(() => {
-    if (!historico?.length) return null;
-    const ultimo = historico[historico.length - 1];
-    const ref = fotoHace(historico, 30);
-    if (!ref || ref.fecha === ultimo.fecha) return { solo: historico.length, desde: historico[0].fecha };
-    const pct = (k) => (N(ref[k]) > 0 ? ((N(ultimo[k]) - N(ref[k])) / N(ref[k])) * 100 : null);
-    return { ref, pctValor: pct('valor'), pctPiezas: pct('piezas') };
-  }, [historico]);
-  const fmtDelta = (p) => (p == null ? null : `${p > 0 ? '+' : ''}${p.toFixed(1)}% vs hace 30 d`);
-
-  // ── Hero narrativo (frase por reglas) ──
-  const hero = useMemo(() => {
-    const r = resumen;
-    const pl = (n, s, p) => `${fmtInt(n)} ${n === 1 ? s : p}`;
-    const cob = r.cobertura != null ? Math.round(r.cobertura) : null;
-    let titulo;
-    if (r.riesgo > 0) { titulo = `${pl(r.riesgo, 'SKU se agota', 'SKUs se agotan')} antes de que llegue su tránsito.`; }
-    else if (r.agotados > 0) { titulo = `${pl(r.agotados, 'SKU con demanda está', 'SKUs con demanda están')} en cero.`; }
-    else if (r.criticos > 0) { titulo = `${pl(r.criticos, 'SKU', 'SKUs')} con menos de ${COBERTURA_CRITICA} días de cobertura.`; }
-    else if (cob != null && cob > COBERTURA_SOBRESTOCK) { titulo = `Sobre-stock: ${cob} días de cobertura.`; }
-    else if (cob != null) { titulo = `Cobertura sana: ${cob} días.`; }
-    else if (enriqueciendo) { titulo = 'Inventario Acteck · calculando cobertura…'; }
-    else { titulo = `Inventario Acteck · ${sensible ? fmtCompact(r.valor) : `${fmtInt(r.piezas)} pz`}.`; }
-    const partes = [];
-    if (r.riesgo > 0 && r.agotados > 0) partes.push(`${fmtInt(r.agotados)} agotados con demanda`);
-    if (r.criticos > 0 && r.riesgo > 0) partes.push(`${fmtInt(r.criticos)} críticos (< ${COBERTURA_CRITICA} d)`);
-    if (r.sobrestock > 0) partes.push(`${fmtInt(r.sobrestock)} en sobre-stock (> ${COBERTURA_SOBRESTOCK} d)${sensible ? ` por ${fmtCompact(r.valorSobre)}` : ` · ${fmtInt(r.piezasSobre)} pz`}`);
-    if (r.enTransito > 0) partes.push(`${fmtInt(r.enTransito)} SKUs con tránsito${r.transitoEta ? ` · próximo arribo ${fmtFechaCorta(r.transitoEta)}` : ''}`);
-    const sub = partes.length ? partes.join(' · ') + '.' : `${fmtInt(r.piezas)} pz en ${kpis.almacenes} almacenes de ${kpis.nCEDIS} CEDIS · demanda = ERP, promedio de ${mesesRef.length} meses cerrados.`;
-    return { titulo, sub };
-  }, [resumen, kpis, enriqueciendo, mesesRef.length, sensible]);
-
-  const colorTono = { red: theme.red, orange: theme.orange, green: theme.green, gray: theme.textMuted };
-
   if (loading) {
     return <div style={{ padding: '10px 6px', background: theme.bg, minHeight: '100%' }}><SkeletonPantalla pantalla="inventarioGlobal" /></div>;
   }
@@ -327,24 +263,11 @@ function InventarioGlobalPantalla({ sensible }) {
     );
   }
 
-  const alcanceLabel = `${soloComerciales ? 'Sólo comerciales' : 'Todos los almacenes'}${cedisFiltro !== 'TODOS' ? ` · ${CEDIS_CORTO[cedisFiltro] || cedisFiltro}` : ''}`;
-  const tonoCob = tonoCobertura(resumen.cobertura, resumen.conStock > 0);
-  const subHistorico = hist30
-    ? hist30.solo ? (hist30.solo === 1 ? 'histórico desde hoy' : `histórico desde ${fmtFechaCorta(hist30.desde)}`) : fmtDelta(sensible ? hist30.pctValor : hist30.pctPiezas)
-    : null;
-
-  // ── Columnas de la tabla ──
   const dash = <span style={{ color: theme.textSubtle || theme.textMuted }}>—</span>;
+  const num = (v, color) => (v > 0 ? <span style={color ? { color } : undefined}>{fmtInt(v)}</span> : dash);
   const columnas = [
     {
-      key: 'sel', label: <span title="Canasta: junta SKUs para compartir su disponibilidad en un solo mensaje">☐</span>, width: 28, align: 'center',
-      render: (r) => (
-        <input type="checkbox" checked={canasta.has(r.sku)} onChange={() => toggleCanasta(r.sku)} onClick={(e) => e.stopPropagation()}
-          title={canasta.has(r.sku) ? 'Quitar de la canasta' : 'Añadir a la canasta para compartir'} style={{ accentColor: theme.accent, cursor: 'pointer', margin: 0, verticalAlign: 'middle' }} />
-      ),
-    },
-    {
-      key: 'sku', label: 'SKU', align: 'left', width: 110, mono: true, bold: true, sort: true,
+      key: 'sku', label: 'SKU', align: 'left', width: 108, mono: true, bold: true, sort: true,
       render: (r) => (
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
           <ChevronRight size={12} style={{ color: theme.accent, flexShrink: 0, transform: skuAbierto === r.sku ? 'rotate(90deg)' : 'none', transition: `transform ${DUR.state}ms ${EASE}` }} />
@@ -352,116 +275,97 @@ function InventarioGlobalPantalla({ sensible }) {
         </span>
       ),
     },
+    { key: 'descripcion', label: 'Descripción', align: 'left', maxWidth: 300, sort: true, render: (r) => <span title={`${r.descripcion || ''}${r.marca ? ` · ${r.marca}` : ''}`} style={{ fontFamily: TYPO.fontDisplay, fontWeight: 500 }}>{r.descripcion || '—'}</span> },
+    ...[...GRUPOS_ALM, { id: 'otros', label: 'Otros' }].map((g) => ({
+      key: `g_${g.id}`, label: g.label, width: 62, sort: true, desde: g.id === 'gdl' || g.id === 'mex' ? 700 : 980,
+      title: g.id === 'web' ? 'Mercado Libre + e-commerce' : g.id === 'otros' ? 'Resto de almacenes comerciales (DECME, retail, propio…)' : `Almacén general ${g.label}`,
+      render: (r) => num(pzGrupo(r, g.id)),
+    })),
+    { key: 'totalPz', label: 'Inventario', width: 74, sort: true, bold: true, render: (r) => fmtInt(r.totalPz), renderTotal: (v) => fmtInt(v) },
+    { key: 'totalDisp', label: 'Disponible', width: 74, sort: true, render: (r) => num(r.totalDisp, theme.green), renderTotal: (v) => fmtInt(v) },
+    { key: 'totalRes', label: 'Apartado', width: 70, sort: true, desde: 860, render: (r) => num(r.totalRes, theme.orange), renderTotal: (v) => fmtInt(v) },
+    { key: 'transitoPz', label: 'Tránsito', width: 70, sort: true, render: (r) => num(r.transitoPz, r.riesgo ? theme.red : theme.accent), renderTotal: (v) => fmtInt(v) },
+    { key: 'transitoEta', label: 'Llega', width: 64, sort: true, render: (r) => (r.transitoEta ? <span title={`${r.transitoPos} PO${r.transitoPos > 1 ? 's' : ''}`}>{fmtFechaCorta(r.transitoEta)}</span> : dash) },
     {
-      // Marca va dentro de la celda de descripción (regla de ancho: la tabla cabe en su
-      // tarjeta, sin scroll horizontal). El desglose por almacén vive en el drill.
-      key: 'descripcion', label: 'Descripción', align: 'left', maxWidth: 320, sort: true,
-      render: (r) => (
-        <span title={`${r.descripcion || ''}${r.marca ? ` · ${r.marca}` : ''}`}>
-          <span style={{ fontFamily: TYPO.fontDisplay, fontWeight: 500 }}>{r.descripcion || '—'}</span>
-          {r.marca && <span style={{ display: 'block', fontSize: 9.5, color: theme.textMuted }}>{r.marca}</span>}
-        </span>
-      ),
-    },
-    { key: 'totalPz', label: 'Total pz', width: 70, sort: true, bold: true, render: (r) => fmtInt(r.totalPz), renderTotal: (v) => fmtInt(v) },
-    { key: 'totalDisp', label: 'Disp.', width: 64, sort: true, render: (r) => (r.totalDisp > 0 ? <span style={{ color: theme.green }}>{fmtInt(r.totalDisp)}</span> : dash), renderTotal: (v) => fmtInt(v) },
-    {
-      key: 'totalRes', label: 'Apart.', width: 64, sort: true, desde: 880,
-      render: (r) => (r.totalRes > 0 ? <span style={{ color: theme.orange }} title={`${fmtInt(r.totalRes)} pz comprometidas en órdenes en curso`}>{fmtInt(r.totalRes)}</span> : dash),
-      renderTotal: (v) => fmtInt(v),
-    },
-    {
-      key: 'transitoPz', label: 'Trán.', width: 84, sort: true,
-      render: (r) => (r.transitoPz > 0
-        ? <Pill tone={r.riesgo ? 'red' : 'blue'} size="xs" title={r.transitoEta ? `ETA ${fmtFechaCorta(r.transitoEta)} · ${r.transitoPos} PO${r.transitoPos > 1 ? 's' : ''}` : ''}>{fmtInt(r.transitoPz)}{r.transitoEta ? ` · ${fmtFechaCorta(r.transitoEta)}` : ''}</Pill>
-        : dash),
-      renderTotal: (v) => fmtInt(v),
-    },
-    {
-      key: 'coberturaDias', label: 'Días', width: 70, sort: true,
+      key: 'coberturaDias', label: 'Días', width: 68, sort: true,
       render: (r) => {
         if (enriqueciendo) return <span style={{ color: theme.textSubtle || theme.textMuted }}>…</span>;
         if (!r.tieneStock) return r.demandaMes > 0 ? <Pill tone="red" size="xs">Agotado</Pill> : dash;
-        if (r.coberturaDias == null) return <Pill tone="gray" size="xs" title="Sin demanda ERP en 3 meses cerrados">∞</Pill>;
+        if (r.coberturaDias == null) return <Pill tone="gray" size="xs" title="Sin venta en 3 meses cerrados">∞</Pill>;
         return <Pill tone={tonoCobertura(r.coberturaDias, true)} size="xs">{fmtInt(r.coberturaDias)} d</Pill>;
       },
       renderTotal: (v) => (v == null ? '—' : `${fmtInt(v)} d`),
     },
-    ...(sensible ? [{ key: 'valor', label: 'Valor', width: 80, sort: true, bold: true, render: (r) => fmtCompact(r.valor), renderTotal: (v) => fmtCompact(v) }] : []),
   ];
-  const kpiActivo = (id) => (filtros.estado.size === 1 && filtros.estado.has(id) ? { borderColor: theme.accent } : undefined);
+
+  // Cifras de arriba: con el alcance completo mandan las medidas oficiales; con un CEDIS o «todos los almacenes», lo sumado.
+  const oficial = soloComerciales && cedisFiltro === 'TODOS' && med?.inv_actual != null;
+  const invValor = oficial ? med.inv_actual : resumen.valor;
+  const invPiezas = oficial ? (med.inv_actual_piezas ?? resumen.piezas) : resumen.piezas;
+  const dias = oficial && med.dias_inv != null ? Math.round(med.dias_inv) : (resumen.cobertura != null ? Math.round(resumen.cobertura) : null);
+  const hoy = new Date();
+  const estadoSel = filtros.estado.size === 1 ? [...filtros.estado][0] : null;
+  const tile = { background: 'rgba(120,120,128,0.12)', borderRadius: 22, padding: '13px 14px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 };
+  const tEti = { fontSize: 12, color: theme.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' };
+  const tNum = { fontFamily: TYPO.fontRounded || TYPO.fontDisplay, fontSize: 21, fontWeight: 700, lineHeight: 1.15, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' };
+  const tSub = { fontSize: 11.5, color: theme.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' };
+  const compartirMensaje = () => { setMenuCompartir(false); setCompartirSkus(filasTabla.slice(0, MAX_MENSAJE).map((r) => r.sku)); };
+  const opcion = { display: 'flex', alignItems: 'center', gap: 8, width: '100%', border: 0, background: 'transparent', color: theme.text, font: 'inherit', fontSize: 12.5, textAlign: 'left', padding: '8px 10px', borderRadius: 10, cursor: 'pointer' };
 
   return (
-    <div ref={rootRef} data-stagger data-cargando={enriqueciendo ? '1' : undefined} style={{ padding: '10px 6px', display: 'flex', flexDirection: 'column', gap: 10, background: theme.bg, color: theme.text, fontFamily: TYPO.fontText, minHeight: '100%' }}>
+    <SinLineasCtx.Provider value>
+    <div ref={rootRef} data-stagger data-cargando={enriqueciendo ? '1' : undefined} style={{ margin: '6px 4px', padding: 16, borderRadius: 28, display: 'flex', flexDirection: 'column', gap: 12, background: theme.surface, color: theme.text, fontFamily: TYPO.fontText }}>
       {/* Alcance */}
-      <div style={enCabecera ? { display: 'none' } : { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', padding: '0 2px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-          {!enCabecera && <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 9.5, textTransform: 'uppercase', letterSpacing: '0.09em', color: theme.textMuted, fontWeight: 600, whiteSpace: 'nowrap' }}>Dirección Comercial · Snapshot actual</span>}
-          {!enCabecera && enriqueciendo && <Pill tone="gray" size="xs" dot>cargando tránsito, lead time y demanda…</Pill>}
-        </div>
+      <div style={enCabecera ? { display: 'none' } : { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
         <ControlesCabecera>
         {/* El primer viaje sólo trae el universo de [Inv Actual]; el resto de almacenes se
             baja aquí, la primera vez que alguien los pide (useInventarioDatos.cargarTodas). */}
         <Segmented value={soloComerciales ? 'com' : 'todos'}
           onChange={(v) => { if (v !== 'com') cargarTodas(); setSoloComerciales(v === 'com'); }}
           options={[{ id: 'com', label: 'Sólo comerciales' }, { id: 'todos', label: cargandoTodas ? 'Todos los almacenes…' : 'Todos los almacenes' }]} />
-        {enCabecera && enriqueciendo && <Pill tone="gray" size="xs" dot>cargando tránsito, lead time y demanda…</Pill>}
+        {enriqueciendo && <Pill tone="gray" size="xs" dot>cargando tránsito y días…</Pill>}
         </ControlesCabecera>
+        <AccionesCabecera><ExportMenu titulo="Inventario" subtitulo={`${fmtInt(filasTabla.length)} SKUs · ${ALMACENES_GRID.length} almacenes`} excel={handleExport} pdf={{ ref: rootRef }} deshabilitado={exportando || filasTabla.length === 0} size="md" /></AccionesCabecera>
       </div>
 
-      {/* Hero narrativo */}
-      <Hero eyebrow={`Inventario Acteck · ${alcanceLabel}`} titulo={hero.titulo} sub={hero.sub}
-        stats={[
-          sensible
-            ? { k: 'Inv Actual', medida: tooltip('inv_actual'), monto: resumen.valor, sub: subHistorico || `${fmtInt(resumen.piezas)} pz a costo` }
-            : { k: 'Piezas', medida: tooltip('inv_actual', 'piezas'), v: fmtInt(resumen.piezas), sub: subHistorico || `${fmtInt(resumen.disponible)} disponibles` },
-          { k: 'SKUs con stock', v: fmtInt(resumen.conStock), sub: `de ${fmtInt(resumen.nSkus)} SKUs` },
-          // Apartado = inventario − disponible: comprometido a órdenes en curso, no vendible otra vez.
-          {
-            k: 'Apartado', medida: 'Apartado = inventario − disponible dentro de [Inv Actual]. Producto comprometido a órdenes en curso: no se puede volver a vender.',
-            ...(sensible ? { monto: resumen.valorReservado } : { v: fmtInt(resumen.reservado) }),
-            sub: sensible ? `${fmtInt(resumen.reservado)} pz · ${resumen.pctReservado.toFixed(1)}% del inventario` : `pz · ${resumen.pctReservado.toFixed(1)}% del inventario`,
-            color: resumen.pctReservado > 20 ? theme.orange : undefined,
-          },
-          soloComerciales && cedisFiltro === 'TODOS' && med?.dias_inv != null
-            ? { k: 'Días de Inv', medida: tooltip('dias_inv'), v: `${fmtInt(Math.round(med.dias_inv))} d`, sub: `Inv Actual / CV 3 meses × 90`, color: med.dias_inv > 120 ? theme.orange : med.dias_inv < 30 ? theme.red : theme.green }
-            : { k: 'Cobertura SKU', medida: 'Cobertura por SKU · piezas / (demanda ERP 3 meses cerrados / 30). NO es la medida Dias de Inv del director (esa es en pesos a costo).', v: resumen.cobertura != null ? `${fmtInt(resumen.cobertura)} d` : enriqueciendo ? '…' : '—', sub: 'ritmo ERP · 3 meses · piezas', color: resumen.cobertura != null ? colorTono[tonoCob] : undefined },
-        ]}>
-        <div style={{ marginTop: 8 }}><FrescuraPill pantalla="inventarioGlobal" inverso /></div>
-      </Hero>
-
-      {/* KPI cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8 }}>
-        <KpiCard eyebrow="Agotados" badge={{ tone: resumen.agotados > 0 ? 'red' : 'green', l: resumen.agotados > 0 ? 'Con demanda' : 'OK' }}
-          big={fmtInt(resumen.agotados)} bigSmall="SKUs" bigColor={resumen.agotados > 0 ? theme.red : theme.text}
-          sub={resumen.agotados > 0 ? `${fmtInt(resumen.demandaPerdida)} pz/mes de demanda sin stock` : 'ningún SKU con demanda en cero'}
-          onClick={() => soloEstado('Agotado')} style={kpiActivo('Agotado')} />
-        <KpiCard eyebrow="En tránsito" badge={{ tone: 'blue', l: `${fmtInt(resumen.transitoPos)} PO${resumen.transitoPos === 1 ? '' : 's'}` }}
-          {...(sensible ? { monto: resumen.transitoValor } : { big: fmtInt(resumen.transitoPz) })} bigSmall={sensible ? `${fmtInt(resumen.transitoPz)} pz` : 'pz'}
-          sub={resumen.enTransito > 0 ? `${fmtInt(resumen.enTransito)} SKUs · próximo arribo ${fmtFechaCorta(resumen.transitoEta)}${resumen.riesgo > 0 ? ` · ${fmtInt(resumen.riesgo)} en riesgo` : ''}` : 'sin embarques pendientes'}
-          onClick={() => setFiltros((p) => ({ ...p, soloTransito: !p.soloTransito }))} style={filtros.soloTransito ? { borderColor: theme.accent } : undefined} />
-        <KpiCard eyebrow={`Sobre-stock > ${COBERTURA_SOBRESTOCK} días`} badge={{ tone: resumen.sobrestock > 0 ? 'orange' : 'green', l: resumen.sobrestock > 0 ? 'Inmovilizado' : 'OK' }}
-          big={fmtInt(resumen.sobrestock)} bigSmall="SKUs" bigColor={resumen.sobrestock > 0 ? theme.orange : theme.text}
-          sub={resumen.sobrestock > 0
-            ? (sensible ? <><Monto v={resumen.valorSobre} chico /> a costo · {resumen.valor > 0 ? ((resumen.valorSobre / resumen.valor) * 100).toFixed(0) : 0}% del valor</> : `${fmtInt(resumen.piezasSobre)} pz · ${resumen.piezas > 0 ? ((resumen.piezasSobre / resumen.piezas) * 100).toFixed(0) : 0}% de las piezas`)
-            : 'sin SKUs con exceso de cobertura'}
-          onClick={() => soloEstado('Sobre-stock')} style={kpiActivo('Sobre-stock')} />
-        <KpiCard eyebrow={`Cambio vs cierre de ${cambioMes.mesLabel}`} badge={cambioMes.valor == null ? { tone: 'gray', l: 'sin cierre' } : { tone: cambioMes.valor > 0 ? 'orange' : 'green', l: cambioMes.valor > 0 ? 'creció' : 'bajó' }}
-          big={cambioMes.valor == null ? '—' : sensible ? <Monto v={cambioMes.valor} signo /> : `${cambioMes.valor > 0 ? '+' : '−'}${fmtInt(Math.abs(cambioMes.valor))}`} bigSmall={cambioMes.pct == null ? '' : `${cambioMes.pct > 0 ? '+' : ''}${cambioMes.pct.toFixed(1)} %`}
-          bigColor={cambioMes.valor == null ? theme.textMuted : cambioMes.valor > 0 ? theme.orange : theme.green}
-          sub={cambioMes.fechaCierre ? `Inv Actual de hoy contra la foto del ${fmtFechaCorta(cambioMes.fechaCierre)}` : 'aún no hay foto del cierre del mes pasado'} />
-        <KpiCard eyebrow="Vueltas de inventario del año" medida={tooltip('vueltas_inv')} big={medidas?.vueltas_inv != null ? `${Number(medidas.vueltas_inv).toFixed(1)}×` : '—'}
-          sub="costo de venta del año entre el inventario promedio" />
-        <KpiCard eyebrow="Lead time" badge={{ tone: 'gray', l: `${fmtInt(resumen.nLt)} SKUs` }}
-          big={resumen.leadTime != null ? fmtDias(resumen.leadTime) : '—'} bigSmall="promedio"
-          sub={resumen.leadTime != null ? `${fmtInt(resumen.ltMin)}–${fmtInt(resumen.ltMax)} d de emisión a CEDIS · embarques concluidos` : 'sin historial de embarques'} />
+      {/* Cifras + inventario al cierre de mes, año vs año anterior */}
+      <div className="inv5-top" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 0.62fr) minmax(0, 1.6fr)', gap: 12 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
+          <div style={{ ...tile, flex: 1, background: theme.text, color: theme.bg, justifyContent: 'space-between', gap: 10 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+              <span style={{ ...tEti, color: 'inherit', opacity: 0.7 }} title={oficial ? tooltip('inv_actual') : undefined}>Inventario actual{cedisFiltro !== 'TODOS' ? ` · ${CEDIS_CORTO[cedisFiltro] || cedisFiltro}` : ''}</span>
+              <span style={{ ...tNum, fontSize: 30 }}>{sensible ? <MontoAuto v={invValor} /> : `${fmtInt(invPiezas)} pz`}</span>
+              <span style={{ ...tSub, color: 'inherit', opacity: 0.7 }}>{sensible ? `${fmtInt(invPiezas)} pz · ` : ''}{fmtInt(resumen.conStock)} SKUs con stock</span>
+            </div>
+            <FrescuraPill pantalla="inventarioGlobal" inverso />
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
+            <div style={tile} title={oficial ? tooltip('dias_inv') : 'Piezas entre la venta diaria de 3 meses cerrados'}>
+              <span style={tEti}>Días de inventario</span>
+              <span style={tNum}>{dias == null ? '—' : `${fmtInt(dias)} d`}</span>
+              <span style={tSub}>3 meses cerrados</span>
+            </div>
+            <div style={tile} title={tooltip('vueltas_inv')}>
+              <span style={tEti}>Vueltas del año</span>
+              <span style={tNum}>{medidas?.vueltas_inv != null ? `${Number(medidas.vueltas_inv).toFixed(1)}×` : '—'}</span>
+              <span style={tSub}>en el año</span>
+            </div>
+          </div>
+        </div>
+        <InventarioAnual anio={hoy.getFullYear()} mes={hoy.getMonth() + 1} medidas={med} foto={cvMes} sensible={sensible} />
       </div>
 
-      {/* Detalle principal · tabla SKU × almacén */}
-      <Panel titulo="SKUs por almacén" meta={`${fmtInt(filasTabla.length)} SKUs · click en una fila abre el desglose por almacén`}
-        padding={0}
-        acciones={<AccionesCabecera><ExportMenu titulo="Inventario" subtitulo={`${fmtInt(filasTabla.length)} SKUs · ${ALMACENES_GRID.length} almacenes`} excel={handleExport} pdf={{ ref: rootRef }} deshabilitado={exportando || filasTabla.length === 0} size="md" /></AccionesCabecera>}>
-        <div style={{ padding: '8px 12px', borderBottom: `1px solid ${theme.border}` }}>
+      {/* Composición (pay) y distribución + estatus, compactas */}
+      <div className="inv5-dos" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.25fr) minmax(0, 1fr)', gap: 12 }}>
+        <ComposicionPay mixes={mixes} sensible={sensible} />
+        <DistribucionCompacta porCedis={porCedis} conteos={{ agotados: resumen.agotados, criticos: resumen.criticos, sanos: resumen.sanos, sobrestock: resumen.sobrestock, transito: resumen.enTransito }}
+          cedisFiltro={cedisFiltro} onCedis={setCedisFiltro} estadoSel={estadoSel} onEstado={soloEstado}
+          soloTransito={filtros.soloTransito} onTransito={() => setFiltros((p) => ({ ...p, soloTransito: !p.soloTransito }))} sensible={sensible} />
+      </div>
+
+      {/* Detalle por SKU · lo último de la pantalla */}
+      <Panel titulo="Detalle por SKU" meta={`${fmtInt(filasTabla.length)} SKUs · piezas · tocar un SKU abre su desglose`} padding={0}>
+        <div style={{ padding: '8px 12px' }}>
           <Filtros
             grupos={gruposFiltro}
             toggles={[
@@ -473,8 +377,21 @@ function InventarioGlobalPantalla({ sensible }) {
             onLimpiar={limpiarFiltros}
             activos={nFiltrosActivos}
             resumen={`${fmtInt(filasTabla.length)} de ${fmtInt(skuRows.length)} SKUs`}
-            acciones={<Boton icon={FileSpreadsheet} onClick={() => setExcelCliente('tabla')} title="Excel de disponibilidad para mandar a un cliente, con los filtros de ahora">Excel para cliente</Boton>}
-            buscador={<BuscadorEntiende value={busqueda} onChange={setBusqueda} categorias={categorias} resultados={busqueda ? `${fmtInt(filasTabla.length)} SKUs` : null} placeholder={'Buscar: AC-9431, monitor 27", balam, mouse inalámbrico…'} width={400} />} />
+            acciones={(
+              <span style={{ position: 'relative', display: 'inline-flex' }}>
+                <Boton icon={Share2} primario onClick={() => setMenuCompartir((v) => !v)} disabled={!filasTabla.length} title="Comparte inventario disponible y lo que viene en tránsito de los SKUs filtrados">Compartir inventario y tránsito</Boton>
+                {menuCompartir && (
+                  <>
+                    <span onClick={() => setMenuCompartir(false)} style={{ position: 'fixed', inset: 0, zIndex: 40 }} />
+                    <span style={{ position: 'absolute', right: 0, top: 'calc(100% + 6px)', zIndex: 41, width: 250, padding: 6, borderRadius: 14, background: theme.surface, boxShadow: elevation(theme, 'flotante'), display: 'flex', flexDirection: 'column' }}>
+                      <button type="button" style={opcion} onClick={compartirMensaje}><MessageCircle size={14} />Mensaje{filasTabla.length > MAX_MENSAJE ? ` · primeros ${MAX_MENSAJE} SKUs` : ` · ${fmtInt(filasTabla.length)} SKUs`}</button>
+                      <button type="button" style={opcion} onClick={() => { setMenuCompartir(false); setExcelCliente(true); }}><FileSpreadsheet size={14} />Excel para cliente · {fmtInt(filasTabla.length)} SKUs</button>
+                    </span>
+                  </>
+                )}
+              </span>
+            )}
+            buscador={<BuscadorEntiende value={busqueda} onChange={setBusqueda} categorias={categorias} resultados={busqueda ? `${fmtInt(filasTabla.length)} SKUs` : null} placeholder={'Buscar: AC-9431, monitor 27", balam, mouse inalámbrico…'} width={360} />} />
         </div>
 
         <TablaCompacta
@@ -483,60 +400,25 @@ function InventarioGlobalPantalla({ sensible }) {
           rowKey={(r) => r.sku}
           orden={orden} onSort={onSort}
           totales={totales}
-          maxHeight="62vh"
-          vacio={enriqueciendo && filtros.estado.size ? 'Calculando cobertura y tránsito…' : 'Sin SKUs con estos filtros.'}
+          maxHeight="max(520px, calc(100dvh - 260px))"
+          vacio={enriqueciendo && filtros.estado.size ? 'Calculando días y tránsito…' : 'Sin SKUs con estos filtros.'}
           onRowClick={(r) => setSkuAbierto((s) => (s === r.sku ? null : r.sku))}
           expandidoKey={skuAbierto}
-          renderExpandido={(r) => <SkuDrillDown row={r} sensible={sensible} onCompartir={(sku) => setCompartirSkus([sku])} enCanasta={canasta.has(r.sku)} onToggleCanasta={toggleCanasta} />}
+          renderExpandido={(r) => <SkuDrillDown row={r} sensible={sensible} onCompartir={(sku) => setCompartirSkus([sku])} />}
         />
         {filasTabla.length > MAX_FILAS && (
           <div style={{ padding: '8px 12px', textAlign: 'center', fontSize: 11, color: theme.textMuted, fontVariantNumeric: 'tabular-nums' }}>
-            Mostrando {MAX_FILAS} de {fmtInt(filasTabla.length)} SKUs · usa el buscador o los filtros · el Excel exporta todos
+            Mostrando {MAX_FILAS} de {fmtInt(filasTabla.length)} SKUs · usa el buscador o los filtros · el Excel trae todos
           </div>
         )}
       </Panel>
 
-      {/* Próximos arribos (POs con ETA en 7/14/30 días, cruzados con la cobertura) */}
-      <ProximosArribos transito={transito} skuRows={skuRows} descripciones={descripciones} sensible={sensible}
-        onVerSku={(sku) => { setFiltros(FILTROS_VACIOS()); setBusqueda(sku); setSkuAbierto(sku); rootRef.current?.querySelector('input')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} />
+      <ExcelClienteHoja abierto={excelCliente} onClose={() => setExcelCliente(false)} origen="tabla" rows={filasTabla} />
 
-      {/* Inventario comprometido (apartado) y fuera de venta · dos cifras que no se veían */}
-      <ApartadoPanel skuRows={universo} sensible={sensible}
-        onVerSku={(sku) => { setFiltros(FILTROS_VACIOS()); setBusqueda(sku); setSkuAbierto(sku); }} />
-      <FueraDeVenta filas={filas} descripciones={descripciones} sensible={sensible} onAbrir={cargarTodas} />
-
-      {/* Inventario vs venta (cierres de mes) y composición · los dos bloques que sólo tenía el celular */}
-      <div className="rej-2-1" style={{ display: 'grid', gap: 10 }}>
-        <InventarioVsVentaPanel serie={serieInvVenta} sensible={sensible} />
-        <ComposicionPanel mixes={mixes} sensible={sensible} />
-      </div>
-
-      {/* Tendencia (histórico diario) */}
-      <HistoricoPanel historico={historico} demandaDia={resumen.demDia} sensible={sensible} />
-      <StockCierrePanel sensible={sensible} />
-
-      {/* Secundario */}
-      <ResumenSecundario porCedis={porCedis} porTipo={porTipo} kpis={kpis} insights={resumen} cedisFiltro={cedisFiltro} onCedis={setCedisFiltro} sensible={sensible} />
-
-      {/* Canasta flotante · por portal al body: dentro de la página (PageTransition usa transform) un
-          position:fixed se ancla al contenedor y la barra quedaba fuera de la vista. */}
-      {canasta.size > 0 && createPortal(
-        <div style={{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: 22, zIndex: 70, display: 'flex', alignItems: 'center', gap: 6, padding: '6px 6px 6px 14px', borderRadius: 999, background: theme.surface, border: `1px solid ${theme.border}`, boxShadow: elevation(theme, 'flotante'), fontFamily: TYPO.fontText, maxWidth: 'calc(100vw - 32px)' }}>
-          <ShoppingBasket size={14} style={{ color: theme.accent, flexShrink: 0 }} />
-          <span style={{ fontSize: 12.5, fontWeight: 600, whiteSpace: 'nowrap' }}>{fmtInt(canasta.size)} SKU{canasta.size === 1 ? '' : 's'} en la canasta</span>
-          <Boton icon={Share2} primario size="md" onClick={abrirCompartirCanasta}>Compartir</Boton>
-          <Boton icon={FileSpreadsheet} size="md" onClick={() => setExcelCliente('canasta')}>Excel para cliente</Boton>
-          <Boton icon={X} size="md" onClick={() => setCanasta(new Set())} title="Vaciar la canasta">Vaciar</Boton>
-        </div>,
-        document.body,
-      )}
-
-      <ExcelClienteHoja abierto={!!excelCliente} onClose={() => setExcelCliente(null)} origen={excelCliente || 'tabla'}
-        rows={excelCliente === 'canasta' ? [...canasta].map((k) => porSku.get(k)).filter(Boolean) : filasTabla} />
-
-      {/* Hoja compartir (1 SKU desde el drill o N desde la canasta) */}
+      {/* Hoja compartir (1 SKU desde el desglose o los filtrados desde el botón) */}
       <CompartirHoja abierto={!!compartirSkus} rows={filasCompartir} onClose={() => setCompartirSkus(null)}
-        onQuitar={(sku) => { setCompartirSkus((l) => (l || []).filter((s) => s !== sku)); setCanasta((prev) => { const n = new Set(prev); n.delete(sku); return n; }); }} />
+        onQuitar={(sku) => setCompartirSkus((l) => (l || []).filter((x) => x !== sku))} />
     </div>
+    </SinLineasCtx.Provider>
   );
 }

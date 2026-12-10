@@ -389,6 +389,11 @@ html[data-contenido="angosto"] .rej-cifras-v5 > :first-child, html[data-contenid
 /* Sell out v5: franja de ocho cuadros (protagonista de dos renglones). En angosto/medio el protagonista va arriba, a todo lo ancho. */
 html[data-contenido="angosto"] .rej-cifras-8 > :first-child, html[data-contenido="medio"] .rej-cifras-8 > :first-child { grid-row: auto !important; }
 
+/* Inventario v5: cifras + comparativo anual y composición + distribución; apilados cuando el contenido es angosto o medio. */
+html[data-contenido="angosto"] .inv5-top, html[data-contenido="medio"] .inv5-top,
+html[data-contenido="angosto"] .inv5-dos, html[data-contenido="medio"] .inv5-dos { grid-template-columns: minmax(0, 1fr) !important; }
+html[data-contenido="angosto"] .inv-leyenda { grid-template-columns: minmax(0, 1fr) !important; }
+
 /* Drill de la cuenta en Sell out (v5): seis cifras + gráfica + dos listas en 12 columnas; en angosto/medio, de dos en dos. */
 html[data-contenido="angosto"] .rso-12, html[data-contenido="medio"] .rso-12 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 html[data-contenido="angosto"] .rso-12 > *, html[data-contenido="medio"] .rso-12 > * { grid-column: span 1 !important; }
