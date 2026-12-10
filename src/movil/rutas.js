@@ -20,7 +20,7 @@ const SellOutGlobal    = lazy(() => import('./pestanas/selloutGlobal/SellOutGlob
 const Equipo           = lazy(() => import('./pestanas/equipo/Equipo'));
 const Admin            = lazy(() => import('./pestanas/admin/Admin'));
 const TrackingM        = lazy(() => import('./pestanas/tracking/TrackingM'));   // 2026-10-05 · V2 compacta (consulta)
-const CobranzaGlobalM  = lazy(() => import('./pestanas/cobranza/CobranzaGlobalM')); // 2026-10-04
+const CobranzaGlobalM  = lazy(() => import('./pestanas/cobranza/CobranzaProximamenteM')); // cerrada por ahora (2026-12-09)
 const FichaOC          = lazy(() => import('./pestanas/tracking/FichaOC'));
 const PagosMovil       = lazy(() => import('./pestanas/pagos/Pagos'));
 const Proyectos        = lazy(() => import('./pestanas/Proyectos'));

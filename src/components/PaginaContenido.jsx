@@ -65,7 +65,7 @@ const ActualizacionDatos     = lazy(() => import('../modules/settings/Actualizac
 const Agenda                 = lazy(() => import('../modules/agenda5/Agenda5')); // V5 (2026-10-04); la V4 quedó archivada en src/_archivo/agenda-v4 (2026-10-05)
 const Ciudad                 = lazy(() => import('../modules/ciudad/Ciudad')); // Acteck Ciudad · three.js sólo aquí
 const BandejaAlertas         = lazy(() => import('./BandejaAlertas'));
-const CobranzaGlobal          = lazy(() => import('../modules/comercial/CobranzaGlobal')); // 2026-10-04
+const Proximamente            = lazy(() => import('./Proximamente')); // Cobranza cerrada por ahora (2026-12-09); CobranzaGlobal.jsx sigue en el repo
 
 function ResumenCuentas() {
   return React.createElement('div', { className: 'p-8' },
@@ -211,7 +211,7 @@ export default function PaginaContenido({
       {pagina === 'pagos' && !clienteKey && <PagosUnificados clienteKey={pagosCliente} extra={extra} />}
       {pagina === 'cobranzaGlobal' && (
         puedeVerPestanaGlobal(perfil, 'cobranza_global')
-          ? (<CobranzaGlobal onNavegar={onNavegar} />)
+          ? <Proximamente />
           : <SinAcceso motivo="No tienes acceso a Cobranza." />
       )}
       {pagina === 'forecastClientes' && (

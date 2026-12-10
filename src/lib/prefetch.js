@@ -60,7 +60,6 @@ const GLOBALES = {
   sellIn:            [() => import('../modules/comercial/SellOutGlobal'), () => import('../modules/comercial/VisionGeneral')],
   sellOut:           [() => import('../modules/comercial/SellInCliente'), () => import('../modules/comercial/VisionGeneral')],
   inventarioGlobal:  [() => import('../modules/comercial/TrackingPedidos'), () => import('../modules/comercial/ForecastClientesTab')],
-  cobranzaGlobal:    [() => import('../modules/comercial/PagosUnificados')],
   forecastClientes:  [() => import('../modules/comercial/PropuestasTab'), () => import('../modules/comercial/ProyectosAbasto')],
   forecastReservas:  [() => import('../modules/comercial/ForecastClientesTab'), () => import('../modules/comercial/InventarioGlobal')],
   resumenClientes:   [HOME_CLIENTE, () => import('../modules/comercial/AnalisisClientesGlobal')],
