@@ -30,7 +30,7 @@ export default function MiPropuesta({ cliente, propuestaLista, totalPropuesta, p
   const vacia = propuestaLista.length === 0;
   const mono = { fontFamily: TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums' };
   const [abierta, setAbierta] = useState(false);
-  const eyebrow = { fontFamily: TYPO.fontDisplay, fontSize: 9, fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', color: theme.textMuted };
+  const eyebrow = { fontFamily: TYPO.fontDisplay, fontSize: 11, fontWeight: 600, color: theme.textMuted };
   // Franja de una línea arriba del catálogo (2026-12-01, Fernando: «la tarjeta de catálogo hay que hacerla más grande»):
   // totales, avance del gap y acciones; las líneas se despliegan con «Ver líneas».
   if (compacta) {
@@ -60,7 +60,7 @@ export default function MiPropuesta({ cliente, propuestaLista, totalPropuesta, p
           </span>
         </div>
         {/* Cómo leer cada mes del catálogo (2026-12-07, Fernando: «ponlos en la tarjeta de mi propuesta para tener en mente»). */}
-        <div style={{ marginTop: 6, paddingTop: 6, borderTop: `1px solid ${theme.divider || theme.border}`, display: 'flex', gap: '2px 14px', flexWrap: 'wrap', alignItems: 'baseline', fontFamily: TYPO.fontText, fontSize: 10.5, color: theme.textMuted }}>
+        <div style={{ marginTop: 6, paddingTop: 6, borderTop: 0, display: 'flex', gap: '2px 14px', flexWrap: 'wrap', alignItems: 'baseline', fontFamily: TYPO.fontText, fontSize: 10.5, color: theme.textMuted }}>
           <span style={eyebrow}>En cada mes</span>
           <span><b style={{ ...mono, color: theme.text }}>120</b> vendió</span>
           <span><span style={mono}>45</span> inventario con el que arrancó el mes</span>
@@ -69,9 +69,9 @@ export default function MiPropuesta({ cliente, propuestaLista, totalPropuesta, p
           <span>barrita = qué tan surtido arrancó</span>
         </div>
         {abierta && !vacia && (
-          <div style={{ marginTop: 8, borderTop: `1px solid ${theme.border}`, maxHeight: 220, overflow: 'auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))', columnGap: 18 }}>
+          <div style={{ marginTop: 8, borderTop: 0, maxHeight: 220, overflow: 'auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))', columnGap: 18 }}>
             {propuestaLista.map((r) => (
-              <div key={r.sku} style={{ display: 'grid', gridTemplateColumns: '1fr auto auto auto', gap: 6, alignItems: 'center', padding: '4px 0', borderBottom: `1px solid ${theme.divider || theme.border}`, fontSize: 10.5 }}>
+              <div key={r.sku} style={{ display: 'grid', gridTemplateColumns: '1fr auto auto auto', gap: 6, alignItems: 'center', padding: '4px 0', borderBottom: 0, fontSize: 10.5 }}>
                 <div style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={r.descripcion}><span style={{ ...mono, fontWeight: 600, color: theme.text }}>{r.sku}</span> <span style={{ color: theme.textMuted }}>{r.descripcion}</span></div>
                 <CampoNumero alto={20} value={r.piezas} onChange={(n) => onEditar?.(r.sku, { piezas: n ?? 0 })} ancho={50} ariaLabel={`Piezas de ${r.sku}`} />
                 <div style={{ ...mono, color: theme.text, fontWeight: 600, minWidth: 64, textAlign: 'right' }}>{money((Number(r.piezas) || 0) * (Number(r.precio) || 0))}</div>
@@ -87,7 +87,7 @@ export default function MiPropuesta({ cliente, propuestaLista, totalPropuesta, p
   return (
     <Panel titulo="Mi propuesta" meta={`${cliente.label} · ${propuestaLista.length} SKU${propuestaLista.length === 1 ? '' : 's'}`}
       acciones={<IndicadorGuardado autosave={autosave} />} padding="12px 14px" style={{ position: 'sticky', top: 10 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', paddingBottom: 10, borderBottom: `1px solid ${theme.border}` }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', paddingBottom: 10, borderBottom: 0 }}>
         <div>
           <div style={eyebrow}>Total propuesta</div>
           <div style={{ ...mono, fontSize: 22, fontWeight: 600, letterSpacing: '-0.02em', color: vacia ? theme.textMuted : (theme.green || '#34C759'), marginTop: 3, lineHeight: 1 }}>{vacia ? '—' : money(totalPropuesta)}</div>
@@ -117,13 +117,13 @@ export default function MiPropuesta({ cliente, propuestaLista, totalPropuesta, p
         </div>
       )}
       {vacia ? (
-        <div style={{ margin: '12px 0', padding: '18px 12px', textAlign: 'center', color: theme.textMuted, fontSize: 11.5, border: `1px dashed ${theme.border}`, borderRadius: 10 }}>
+        <div style={{ margin: '12px 0', padding: '18px 12px', textAlign: 'center', color: theme.textMuted, fontSize: 11.5, background: 'rgba(120,120,128,0.12)', borderRadius: 14 }}>
           Marca SKUs de la tabla para armar tu propuesta.
         </div>
       ) : (
         <div style={{ maxHeight: 260, overflow: 'auto', margin: '8px 0 4px' }}>
           {propuestaLista.slice(0, 40).map((r) => (
-            <div key={r.sku} style={{ display: 'grid', gridTemplateColumns: onQuitar ? '1fr auto auto auto' : '1fr auto auto', gap: 6, alignItems: 'center', padding: '6px 0', borderBottom: `1px solid ${theme.divider || theme.border}`, fontSize: 10.5 }}>
+            <div key={r.sku} style={{ display: 'grid', gridTemplateColumns: onQuitar ? '1fr auto auto auto' : '1fr auto auto', gap: 6, alignItems: 'center', padding: '6px 0', borderBottom: 0, fontSize: 10.5 }}>
               <div style={{ minWidth: 0 }}>
                 <div style={{ ...mono, fontWeight: 600, color: theme.text }}>{r.sku}</div>
                 <div style={{ fontSize: 9.5, color: theme.textMuted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.descripcion}</div>
@@ -159,4 +159,4 @@ export default function MiPropuesta({ cliente, propuestaLista, totalPropuesta, p
   );
 }
 
-const pasoBtn = (theme) => ({ width: 22, height: 22, borderRadius: 999, border: `1px solid ${theme.border}`, background: theme.surface, color: theme.textMuted, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: 0 });
+const pasoBtn = (theme) => ({ width: 22, height: 22, borderRadius: 999, border: 0, background: 'rgba(120,120,128,0.24)', color: theme.textMuted, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: 0 });

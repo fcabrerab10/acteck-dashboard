@@ -54,7 +54,7 @@ export function DetallePropuesta({ p, ef = null, ocupado = false, onAbrir, onEli
   const borrador = p.estado === 'borrador';
   const tonoConv = ef?.pct == null ? 'gray' : ef.pct >= 60 ? 'green' : ef.pct >= 25 ? 'orange' : 'red';
   const mono = { fontFamily: TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums' };
-  const lbl = { fontFamily: TYPO.fontDisplay, fontSize: 9.5, textTransform: 'uppercase', letterSpacing: '0.08em', color: theme.textSubtle || theme.textMuted, fontWeight: 600 };
+  const lbl = { fontFamily: TYPO.fontDisplay, fontSize: 11, color: theme.textSubtle || theme.textMuted, fontWeight: 600 };
   const dato = (k, v, color) => (
     <div style={{ minWidth: 0 }}><div style={lbl}>{k}</div><div style={{ ...mono, fontSize: 14, fontWeight: 600, color: color || theme.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{v}</div></div>
   );
@@ -88,7 +88,7 @@ export function DetallePropuesta({ p, ef = null, ocupado = false, onAbrir, onEli
         </div>
 
         {ef && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingTop: 8, borderTop: `1px solid ${theme.divider || theme.border}` }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', paddingTop: 8, borderTop: 0 }}>
             <Pill tone={tonoConv} size="xs" dot>Convertido {ef.pct == null ? '—' : `${Math.round(ef.pct)} %`}</Pill>
             <span style={{ fontSize: 11, color: theme.textMuted, ...mono }}>{moneyCompact(ef.montoFact)} de {moneyCompact(ef.montoProp)} · {ef.skusConvertidos}/{ef.lineas.length} SKUs · ventana {ef.ventana.map((m) => `${MES_LABEL[m.mes - 1]} ${m.anio}`).join(' + ')}{ef.completa ? '' : ' (en curso)'}</span>
           </div>

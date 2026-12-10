@@ -7,7 +7,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Upload, Settings2, RefreshCw } from 'lucide-react';
 import { useTheme } from '../../../lib/themeContext';
-import { Hero, KpiCard, Panel, Segmented, Boton, Cargando, GraficaLineas } from '../../../components/kit';
+import { Panel, Segmented, Boton, Cargando, GraficaLineas } from '../../../components/kit';
+import { Recuadro, Cifras } from '../../../components/kit/EstiloV5';
 import { resumenPropuestas } from './resumen';
 import Monto from '../../../components/kit/Monto';
 import { moneyCompact, int, pct } from '../../../lib/format';
@@ -80,16 +81,18 @@ export default function Landing({ propuestas, efectividades, cargando, ocupado, 
 
   return (
     <div ref={refCont} data-stagger style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <Hero
-        eyebrow={`Dirección Comercial · Propuestas · ${MES_FULL[MES_ACTUAL.mes - 1]} ${MES_ACTUAL.anio}`}
-        titulo="Cierra el mes con una propuesta ganadora."
-        sub="Elige el cliente abajo y entras directo al armador con su inventario, precios y sell-out. Al exportar o compartir quedan enviadas; cuando el cliente factura, se cierran solas y ves cuánto se convirtió."
-        stats={[
-          { k: 'Este mes', v: int(delMes.length), sub: <><Monto v={totalMes} chico /> propuestos</> },
-          { k: 'Enviadas', v: int(porEstado.enviada + porEstado.cerrada), sub: `${int(porEstado.cerrada)} cerradas` },
-          { k: 'Convertido ⌀', v: convProm != null ? pct(convProm, 0) : '—', sub: conEf.length ? `${conEf.length} con ventana completa · 3 meses` : 'sin ventanas completas aún', color: convProm != null ? (convProm >= 60 ? (theme.green || '#34C759') : (theme.orange || '#FF9500')) : undefined },
-        ]}>
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
+      {/* Franja v5: lo que traían el hero y las cuatro tarjetas (tocar Borradores · Enviadas · Cerradas filtra la lista) */}
+      <Cifras cols={6} cifras={[
+        { pro: true, eti: `Propuestas · ${MES_FULL[MES_ACTUAL.mes - 1]} ${MES_ACTUAL.anio}`, v: int(delMes.length), chico: 'este mes', sub: <><Monto v={totalMes} chico /> propuestos · {int(porEstado.enviada + porEstado.cerrada)} enviadas en total</>,
+          nota: 'Elige el cliente abajo y entras directo al armador. Al exportar o compartir quedan enviadas; cuando el cliente factura, se cierran solas.' },
+        { eti: 'Borradores', badge: { l: 'en edición', tone: 'orange' }, v: int(porEstado.borrador), sub: 'se abren con un click para seguir armando', onClick: () => setFiltroEst('borrador') },
+        { eti: 'Enviadas', badge: { l: 'esperando OC', tone: 'blue' }, v: int(porEstado.enviada), sub: 'marcadas al exportar el Excel o compartir', onClick: () => setFiltroEst('enviada') },
+        { eti: 'Cerradas', badge: { l: 'facturaron', tone: 'green' }, v: int(porEstado.cerrada), sub: 'el cliente facturó ≥ 1 SKU en la ventana', onClick: () => setFiltroEst('cerrada') },
+        { eti: 'Conversión ⌀', v: convProm != null ? pct(convProm, 0) : '—', color: (convProm != null ? (convProm >= 60 ? (theme.green || '#34C759') : (theme.orange || '#FF9500')) : undefined), progress: convProm ?? undefined,
+          sub: conEf.length ? `${conEf.length} con ventana completa · 3 meses · Σ min(vendido, propuesto) / Σ propuesto` : 'sin ventanas completas aún' },
+      ]} />
+      <div>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           <Boton icon={Upload} onClick={() => importRef.current?.click()} title="Importa un Excel de propuesta (SKU, Descripción, Piezas, Precio) como borrador">Importar Excel</Boton>
           <Boton icon={Upload} onClick={() => spiffRef.current?.click()} title="Sube el Excel de SPIFFs (vigencia detectada del nombre: Spiff Q3 2026)">Excel de SPIFFs</Boton>
           <Boton icon={Settings2} onClick={onGestionarSpiffs} title="Editar SPIFFs cargados: monto, vigencia, agregar/quitar SKUs">Gestionar SPIFFs</Boton>
@@ -97,17 +100,10 @@ export default function Landing({ propuestas, efectividades, cargando, ocupado, 
           <input ref={importRef} type="file" accept=".xlsx,.xls" style={{ display: 'none' }} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onImportar(f); }} />
           <input ref={spiffRef} type="file" accept=".xlsx,.xls" style={{ display: 'none' }} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onSubirSpiffs(f); }} />
         </div>
-      </Hero>
+      </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
         {CLIENTES.map((c) => <TarjetaCliente key={c.key} c={c} kpi={kpisCli[c.key]} propuestas={propuestas} ocupado={ocupado} onNueva={onNueva} onContinuar={onAbrir} />)}
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 10 }}>
-        <KpiCard eyebrow="Borradores" badge={{ l: 'en edición', tone: 'orange' }} big={int(porEstado.borrador)} sub="se abren con un click para seguir armando" onClick={() => setFiltroEst('borrador')} />
-        <KpiCard eyebrow="Enviadas" badge={{ l: 'esperando OC', tone: 'blue' }} big={int(porEstado.enviada)} sub="marcadas al exportar el Excel o compartir" onClick={() => setFiltroEst('enviada')} />
-        <KpiCard eyebrow="Cerradas" badge={{ l: 'facturaron', tone: 'green' }} big={int(porEstado.cerrada)} sub="el cliente facturó ≥ 1 SKU en la ventana" onClick={() => setFiltroEst('cerrada')} />
-        <KpiCard eyebrow="Conversión ⌀" big={convProm != null ? pct(convProm, 0) : '—'} bigColor={convProm != null ? (convProm >= 60 ? (theme.green || '#34C759') : (theme.orange || '#FF9500')) : undefined} sub="Σ min(vendido, propuesto) / Σ propuesto · mes siguiente al envío" progress={convProm ?? undefined} />
       </div>
 
       {prop12 > 0 && (

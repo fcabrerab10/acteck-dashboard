@@ -15,6 +15,7 @@ import { useTheme } from '../../lib/themeContext';
 import { TYPO } from '../../lib/themeTokens';
 import SinAcceso from '../../components/SinAcceso';
 import { Cargando, Panel, Pill, Boton, toast } from '../../components/kit';
+import { Recuadro } from '../../components/kit/EstiloV5';
 import { usePerfil } from '../../lib/perfilContext';
 import { puedeVerPestanaGlobal, puedeVerSensible } from '../../lib/permisos';
 import { compartir } from '../../lib/whatsapp';
@@ -262,7 +263,7 @@ export default function PropuestasTab() {
   };
 
   const shell = (children) => (
-    <div style={{ minHeight: '100vh', background: theme.bg, color: theme.text, fontFamily: TYPO.fontText, padding: '10px 6px' }}>{children}</div>
+    <div style={{ minHeight: '100vh', background: theme.bg, color: theme.text, fontFamily: TYPO.fontText, padding: 0 }}><Recuadro>{children}</Recuadro></div>
   );
 
   if (!puedeVer) return <SinAcceso motivo="No tienes acceso a Propuestas." />;

@@ -10,7 +10,7 @@ import { usePerfil } from '../../../lib/perfilContext';
 import { puedeVerSensible } from '../../../lib/permisos';
 import { money, moneyCompact, int, pct, fechaCorta, hoyISO } from '../../../lib/format.js';
 import { Panel, Pill, Segmented, TablaCompacta, Boton, Cargando, AccionesCabecera, Monto, toast } from '../../../components/kit';
-import { Recuadro, Cifras, RELLENO } from './EstiloV5';
+import { Recuadro, Cifras, RELLENO } from '../../../components/kit/EstiloV5';
 import { usePcs, guardarCotizacion } from './datos';
 import { armarCotizaciones } from './cotizaciones.js';
 import { CotizacionesVista, ComponentesVista } from './VistasCotizaciones';

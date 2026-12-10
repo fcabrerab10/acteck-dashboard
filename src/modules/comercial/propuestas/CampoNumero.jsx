@@ -3,7 +3,8 @@
 // con `Number(e.target.value) || 0` en cada tecla: al borrar aparecía 0, no se podía dejar vacío y el
 // navegador metía flechas y validación. Aquí el texto vive en un estado local mientras se edita y se
 // confirma en cada cambio válido; al salir se normaliza y se muestra con separador de miles.
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
+import { SinLineasCtx } from '../../../components/kit/Panel';
 import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 
@@ -11,6 +12,7 @@ const fmt = (v, dec) => (v == null || v === '' || Number.isNaN(Number(v)) ? '' :
 
 export default function CampoNumero({ value, onChange, onEnter, decimales = 0, placeholder, ancho = 62, alto = 24, acento = false, invalido = false, title, ariaLabel, style, autoFocus, onBlur }) {
   const { theme } = useTheme();
+  const sinLineas = useContext(SinLineasCtx); // pantallas v5: relleno suave, el borde sólo marca foco o error
   const [foco, setFoco] = useState(false);
   const [texto, setTexto] = useState(() => (value == null || value === '' ? '' : String(value)));
   const ref = useRef(null);
@@ -30,6 +32,6 @@ export default function CampoNumero({ value, onChange, onEnter, decimales = 0, p
       onFocus={(e) => { setFoco(true); setTexto(value == null || value === '' ? '' : String(value)); requestAnimationFrame(() => e.target.select?.()); }}
       onChange={cambiar} onBlur={salir} onClick={(e) => e.stopPropagation()}
       onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); ref.current?.blur(); onEnter?.(e); } if (e.key === 'Escape') ref.current?.blur(); }}
-      style={{ width: ancho, height: alto, padding: '0 8px', textAlign: 'right', fontSize: 11.5, fontFamily: TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums', fontWeight: 600, background: theme.bg, border: `1px solid ${invalido ? (theme.red || '#FF3B30') : foco || acento ? (theme.accent || '#007AFF') : theme.border}`, borderRadius: 7, color: theme.text, outline: 'none', boxSizing: 'border-box', ...style }} />
+      style={{ width: ancho, height: alto, padding: '0 8px', textAlign: 'right', fontSize: 11.5, fontFamily: TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums', fontWeight: 600, background: sinLineas ? 'rgba(120,120,128,0.2)' : theme.bg, border: `1px solid ${invalido ? (theme.red || '#FF3B30') : foco || acento ? (theme.accent || '#007AFF') : (sinLineas ? 'transparent' : theme.border)}`, borderRadius: 7, color: theme.text, outline: 'none', boxSizing: 'border-box', ...style }} />
   );
 }

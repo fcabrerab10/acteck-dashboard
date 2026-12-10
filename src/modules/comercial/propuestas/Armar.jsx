@@ -7,7 +7,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Check, ExternalLink, RefreshCw } from 'lucide-react';
 import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
-import { Hero, Panel, Pill, Boton, TablaCompacta } from '../../../components/kit';
+import { Panel, Pill, Boton, TablaCompacta, Monto } from '../../../components/kit';
+import { Recuadro, Cifras } from '../../../components/kit/EstiloV5';
 import { money, moneyCompact, int, fechaCorta } from '../../../lib/format';
 import BuscadorEntiende from '../sellin/BuscadorEntiende';
 import { interpretarBusqueda } from '../../../lib/buscarSku';
@@ -282,26 +283,24 @@ export default function Armar({ cliente, contexto, skus, propuesta, setPropuesta
         <span style={{ width: 26, height: 26, borderRadius: 8, background: cliCol, color: '#FFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontFamily: TYPO.fontDisplay, fontWeight: 600, fontSize: 11 }}>{cliente.iniciales}</span>
         <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 14, fontWeight: 600, letterSpacing: '-0.02em', color: theme.text }}>Propuesta {cliente.label} ·</span>
         <input type="text" value={nombre || ''} onChange={(e) => setNombre?.(e.target.value)} placeholder="Nombre de la propuesta (obligatorio para enviar)" aria-label="Nombre de la propuesta"
-          style={{ height: 28, background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 8, padding: '0 10px', fontFamily: TYPO.fontDisplay, fontSize: 13, fontWeight: 600, letterSpacing: '-0.01em', color: accent, minWidth: 260, maxWidth: 340, outline: 'none' }} />
+          style={{ height: 28, background: 'rgba(120,120,128,0.18)', border: 0, borderRadius: 9, padding: '0 10px', fontFamily: TYPO.fontDisplay, fontSize: 13, fontWeight: 600, letterSpacing: '-0.01em', color: accent, minWidth: 260, maxWidth: 340, outline: 'none' }} />
         {folio && <Pill tone="gray" size="xs" title="Folio automático (referencia)">{folio}</Pill>}
       </div>
 
-      <Hero
-        eyebrow={`Dirección Comercial · Armador · ${MES_FULL[MES_ACTUAL.mes - 1]} ${MES_ACTUAL.anio}`}
-        titulo={`${int(skus.length)} SKUs disponibles · ${propuestaLista.length} en la propuesta.`}
-        sub={`Nada se marca solo. Ves la venta mes a mes, lo que tiene el cliente y los días que le duran contra su objetivo de ${objetivo} días; en gris, las piezas que le faltan para llegar. Tú decides cuánto.`}
-        stats={contexto ? [
-          { k: `Cuota ${MES_LABEL[MES_ACTUAL.mes - 1]}`, monto: contexto.cuota, sub: contexto.cuota > 0 ? 'meta del mes' : 'sin capturar' },
-          { k: 'Facturado', monto: contexto.facturado, sub: `${cuotaPct}% de la cuota` },
-          { k: 'Total propuesta', monto: totalPropuesta > 0 ? totalPropuesta : 0, sub: `${propuestaLista.length} SKUs · ${int(piezasTotal)} pz`, color: totalPropuesta > 0 ? (theme.green || '#34C759') : undefined },
-          { k: 'Días', v: `${contexto.diasRestantes}d`, sub: 'hasta corte' },
-        ] : []}>
-        {warnings.length > 0 && (
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
-            {warnings.map((w, i) => <PillHero key={i} tipo={w.tipo} title={`${w.msg} · Ir a Actualización de datos`} onClick={w.pagina ? () => irAlImportador(w.pagina) : undefined}>{w.titulo}</PillHero>)}
-          </div>
-        )}
-      </Hero>
+      <Cifras cols={5} cifras={[
+        { pro: true, eti: `Armador · ${int(skus.length)} SKUs disponibles · ${propuestaLista.length} en la propuesta`, v: <Monto v={totalPropuesta > 0 ? totalPropuesta : 0} />, sub: `${propuestaLista.length} SKUs · ${int(piezasTotal)} pz`,
+          nota: `Nada se marca solo. Ves la venta mes a mes, lo que tiene el cliente y los días que le duran contra su objetivo de ${objetivo} días; en gris, las piezas que le faltan para llegar.`,
+          extra: warnings.length > 0 ? (
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
+              {warnings.map((w, i) => <PillHero key={i} tipo={w.tipo} title={`${w.msg} · Ir a Actualización de datos`} onClick={w.pagina ? () => irAlImportador(w.pagina) : undefined}>{w.titulo}</PillHero>)}
+            </div>
+          ) : null },
+        ...(contexto ? [
+          { eti: `Cuota ${MES_LABEL[MES_ACTUAL.mes - 1]}`, v: <Monto v={contexto.cuota} />, sub: contexto.cuota > 0 ? 'meta del mes' : 'sin capturar' },
+          { eti: 'Facturado', v: <Monto v={contexto.facturado} />, sub: `${cuotaPct}% de la cuota` },
+          { eti: 'Días', v: `${contexto.diasRestantes}d`, sub: 'hasta corte' },
+        ] : []),
+      ]} />
 
       {/* Catálogo a todo lo ancho y más alto; «Mi propuesta» es una franja de una línea arriba (2026-12-01). */}
       <MiPropuesta compacta cliente={cliente} propuestaLista={propuestaLista} totalPropuesta={totalPropuesta} piezasTotal={piezasTotal}
@@ -311,7 +310,7 @@ export default function Armar({ cliente, contexto, skus, propuesta, setPropuesta
         <div ref={catalogoRef} style={{ minWidth: 0 }}>
         <Panel padding="0" titulo="Catálogo" meta={`${int(filtrados.length)} de ${int(skus.length)} SKUs · ${propuestaLista.length} seleccionados`}
           acciones={<BuscadorEntiende value={busqueda} onChange={setBusqueda} resultados={int(filtrados.length)} categorias={categorias} placeholder={'Buscar: AC-93, monitor 27", balam, mouse inalámbrico…'} width={380} />}>
-          <div style={{ padding: '8px 12px', borderBottom: `1px solid ${theme.border}` }}>
+          <div style={{ padding: '8px 12px', borderBottom: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
               <Filtros grupos={grupos} toggles={toggles} onToggle={toggleGrupo} onToggleFlag={toggleFlag} onLimpiar={limpiar} activos={nActivos(f) + (busqueda ? 1 : 0)} />
               {listasDisponibles.length > 0 && (

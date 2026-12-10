@@ -9,7 +9,8 @@ import React, { useMemo, useRef, useState } from 'react';
 import { Save, Share2, Copy, X, ArrowLeft, LayoutGrid } from 'lucide-react';
 import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
-import { Hero, KpiCard, Panel, Pill, Boton, TablaCompacta, toast } from '../../../components/kit';
+import { Panel, Pill, Boton, TablaCompacta, toast } from '../../../components/kit';
+import { Recuadro, Cifras } from '../../../components/kit/EstiloV5';
 import Monto, { MontoAuto } from '../../../components/kit/Monto';
 import ExportMenu from '../../../components/ExportMenu';
 import { money, moneyCompact, int, pct, fechaCorta } from '../../../lib/format';
@@ -151,13 +152,8 @@ export default function Revisar({ cliente, contexto, skus, propuesta, setPropues
   ];
   if (sensible) kpis.splice(2, 0, { eyebrow: 'Margen ⌀ vs costo', badge: { l: 'sensible', tone: 'purple' }, big: met.margenProm != null ? pct(met.margenProm, 1) : '—', bigColor: met.margenProm != null ? margenColor(met.margenProm) : undefined, sub: met.sinCosto > 0 ? `${met.sinCosto} SKU${met.sinCosto === 1 ? '' : 's'} sin costo cargado` : 'ponderado por el total de cada línea' });
 
-  const stats = [
-    { k: 'Descuento ⌀', v: met.descuentoProm != null ? pct(met.descuentoProm, 1) : '—', sub: 'vs Mayoreo AAA' },
-    ...(sensible ? [{ k: 'Margen ⌀', v: met.margenProm != null ? pct(met.margenProm, 1) : '—', sub: 'vs costo · sensible', color: met.margenProm != null ? margenColor(met.margenProm) : undefined }] : []),
-    { k: cierraGapPct != null ? 'Cierra gap' : 'Gap', v: cierraGapPct != null ? `${cierraGapPct}%` : 'cubierto', sub: cierraGapPct != null ? <>de <Monto v={gap} chico /></> : 'cuota del mes', color: cierraGapPct == null || cierraGapPct >= 100 ? green : orange },
-  ];
-  const campo = { height: 28, background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 8, padding: '0 10px', fontFamily: TYPO.fontDisplay, fontSize: 12.5, fontWeight: 600, letterSpacing: '-0.01em', color: theme.text, outline: 'none' };
-  const lbl = { fontFamily: TYPO.fontDisplay, fontSize: 9, fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', color: theme.textMuted };
+  const campo = { height: 28, background: 'rgba(120,120,128,0.18)', border: 0, borderRadius: 8, padding: '0 10px', fontFamily: TYPO.fontDisplay, fontSize: 12.5, fontWeight: 600, letterSpacing: '-0.01em', color: theme.text, outline: 'none' };
+  const lbl = { fontFamily: TYPO.fontDisplay, fontSize: 11, fontWeight: 600, color: theme.textMuted };
 
   return (
     <div ref={rootRef} data-stagger style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 4 }}>
@@ -192,21 +188,16 @@ export default function Revisar({ cliente, contexto, skus, propuesta, setPropues
         {!nombreOk && <div style={{ marginTop: 6, fontSize: 10.5, color: red }}>Escribe el nombre para poder exportar o compartir. El folio automático queda como referencia secundaria.</div>}
       </Panel>
 
-      <Hero
-        eyebrow={`Revisar propuesta · ${cliente.label} · ${MES_FULL[mes - 1]} ${anio} · vigencia al ${vigenciaTexto(vig)}`}
-        titulo={money(total)}
-        sub={<>
-          <strong style={{ fontWeight: 500 }}>{propuestaLista.length} SKUs · {int(piezas)} piezas.</strong>{' '}
-          {met.ahorroTotal > 0 && <>{moneyCompact(met.ahorroTotal)} de ahorro sobre Mayoreo AAA. </>}
-          {cierraGapPct != null ? <>Cierra el gap del mes en {cierraGapPct}%.</> : <>El gap del mes ya está cerrado.</>}
-          {' '}Se exportará como <b>Propuesta {cliente.label} {(nombre || 'Cierre').trim()} {MES_FULL[new Date().getMonth()]} {new Date().getFullYear()}.xlsx</b>.
-        </>}
-        stats={stats}
-      />
+      <Cifras cols={kpis.length + 2} cifras={[
+        { pro: true, eti: `Revisar propuesta · ${cliente.label} · ${MES_FULL[mes - 1]} ${anio} · vigencia al ${vigenciaTexto(vig)}`, v: money(total), sub: `${propuestaLista.length} SKUs · ${int(piezas)} piezas`,
+          nota: <>
+            {met.ahorroTotal > 0 && <>{moneyCompact(met.ahorroTotal)} de ahorro sobre Mayoreo AAA. </>}
+            {cierraGapPct != null ? <>Cierra el gap del mes en {cierraGapPct}%.</> : <>El gap del mes ya está cerrado.</>}
+            {' '}Se exportará como <b>Propuesta {cliente.label} {(nombre || 'Cierre').trim()} {MES_FULL[new Date().getMonth()]} {new Date().getFullYear()}.xlsx</b>.
+          </> },
+        ...kpis.map((k) => ({ eti: k.eyebrow, badge: k.badge, v: k.monto != null ? <Monto v={k.monto} /> : k.big, chico: k.bigSmall, color: k.bigColor, sub: k.sub, progress: k.progress })),
+      ]} />
 
-      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${kpis.length}, minmax(0, 1fr))`, gap: 8 }}>
-        {kpis.map((k) => <KpiCard key={k.eyebrow} {...k} />)}
-      </div>
 
       {distribucion.length > 1 && (
         <Panel titulo="Distribución del total por familia" meta={distribucion.some((g) => g.pct > 60) ? `${distribucion.find((g) => g.pct > 60).nombre} concentra ${distribucion.find((g) => g.pct > 60).pct.toFixed(0)}% — considera balancear` : undefined}>

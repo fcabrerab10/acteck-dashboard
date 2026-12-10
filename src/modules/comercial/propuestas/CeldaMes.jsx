@@ -19,7 +19,7 @@ export default function CeldaMes({ venta, inv, ritmo, actual = false, etiqueta =
   const g = !!etiqueta;
   return (
     <span title={tip} style={{ display: 'inline-flex', flexDirection: 'column', gap: g ? 2 : 1, minWidth: g ? 0 : apilada ? 30 : 44, flex: g ? 1 : undefined, verticalAlign: 'middle', fontFamily: TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums' }}>
-      {g && <span style={{ fontSize: 9, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: actual ? (theme.accent || '#007AFF') : theme.textMuted }}>{etiqueta}</span>}
+      {g && <span style={{ fontSize: 11, fontWeight: 600, color: actual ? (theme.accent || '#007AFF') : theme.textMuted }}>{etiqueta}</span>}
       <span style={{ display: 'flex', flexDirection: apilada ? 'column' : 'row', alignItems: apilada ? 'flex-end' : 'baseline', justifyContent: g ? 'flex-start' : 'flex-end', gap: apilada ? 0 : 4, lineHeight: 1.15 }}>
         <span style={{ fontSize: g ? 14 : undefined, fontWeight: c.venta ? 600 : 400, color: !c.venta ? tenue : actual ? (theme.accent || '#007AFF') : theme.text }}>{c.venta ? int(c.venta) : '—'}</span>
         {c.hay && <span style={{ fontSize: g ? 10.5 : 9, color: c.sin ? naranja : theme.textMuted, fontWeight: c.sin ? 600 : 400 }}>{int(c.ini)}{c.res ? <span style={{ color: verde, fontWeight: 600 }}>↑{int(c.max)}</span> : null}</span>}

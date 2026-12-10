@@ -7,7 +7,7 @@ import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { money, int, fechaCorta } from '../../../lib/format.js';
 import { Panel, Pill, TablaCompacta, Monto } from '../../../components/kit';
-import { Cifras, RELLENO } from './EstiloV5';
+import { Cifras, RELLENO } from '../../../components/kit/EstiloV5';
 import CampoNumero from '../propuestas/CampoNumero';
 import { ETAPAS_COT, IVA, armarCotizaciones, fraseCotizaciones, resumenCar } from './cotizaciones.js';
 

@@ -18,7 +18,7 @@ export default function TarjetaPropuesta({ p, ef, ocupado, onAbrir, onEliminar, 
   const col = clienteColor(theme, p.clienteKey);
   const est = estadoInfo(p.estado);
   const mono = { fontFamily: TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums' };
-  const lbl = { fontFamily: TYPO.fontDisplay, fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.08em', color: theme.textSubtle || theme.textMuted, fontWeight: 600 };
+  const lbl = { fontFamily: TYPO.fontDisplay, fontSize: 11, color: theme.textSubtle || theme.textMuted, fontWeight: 600 };
   const stop = (fn) => (e) => { e.stopPropagation(); fn?.(e); };
   const puedeAdjuntar = p.estado !== 'borrador';
   const tonoConv = ef?.pct == null ? 'gray' : ef.pct >= 60 ? 'green' : ef.pct >= 25 ? 'orange' : 'red';
@@ -59,7 +59,7 @@ export default function TarjetaPropuesta({ p, ef, ocupado, onAbrir, onEliminar, 
       </div>
 
       {ef && (
-        <div onClick={stop(() => setDetalle((v) => !v))} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 0', borderTop: `1px solid ${theme.divider || theme.border}` }}
+        <div onClick={stop(() => setDetalle((v) => !v))} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 0', borderTop: 0 }}
           title={`Ventana: ${ef.ventana.map((m) => `${MES_LABEL[m.mes - 1]} ${m.anio}`).join(' + ')}${ef.completa ? '' : ' (en curso)'} · ${ef.skusConvertidos} de ${ef.lineas.length} SKUs facturados`}>
           <Pill tone={tonoConv} size="xs" dot>Convertido {ef.pct == null ? '—' : `${Math.round(ef.pct)} %`}</Pill>
           <span style={{ fontSize: 10.5, color: theme.textMuted, ...mono }}><MontoAuto v={ef.montoFact} chico /> de <MontoAuto v={ef.montoProp} chico /> · {ef.skusConvertidos}/{ef.lineas.length} SKUs{ef.completa ? '' : ' · en curso'}</span>
@@ -94,7 +94,7 @@ export default function TarjetaPropuesta({ p, ef, ocupado, onAbrir, onEliminar, 
         )
       )}
 
-      <div onClick={(e) => e.stopPropagation()} style={{ marginTop: 10, paddingTop: 8, borderTop: `1px solid ${theme.border}`, display: 'flex', alignItems: 'center', gap: 6 }}>
+      <div onClick={(e) => e.stopPropagation()} style={{ marginTop: 10, paddingTop: 8, borderTop: 0, display: 'flex', alignItems: 'center', gap: 6 }}>
         <span style={{ fontSize: 10, color: theme.textMuted, ...mono }} title={p.folio ? `Folio ${p.folio}` : undefined}>{relativo(p.updatedAt || p.tstamp)}{p.folio ? ` · ${p.folio}` : ''}</span>
         <span style={{ marginLeft: 'auto', display: 'inline-flex', gap: 4 }}>
           <Boton icon={Copy} title="Crear un borrador nuevo con las mismas líneas y precios de lista vigentes" disabled={ocupado} onClick={() => onDuplicar?.(p)}>Duplicar</Boton>

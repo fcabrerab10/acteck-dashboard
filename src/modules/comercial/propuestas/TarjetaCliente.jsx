@@ -20,14 +20,14 @@ export default function TarjetaCliente({ c, kpi, propuestas, ocupado, onNueva, o
   const ult = propias[0] || null;
   const borrador = propias.find((p) => p.estado === 'borrador') || null;
   const est = ult ? estadoInfo(ult.estado) : null;
-  const lbl = { fontFamily: TYPO.fontDisplay, fontSize: 9, fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', color: theme.textMuted };
+  const lbl = { fontFamily: TYPO.fontDisplay, fontSize: 11, fontWeight: 600, color: theme.textMuted };
   const val = (color) => ({ fontFamily: TYPO.fontDisplay, fontSize: 16, fontWeight: 600, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums', marginTop: 2, color: color || theme.text });
   const stop = (fn) => (e) => { e.stopPropagation(); fn?.(); };
   return (
     <Panel elevable padding="0" style={{ cursor: 'pointer' }}>
       <div onClick={() => onNueva(c.key)} title={`Nueva propuesta para ${c.label}`}>
         <div style={{ height: 3, background: col, borderRadius: '12px 12px 0 0' }} />
-        <div style={{ padding: '14px 16px 10px', display: 'flex', alignItems: 'center', gap: 12, borderBottom: `1px solid ${theme.border}` }}>
+        <div style={{ padding: '14px 16px 10px', display: 'flex', alignItems: 'center', gap: 12, borderBottom: 0 }}>
           <span style={{ width: 40, height: 40, borderRadius: 11, background: col, color: '#FFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontFamily: TYPO.fontDisplay, fontWeight: 600, fontSize: 17, letterSpacing: '-0.02em' }}>{c.iniciales}</span>
           <div style={{ minWidth: 0 }}>
             <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 15, fontWeight: 600, letterSpacing: '-0.02em', color: theme.text }}>{c.label}</div>
@@ -45,7 +45,7 @@ export default function TarjetaCliente({ c, kpi, propuestas, ocupado, onNueva, o
           {ult ? <>Última: <Pill tone={est.tone} size="xs">{est.label}</Pill> {ult.nombre || 'Sin nombre'} · {ult.resumen?.skus || 0} SKUs · {relativo(ult.updatedAt || ult.tstamp)}</> : 'Sin propuestas previas'}
         </div>
       </div>
-      <div style={{ padding: '10px 16px 12px', borderTop: `1px solid ${theme.border}`, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+      <div style={{ padding: '10px 16px 12px', borderTop: 0, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
         <Boton primario size="md" disabled={ocupado} style={{ flex: '1 1 150px', justifyContent: 'center' }} onClick={stop(() => onNueva(c.key))}>Nueva propuesta <ArrowRight size={13} /></Boton>
         {borrador && (
           <Boton size="md" icon={Pencil} disabled={ocupado} title={`Retomar el borrador "${borrador.nombre || 'Sin nombre'}" (${relativo(borrador.updatedAt || borrador.tstamp)})`} onClick={stop(() => onContinuar(borrador))}
