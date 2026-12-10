@@ -31,6 +31,7 @@ import { Panel, Boton, Pill, Cargando, Segmented, toast, AccionesCabecera, Contr
 import { SinLineasCtx } from '../../components/kit/Panel';
 import { MontoAuto } from '../../components/kit/Monto';
 import { useTipoCambio } from '../../lib/tipoCambio';
+import TarjetaTipoCambio from '../../components/TarjetaTipoCambio';
 import { HojaLateral } from '../../components/perfil/comun';
 import Buscador from './sellin/Buscador';
 import { fmtInt } from './inventario/constantes';
@@ -116,7 +117,7 @@ function ForecastPantalla({ perfil, sensible }) {
   const [poAbierta, setPoAbierta] = useState(null);
   const navieraPor = useNavieraPorContenedor(!!poAbierta);
   // Montos en pesos al tipo de cambio del día (sin él, en dólares y se dice).
-  const { tc } = useTipoCambio();
+  const { tc, variacion: variacionTc } = useTipoCambio();
 
   // Borrador activo: el más reciente si no hay uno elegido (o si el elegido desapareció).
   useEffect(() => {
@@ -470,15 +471,15 @@ function ForecastPantalla({ perfil, sensible }) {
       {segmented}
 
       {/* En camino (única cifra de arriba que se usa) + Mi export */}
-      <div className="sop5-top" style={{ display: 'grid', gridTemplateColumns: puedeVerSol ? 'minmax(0, 2.6fr) minmax(0, 1fr)' : 'minmax(0, 1fr)', gap: 10 }}>
+      <div className="sop5-top" style={{ display: 'grid', gridTemplateColumns: `minmax(0, 2.3fr)${sensible ? ' minmax(0, 1.15fr)' : ''}${puedeVerSol ? ' minmax(0, 0.85fr)' : ''}`, gap: 10 }}>
         <div style={{ ...tile, background: theme.text, color: theme.bg, gap: 10 }}>
           <div className="sop5-camino" style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0, 1fr)', gap: '8px 26px', alignItems: 'center' }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-              <span style={{ ...tEti, ...sobre }}>En camino{sensible && tc ? ` · tipo de cambio ${tc.toFixed(2)}` : ''}</span>
+              <span style={{ ...tEti, ...sobre }}>En camino{sensible && tc ? ` · al tipo de cambio de hoy` : ''}</span>
               <span style={{ ...tNum, fontSize: 30 }}>{sensible ? <><MontoAuto v={enPesos(enCamino.usd)} />{mon}</> : `${fmtInt(enCamino.pz)} pz`}</span>
               <span style={{ ...tSub, ...sobre }}>{sensible ? `${fmtInt(enCamino.pz)} pz · ` : ''}{fmtInt(enCamino.pos)} POs · {fmtInt(enCamino.skus)} SKUs{sensible && tc ? ` · USD ${fmtInt(enCamino.usd)}` : ''}</span>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: `repeat(${Math.max(1, Math.min(4, enCamino.estatus.length))}, minmax(0, 1fr))`, gap: 8 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(104px, 1fr))', gap: 8 }}>
               {enCamino.estatus.slice(0, 4).map((e) => (
                 <div key={e.estatus} style={{ background: 'rgba(120,120,128,0.16)', borderRadius: 14, padding: '7px 10px', minWidth: 0 }}>
                   <div style={{ ...tEti, ...sobre, fontSize: 11, textTransform: 'capitalize' }}>{estatusCorto(e.estatus) || 'sin estatus'}</div>
@@ -502,6 +503,7 @@ function ForecastPantalla({ perfil, sensible }) {
             {!arribos.length && <span style={sobre}>Nada en camino en el Master Embarques.</span>}
           </div>
         </div>
+        {sensible && <TarjetaTipoCambio variacion={variacionTc} />}
         {puedeVerSol && (
           <div style={{ ...tile, justifyContent: 'space-between', gap: 8 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>

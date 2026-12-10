@@ -1,51 +1,56 @@
-// Tipo de cambio USD → MXN del día (2026-12-09, S&OP v5: «los montos en pesos al tipo de cambio del día»).
-// Se pide una vez al día a un servicio público sin llave (no se manda ningún dato del usuario ni del negocio) y se
-// guarda en localStorage; si el servicio no contesta se usa el último guardado y, si nunca hubo, queda en null
-// (la pantalla pinta dólares y lo dice). No es el FIX oficial de Banxico (ese pide token): es el de mercado del día.
-import { useEffect, useState } from 'react';
+// Tipo de cambio USD → MXN: el FIX oficial de Banxico (DOF) que el cron guarda cada día en la tabla `tipo_cambio`
+// (api/cron.js, dentro de generar-alertas; historia desde enero de 2025). Nada se pide a servicios externos desde
+// el navegador. useTipoCambio() → { tc, fecha, deHoy, rows, variacion } · tcEnFecha(rows, fecha) para históricos.
+import { useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from './supabase';
+import { cachedQuery } from './queries';
 
-const LLAVE = 'acteck_tc_usd_mxn_v1';
-const FUENTES = [
-  { url: 'https://open.er-api.com/v6/latest/USD', leer: (j) => j?.rates?.MXN },
-  { url: 'https://api.frankfurter.dev/v1/latest?base=USD&symbols=MXN', leer: (j) => j?.rates?.MXN },
-];
-const hoyIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+export const FUENTE_TC = 'FIX Banxico';
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-/** ¿Sirve como tipo de cambio? (número razonable para USD → MXN). */
-export const tcValido = (n) => Number.isFinite(Number(n)) && Number(n) > 5 && Number(n) < 100;
-
-export function leerGuardado(almacen = globalThis.localStorage) {
-  try {
-    const g = JSON.parse(almacen?.getItem(LLAVE) || 'null');
-    return g && tcValido(g.tc) ? g : null;
-  } catch { return null; }
+export async function fetchTipoCambio(dias = 760) {
+  const desde = iso(new Date(Date.now() - dias * 86400000));
+  const { data, error } = await cachedQuery(supabase.from('tipo_cambio').select('fecha,valor').gte('fecha', desde).order('fecha', { ascending: true }));
+  if (error) throw error;
+  return (data || []).map((r) => ({ fecha: r.fecha, valor: Number(r.valor) })).filter((r) => r.valor > 0);
 }
 
-let enVuelo = null;
-export async function pedirTipoCambio({ fetchFn = globalThis.fetch, almacen = globalThis.localStorage } = {}) {
-  for (const f of FUENTES) {
-    try {
-      const r = await fetchFn(f.url, { credentials: 'omit', referrerPolicy: 'no-referrer' });
-      if (!r.ok) continue;
-      const tc = Number(f.leer(await r.json()));
-      if (!tcValido(tc)) continue;
-      const g = { tc, fecha: hoyIso() };
-      try { almacen?.setItem(LLAVE, JSON.stringify(g)); } catch { /* sin almacenamiento */ }
-      return g;
-    } catch { /* siguiente fuente */ }
-  }
-  return null;
+/** TC vigente en una fecha: el último publicado en o antes de ella (rows en orden ascendente). */
+export function tcEnFecha(rows, fecha) {
+  const f = String(fecha).slice(0, 10);
+  let v = null;
+  for (const r of rows || []) { if (r.fecha <= f) v = r.valor; else break; }
+  return v;
 }
 
-/** { tc, fecha, deHoy } — tc null mientras no haya ninguno. */
+/**
+ * Variación del tipo de cambio (puro). rows asc → { hoy, fecha, contra: [{ id, label, valor, delta, pct }], min, max, serie }
+ * contra: día hábil anterior, hace 30 días, hace 90 días, inicio del año y hace un año. serie = últimos `dias`.
+ */
+export function variacionTc(rows, { dias = 365 } = {}) {
+  if (!rows || !rows.length) return null;
+  const ult = rows[rows.length - 1];
+  const d0 = new Date(`${ult.fecha}T12:00:00`);
+  const atras = (n) => iso(new Date(d0.getTime() - n * 86400000));
+  const refs = [
+    { id: 'ayer', label: 'día anterior', valor: rows.length > 1 ? rows[rows.length - 2].valor : null },
+    { id: 'd30', label: 'hace 30 días', valor: tcEnFecha(rows, atras(30)) },
+    { id: 'd90', label: 'hace 90 días', valor: tcEnFecha(rows, atras(90)) },
+    { id: 'anio', label: `inicio de ${d0.getFullYear()}`, valor: tcEnFecha(rows, `${d0.getFullYear()}-01-05`) },
+    { id: 'a1', label: 'hace un año', valor: tcEnFecha(rows, atras(365)) },
+  ];
+  const contra = refs.filter((r) => r.valor > 0).map((r) => ({ ...r, delta: ult.valor - r.valor, pct: (ult.valor - r.valor) / r.valor }));
+  const serie = rows.filter((r) => r.fecha >= atras(dias));
+  let min = serie[0], max = serie[0];
+  for (const r of serie) { if (r.valor < min.valor) min = r; if (r.valor > max.valor) max = r; }
+  return { hoy: ult.valor, fecha: ult.fecha, contra, min, max, serie };
+}
+
 export function useTipoCambio() {
-  const [g, setG] = useState(() => leerGuardado());
-  useEffect(() => {
-    if (g && g.fecha === hoyIso()) return undefined;
-    let vivo = true;
-    enVuelo = enVuelo || pedirTipoCambio().finally(() => { enVuelo = null; });
-    enVuelo.then((n) => { if (vivo && n) setG(n); });
-    return () => { vivo = false; };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  return { tc: g?.tc ?? null, fecha: g?.fecha ?? null, deHoy: !!g && g.fecha === hoyIso() };
+  const q = useQuery({ queryKey: ['tipo_cambio'], queryFn: () => fetchTipoCambio(), staleTime: 60 * 60 * 1000 });
+  const rows = q.data || [];
+  const variacion = useMemo(() => variacionTc(rows), [rows]);
+  const ult = rows.length ? rows[rows.length - 1] : null;
+  return { tc: ult?.valor ?? null, fecha: ult?.fecha ?? null, deHoy: !!ult && ult.fecha >= iso(new Date(Date.now() - 4 * 86400000)), rows, variacion, cargando: q.isLoading };
 }
