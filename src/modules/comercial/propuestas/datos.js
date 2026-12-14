@@ -76,7 +76,7 @@ export async function fetchCatalogo(clienteKey) {
 
   const [roadmapRes, invAckData, invCliRes, preciosRes, costosRes, selloutRows, factRes, cuotaRes, spiffsRes, transitoRes, invMesRows] = await Promise.all([
     // Roadmap + SKUs nuevos con forma de producto que ya tienen existencia o vienen en camino (2026-11-18).
-    supabase.from('v_skus_producto').select('sku,marca,familia,categoria,descripcion,rdmp').eq('activo', true).limit(5000),
+    supabase.from('v_skus_producto').select('sku,marca,familia,categoria,descripcion,rdmp,sort_order').eq('activo', true).order('sort_order', { ascending: true, nullsFirst: false }).limit(5000),
     invAckDataP,
     invCliQuery,
     // 9,653 filas: en una sola petición PostgREST corta en 5,000 y faltaban precios de media lista (2026-10-05) → paginado.
@@ -172,7 +172,7 @@ export async function fetchCatalogo(clienteKey) {
     base.indice = indiceDe(base);
     return base;
   });
-  rows.sort((a, b) => b.sellout90 - a.sellout90);
+  // El catálogo sale en el orden del roadmap (lo trae la consulta); Fernando, 2026-12-14. Antes: por sell out 90 d.
 
   const cuota = (cuotaRes.data || []).reduce((s, r) => s + (Number(r.cuota_min) || Number(r.cuota_ideal) || 0), 0);
   const facturado = (factRes?.data || []).reduce((t, r) => t + (Number(r.monto) || 0), 0);

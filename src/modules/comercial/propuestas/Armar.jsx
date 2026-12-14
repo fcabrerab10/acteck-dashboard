@@ -24,7 +24,7 @@ import MiPropuesta from './MiPropuesta';
 import { useDispositivo } from '../../../lib/dispositivo';
 
 const N = (v) => Number(v) || 0;
-const LIMITE = 300;
+const LIMITE = 2000;   // en orden del roadmap un tope de 300 dejaba fuera el final del roadmap; la tabla sólo monta las filas visibles
 const irAlImportador = (pagina = 'actualizacion') => window.dispatchEvent(new CustomEvent('acteck:navegar', { detail: { pagina } }));
 
 /** Pill sobre el Hero (fondo inverso): vidrio claro + punto de color según severidad; clic → importador. */
@@ -60,7 +60,7 @@ export default function Armar({ cliente, contexto, skus, propuesta, setPropuesta
     setPropuesta((prev) => { const next = { ...prev }; let n = 0; for (const sku of Object.keys(next)) { const meta = skus.find((r) => r.sku === sku); const p = meta?.precios?.[lista]; if (p != null) { next[sku] = { ...next[sku], listaSel: lista, precio: p }; n++; } } return n ? next : prev; });
   };
   const [f, setF] = useState(() => ({ ...FILTROS_VACIOS(), soloStock: true }));
-  const [orden, setOrden] = useState({ col: 'sellout90', dir: 'desc' });
+  const [orden, setOrden] = useState({ col: null, dir: 'desc' });   // sin columna = orden del roadmap
 
   // Referencia por SKU (no sugiere ni marca nada): ritmo que pesa lo reciente, días que le quedan y piezas para el objetivo.
   const objetivo = diasObjetivo(cliente.key);
