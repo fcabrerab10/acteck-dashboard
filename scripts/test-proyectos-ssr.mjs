@@ -101,7 +101,7 @@ test('la ruta móvil de forecastReservas apunta a la pantalla nueva', async () =
   assert.equal(destino({ pagina: 'forecastReservas', extra: { proyectoId: 'x' } }).key, 'proyectos-x');
 });
 
-test('la pantalla completa renderiza con datos sembrados (hero, KPIs, tablero y compras)', async () => {
+test('la pantalla completa renderiza con datos sembrados (franja, tablero con propuestas y compras)', async () => {
   const { ThemeProvider } = await vite.ssrLoadModule('/src/lib/themeContext.jsx');
   const { QueryClient, QueryClientProvider } = await vite.ssrLoadModule('/scripts/fixture-react-query.js');
   const { default: ProyectosAbasto } = await vite.ssrLoadModule('/src/modules/comercial/ProyectosAbasto.jsx');
@@ -113,6 +113,10 @@ test('la pantalla completa renderiza con datos sembrados (hero, KPIs, tablero y 
     proyectos: [{ id: 'p1', nombre: 'Licitación SEP', cliente: 'digitalife', anio, mes, probabilidad: 'confirmado', responsable: 'Fernando' }],
     lineas: [{ id: 'l1', proyecto_id: 'p1', sku: 'AC-123', piezas: 500, reservado: 0 }],
   });
+  // v5: las propuestas guardadas entran solas como ventas por cerrar.
+  client.setQueryData(['proyectos', 'propuestas'], [
+    { id: 'x1', folio: 'PRP-9999-001', cliente_key: 'pcel', estado: 'borrador', anio, mes, lineas: [{ sku: 'AC-123', piezas: 100, precio: 10 }] },
+  ]);
   client.setQueryData(['proyectos', 'abasto'], {
     inventario: [{ sku: 'AC-123', disponible: 200 }],
     transito: [], leadTimes: [{ sku: 'AC-123', dias_promedio: 90, supplier_principal: 'ACME' }],
@@ -124,8 +128,9 @@ test('la pantalla completa renderiza con datos sembrados (hero, KPIs, tablero y 
   assert.ok(html.includes('Licitación SEP'), 'la tarjeta del proyecto se pinta');
   assert.ok(html.includes('Qué falta comprar'), 'el panel lateral está montado');
   assert.ok(html.includes('AC-123'), 'el SKU faltante aparece en el panel');
-  assert.ok(/1 proyecto por 500 pz/.test(html), 'la frase del hero se arma');
-  assert.ok(/falta 1 SKU por comprar/.test(html), 'la frase dice qué falta comprar, en singular');
+  assert.ok(html.includes('PRP-9999-001'), 'la propuesta aparece en su mes');
+  assert.ok(/1 propuesta y 1 proyecto/.test(html), 'la franja cuenta propuestas y proyectos');
+  assert.ok(html.includes('Ver en S&amp;OP'), 'lo que falta se manda a ver al S&OP');
   assert.ok(!/NaN/.test(html), 'ningún NaN en la pantalla');
   assert.ok(!/undefined/.test(html), 'ningún "undefined" impreso');
 });

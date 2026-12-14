@@ -434,3 +434,58 @@ export function arribosProximos(res, transito = [], hoy = new Date()) {
   }
   return out.sort((a, b) => a.eta.localeCompare(b.eta));
 }
+
+// ─── Propuestas como demanda (v5 · 2026-12-14) ───
+// Una propuesta guardada en Propuestas cuenta aquí como una venta por cerrar de su mes, sin capturarla dos veces:
+// borrador y enviada = probable (Fernando: «todas las propuestas que hago las mando»); cerrada (ya se facturó) = entregado,
+// se ve en su mes pero ya no pide inventario. Sólo desde el mes en curso: un borrador viejo no cuenta.
+export const ID_PROPUESTA = 'prp:';
+export const esPropuesta = (p) => !!p?.esPropuesta || String(p?.id || '').startsWith(ID_PROPUESTA);
+
+export function propuestasComoProyectos(filas = [], hoy = new Date()) {
+  const desde = claveMes(hoy.getFullYear(), hoy.getMonth() + 1);
+  const proyectos = [], lineas = [];
+  for (const r of filas || []) {
+    const anio = N(r.anio), mes = N(r.mes);
+    if (!anio || !mes || claveMes(anio, mes) < desde) continue;
+    const ls = (Array.isArray(r.lineas) ? r.lineas : []).filter((l) => l?.sku && N(l.piezas) > 0);
+    if (!ls.length) continue;
+    const id = `${ID_PROPUESTA}${r.id}`;
+    const estado = String(r.estado || 'borrador').toLowerCase();
+    proyectos.push({
+      id, esPropuesta: true, propuestaId: r.id, folio: r.folio || null, estadoPropuesta: estado,
+      nombre: r.folio || r.nombre || 'Propuesta', cliente: r.cliente_key, anio, mes,
+      probabilidad: estado === 'cerrada' ? 'entregado' : 'probable', responsable: null, notas: null,
+    });
+    for (const l of ls) {
+      lineas.push({ id: `${id}:${l.sku}`, proyecto_id: id, sku: l.sku, piezas: N(l.piezas), reservado: 0, precio: N(l.precio) || null, lista: l.lista || null, descripcion: l.descripcion || null });
+    }
+  }
+  return { proyectos, lineas };
+}
+
+/** Faltantes por SKU (Map sku → compra sugerida) para que el S&OP los considere. */
+export function faltantesPorSku(res) {
+  return new Map((res?.comprasSugeridas || []).map((c) => [c.sku, c]));
+}
+
+/**
+ * S&OP: el sugerido de cada fila nunca queda debajo de lo que falta para proyectos y propuestas.
+ * Devuelve filas nuevas sólo donde cambia algo; `faltaProyecto` = { falta, mesLabel, limite, llegaTarde }.
+ */
+export function conFaltantesDeProyectos(filas = [], faltantes = null) {
+  if (!faltantes || !faltantes.size) return filas;
+  return filas.map((r) => {
+    const f = faltantes.get(r.sku);
+    if (!f) return r;
+    const base = N(r.sugerido);
+    const fila = { ...r, faltaProyecto: { falta: f.falta, mesLabel: f.mesLabel, limite: f.limite, llegaTarde: f.llegaTarde } };
+    if (f.falta > base) {
+      const ppc = N(r.piezasPorContenedor);
+      fila.sugeridoMotor = base;
+      fila.sugerido = f.falta;
+      fila.contenedoresSugeridos = ppc > 0 ? Math.ceil(f.falta / ppc) : N(r.contenedoresSugeridos);
+    }
+    return fila;
+  });
+}

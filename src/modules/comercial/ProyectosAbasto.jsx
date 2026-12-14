@@ -1,52 +1,37 @@
-// Proyectos y abasto (V3 · 2026-09-21) — sustituye a Forecast › Reservas.
+// Proyectos y forecast · v5 (2026-12-14). Fernando: «no la he usado; hazla más sencilla, que se comunique con Propuestas,
+// y si subo un proyecto que detecte si alcanza el inventario y, si no, que el S&OP lo considere; quita lo de exportar el
+// forecast del CRM».
 //
-// Un PROYECTO es una venta comprometida: cliente, mes y SKUs. La pantalla responde a una
-// sola pregunta — ¿alcanza lo que tengo (inventario + tránsito) para lo que ya prometí?—
-// y, si no alcanza, qué hay que comprar y antes de cuándo.
-//
-//   · Tablero          → una columna por mes (6), tarjetas arrastrables entre meses.
-//   · Matriz SKU × mes → el mismo dato visto por SKU, coloreado por cobertura.
-//   · Historial        → auditoría de quién cambió qué (auditoria_cambios).
-//
-// Todo el cálculo vive en proyectos/calculo.js (puro, con pruebas); aquí sólo va el layout,
-// el estado de la UI y las escrituras. Ver docs/PROYECTOS_ABASTO.md.
+// Una sola vista: lo que está POR CERRAR mes a mes. Entran solas las propuestas guardadas en Propuestas (borrador y
+// enviada = probable; facturada = cerrada) y los proyectos que se capturan aquí. Para cada uno se calcula si alcanza
+// el inventario disponible + el tránsito que llega a tiempo; lo que falta sale en «Qué falta comprar» y el sugerido
+// del S&OP lo toma solo (proyectos/calculo.js#conFaltantesDeProyectos). Fuera: Matriz SKU × mes, Historial y la vista
+// Forecast del CRM (sus archivos siguen en proyectos/ sin montar).
 import React, { useEffect, useCallback, useMemo, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useTheme } from '../../lib/themeContext';
 import { TYPO } from '../../lib/themeTokens';
 import { usePerfil } from '../../lib/perfilContext';
 import { puedeEditarPestanaGlobal } from '../../lib/permisos';
-import { int, moneyCompact } from '../../lib/format';
-import { Hero, KpiCard, Panel, Pill, Segmented, Boton, Cargando, toast, AccionesCabecera, ControlesCabecera, useEnCabecera } from '../../components/kit';
-import Monto from '../../components/kit/Monto';
+import { int } from '../../lib/format';
+import { Pill, Boton, Cargando, toast, AccionesCabecera, ControlesCabecera, useEnCabecera } from '../../components/kit';
+import { MontoAuto } from '../../components/kit/Monto';
+import { Recuadro, Cifras } from '../../components/kit/EstiloV5';
 import ExportMenu from '../../components/ExportMenu';
 import FrescuraPill from '../../components/FrescuraPill';
 import { exportarExcel } from '../../lib/exportar';
 import {
-  calcular, matriz as construirMatriz, tablero as construirTablero, detalleSku,
+  calcular, tablero as construirTablero, detalleSku, esPropuesta, ESTADOS_DEMANDA,
   mesesHorizonte, arribosDeTransito, CLIENTES, CLIENTE_LABEL, PROB_LABEL, claveMes,
 } from './proyectos/calculo';
-import { fraseHero, subHero, pctCorto, COLUMNAS_COMPRAS, COLUMNAS_PROYECTOS } from './proyectos/textos';
-import { useProyectos, useAbasto, useHistorialProyectos, crearProyecto, actualizarProyecto, eliminarProyecto, guardarLinea, eliminarLinea, mandarAlSop } from './proyectos/datos';
+import { pctCorto, COLUMNAS_COMPRAS, COLUMNAS_PROYECTOS } from './proyectos/textos';
+import { useDemanda, useAbasto, crearProyecto, actualizarProyecto, eliminarProyecto, guardarLinea, eliminarLinea } from './proyectos/datos';
 import Tablero from './proyectos/Tablero';
-import MatrizSkuMes from './proyectos/MatrizSkuMes';
 import QueFaltaComprar from './proyectos/QueFaltaComprar';
 import HojaProyecto from './proyectos/HojaProyecto';
 import HojaSku from './proyectos/HojaSku';
-import Historial from './proyectos/Historial';
-import Forecast from './proyectos/Forecast';
 
-const VISTAS = [
-  { id: 'tablero', label: 'Tablero' },
-  { id: 'matriz',  label: 'Matriz SKU × mes' },
-  { id: 'forecast', label: 'Forecast' },
-  { id: 'historial', label: 'Historial' },
-];
-const MEDIDAS = [
-  { id: 'necesidad', label: 'Necesidad' },
-  { id: 'faltante',  label: 'Faltante' },
-  { id: 'reservado', label: 'Reservado' },
-];
+const navegar = (detail) => window.dispatchEvent(new CustomEvent('acteck:navegar', { detail }));
 
 export default function ProyectosAbasto({ inicial = null }) {
   const { theme } = useTheme();
@@ -58,11 +43,7 @@ export default function ProyectosAbasto({ inicial = null }) {
   const horizonte = useMemo(() => mesesHorizonte(hoy, 6), [hoy]);
 
   // ── Estado de la UI ──
-  const [vista, setVista] = useState('tablero');
   const [clientes, setClientes] = useState(() => new Set());
-  const [soloConfirmados, setSoloConfirmados] = useState(false);
-  const [medida, setMedida] = useState('necesidad');
-  const [soloFaltante, setSoloFaltante] = useState(false);
   const [hojaProyecto, setHojaProyecto] = useState(null);   // { proyecto } | { nuevo:true, mesClave }
   // Una alerta de arribo (meta.proyecto_id) abre directo la hoja del proyecto.
   useEffect(() => { if (inicial?.proyectoId) setHojaProyecto({ proyectoId: inicial.proyectoId }); }, [inicial?.proyectoId]);
@@ -70,9 +51,8 @@ export default function ProyectosAbasto({ inicial = null }) {
   const [ocupado, setOcupado] = useState(false);
 
   // ── Datos ──
-  const pr = useProyectos();
+  const pr = useDemanda();
   const ab = useAbasto();
-  const hist = useHistorialProyectos({ enabled: vista === 'historial' });
 
   const stock = useMemo(() => {
     const m = new Map();
@@ -90,11 +70,10 @@ export default function ProyectosAbasto({ inicial = null }) {
     leadProveedor: ab.data?.leadProveedor || [],
     descripciones: ab.data?.descripciones || null,
     meses: horizonte, hoy,
-    filtros: { clientes: clientes.size ? [...clientes] : null, soloConfirmados },
-  }), [pr.data, ab.data, horizonte, hoy, clientes, soloConfirmados]);
+    filtros: { clientes: clientes.size ? [...clientes] : null },
+  }), [pr.data, ab.data, horizonte, hoy, clientes]);
 
   const columnas = useMemo(() => construirTablero(res), [res]);
-  const filasMatriz = useMemo(() => construirMatriz(res, { medida, soloFaltante }), [res, medida, soloFaltante]);
   const proyectoAbierto = useMemo(
     () => (hojaProyecto?.proyectoId ? res.porProyecto.find((p) => p.id === hojaProyecto.proyectoId) || null : null),
     [hojaProyecto, res],
@@ -130,18 +109,9 @@ export default function ProyectosAbasto({ inicial = null }) {
     }
   }, 'Piezas con respaldo marcadas como reservadas');
 
-  const pedirCompra = (compras) => conError(async () => {
-    const r = await mandarAlSop(compras, perfil);
-    if (!r.ok) { toast.error(r.motivo); return null; }
-    toast.ok(r.agregadas
-      ? `${r.agregadas} SKU${r.agregadas === 1 ? '' : 's'} en el borrador de solicitud de compra (S&OP)${r.repetidas ? ` · ${r.repetidas} ya estaban` : ''}`
-      : 'Esos SKUs ya estaban en el borrador de solicitud');
-    return r;
-  });
-
   const excelCompras = async () => {
     await exportarExcel({
-      titulo: 'Proyectos y abasto',
+      titulo: 'Proyectos y forecast',
       hojas: [
         { nombre: 'Qué falta comprar', columnas: COLUMNAS_COMPRAS, filas: res.comprasSugeridas },
         {
@@ -161,113 +131,94 @@ export default function ProyectosAbasto({ inicial = null }) {
   if (cargando) return <Cargando pantalla="proyectos" />;
 
   const r = res.resumen;
-  const stats = [
-    { k: 'Proyectos', v: int(r.proyectos), sub: `${r.confirmados} confirmados` },
-    { k: 'Piezas', v: int(r.piezas), sub: 'comprometidas' },
-    { k: 'Cubierto', v: pctCorto(r.cubiertoPct), sub: 'inventario + tránsito' },
+  const abrir = (p) => (esPropuesta(p) ? navegar({ pagina: 'propuestas', clienteKey: p.cliente }) : setHojaProyecto({ proyectoId: p.id }));
+  const activos = res.porProyecto.filter((p) => ESTADOS_DEMANDA.includes(p.probabilidad));
+  const nPrp = activos.filter(esPropuesta).length, nProy = activos.length - nPrp;
+  const montoDe = (m) => columnas.find((c) => c.clave === m.clave)?.monto || 0;
+  const cuantosDe = (m) => { const n = (columnas.find((c) => c.clave === m.clave)?.proyectos || []).filter((p) => ESTADOS_DEMANDA.includes(p.probabilidad)).length; return n ? `${n} por cerrar` : 'nada todavía'; };
+  const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+  const rojo = theme.red || '#FF3B30', naranja = theme.orange || '#FF9500', verde = theme.green || '#34C759';
+  const cifras = [
+    { pro: true, eti: `Por cerrar · ${horizonte[0].label} a ${horizonte.at(-1).label}`, v: <MontoAuto v={r.monto || 0} />,
+      sub: `${plural(nPrp, 'propuesta', 'propuestas')} y ${plural(nProy, 'proyecto', 'proyectos')} · ${int(r.piezas)} pz`,
+      nota: r.sinPrecio ? `${plural(r.sinPrecio, 'línea', 'líneas')} sin precio no suman` : null,
+      extra: <div style={{ marginTop: 6 }}><FrescuraPill pantalla="proyectos" inverso /></div> },
+    { eti: horizonte[0].labelLargo || horizonte[0].label, v: <MontoAuto v={montoDe(horizonte[0])} />, sub: cuantosDe(horizonte[0]) },
+    { eti: horizonte[1].labelLargo || horizonte[1].label, v: <MontoAuto v={montoDe(horizonte[1])} />, sub: cuantosDe(horizonte[1]) },
+    { eti: 'Cubierto', v: pctCorto(r.cubiertoPct), progress: r.cubiertoPct ?? undefined, color: r.cubiertoPct == null ? undefined : r.cubiertoPct >= 99.5 ? verde : r.cubiertoPct >= 70 ? naranja : rojo, sub: 'inventario + tránsito a tiempo' },
+    { eti: 'Por comprar', v: int(r.skusPorComprar), chico: 'SKUs', color: r.vencidos ? rojo : undefined,
+      sub: r.skusPorComprar ? `${int(r.piezasPorComprar)} pz${r.vencidos ? ` · ${r.vencidos} ya vencido${r.vencidos === 1 ? '' : 's'}` : ''}` : 'alcanza para todo' },
   ];
+  const nuevoBtn = puedeEditar ? <Boton primario icon={Plus} onClick={() => setHojaProyecto({ nuevo: true, mesClave: horizonte[0].clave })}>Nuevo proyecto</Boton> : null;
 
   return (
-    <div ref={rootRef} data-stagger style={{ display: 'grid', gap: 12, fontFamily: TYPO.fontText }}>
-      <Hero
-        eyebrow="Proyectos y forecast · clientes propios"
-        titulo={fraseHero(r)}
-        sub={subHero(r)}
-        stats={stats}>
-        <div style={{ marginTop: 8 }}><FrescuraPill pantalla="proyectos" inverso /></div>
-      </Hero>
+    <div ref={rootRef} data-stagger>
+      <Recuadro>
+        <div style={{ display: 'grid', gap: 12 }}>
+          <div style={enCabecera ? { display: 'none' } : { display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <ControlesCabecera>
+              <span style={{ display: 'inline-flex', gap: 5 }}>
+                {CLIENTES.map((c) => {
+                  const on = clientes.has(c.key);
+                  return (
+                    <Pill key={c.key} tone={on ? 'blue' : 'gray'} dot
+                      onClick={() => setClientes((s) => { const n = new Set(s); n.has(c.key) ? n.delete(c.key) : n.add(c.key); return n; })}
+                      style={{ cursor: 'pointer' }}>{c.label}</Pill>
+                  );
+                })}
+              </span>
+            </ControlesCabecera>
+            <span style={{ flex: 1 }} />
+            <AccionesCabecera>
+              <ExportMenu titulo="Proyectos y forecast" subtitulo={`${activos.length} por cerrar · ${int(r.piezas)} pz`} excel={excelCompras} pdf={{ ref: rootRef }} />
+              {nuevoBtn}
+            </AccionesCabecera>
+          </div>
 
-      {/* KPIs */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: 10 }}>
-        <KpiCard eyebrow="Proyectos activos" big={int(r.proyectos)} bigSmall={r.enRiesgo ? `· ${r.enRiesgo} en riesgo` : null}
-          sub={`${r.confirmados} confirmados · ${horizonte[0].label}–${horizonte.at(-1).label}`} />
-        <KpiCard eyebrow="Monto comprometido" monto={r.monto || 0} bigSmall={r.montoMesActual ? <>· <Monto v={r.montoMesActual} chico /> este mes</> : null} sub={<>{int(r.piezas)} pz · <Monto v={r.montoConfirmado || 0} /> confirmado{r.sinPrecio ? ` · ${r.sinPrecio} línea${r.sinPrecio === 1 ? '' : 's'} sin precio` : ''}</>} />
-        <KpiCard eyebrow="% cubierto" big={pctCorto(r.cubiertoPct)} progress={r.cubiertoPct ?? 0}
-          sub="Inventario disponible + tránsito que llega a tiempo" />
-        <KpiCard eyebrow="SKUs por comprar" big={int(r.skusPorComprar)} bigSmall={r.piezasPorComprar ? `· ${int(r.piezasPorComprar)} pz` : null}
-          bigColor={r.vencidos ? (theme.red || '#FF3B30') : undefined}
-          sub={r.vencidos ? `${r.vencidos} ya pasaron su fecha límite` : r.limiteProximo ? `el más próximo vence pronto` : 'nada pendiente'} />
-      </div>
+          <Cifras cifras={cifras} cols={6} />
 
-      {/* Barra de control */}
-      <div style={enCabecera ? { display: 'none' } : { display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-        {!enCabecera && puedeEditar && <Boton primario icon={Plus} onClick={() => setHojaProyecto({ nuevo: true, mesClave: horizonte[0].clave })}>Nuevo proyecto</Boton>}
-        <ControlesCabecera>
-        <Segmented options={VISTAS} value={vista} onChange={setVista} />
-        <span style={{ display: 'inline-flex', gap: 5 }}>
-          {CLIENTES.map((c) => {
-            const on = clientes.has(c.key);
-            return (
-              <Pill key={c.key} tone={on ? 'blue' : 'gray'} dot
-                onClick={() => setClientes((s) => { const n = new Set(s); n.has(c.key) ? n.delete(c.key) : n.add(c.key); return n; })}
-                style={{ cursor: 'pointer' }}>{c.label}</Pill>
-            );
-          })}
-        </span>
-        <Pill tone={soloConfirmados ? 'green' : 'gray'} onClick={() => setSoloConfirmados((v) => !v)} style={{ cursor: 'pointer' }}>Sólo confirmados</Pill>
-        </ControlesCabecera>
-        <span style={{ flex: 1 }} />
-        <AccionesCabecera>
-        <ExportMenu titulo="Proyectos y abasto" subtitulo={`${r.proyectos} proyectos · ${int(r.piezas)} pz`} excel={excelCompras} pdf={{ ref: rootRef }} />
-        {enCabecera && puedeEditar && <Boton primario icon={Plus} onClick={() => setHojaProyecto({ nuevo: true, mesClave: horizonte[0].clave })}>Nuevo proyecto</Boton>}
-        </AccionesCabecera>
-      </div>
+          {/* El proyecto se captura y se edita aquí mismo, sin hoja lateral */}
+          <HojaProyecto enLinea
+            abierto={!!hojaProyecto}
+            proyecto={proyectoAbierto}
+            mesInicial={hojaProyecto?.mesClave}
+            horizonte={horizonte}
+            catalogoSkus={ab.data?.catalogoSkus || []}
+            precios={ab.data?.precios}
+            stock={stock} arribos={arribos}
+            puedeEditar={puedeEditar} guardando={ocupado}
+            onCerrar={() => setHojaProyecto(null)}
+            onCrear={(campos) => conError(async () => { const p = await crearProyecto(campos, perfil); setHojaProyecto(p?.id ? { proyectoId: p.id } : null); }, 'Proyecto creado')}
+            onActualizar={(id, campos) => conError(async () => { await actualizarProyecto(id, campos); }, 'Proyecto actualizado')}
+            onEliminar={(p) => { if (window.confirm(`¿Eliminar “${p.nombre}” y sus SKUs?`)) conError(async () => { await eliminarProyecto(p.id); setHojaProyecto(null); }, 'Proyecto eliminado'); }}
+            onGuardarLinea={(id, l) => conError(() => guardarLinea(id, l))}
+            onEliminarLinea={(id) => conError(() => eliminarLinea(id), 'SKU quitado')}
+            onReservarTodo={reservarTodo}
+            onPedirCompra={() => navegar({ pagina: 'forecastClientes' })}
+            onAbrirSku={(sku) => setSkuAbierto(sku)} />
 
-      {/* Contenido */}
-      {vista === 'tablero' && (
-        <div className="rej-angosta" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(280px, 340px)', gap: 12, alignItems: 'start' }}>
-          <Tablero columnas={columnas} puedeEditar={puedeEditar}
-            onAbrir={(p) => setHojaProyecto({ proyectoId: p.id })}
-            onMoverAMes={moverAMes} onMoverRelativo={moverRelativo}
-            onNuevo={(anio, mes) => setHojaProyecto({ nuevo: true, mesClave: claveMes(anio, mes) })} />
-          <QueFaltaComprar compras={res.comprasSugeridas} puedeEditar={puedeEditar} ocupado={ocupado}
-            onAbrirSku={setSkuAbierto} onMandarSop={() => pedirCompra(res.comprasSugeridas)} onExcel={excelCompras} />
+          <div className="rej-angosta" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(260px, 320px)', gap: 12, alignItems: 'start' }}>
+            <Tablero columnas={columnas} puedeEditar={puedeEditar}
+              onAbrir={abrir}
+              onMoverAMes={(id, anio, mes) => { if (!String(id).startsWith('prp:')) moverAMes(id, anio, mes); }} onMoverRelativo={moverRelativo}
+              onNuevo={(anio, mes) => setHojaProyecto({ nuevo: true, mesClave: claveMes(anio, mes) })} />
+            <QueFaltaComprar compras={res.comprasSugeridas} onAbrirSku={setSkuAbierto}
+              onAbrirSop={() => navegar({ pagina: 'forecastClientes' })} onExcel={excelCompras} />
+          </div>
+          <div style={{ fontSize: 11.5, color: theme.textMuted, fontFamily: TYPO.fontText, padding: '0 4px' }}>
+            Las propuestas llegan solas desde Propuestas (se abren allá); los proyectos se capturan aquí y se arrastran de un mes a otro.
+          </div>
         </div>
-      )}
-
-      {vista === 'matriz' && (
-        <Panel titulo="Matriz SKU × mes" meta={`${filasMatriz.length} SKU${filasMatriz.length === 1 ? '' : 's'} con demanda`} padding="0"
-          acciones={
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-              <Segmented options={MEDIDAS} value={medida} onChange={setMedida} />
-              <Pill tone={soloFaltante ? 'red' : 'gray'} onClick={() => setSoloFaltante((v) => !v)} style={{ cursor: 'pointer' }}>Sólo con faltante</Pill>
-            </span>
-          }>
-          <MatrizSkuMes filas={filasMatriz} horizonte={horizonte} medida={medida} onAbrirSku={setSkuAbierto} />
-        </Panel>
-      )}
-
-      {vista === 'forecast' && <Forecast yoId={perfil?.id || null} />}
-      {vista === 'historial' && <Historial filas={hist.data} cargando={hist.isLoading} />}
-
-      {/* Hojas laterales */}
-      <HojaProyecto
-        abierto={!!hojaProyecto}
-        proyecto={proyectoAbierto}
-        mesInicial={hojaProyecto?.mesClave}
-        horizonte={horizonte}
-        catalogoSkus={ab.data?.catalogoSkus || []}
-        precios={ab.data?.precios}
-        stock={stock} arribos={arribos}
-        puedeEditar={puedeEditar} guardando={ocupado}
-        onCerrar={() => setHojaProyecto(null)}
-        onCrear={(campos) => conError(async () => { await crearProyecto(campos, perfil); setHojaProyecto(null); }, 'Proyecto creado')}
-        onActualizar={(id, campos) => conError(async () => { await actualizarProyecto(id, campos); setHojaProyecto(null); }, 'Proyecto actualizado')}
-        onEliminar={(p) => { if (window.confirm(`¿Eliminar “${p.nombre}” y sus SKUs?`)) conError(async () => { await eliminarProyecto(p.id); setHojaProyecto(null); }, 'Proyecto eliminado'); }}
-        onGuardarLinea={(id, l) => conError(() => guardarLinea(id, l))}
-        onEliminarLinea={(id) => conError(() => eliminarLinea(id), 'SKU quitado')}
-        onReservarTodo={reservarTodo}
-        onPedirCompra={(p) => pedirCompra(res.comprasSugeridas.filter((c) => (p.faltantes || []).some((f) => f.sku === c.sku)))}
-        onAbrirSku={(sku) => setSkuAbierto(sku)} />
+      </Recuadro>
 
       <HojaSku
         abierto={!!skuAbierto}
         detalle={detalle}
         descripcion={ab.data?.descripciones?.get(skuAbierto) || null}
-        stock={stock} arribos={arribos} puedeEditar={puedeEditar}
+        stock={stock} arribos={arribos} puedeEditar={false}
         onCerrar={() => setSkuAbierto(null)}
-        onAbrirProyecto={(p) => { setSkuAbierto(null); setHojaProyecto({ proyectoId: p.id }); }}
-        onPedirCompra={pedirCompra} />
+        onAbrirProyecto={(p) => { setSkuAbierto(null); abrir(p); }}
+        onPedirCompra={() => navegar({ pagina: 'forecastClientes' })} />
     </div>
   );
 }

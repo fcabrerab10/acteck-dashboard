@@ -9,6 +9,7 @@ import { int, moneyCompact } from '../../../lib/format';
 import { MontoAuto } from '../../../components/kit/Monto';
 import { CLIENTE_LABEL, CLIENTES } from './calculo';
 import TarjetaProyecto from './TarjetaProyecto';
+import { RELLENO } from '../../../components/kit/EstiloV5';
 
 export default function Tablero({ columnas, onAbrir, onMoverAMes, onMoverRelativo, onNuevo, puedeEditar }) {
   const { theme } = useTheme();
@@ -23,7 +24,7 @@ export default function Tablero({ columnas, onAbrir, onMoverAMes, onMoverRelativ
   };
 
   return (
-    <div style={{ display: 'grid', gridAutoFlow: 'column', gridAutoColumns: 'minmax(210px, 1fr)', gap: 10, overflowX: 'auto', paddingBottom: 4 }}>
+    <div style={{ display: 'grid', gridAutoFlow: 'column', gridAutoColumns: 'minmax(0, 1fr)', gap: 8 }}>
       {columnas.map((col) => {
         const activa = sobre === col.clave;
         return (
@@ -32,20 +33,19 @@ export default function Tablero({ columnas, onAbrir, onMoverAMes, onMoverRelativ
             onDragLeave={() => setSobre((s) => (s === col.clave ? null : s))}
             onDrop={soltar(col)}
             style={{
-              background: activa ? (theme.surfaceHover || 'rgba(0,122,255,0.06)') : theme.surface,
-              border: `1px solid ${activa ? (theme.accent || '#007AFF') : theme.border}`,
-              borderRadius: 12, padding: 8, minHeight: 190, display: 'flex', flexDirection: 'column', gap: 8,
-              transition: `background ${DUR.state}ms ${EASE}, border-color ${DUR.state}ms ${EASE}`,
+              background: activa ? 'rgba(0,122,255,0.16)' : RELLENO,
+              borderRadius: 22, padding: 10, minHeight: 190, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8,
+              transition: `background ${DUR.state}ms ${EASE}`,
             }}>
             <header style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 6, padding: '2px 4px' }}>
-              <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 11.5, fontWeight: 600, letterSpacing: '-0.01em', color: theme.text }}>{col.label}</span>
+              <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 12, fontWeight: 500, color: theme.textMuted }}>{col.label}</span>
               <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 10, color: theme.textMuted, fontVariantNumeric: 'tabular-nums' }}>
                 {col.proyectos.length ? `${col.proyectos.length} · ${int(col.piezas)} pz` : '—'}
               </span>
             </header>
             {col.monto > 0 && (
               <div style={{ padding: '0 4px 2px' }} title={`Propuesto ${moneyCompact(col.montoPorProb?.prospecto || 0)} · probable ${moneyCompact(col.montoPorProb?.probable || 0)} · confirmado ${moneyCompact(col.montoPorProb?.confirmado || 0)}`}>
-                <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 17, fontWeight: 700, letterSpacing: '-0.02em', color: theme.text, fontVariantNumeric: 'tabular-nums', lineHeight: 1.1 }}><MontoAuto v={col.monto} /></div>
+                <div style={{ fontFamily: TYPO.fontRounded || TYPO.fontDisplay, fontSize: 17, fontWeight: 700, letterSpacing: '-0.02em', color: theme.text, fontVariantNumeric: 'tabular-nums', lineHeight: 1.1 }}><MontoAuto v={col.monto} /></div>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 3 }}>
                   {CLIENTES.filter((c) => col.montoPorCliente?.[c.key] > 0).map((c) => (
                     <span key={c.key} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 10, color: theme.textMuted, fontFamily: TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums' }}>
@@ -66,7 +66,7 @@ export default function Tablero({ columnas, onAbrir, onMoverAMes, onMoverRelativ
               <button type="button" onClick={() => onNuevo?.(col.anio, col.mes)}
                 style={{
                   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, width: '100%', padding: '7px 0',
-                  border: `1px dashed ${theme.border}`, borderRadius: 10, background: 'transparent', color: theme.textMuted,
+                  border: 0, borderRadius: 12, background: 'transparent', color: theme.textMuted,
                   fontFamily: TYPO.fontText, fontSize: 11.5, cursor: 'pointer',
                 }}>
                 <Plus size={12} /> Proyecto

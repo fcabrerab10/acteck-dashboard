@@ -37,6 +37,8 @@ import Buscador from './sellin/Buscador';
 import { fmtInt } from './inventario/constantes';
 import { compacto } from '../../lib/format';
 import { useForecastData } from './forecast/useForecastData';
+import { useFaltantesProyectos } from './proyectos/datos';
+import { conFaltantesDeProyectos } from './proyectos/calculo';
 import { useRoadmap } from '../../lib/queries';
 import { ordenarPorRoadmap } from '../../lib/ordenRoadmap';
 import { calcularForecast } from './forecast/calculo';
@@ -129,7 +131,7 @@ function ForecastPantalla({ perfil, sensible }) {
   }, [sol.borradores, borradorActivoId]);
 
   // ── Motor ──
-  const rowsAll = useMemo(() => {
+  const rowsMotor = useMemo(() => {
     if (data.loading) return [];
     const llave = data._estado, dia = new Date().toDateString();
     const visto = llave ? FILAS_VISTAS.get(llave) : null;
@@ -138,6 +140,9 @@ function ForecastPantalla({ perfil, sensible }) {
     if (llave) FILAS_VISTAS.set(llave, { dia, filas });
     return filas;
   }, [data]);
+  // Proyectos y propuestas (pestaña Proyectos y forecast): si el inventario y el tránsito no alcanzan, el sugerido lo considera.
+  const faltantesProy = useFaltantesProyectos({ inventario: data.inventario, transito: data.transito, leadTimes: data.leadTimes, listo: !data.loading });
+  const rowsAll = useMemo(() => conFaltantesDeProyectos(rowsMotor, faltantesProy), [rowsMotor, faltantesProy]);
   const metaBySku = useMemo(() => Object.fromEntries((data.metadata || []).map((r) => [r.sku, r])), [data.metadata]);
 
   // Arribos por PO (mismo agrupado que el celular) desde el tránsito que ya bajó la pantalla.

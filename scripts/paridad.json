@@ -121,6 +121,18 @@
       "estado": "hecho · 4.2.0"
     },
     {
+      "pantalla": "Proyectos y forecast",
+      "bloque": "Propuestas como ventas por cerrar en el mes a mes (v5) y aviso de si alcanza el inventario",
+      "falta": "movil",
+      "estado": "pendiente"
+    },
+    {
+      "pantalla": "Proyectos y forecast",
+      "bloque": "Forecast del CRM (captura, plantilla y lotes): fuera de la web en la v5; el celular lo conserva hasta rehacerlo",
+      "falta": "web",
+      "estado": "decision · Fernando 2026-12-14: quitar lo de exportar el forecast del CRM"
+    },
+    {
       "pantalla": "Tracking",
       "bloque": "Alta de pedidos (OC, desde factura, cotización)",
       "falta": "movil",

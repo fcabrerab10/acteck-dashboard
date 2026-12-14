@@ -9,14 +9,14 @@ import { Panel, Boton, Pill } from '../../../components/kit';
 import { int } from '../../../lib/format';
 import { fechaCortaISO } from './textos';
 
-export default function QueFaltaComprar({ compras, onAbrirSku, onMandarSop, onExcel, puedeEditar, ocupado }) {
+export default function QueFaltaComprar({ compras, onAbrirSku, onAbrirSop, onExcel }) {
   const { theme } = useTheme();
   const vencidas = compras.filter((c) => c.llegaTarde).length;
 
   return (
     <Panel titulo="Qué falta comprar" meta={compras.length ? `${compras.length} SKU${compras.length === 1 ? '' : 's'} · ${int(compras.reduce((s, c) => s + c.falta, 0))} pz` : 'nada pendiente'} padding="0">
       {vencidas > 0 && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '8px 12px', borderBottom: `1px solid ${theme.border}`, color: theme.red || '#FF3B30', fontFamily: TYPO.fontText, fontSize: 11 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '8px 12px', color: theme.red || '#FF3B30', fontFamily: TYPO.fontText, fontSize: 11 }}>
           <AlertTriangle size={13} />
           {vencidas} {vencidas === 1 ? 'SKU ya pasó' : 'SKUs ya pasaron'} su fecha límite: van a llegar tarde aunque se compren hoy.
         </div>
@@ -27,7 +27,7 @@ export default function QueFaltaComprar({ compras, onAbrirSku, onMandarSop, onEx
           <button key={c.sku} type="button" onClick={() => onAbrirSku?.(c.sku)}
             style={{
               display: 'flex', alignItems: 'center', gap: 10, width: '100%', textAlign: 'left', padding: '8px 12px',
-              border: 0, borderTop: i === 0 ? 0 : `1px solid ${theme.border}`, background: 'transparent', cursor: 'pointer', color: theme.text,
+              border: 0, background: 'transparent', cursor: 'pointer', color: theme.text,
             }}>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.sku}</div>
@@ -51,9 +51,10 @@ export default function QueFaltaComprar({ compras, onAbrirSku, onMandarSop, onEx
         )}
       </div>
 
-      <div style={{ display: 'flex', gap: 8, padding: '10px 12px', borderTop: `1px solid ${theme.border}` }}>
-        {puedeEditar && <Boton primario icon={ShoppingCart} onClick={onMandarSop} disabled={!compras.length || ocupado}>Mandar al S&OP</Boton>}
+      <div style={{ display: 'flex', gap: 8, padding: '10px 12px', alignItems: 'center', flexWrap: 'wrap' }}>
+        <Boton primario icon={ShoppingCart} onClick={onAbrirSop} disabled={!compras.length}>Ver en S&OP</Boton>
         <Boton icon={FileDown} onClick={onExcel} disabled={!compras.length}>Excel</Boton>
+        {compras.length > 0 && <span style={{ fontSize: 11, color: theme.textMuted, fontFamily: TYPO.fontText, flexBasis: '100%' }}>El S&OP ya lo considera: estas piezas entran solas en su sugerido.</span>}
       </div>
     </Panel>
   );

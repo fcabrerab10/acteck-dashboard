@@ -15,17 +15,19 @@ import PrecioPicker from '../propuestas/PrecioPicker';
 import CampoNumero from '../propuestas/CampoNumero';
 import { LISTA_POR_CLIENTE } from '../propuestas/constantes';
 import { money } from '../../../lib/format';
+import { RELLENO } from '../../../components/kit/EstiloV5';
 
 const OPC_CLIENTE = CLIENTES.map((c) => ({ id: c.key, label: c.label }));
 const OPC_PROB = PROBABILIDADES.map((p) => ({ id: p.id, label: p.label }));
 
 export default function HojaProyecto({
   abierto, proyecto, mesInicial, horizonte = [], catalogoSkus = [], stock, arribos, precios,
-  puedeEditar = false, guardando = false,
+  puedeEditar = false, guardando = false, enLinea = false,
   onCerrar, onCrear, onActualizar, onEliminar, onGuardarLinea, onEliminarLinea, onReservarTodo, onPedirCompra, onAbrirSku,
 }) {
   const { theme } = useTheme();
   const nuevo = !proyecto;
+  const raya = enLinea ? 'transparent' : theme.border; // v5: en línea va sin rayas
   const [campos, setCampos] = useState({});
   const [lineasNuevas, setLineasNuevas] = useState([]);   // sólo en alta
   const [busca, setBusca] = useState('');
@@ -99,11 +101,37 @@ export default function HojaProyecto({
 
   const lineas = nuevo ? lineasNuevas : (proyecto?.lineas || []);
 
-  return (
-    <HojaLateral abierto={abierto} onClose={onCerrar} theme={theme} ancho={560}
-      titulo={nuevo ? 'Nuevo proyecto' : proyecto?.nombre || 'Proyecto'}
-      sub={nuevo ? 'Una venta comprometida: cliente, mes, SKUs y precio.' : `${PROB_LABEL[proyecto?.probabilidad] || ''} · ${money(proyecto?.monto || 0)} · ${int(proyecto?.pz || 0)} pz · ${proyecto?.cubiertoPct == null ? '—' : `${Math.round(proyecto.cubiertoPct)} % cubierto`}`}
+  const tituloHoja = nuevo ? 'Nuevo proyecto' : proyecto?.nombre || 'Proyecto';
+  const subHoja = nuevo ? 'Una venta por cerrar: cliente, mes, SKUs y precio.' : `${PROB_LABEL[proyecto?.probabilidad] || ''} · ${money(proyecto?.monto || 0)} · ${int(proyecto?.pz || 0)} pz · ${proyecto?.cubiertoPct == null ? '—' : `${Math.round(proyecto.cubiertoPct)} % cubierto`}`;
+  // En línea (v5): un cuadro de relleno dentro de la pantalla, sin hoja lateral.
+  const envolver = (children) => (enLinea ? (
+    <div style={{ background: RELLENO, borderRadius: 22, padding: 14, fontFamily: TYPO.fontText }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 15, fontWeight: 600, color: theme.text }}>{tituloHoja}</div>
+          <div style={{ fontSize: 11.5, color: theme.textMuted }}>{subHoja}</div>
+          {!nuevo && proyecto?.pz > 0 && (
+            <div style={{ fontSize: 12, fontWeight: 600, marginTop: 3, color: proyecto.faltante > 0 ? (theme.red || '#FF3B30') : (theme.green || '#34C759') }}>
+              {proyecto.faltante > 0
+                ? `No alcanza: faltan ${int(proyecto.faltante)} pz en ${proyecto.faltantes?.length || 0} SKU${proyecto.faltantes?.length === 1 ? '' : 's'}. El S&OP ya lo considera en su sugerido.`
+                : 'Alcanza con el inventario disponible y lo que llega a tiempo.'}
+            </div>
+          )}
+        </div>
+        <Boton onClick={onCerrar}>Cerrar</Boton>
+      </div>
+      {children}
+    </div>
+  ) : (
+    <HojaLateral abierto={abierto} onClose={onCerrar} theme={theme} ancho={560} titulo={tituloHoja} sub={subHoja}
       acciones={!nuevo && <Pill tone={PROB_TONE[proyecto?.probabilidad] || 'gray'}>{PROB_LABEL[proyecto?.probabilidad]}</Pill>}>
+      {children}
+    </HojaLateral>
+  ));
+  if (enLinea && !abierto) return null;
+
+  return envolver(
+    <>
 
       <div style={{ display: 'grid', gap: 10, padding: '4px 4px 14px' }}>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
@@ -128,7 +156,7 @@ export default function HojaProyecto({
       </div>
 
       {/* ── SKUs ── */}
-      <div style={{ borderTop: `1px solid ${theme.border}`, paddingTop: 12 }}>
+      <div style={{ borderTop: `1px solid ${raya}`, paddingTop: 12 }}>
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 8, padding: '0 4px' }}>
           <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 12.5, fontWeight: 600, color: theme.text }}>SKUs del proyecto</span>
           <span style={{ fontSize: 10.5, color: theme.textMuted }}>{lineas.length} · {int(lineas.reduce((s, l) => s + Number(l.piezas || 0), 0))} pz · <strong style={{ color: theme.text, fontFamily: TYPO.fontDisplay }}>{money(lineas.reduce((s, l) => s + (Number(l.piezas) || 0) * (Number(l.precio) || 0), 0))}</strong></span>
@@ -166,7 +194,7 @@ export default function HojaProyecto({
           <thead>
             <tr>
               {['SKU', 'Pz', 'Precio', 'Monto', 'Disp. hoy', 'Llega', 'Falta', ''].map((h, i) => (
-                <th key={h + i} style={{ textAlign: i === 0 ? 'left' : i === 7 ? 'center' : 'right', padding: '4px 6px', fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.06em', color: theme.textMuted, borderBottom: `1px solid ${theme.border}` }}>{h}</th>
+                <th key={h + i} style={{ textAlign: i === 0 ? 'left' : i === 7 ? 'center' : 'right', padding: '4px 6px', fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.06em', color: theme.textMuted, borderBottom: `1px solid ${raya}` }}>{h}</th>
               ))}
             </tr>
           </thead>
@@ -179,31 +207,31 @@ export default function HojaProyecto({
               const falta = faltantePorSku.get(l.sku) || 0;
               return (
                 <tr key={l.id || l.sku}>
-                  <td style={{ padding: '5px 6px', borderBottom: `1px solid ${theme.border}`, maxWidth: 190 }}>
+                  <td style={{ padding: '5px 6px', borderBottom: `1px solid ${raya}`, maxWidth: 190 }}>
                     <button type="button" onClick={() => onAbrirSku?.(l.sku)}
                       style={{ border: 0, background: 'transparent', padding: 0, textAlign: 'left', cursor: 'pointer', color: theme.text, fontFamily: TYPO.fontDisplay, fontSize: 11.5, fontWeight: 600 }}>{l.sku}</button>
                     <div style={{ fontSize: 10, color: theme.textMuted, fontFamily: TYPO.fontText, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{l.descripcion || ''}</div>
                   </td>
-                  <td style={{ padding: '5px 6px', textAlign: 'right', borderBottom: `1px solid ${theme.border}`, fontVariantNumeric: 'tabular-nums' }}>
+                  <td style={{ padding: '5px 6px', textAlign: 'right', borderBottom: `1px solid ${raya}`, fontVariantNumeric: 'tabular-nums' }}>
                     {puedeEditar && !nuevo ? (
                       <Entrada tipo="number" min={0} valor={l.piezas}
                         onChange={(v) => onGuardarLinea?.(proyecto.id, { sku: l.sku, piezas: v, reservado: l.reservado })}
                         style={{ height: 24, width: 74, textAlign: 'right', fontSize: 11 }} />
                     ) : int(l.piezas)}
                   </td>
-                  <td style={{ padding: '5px 6px', textAlign: 'right', borderBottom: `1px solid ${theme.border}` }}>
+                  <td style={{ padding: '5px 6px', textAlign: 'right', borderBottom: `1px solid ${raya}` }}>
                     {puedeEditar ? (
                       <PrecioPicker r={{ precios: preciosDe(l.sku) }} val={{ listaSel: l.lista || (Number(l.precio) > 0 && !Object.values(preciosDe(l.sku)).includes(Number(l.precio)) ? '__custom' : ''), precio: Number(l.precio) || 0 }}
                         onChange={(patch) => { const v = { listaSel: patch.listaSel ?? l.lista, precio: patch.precio ?? l.precio }; if (nuevo) setLineasNuevas((ls) => ls.map((x) => (x.sku === l.sku ? { ...x, precio: v.precio, lista: v.listaSel } : x))); else onGuardarLinea?.(proyecto.id, { sku: l.sku, piezas: l.piezas, reservado: l.reservado, precio: v.precio, lista: v.listaSel }); }} />
                     ) : <span style={{ fontVariantNumeric: 'tabular-nums' }}>{Number(l.precio) > 0 ? money(l.precio) : '—'}</span>}
                   </td>
-                  <td style={{ padding: '5px 6px', textAlign: 'right', borderBottom: `1px solid ${theme.border}`, fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>{Number(l.precio) > 0 ? money((Number(l.piezas) || 0) * Number(l.precio)) : <span style={{ color: theme.orange || '#FF9500', fontWeight: 500 }}>sin precio</span>}</td>
-                  <td style={{ padding: '5px 6px', textAlign: 'right', borderBottom: `1px solid ${theme.border}`, fontVariantNumeric: 'tabular-nums', color: theme.textMuted }}>{int(disp)}</td>
-                  <td style={{ padding: '5px 6px', textAlign: 'right', borderBottom: `1px solid ${theme.border}`, fontVariantNumeric: 'tabular-nums', color: theme.textMuted }}>
+                  <td style={{ padding: '5px 6px', textAlign: 'right', borderBottom: `1px solid ${raya}`, fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>{Number(l.precio) > 0 ? money((Number(l.piezas) || 0) * Number(l.precio)) : <span style={{ color: theme.orange || '#FF9500', fontWeight: 500 }}>sin precio</span>}</td>
+                  <td style={{ padding: '5px 6px', textAlign: 'right', borderBottom: `1px solid ${raya}`, fontVariantNumeric: 'tabular-nums', color: theme.textMuted }}>{int(disp)}</td>
+                  <td style={{ padding: '5px 6px', textAlign: 'right', borderBottom: `1px solid ${raya}`, fontVariantNumeric: 'tabular-nums', color: theme.textMuted }}>
                     {prox ? <><span style={{ color: theme.text }}>{fechaCortaISO(prox.eta)}</span><div style={{ fontSize: 9.5 }}>{int(prox.cantidad)} pz{enCamino > prox.cantidad ? ` · ${int(enCamino)} en total` : ''}</div></> : (enCamino ? `${int(enCamino)} pz sin ETA` : '—')}
                   </td>
-                  <td style={{ padding: '5px 6px', textAlign: 'right', borderBottom: `1px solid ${theme.border}`, fontVariantNumeric: 'tabular-nums', color: falta > 0 ? (theme.red || '#FF3B30') : theme.textMuted }}>{falta > 0 ? int(falta) : '—'}</td>
-                  <td style={{ padding: '5px 6px', textAlign: 'center', borderBottom: `1px solid ${theme.border}` }}>
+                  <td style={{ padding: '5px 6px', textAlign: 'right', borderBottom: `1px solid ${raya}`, fontVariantNumeric: 'tabular-nums', color: falta > 0 ? (theme.red || '#FF3B30') : theme.textMuted }}>{falta > 0 ? int(falta) : '—'}</td>
+                  <td style={{ padding: '5px 6px', textAlign: 'center', borderBottom: `1px solid ${raya}` }}>
                     {puedeEditar && (
                       <button type="button" title="Quitar del proyecto"
                         onClick={() => (nuevo ? setLineasNuevas((ls) => ls.filter((x) => x.sku !== l.sku)) : onEliminarLinea?.(l.id))}
@@ -224,13 +252,13 @@ export default function HojaProyecto({
 
       {/* ── Acciones ── */}
       {!nuevo && puedeEditar && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14, paddingTop: 12, borderTop: `1px solid ${theme.border}` }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14, paddingTop: 12, borderTop: `1px solid ${raya}` }}>
           <Boton icon={PackageCheck} onClick={() => onReservarTodo?.(proyecto)} title="Marca como reservadas las piezas que ya tienen respaldo">Reservar</Boton>
-          <Boton icon={ShoppingCart} onClick={() => onPedirCompra?.(proyecto)} disabled={!proyecto.faltantes?.length}>Pedir compra</Boton>
+          <Boton icon={ShoppingCart} onClick={() => onPedirCompra?.(proyecto)} disabled={!proyecto.faltantes?.length}>Ver en S&OP</Boton>
           <span style={{ flex: 1 }} />
           <Boton peligro icon={Trash2} onClick={() => onEliminar?.(proyecto)}>Eliminar</Boton>
         </div>
       )}
-    </HojaLateral>
+    </>
   );
 }

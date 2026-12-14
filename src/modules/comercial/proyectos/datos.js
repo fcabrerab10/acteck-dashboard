@@ -5,7 +5,9 @@
 //     van con useQuery propio y se invalidan a mano después de cada escritura.
 //   · El abasto (inventario, tránsito, lead times, catálogo) es de sólo lectura y pesado:
 //     ahí sí se usa fetchAll de src/lib/queries.js (paginación paralela + cache 5 min).
+import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { calcular, propuestasComoProyectos, faltantesPorSku } from './calculo';
 import { hoyISO } from '../../../lib/format.js';
 import { supabase } from '../../../lib/supabase';
 import { queryClient } from '../../../lib/queryClient';
@@ -38,6 +40,42 @@ export function useProyectos() {
       return { proyectos: pr.data || [], lineas: ln.data || [] };
     },
   });
+}
+
+/** Propuestas guardadas desde el mes en curso (borrador · enviada · cerrada): cuentan como ventas por cerrar. */
+export function usePropuestasDemanda() {
+  return useQuery({
+    queryKey: [...KEY_PROYECTOS, 'propuestas'],
+    staleTime: 30 * 1000,
+    queryFn: async () => {
+      const hoy = new Date();
+      const { data, error } = await supabase.from('propuestas_borradores')
+        .select('id,folio,nombre,cliente_key,estado,anio,mes,lineas,enviada_at')
+        .gte('anio', hoy.getFullYear());
+      if (error) throw error;
+      return data || [];
+    },
+  });
+}
+
+/** Proyectos + propuestas como una sola demanda ({ proyectos, lineas }), objeto estable. */
+export function useDemanda() {
+  const pr = useProyectos();
+  const pp = usePropuestasDemanda();
+  const data = useMemo(() => {
+    const extra = propuestasComoProyectos(pp.data || []);
+    return { proyectos: [...(pr.data?.proyectos || []), ...extra.proyectos], lineas: [...(pr.data?.lineas || []), ...extra.lineas] };
+  }, [pr.data, pp.data]);
+  return { data, isLoading: pr.isLoading || pp.isLoading };
+}
+
+/** Para el S&OP: lo que falta por SKU para proyectos y propuestas, con el inventario y tránsito que ya bajó la pantalla. */
+export function useFaltantesProyectos({ inventario, transito, leadTimes, listo = true } = {}) {
+  const d = useDemanda();
+  return useMemo(() => {
+    if (!listo || d.isLoading || !d.data.proyectos.length) return null;
+    return faltantesPorSku(calcular({ proyectos: d.data.proyectos, lineas: d.data.lineas, inventario: inventario || [], transito: transito || [], leadTimes: leadTimes || [] }));
+  }, [listo, d.isLoading, d.data, inventario, transito, leadTimes]);
 }
 
 /** Inventario disponible, tránsito con ETA, lead times y descripciones de SKU. */

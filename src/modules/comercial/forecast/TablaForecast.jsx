@@ -50,6 +50,9 @@ export function SugeridoCompraCell({ r, enExport, cantidadEnExport, onAgregarSol
     if (crecPct > 0) parts.push(`+${crecPct}%${cap ? ' cap' : ''}`);
     parts.push(`3m${seg > 0 ? ` + ${seg}m seg` : ''}`);
     sub = parts.join(' · ');
+    // Proyectos y propuestas: cuando lo que falta para ellos manda sobre el sugerido del motor, se dice.
+    if (r.faltaProyecto && r.sugeridoMotor != null) sub = `proyecto · para ${r.faltaProyecto.mesLabel}`;
+    else if (r.faltaProyecto) sub = `${sub} · proyecto ${fmtInt(r.faltaProyecto.falta)}`;
   }
   const tieneNotas = critico || tendNeg || conc;
   return (
