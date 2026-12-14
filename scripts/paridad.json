@@ -122,7 +122,7 @@
     },
     {
       "pantalla": "Proyectos y forecast",
-      "bloque": "Botón «Mandar a Proyectos» en el armador, propuestas mandadas en el mes a mes (v5) y aviso de si alcanza el inventario",
+      "bloque": "Propuestas mandadas en el mes a mes de Proyectos (v5) y aviso de si alcanza el inventario (el botón «Mandar a Proyectos» ya está en los dos armadores)",
       "falta": "movil",
       "estado": "pendiente"
     },

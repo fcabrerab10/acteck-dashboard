@@ -32,6 +32,9 @@ import { CampoCantidad } from './SOPExport';
 import RevisarM from './propuestas/RevisarM';
 import { textoPropuesta } from '../../modules/comercial/propuestas/textos';
 import { compartir, copiar } from '../../lib/whatsapp';
+import { AProyectos } from '../../modules/comercial/propuestas/MiPropuesta';
+import { mandarAProyectos } from '../../modules/comercial/propuestas/recientes';
+import { invalidarPropuestasDemanda } from '../../modules/comercial/proyectos/datos';
 
 export const QK_PROPUESTAS = ['movil', 'propuestas'];
 export const TONO_ESTADO = { borrador: 'gray', enviada: 'blue', cerrada: 'green' };
@@ -94,6 +97,7 @@ export default function PropuestaEditor({ id, skusIniciales = null, clienteInici
   const [lista, setLista] = useState(LISTA_POR_CLIENTE[CLIENTES.some((c) => c.key === clienteInicial) ? clienteInicial : 'digitalife'] || LISTA_POR_CLIENTE.digitalife);
   const [lineas, setLineas] = useState(() => Object.fromEntries((skusIniciales || []).map((s) => String(s || '').trim().toUpperCase()).filter(Boolean).map((s) => [s, { sku: s, piezas: 1, precio: 0, listaSel: '', descripcion: '', marca: '', familia: '' }])));            // sku → { piezas, precio, listaSel, descripcion, marca, familia }
   const [estado, setEstado] = useState('borrador');
+  const [proyectoMes, setProyectoMes] = useState(null);   // 'AAAA-MM' si se mandó a Proyectos
   const [exportado, setExportado] = useState(null);    // exported_filename
   const [buscando, setBuscando] = useState(false);
   const [eligiendoLista, setEligiendoLista] = useState(null); // 'todas' | sku
@@ -123,6 +127,7 @@ export default function PropuestaEditor({ id, skusIniciales = null, clienteInici
     setLista(primera || LISTA_POR_CLIENTE[row.cliente_key] || LISTA_POR_CLIENTE.digitalife);
     const est = normalizarEstado(row.estado);
     setEstado(est);
+    setProyectoMes(row.proyecto_mes || null);
     setExportado(row.exported_filename || null);
     setModo(est !== 'borrador' ? 'detalle' : 'editar');
     setCargado(true);
@@ -199,6 +204,17 @@ export default function PropuestaEditor({ id, skusIniciales = null, clienteInici
     setEstado(estadoNuevo); setSucio(false);
     qc.invalidateQueries({ queryKey: QK_PROPUESTAS });
     qc.setQueryData(['movil', 'propuesta', propId], (old) => ({ ...(old || {}), ...fila }));
+  };
+  // «Mandar a Proyectos» (igual que en la computadora): guarda y marca el mes en que cuenta como venta por cerrar.
+  const mandarProyectos = async (mesClave) => {
+    if (!propuestaLista.length) { toast.error('Agrega al menos un SKU'); return; }
+    try {
+      await guardar(estado);
+      const e = await mandarAProyectos(propId, mesClave);
+      setProyectoMes(e.proyectoMes); invalidarPropuestasDemanda();
+      qc.setQueryData(['movil', 'propuesta', propId], (old) => ({ ...(old || {}), proyecto_mes: e.proyectoMes }));
+      toast.ok(mesClave ? 'Mandada a Proyectos' : 'Quitada de Proyectos');
+    } catch (err) { toast.error(`No se pudo mandar a Proyectos: ${err?.message || err}`); }
   };
   const onGuardar = async () => {
     if (!propuestaLista.length) { toast.error('Agrega al menos un SKU'); return; }
@@ -309,6 +325,7 @@ export default function PropuestaEditor({ id, skusIniciales = null, clienteInici
             <input value={nombre} onChange={(e) => { setNombre(e.target.value); setSucio(true); }} placeholder="Cierre" autoCapitalize="sentences" style={{ flex: 1, minWidth: 0, border: 0, outline: 'none', background: 'transparent', fontFamily: TYPO.fontText, fontSize: 16, color: theme.accent, textAlign: 'right' }} />
           </label>
           <Fila titulo="Mes" chevron={false} trailing={<Segmented value={mes} onChange={(m) => { setMes(m); if (!vigenciaManual) setVigencia(vigenciaDeMes(m)); setSucio(true); }} options={mesesOpc} />} />
+          <Fila titulo="Proyectos" chevron={false} trailing={<AProyectos proyectoMes={proyectoMes} mesSugerido={mes} onMandar={mandarProyectos} deshabilitado={!propuestaLista.length} />} />
           <Fila icon={CalendarClock} color={theme.accent} titulo="Vigencia" sub={vigenciaManual ? 'Fecha fijada a mano' : 'Último día del mes elegido'} chevron={false}
             trailing={<input type="date" value={vigencia} onChange={(e) => { const v = e.target.value; if (!v) return; setVigencia(v); setVigenciaManual(v !== vigenciaDeMes(mes)); setSucio(true); }} aria-label="Vigencia de la propuesta"
               style={{ height: 34, border: `1px solid ${theme.border}`, borderRadius: 10, padding: '0 10px', background: theme.bg, color: theme.text, fontFamily: TYPO.fontText, fontSize: 15, outline: 'none' }} />} />
