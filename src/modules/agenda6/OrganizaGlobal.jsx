@@ -29,10 +29,14 @@ export default function OrganizaGlobal({ movil = false, enCabina = false }) {
   const d = useAgenda5({ enabled: puede });
   const horas = useMemo(() => ({ ...horasDe(null), ...(prefs?.agenda?.horas || perfil?.preferencias?.agenda?.horas || {}) }), [prefs, perfil]);
   const [abierto, setAbierto] = useState(false);
-  const hoy = useMemo(() => new Date(), []);
-  const hoyIso = isoDe(hoy);
+  // «Hoy» se vuelve a leer cada minuto y al volver a la ventana: una pestaña abierta desde otro día marcaba como visto
+  // el día viejo (el pop-up regresaba al cerrarlo) y «Hoy» mandaba los atrasados a una fecha pasada (2026-12-14).
+  const [hoyIso, setHoyIso] = useState(() => isoDe(new Date()));
+  useEffect(() => { const t = setInterval(() => setHoyIso(isoDe(new Date())), 60000); return () => clearInterval(t); }, []);
+  const hoy = useMemo(() => new Date(`${hoyIso}T12:00:00`), [hoyIso]);
+  const salio = useRef(new Set());
   const listo = puede && !!uid && !d.cargando && Array.isArray(d.items);
-  const estado = useMemo(() => (listo ? estadoDelDia({ items: d.items, uid, hoy: new Date(), horas, registros: d.registros || [], organizadoHoy: organizadoHoy(uid), reuniones: d.reuniones || [], google: d.google || [] }) : null), [listo, uid, d.items, d.registros, d.reuniones, d.google, horas]);
+  const estado = useMemo(() => (listo ? estadoDelDia({ items: d.items, uid, hoy: new Date(), horas, registros: d.registros || [], organizadoHoy: organizadoHoy(uid), reuniones: d.reuniones || [], google: d.google || [] }) : null), [listo, uid, d.items, d.registros, d.reuniones, d.google, horas, hoyIso]);
 
   // El último día con actividad que quedó sin cerrar se cierra solo (lo abierto ya sale como atrasado).
   const cerrados = useRef(new Set());
@@ -46,15 +50,18 @@ export default function OrganizaGlobal({ movil = false, enCabina = false }) {
   const forzar = import.meta.env.DEV && typeof window !== 'undefined' && /[?&]organiza\b/.test(window.location?.search || '');
   const [vuelta, setVuelta] = useState(0);
   useEffect(() => {
-    const h = () => { if (document.visibilityState === 'visible') setVuelta((n) => n + 1); };
+    const h = () => { if (document.visibilityState === 'visible') { setHoyIso(isoDe(new Date())); setVuelta((n) => n + 1); } };
     document.addEventListener('visibilitychange', h); return () => document.removeEventListener('visibilitychange', h);
   }, []);
   useEffect(() => {
     if (!estado || abierto) return;
-    const visto = organizadoHoy(uid) || !!estado.regHoy?.organizado_at;
+    const dia = isoDe(new Date());
+    const visto = salio.current.has(dia) || organizadoHoy(uid) || !!estado.regHoy?.organizado_at;
     if (forzar || debeSalirTuDia({ ahora: new Date(), horas, atrasados: estado.quedo.length, visto, enCabina })) {
+      salio.current.add(dia);
+      setHoyIso(dia);
       setAbierto(true);
-      if (!forzar) marcarOrganizado(uid, hoyIso).catch(() => {});
+      if (!forzar) marcarOrganizado(uid, dia).catch(() => {});
     }
   }, [estado, enCabina, vuelta]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -71,6 +78,7 @@ export default function OrganizaGlobal({ movil = false, enCabina = false }) {
 
   if (!abierto || !estado) return null;
   const cerrar = () => setAbierto(false);
-  const props = { abierto: true, onClose: cerrar, onListo: cerrar, hoy, hoyIso, estado, puedeEditar: true };
+  // Con `d` y `propietario` el contenido se recalcula en vivo: lo que acomodas se va de la lista.
+  const props = { abierto: true, onClose: cerrar, onListo: cerrar, hoy, hoyIso, estado, d, propietario: uid, horas, puedeEditar: true };
   return <Suspense fallback={null}>{movil ? <OrganizaDiaM {...props} /> : <OrganizaDia {...props} />}</Suspense>;
 }

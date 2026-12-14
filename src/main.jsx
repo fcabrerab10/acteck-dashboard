@@ -1,5 +1,6 @@
 import './lib/maqueta'
 import { instalarGuardiaToque } from './lib/tactil'
+import { vigilarCambioDeDia } from './lib/cambioDeDia'
 import { StrictMode, Component } from 'react'
 import { createRoot } from 'react-dom/client'
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
@@ -13,6 +14,7 @@ import { toast } from './components/kit/Toast'
 
 // Con el dedo no hay «cursor encima»: nada se queda resaltado después de un toque (ver lib/tactil.js).
 instalarGuardiaToque()
+if (!import.meta.env.DEV) vigilarCambioDeDia()
 
 // Aviso de versión nueva (V3). El SW se registra en modo 'prompt' (vite.config.js):
 // cuando Vercel publica un build nuevo, onNeedRefresh muestra un toast persistente
