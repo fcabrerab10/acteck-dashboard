@@ -25,7 +25,36 @@ export function IndicadorGuardado({ autosave }) {
   return <Pill tone="gray" size="xs" title="Se guarda solo en cuanto marques algo">Nuevo</Pill>;
 }
 
-export default function MiPropuesta({ cliente, propuestaLista, totalPropuesta, piezasTotal, spiffTotal, spiffSkusCount, spiffDisponiblesCount, margenProm, gap, cuota, sensible, autosave, onGuardar, onRevisar, onQuitar, onVaciar, onEditar, compacta = false }) {
+// «Mandar a Proyectos» (2026-12-14): la propuesta cuenta como venta por cerrar en la pestaña Proyectos, en el mes elegido.
+const MESES_C = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+const etiMes = (k) => { const [a, m] = String(k).split('-').map(Number); return `${MESES_C[(m || 1) - 1]} ${String(a).slice(2)}`; };
+export function AProyectos({ proyectoMes, mesSugerido, onMandar, deshabilitado }) {
+  const { theme } = useTheme();
+  const opciones = React.useMemo(() => { const d = new Date(); return Array.from({ length: 6 }, (_, i) => { const x = new Date(d.getFullYear(), d.getMonth() + i, 1); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`; }); }, []);
+  const [mes, setMes] = useState(null);
+  const elegido = mes || (opciones.includes(mesSugerido) ? mesSugerido : opciones[0]);
+  if (!onMandar) return null;
+  if (proyectoMes) {
+    return (
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+        <Pill tone="green" size="xs" dot title="Abrir Proyectos" style={{ cursor: 'pointer' }}
+          onClick={() => window.dispatchEvent(new CustomEvent('acteck:navegar', { detail: { pagina: 'forecastReservas' } }))}>En Proyectos · {etiMes(proyectoMes)}</Pill>
+        <button type="button" onClick={() => onMandar(null)} title="Quitar de Proyectos" aria-label="Quitar de Proyectos" style={{ border: 0, background: 'transparent', color: theme.textMuted, cursor: 'pointer', padding: 2, fontSize: 13, lineHeight: 1 }}>×</button>
+      </span>
+    );
+  }
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+      <select value={elegido} onChange={(e) => setMes(e.target.value)} aria-label="Mes en Proyectos" disabled={deshabilitado}
+        style={{ height: 28, border: 0, borderRadius: 999, padding: '0 8px', background: 'rgba(120,120,128,0.12)', color: theme.text, fontFamily: TYPO.fontText, fontSize: 11.5, cursor: 'pointer' }}>
+        {opciones.map((k) => <option key={k} value={k}>{etiMes(k)}</option>)}
+      </select>
+      <Boton onClick={() => onMandar(elegido)} disabled={deshabilitado} title="Cuenta como venta por cerrar en la pestaña Proyectos, que revisa si alcanza el inventario">Mandar a Proyectos</Boton>
+    </span>
+  );
+}
+
+export default function MiPropuesta({ cliente, propuestaLista, totalPropuesta, piezasTotal, spiffTotal, spiffSkusCount, spiffDisponiblesCount, margenProm, gap, cuota, sensible, autosave, onGuardar, onRevisar, onQuitar, onVaciar, onEditar, compacta = false, proyectoMes = null, mesSugerido = null, onMandarProyectos = null }) {
   const { theme } = useTheme();
   const vacia = propuestaLista.length === 0;
   const mono = { fontFamily: TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums' };
@@ -55,6 +84,7 @@ export default function MiPropuesta({ cliente, propuestaLista, totalPropuesta, p
           <span style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <IndicadorGuardado autosave={autosave} />
             {!vacia && <Boton onClick={() => setAbierta((v) => !v)}>{abierta ? 'Ocultar líneas' : `Ver líneas (${propuestaLista.length})`}</Boton>}
+            <AProyectos proyectoMes={proyectoMes} mesSugerido={mesSugerido} onMandar={onMandarProyectos} deshabilitado={vacia} />
             <Boton icon={Save} onClick={onGuardar} disabled={vacia || autosave?.guardando} title="Guardar ahora (además del autoguardado)">Guardar</Boton>
             <Boton primario disabled={vacia} onClick={onRevisar}>Revisar y exportar <ChevronRight size={13} /></Boton>
           </span>

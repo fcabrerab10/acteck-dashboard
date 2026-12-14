@@ -251,7 +251,7 @@ test('el filtro por cliente sólo deja los proyectos de ese cliente', () => {
   assert.equal(r.celdaPorSkuMes.get('SKU1|2026-10').necesidad, 100);
 });
 
-// ── Proyectos y forecast (2026-09-25): dinero, días hábiles y arribos próximos ──
+// ── Proyectos (2026-09-25): dinero, días hábiles y arribos próximos ──
 test('el monto del proyecto es Σ piezas × precio y el tablero suma por mes y cliente', async () => {
   const { tablero: tab } = await import('../src/modules/comercial/proyectos/calculo.js');
   const r = calcular({

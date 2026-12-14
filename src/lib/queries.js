@@ -4,6 +4,7 @@
 //
 // Query keys estables → cambiar de módulo NO re-fetchea si otro módulo
 // ya consultó lo mismo dentro del staleTime (5 min).
+import { registrarSkusProducto } from './sku';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from './supabase';
 import { queryClient } from './queryClient';
@@ -242,6 +243,7 @@ export function invalidateDataCache() {
 // camino; descripción del ERP y categoría, familia y marca clasificadas). Cada fila trae `en_roadmap` y `activo`.
 // Quien use la lista como UNIVERSO «del roadmap» (contar, «sin movimiento») filtra con soloRoadmap(); como diccionario
 // de descripciones/marca/categoría se usa tal cual. Los externos sólo reciben el roadmap.
+const registrarCatalogo = (filas) => { registrarSkusProducto(filas); return filas; }; // estable: no se repite en cada render
 export function useRoadmap() {
   return useQuery({
     queryKey: ['v_skus_producto'],
@@ -251,6 +253,8 @@ export function useRoadmap() {
         'sku,marca,categoria,familia,rdmp,descripcion,sort_order,en_roadmap,activo',
         (q) => q.order('sort_order', { ascending: true, nullsFirst: false })
       ),
+    // Deja el catálogo de producto en memoria para esDeProducto() (lib/sku.js): también al venir de la caché.
+    select: registrarCatalogo,
   });
 }
 export const soloRoadmap = (filas = []) => (filas || []).filter((r) => r.en_roadmap !== false);

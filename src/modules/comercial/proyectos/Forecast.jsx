@@ -1,4 +1,4 @@
-// Forecast CRM · vista «Forecast» de Proyectos y forecast (2026-10-01, Fernando eligió la propuesta A):
+// Forecast CRM · vista «Forecast» de Proyectos (2026-10-01, Fernando eligió la propuesta A):
 // el dashboard SUGIERE las piezas por SKU y mes para la ventana del CRM (motor en forecastCalc.js: ritmo de 3 meses
 // cerrados, estacionalidad, inventario del cliente descontado, proyectos sumados; sin los SKUs que ya tienen forecast
 // en el CRM), Fernando ajusta lo que quiera y pulsa «Exportar plantilla del CRM»: baja el Excel exacto que acepta

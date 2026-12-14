@@ -11,7 +11,7 @@
 //   Marketing → MarketingCliente embebido (hero del año, 4 tarjetas, inversión por mes en línea, lista del mes y captura).
 //   Cobranza  → CobranzaCliente embebido (hero del corte, 4 tarjetas, saldo y vencido por corte en línea, aging, facturas).
 //   Pagos     → cliente/PagosPropio.jsx (uso interno: sólo con permiso de Pagos del cliente).
-//   Abajo: Propuestas · Proyectos y forecast.
+//   Abajo: Propuestas · Proyectos.
 import React, { useMemo, useState } from 'react';
 import { Share2, Megaphone, FileText, ClipboardList, CalendarCheck } from 'lucide-react';
 import { useTheme } from '../../../lib/themeContext';
@@ -193,7 +193,7 @@ export default function ClientePropioM({ clienteKey: ck, pestanaInicial = 'resum
 
       <ListaAgrupada titulo={`Más de ${nombre}`} style={{ marginTop: 22 }}>
         <Fila icon={FileText} color={color} titulo="Propuestas" sub="Armar y enviar una propuesta" onClick={() => nav.navegar({ pagina: 'propuestas', extra: { clienteKey: ck } })} />
-        <Fila icon={ClipboardList} color={color} titulo="Proyectos y forecast" sub="Lo que va a necesitar · formato del CRM" onClick={() => nav.navegar({ pagina: 'forecastReservas', extra: { cliente: ck } })} />
+        <Fila icon={ClipboardList} color={color} titulo="Proyectos" sub="Lo que va a necesitar · formato del CRM" onClick={() => nav.navegar({ pagina: 'forecastReservas', extra: { cliente: ck } })} />
       </ListaAgrupada>
     </div>
   );

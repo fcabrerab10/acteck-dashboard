@@ -22,7 +22,8 @@ import { compartir } from '../../lib/whatsapp';
 
 import { CLIENTES, MES_ACTUAL, MES_FULL, nuevaPropuestaId, vigenciaPorDefecto } from './propuestas/constantes';
 import { fetchCatalogo, fetchPreciosVigentes } from './propuestas/datos';
-import { listarPropuestas, guardarPropuesta, actualizarPropuesta, eliminarPropuesta, marcarEnviada, migrarRecientesLocales, lineasDesdeMapa, mapaDesdeLineas, resumenDe } from './propuestas/recientes';
+import { listarPropuestas, guardarPropuesta, actualizarPropuesta, eliminarPropuesta, marcarEnviada, migrarRecientesLocales, lineasDesdeMapa, mapaDesdeLineas, resumenDe, mandarAProyectos } from './propuestas/recientes';
+import { invalidarPropuestasDemanda } from './proyectos/datos';
 import { cargarFacturacionVentanas, calcularEfectividad, aplicarCierreAutomatico, memoriaPorSku } from './propuestas/efectividad';
 import { textoPropuesta } from './propuestas/textos';
 import { mapaEan } from '../../lib/ean';
@@ -153,6 +154,18 @@ export default function PropuestasTab() {
     catch (err) { toast.error(`No se pudo marcar como enviada: ${err?.message || err}`); }
   };
 
+  // «Mandar a Proyectos»: guarda el borrador y lo marca con el mes en que cuenta como venta por cerrar (null = quitarlo).
+  const mandarProyectos = async (mesClave) => {
+    try {
+      const m = await guardarBorrador({ silencioso: true });
+      const id = m?.id || modelo?.id;
+      if (!id) { toast.error('Marca al menos un SKU antes de mandarla a Proyectos'); return; }
+      const e = await mandarAProyectos(id, mesClave);
+      setModelo((prev) => (prev && prev.id === e.id ? { ...prev, proyectoMes: e.proyectoMes } : prev));
+      invalidarPropuestasDemanda();
+      toast.ok(mesClave ? 'Mandada a Proyectos: allá verás si alcanza el inventario' : 'Quitada de Proyectos');
+    } catch (err) { toast.error(err?.message || 'No se pudo mandar a Proyectos'); }
+  };
   const reiniciar = () => { setVista('landing'); setRevisando(false); setModelo(null); setPropuesta({}); setNombre(''); setVigencia(vigenciaPorDefecto()); setSkus([]); setContexto(null); setErrorCatalogo(null); setSnapshot(''); setGuardadoAt(null); };
   const entrar = (m, map, nom, vig) => {
     setModelo(m); setPropuesta(map); setNombre(nom); setVigencia(vig); setSkus([]); setContexto(null); setErrorCatalogo(null);
@@ -305,6 +318,7 @@ export default function PropuestasTab() {
   return shell(
     <Armar cliente={cliente} contexto={contexto} skus={skus} propuesta={propuesta} setPropuesta={setPropuesta} nombre={nombre} setNombre={setNombre} folio={modelo?.folio}
       memoria={memoria} sensible={sensible} autosave={autosave} onBack={salirGuardando} onGuardar={() => guardarBorrador()} onActualizar={actualizarCatalogo}
+      proyectoMes={modelo?.proyectoMes || null} mesSugerido={modelo?.anio && modelo?.mes ? `${modelo.anio}-${String(modelo.mes).padStart(2, '0')}` : null} onMandarProyectos={mandarProyectos}
       onRevisar={() => { setRevisando(true); if (ultimo.current?.hayQueGuardar) guardarBorrador({ silencioso: true }); }} />,
   );
 }

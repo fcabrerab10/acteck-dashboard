@@ -42,7 +42,7 @@ function PillHero({ tipo, children, onClick, title }) {
   );
 }
 
-export default function Armar({ cliente, contexto, skus, propuesta, setPropuesta, nombre, setNombre, folio, memoria, sensible, autosave, onBack, onGuardar, onRevisar, onActualizar }) {
+export default function Armar({ cliente, contexto, skus, propuesta, setPropuesta, nombre, setNombre, folio, memoria, sensible, autosave, onBack, onGuardar, onRevisar, onActualizar, proyectoMes = null, mesSugerido = null, onMandarProyectos = null }) {
   const { theme } = useTheme();
   const cliCol = clienteColor(theme, cliente.key);
   const accent = theme.accent || '#007AFF';
@@ -305,7 +305,8 @@ export default function Armar({ cliente, contexto, skus, propuesta, setPropuesta
       {/* Catálogo a todo lo ancho y más alto; «Mi propuesta» es una franja de una línea arriba (2026-12-01). */}
       <MiPropuesta compacta cliente={cliente} propuestaLista={propuestaLista} totalPropuesta={totalPropuesta} piezasTotal={piezasTotal}
           spiffTotal={spiffTotal} spiffSkusCount={spiffSkusCount} spiffDisponiblesCount={spiffDisponiblesCount}
-          margenProm={margenProm} gap={contexto?.gap} cuota={contexto?.cuota} sensible={sensible} autosave={autosave} onGuardar={onGuardar} onRevisar={onRevisar} onQuitar={quitarSku} onVaciar={vaciar} onEditar={editarSku} />
+          margenProm={margenProm} gap={contexto?.gap} cuota={contexto?.cuota} sensible={sensible} autosave={autosave} onGuardar={onGuardar} onRevisar={onRevisar} onQuitar={quitarSku} onVaciar={vaciar} onEditar={editarSku}
+          proyectoMes={proyectoMes} mesSugerido={mesSugerido} onMandarProyectos={onMandarProyectos} />
       <div ref={gridRef} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 10, alignItems: 'start' }}>
         <div ref={catalogoRef} style={{ minWidth: 0 }}>
         <Panel padding="0" titulo="Catálogo" meta={`${int(filtrados.length)} de ${int(skus.length)} SKUs · ${propuestaLista.length} seleccionados`}

@@ -1,4 +1,4 @@
-// Proyectos y forecast del celular (3.83.0 · 2026-10-05, mockup e0c10be2 pantalla 1 + «una pestaña con la suma de los tres»).
+// Proyectos del celular (3.83.0 · 2026-10-05, mockup e0c10be2 pantalla 1 + «una pestaña con la suma de los tres»).
 // Es donde se CAPTURA la demanda de cada cliente propio (formato del CRM); S&OP · Mis clientes la convierte en compras.
 //   chips Los tres · Digitalife · PCEL · Dicotech → HeroM (frase del forecast) → 4 KpiM (En el CRM · Por capturar ·
 //   Borrador · Proyectos) → «Capturar forecast» / «Proyecto» → Forecast SKU × mes (Capturado · Sugerido · Todo; en «Los
@@ -142,11 +142,11 @@ export default function ForecastM({ inicial = null }) {
   };
   const marcar = async (l) => { try { const n = await marcarCargado(l.id); toast.ok(`Lote marcado como cargado · ${n} filas ya no se sugieren`); } catch (e) { toast.error(e?.message || 'No se pudo marcar'); } };
 
-  if (!puedeVer) return (<><Cabecera onVolver={nav.pop} /><TituloGrande titulo="Proyectos y forecast" /><Vacio icon={Lock} color={theme.textMuted} titulo="Sin acceso" sub="Tu perfil no tiene esta pestaña." /></>);
+  if (!puedeVer) return (<><Cabecera onVolver={nav.pop} /><TituloGrande titulo="Proyectos" /><Vacio icon={Lock} color={theme.textMuted} titulo="Sin acceso" sub="Tu perfil no tiene esta pestaña." /></>);
   return (
     <div style={{ paddingBottom: 24 }}>
       <Cabecera onVolver={nav.pop} />
-      <TituloGrande titulo="Proyectos y forecast" sub={`${ventana[0].label} → ${ventana[ventana.length - 1].label} · ventana del CRM`} />
+      <TituloGrande titulo="Proyectos" sub={`${ventana[0].label} → ${ventana[ventana.length - 1].label} · ventana del CRM`} />
       <div style={{ display: 'flex', gap: 6, overflowX: 'auto', scrollbarWidth: 'none', padding: '0 16px 10px' }}>
         {CHIPS.map((ch) => <Pill key={ch.key} tone={clienteSel === ch.key ? 'blue' : 'gray'} onClick={() => setClienteSel(ch.key)} style={{ cursor: 'pointer', flexShrink: 0 }}>{ch.label}</Pill>)}
       </div>

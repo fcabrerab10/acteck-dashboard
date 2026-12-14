@@ -3,6 +3,7 @@
 // «una tabla con los productos, qué piezas se le han vendido en qué mes, cuánto inventario tiene, y el sell out… todo en
 // una misma tarjeta, con renglones muy apretados».
 import { MESES, N, idxMes, cuotaPeriodo, alcanceCuota, margenDe } from './calc.js';
+import { esSkuProducto } from '../../../lib/sku.js';
 
 /** Nombre de categoría en una sola forma: roadmap y ERP difieren en mayúsculas («Espacio de trabajo» / «Espacio de Trabajo»). */
 export const categoriaDe = (txt) => { const t = String(txt || '').trim().toLowerCase(); return t ? t[0].toUpperCase() + t.slice(1) : ''; };
@@ -99,7 +100,7 @@ export function filasProductos({ detalle = [], skuSO = [], inventario = [], rd =
   }
   // El ritmo de sell out de los SKUs que sólo entraron por inventario.
   for (const r of skuSO) { const k = idxMes(r.anio, r.mes); const f = by.get(r.sku); if (f && f.totSi === 0 && f.totSo === 0 && k > fin - 3 && k <= fin) f.pz3 += N(r.cantidad); }
-  const filas = Array.from(by.values()).filter((f) => f.totSi !== 0 || f.totSo !== 0 || N(f.inv) > 0);
+  const filas = Array.from(by.values()).filter((f) => (f.totSi !== 0 || f.totSo !== 0 || N(f.inv) > 0) && (esSkuProducto(f.sku) || rd.has(f.sku)));   // sólo SKUs de producto
   for (const f of filas) if (f.inv != null && f.inv > 0 && f.pz3 > 0) f.semanas = f.inv / (f.pz3 / 13);
   const total = { si: new Array(nMeses).fill(0), so: new Array(nMeses).fill(0), totSi: 0, totSo: 0, inv: 0, invValor: 0, hayInv: false };
   for (const f of filas) {

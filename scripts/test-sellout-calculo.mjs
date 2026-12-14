@@ -61,6 +61,10 @@ const CUOTAS = [
 ];
 
 // ── Utilidades de mes ─────────────────────────────────────────────────────────
+// Las tablas por SKU sólo listan SKUs de producto: los de ejemplo se registran en el catálogo.
+import { registrarSkusProducto } from '../src/lib/sku.js';
+registrarSkusProducto(['AC-1', 'BR-1'].map((sku) => ({ sku })));
+
 test('índice de mes y vuelta', () => {
   assert.equal(idxMes(2026, 1) - idxMes(2025, 12), 1);
   assert.deepEqual(deIdx(idxMes(2026, 9)), { anio: 2026, mes: 9 });

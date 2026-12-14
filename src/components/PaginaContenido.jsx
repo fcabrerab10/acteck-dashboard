@@ -232,7 +232,7 @@ export default function PaginaContenido({
       {pagina === 'forecastReservas' && (
         puedeVerPestanaGlobal(perfil, 'forecast_reservas')
           ? <ProyectosAbasto inicial={extra} />
-          : <SinAcceso motivo="No tienes acceso a Proyectos y forecast." />
+          : <SinAcceso motivo="No tienes acceso a Proyectos." />
       )}
       {pagina === 'ordenesCompra' && (
         puedeVerPestanaGlobal(perfil, 'ordenes_compra')

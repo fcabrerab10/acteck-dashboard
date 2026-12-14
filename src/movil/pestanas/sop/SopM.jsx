@@ -1,12 +1,12 @@
 // S&OP del celular (3.83.0 · 2026-10-05, mockup 696658b3 v2 + cambios de Fernando: PO abrible en «Lo que viene» y
-// «Mis clientes» como el lado de compras del forecast que se captura en Proyectos y forecast).
+// «Mis clientes» como el lado de compras del forecast que se captura en Proyectos).
 //
 //   Empresa      → TituloGrande + Segmented → HeroM «Lo que viene» → 4 KpiM (Llega este mes · Llega el mes siguiente ·
 //                  Siguiente arribo · En camino total) → gráfica demanda vs lo que tendremos (6 meses, se lee arrastrando)
 //                  → «Comprar ahora» con «+ Solicitud» por SKU y «Agregar todos» → tabla por SKU (Días · Venta/mes ·
 //                  Stock · Llega · Sug.) ordenable, chips Todos · Críticos · Sin PO · marcas, buscador que entiende.
 //   Mis clientes → forecast capturado de Digitalife, PCEL y Dicotech − inventario del cliente − nuestro stock − tránsito
-//                  = qué pedirle a Compras (calculo.js#calcularMisClientes). Aquí no se captura: eso es Proyectos y forecast.
+//                  = qué pedirle a Compras (calculo.js#calcularMisClientes). Aquí no se captura: eso es Proyectos.
 //   Solicitud    → el mismo borrador de solicitudes_compra que la computadora (SOPExport.jsx: Excel + compartir + cerrar).
 // Mismo motor que la web (forecast/calculo.js#calcularForecast). Tocar un SKU abre Producto 360 en la cara Abasto.
 import React, { useMemo, useState } from 'react';
@@ -126,7 +126,7 @@ export function SopClientesVista({ res, sensible = false, puedeEditar = false, e
             <div style={{ minWidth: 0 }}>
               <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 15, fontWeight: 600, color: theme.text }}>{c.label}</div>
               <div style={{ fontSize: 11, color: theme.textMuted, marginTop: 3, fontVariantNumeric: 'tabular-nums' }}>{c.forecastPz > 0 ? `${pz(c.forecastPz)} forecast · ${c.skus} SKU${c.skus === 1 ? '' : 's'}` : 'sin forecast capturado'}</div>
-              <div style={{ fontSize: 11, color: theme.textMuted, marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>{c.forecastPz > 0 ? `cubierto ${int(c.cubierto)} · ${c.falta > 0 ? `faltan ${int(c.falta)} desde ${c.primerHuecoLabel}` : 'todo cubierto'}` : 'captúralo en Proyectos y forecast'}</div>
+              <div style={{ fontSize: 11, color: theme.textMuted, marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>{c.forecastPz > 0 ? `cubierto ${int(c.cubierto)} · ${c.falta > 0 ? `faltan ${int(c.falta)} desde ${c.primerHuecoLabel}` : 'todo cubierto'}` : 'captúralo en Proyectos'}</div>
             </div>
             <div style={{ textAlign: 'right', flexShrink: 0 }}>
               <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums', color: c.falta > 0 ? theme.text : theme.green }}>{c.falta > 0 ? (sensible && c.usd > 0 ? <MontoAuto v={c.usd} /> : pz(c.falta)) : '✓'}</div>
@@ -138,8 +138,8 @@ export function SopClientesVista({ res, sensible = false, puedeEditar = false, e
 
       <ListaAgrupada titulo="Comprar para mis clientes" meta={t.skus ? `${t.skus} SKU${t.skus === 1 ? '' : 's'} · ${pz(t.falta)}${sensible && t.usd ? ` · ${usdCompact(t.usd)} USD` : ''}` : undefined} style={{ marginTop: 18 }}
         accion={puedeEditar && t.skus > 0 ? <Pill tone="blue" onClick={onAgregarTodos} style={{ cursor: 'pointer' }}>Agregar todos a la solicitud</Pill> : null}
-        pie="Si cambias el forecast en Proyectos y forecast, esta lista se recalcula sola. El inventario del cliente consume primero su propio forecast; después nuestro stock y lo que viene cubren a los tres por orden de mes.">
-        {!t.skus && <Vacio titulo={t.forecastPz > 0 ? 'Todo el forecast está cubierto' : 'Sin forecast que comprar'} sub={t.forecastPz > 0 ? 'Con lo que tienen, tenemos y viene alcanza para la ventana.' : 'Captura el forecast de tus clientes en Proyectos y forecast.'} style={{ padding: '20px 16px' }} />}
+        pie="Si cambias el forecast en Proyectos, esta lista se recalcula sola. El inventario del cliente consume primero su propio forecast; después nuestro stock y lo que viene cubren a los tres por orden de mes.">
+        {!t.skus && <Vacio titulo={t.forecastPz > 0 ? 'Todo el forecast está cubierto' : 'Sin forecast que comprar'} sub={t.forecastPz > 0 ? 'Con lo que tienen, tenemos y viene alcanza para la ventana.' : 'Captura el forecast de tus clientes en Proyectos.'} style={{ padding: '20px 16px' }} />}
         {res.comprar.slice(0, 30).map((c) => (
           <Fila key={c.sku} titulo={`${c.sku}${c.descripcion ? ` ${c.descripcion}` : ''}`} sub={[c.clientes.map((x) => x.label).join(' + '), `falta desde ${c.desdeLabel}`, c.tienePo ? 'con PO en camino' : 'sin PO'].join(' · ')}
             valor={pz(c.piezas)} valorSub={sensible && c.usd ? `${usdCompact(c.usd)} USD` : null} chevron={false} onClick={onSku ? () => onSku(c.sku) : undefined}
@@ -147,7 +147,7 @@ export function SopClientesVista({ res, sensible = false, puedeEditar = false, e
         ))}
       </ListaAgrupada>
       <div style={{ margin: '14px 16px 0' }}>
-        <BotonGrande icon={FileText} onClick={() => onForecast?.(null)}>Capturar forecast en Proyectos y forecast</BotonGrande>
+        <BotonGrande icon={FileText} onClick={() => onForecast?.(null)}>Capturar forecast en Proyectos</BotonGrande>
       </div>
     </>
   );

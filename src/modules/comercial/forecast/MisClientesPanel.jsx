@@ -55,7 +55,7 @@ export default function MisClientesPanel({ data, rows = [], sensible = false, on
           <TablaCompacta dense columnas={colsCli} filas={res.porCliente} rowKey={(c) => c.key} />
           <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 11, fontWeight: 600, color: theme.textMuted, textTransform: 'uppercase', letterSpacing: '0.07em' }}>Comprar para mis clientes · {res.comprar.length} SKUs</div>
           <TablaCompacta dense maxHeight={360} columnas={colsComprar} filas={res.comprar} rowKey={(r) => r.sku} vacio="Con lo que tienen, tenemos y viene no hace falta comprar nada." />
-          <div style={{ fontSize: 10.5, color: theme.textSubtle || theme.textMuted }}>El forecast se captura en Proyectos y forecast; aquí sólo se convierte en compra. Lo que tiene el cliente en su piso consume primero su propio forecast; lo vencido en tránsito cuenta este mes.</div>
+          <div style={{ fontSize: 10.5, color: theme.textSubtle || theme.textMuted }}>El forecast se captura en Proyectos; aquí sólo se convierte en compra. Lo que tiene el cliente en su piso consume primero su propio forecast; lo vencido en tránsito cuenta este mes.</div>
         </div>
       )}
       {abierto && cli.loading && <div style={{ fontSize: 12, color: theme.textMuted, padding: 8 }}>Cargando forecast de los tres clientes…</div>}

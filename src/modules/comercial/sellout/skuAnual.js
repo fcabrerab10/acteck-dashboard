@@ -5,6 +5,7 @@
 // anterior (columna Δ de TablaAnual), descripción · marca · categoría del roadmap (si no está, de la fuente).
 import { ultimosMeses } from '../../../modules/comercial/sellout/calculo.js';
 import { marcaDeSku, normalizarMarca } from '../../../lib/marcas.js';
+import { esSkuProducto } from '../../../lib/sku.js';
 
 const N = (v) => (v == null || v === '' || Number.isNaN(Number(v)) ? 0 : Number(v));
 const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
@@ -43,6 +44,7 @@ export function filasSkuAnual({ rows = [], anio, mes, roadmap = [] }) {
     const piezas = ventana.map((v) => celda(o, v.anio, v.mes, 'piezas') ?? 0);
     const total = monto.reduce((s, v) => s + v, 0), totalPz = piezas.reduce((s, v) => s + v, 0);
     if (!total && !totalPz) continue;
+    if (!esSkuProducto(o.sku) && !rd.has(o.sku)) continue;   // sólo SKUs de producto
     // Año anterior: sólo si hay datos cargados de TODOS los años que toca la ventana previa; si no, sin Δ.
     const aniosPrev = [...new Set(ventana.map((v) => v.anio - 1))];
     const hayPrev = aniosPrev.some((a) => tieneAnio(o, a));

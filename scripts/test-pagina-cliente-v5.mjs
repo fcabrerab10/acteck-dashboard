@@ -35,6 +35,7 @@ test('productos: sell in y sell out por mes, totales, inventario y tono', () => 
     skuSO: [{ anio: 2026, mes: 11, sku: 'AC-1', cantidad: 13, importe: 2000 }, { anio: 2026, mes: 10, sku: 'AC-2', cantidad: 26, importe: 500 }],
     inventario: [{ sku: 'AC-1', anio: 2026, semana: 47, stock: 4, valor: 400 }, { sku: 'AC-2', anio: 2026, semana: 47, stock: 0 }, { sku: 'AC-9', anio: 2026, semana: 47, stock: 0 }],
     anio: 2026, mesMax: 11, nMeses: 6,
+    rd: new Map([['AC-1', {}], ['AC-2', {}], ['AC-9', {}]]),   // los de ejemplo cuentan como SKUs de producto
   });
   assert.equal(r.meses.length, 6); assert.equal(r.meses[5].etiqueta, 'Nov');
   const a = r.filas.find((f) => f.sku === 'AC-1'), b = r.filas.find((f) => f.sku === 'AC-2');

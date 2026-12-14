@@ -17,6 +17,7 @@
 // YoY compara mes completo contra mes completo para ellas y día a día para las demás.
 
 import { marcaDeSku, normalizarMarca } from '../../../lib/marcas.js';
+import { esDeProducto } from '../../../lib/sku.js';
 
 export const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 export const MESES_LARGO = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -575,6 +576,7 @@ export function skusDeCuenta(skuMes = [], inv = [], anio, mes, modo = 'importe')
     const i = idxDe.get(idxMes(N(r.anio), N(r.mes)));
     if (i == null) continue;
     const k = String(r.sku || '').toUpperCase();
+    if (!esDeProducto(k)) continue;   // sólo SKUs de producto: fuera refacciones y códigos que no son nuestros
     let f = filas.get(k);
     if (!f) { f = { sku: k, marca: normalizarMarca(r.marca) || marcaDeSku(k) || '', categoria: r.categoria, meses: Array(12).fill(0), total: 0, piezas: 0 }; filas.set(k, f); }
     f.meses[i] += N(r[campo]);

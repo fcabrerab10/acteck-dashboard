@@ -25,7 +25,7 @@ const FichaOC          = lazy(() => import('./pestanas/tracking/FichaOC'));
 const PagosMovil       = lazy(() => import('./pestanas/pagos/Pagos'));
 const Proyectos        = lazy(() => import('./pestanas/Proyectos'));
 const ClientePropioM   = lazy(() => import('./pestanas/cliente/ClientePropioM')); // cliente propio (3.84.0 · 2026-10-06)
-const ForecastM        = lazy(() => import('./pestanas/forecast/ForecastM')); // Proyectos y forecast (3.83.0 · 2026-10-05)
+const ForecastM        = lazy(() => import('./pestanas/forecast/ForecastM')); // Proyectos (3.83.0 · 2026-10-05)
 const InventarioM      = lazy(() => import('./pestanas/inventario/InventarioM')); // 2026-10-05 · Inventario global
 const ActeckPcsM        = lazy(() => import('./pestanas/ActeckPcsM')); // 2026-11-11 · la MISMA pantalla que la web
 const EstrategiaPreciosM = lazy(() => import('./pestanas/precios/EstrategiaPreciosM')); // 2026-10-05 · calculadora de margen y propuesta
@@ -66,7 +66,7 @@ const GLOBALES = {
     ? { tipo: 'push', key: `oc-${extra.ocId}`, el: h(FichaOC, { ocId: extra.ocId }) }
     : { tipo: 'push', key: 'tracking', el: h(TrackingM) }),
   // Proyectos y abasto (V3 · 2026-09-21): sustituye al Forecast de reservas en el celular.
-  // 2026-10-05: la pestaña abre Proyectos y forecast (ForecastM); una alerta de arribo con proyectoId abre directo el proyecto.
+  // 2026-10-05: la pestaña abre Proyectos (ForecastM); una alerta de arribo con proyectoId abre directo el proyecto.
   forecastReservas:  (extra) => (extra?.proyectoId
     ? { tipo: 'push', key: `proyectos-${extra.proyectoId}`, el: h(Proyectos, { inicial: extra }) }
     : { tipo: 'push', key: 'forecast', el: h(ForecastM, { inicial: extra || null }) }),

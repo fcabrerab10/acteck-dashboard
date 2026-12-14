@@ -1,4 +1,4 @@
-// S&OP y Proyectos y forecast del celular (2026-10-05): motores puros, sin red ni Vite.
+// S&OP y Proyectos del celular (2026-10-05): motores puros, sin red ni Vite.
 //   node --test scripts/test-sop-movil-calculo.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -94,7 +94,7 @@ test('calcularMisClientes: inventario del cliente primero, FIFO nuestro + tráns
   assert.match(fraseMisClientes(vacio), /Todavía no hay forecast/);
 });
 
-// ─── Proyectos y forecast ───
+// ─── Proyectos ───
 const ventana = mesesDesde(HOY, 6, 1);
 const roadmap = new Map([['AC-1', { descripcion: 'Monitor Vivid 27', marca: 'Acteck' }], ['BR-2', { descripcion: 'Fuente', marca: 'Balam Rush' }]]);
 

@@ -1,4 +1,4 @@
-// Proyectos y forecast · captura del forecast desde el celular (3.83.0 · 2026-10-05, mockup e0c10be2 pantalla 1b).
+// Proyectos · captura del forecast desde el celular (3.83.0 · 2026-10-05, mockup e0c10be2 pantalla 1b).
 // Es el renglón exacto del CRM («Tipo · Cliente · SKU · Justificación ≥ 15 caracteres · piezas por mes») hecho para dedo:
 // cliente (su tipo sale solo), SKU con el buscador que entiende, el sugerido del dashboard con «Usar sugerido», piezas
 // mes a mes con −/+ de 5 o escritas, justificación con dictado, «Guardar y siguiente SKU». Se guarda en forecast_crm como

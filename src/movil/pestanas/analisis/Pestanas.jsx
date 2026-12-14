@@ -8,6 +8,7 @@
 //              La nota de cobertura de la receta va en una tarjeta chica; sin cuenta → «no reporta sell out».
 //              Tocar una sucursal o un vendedor abre HojaM con sus SKUs del mes. Al final «Abrir sell out completo»
 //              → CuentaFrenteAlResto. Todos los cálculos son los de la web (sellout/calculo.js, analisis/*).
+import { esSkuProducto } from '../../../lib/sku';
 import { comparadorRoadmap, indiceRoadmap } from '../../../lib/ordenRoadmap.js';
 import React, { useMemo, useState, lazy, Suspense } from 'react';
 import Producto360 from '../producto/Producto360';
@@ -177,7 +178,7 @@ export function SellInVista({ codigo, mensual, detalle = [], diario = [], cuotas
     const idx = new Map(meses.map((m, i) => [idxMes(m.anio, m.mes), i]));
     const by = new Map();
     for (const r of detalle) {
-      const i = idx.get(idxMes(N(r.anio), N(r.mes))); if (i == null || !r.articulo) continue;
+      const i = idx.get(idxMes(N(r.anio), N(r.mes))); if (i == null || !r.articulo || !(esSkuProducto(r.articulo) || rd.has(r.articulo))) continue;
       const o = by.get(r.articulo) || { sku: r.articulo, piezas: Array(12).fill(0), monto: Array(12).fill(0) };
       o.piezas[i] += N(r.piezas_venta_neta); o.monto[i] += N(r.fact_neta); by.set(r.articulo, o);
     }

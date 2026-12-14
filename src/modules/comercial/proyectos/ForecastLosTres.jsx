@@ -1,4 +1,4 @@
-// Proyectos y forecast · vista «Los tres» de la web (2026-11-18, congruencia web ↔ celular).
+// Proyectos · vista «Los tres» de la web (2026-11-18, congruencia web ↔ celular).
 // Suma Digitalife + PCEL + Dicotech por SKU × mes con el REPARTO POR CLIENTE en cada SKU, igual que el chip «Los tres»
 // del celular: mismo motor (forecastEstado.js: estadoCliente · sumarClientes · fraseForecast) y mismos hooks
 // (forecastEstadoDatos.js#useForecastCliente). Sólo lectura: capturar y exportar sigue siendo por cliente (clic en el

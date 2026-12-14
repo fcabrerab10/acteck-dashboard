@@ -436,7 +436,7 @@ export function arribosProximos(res, transito = [], hoy = new Date()) {
 }
 
 // ─── Propuestas como demanda (v5 · 2026-12-14) ───
-// Una propuesta guardada en Propuestas cuenta aquí como una venta por cerrar de su mes, sin capturarla dos veces:
+// Una propuesta que se MANDA desde el armador («Mandar a Proyectos») cuenta aquí como venta por cerrar del mes elegido:
 // borrador y enviada = probable (Fernando: «todas las propuestas que hago las mando»); cerrada (ya se facturó) = entregado,
 // se ve en su mes pero ya no pide inventario. Sólo desde el mes en curso: un borrador viejo no cuenta.
 export const ID_PROPUESTA = 'prp:';
@@ -446,7 +446,10 @@ export function propuestasComoProyectos(filas = [], hoy = new Date()) {
   const desde = claveMes(hoy.getFullYear(), hoy.getMonth() + 1);
   const proyectos = [], lineas = [];
   for (const r of filas || []) {
-    const anio = N(r.anio), mes = N(r.mes);
+    // Sólo las que se mandaron desde el armador («Mandar a Proyectos»): proyecto_mes = 'AAAA-MM'.
+    const pm = /^(\d{4})-(\d{2})$/.exec(String(r.proyecto_mes || ''));
+    if (!pm) continue;
+    const anio = N(pm[1]), mes = N(pm[2]);
     if (!anio || !mes || claveMes(anio, mes) < desde) continue;
     const ls = (Array.isArray(r.lineas) ? r.lineas : []).filter((l) => l?.sku && N(l.piezas) > 0);
     if (!ls.length) continue;

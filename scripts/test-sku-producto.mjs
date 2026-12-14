@@ -19,3 +19,14 @@ test('inventario: entran roadmap y productos nuevos; refacciones y cajas no', ()
   const skus = agregarSkus(['AC-111111', 'KIT-RARO', 'BR-946353', 'MVIS-001', 'RT-0102'].map(fila), ctx).map((r) => r.sku).sort();
   assert.deepEqual(skus, ['AC-111111', 'BR-946353', 'KIT-RARO']);
 });
+
+test('tablas por SKU: sólo producto (forma o catálogo), fuera refacciones y variantes', async () => {
+  const { esDeProducto, registrarSkusProducto, soloDeProducto } = await import('../src/lib/sku.js');
+  assert.equal(esDeProducto('AC-935777'), true);
+  assert.equal(esDeProducto('AC-925235_1'), false);
+  assert.equal(esDeProducto('CA-EON-BK'), false);
+  assert.equal(esDeProducto('100'), false);
+  registrarSkusProducto([{ sku: 'SWADS-130DCM' }]);
+  assert.equal(esDeProducto('swads-130dcm'), true);
+  assert.deepEqual(soloDeProducto([{ sku: 'AC-935777' }, { sku: 'RT-0102' }]).map((f) => f.sku), ['AC-935777']);
+});

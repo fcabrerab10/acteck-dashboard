@@ -1,7 +1,7 @@
 // Congruencia web ↔ celular (2026-11-18): cuatro bloques de la web llevados al celular.
 //   1) Comparador de periodos (motor compartido modules/comercial/comparador/calculo.js + vista móvil ComparadorVista)
 //   2) Página del cliente: libro de Excel compartido (analisis/excelCliente.js) y exportarExcelBlob
-//   3) Proyectos y forecast: TableroVista y MatrizVista con el motor proyectos/calculo.js
+//   3) Proyectos: TableroVista y MatrizVista con el motor proyectos/calculo.js
 //   4) Color de sección en la cabecera del celular (SeccionContext + TituloGrande + rutas.js#seccionDeId)
 // Puro + SSR, sin red.   node --test scripts/test-congruencia-movil-ssr.mjs
 import test from 'node:test';

@@ -99,7 +99,7 @@ export default function Proyectos({ inicial = null }) {
 
       {!cargando && (
         <>
-          <HeroM eyebrow="Proyectos y forecast" frase={fraseHero(r)}
+          <HeroM eyebrow="Proyectos" frase={fraseHero(r)}
             stats={[
               { k: 'Proyectos', v: int(r.proyectos), sub: `${r.confirmados} conf.` },
               { k: 'Piezas', v: int(r.piezas), sub: 'comprometidas' },
@@ -170,7 +170,7 @@ export default function Proyectos({ inicial = null }) {
 
           {vista === 'faltantes' && res.comprasSugeridas.length > 0 && (
             <div style={{ padding: '12px 16px 0' }}>
-              <BotonGrande icon={Share2} onClick={async () => { if (await compartir(textoCompartir(r, res.comprasSugeridas), { titulo: 'Proyectos y forecast' }) === 'share') toast.ok('Compartido'); }}>Compartir faltantes</BotonGrande>
+              <BotonGrande icon={Share2} onClick={async () => { if (await compartir(textoCompartir(r, res.comprasSugeridas), { titulo: 'Proyectos' }) === 'share') toast.ok('Compartido'); }}>Compartir faltantes</BotonGrande>
             </div>
           )}
 

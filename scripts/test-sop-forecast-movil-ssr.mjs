@@ -1,4 +1,4 @@
-// S&OP y Proyectos y forecast del celular (3.83.0 · 2026-10-05): SSR de las vistas puras con datos de ejemplo (sin red)
+// S&OP y Proyectos del celular (3.83.0 · 2026-10-05): SSR de las vistas puras con datos de ejemplo (sin red)
 // + rutas + cara Abasto de Producto 360. Los motores puros se prueban en scripts/test-sop-movil-calculo.mjs.
 //   node --test scripts/test-sop-forecast-movil-ssr.mjs
 import test from 'node:test';
@@ -69,7 +69,7 @@ test('S&OP · Empresa: hero, 4 tarjetas, gráfica, comprar ahora y tabla', () =>
   }
 });
 
-test('S&OP · Mis clientes: tarjetas por cliente, comprar para mis clientes, enlace a Proyectos y forecast', () => {
+test('S&OP · Mis clientes: tarjetas por cliente, comprar para mis clientes, enlace a Proyectos', () => {
   const ventana = sop.mesesDesde(HOY, 6, 1);
   const r = sop.calcularMisClientes({ clientes: [
     { key: 'digitalife', label: 'Digitalife', forecast: [{ sku: 'AC-943154', key: '2026-11', piezas: 150 }, { sku: 'AC-943154', key: '2026-12', piezas: 2000 }], stock: new Map([['AC-943154', 100]]) },
@@ -80,7 +80,7 @@ test('S&OP · Mis clientes: tarjetas por cliente, comprar para mis clientes, enl
   sano(html, 'mis clientes');
   assert.match(html, /Forecast − inventario − tránsito/); assert.match(html, /Digitalife/); assert.match(html, /PCEL/); assert.match(html, /Dicotech/);
   assert.match(html, /Comprar para mis clientes/); assert.match(html, /BR-942539 Monitor Earth 27/); assert.match(html, /falta desde noviembre/); assert.match(html, /sin PO/);
-  assert.match(html, /Capturar forecast en Proyectos y forecast/); assert.match(html, /sin forecast capturado/);
+  assert.match(html, /Capturar forecast en Proyectos/); assert.match(html, /sin forecast capturado/);
   assert.equal(r.comprar.length, 1); assert.equal(r.comprar[0].piezas, 860); // PCEL 1200 − 340 nuestras
 });
 
@@ -109,7 +109,7 @@ test('Producto 360 · cara Abasto: hero, cobertura, sugerido, lo que llega, por 
   assert.match(vacio, /Sin datos de abasto/);
 });
 
-test('Proyectos y forecast: vista por cliente y «Los tres», editor de captura', () => {
+test('Proyectos: vista por cliente y «Los tres», editor de captura', () => {
   const ventana = sop.mesesDesde(HOY, 6, 1);
   const roadmap = new Map([['AC-943154', { descripcion: 'Monitor Vivid 27', marca: 'Acteck' }]]);
   const a = fc.estadoCliente({ key: 'digitalife', label: 'Digitalife', ventana, roadmap, hoy: HOY, crm: [{ sku: 'AC-943154', anio: 2026, mes: 11, piezas: 150, estado: 'borrador', justificacion: 'Temporada Buen Fin y reposición de sucursales' }], sugerido: [{ sku: 'BR-942539', descripcion: 'Monitor Earth 27', meses: { '2026-11': 70 }, justificacion: 'Ritmo de sell out de 60 pz/mes' }], proyectos: [{ sku: 'AC-943154', key: '2026-11', piezas: 1000, nombre: 'Bocinas', probabilidad: 'confirmado' }], lotes: [{ id: 'l1', clientes: ['digitalife'], filas: 31, archivo_nombre: 'Plantilla_Forecast_2026-10.xlsx', created_at: '2026-10-01T10:00:00Z', cargado_crm_at: null }] });

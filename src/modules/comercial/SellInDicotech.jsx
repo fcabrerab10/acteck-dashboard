@@ -3,6 +3,7 @@
 //   1. Sin datos de Sell Out por SKU (Dicotech no expone SO a nivel SKU)
 //   2. Cuota simple: cuando mín === ideal, se muestra una sola línea "Cuota"
 
+import { esSkuProducto } from '../../lib/sku';
 import { compacto } from '../../lib/format.js';
 import Monto, { CajaMonto, MontoAuto, HERO_REJILLA } from '../../components/kit/Monto';
 import { useCajaTactil, filasIniciales } from '../../lib/useCajaTactil';
@@ -269,6 +270,8 @@ export default function SellInDicotech({ clienteKey }) {
       const promedio = conVenta.length ? conVenta.reduce((a, b) => a + b, 0) / conVenta.length : 0;
       rows.push({ ...it, descripcion, marca, categoria, familia, rdmp, total, promedio });
     });
+    // Sólo SKUs de producto: fuera refacciones, cajas y variantes («AC-925235_1», «100»…).
+    for (let i = rows.length - 1; i >= 0; i--) if (!esSkuProducto(rows[i].sku) && !roadmapMap.has(rows[i].sku)) rows.splice(i, 1);
     // Sin columna elegida: orden del roadmap (lo que no esté en la lista, al final por clave).
     rows.sort((a, b) => ((roadmapMap.get(a.sku)?.sort_order ?? 1e9) - (roadmapMap.get(b.sku)?.sort_order ?? 1e9)) || String(a.sku).localeCompare(String(b.sku)));
     if (orden.col && orden.dir) {

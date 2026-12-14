@@ -1,4 +1,4 @@
-// Tablero por mes y Matriz SKU × mes de Proyectos y forecast en el celular (2026-11-18 · congruencia web ↔ celular).
+// Tablero por mes y Matriz SKU × mes de Proyectos en el celular (2026-11-18 · congruencia web ↔ celular).
 // Son las dos vistas de la web (proyectos/Tablero.jsx y MatrizSkuMes.jsx) pintadas para dedo; el cálculo es el mismo
 // motor (modules/comercial/proyectos/calculo.js: calcular → tablero() · matriz() · detalleSku()). Aquí no se calcula nada.
 //   TableroVista → una sección por mes del horizonte (+ «Más adelante»): dinero del mes con su reparto por cliente,

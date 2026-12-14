@@ -1,4 +1,4 @@
-// Proyectos y forecast del celular · datos. 2026-10-05.
+// Proyectos del celular · datos. 2026-10-05.
 //   useForecastCliente(key, ventana) → estadoCliente() con las MISMAS fuentes que la vista Forecast de la web
 //     (forecastDatos: ventas, stock, proyectos, copia del CRM; reservas/datos: forecast_crm y lotes) y el sugerido
 //     de forecastCalc.js#sugerir. Lo capturado en el celular se guarda en forecast_crm como `borrador` (misma tabla

@@ -2,7 +2,7 @@
 // ejemplo (sin red) + los motores compartidos que se movieron de src/movil a src/modules.
 //   1. S&OP · «Demanda vs stock · 6 meses» y «Comprar ahora»      (forecast/DemandaComprar.jsx)
 //   2. S&OP · arribos por PO y ficha de PO con «Compartir arribo»  (forecast/FichaPOWeb.jsx)
-//   3. Proyectos y forecast · «Los tres» con reparto por cliente   (proyectos/ForecastLosTres.jsx)
+//   3. Proyectos · «Los tres» con reparto por cliente   (proyectos/ForecastLosTres.jsx)
 //   4. Producto 360 en la web                                      (producto360/Producto360Web.jsx)
 //   node --test scripts/test-congruencia-web-ssr.mjs
 import test from 'node:test';

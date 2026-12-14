@@ -13,7 +13,7 @@ import { supabase } from '../../../lib/supabase';
 import { normalizarEstado, nuevaPropuestaId } from './constantes';
 
 export const N = (v) => Number(v) || 0;
-export const SELECT_PROPUESTA = 'id,cliente_key,cliente_label,nombre,estado,tstamp,anio,mes,vigencia,lineas,resumen,excel_final,exported_filename,origen,ultima_importacion,enviada_at,cerrada_at,folio,creado_por,updated_at';
+export const SELECT_PROPUESTA = 'id,cliente_key,cliente_label,nombre,estado,tstamp,anio,mes,vigencia,lineas,resumen,excel_final,exported_filename,origen,ultima_importacion,enviada_at,cerrada_at,folio,creado_por,updated_at,proyecto_mes';
 
 const STORAGE_KEY_LEGACY = 'propuestas_recientes_v1';
 
@@ -85,6 +85,7 @@ export function filaAModelo(r) {
     folio: r.folio || null,
     creadoPor: r.creado_por || null,
     updatedAt: r.updated_at || null,
+    proyectoMes: r.proyecto_mes || null, // 'AAAA-MM' si se mandó a Proyectos (no viaja en modeloAFila: el autoguardado no lo pisa)
   };
 }
 export function modeloAFila(m) {
@@ -177,3 +178,6 @@ export async function migrarRecientesLocales(remotos) {
   try { localStorage.removeItem(STORAGE_KEY_LEGACY); } catch {}
   return { migrados };
 }
+
+/** Manda la propuesta a la pestaña Proyectos en ese mes ('AAAA-MM'), o la quita de allá con null. */
+export const mandarAProyectos = (id, mesClave) => actualizarPropuesta(id, { proyecto_mes: mesClave || null });

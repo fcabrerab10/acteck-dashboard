@@ -97,7 +97,7 @@ test('la ruta móvil de forecastReservas apunta a la pantalla nueva', async () =
   const { destino } = await vite.ssrLoadModule('/src/movil/rutas.js');
   const d = destino({ pagina: 'forecastReservas', clienteKey: null });
   assert.equal(d.tipo, 'push');
-  assert.equal(d.key, 'forecast'); // 2026-10-05: la pestaña abre Proyectos y forecast (ForecastM)
+  assert.equal(d.key, 'forecast'); // 2026-10-05: la pestaña abre Proyectos (ForecastM)
   assert.equal(destino({ pagina: 'forecastReservas', extra: { proyectoId: 'x' } }).key, 'proyectos-x');
 });
 
@@ -115,7 +115,7 @@ test('la pantalla completa renderiza con datos sembrados (franja, tablero con pr
   });
   // v5: las propuestas guardadas entran solas como ventas por cerrar.
   client.setQueryData(['proyectos', 'propuestas'], [
-    { id: 'x1', folio: 'PRP-9999-001', cliente_key: 'pcel', estado: 'borrador', anio, mes, lineas: [{ sku: 'AC-123', piezas: 100, precio: 10 }] },
+    { id: 'x1', folio: 'PRP-9999-001', cliente_key: 'pcel', estado: 'borrador', anio, mes, proyecto_mes: `${anio}-${String(mes).padStart(2, '0')}`, lineas: [{ sku: 'AC-123', piezas: 100, precio: 10 }] },
   ]);
   client.setQueryData(['proyectos', 'abasto'], {
     inventario: [{ sku: 'AC-123', disponible: 200 }],

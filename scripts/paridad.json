@@ -122,7 +122,7 @@
     },
     {
       "pantalla": "Proyectos y forecast",
-      "bloque": "Propuestas como ventas por cerrar en el mes a mes (v5) y aviso de si alcanza el inventario",
+      "bloque": "Botón «Mandar a Proyectos» en el armador, propuestas mandadas en el mes a mes (v5) y aviso de si alcanza el inventario",
       "falta": "movil",
       "estado": "pendiente"
     },

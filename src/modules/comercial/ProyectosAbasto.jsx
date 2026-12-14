@@ -1,4 +1,4 @@
-// Proyectos y forecast · v5 (2026-12-14). Fernando: «no la he usado; hazla más sencilla, que se comunique con Propuestas,
+// Proyectos · v5 (2026-12-14). Fernando: «no la he usado; hazla más sencilla, que se comunique con Propuestas,
 // y si subo un proyecto que detecte si alcanza el inventario y, si no, que el S&OP lo considere; quita lo de exportar el
 // forecast del CRM».
 //
@@ -111,7 +111,7 @@ export default function ProyectosAbasto({ inicial = null }) {
 
   const excelCompras = async () => {
     await exportarExcel({
-      titulo: 'Proyectos y forecast',
+      titulo: 'Proyectos',
       hojas: [
         { nombre: 'Qué falta comprar', columnas: COLUMNAS_COMPRAS, filas: res.comprasSugeridas },
         {
@@ -170,7 +170,7 @@ export default function ProyectosAbasto({ inicial = null }) {
             </ControlesCabecera>
             <span style={{ flex: 1 }} />
             <AccionesCabecera>
-              <ExportMenu titulo="Proyectos y forecast" subtitulo={`${activos.length} por cerrar · ${int(r.piezas)} pz`} excel={excelCompras} pdf={{ ref: rootRef }} />
+              <ExportMenu titulo="Proyectos" subtitulo={`${activos.length} por cerrar · ${int(r.piezas)} pz`} excel={excelCompras} pdf={{ ref: rootRef }} />
               {nuevoBtn}
             </AccionesCabecera>
           </div>

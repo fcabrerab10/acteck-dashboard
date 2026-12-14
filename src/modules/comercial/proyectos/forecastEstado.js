@@ -1,4 +1,4 @@
-// Proyectos y forecast del celular · cálculo puro (sin red). Pruebas: scripts/test-sop-movil.mjs. 2026-10-05.
+// Proyectos del celular · cálculo puro (sin red). Pruebas: scripts/test-sop-movil.mjs. 2026-10-05.
 //
 // Por cliente propio, para la ventana del CRM (6 meses desde el mes siguiente):
 //   · lo que ya está en el CRM (forecast_crm_existente, copia del CRM)            → origen 'crm'

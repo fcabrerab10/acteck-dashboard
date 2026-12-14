@@ -4,7 +4,7 @@
 //   Empresa   → las filas del MISMO motor que la computadora (forecast/calculo.js#calcularForecast) se leen aquí para
 //               el hero («lo que viene»), las 4 tarjetas, la gráfica demanda vs lo que tendremos, «Comprar ahora» y la
 //               tabla por SKU. Lo que llega se agrupa por PO desde v_transito_sku.embarques_detalle (arribosPorPo).
-//   Mis clientes → forecast capturado (Proyectos y forecast) − inventario del cliente − nuestro stock − tránsito
+//   Mis clientes → forecast capturado (Proyectos) − inventario del cliente − nuestro stock − tránsito
 //               = lo que hay que pedirle a Compras, por SKU y por cliente (calcularMisClientes). Aquí NO se captura nada.
 import { moneyCompact1 } from '../../../lib/format.js';
 import { estadoCobertura, PERFILES, TONOS } from '../../../lib/cobertura.js';
@@ -227,7 +227,7 @@ export function fraseMisClientes(res, { sensible = true } = {}) {
   const t = res.totales;
   const pz = (n) => `${Math.round(n).toLocaleString('es-MX')} pz`;
   const conFc = res.porCliente.filter((c) => c.forecastPz > 0);
-  if (!conFc.length) return 'Todavía no hay forecast capturado para tus clientes: captúralo en Proyectos y forecast y aquí sale qué comprar.';
+  if (!conFc.length) return 'Todavía no hay forecast capturado para tus clientes: captúralo en Proyectos y aquí sale qué comprar.';
   const quien = conFc.length === res.porCliente.length ? `de los ${conFc.length}` : `de ${conFc.map((c) => c.label).join(', ')}`;
   const n = res.ventana.length;
   const base = `El forecast ${quien} suma ${pz(t.forecastPz)} a ${n} meses; con lo que tienen, tenemos y viene se cubren ${pz(t.cubierto)}.`;

@@ -42,7 +42,8 @@ export function useProyectos() {
   });
 }
 
-/** Propuestas guardadas desde el mes en curso (borrador · enviada · cerrada): cuentan como ventas por cerrar. */
+/** Propuestas mandadas a Proyectos desde el armador (proyecto_mes), del mes en curso en adelante. */
+export const invalidarPropuestasDemanda = () => queryClient.invalidateQueries({ queryKey: [...KEY_PROYECTOS, 'propuestas'] });
 export function usePropuestasDemanda() {
   return useQuery({
     queryKey: [...KEY_PROYECTOS, 'propuestas'],
@@ -50,8 +51,9 @@ export function usePropuestasDemanda() {
     queryFn: async () => {
       const hoy = new Date();
       const { data, error } = await supabase.from('propuestas_borradores')
-        .select('id,folio,nombre,cliente_key,estado,anio,mes,lineas,enviada_at')
-        .gte('anio', hoy.getFullYear());
+        .select('id,folio,nombre,cliente_key,estado,anio,mes,lineas,enviada_at,proyecto_mes')
+        .not('proyecto_mes', 'is', null)
+        .gte('proyecto_mes', `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`);
       if (error) throw error;
       return data || [];
     },
@@ -124,7 +126,7 @@ export function useAbasto() {
       const enCamino = new Map();
       for (const e of embarques) {
         const sku = String(e.codigo || '').trim();
-        if (!sku) continue;
+        if (!sku || !(esSkuProducto(sku) || vistos.has(sku))) continue;   // sin cajas ni refacciones (CA-…)
         if (String(e.estatus || '').toUpperCase().includes('ENTREG')) continue;
         const prev = enCamino.get(sku);
         const eta = e.arribo_cedis || null;

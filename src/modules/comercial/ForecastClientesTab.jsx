@@ -140,7 +140,7 @@ function ForecastPantalla({ perfil, sensible }) {
     if (llave) FILAS_VISTAS.set(llave, { dia, filas });
     return filas;
   }, [data]);
-  // Proyectos y propuestas (pestaña Proyectos y forecast): si el inventario y el tránsito no alcanzan, el sugerido lo considera.
+  // Proyectos y propuestas (pestaña Proyectos): si el inventario y el tránsito no alcanzan, el sugerido lo considera.
   const faltantesProy = useFaltantesProyectos({ inventario: data.inventario, transito: data.transito, leadTimes: data.leadTimes, listo: !data.loading });
   const rowsAll = useMemo(() => conFaltantesDeProyectos(rowsMotor, faltantesProy), [rowsMotor, faltantesProy]);
   const metaBySku = useMemo(() => Object.fromEntries((data.metadata || []).map((r) => [r.sku, r])), [data.metadata]);
