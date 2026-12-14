@@ -79,7 +79,7 @@ export default function useInventarioDatos() {
           (rows || []).forEach((r) => {
             if (r.sku && !mapDesc.has(r.sku)) mapDesc.set(r.sku, {
               descripcion: r.descripcion || '', marca: r.marca || '', familia: r.familia || '',
-              rdmp: r.rdmp || '', categoria: r.categoria || '',
+              rdmp: r.rdmp || '', categoria: r.categoria || '', orden: r.sort_order ?? null,
             });
           });
           return mapDesc;

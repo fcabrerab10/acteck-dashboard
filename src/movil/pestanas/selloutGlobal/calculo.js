@@ -4,6 +4,7 @@
 // (construirFilas · totalesDeFilas · porCanal · semanasInventario); aquí sólo se decide el período y se arma lo que
 // pinta la pantalla: hero, 4 KPIs, serie de 12 meses, mixes y la tabla por SKU. Pruebas en
 // scripts/test-sellout-sellin-movil-ssr.mjs.
+import { ordenarPorRoadmap } from '../../../lib/ordenRoadmap.js';
 import { compacto } from '../../../lib/format.js';
 import {
   construirFilas, totalesDeFilas, ultimoDiaConVenta, sumaUltimosMeses, semanasInventario, idxMes, yoy as yoyDe, MESES, MESES_LARGO, canalLabel,
@@ -137,7 +138,7 @@ export function resumenSellOut({ cuentas = [], mensual = [], dias = [], skuAnio 
   const activosRoadmap = [...activos].filter((s) => skusRoadmap.has(s)).length;
 
   // Tabla por SKU × 12 meses (ventana que termina en el mes usado).
-  const tabla = filasSkuAnual({ rows: skuAnio, anio: anioU, mes: mesU, roadmap });
+  const tabla = ordenarPorRoadmap(filasSkuAnual({ rows: skuAnio, anio: anioU, mes: mesU, roadmap }), roadmap);   // orden del roadmap
   const columnas = columnasVentana(anioU, mesU);
 
   const periodoLbl = modo === 'mes' ? `${MESES[mesU - 1]} ${anioU}` : `${anioU} a ${MESES[mesU - 1].toLowerCase()}`;

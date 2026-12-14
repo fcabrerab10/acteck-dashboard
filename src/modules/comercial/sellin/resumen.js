@@ -3,6 +3,7 @@
 // Mismas reglas que Inicio (modules/general/inicio/calc.js): medidas del director agregadas con agg() (los % se
 // recalculan, nunca se suman), cuota = cuotas_canales TOTAL/12 o Σ cuotas_mensuales, el mes en curso se prorratea
 // al mismo día contra el año anterior. Pruebas en scripts/test-sellout-sellin-movil-ssr.mjs.
+import { ordenarPorRoadmap } from '../../../lib/ordenRoadmap.js';
 import { compacto } from '../../../lib/format.js';
 import { agg } from '../../general/inicio/calc.js';
 import { canalLabel } from '../../general/inicio/config.js';
@@ -99,7 +100,7 @@ export function resumenSellIn(d, { anio, mes, modo = 'mes', hoy = new Date(), se
   const mixes = { canal: mix('canal', canalLabel), marca: mix('marca'), categoria: mix('categoria') };
 
   // Tabla por SKU × 12 meses (ventana que termina en el mes elegido).
-  const tabla = filasSkuAnual({ rows: d.skuAnio || [], anio, mes, roadmap: d.roadmap || [] });
+  const tabla = ordenarPorRoadmap(filasSkuAnual({ rows: d.skuAnio || [], anio, mes, roadmap: d.roadmap || [] }), d.roadmap || []);   // orden del roadmap
   const columnas = columnasVentana(anio, mes);
 
   const periodoLbl = modo === 'mes' ? `${MESES[mes - 1]} ${anio}` : `${anio} a ${MESES[mes - 1].toLowerCase()}`;

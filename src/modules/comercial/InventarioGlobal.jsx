@@ -74,7 +74,7 @@ function InventarioGlobalPantalla({ sensible }) {
   // Filtros de tabla (pills facetadas) + buscador
   const [busqueda, setBusqueda] = useState('');
   const [filtros, setFiltros] = useState(FILTROS_VACIOS);
-  const [orden, setOrden] = useState({ col: 'valor', dir: 'desc' });
+  const [orden, setOrden] = useState({ col: null, dir: 'asc' }); // sin columna = orden del roadmap
   const [skuAbierto, setSkuAbierto] = useState(null);
   const [exportando, setExportando] = useState(false);
   // Compartir inventario y tránsito: mensaje (lista de SKUs abierta en la hoja) o Excel para cliente con lo filtrado
@@ -156,6 +156,10 @@ function InventarioGlobalPantalla({ sensible }) {
   const filasTabla = useMemo(() => {
     const arr = skuRows.filter((r) => pasaTodos(r, f, null));
     const { col, dir } = orden;
+    if (!col) {
+      const pos = (r) => descripciones.get(r.sku)?.orden ?? 1e9;
+      return [...arr].sort((a, b) => (pos(a) - pos(b)) || String(a.sku).localeCompare(String(b.sku)));
+    }
     const sgn = dir === 'asc' ? 1 : -1;
     const get = (r) => {
       if (col.startsWith('g_')) return pzGrupo(r, col.slice(2));
@@ -168,7 +172,7 @@ function InventarioGlobalPantalla({ sensible }) {
       if (va === vb) return b.valor - a.valor;
       return sgn * ((va ?? -Infinity) - (vb ?? -Infinity));
     });
-  }, [skuRows, f, orden]);
+  }, [skuRows, f, orden, descripciones]);
 
   // Facetas (conteos con los demás filtros aplicados) y conteo por CEDIS (sobre todos los CEDIS)
   const facetas = useMemo(() => calcularFacetas(skuRows, f), [skuRows, f]);

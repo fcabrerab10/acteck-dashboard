@@ -8,6 +8,7 @@
 //              La nota de cobertura de la receta va en una tarjeta chica; sin cuenta → «no reporta sell out».
 //              Tocar una sucursal o un vendedor abre HojaM con sus SKUs del mes. Al final «Abrir sell out completo»
 //              → CuentaFrenteAlResto. Todos los cálculos son los de la web (sellout/calculo.js, analisis/*).
+import { comparadorRoadmap, indiceRoadmap } from '../../../lib/ordenRoadmap.js';
 import React, { useMemo, useState, lazy, Suspense } from 'react';
 import Producto360 from '../producto/Producto360';
 import { useQuery } from '@tanstack/react-query';
@@ -180,7 +181,7 @@ export function SellInVista({ codigo, mensual, detalle = [], diario = [], cuotas
       const o = by.get(r.articulo) || { sku: r.articulo, piezas: Array(12).fill(0), monto: Array(12).fill(0) };
       o.piezas[i] += N(r.piezas_venta_neta); o.monto[i] += N(r.fact_neta); by.set(r.articulo, o);
     }
-    return [...by.values()].map((o) => ({ ...o, totMonto: o.monto.reduce((s, v) => s + v, 0), descripcion: rd.get(o.sku)?.descripcion || '', sub: rd.get(o.sku)?.descripcion || rd.get(o.sku)?.marca || '', valores: unidad === 'piezas' ? o.piezas : o.monto })).sort((a, b) => b.totMonto - a.totMonto);
+    return [...by.values()].map((o) => ({ ...o, totMonto: o.monto.reduce((s, v) => s + v, 0), descripcion: rd.get(o.sku)?.descripcion || '', sub: rd.get(o.sku)?.descripcion || rd.get(o.sku)?.marca || '', valores: unidad === 'piezas' ? o.piezas : o.monto })).sort(comparadorRoadmap(indiceRoadmap([...rd.values()])));   // orden del roadmap
   }, [detalle, meses, rd, unidad]);
   const evol = useMemo(() => serie12De(get, anio, mes), [mensual, anio, mes, campo]); // eslint-disable-line react-hooks/exhaustive-deps
   const mesL = MESES[mes - 1];
@@ -283,7 +284,7 @@ export function SellOutVista({ cuenta, nombre, fila, bloques, nota, anio, mes, d
   const sucursales = useMemo(() => agregarDimension(suc, 'sucursal', anio, mes), [suc, anio, mes]);
   const vendedores = useMemo(() => agregarDimension(ven, 'vendedor', anio, mes), [ven, anio, mes]);
   const clientes = useMemo(() => clientesFinalesDelMes(cf, anio, mes), [cf, anio, mes]);
-  const filasSku = useMemo(() => skusDeCuenta(skus, [], anio, mes, unidad === 'piezas' ? 'piezas' : 'importe').map((s) => ({ ...s, descripcion: rd.get(s.sku)?.descripcion || '', sub: rd.get(s.sku)?.descripcion || [s.marca, s.categoria].filter(Boolean).join(' · '), valores: s.meses })), [skus, anio, mes, unidad, rd]);
+  const filasSku = useMemo(() => skusDeCuenta(skus, [], anio, mes, unidad === 'piezas' ? 'piezas' : 'importe').map((s) => ({ ...s, descripcion: rd.get(s.sku)?.descripcion || '', sub: rd.get(s.sku)?.descripcion || [s.marca, s.categoria].filter(Boolean).join(' · '), valores: s.meses })).sort(comparadorRoadmap(indiceRoadmap([...rd.values()]))), [skus, anio, mes, unidad, rd]);
   const meses12 = ultimosMesesSO(anio, mes, 12).map((m) => `${MESES[m.mes - 1]}${m.anio !== anio ? ` ${String(m.anio).slice(2)}` : ''}`);
   const dimsTxt = ['SKU', bloques.includes('sucursales') ? 'sucursal' : null, bloques.includes('clientes') ? 'cliente final' : null].filter(Boolean).join(' · ');
   return (

@@ -166,8 +166,10 @@ test('frase del hero con y sin permiso sensible', () => {
 });
 
 test('tabla de stock al cierre: una fila por SKU con la ventana de 12 meses, ordenada por el último mes con foto', () => {
-  const t = R.tabla;
-  assert.deepEqual(t.map((f) => f.sku), ['BR-930012', 'AC-943178', 'AV-100001']);
+  // Desde 2026-12-14 la tabla va en el orden del roadmap (sin roadmap, por el último mes con foto).
+  const t = [R.tabla.find((f) => f.sku === 'BR-930012'), R.tabla.find((f) => f.sku === 'AC-943178'), R.tabla.find((f) => f.sku === 'AV-100001')];
+  assert.equal(R.tabla.length, 3);
+  assert.deepEqual(R.tabla.map((f) => f.sku), ROADMAP.map((r) => r.sku).filter((s) => t.some((f) => f.sku === s)).concat(R.tabla.map((f) => f.sku).filter((s) => !ROADMAP.some((r) => r.sku === s))));
   assert.equal(t[1].descripcion, 'Mouse inalámbrico');
   assert.equal(t[1].monto[11], 144000); assert.equal(t[1].monto[10], 156000); assert.equal(t[1].monto[9], 0);
   assert.equal(t[1].piezas[11], 1200);

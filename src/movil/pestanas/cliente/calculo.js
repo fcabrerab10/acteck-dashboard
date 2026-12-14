@@ -1,6 +1,7 @@
 // Cliente propio en el celular (Resumen · Sell In · Sell Out) · cálculo puro. Pruebas: scripts/test-cliente-propio-movil.mjs.
 // Regla fija (Fernando, 2026-10-05): estas pestañas las ven los clientes → NUNCA margen, costo ni utilidad; gráficas de
 // línea (sólo el zoom diario en barras); en Sell Out el dinero en inventario es la cifra grande.
+import { comparadorRoadmap, indiceRoadmap } from '../../../lib/ordenRoadmap.js';
 import { moneyCompact1 } from '../../../lib/format.js';
 const N = (v) => (v == null || v === '' || Number.isNaN(Number(v)) ? 0 : Number(v));
 export const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
@@ -129,6 +130,7 @@ export function filasSkuInv({ skus = [], inv = [], anio, mes, unidad = 'monto', 
     const sem = st > 0 && ritmo > 0 ? Math.round((st / (ritmo / 4.33)) * 10) / 10 : (st > 0 ? null : 0);
     const rd = roadmap.get(o.sku);
     return { sku: o.sku, label: o.sku, sub: rd?.descripcion || '', descripcion: rd?.descripcion || '', marca: rd?.marca || '', categoria: rd?.categoria || '', valores: [o.m1, o.m2, o.total, N(valor.get(o.sku)), st], semanas: sem, agotado: st <= 0 && o.pz3 > 0 };
-  }).sort((a, b) => b.valores[1] - a.valores[1] || b.valores[2] - a.valores[2]);
+  }).filter((f) => f.valores[2] > 0 || f.valores[4] > 0)   // sólo lo que el cliente vende o tiene en piso
+    .sort(comparadorRoadmap(indiceRoadmap([...roadmap.values()])));
 }
 export const colsSkuInv = (anio, mes) => { const fin = idx(anio, mes); const l = (k) => MESES[k % 12]; return [l(fin - 1), l(fin), 'Total 12 m', 'Inv $', 'Inv pz']; };

@@ -4,6 +4,7 @@
 import React, { useMemo, useState } from 'react';
 import { useTheme } from '../../../lib/themeContext';
 import { useRoadmap } from '../../../lib/queries';
+import { ordenarPorRoadmap } from '../../../lib/ordenRoadmap';
 import { interpretarBusqueda, coincideSku, indiceSku } from '../../../lib/buscarSku';
 import { moneyCompact, int } from '../../../lib/format';
 import { Panel, TablaCompacta, HeatCell, Segmented, Boton, DeltaPill } from '../../../components/kit';
@@ -39,9 +40,10 @@ export default function SkuAnualPanel({ titulo = 'Detalle por SKU · 12 meses', 
     const prev = (r) => { const p = modo === 'monto' ? r.montoPrev : r.piezasPrev; return p ? p.reduce((s, v) => s + v, 0) : null; };
     let l = (interp.vacio ? filas : filas.filter((r) => coincideSku(r, interp, indiceSku(r)))).map((r) => { const t = total(r), p = prev(r); return { ...r, _total: t, _delta: p ? ((t - p) / p) * 100 : null }; });
     const val = (r) => (orden?.col === '_delta' ? (r._delta ?? -Infinity) : orden?.col?.startsWith('m') ? (r[modo]?.[Number(orden.col.slice(1))] || 0) : r._total);
-    l = l.sort((a, b) => (orden?.dir === 'asc' ? val(a) - val(b) : val(b) - val(a)));
+    // Sin columna elegida: orden del roadmap.
+    l = orden ? l.sort((a, b) => (orden.dir === 'asc' ? val(a) - val(b) : val(b) - val(a))) : ordenarPorRoadmap(l, rd.data || []);
     return l;
-  }, [filas, interp, modo, orden]);
+  }, [filas, interp, modo, orden, rd.data]);
   const max = useMemo(() => Math.max(1, ...visibles.slice(0, limite).flatMap((r) => r[modo] || [])), [visibles, limite, modo]);
   const alOrdenar = (col) => setOrden((o) => (o?.col === col ? (o.dir === 'desc' ? { col, dir: 'asc' } : null) : { col, dir: 'desc' }));
   const cols = [

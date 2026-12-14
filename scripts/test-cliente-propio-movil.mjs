@@ -78,7 +78,7 @@ test('frase del Resumen sin margen · categorías como líneas · sin movimiento
   const sm = calc.sinMovimiento({ skus, inv, anio: 2026, mes: 10, roadmap: rd });
   assert.deepEqual(sm.lista.map((x) => x.sku), ['BR-945820']); assert.equal(sm.valor, 410000);
   const t = calc.filasSkuInv({ skus, inv, anio: 2026, mes: 9, unidad: 'monto', roadmap: rd });
-  assert.equal(t[0].sku, 'AC-943154'); assert.deepEqual(t[0].valores, [360000, 360000, 1080000, 0, 0]); assert.equal(t[0].agotado, true); // la ventana de 12 m va de oct 25 a sep 26: sep 25 queda fuera
+  const t0 = t.find((x) => x.sku === 'AC-943154'); assert.deepEqual(t0.valores, [360000, 360000, 1080000, 0, 0]); assert.equal(t0.agotado, true); assert.ok(t.every((x) => x.valores[2] > 0 || x.valores[4] > 0), 'sólo lo que vende o tiene'); // la ventana de 12 m va de oct 25 a sep 26: sep 25 queda fuera
   const b = t.find((x) => x.sku === 'BR-937658'); assert.equal(b.valores[4], 20); assert.equal(b.semanas, 1.4); // ritmo de jun-ago (180 pz) = 60/mes
   assert.deepEqual(calc.colsSkuInv(2026, 9), ['Ago', 'Sep', 'Total 12 m', 'Inv $', 'Inv pz']);
 });

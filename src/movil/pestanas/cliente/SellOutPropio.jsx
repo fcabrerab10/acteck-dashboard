@@ -35,8 +35,8 @@ const fmtDe = (u) => (u === 'piezas' ? (n) => `${int(n)} pz` : moneyCompact);
 /** Tabla «Productos × 12 m · con su inventario»: 2 meses, total, Inv $, Inv pz. Tocar un encabezado ordena. */
 function TablaSkuInv({ columnas, filas, unidad, onSku }) {
   const { theme } = useTheme();
-  const [orden, setOrden] = useState({ col: 1, dir: 'desc' });
-  const lista = useMemo(() => { const dir = orden.dir === 'asc' ? 1 : -1; return [...filas].sort((a, b) => (N(a.valores[orden.col]) - N(b.valores[orden.col])) * dir); }, [filas, orden]);
+  const [orden, setOrden] = useState({ col: null, dir: 'desc' });   // sin columna = orden del roadmap (como llegan)
+  const lista = useMemo(() => { if (orden.col == null) return filas; const dir = orden.dir === 'asc' ? 1 : -1; return [...filas].sort((a, b) => (N(a.valores[orden.col]) - N(b.valores[orden.col])) * dir); }, [filas, orden]);
   const f = (i, v) => (i === 4 ? int(v) : i === 3 ? moneyCompact(v) : unidad === 'piezas' ? int(v) : moneyCompact(v));
   const th = { fontFamily: TYPO.fontDisplay, fontSize: 10, fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase', padding: '6px 3px', textAlign: 'right', whiteSpace: 'nowrap', cursor: 'pointer', userSelect: 'none' };
   const td = { padding: '7px 3px', textAlign: 'right', fontFamily: MONO, fontSize: 11.5, fontVariantNumeric: 'tabular-nums', borderTop: `1px solid ${theme.border}`, whiteSpace: 'nowrap' };

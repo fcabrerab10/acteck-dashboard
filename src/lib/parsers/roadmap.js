@@ -19,5 +19,12 @@ export default function roadmap(wb) {
       sort_order: i,
     };
   }).filter(Boolean);
+  // El archivo trae la misma categoría escrita de dos formas («Espacio de Trabajo» / «Espacio de trabajo»): se deja la
+  // más usada, para que no salgan como dos categorías distintas en filtros y gráficas.
+  for (const campo of ['categoria', 'familia']) {
+    const cuenta = new Map();
+    for (const r of out) { const v = r[campo]; if (!v) continue; const k = v.toLowerCase(); const m = cuenta.get(k) || new Map(); m.set(v, (m.get(v) || 0) + 1); cuenta.set(k, m); }
+    for (const r of out) { const v = r[campo]; if (!v) continue; r[campo] = [...cuenta.get(v.toLowerCase())].sort((x, y) => y[1] - x[1])[0][0]; }
+  }
   return { table: 'roadmap_sku', onConflict: 'sku', rows: out, replace: true, resumen: `${out.length} SKUs (replace completo)` };
 }

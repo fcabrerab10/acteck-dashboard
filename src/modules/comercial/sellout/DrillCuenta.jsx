@@ -17,6 +17,8 @@ import {
 } from './datos';
 import { skusDeCuenta, alertasDeCuenta, porEstado, agregarDimension as agregarDim, clientesFinalesDelMes as clientesFinales, MESES, ultimosMeses, idxMes, yoy, N } from './calculo';
 import { fmtMoney, fmtInt, fmtPct, fmtSigno, capitalizarEstado, textoEstatusCuenta } from './textos';
+import { useRoadmap } from '../../../lib/queries';
+import { ordenarPorRoadmap } from '../../../lib/ordenRoadmap';
 
 const ALTO = 330; // v5: todas las pestañas del drill miden lo mismo que el Resumen
 const CLIENTE_POR_CUENTA = Object.fromEntries(Object.entries(CUENTA_POR_CLIENTE).map(([k, v]) => [v, k]));
@@ -51,6 +53,9 @@ export default function DrillCuenta({ fila, anio, mes, corteDia, estadoSel, onEs
   const tabActiva = pestanas.some((p) => p.id === tab) ? tab : 'resumen';
 
   const skus = useMemo(() => skusDeCuenta(skuQ.data || [], inv, anio, mes, 'piezas'), [skuQ.data, inv, anio, mes]);
+  // La tabla de SKUs va en el orden del roadmap (alertas y textos siguen usando `skus`, por venta).
+  const rdQ = useRoadmap();
+  const skusTabla = useMemo(() => ordenarPorRoadmap(skus, rdQ.data || []), [skus, rdQ.data]);
   const estados = useMemo(() => porEstado(edoQ.data || [], anio, mes), [edoQ.data, anio, mes]);
 
   const clienteKey = CLIENTE_POR_CUENTA[cuenta];
@@ -84,7 +89,7 @@ export default function DrillCuenta({ fila, anio, mes, corteDia, estadoSel, onEs
       {tabActiva === 'skus' && (
         skuQ.isLoading ? <Cargando pantalla="selloutDrill" minHeight={ALTO} /> : (
           <TablaCompacta dense maxHeight={ALTO} rowKey={(r) => r.sku}
-            filas={skus}
+            filas={skusTabla}
             vacio="Sin SKUs con venta en los últimos 12 meses."
             columnas={[
               { key: 'sku', label: 'SKU', align: 'left', mono: true, width: 110, sort: false },

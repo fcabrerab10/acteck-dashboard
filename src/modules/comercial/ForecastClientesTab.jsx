@@ -37,6 +37,8 @@ import Buscador from './sellin/Buscador';
 import { fmtInt } from './inventario/constantes';
 import { compacto } from '../../lib/format';
 import { useForecastData } from './forecast/useForecastData';
+import { useRoadmap } from '../../lib/queries';
+import { ordenarPorRoadmap } from '../../lib/ordenRoadmap';
 import { calcularForecast } from './forecast/calculo';
 import { useSolicitudes } from './forecast/useSolicitudes';
 import { exportarSolicitudExcel, solicitudExcelBlob } from './forecast/excelSOP';
@@ -103,7 +105,8 @@ function ForecastPantalla({ perfil, sensible }) {
   const [busqueda, setBusqueda] = useState('');
   const [f, setF] = useState(FILTROS_VACIOS);
   const [expandedSku, setExpandedSku] = useState(null);
-  // Sin sort explícito → orden del Reporte (reporte_skus.orden). Click en columna activa el sort.
+  // Sin sort explícito → orden del roadmap (antes el del Reporte, reporte_skus.orden). Click en columna activa el sort.
+  const rdOrden = useRoadmap();
   const [sortCol, setSortCol] = useState(null);
   const [sortDir, setSortDir] = useState('desc');
   const [borradorActivoId, setBorradorActivoId] = useState(null);
@@ -158,7 +161,7 @@ function ForecastPantalla({ perfil, sensible }) {
   const limpiar = () => { setF({ ...FILTROS_VACIOS(), tokens: tokensBusqueda(busqueda) }); };
 
   const rowsOrdenados = useMemo(() => {
-    if (!sortCol) return rowsFiltrados;
+    if (!sortCol) return ordenarPorRoadmap(rowsFiltrados, rdOrden.data || []);
     const arr = [...rowsFiltrados];
     const dir = sortDir === 'desc' ? -1 : 1;
     arr.sort((a, b) => {
@@ -167,7 +170,7 @@ function ForecastPantalla({ perfil, sensible }) {
       return dir * (va - vb);
     });
     return arr;
-  }, [rowsFiltrados, sortCol, sortDir]);
+  }, [rowsFiltrados, sortCol, sortDir, rdOrden.data]);
   const onSort = (c) => { if (sortCol === c) setSortDir(sortDir === 'desc' ? 'asc' : 'desc'); else { setSortCol(c); setSortDir('desc'); } };
 
   // ── KPIs (sobre el universo completo, como el hero original) ──

@@ -79,7 +79,7 @@ export default function SellInPcel({ clienteKey }) {
   // Un set vacío significa "Año completo"
   const [rango, setRango] = usePersistTrimestres(`sellIn:${clienteKey}`, () => new Set([getCurrentQ(mesActual)]));
   const [busqueda, setBusqueda] = useState('');
-  const [orden, setOrden] = useState({ col: 'total', dir: 'desc' });
+  const [orden, setOrden] = useState({ col: null, dir: null }) /* sin elegir columna = orden del roadmap */;
   const [familiaFilter, setFamiliaFilter] = useState(null); // click en familia filtra la tabla
 
   function getCurrentQ(m) {
@@ -104,7 +104,7 @@ export default function SellInPcel({ clienteKey }) {
       const [fact, rdmp, ct, sod] = await Promise.all([
         fetchAll('facturacion_clientes', 'sku,anio,mes,piezas,monto',
           (q) => q.eq('cliente_key', clienteKey).in('anio', [anioPrev, anio])),
-        fetchAll('v_skus_producto', 'sku,marca,descripcion,categoria,familia,rdmp'),
+        fetchAll('v_skus_producto', 'sku,marca,descripcion,categoria,familia,rdmp,sort_order'),
         fetchAll('cuotas_mensuales', 'mes,anio,cuota_min,cuota_ideal',
           (q) => q.eq('cliente', clienteKey).eq('anio', anio)),
         // PCEL: sell out por sku/mes desde la view agregada (no hay sellout_detalle)
@@ -304,6 +304,8 @@ export default function SellInPcel({ clienteKey }) {
       rows.push({ ...it, descripcion, marca, categoria, familia, rdmp, total, promedio, ratio });
     });
     // Sort
+    // Sin columna elegida: orden del roadmap (lo que no esté en la lista, al final por clave).
+    rows.sort((a, b) => ((roadmapMap.get(a.sku)?.sort_order ?? 1e9) - (roadmapMap.get(b.sku)?.sort_order ?? 1e9)) || String(a.sku).localeCompare(String(b.sku)));
     if (orden.col && orden.dir) {
       const factor = orden.dir === 'asc' ? 1 : -1;
       const isString = ['sku', 'descripcion', 'marca', 'categoria', 'familia', 'rdmp'].includes(orden.col);

@@ -4,6 +4,7 @@
 // v_medidas_inventario (medidas del director) ya normalizadas con lib/medidas.js#inventarioDesdeVista; aquí sólo se
 // derivan las lecturas de la pantalla: frase del hero, cambio contra el cierre del mes pasado, qué llega este mes,
 // serie de 12 meses (inventario al cierre vs venta promedio de 3 meses) y mixes por categoría · marca · almacén.
+import { ordenarPorRoadmap } from '../../../lib/ordenRoadmap.js';
 import { compacto } from '../../../lib/format.js';
 import { divide, diasInventario } from '../../../lib/medidas.js';
 import { marcaDeSku, normalizarMarca } from '../../../lib/marcas.js';
@@ -148,13 +149,15 @@ export function fraseInventario({ res, llega, sensible = true } = {}) {
 
 /**
  * Filas de la tabla «Detalle por SKU × 12 meses» (stock al cierre) desde v_inventario_sku_anio, con la forma que pinta
- * DetalleSkuAnual (reusa skuAnual.js#filasSkuAnual) y ordenadas por el último mes con foto, no por la suma.
+ * DetalleSkuAnual (reusa skuAnual.js#filasSkuAnual) y en el orden del roadmap (sin roadmap, por el último mes con foto).
  */
 export function filasStockAnual({ rows = [], hoy = new Date(), roadmap = [] } = {}) {
   const anio = hoy.getFullYear(), mes = hoy.getMonth() + 1;
   const norm = rows.map((r) => ({ sku: r.sku, anio: N(r.anio), monto: r.valor || [], piezas: r.piezas || [] }));
   const filas = filasSkuAnual({ rows: norm, anio, mes, roadmap });
   const ultimo = (arr) => { for (let i = arr.length - 1; i >= 0; i--) if (arr[i]) return arr[i]; return 0; };
+  // Con roadmap: su orden (2026-12-14). Sin él, por el último mes con foto.
+  if ((roadmap || []).length) return ordenarPorRoadmap(filas, roadmap);
   return filas.sort((a, b) => ultimo(b.monto) - ultimo(a.monto) || ultimo(b.piezas) - ultimo(a.piezas));
 }
 

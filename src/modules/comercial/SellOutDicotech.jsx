@@ -157,7 +157,7 @@ export default function SellOutDicotech({ clienteKey = 'dicotech' }) {
   const [selloutGeneral, setSelloutGeneral] = useState([]); // detalle transaccional para vendedores/clientes/drill
   const [rango, setRango, rangoPersistido] = usePersistTrimestres(`sellOut:${clienteKey}`, () => new Set(['Q3']));
   const [busqueda, setBusqueda] = useState('');
-  const [orden, setOrden] = useState({ col: 'total', dir: 'desc' });
+  const [orden, setOrden] = useState({ col: null, dir: null }) /* sin elegir columna = orden del roadmap */;
   const [familiaFilter, setFamiliaFilter] = useState(null);
   const [sucursalDrill, setSucursalDrill] = useState(null); // sucursal expandida en el ranking
   const [skuDrill, setSkuDrill] = useState(null); // { sku, descripcion, ... } → abre modal

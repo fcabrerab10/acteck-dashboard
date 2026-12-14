@@ -138,7 +138,7 @@ export default function SellInClienteV2({ clienteKey }) {
   // Un set vacío significa "Año completo"
   const [rango, setRango] = usePersistTrimestres(`sellIn:${clienteKey}`, () => new Set([getCurrentQ(mesActual)]));
   const [busqueda, setBusqueda] = useState('');
-  const [orden, setOrden] = useState({ col: 'total', dir: 'desc' });
+  const [orden, setOrden] = useState({ col: null, dir: null }) /* sin elegir columna = orden del roadmap */;
   const [familiaFilter, setFamiliaFilter] = useState(null); // click en familia filtra la tabla
 
   function getCurrentQ(m) {
@@ -378,6 +378,8 @@ export default function SellInClienteV2({ clienteKey }) {
       rows.push({ ...it, descripcion, marca, categoria, familia, rdmp, total, promedio, ratio });
     });
     // Sort
+    // Sin columna elegida: orden del roadmap (lo que no esté en la lista, al final por clave).
+    rows.sort((a, b) => ((roadmapMap.get(a.sku)?.sort_order ?? 1e9) - (roadmapMap.get(b.sku)?.sort_order ?? 1e9)) || String(a.sku).localeCompare(String(b.sku)));
     if (orden.col && orden.dir) {
       const factor = orden.dir === 'asc' ? 1 : -1;
       const isString = ['sku', 'descripcion', 'marca', 'categoria', 'familia', 'rdmp'].includes(orden.col);

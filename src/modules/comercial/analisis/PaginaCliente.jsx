@@ -21,6 +21,7 @@ import { money, int, toneCanal, labelCanal } from './formato';
 import { libroCliente } from './excelCliente';
 import { cifrasCliente, serieMesAMes, filasProductos, tonoInventario, tonoSellOut, shareCategorias } from './pagina';
 import SieteCifras from './SieteCifras';
+import { comparadorRoadmap, indiceRoadmap } from '../../../lib/ordenRoadmap';
 
 const RELLENO = 'rgba(120,120,128,0.12)';
 const UNIDADES = [{ id: 'piezas', label: 'Piezas' }, { id: 'pesos', label: '$' }];
@@ -117,7 +118,8 @@ export function Productos({ detalle, skuSO, inventario, rd, anio, mesMax, cuenta
   const [nMeses, setNMeses] = useState(6);
   const setCategoria = onCategoria;
   const [busca, setBusca] = useState('');
-  const [orden, setOrden] = useState('totSi');
+  const [orden, setOrden] = useState('roadmap'); // roadmap (por defecto) · totSi · totSo · inv
+  const porRoadmap = useMemo(() => comparadorRoadmap(indiceRoadmap([...rd.values()])), [rd]);
   // Qué se ve en cada mes: los dos (sell in arriba, sell out abajo en chico, como en Propuestas), o uno solo.
   const [verSel, setVer] = useState('ambos');
   const ver = cuenta ? verSel : 'si';
@@ -126,8 +128,8 @@ export function Productos({ detalle, skuSO, inventario, rd, anio, mesMax, cuenta
   const vistas = useMemo(() => {
     const q = busca.trim().toLowerCase();
     return filas.filter((f) => (!categoria || f.categoria === categoria) && (!q || `${f.sku} ${f.descripcion} ${f.categoria}`.toLowerCase().includes(q)))
-      .sort((a, b) => (orden === 'sku' ? a.sku.localeCompare(b.sku) : (Number(b[orden]) || 0) - (Number(a[orden]) || 0)));
-  }, [filas, categoria, busca, orden]);
+      .sort((a, b) => (orden === 'roadmap' ? porRoadmap(a, b) : (Number(b[orden]) || 0) - (Number(a[orden]) || 0)));
+  }, [filas, categoria, busca, orden, porRoadmap]);
   const fmt = unidad === 'pesos' ? (n) => (n ? compacto(n) : '—') : (n) => (n ? int(n) : '—');
   const cols = `minmax(150px, 2.2fr) repeat(${meses.length + 1}, minmax(52px, 1fr))${total.hayInv ? ' minmax(96px, 1fr)' : ''}`;
   const fila = { display: 'grid', gridTemplateColumns: cols, columnGap: 4, alignItems: 'center', padding: '0 8px', fontSize: 11.5, lineHeight: '20px', fontVariantNumeric: 'tabular-nums' };
@@ -154,7 +156,7 @@ export function Productos({ detalle, skuSO, inventario, rd, anio, mesMax, cuenta
           <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar producto" style={{ flex: 1, minWidth: 0, border: 0, outline: 'none', background: 'transparent', fontSize: 12, color: theme.text, fontFamily: 'inherit' }} />
           {busca && <button type="button" onClick={() => setBusca('')} style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', color: theme.textMuted, display: 'inline-flex' }}><X size={12} /></button>}
         </span>
-        {cuenta && <MenuFiltro titulo="Mostrar" opciones={VER} valor={verSel} onElegir={(v) => { setVer(v); setOrden(v === 'so' ? 'totSo' : 'totSi'); }} />}
+        {cuenta && <MenuFiltro titulo="Mostrar" opciones={VER} valor={verSel} onElegir={(v) => { setVer(v); setOrden((o) => (/^tot/.test(o) ? (v === 'so' ? 'totSo' : 'totSi') : o)); }} />}
         <MenuFiltro titulo="Ver en" opciones={UNIDADES} valor={unidad} onElegir={setUnidad} />
         <MenuFiltro titulo="Meses" opciones={VENTANAS} valor={nMeses} onElegir={setNMeses} />
         {categorias.length > 1 && <MenuFiltro titulo="Categoría" opciones={[{ id: '', label: 'Todas las categorías' }, ...categorias.map((c) => ({ id: c, label: c }))]} valor={categoria} onElegir={setCategoria} />}
@@ -167,7 +169,7 @@ export function Productos({ detalle, skuSO, inventario, rd, anio, mesMax, cuenta
       <div style={{ overflow: 'auto', maxHeight: 'min(430px, calc(100dvh - 220px))', borderRadius: 12, WebkitOverflowScrolling: 'touch' }}>
         <div style={{ minWidth: 56 * (meses.length + 1) + 270 }}>
           <div style={{ ...fila, fontSize: 10.5, color: theme.textMuted, lineHeight: '24px', position: 'sticky', top: 0, zIndex: 2, background: theme.surface, borderRadius: 8 }}>
-            <button type="button" onClick={() => setOrden('sku')} style={{ textAlign: 'left', background: 'none', border: 0, padding: 0, cursor: 'pointer', font: 'inherit', color: orden === 'sku' ? theme.text : theme.textMuted, fontWeight: orden === 'sku' ? 700 : 500 }}>Producto · {int(vistas.length)}</button>
+            <button type="button" onClick={() => setOrden('roadmap')} title="Orden del roadmap" style={{ textAlign: 'left', background: 'none', border: 0, padding: 0, cursor: 'pointer', font: 'inherit', color: orden === 'roadmap' ? theme.text : theme.textMuted, fontWeight: orden === 'roadmap' ? 700 : 500 }}>Producto · {int(vistas.length)}</button>
             {meses.map((m) => <span key={m.k} style={{ ...par, ...num }}>{m.etiqueta}</span>)}
             <button type="button" onClick={() => setOrden(ver === 'so' ? 'totSo' : 'totSi')} title="Ordenar por total" style={{ ...par, ...num, background: 'none', border: 0, cursor: 'pointer', font: 'inherit', color: /^tot/.test(orden) ? theme.text : theme.textMuted, fontWeight: /^tot/.test(orden) ? 700 : 500 }}>Total</button>
             {total.hayInv && <button type="button" onClick={() => setOrden('inv')} title="Ordenar por inventario" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: 6, padding: '0 4px', background: 'none', border: 0, cursor: 'pointer', font: 'inherit', color: orden === 'inv' ? theme.text : theme.textMuted, fontWeight: orden === 'inv' ? 700 : 500 }}><span style={num}>Inv.</span><span style={num}>Sem.</span></button>}

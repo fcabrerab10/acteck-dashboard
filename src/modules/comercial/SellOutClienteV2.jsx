@@ -118,7 +118,7 @@ export default function SellOutClienteV2({ clienteKey = 'digitalife' }) {
   const [marcaMes, setMarcaMes] = useState([]);
   const [rango, setRango, rangoPersistido] = usePersistTrimestres(`sellOut:${clienteKey}`, () => new Set(['Q3']));
   const [busqueda, setBusqueda] = useState('');
-  const [orden, setOrden] = useState({ col: 'total', dir: 'desc' });
+  const [orden, setOrden] = useState({ col: null, dir: null }) /* sin elegir columna = orden del roadmap */;
   const [marcaFilter, setMarcaFilter] = useState(null);
   const [familiaFilter, setFamiliaFilter] = useState(null);
   const [skuOpen, setSkuOpen] = useState(null); // sku actualmente expandido en drill
