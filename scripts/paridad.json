@@ -121,6 +121,12 @@
       "estado": "hecho · 4.2.0"
     },
     {
+      "pantalla": "Resumen del cliente propio",
+      "bloque": "Resumen v5: cuota del trimestre, rebate en curso (abre Pagos), pay por marca o sucursal, vendedores de Dicotech y minutas con las acciones de la Agenda; el celular conserva su Resumen anterior",
+      "falta": "movil",
+      "estado": "pendiente"
+    },
+    {
       "pantalla": "Proyectos y forecast",
       "bloque": "Propuestas mandadas en el mes a mes de Proyectos (v5) y aviso de si alcanza el inventario (el botón «Mandar a Proyectos» ya está en los dos armadores)",
       "falta": "movil",

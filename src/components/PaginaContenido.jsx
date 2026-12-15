@@ -270,9 +270,6 @@ export default function PaginaContenido({
         <>
           {pagina === 'home' && (
             <>
-                  <div style={{ marginBottom: 16 }}>
-                    <Suspense fallback={null}><BandejaAlertas clienteKey={clienteKey} compacto onNavegar={onNavegar} /></Suspense>
-                  </div>
                   <HomeClienteV3 cliente={c} clienteKey={clienteKey} onUploadComplete={recargar} onNavegar={onNavegar} />
                 </>
           )}

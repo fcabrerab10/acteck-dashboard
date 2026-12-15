@@ -13,12 +13,14 @@ const num = (v) => Number(v) || 0;
 async function cargarSellOut(ck, cfg, anio) {
   const anios = [anio - 1, anio];
   if (cfg.sellOut === 'dicotech') {
-    const [men, suc, sku] = await Promise.all([
+    const [men, suc, mar, ven, sku] = await Promise.all([
       cachedQuery(supabase.from('v_sellout_dicotech_mensual').select('anio,mes,piezas,monto').in('anio', anios)),
       cachedQuery(supabase.from('v_sellout_dicotech_sucursal_mes').select('sucursal,anio,mes,monto').eq('anio', anio)),
+      cachedQuery(supabase.from('v_sellout_dicotech_marca_mes').select('marca,anio,mes,monto').eq('anio', anio)),            // pay por marca (v5)
+      cachedQuery(supabase.from('v_sellout_dicotech_vendedor_mes').select('anio,mes,vendedor_nombre,importe').eq('anio', anio)), // tarjeta Vendedores (v5)
       fetchAll('sellout_sku', 'sku,mes,piezas,monto_pesos', (q) => q.eq('cliente', ck).eq('anio', anio)),
     ]);
-    return { mes: men.data || [], marcaMes: null, sucursalMes: suc.data || [], diario90: null,
+    return { mes: men.data || [], marcaMes: mar.data || [], sucursalMes: suc.data || [], vendedorMes: ven.data || [], diario90: null,
       sku: sku.map((r) => ({ sku: r.sku, mes: num(r.mes), piezas: num(r.piezas), monto: num(r.monto_pesos) })) };
   }
   if (cfg.sellOut === 'pcel') {
@@ -65,8 +67,8 @@ async function cargarInventario(ck, cfg) {
 async function cargarMarcas(ck, cfg) {
   const rows = cfg.marcaSellIn === 'roadmap_sku'
     ? await fetchAll('v_skus_producto', 'sku,marca')
-    : (await cachedQuery(supabase.from('productos_cliente').select('sku,marca,precio_venta').eq('cliente', ck))).data || [];
-  const map = {}; rows.forEach((r) => { map[String(r.sku)] = { marca: r.marca, precio: num(r.precio_venta) }; });
+    : (await cachedQuery(supabase.from('productos_cliente').select('sku,marca,precio_venta,categoria').eq('cliente', ck))).data || [];
+  const map = {}; rows.forEach((r) => { map[String(r.sku)] = { marca: r.marca, precio: num(r.precio_venta), categoria: r.categoria || null }; });
   return map;
 }
 
@@ -75,7 +77,7 @@ async function cargarMarcas(ck, cfg) {
  * también el "Modo visita" (src/lib/modoVisita.js) para dejarlo en cache antes de salir.
  */
 export async function cargarHomeData(ck, cfg, anio) {
-  const [ec, pend, min, mkt, pagos, invActeck, so, inv, marcas] = await Promise.all([
+  const [ec, pend, min, mkt, pagos, invActeck, so, inv, marcas, reglas] = await Promise.all([
     cachedQuery(supabase.from('estados_cuenta').select('id,anio,semana,fecha_corte,saldo_actual,saldo_vencido,saldo_a_vencer,notas_credito,dso').eq('cliente', ck).order('fecha_corte', { ascending: true })),
     supabase.from('pendientes').select('id,titulo,descripcion,responsable,fecha_entrega,estado,tipo').eq('cliente', ck).eq('archivado', false).order('fecha_entrega', { ascending: true, nullsFirst: false }),
     supabase.from('minutas').select('id,fecha_reunion,titulo,fuente,contenido').eq('cliente', ck).order('fecha_reunion', { ascending: false }).limit(5),
@@ -85,13 +87,15 @@ export async function cargarHomeData(ck, cfg, anio) {
     cargarSellOut(ck, cfg, anio),
     cargarInventario(ck, cfg),
     cargarMarcas(ck, cfg),
+    // Regla vigente de rebate (la misma de Pagos). La app la escribe: sin cachedQuery. Si no se puede leer, cae al default.
+    supabase.from('pagos_reglas').select('cliente,seccion,config,vigente_hasta').eq('cliente', ck).eq('seccion', 'rebate').is('vigente_hasta', null),
   ]);
   const estados = ec.data || [];
   const ultimoId = estados[estados.length - 1]?.id;
   const det = ultimoId ? await cachedQuery(supabase.from('estados_cuenta_detalle').select('movimiento,referencia,vencimiento,saldo_actual').eq('estado_cuenta_id', ultimoId)) : { data: [] };
   return {
     estados, detalle: det.data || [], pendientes: pend.data || [], minutas: min.data || [], marketing: mkt.data || [],
-    pagos: pagos.data || [], invActeck, so, inv, marcas,
+    pagos: pagos.data || [], invActeck, so, inv, marcas, reglas: reglas?.data || [],
   };
 }
 
