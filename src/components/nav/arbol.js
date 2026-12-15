@@ -74,7 +74,7 @@ const GRUPOS_BASE = [
       { pagina: 'propuestas',        label: 'Propuestas',            icon: ClipboardList },
       { pagina: 'estrategiaPrecios', label: 'Estrategia de Precios', icon: TrendingUp },
       { pagina: 'forecastReservas',  label: 'Proyectos',    icon: Target },
-      { pagina: 'ordenesCompra',     label: 'Tracking Pedidos',      icon: FileCheck },
+      // Tracking Pedidos salió del menú el 2026-12-15 (Fernando: «ya no la vamos a necesitar»); la ruta y el código siguen.
     ],
     clientes: true,
   },
