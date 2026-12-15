@@ -370,7 +370,9 @@ export function useInventarioCliente(clienteKey) {
       ? inventarioPcelUltimaSemana()
       // Sólo la última foto semanal (v_inventario_cliente_ultimo): las pantallas se quedaban con ella
       // y tiraban las otras 21 (Digitalife: 28 K filas → 1.3 K; 2026-09-22).
-      : fetchAll('v_inventario_cliente_ultimo', 'sku,marca,titulo,stock,valor,costo_convenio,precio_venta,fecha_ultima_venta,dias_sin_venta,anio,semana', (q) => q.eq('cliente', clienteKey))),
+      // `fresco`: siempre a la red. Con la caché de 12 h, Sell out pintaba la foto de la semana anterior mientras el
+      // Resumen (que lee la tabla) ya traía la nueva (2026-12-15).
+      : fetchAllQ(() => supabase.from('v_inventario_cliente_ultimo').select('sku,marca,titulo,stock,valor,costo_convenio,precio_venta,fecha_ultima_venta,dias_sin_venta,anio,semana').eq('cliente', clienteKey), { orderCol: 'sku', label: 'inventario_cliente_ultimo', fresco: true })),
   });
 }
 

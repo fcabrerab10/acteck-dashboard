@@ -415,6 +415,30 @@ export default function SellOutDicotech({ clienteKey = 'dicotech' }) {
     return { piezas, valor, skus, sinVentaCritico, conDias };
   }, [inventarioMap, camposInv]);
 
+  // Días de inventario al ritmo de los 3 meses cerrados anteriores (misma regla que el Resumen del cliente);
+  // contra el mes en curso cualquier cuenta parecía sobreinventariada la primera quincena (2026-12-15).
+  const diasInv = useMemo(() => {
+    const pz = mensualPorAnio.piezas[anio] || [];
+    const hoy = new Date();
+    const mesCorriente = anio === hoy.getFullYear() ? hoy.getMonth() + 1 : 13;
+    const ms = [1, 2, 3].map((o) => mesCorriente - o).filter((m) => m >= 1 && (pz[m - 1] || 0) > 0);
+    if (!ms.length || !(invTotales.piezas > 0)) return null;
+    const diaria = ms.reduce((a, m) => a + pz[m - 1], 0) / (ms.length * 30);
+    return diaria > 0 ? Math.round(invTotales.piezas / diaria) : null;
+  }, [mensualPorAnio, anio, invTotales.piezas]);
+
+  // Corte de cada fuente: el total del cliente sale de la carga semanal (sellout_detalle) y el detalle por
+  // sucursal, vendedor y cliente final de la carga automática; cuando no llegan al mismo día se avisa.
+  const [cortes, setCortes] = useState(null);
+  useEffect(() => {
+    let vivo = true;
+    Promise.all([
+      supabase.from('sellout_detalle').select('fecha').eq('cliente', clienteKey).order('fecha', { ascending: false }).limit(1),
+      supabase.from('v_sellout_general_dicotech').select('fecha').order('fecha', { ascending: false }).limit(1),
+    ]).then(([a, b]) => { if (vivo) setCortes({ total: a.data?.[0]?.fecha || null, dim: String(b.data?.[0]?.fecha || '').slice(0, 10) || null }); }).catch(() => {});
+    return () => { vivo = false; };
+  }, [clienteKey]);
+
   const skusConInventario = useMemo(() => {
     const s = new Set();
     for (const [sku, v] of inventarioMap) if (v.stock > 0) s.add(sku);
@@ -827,7 +851,9 @@ export default function SellOutDicotech({ clienteKey = 'dicotech' }) {
           sub={<>
             {invTotales.skus > 0 && <>{fmt.int(invTotales.skus)} SKUs</>}
             {kpis.mtdTx > 0 && invTotales.piezas > 0 && (
-              <> · <strong style={{ color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{(invTotales.piezas / (kpis.mtdPiezas > 0 ? kpis.mtdPiezas : 1)).toFixed(1)}×</strong> meses de venta</>
+              (diasInv != null
+                ? <> · <strong style={{ color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{fmt.int(diasInv)}</strong> días de inventario</>
+                : null)
             )}
           </>}
         />
@@ -844,6 +870,7 @@ export default function SellOutDicotech({ clienteKey = 'dicotech' }) {
       </div>
 
       {/* Nueva sección: Físico vs Online (compacto) + Ranking sucursales (con drill expandible) */}
+      <NotaCorte theme={theme} cortes={cortes} totalCliente={kpis.ytdMonto} totalDim={splitFisicoOnline.total} />
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 0.55fr) minmax(0, 1.45fr)', gap: 10, alignItems: 'stretch' }}>
         <FisicoOnlineCard theme={theme} P={P} split={splitFisicoOnline} />
         <SucursalesRankingCard theme={theme} P={P} sucursales={sucursalesEnriched}
@@ -1090,6 +1117,20 @@ function FamiliaSOCard({ theme, P, familias, totalMonto, totalPiezas, selected, 
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+// Aviso cuando el detalle por sucursal y el total del cliente no llegan al mismo día.
+function NotaCorte({ theme, cortes, totalCliente, totalDim }) {
+  if (!cortes?.total || !cortes?.dim || !(totalCliente > 0) || !(totalDim > 0)) return null;
+  const dif = totalDim - totalCliente;
+  if (cortes.total === cortes.dim && Math.abs(dif) / totalCliente < 0.005) return null;
+  const f = (iso) => { const [, m, d] = iso.split('-'); return `${Number(d)} ${MESES[Number(m) - 1].toLowerCase()}`; };
+  return (
+    <div style={{ fontSize: 11, color: theme.textMuted, padding: '2px 4px' }}>
+      El total del cliente llega al {f(cortes.total)} y el detalle por sucursal, vendedor y cliente final al {f(cortes.dim)}:
+      {' '}su suma queda <MontoAuto v={Math.abs(dif)} chico /> {dif < 0 ? 'abajo' : 'arriba'} del total.
     </div>
   );
 }

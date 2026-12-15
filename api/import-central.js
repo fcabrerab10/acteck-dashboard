@@ -248,6 +248,10 @@ export default async function handler(req, res) {
 
     // v_apoyos_convenio (mv) depende de la foto de inventario del cliente: refrescar al cargarla (2026-10-01).
     if (table === 'inventario_cliente') {
+      // La última foto (mv_inventario_cliente_ultimo) va en el refresco rápido: Sell out la ve al momento (2026-12-15).
+      fetch(`${SB_URL}/rest/v1/rpc/refresh_sellout_clientes`, {
+        method: 'POST', headers: { apikey: SRK, Authorization: 'Bearer ' + SRK, 'Content-Type': 'application/json', Prefer: 'params=single-object' }, body: '{}',
+      }).catch(() => {});
       fetch(`${SB_URL}/rest/v1/rpc/refresh_vision_general`, {
         method: 'POST', headers: { apikey: SRK, Authorization: 'Bearer ' + SRK, 'Content-Type': 'application/json', Prefer: 'params=single-object' }, body: '{}',
       }).catch(() => {});
