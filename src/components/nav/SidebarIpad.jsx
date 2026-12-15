@@ -176,7 +176,18 @@ export default function SidebarIpad({ arbol, favoritos, toggleFavorito, estado, 
                   <div key={c.key}>
                     <FilaBase theme={theme} colapsada={colapsada} compacta={compacta} title={c.label} innerRef={res.refItem(`cliente-${c.key}`)} clave={`cliente-${c.key}`}
                       activo={claveActiva === `cliente-${c.key}`}
-                      onClick={() => { if (colapsada) { onNavegar?.(c.key, c.nodos[0]?.pagina || 'home'); return; } setClienteAbierto(abierto ? null : c.key); }}
+                      onClick={() => {
+                        if (colapsada) { onNavegar?.(c.key, c.nodos[0]?.pagina || 'home'); return; }
+                        // Tocar OTRO cliente lo elige de verdad: abre su grupo y lleva a la misma pestaña en ese cliente (o a
+                        // su Resumen). Antes sólo desplegaba el grupo y la pantalla seguía en el cliente anterior (2026-12-15).
+                        if (!clienteActivo) {
+                          const misma = c.nodos.find((n) => n.pagina === estado.paginaActiva) || c.nodos[0];
+                          setClienteAbierto(c.key);
+                          if (misma) onNavegar?.(c.key, misma.pagina);
+                          return;
+                        }
+                        setClienteAbierto(abierto ? null : c.key);
+                      }}
                       leading={<PuntoCliente color={c.color} size={colapsada ? 10 : 8} activo={clienteActivo} />}
                       label={c.label} peso={clienteActivo ? 600 : 500}
                       trailing={<ChevronRight size={12} style={{ opacity: 0.5, transform: abierto ? 'rotate(90deg)' : 'none', transition: `transform ${DUR.state}ms ${EASE}` }} />} />

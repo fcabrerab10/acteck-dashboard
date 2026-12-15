@@ -40,7 +40,9 @@ export function calcular(d, cfg, anio, mesActual) {
   const siCur = porMes(d.facturacion, anio, 'monto'), siPrev = porMes(d.facturacion, anio - 1, 'monto');
   const soCur = porMes(d.so.mes, anio, 'monto'), soPrev = porMes(d.so.mes, anio - 1, 'monto');
   const soPzCur = porMes(d.so.mes, anio, 'piezas');
-  const cuotaDe = (m) => { const c = d.cuotas.find((x) => num(x.mes) === m); return { ideal: num(c?.cuota_ideal), min: num(c?.cuota_min) }; };
+  // Un solo objetivo por cliente (Fernando, 2026-12-15: «déjale nada más el objetivo de 25 M»): la cuota mínima, que es
+  // la misma con la que se calculan los rebates. `min` queda en 0 para que la pantalla no repita la cifra.
+  const cuotaDe = (m) => { const c = d.cuotas.find((x) => num(x.mes) === m); return { ideal: num(c?.cuota_min) || num(c?.cuota_ideal), min: 0 }; };
   const hasta = Q_MESES.anio.filter((m) => m <= mesActual);
 
   // Sell-in del mes y YTD vs cuota

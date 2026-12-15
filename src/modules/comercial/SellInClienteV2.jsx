@@ -13,7 +13,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useUnidadDetalle, fmtUnidad, etiquetaUnidad, SelectorUnidad } from './sellin/unidad.jsx';
 import { useAnchoMes } from './sellin/ajuste.js';
 import { supabase } from '../../lib/supabase';
-import { useRoadmap, useFacturacion, useFacturacionAll, useCuotasMensuales } from '../../lib/queries';
+import { useRoadmap, useFacturacion, useFacturacionAll, useCuotasMensuales, useInventarioCliente } from '../../lib/queries';
 import { formatMXN } from '../../lib/utils';
 import { useTheme } from '../../lib/themeContext';
 import { TYPO } from '../../lib/themeTokens';
@@ -23,9 +23,10 @@ import { usePerfil } from '../../lib/perfilContext';
 import { puedeVerPestanaCliente, puedeVerSensible } from '../../lib/permisos';
 import { ChevronRight, Search, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
 import { fetchAll as fetchAllCentral } from '../../lib/queries';
-import ApoyoComercial from './sellin/ApoyoComercial';
-import RentabilidadBloque from './RentabilidadBloque';
-import ComparadorPeriodos from './ComparadorPeriodos';
+import DrillFacturasSku from './sellin/DrillFacturasSku';
+import { objetivoAnual, promedioMensual } from './sellin/objetivo';
+import { Recuadro, Cifras } from '../../components/kit/EstiloV5';
+import { useAncho } from '../../lib/useAncho';
 import ExportMenu from '../../components/ExportMenu';
 
 const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
@@ -182,7 +183,7 @@ export default function SellInClienteV2({ clienteKey }) {
 
   const cuotaPorMes = useMemo(() => {
     const m = new Map();
-    for (const c of cuotas) m.set(Number(c.mes), { min: Number(c.cuota_min) || 0, ideal: Number(c.cuota_ideal) || 0 });
+    for (const c of cuotas) m.set(Number(c.mes), { min: Number(c.cuota_min) || 0, ideal: Number(c.cuota_min) || Number(c.cuota_ideal) || 0 });   // un solo objetivo para el cliente: el de 25 M (Fernando, 2026-12-15)
     return m;
   }, [cuotas]);
 
@@ -317,6 +318,8 @@ export default function SellInClienteV2({ clienteKey }) {
   // .piezas[i] del año principal).
   // Fuente: consolidado ? todos los canales : solo cliente actual.
   const [unidad, setUnidad] = useUnidadDetalle(); // piezas | monto (preferencia compartida)
+  const { data: invCliente = [] } = useInventarioCliente(clienteKey);
+  const invPorSku = useMemo(() => { const m = new Map(); for (const r of invCliente) m.set(r.sku, { stock: Number(r.stock) || 0, semana: r.semana }); return m; }, [invCliente]);
   const filasSKU = useMemo(() => {
     const acc = new Map();
     const emptyPorAnio = () => Object.fromEntries(aniosSelOrd.map((y) => [y, Array(12).fill(0)]));
@@ -376,7 +379,7 @@ export default function SellInClienteV2({ clienteKey }) {
       const conVenta = cerrados.filter((v) => v > 0);
       const promedio = conVenta.length ? conVenta.reduce((a, b) => a + b, 0) / conVenta.length : 0;
       const ratio = it.montoSI > 0 ? (it.montoSO / it.montoSI * 100) : null;
-      rows.push({ ...it, descripcion, marca, categoria, familia, rdmp, total, promedio, ratio });
+      rows.push({ ...it, descripcion, marca, categoria, familia, rdmp, total, promedio, ratio, inv: invPorSku.get(it.sku)?.stock ?? -1 });
     });
     // Sort
     // Sólo SKUs de producto: fuera refacciones, cajas y variantes («AC-925235_1», «100»…).
@@ -404,7 +407,7 @@ export default function SellInClienteV2({ clienteKey }) {
       }
     }
     return rows;
-  }, [facturacion, facturacionAll, consolidado, selloutBySku, roadmapMap, busqueda, orden, anio, mesActual, familiaFilter, aniosSel, aniosSelOrd, unidad]);
+  }, [facturacion, facturacionAll, consolidado, selloutBySku, roadmapMap, busqueda, orden, anio, mesActual, familiaFilter, aniosSel, aniosSelOrd, unidad, invPorSku]);
 
   const toggleSort = (col) => {
     setOrden((prev) => {
@@ -414,92 +417,55 @@ export default function SellInClienteV2({ clienteKey }) {
     });
   };
 
-  // Estilos base
-  const heroBg = theme.heroCardBg || (isDark ? '#0A0A0C' : '#1C1C1E');
+  // v5 · objetivo anual con cadencia, promedio mensual e inventario del cliente por SKU
+  const [refAncho, ancho] = useAncho();
+  const hoyV5 = new Date();
+  const cuotas12 = Array.from({ length: 12 }, (_, i) => cuotaPorMes.get(i + 1)?.min || 0);
+  const obj = objetivoAnual({ mensual: mensualPorAnio.monto[anio], cuotas: cuotas12, mes: mesActual, dia: hoyV5.getDate(), diasMes: new Date(anio, mesActual, 0).getDate() });
+  const prom = promedioMensual({ mensual: mensualPorAnio.monto[anio], mensualPrev: mensualPorAnio.monto[anioPrev], cuotas: cuotas12, mes: mesActual });
+  const prevYTD = mensualPorAnio.monto[anioPrev].slice(0, mesActual).reduce((a, b) => a + b, 0);
+  const yoyYTD = prevYTD > 0 ? ((totalYTD.monto - prevYTD) / prevYTD) * 100 : null;
+  const tonoRitmo = obj.deberia > 0 ? (obj.llevamos >= obj.deberia ? P.green : obj.llevamos >= obj.deberia * 0.85 ? P.orange : P.red) : P.accent;
+  const mesTxt = MESES[mesActual - 1].toLowerCase();
+  const enlinea = { fontSize: 11.5, opacity: 0.68 };
+  const cifrasV5 = [
+    { pro: true, eti: `Objetivo anual · ${anio}`, v: obj.pct != null ? `${Math.round(obj.pct)}%` : '—',
+      sub: obj.objetivo ? <><MontoAuto v={obj.llevamos} chico /> de <MontoAuto v={obj.objetivo} chico /> · {obj.falta > 0 ? <>faltan <MontoAuto v={obj.falta} chico /></> : 'objetivo cumplido'}</> : 'sin objetivo cargado',
+      extra: obj.objetivo ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 6 }}>
+          <div aria-hidden="true" style={{ position: 'relative', height: 8, borderRadius: 9, background: 'rgba(120,120,128,0.32)' }}>
+            <span style={{ position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: 9, width: `${Math.min(100, obj.pct)}%`, background: tonoRitmo }} />
+            <span title="donde deberíamos ir hoy" style={{ position: 'absolute', top: -4, bottom: -4, width: 2, borderRadius: 2, background: 'currentColor', left: `${Math.min(100, obj.pctDeberia)}%` }} />
+          </div>
+          <span style={enlinea}>Hoy deberíamos ir en <MontoAuto v={obj.deberia} chico /> · vamos <strong style={{ color: tonoRitmo, opacity: 1 }}><MontoAuto v={Math.abs(obj.diferencia)} chico /> {obj.diferencia >= 0 ? 'adelante' : 'atrás'}</strong>{obj.pctCerrado != null && mesActual > 1 ? <> · a {MESES[mesActual - 2].toLowerCase()} cerramos al {Math.round(obj.pctCerrado)}% de lo que tocaba</> : null}</span>
+          <Cadencia obj={obj} color={tonoRitmo} />
+        </div>
+      ) : null },
+    { eti: `Facturación · ${mesTxt}`, v: <MontoAuto v={mesActualData.monto} />,
+      sub: mesActualData.cuota?.min ? <><span style={{ color: pctMTDmin >= 100 ? P.green : pctMTDmin >= 85 ? P.orange : P.red, fontWeight: 600 }}>{Math.round(pctMTDmin)}%</span> de <MontoAuto v={mesActualData.cuota.min} chico /></> : 'sin objetivo del mes',
+      nota: <>{fmt.int(mesActualData.piezas)} pz · {mesTxt} {anioPrev} cerró en <MontoAuto v={mesActualData.prevMonto} chico /></> },
+    { eti: `Facturación · ${anio}`, v: <MontoAuto v={totalYTD.monto} />,
+      sub: yoyYTD != null ? <><span style={{ color: yoyYTD >= 0 ? P.green : P.red, fontWeight: 600 }}>{yoyYTD >= 0 ? '+' : ''}{Math.round(yoyYTD)}%</span> vs {anioPrev} (<MontoAuto v={prevYTD} chico />)</> : `sin venta en ${anioPrev}`,
+      nota: <>{fmt.int(totalYTD.piezas)} pz · {filasSKU.length} SKUs</> },
+    { eti: 'Promedio mensual', v: prom.promedio != null ? <MontoAuto v={prom.promedio} /> : '—',
+      sub: prom.pctMes != null ? <>{mesTxt} lleva <MontoAuto v={prom.mesActual} chico /> · <span style={{ color: prom.pctMes >= 100 ? P.green : prom.pctMes >= 60 ? P.orange : P.red, fontWeight: 600 }}>{Math.round(prom.pctMes)}%</span> del promedio</> : 'aún sin meses cerrados',
+      nota: <>{prom.meses} {prom.meses === 1 ? 'mes cerrado' : 'meses cerrados'}{prom.prev ? <> · {anioPrev}: <MontoAuto v={prom.prev} chico /></> : null}{prom.pide ? <> · el objetivo pide <MontoAuto v={prom.pide} chico /></> : null}</> },
+  ];
 
   if (loading) {
     return <Cargando pantalla="sellIn" label="Cargando Sell In…" sub={`Trayendo facturación de ${clienteKey}`} minHeight={480} />;
   }
 
   return (
-    <div ref={rootRef} style={{ fontFamily: TYPO.fontText, color: theme.text, display: 'flex', flexDirection: 'column', gap: 10 }}>
-      {/* Hero */}
-      <CajaMonto opciones={HERO_REJILLA} style={{
-        background: heroBg, color: '#FFF', borderRadius: 12, padding: '14px 18px',
-        display: 'grid', gridTemplateColumns: '1fr auto auto auto', gap: 20, alignItems: 'center',
-      }}>
-        <div>
-          <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 9.5, textTransform: 'uppercase', letterSpacing: '0.09em', color: 'rgba(255,255,255,0.55)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ width: 7, height: 7, borderRadius: 999, background: '#EF4444' }} />
-            Sell In · {MESES_LARGO[mesActual - 1]} {anio}
-          </span>
-          <h2 style={{ fontFamily: TYPO.fontDisplay, fontSize: 20, fontWeight: 600, margin: '3px 0 2px', color: '#FFF', letterSpacing: '-0.025em' }}>
-            {narrativa(pctMTD)}
-          </h2>
-          <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: 11.5, maxWidth: 400, lineHeight: 1.4, margin: 0 }}>
-            {subnarrativa(mesActualData.monto, mesActualData.cuota?.ideal, familiasYTD[0], yoyDisplay)}
-          </p>
-        </div>
-        <HeroStat k={`MTD ${MESES[mesActual - 1]}`} v={<Monto v={mesActualData.monto} />} sub={pctMTD != null ? `${Math.round(pctMTD)}% cuota` : ''} />
-        <HeroStat k={`YTD ${anio}`} v={<Monto v={totalYTD.monto} />} sub={pctYTD != null ? `${Math.round(pctYTD)}% cuota` : ''} />
-        <HeroStat k={yoyEsProyectado ? "YoY proy." : "YoY"} v={yoyDisplay != null ? `${yoyDisplay >= 0 ? '+' : ''}${yoyDisplay.toFixed(0)}%` : '—'} sub={yoyEsProyectado ? `vs ${anioPrev} · fin de mes` : `vs ${anioPrev}`} valColor={yoyDisplay == null ? undefined : yoyDisplay >= 0 ? P.green : P.red} />
-      </CajaMonto>
-
-      {/* KPI cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8 }}>
-        <KpiCard theme={theme} P={P}
-          eyebrow={`MTD · ${MESES[mesActual - 1]}`}
-          badge={pctMTD != null ? { l: `${Math.round(pctMTD)}% ideal`, tone: pctMTD >= 100 ? 'good' : pctMTD >= 85 ? 'neutral' : 'warn' } : null}
-          title="vs cuota mensual"
-          big={<Monto v={mesActualData.monto} />}
-          bigSmall={mesActualData.cuota?.min ? <>/ <Monto v={mesActualData.cuota.min} chico /> mín · <Monto v={mesActualData.cuota.ideal} chico /> ideal</> : ''}
-          sub={<>{fmt.int(mesActualData.piezas)} pzs · {pctMTDmin != null ? <><strong style={{ color: pctMTDmin >= 100 ? P.green : pctMTDmin >= 85 ? theme.text : P.orange, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{Math.round(pctMTDmin)}%</strong> mín</> : ''}{yoyPiezasDelta != null ? <> · <strong style={{ color: yoyPiezasDelta >= 0 ? P.green : P.red, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{yoyPiezasDelta >= 0 ? '+' : ''}{fmt.int(yoyPiezasDelta)}</strong>pz vs {anioPrev}</> : ''}</>}
-          progress={pctMTD}
-          progressSecondary={pctMTDmin}
-        />
-        <KpiCard theme={theme} P={P}
-          eyebrow={`YTD Sell In · ${anio}`}
-          badge={pctYTD != null ? { l: `${Math.round(pctYTD)}% ideal`, tone: pctYTD >= 100 ? 'good' : pctYTD >= 85 ? 'neutral' : 'warn' } : null}
-          title="Facturación acumulada"
-          big={<Monto v={totalYTD.monto} />}
-          bigSmall={cuotaYTD.min ? <>/ <Monto v={cuotaYTD.min} chico /> mín · <Monto v={cuotaYTD.ideal} chico /> ideal</> : ''}
-          sub={<>{fmt.int(totalYTD.piezas)} pzs · {filasSKU.length} SKUs · {pctYTDmin != null ? <><strong style={{ color: pctYTDmin >= 100 ? P.green : pctYTDmin >= 85 ? theme.text : P.orange, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{Math.round(pctYTDmin)}%</strong> mín</> : ''}</>}
-          progress={pctYTD}
-          progressSecondary={pctYTDmin}
-        />
-        <KpiCard theme={theme} P={P}
-          eyebrow={`YoY · ${MESES[mesActual - 1]}`}
-          title={`vs ${anioPrev}`}
-          big={yoyMonto != null ? `${yoyMonto >= 0 ? '+' : ''}${yoyMonto.toFixed(1)}%` : '—'}
-          bigColor={yoyMonto == null ? theme.text : yoyMonto >= 0 ? P.green : P.red}
-          sub={<>
-            <div><strong style={{ color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}><Monto v={mesActualData.monto} chico /></strong> vs <Monto v={mesActualData.prevMonto} chico /></div>
-            {yoyProyectado != null && factorProy > 1.05 && (
-              <div style={{ marginTop: 2 }}>
-                Proyec. mes completo: <strong style={{ color: yoyProyectado >= 0 ? P.green : P.red, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{yoyProyectado >= 0 ? '+' : ''}{yoyProyectado.toFixed(1)}%</strong>
-                <span style={{ color: theme.textSubtle || theme.textMuted }}> (<Monto v={sellInMesProyectado} chico />)</span>
-              </div>
-            )}
-          </>}
-        />
-        <KpiCard theme={theme} P={P}
-          eyebrow={`MoM · vs ${momLabel}`}
-          title="vs mes anterior"
-          big={momPct != null ? `${momPct >= 0 ? '+' : ''}${momPct.toFixed(1)}%` : '—'}
-          bigColor={momPct == null ? theme.text : momPct >= 0 ? P.green : P.red}
-          sub={<><strong style={{ color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}><Monto v={mesActualData.monto} chico /></strong> vs <Monto v={momPrevMonto} chico />{momPiezasDelta != null ? ` · ${momPiezasDelta >= 0 ? '+' : ''}${fmt.int(momPiezasDelta)}pz` : ''}</>}
-        />
-      </div>
-
-      {/* Rentabilidad del cliente · medidas del director (v_erp_medidas_cliente_mes) */}
-      <RentabilidadBloque anio={anio} mesMax={mesActual} clienteKey={clienteKey} titulo="Qué deja este cliente, del bruto a la utilidad." />
-
-      {/* Comparador de periodos · A vs B (presets + libre) */}
-      <ComparadorPeriodos clienteKey={clienteKey} ocultarSensible={!puedeVerSensible(perfil)} />
+    <div ref={rootRef}>
+    <Recuadro>
+    <div ref={refAncho} data-stagger style={{ fontFamily: TYPO.fontText, color: theme.text, display: 'flex', flexDirection: 'column', gap: 10 }}>
+      {/* v5: sin hero, sin utilidad del cliente y sin comparador de periodos (esta pestaña la ve el cliente) */}
+      <Cifras cifras={cifrasV5} cols={ancho >= 980 ? 5 : undefined} />
 
       {/* Fila: Timeline lineal + Composición familia */}
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.35fr) minmax(0, 1fr)', gap: 10 }}>
-        <TimelineLineal mesesRango={mesesRango} theme={theme} P={P} data={timelineMeses} sums={timelineSums} rango={rango} onChangeRango={setRango} anio={anio} anioPrev={anioPrev} mesActual={mesActual} />
+        <TimelineLineal mesesRango={mesesRango} theme={theme} P={P} data={timelineMeses} sums={timelineSums} rango={rango} onChangeRango={setRango} anio={anio} anioPrev={anioPrev} mesActual={mesActual} cuotaSimple />
         <FamiliaCard theme={theme} P={P} familias={familiasYTD} totalYTD={totalYTD} selected={familiaFilter} onSelect={setFamiliaFilter} />
       </div>
 
@@ -514,12 +480,28 @@ export default function SellInClienteV2({ clienteKey }) {
         consolidado={consolidado} onToggleConsolidado={() => setConsolidado((v) => !v)}
         unidad={unidad} onUnidad={setUnidad}
         facturacion={facturacion} facturacionAll={facturacionAll}
-        pdfRef={rootRef} clienteKey={clienteKey}
+        pdfRef={rootRef} clienteKey={clienteKey} invPorSku={invPorSku}
       />
-
-      {/* Apoyo comercial: bonificaciones por concepto (erp_ventas · rama SERVICIOS) */}
-      <ApoyoComercial anio={anio} mes={mesActual} clienteKey={clienteKey} />
     </div>
+    </Recuadro>
+    </div>
+  );
+}
+
+/** Acumulado del año contra el objetivo acumulado, mes a mes (trazo chico dentro de la tarjeta protagonista). */
+function Cadencia({ obj, color }) {
+  const W = 520, H = 64, t = 4, b = 14;
+  const max = Math.max(obj.objetivo, ...obj.acum.filter((v) => v != null)) || 1;
+  const x = (i) => 3 + ((W - 6) * i) / 11, y = (v) => t + (H - t - b) * (1 - v / max);
+  const camino = (d) => d.map((v, i) => (v == null ? '' : `${i && d[i - 1] != null ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`)).join(' ');
+  const ult = obj.acum.reduce((k, v, i) => (v != null ? i : k), 0);
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', display: 'block' }} role="img" aria-label="Acumulado contra el objetivo acumulado, mes a mes">
+      <path d={camino(obj.objAcum)} fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.5" strokeDasharray="3 4" />
+      <path d={camino(obj.acum)} fill="none" stroke={color} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={x(ult)} cy={y(obj.acum[ult] || 0)} r="3.5" fill={color} />
+      {MESES.map((m, i) => <text key={m} x={x(i)} y={H - 2} textAnchor={i === 0 ? 'start' : i === 11 ? 'end' : 'middle'} fontSize="10" fill="currentColor" fillOpacity="0.55">{m}</text>)}
+    </svg>
   );
 }
 
@@ -774,14 +756,14 @@ function anioColor(y, aniosSel, P) {
   return paleta[idx % paleta.length] || P.textMuted || '#8E8E93';
 }
 
-function TablaSKU({ theme, P, rows, busqueda, onChangeBusqueda, orden, onToggleSort, familiaFilter, onClearFamilia, aniosSel = [], aniosDisponibles = [], onToggleAnio = () => {}, anio, unidad = 'piezas', onUnidad = () => {}, consolidado = false, onToggleConsolidado = () => {}, facturacion = [], facturacionAll = [], pdfRef, clienteKey }) {
+function TablaSKU({ invPorSku = new Map(), theme, P, rows, busqueda, onChangeBusqueda, orden, onToggleSort, familiaFilter, onClearFamilia, aniosSel = [], aniosDisponibles = [], onToggleAnio = () => {}, anio, unidad = 'piezas', onUnidad = () => {}, consolidado = false, onToggleConsolidado = () => {}, facturacion = [], facturacionAll = [], pdfRef, clienteKey }) {
   const [tope, setTope] = useState(filasIniciales); // rendimiento: se montan 120 filas (40 con dedo) y «Mostrar más» añade de 200 en 200
   const [skuAbierto, setSkuAbierto] = useState(null);
   // Regla de ancho: las columnas de mes se reparten el espacio del contenedor (ver sellin/ajuste.js).
   const contRef = useRef(null);
   useCajaTactil(contRef);
-  const { anchoMes, compacto, desc: descMax } = useAnchoMes(contRef, aniosSel.length * 12, 118 + 68 + 54 + 62);
-  const clienteLabel = clienteKey ? clienteKey.charAt(0).toUpperCase() + clienteKey.slice(1) : '';
+  const { anchoMes, compacto, desc: descMax } = useAnchoMes(contRef, aniosSel.length * 12, 118 + 68 + 54 + 62 + 70);
+  const clienteLabel = ({ digitalife: 'Digitalife', pcel: 'PCEL', dicotech: 'Dicotech' })[clienteKey] || (clienteKey ? clienteKey.charAt(0).toUpperCase() + clienteKey.slice(1) : '');
   // Excel con las columnas visibles (años seleccionados / consolidado)
   const excelSKU = () => {
     const columnas = [
@@ -966,6 +948,7 @@ function TablaSKU({ theme, P, rows, busqueda, onChangeBusqueda, orden, onToggleS
               })}
               <SortableHeader theme={theme} col="promedio" label="Prom." orden={orden} onToggleSort={onToggleSort} align="right" width={54} rowSpan={2} />
               <SortableHeader theme={theme} col="total" label="Total" orden={orden} onToggleSort={onToggleSort} align="right" width={62} rowSpan={2} />
+              {!consolidado && <SortableHeader theme={theme} col="inv" label="Inv. cliente" orden={orden} onToggleSort={onToggleSort} align="right" width={70} rowSpan={2} />}
             </tr>
             <tr>
               {aniosSel.map((y) => (
@@ -987,7 +970,8 @@ function TablaSKU({ theme, P, rows, busqueda, onChangeBusqueda, orden, onToggleS
           <tbody>
             {rows.slice(0, tope).map((r) => {
               const abierto = skuAbierto === r.sku;
-              const totalCols = 3 + aniosSel.length * 12 + 2;
+              const totalCols = 3 + aniosSel.length * 12 + 2 + (consolidado ? 0 : 1);
+              const inv = invPorSku.get(r.sku);
               return (
                 <React.Fragment key={r.sku}>
                   <tr
@@ -1028,16 +1012,17 @@ function TablaSKU({ theme, P, rows, busqueda, onChangeBusqueda, orden, onToggleS
                     ))}
                     <td style={{ ...cellStyle(theme, 'right'), fontFamily: TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums' }}>{r.promedio > 0 ? fmtU(r.promedio) : '—'}</td>
                     <td style={{ ...cellStyle(theme, 'right'), fontFamily: TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums', fontWeight: 600 }}>{r.total > 0 ? fmtU(r.total) : '—'}</td>
+                    {!consolidado && <td title={inv ? `semana ${inv.semana}` : 'sin dato de inventario'} style={{ ...cellStyle(theme, 'right'), fontFamily: TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums', color: inv ? (inv.stock === 0 ? P.red : theme.text) : (theme.textSubtle || theme.textMuted) }}>{inv ? inv.stock.toLocaleString('es-MX') : '—'}</td>}
                   </tr>
                   {abierto && (
                     <tr>
                       <td colSpan={totalCols} style={{ padding: '0 0 12px', background: isDark ? 'rgba(10,132,255,0.03)' : 'rgba(0,122,255,0.02)' }}>
-                        <DrillClientesSKU
+                        {!consolidado ? <DrillFacturasSku sku={r.sku} clienteKey={clienteKey} nombre={clienteLabel} inventario={inv} /> : <DrillClientesSKU
                           sku={r.sku}
                           theme={theme} P={P} isDark={isDark}
                           facturacion={consolidado ? facturacionAll : facturacion}
                           aniosSel={aniosSel}
-                        />
+                        />}
                       </td>
                     </tr>
                   )}

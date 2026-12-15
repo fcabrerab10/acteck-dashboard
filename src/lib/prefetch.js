@@ -42,8 +42,8 @@ export function precargarEnCola(cargadores, { retraso = 1200 } = {}) {
 // Sell In / Sell Out tienen una pantalla por cliente (V2 · Dicotech · PCEL).
 const SELL_IN = {
   digitalife: () => import('../modules/comercial/SellInClienteV2'),
-  dicotech:   () => import('../modules/comercial/SellInDicotech'),
-  pcel:       () => import('../modules/comercial/SellInPcel'),
+  dicotech:   () => import('../modules/comercial/SellInClienteV2'),
+  pcel:       () => import('../modules/comercial/SellInClienteV2'),
 };
 const SELL_OUT = {
   digitalife: () => import('../modules/comercial/SellOutClienteV2'),

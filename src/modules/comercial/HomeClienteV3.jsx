@@ -26,6 +26,7 @@ import { cuotaTrimestre, rebateResumen, repartoMarca, repartoSucursal, rebanadas
 import { reglaDe } from './pagosv3/reglas';
 import { diasObjetivo } from './propuestas/referencia';
 import MinutasResumen from './home/MinutasResumen';
+import ApoyoResumen from './home/ApoyoResumen';
 
 const $c = (n) => `$${compacto(n)}`;
 const PALETA = ['#0A84FF', '#BF5AF2', '#FF9F0A', '#30D158', '#8E8E93'];
@@ -182,6 +183,9 @@ export default function HomeClienteV3({ cliente, clienteKey, onUploadComplete, o
             </div>
             <MinutasResumen clienteKey={clienteKey} nombre={cfg.nombre} />
           </div>
+
+          {/* Apoyo comercial por tipo: sólo gente interna (el componente no pinta nada a un externo) */}
+          <ApoyoResumen clienteKey={clienteKey} anio={anio} mes={mesActual} base={(data.facturacion || []).reduce((t, f) => t + (Number(f.anio) === anio && Number(f.mes) <= mesActual ? Number(f.monto) || 0 : 0), 0)} />
 
           <span style={{ fontSize: 11, color: theme.textMuted, padding: '0 4px' }}>
             Sell in a {r.mesSiUlt ? MESES[r.mesSiUlt - 1].toLowerCase() : '—'} · sell out al {r.ultimaFechaSo ? fecha(r.ultimaFechaSo) : r.mesSoUlt ? MESES[r.mesSoUlt - 1].toLowerCase() : '—'} · inventario {r.inv.semana ? `semana ${r.inv.semana}` : '—'} · cartera {r.cartera.semana ? `semana ${r.cartera.semana}` : '—'}

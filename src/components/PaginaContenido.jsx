@@ -43,8 +43,6 @@ const ProyectosAbasto        = lazy(() => import('../modules/comercial/Proyectos
 const ActeckPCs              = lazy(() => import('../modules/comercial/pcs/ActeckPCs')); // 2026-11-11
 const SellInCliente          = lazy(() => import('../modules/comercial/SellInCliente'));
 const SellInClienteV2        = lazy(() => import('../modules/comercial/SellInClienteV2'));
-const SellInDicotech         = lazy(() => import('../modules/comercial/SellInDicotech'));
-const SellInPcel             = lazy(() => import('../modules/comercial/SellInPcel'));
 const TrackingPedidos        = lazy(() => import('../modules/comercial/TrackingPedidos'));
 const SellOutClienteV2       = lazy(() => import('../modules/comercial/SellOutClienteV2'));
 const SellOutDicotech        = lazy(() => import('../modules/comercial/SellOutDicotech'));
@@ -274,13 +272,10 @@ export default function PaginaContenido({
                 </>
           )}
           {clienteKey && pagina === 'sellIn' && (
-            clienteKey === 'digitalife'
-                ? <SellInClienteV2 clienteKey={clienteKey} />
-                : clienteKey === 'dicotech'
-                  ? <SellInDicotech clienteKey={clienteKey} />
-                  : clienteKey === 'pcel'
-                    ? <SellInPcel clienteKey={clienteKey} />
-                    : <SellInCliente clienteKey={clienteKey} />
+            // v5 (2026-12-15): los tres clientes propios usan la MISMA pantalla de Sell in.
+            (clienteKey === 'digitalife' || clienteKey === 'dicotech' || clienteKey === 'pcel')
+                ? <SellInClienteV2 key={clienteKey} clienteKey={clienteKey} />
+                : <SellInCliente clienteKey={clienteKey} />
           )}
           {pagina === 'cartera' && (
             (clienteKey === 'digitalife' || clienteKey === 'dicotech' || clienteKey === 'pcel')
