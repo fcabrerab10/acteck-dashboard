@@ -13,6 +13,12 @@ import { useAgenda5 } from '../agenda5/datos';
 import { horasDe } from '../agenda5/dia/datos';
 import { estadoDelDia, debeSalirTuDia, recibidas, isoDe } from './calculo';
 import { organizadoHoy, marcarOrganizado, cerrarDiaV6 } from './datos';
+import { cambioElDia } from '../../lib/cambioDeDia';
+
+// Momento en que cargó la app. Si la pestaña viene de otro día, `vigilarCambioDeDia` la va a recargar al volver a ella:
+// el pop-up espera a esa recarga (2026-12-15: se abría, se marcaba como visto y la recarga se lo llevaba sin que se viera).
+const CARGA = new Date();
+const ESPERA_VISTO_MS = 3000;
 
 const OrganizaDia = lazy(() => import('./OrganizaDia'));
 const OrganizaDiaM = lazy(() => import('../../movil/pestanas/agenda6/OrganizaDiaM'));
@@ -35,6 +41,9 @@ export default function OrganizaGlobal({ movil = false, enCabina = false }) {
   useEffect(() => { const t = setInterval(() => setHoyIso(isoDe(new Date())), 60000); return () => clearInterval(t); }, []);
   const hoy = useMemo(() => new Date(`${hoyIso}T12:00:00`), [hoyIso]);
   const salio = useRef(new Set());
+  const porMarcar = useRef(null);   // { dia, t }: se marca como visto a los 3 s de estar abierto o al cerrarlo, no antes
+  const marcar = () => { const m = porMarcar.current; if (!m) return; clearTimeout(m.t); porMarcar.current = null; marcarOrganizado(uid, m.dia).catch(() => {}); };
+  useEffect(() => () => { if (porMarcar.current) clearTimeout(porMarcar.current.t); }, []);
   const listo = puede && !!uid && !d.cargando && Array.isArray(d.items);
   const estado = useMemo(() => (listo ? estadoDelDia({ items: d.items, uid, hoy: new Date(), horas, registros: d.registros || [], organizadoHoy: organizadoHoy(uid), reuniones: d.reuniones || [], google: d.google || [] }) : null), [listo, uid, d.items, d.registros, d.reuniones, d.google, horas, hoyIso]);
 
@@ -55,13 +64,14 @@ export default function OrganizaGlobal({ movil = false, enCabina = false }) {
   }, []);
   useEffect(() => {
     if (!estado || abierto) return;
+    if (import.meta.env.PROD && cambioElDia(CARGA)) return;   // viene la recarga por cambio de día
     const dia = isoDe(new Date());
     const visto = salio.current.has(dia) || organizadoHoy(uid) || !!estado.regHoy?.organizado_at;
     if (forzar || debeSalirTuDia({ ahora: new Date(), horas, atrasados: estado.quedo.length, visto, enCabina })) {
       salio.current.add(dia);
       setHoyIso(dia);
       setAbierto(true);
-      if (!forzar) marcarOrganizado(uid, dia).catch(() => {});
+      if (!forzar) porMarcar.current = { dia, t: setTimeout(() => marcar(), ESPERA_VISTO_MS) };
     }
   }, [estado, enCabina, vuelta]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -77,7 +87,7 @@ export default function OrganizaGlobal({ movil = false, enCabina = false }) {
   }, [listo, d.items, d.personasPorId, uid]);
 
   if (!abierto || !estado) return null;
-  const cerrar = () => setAbierto(false);
+  const cerrar = () => { marcar(); setAbierto(false); };
   // Con `d` y `propietario` el contenido se recalcula en vivo: lo que acomodas se va de la lista.
   const props = { abierto: true, onClose: cerrar, onListo: cerrar, hoy, hoyIso, estado, d, propietario: uid, horas, puedeEditar: true };
   return <Suspense fallback={null}>{movil ? <OrganizaDiaM {...props} /> : <OrganizaDia {...props} />}</Suspense>;
