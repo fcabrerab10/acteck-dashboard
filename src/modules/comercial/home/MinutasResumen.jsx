@@ -36,6 +36,21 @@ export function minutasDeCliente(reuniones = [], items = [], clienteKey) {
     });
 }
 
+const sinAcentos = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/**
+ * Un punto de minuta escrito como se habla. Además de lo que entiende la Agenda, en una minuta el nombre con el que
+ * empieza la frase es el responsable («Karolina manda el corte el viernes»). Puro, para pruebas.
+ */
+export function interpretarPunto(texto, personas = [], hoy = new Date()) {
+  const i = interpretarLibre(texto, personas, hoy);
+  if (i.responsables?.length) return i;
+  const primera = sinAcentos(String(texto || '').trim().split(/[\s,:]+/)[0]);
+  const p = primera.length >= 3 ? personas.find((x) => sinAcentos(String(x.nombre || '').split(' ')[0]) === primera) : null;
+  if (!p) return i;
+  return { ...i, responsables: [p.user_id], chips: [...(i.chips || []), { tipo: 'persona', valor: p.user_id, label: `→ ${String(p.nombre).split(' ')[0]}` }] };
+}
+
 export default function MinutasResumen({ clienteKey, nombre }) {
   const { theme } = useTheme();
   const perfil = usePerfil();
@@ -53,7 +68,7 @@ export default function MinutasResumen({ clienteKey, nombre }) {
   const [ocupado, setOcupado] = useState(false);
 
   const minutas = useMemo(() => minutasDeCliente(d.reuniones || [], d.items || [], clienteKey), [d.reuniones, d.items, clienteKey]);
-  const interp = useMemo(() => (texto.trim() ? interpretarLibre(texto, d.personas || [], hoy) : null), [texto, d.personas, hoy]);
+  const interp = useMemo(() => (texto.trim() ? interpretarPunto(texto, d.personas || [], hoy) : null), [texto, d.personas, hoy]);
   if (!puede) return null;
 
   const abiertos = minutas.reduce((n, m) => n + m.abiertos, 0);
@@ -135,7 +150,7 @@ export default function MinutasResumen({ clienteKey, nombre }) {
                   {puedeEditar && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginTop: 4 }}>
                       <input value={texto} onChange={(e) => setTexto(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') agregarPunto(m); }} placeholder="Punto o acuerdo, como hablas: «Karolina manda el corte el viernes»" aria-label="Punto nuevo" style={campo} />
-                      {interp?.chips?.length ? <ChipsInterp chips={interp.chips} /> : null}
+                      {interp?.chips?.length ? <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}><ChipsInterp chips={interp.chips} /><span style={{ fontSize: 11, color: theme.textMuted }}>Enter lo agrega</span></div> : null}
                     </div>
                   )}
                   <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 4 }}>

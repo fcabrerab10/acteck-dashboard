@@ -366,6 +366,8 @@ export default function App() {
         .then((p) => {
           // Las pantallas que preguntan «quién soy» (Agenda) reciben a ese mismo usuario; no hay sesión real.
           supabase.auth.getUser = async () => ({ data: { user: { id: p.user_id, email: 'maqueta@local' } }, error: null });
+          const temaMaqueta = new URLSearchParams(window.location.search).get('tema');   // `?maqueta&tema=claro` para revisar el otro tema
+          if (temaMaqueta) p.tema_ui = temaMaqueta;
           setAuthUser({ id: p.user_id, email: 'maqueta@local' }); setPerfil(p); listo(true);
         });
       return undefined;

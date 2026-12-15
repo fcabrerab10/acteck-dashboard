@@ -68,3 +68,11 @@ test('minutas del cliente: sólo sus reuniones, la más reciente primero, con su
   const x = minutasDeCliente(reuniones, items, 'pcel');
   assert.deepEqual(x.map((m) => m.id), ['b', 'a']); assert.equal(x[0].total, 2); assert.equal(x[0].hechos, 1); assert.equal(x[0].abiertos, 1);
 });
+
+test('punto de minuta: el nombre con el que empieza la frase es el responsable', async () => {
+  const { interpretarPunto } = await vite.ssrLoadModule('/src/modules/comercial/home/MinutasResumen.jsx');
+  const personas = [{ user_id: 'k', nombre: 'Karolina Veliz' }, { user_id: 'f', nombre: 'Fernando Cabrera' }];
+  const a = interpretarPunto('Karolina manda el corte de inventario el viernes', personas, new Date('2026-12-15T12:00:00'));
+  assert.deepEqual(a.responsables, ['k']); assert.ok(a.chips.some((c) => c.tipo === 'persona')); assert.ok(a.fecha_limite || a.cuando);
+  assert.deepEqual(interpretarPunto('Confirmar OC de monitores', personas).responsables, []);
+});
