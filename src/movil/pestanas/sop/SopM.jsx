@@ -26,7 +26,7 @@ import Producto360 from '../producto/Producto360';
 import LoQueViene from './LoQueViene';
 import FichaPO from './FichaPO';
 import { useSopEmpresa, useSopClientes } from './datos';
-import { arribosPorPo, resumenEmpresa, serieDemanda, comprarAhora, filasDetalle, COLS_DETALLE, calcularMisClientes, fraseMisClientes, mesesDesde, usdCompact, fechaCorta, cedisCorto, costoDe } from './calculo';
+import { arribosPorPo, precioPorPo, resumenEmpresa, serieDemanda, comprarAhora, filasDetalle, COLS_DETALLE, calcularMisClientes, fraseMisClientes, mesesDesde, usdCompact, fechaCorta, cedisCorto, costoDe } from './calculo';
 import { int, N } from '../../util';
 import Monto, { MontoAuto } from '../../../components/kit/Monto';
 
@@ -171,7 +171,7 @@ export default function SopM({ inicial = null }) {
 
   const rows = data?.rows || [];
   const porSku = useMemo(() => new Map(rows.map((r) => [r.sku, r])), [rows]);
-  const arribos = useMemo(() => (data ? arribosPorPo({ transito: data.transito, porSku, descripciones: data.descripciones, navieraPor: data.navieraPor, hoy }) : []), [data, porSku, hoy]);
+  const arribos = useMemo(() => (data ? arribosPorPo({ transito: data.transito, porSku, descripciones: data.descripciones, navieraPor: data.navieraPor, precioPo: precioPorPo(data.embarques), hoy }) : []), [data, porSku, hoy]);
   const res = useMemo(() => (data ? resumenEmpresa({ rows, arribos, hoy, sensible }) : null), [data, rows, arribos, hoy, sensible]);
   const serie = useMemo(() => (data ? serieDemanda({ rows, llegadas: data.llegadas, hoy, meses: 6 }) : []), [data, rows, hoy]);
   const comprar = useMemo(() => comprarAhora(rows), [rows]);

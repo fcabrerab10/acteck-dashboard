@@ -40,14 +40,26 @@ export const tonoCobertura = (dias, inv = 0) => TONOS.sop[estadoCobertura(dias, 
  * sólo embarques con cantidad > 0. `porSku` = Map(sku → fila del motor) para costo USD, cobertura y descripción.
  * `navieraPor` = Map(contenedor → naviera) de v_embarques_contenedor.
  */
-export function arribosPorPo({ transito = [], porSku = new Map(), descripciones = new Map(), navieraPor = new Map(), hoy = new Date() } = {}) {
+/** po|sku → precio de compra (USD) desde los renglones de embarques_compras. */
+export function precioPorPo(embarques = []) {
+  const m = new Map();
+  for (const e of embarques || []) {
+    const v = N(e?.unit_price); if (!(v > 0) || !e.po || !e.codigo) continue;
+    const k = `${e.po}|${e.codigo}`; if (v > (m.get(k) || 0)) m.set(k, v);
+  }
+  return m;
+}
+
+export function arribosPorPo({ transito = [], porSku = new Map(), descripciones = new Map(), navieraPor = new Map(), precioPo = null, hoy = new Date() } = {}) {
+  // Monto: precio de compra de ESA PO (embarques_compras.unit_price) y, si no lo trae, el último costo del SKU: la
+  // misma regla de «En camino» de Cabina (2026-12-15).
   // Agrupado, ETA, piezas, vencida, días y orden: src/lib/transito.js (única implementación). Aquí costo y cobertura por SKU.
   return agruparTransitoPorPO(transito, {
     hoy,
     alCrear: (e, sku, t) => ({ supplier: t.supplier || porSku.get(sku)?.supplier || '', usd: 0, sinCosto: 0, skus: [] }),
     porRenglon: (o, { e, sku, piezas: pz }) => {
       const r = porSku.get(sku);
-      const costo = costoDe(r);
+      const costo = (precioPo && N(precioPo.get(`${e.po}|${sku}`))) || costoDe(r);
       if (costo > 0) o.usd += pz * costo; else o.sinCosto += pz;
       const dias = diasCobertura(r);
       const inv = N(r?.inv);

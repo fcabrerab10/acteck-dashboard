@@ -16,7 +16,8 @@ export function cuotasDe({ cuotaAnual = null, cuotasMes = [], anio, mes }) {
   if (N(cuotaAnual) > 0) return { mes: N(cuotaAnual) / 12, ytd: (N(cuotaAnual) * mes) / 12 };
   const delAnio = (cuotasMes || []).filter((c) => Number(c.anio) === anio);
   if (!delAnio.length) return { mes: null, ytd: null };
-  const de = (m) => N(delAnio.find((c) => Number(c.mes) === m)?.cuota_min);
+  // Cuota de venta (la ideal), la misma de Sell in, Inicio y Análisis; antes tomaba la mínima y el % salía más alto.
+  const de = (m) => { const c = delAnio.find((x) => Number(x.mes) === m); return N(c?.cuota_ideal) || N(c?.cuota_min); };
   let ytd = 0; for (let m = 1; m <= mes; m += 1) ytd += de(m);
   return { mes: de(mes) || null, ytd: ytd || null };
 }
@@ -47,7 +48,7 @@ export function enCaminoDe({ transito = [], precios = [], tc = 17, anio, mes }) 
   return { total: total || null, esteMes, sinPrecio, proximo };
 }
 
-export function armarCabina({ medidas = [], cuotaAnual = null, cuotasMes = [], sellout = [], inventario = null, surtido = null, transito = [], precios = [], hoy = new Date() } = {}) {
+export function armarCabina({ medidas = [], cuotaAnual = null, cuotasMes = [], sellout = [], inventario = null, surtido = null, transito = [], precios = [], tc: tcHoy = null, hoy = new Date() } = {}) {
   const anio = hoy.getFullYear(), mes = hoy.getMonth() + 1;
   const delAnio = (medidas || []).filter((m) => Number(m.anio) === anio);
   const m = delAnio.find((x) => Number(x.mes) === mes) || null;
@@ -95,7 +96,7 @@ export function armarCabina({ medidas = [], cuotaAnual = null, cuotasMes = [], s
   const devoluciones = resta('devoluciones'), bonificaciones = resta('bonificaciones');
 
   const usd = N(inventario?.compra_usd_pendiente), mx17 = N(inventario?.costo_compra_tc17);
-  const tc = usd > 0 && mx17 > 0 ? mx17 / usd : 17;
+  const tc = N(tcHoy) > 0 ? N(tcHoy) : (usd > 0 && mx17 > 0 ? mx17 / usd : 17);
   const enCamino = { ...enCaminoDe({ transito, precios, tc, anio, mes }), etiquetaMes: MESES_CORTOS[mes - 1] };
 
   const inv = inventario ? { monto: N(inventario.inv_actual) || null, piezas: N(inventario.inv_actual_piezas), dias: inventario.dias_inv != null ? Math.round(N(inventario.dias_inv)) : null } : { monto: null, piezas: 0, dias: null };

@@ -17,7 +17,7 @@ import { mesesCerradosDe } from './calculo';
 
 const STALE = 5 * 60 * 1000;
 const SELECT_INV = 'articulo,no_almacen,almacen_nombre,cedis,disponible,inventario,costopromedio,costodisponible,costoinventario';
-const ESTATUS_PENDIENTE = ['EN PRODUCCION', 'PROXIMO A ZARPAR', 'TRANSITO MARITIMO', 'EN ESPERA DE CONSOLIDAR', 'EN RESGUARDO', 'Pendiente modular'];
+const ESTATUS_PENDIENTE = ['EN PRODUCCION', 'PROXIMO A ZARPAR', 'TRANSITO MARITIMO', 'EN ESPERA DE CONSOLIDAR', 'EN RESGUARDO', 'PENDIENTE MODULAR', 'Pendiente modular'];
 
 // v_transito_sku → Map(sku → { cantidad, pos, eta, supplier }): src/lib/transito.js (la misma de la computadora).
 export { mapaTransito };

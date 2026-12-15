@@ -53,7 +53,7 @@ import TiemposProveedores from './forecast/TiemposProveedores';
 import Reuniones from './forecast/reuniones/Reuniones';
 import AgregarLineaModal from './forecast/AgregarLineaModal';
 import FichaPOHoja from './forecast/FichaPOWeb';
-import { arribosPorPo, mesesDesde, estatusCorto } from './forecast/sopCalculo';
+import { arribosPorPo, precioPorPo, mesesDesde, estatusCorto } from './forecast/sopCalculo';
 import { useNavieraPorContenedor } from './forecast/useEmbarquesTiempos';
 import { guardarSnapshotMensual, esPerfilInterno } from './forecast/snapshot';
 
@@ -149,8 +149,8 @@ function ForecastPantalla({ perfil, sensible }) {
   const arribos = useMemo(() => {
     if (data.loading) return [];
     const porSku = new Map(rowsAll.map((r) => [r.sku, r]));
-    return arribosPorPo({ transito: data.transito, porSku, navieraPor, hoy: new Date() });
-  }, [data.loading, data.transito, rowsAll, navieraPor]);
+    return arribosPorPo({ transito: data.transito, porSku, navieraPor, precioPo: precioPorPo(data.embarques), hoy: new Date() });
+  }, [data.loading, data.transito, data.embarques, rowsAll, navieraPor]);
   const poVista = useMemo(() => (poAbierta ? arribos.find((p) => p.po === poAbierta) || null : null), [poAbierta, arribos]);
   const verSku = (sku) => { setPoAbierta(null); setBusqueda(sku); setExpandedSku(sku); };
 

@@ -51,6 +51,7 @@ export function useSopEmpresa(enabled = true) {
       return {
         rows, transito, llegadas, inventarioMap, navieraPor, descripciones, roadmap: roadmap || [],
         universoReporte: (reporteSkus || []).length > 0,
+        embarques: (embarques || []).filter((e) => Number(e.unit_price) > 0).map((e) => ({ po: e.po, codigo: e.codigo, unit_price: e.unit_price })),   // precio de cada PO, para valuar lo que viene
         comprasPendientes: comprasPendientes || [],
         comprasProveedores: (comprasProv || []).slice().sort((a, b) => N(b.usd_pendiente) - N(a.usd_pendiente)),
       };

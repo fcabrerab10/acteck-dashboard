@@ -11,6 +11,7 @@
 // Datos: ./datos.js (8 consultas chicas) · agregación SKU × almacén = inventario/agregar.js (la de la web) · POs =
 // inventario/arribos.js#agruparPorPO · lecturas puras = ./calculo.js. `InventarioMVista` es pura: la renderiza
 // scripts/test-inventario-movil-ssr.mjs.
+import { useTipoCambio } from '../../../lib/tipoCambio';
 import React, { useMemo, useState } from 'react';
 import { PackageX, AlertTriangle } from 'lucide-react';
 import { useTheme } from '../../../lib/themeContext';
@@ -134,6 +135,7 @@ export default function InventarioM() {
   const d = useInventarioEmpresa(puedeVer);
 
   const roadmapMap = useMemo(() => new Map((d.roadmap || []).map((x) => [x.sku, { descripcion: x.descripcion || '', marca: x.marca || '', familia: x.familia || '', rdmp: x.rdmp || '', categoria: x.categoria || '' }])), [d.roadmap]);
+  const { tc: tcHoy } = useTipoCambio();   // FIX del día: mismo tipo de cambio que Cabina y S&OP
   const r = useMemo(() => {
     if (!d.filas) return null;
     const demanda = demandaDesdePivot(d.demandaRows, d.cerrados);
@@ -142,8 +144,8 @@ export default function InventarioM() {
     const res = resumenInventario(skuRows, medidas);
     const porSku = new Map(skuRows.map((x) => [x.sku, x]));
     const pos = agruparPorPO({ transito: d.transito, porSku, descripciones: roadmapMap, hoy: d.hoy });
-    return resumenInventarioM({ res, medidas, meses: d.meses, pos, porSku, precios: d.precios, filas: d.filas, roadmapMap, skuAnio: d.skuAnio, roadmap: d.roadmap, skuRows, hoy: d.hoy, sensible });
-  }, [d.filas, d.demandaRows, d.cerrados, d.transito, d.medidasRow, d.meses, d.precios, d.skuAnio, d.roadmap, d.hoy, roadmapMap, sensible]);
+    return resumenInventarioM({ res, medidas, meses: d.meses, pos, porSku, precios: d.precios, filas: d.filas, roadmapMap, skuAnio: d.skuAnio, roadmap: d.roadmap, skuRows, tc: tcHoy, hoy: d.hoy, sensible });
+  }, [tcHoy, d.filas, d.demandaRows, d.cerrados, d.transito, d.medidasRow, d.meses, d.precios, d.skuAnio, d.roadmap, d.hoy, roadmapMap, sensible]);
   const categorias = useMemo(() => categoriasDe(d.roadmap), [d.roadmap]);
 
   if (!puedeVer) {

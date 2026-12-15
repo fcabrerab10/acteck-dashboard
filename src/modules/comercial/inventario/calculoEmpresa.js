@@ -162,8 +162,8 @@ export function filasStockAnual({ rows = [], hoy = new Date(), roadmap = [] } = 
 }
 
 /** Todo lo que pinta la vista, en una llamada (lo usa la pantalla y la prueba). */
-export function resumenInventarioM({ res, medidas, meses = [], pos = [], porSku = new Map(), precios = new Map(), filas = [], roadmapMap = new Map(), skuAnio = [], roadmap = [], skuRows = [], hoy = new Date(), sensible = true } = {}) {
-  const llega = llegadas({ pos, porSku, precios, tc: tcDe(medidas), hoy });
+export function resumenInventarioM({ res, medidas, meses = [], pos = [], porSku = new Map(), precios = new Map(), filas = [], roadmapMap = new Map(), skuAnio = [], roadmap = [], skuRows = [], tc = null, hoy = new Date(), sensible = true } = {}) {
+  const llega = llegadas({ pos, porSku, precios, tc: Number(tc) > 0 ? Number(tc) : tcDe(medidas), hoy });
   const cambio = cambioMesPasado({ medidas, meses, hoy, sensible });
   const serie = serieInventario({ meses, hoy, sensible });
   const mixes = mixesInventario(filas, roadmapMap, { sensible });
