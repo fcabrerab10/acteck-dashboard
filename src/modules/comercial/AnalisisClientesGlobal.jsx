@@ -185,9 +185,9 @@ export default function AnalisisClientesGlobal({ inicial = null }) {
     { key: 'yoy', label: 'YoY', width: 64, sort: true, render: (r) => <DeltaPill value={r.yoy} />, renderTotal: (v) => <DeltaPill value={v} /> },
     // Cuota de RevkoBi por cliente (v_cuota_erp_mes): % de alcance del mes o del YTD según el modo.
     // 2026-10-02 (Fernando): la cuota se ve en MONTO y en % de alcance, con barra que se llena y cambia de color.
-    { key: 'pctCuota', label: 'Cuota', title: 'Alcance = venta neta (bruta − devoluciones − notas de crédito − bonificaciones) ÷ cuota · igual que en Inicio y Sell Out', width: 128, sort: true, align: 'left', render: (r) => (r.pctCuota == null
+    { key: 'pctCuota', label: 'Cuota de venta', title: 'Alcance = venta neta (bruta − devoluciones − notas de crédito − bonificaciones) ÷ cuota de venta · igual que en Inicio y Sell Out. Digitalife, PCEL y Dicotech: en su página se miden contra su objetivo (el de sus rebates) y lo facturado, por eso ahí el porcentaje es otro', width: 128, sort: true, align: 'left', render: (r) => (r.pctCuota == null
       ? <span style={{ color: theme.textMuted }} title="Este cliente no tiene cuota cargada">—</span>
-      : <CuotaCelda cuota={r.cuota} pct={r.pctCuota} periodo={periodoLbl} />),
+      : <span title={r.propio ? 'Cuota de venta contra venta neta. En la página de este cliente se mide su objetivo (el de sus rebates) contra lo facturado.' : undefined}><CuotaCelda cuota={r.cuota} pct={r.pctCuota} periodo={periodoLbl} /></span>),
       renderTotal: (v) => (v == null ? '—' : <CuotaCelda cuota={totales.cuota} pct={v} periodo={periodoLbl} />) },
     ...(verSensible ? [{ key: 'margen', label: 'Margen', title: `Margen real = utilidad comercial ÷ venta neta (${tooltip('pct_muc')}). Antes de notas de crédito y bonificaciones es el % MC.`, width: 62, sort: true, render: (r) => <span title={r.mc == null ? undefined : `antes de NC y bonificaciones: ${pct(r.mc)}`} style={{ color: r.margen == null ? theme.textMuted : r.margen < 0 ? theme.red : theme.text }}>{pct(r.margen)}</span>, renderTotal: (v) => pct(v) }] : []),
   ];

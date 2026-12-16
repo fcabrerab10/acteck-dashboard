@@ -430,7 +430,7 @@ export default function SellInClienteV2({ clienteKey }) {
   const enlinea = { fontSize: 11.5, opacity: 0.68 };
   const cifrasV5 = [
     { pro: true, eti: `Objetivo anual · ${anio}`, v: obj.pct != null ? `${Math.round(obj.pct)}%` : '—',
-      sub: obj.objetivo ? <><MontoAuto v={obj.llevamos} chico /> de <MontoAuto v={obj.objetivo} chico /> · {obj.falta > 0 ? <>faltan <MontoAuto v={obj.falta} chico /></> : 'objetivo cumplido'}</> : 'sin objetivo cargado',
+      sub: obj.objetivo ? <><MontoAuto v={obj.llevamos} chico /> facturados de <MontoAuto v={obj.objetivo} chico /> · {obj.falta > 0 ? <>faltan <MontoAuto v={obj.falta} chico /></> : 'objetivo cumplido'}</> : 'sin objetivo cargado',
       extra: obj.objetivo ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 6 }}>
           <div aria-hidden="true" style={{ position: 'relative', height: 8, borderRadius: 9, background: 'rgba(120,120,128,0.32)' }}>
