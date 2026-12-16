@@ -23,6 +23,7 @@
 // así que recargar el mismo CSV (o un CSV mensual que traslapa a los semanales) sobrescribe
 // en vez de duplicar. Es el mismo criterio que usa revkoSellout para sellout_general.
 import { XLSX, objSnake, toStr, toNum, toInt, toISODate, hash, semanaDeCorte } from './_util';
+import { numerarRepetidas } from './digitalife';
 
 /** hash estable de una venta de Revko; lo usan el parser y los scripts de recarga. */
 export const hashVentaRevko = ({ folio, sku, fecha, cantidad, precio }) =>
@@ -48,6 +49,9 @@ export function dicotechSelloutSemanal(wb) {
       row_hash: hashVentaRevko({ folio: toStr(r['Venta']), sku: noParte, fecha, cantidad, precio }),
     };
   }).filter(Boolean);
+  // Un mismo folio puede traer dos renglones idénticos (mismo producto, cantidad y precio): son dos
+  // líneas de la venta, no una repetida. La 2ª lleva `#2` en su hash; la primera conserva el de siempre.
+  numerarRepetidas(out, (o) => `${o.fecha}|${o.no_parte}|${o.row_hash}`);
   const fechas = out.map((r) => r.fecha).sort();
   const sinMonto = out.filter((r) => r.subtotal == null).length;
   return {
