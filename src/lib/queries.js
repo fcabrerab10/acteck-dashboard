@@ -170,7 +170,9 @@ function withExactCount(q) {
   return q;
 }
 
-async function fetchAll(table, select, extra = (q) => q) {
+// `opts.fresco` = siempre a la red: las tarjetas de una misma pantalla leen consultas distintas y, con la caché de
+// 12 h, tras una carga cada una se ponía al día en una visita diferente (Sell out de clientes, 2026-12-16).
+async function fetchAll(table, select, extra = (q) => q, { fresco = false } = {}) {
   // 2026-10-02: 5000 por página (PostgREST sirve hasta 5000 filas por petición; medido). Menos round-trips web y celular.
   const pageSize = HEAVY_TABLES.has(table) ? 2000 : 5000;
   const orderCol = orderColFromSelect(select);
@@ -185,6 +187,7 @@ async function fetchAll(table, select, extra = (q) => q) {
   const key = cacheKeyFromBuilder(makePage(0, pageSize - 1, false));
   const run = () => fetchPaged(makePage, { pageSize, label: table });
   if (!key) return run();
+  if (fresco) return queryClient.fetchQuery({ queryKey: ['fetchAll', key], queryFn: run, staleTime: 0, gcTime: CACHE_GC_MS });
   return fetchSWR(['fetchAll', key], run);
 }
 

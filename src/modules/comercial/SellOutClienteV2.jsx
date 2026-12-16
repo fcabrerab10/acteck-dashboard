@@ -86,7 +86,8 @@ const fmt = {
 
 // Delegado al motor paginado PARALELO central (lib/queries.js).
 async function fetchAll(table, select, applyFilter = (q) => q) {
-  return fetchAllCentral(table, select, applyFilter);
+  // Siempre a la red: todas las tarjetas de la pantalla deben salir del mismo momento de los datos.
+  return fetchAllCentral(table, select, applyFilter, { fresco: true });
 }
 
 // ═══════════════════════════════════════════════════════════════════
