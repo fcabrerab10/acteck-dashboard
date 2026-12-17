@@ -13,7 +13,7 @@ export default function BotonGrande({ children, icon: Icon, primario = false, pe
       onTouchStart={() => setDown(true)} onTouchEnd={() => setDown(false)} onTouchCancel={() => setDown(false)}
       onMouseDown={() => setDown(true)} onMouseUp={() => setDown(false)} onMouseLeave={() => setDown(false)}
       style={{
-        display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', height: 50, borderRadius: 12,
+        display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', height: 50, borderRadius: 16,
         border: 0, background: primario ? accent : theme.surface,
         color: primario ? (theme.textOnDark || '#FFF') : peligro ? accent : theme.text,
         fontFamily: TYPO.fontDisplay, fontSize: 16, fontWeight: 600, letterSpacing: '-0.01em',

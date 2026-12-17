@@ -46,8 +46,8 @@ export function ForecastVista({ estado, clienteSel = 'todos', onCliente, ventana
       </KpiGrid>
       {puedeEditar && (
         <div style={{ display: 'flex', gap: 8, margin: '12px 16px 0' }}>
-          <BotonGrande primario icon={Plus} onClick={() => onCapturar?.(null, null)} style={{ flex: 1 }}>Capturar forecast</BotonGrande>
-          <BotonGrande icon={Package} onClick={onNuevoProyecto}>Proyecto</BotonGrande>
+          <BotonGrande primario icon={Plus} onClick={() => onCapturar?.(null, null)} style={{ flex: 1.5, width: 'auto', whiteSpace: 'nowrap' }}>Capturar forecast</BotonGrande>
+          <BotonGrande icon={Package} onClick={onNuevoProyecto} style={{ flex: 1, width: 'auto' }}>Proyecto</BotonGrande>
         </div>
       )}
 
