@@ -213,7 +213,7 @@ function FichaUsuario({ u, usuarios, actualizar, refetch, soyYo, ts }) {
             )}
           </div>
         </div>
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10, paddingTop: 10, borderTop: `1px solid ${hairline(theme)}` }}>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10, paddingTop: 10}}>
           <Boton icon={Copy} onClick={() => setCopiar(true)} disabled={esSuper} title={esSuper ? 'El super admin no necesita permisos' : 'Copiar todos los permisos de otro usuario'}>Copiar permisos de…</Boton>
           <Boton icon={Eye} onClick={() => setVerComo(true)}>Ver como</Boton>
           <span style={{ ...sub, alignSelf: 'center', marginLeft: 'auto' }}>Cada cambio se guarda al instante.</span>
@@ -412,7 +412,7 @@ function HojaVerComo({ abierto, onClose, u }) {
     return id === '__super_admin_only__' ? (u.es_super_admin ? 'edit' : 'oculto') : nivelPestanaGlobal(u, id);
   };
   const fila = (n, nivel) => (
-    <div key={n.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '5px 10px', borderTop: `1px solid ${hairline(theme)}`, fontSize: 12.5, color: theme.text }}>
+    <div key={n.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '5px 10px', fontSize: 12.5, color: theme.text }}>
       {n.icon && <n.icon size={14} strokeWidth={1.8} style={{ color: n.color || theme.textMuted, flexShrink: 0 }} />}
       <span style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{n.label}{n.disabled ? <span style={{ color: theme.textMuted }}> · {n.hint}</span> : null}</span>
       <Pill tone={NIVEL_TONE[nivel]} size="xs">{NIVEL_LABEL[nivel]}</Pill>
@@ -423,7 +423,7 @@ function HojaVerComo({ abierto, onClose, u }) {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 4 }}>
         {arbol.length === 0 && <div style={{ fontSize: 12.5, color: theme.textMuted, padding: 14, textAlign: 'center' }}>Sin acceso a ninguna pantalla: al entrar vería el aviso "Sin acceso".</div>}
         {arbol.map((g) => (
-          <div key={g.id} style={{ borderRadius: 12, border: `1px solid ${hairline(theme)}`, overflow: 'hidden' }}>
+          <div key={g.id} style={{ borderRadius: 12, background: 'rgba(120,120,128,0.06)', overflow: 'hidden' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '7px 10px', background: suaveBg(theme) }}>
               {g.icon && <g.icon size={14} strokeWidth={2} style={{ color: g.color || theme.textMuted }} />}
               <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 12, fontWeight: 600, color: theme.text }}>{g.label}</span>
@@ -431,7 +431,7 @@ function HojaVerComo({ abierto, onClose, u }) {
             {g.nodos.map((n) => fila(n, nivelGlobal(n)))}
             {(g.clientes || []).map((c) => (
               <div key={c.key}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 10px 2px', borderTop: `1px solid ${hairline(theme)}` }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 10px 2px'}}>
                   <span style={{ width: 7, height: 7, borderRadius: 999, background: c.color }} />
                   <span style={{ fontSize: 11, fontWeight: 600, color: theme.textMuted, letterSpacing: '0.03em', textTransform: 'uppercase' }}>{c.label}</span>
                 </div>

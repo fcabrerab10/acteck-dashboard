@@ -99,7 +99,7 @@ export default function CalendarioPersona({ u, onClose, onAbrirHoja }) {
                 const vacio = !c.minutos && !c.acciones.length;
                 return (
                   <button key={c.iso} onClick={() => setDiaSel(c.iso)} title={vacio ? 'Sin actividad' : `${fmtHm(c.minutos)} · ${plural(c.acciones.length, 'acción', 'acciones')}`}
-                    style={{ border: `1px solid ${on ? theme.text : c.iso === hoyIso ? (theme.accent || '#007AFF') : theme.border}`, borderRadius: 10, padding: '5px 6px', minHeight: 46, textAlign: 'left', cursor: 'pointer', background: t.bg, color: t.color, fontFamily: TYPO.fontDisplay, transition: 'transform 120ms', outline: 'none' }}>
+                    style={{ border: `1px solid ${on ? theme.text : c.iso === hoyIso ? (theme.accent || '#007AFF') : 'transparent'}`, borderRadius: 10, padding: '5px 6px', minHeight: 46, textAlign: 'left', cursor: 'pointer', background: t.bg, color: t.color, fontFamily: TYPO.fontDisplay, transition: 'transform 120ms', outline: 'none' }}>
                     <div style={{ fontSize: 11, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{Number(c.iso.slice(8, 10))}</div>
                     {!vacio && <div style={{ fontSize: 9.5, opacity: 0.9, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.minutos ? fmtHmCorto(c.minutos) : ''}{c.acciones.length ? `${c.minutos ? ' · ' : ''}${c.acciones.length} acc.` : ''}</div>}
                   </button>
@@ -110,7 +110,7 @@ export default function CalendarioPersona({ u, onClose, onAbrirHoja }) {
         </div>
 
         {/* Detalle del día */}
-        <div style={{ minWidth: 0, borderLeft: `1px solid ${theme.border}`, paddingLeft: 12, minHeight: 200 }}>
+        <div style={{ minWidth: 0, paddingLeft: 12, minHeight: 200 }}>
           {!diaSel ? <div style={sub}>Toca un día para ver qué hizo.</div> : (
             <>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, marginBottom: 6 }}>

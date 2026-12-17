@@ -46,7 +46,7 @@ export default function SeccionNotificaciones({ usuarios, actualizar }) {
 
       <Panel titulo="Destinatarios de recordatorios" meta="correos fijos del cron (api/cron.js)" padding="0">
         {RECORDATORIOS.map((r, i) => (
-          <div key={r.t} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr)', gap: 10, alignItems: 'center', padding: '8px 12px', borderTop: i ? `1px solid ${hairline(theme)}` : 0 }}>
+          <div key={r.t} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr)', gap: 10, alignItems: 'center', padding: '8px 12px'}}>
             <div style={{ minWidth: 0 }}>
               <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 12.5, fontWeight: 600, color: theme.text }}>{r.t}</div>
               <div style={{ fontSize: 10.5, color: theme.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.d}</div>
@@ -58,7 +58,7 @@ export default function SeccionNotificaciones({ usuarios, actualizar }) {
             <div style={{ fontFamily: '"SF Mono", ui-monospace, monospace', fontSize: 10.5, color: theme.textSubtle || theme.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={r.vars}>{r.vars}</div>
           </div>
         ))}
-        <div style={{ padding: '8px 12px 10px', fontSize: 10.5, color: theme.textSubtle || theme.textMuted, borderTop: `1px solid ${hairline(theme)}` }}>
+        <div style={{ padding: '8px 12px 10px', fontSize: 10.5, color: theme.textSubtle || theme.textMuted}}>
           Informativo. Los correos fijos se cambian en Vercel → Settings → Environment Variables (SMTP_TO_FERNANDO, SMTP_TO_KAROLINA) y aplican en el siguiente deploy; si no existen, api/cron.js usa fernando.cabrera@ y karolina.veliz@.
         </div>
       </Panel>
@@ -78,7 +78,7 @@ function FilaPrefs({ u, primera, onEditar }) {
   const p = normalizarPrefsNotif(u.preferencias?.notif);
   const est = estadoDe(u);
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(180px, 220px) 1fr auto', gap: 12, alignItems: 'center', padding: '9px 12px', borderTop: primera ? 0 : `1px solid ${hairline(theme)}` }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(180px, 220px) 1fr auto', gap: 12, alignItems: 'center', padding: '9px 12px'}}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
         <AvatarImg perfil={u} size={32} />
         <div style={{ minWidth: 0 }}>

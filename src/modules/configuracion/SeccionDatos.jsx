@@ -25,7 +25,7 @@ export default function SeccionDatos() {
         acciones={<Boton primario icon={ArrowRight} onClick={() => irAPagina('actualizacion')}>Abrir importador</Boton>}>
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           {FILAS.map((f, i) => (
-            <div key={f.t} style={{ display: 'flex', gap: 10, padding: '9px 0', borderTop: i ? `1px solid ${theme.border}` : 0 }}>
+            <div key={f.t} style={{ display: 'flex', gap: 10, padding: '9px 0'}}>
               <f.icon size={15} strokeWidth={1.8} style={{ color: theme.textMuted, flexShrink: 0, marginTop: 2 }} />
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 12.5, fontWeight: 600, color: theme.text, letterSpacing: '-0.005em' }}>{f.t}</div>

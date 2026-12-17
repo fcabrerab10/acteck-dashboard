@@ -47,7 +47,7 @@ export default function SeccionSistema() {
   ];
 
   const filaSrv = (s, i) => (
-    <div key={s.k} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', borderTop: i ? `1px solid ${hairline(theme)}` : 0 }}>
+    <div key={s.k} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px'}}>
       <span style={{ width: 8, height: 8, borderRadius: 999, flexShrink: 0, background: s.ok == null ? theme.textSubtle : s.ok ? theme.green : theme.red, boxShadow: s.ok ? `0 0 0 3px ${theme.green}33` : 'none' }} />
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: 'block', fontSize: 12.5, fontWeight: 500, color: theme.text }}>{s.k}</span>
@@ -66,7 +66,7 @@ export default function SeccionSistema() {
           <span style={{ fontSize: 11, color: theme.textSubtle || theme.textMuted, marginLeft: 'auto' }}>package.json · se edita a mano</span>
         </div>
         {NOVEDADES.map((n, i) => (
-          <div key={n.version} style={{ padding: '8px 12px 10px', borderTop: `1px solid ${hairline(theme)}`, opacity: i === 0 ? 1 : 0.82 }}>
+          <div key={n.version} style={{ padding: '8px 12px 10px', opacity: i === 0 ? 1 : 0.82 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <Pill tone={n.version === APP_VERSION ? 'blue' : 'gray'} size="xs">v{n.version}</Pill>
               <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 12.5, fontWeight: 600, color: theme.text }}>{n.titulo}</span>
@@ -122,7 +122,7 @@ function Enlace({ icon: Icon, label, sub, onClick, href, primera }) {
   return (
     <Tag type={href ? undefined : 'button'} href={href} target={href ? '_blank' : undefined} rel={href ? 'noreferrer' : undefined} onClick={onClick}
       onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
-      style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '8px 12px', border: 0, borderTop: primera ? 0 : `1px solid ${hairline(theme)}`, textAlign: 'left', cursor: 'pointer',
+      style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '8px 12px', border: 0, textAlign: 'left', cursor: 'pointer',
         background: hover ? (theme.surfaceHover || 'rgba(0,0,0,0.03)') : 'transparent', color: theme.text, fontFamily: TYPO.fontText, textDecoration: 'none', boxSizing: 'border-box' }}>
       <Icon size={15} strokeWidth={1.8} style={{ color: theme.textMuted, flexShrink: 0 }} />
       <span style={{ flex: 1, minWidth: 0 }}>

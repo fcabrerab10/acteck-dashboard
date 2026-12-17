@@ -15,7 +15,8 @@ import { useFuentesConfig } from '../settings/importador/fuentesConfig';
 import { useEstadoImportador } from '../settings/importador/useImportadorData';
 import { resumirDatos } from '../../components/perfil/PestanaDatos';
 import SinAcceso from '../../components/SinAcceso';
-import { Hero, Segmented, Cargando, ControlesCabecera, useEnCabecera } from '../../components/kit';
+import { Segmented, Cargando, ControlesCabecera, useEnCabecera } from '../../components/kit';
+import { Recuadro, Cifras } from '../../components/kit/EstiloV5';
 import WizardNuevoUsuario from './WizardNuevoUsuario';
 import UsuariosPermisos from './UsuariosPermisos';
 import SeccionDatos from './SeccionDatos';
@@ -74,23 +75,27 @@ export default function Configuracion({ session }) {
       { k: 'Activos 30 d', v: cargando ? '…' : String(activos30), sub: `de ${activos.length} activos`, color: sinEntrar ? (theme.orange || '#FF9500') : undefined },
       { k: 'Datos al día', v: datos ? `${datos.alDia}/${datos.total}` : '…', sub: datos ? (atras ? `${plural(atras, 'atrasada')}` : datos.porVencer.length ? `${datos.porVencer.length} por vencer` : 'sin pendientes') : 'leyendo frescura', color: datos ? (atras ? (theme.red || '#FF3B30') : (theme.green || '#34C759')) : undefined },
     ];
-    return { titulo, sub: partes.join(' · '), stats, dot: sinEntrar > 0 || atras > 0 };
+    return { titulo, sub: partes.join(' · '), stats, activos: activos.length, sinEntrar, pendientes };
   }, [usuarios, actividad, ultimoCambio, datos, cargando, theme]);
 
   if (!puedeConfigurar(perfil)) return <SinAcceso motivo="Solo el Super Admin puede ver Administración." />;
   if (wizard) return <WizardNuevoUsuario onCancel={() => setWizard(false)} onCreated={() => { setWizard(false); refetch(); }} />;
   if (cargando && !usuarios.length) return <Cargando pantalla="configuracion" />;
 
-  const muted = theme.mode === 'dark' ? 'rgba(29,29,31,0.66)' : 'rgba(245,245,247,0.66)';
   return (
+    <Recuadro>
     <div data-stagger style={{ fontFamily: TYPO.fontText, color: theme.text, display: 'flex', flexDirection: 'column', gap: 10, fontVariantNumeric: 'tabular-nums' }}>
-      <Hero eyebrow="Interno · Administración" titulo={hero.titulo} sub={hero.sub} dot={hero.dot} stats={hero.stats}>
-        <button type="button" onClick={() => irAPagina('actualizacion')}
-          style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 6, padding: 0, border: 0, background: 'transparent', cursor: 'pointer', color: theme.accentDark || theme.accent, fontFamily: TYPO.fontText, fontSize: 11.5, fontWeight: 500 }}>
-          Abrir importador central <ArrowRight size={12} strokeWidth={2.2} />
-        </button>
-        {error && <div style={{ fontSize: 11, color: muted, marginTop: 4 }}>No se pudieron leer los usuarios: {error.message}</div>}
-      </Hero>
+      <Cifras cols={5} cifras={[
+        { pro: true, eti: 'Usuarios activos', v: cargando ? '…' : String(hero.activos), sub: hero.titulo, nota: hero.sub,
+          extra: (<>
+            <button type="button" onClick={() => irAPagina('actualizacion')}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 6, padding: 0, border: 0, background: 'transparent', cursor: 'pointer', color: theme.accentDark || theme.accent, fontFamily: TYPO.fontText, fontSize: 11.5, fontWeight: 500 }}>
+              Abrir importador central <ArrowRight size={12} strokeWidth={2.2} />
+            </button>
+            {error && <span style={{ fontSize: 11, opacity: 0.66, marginTop: 4 }}>No se pudieron leer los usuarios: {error.message}</span>}
+          </>) },
+        ...hero.stats.map((x) => ({ eti: x.k, v: x.v, sub: x.sub, color: x.color })),
+      ]} />
 
       <div style={enCabecera ? { display: 'none' } : { display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
         <ControlesCabecera>
@@ -106,5 +111,6 @@ export default function Configuracion({ session }) {
       {seccion === 'notificaciones' && <SeccionNotificaciones usuarios={usuarios} actualizar={actualizar} />}
       {seccion === 'sistema' && <SeccionSistema />}
     </div>
+    </Recuadro>
   );
 }

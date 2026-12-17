@@ -12,10 +12,11 @@ import { supabase } from '../../lib/supabase';
 import { useTheme } from '../../lib/themeContext';
 import { TYPO } from '../../lib/themeTokens';
 import { Cargando, Segmented, AccionesCabecera, ControlesCabecera } from '../../components/kit';
+import { Recuadro, Cifras, RELLENO } from '../../components/kit/EstiloV5';
 import ExportMenu from '../../components/ExportMenu';
 import Filtros from '../comercial/sellin/Filtros';
 import { traducirAccion, areaDeTabla } from './equipo/textos';
-import { ChevronDown, ChevronRight, History, Search, RefreshCw } from 'lucide-react';
+import { ChevronDown, ChevronRight, Search, RefreshCw } from 'lucide-react';
 
 // ═══════════════════ Constantes ═══════════════════
 const LOTE = 1000;      // filas por petición al servidor
@@ -219,7 +220,6 @@ export default function HistorialCambios() {
   };
   const border = `1px solid ${theme.border}`;
   const mono = { fontFamily: TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums' };
-  const heroBg = theme.heroCardBg || (isDark ? '#0A0A0C' : '#1C1C1E');
   const rootRef = useRef(null);
 
   // Filtros
@@ -411,50 +411,36 @@ export default function HistorialCambios() {
   const pillStyle = (activo, color = P.blue) => ({
     fontFamily: TYPO.fontDisplay, fontSize: 11, fontWeight: 600, letterSpacing: '0.01em',
     padding: '4px 10px', borderRadius: 999, cursor: 'pointer', whiteSpace: 'nowrap',
-    border: `1px solid ${activo ? color : theme.border}`,
-    background: activo ? `${color}1A` : 'transparent',
+    border: 0,
+    background: activo ? `${color}1A` : RELLENO,
     color: activo ? color : theme.textMuted,
     transition: 'all 120ms',
     display: 'inline-flex', alignItems: 'center', gap: 5,
   });
-  const eyebrow = { fontFamily: TYPO.fontDisplay, fontSize: 9.5, textTransform: 'uppercase', letterSpacing: '0.09em', color: theme.textMuted, fontWeight: 600 };
-  const th = { ...eyebrow, textAlign: 'left', padding: '6px 8px', borderBottom: border, whiteSpace: 'nowrap' };
-  const td = { padding: '7px 8px', fontSize: 12, verticalAlign: 'top', borderBottom: `1px solid ${theme.border}` };
+  const eyebrow = { fontFamily: TYPO.fontDisplay, fontSize: 11, color: theme.textMuted, fontWeight: 500 };
+  const th = { ...eyebrow, textAlign: 'left', padding: '6px 8px', whiteSpace: 'nowrap' };
+  const td = { padding: '7px 8px', fontSize: 12, verticalAlign: 'top' };
 
   const pintadas = filtradas.slice(0, visibles);
 
   return (
-    <div ref={rootRef} style={{ fontFamily: TYPO.fontText, color: theme.text, display: 'flex', flexDirection: 'column', gap: 10 }}>
-      {/* ═══ Hero ═══ */}
-      <div style={{
-        background: heroBg, color: '#FFF', borderRadius: 12, padding: '14px 18px',
-        display: 'grid', gridTemplateColumns: '1fr auto auto auto', gap: 20, alignItems: 'center',
-      }}>
-        <div style={{ minWidth: 0 }}>
-          <span style={{ ...eyebrow, color: 'rgba(255,255,255,0.55)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <History style={{ width: 11, height: 11 }} strokeWidth={2.2} />
-            Administración interna · auditoría
-          </span>
-          <h2 style={{ fontFamily: TYPO.fontDisplay, fontSize: 20, fontWeight: 600, margin: '3px 0 2px', color: '#FFF', letterSpacing: '-0.025em' }}>
-            Historial de cambios
-          </h2>
-          <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: 11.5, maxWidth: 440, lineHeight: 1.4, margin: 0 }}>
-            {narrativa}{ultimo ? ` Último: ${nombreCorto(ultimo.usuario_email)} · ${ultimo.label}, ${fmtRelativo(ultimo.creado_at)}.` : ''}
-          </p>
-        </div>
-        <HeroStat k="Hoy" v={kpi.hoy == null ? '—' : kpi.hoy.toLocaleString('es-MX')} sub="cambios" mono={mono} />
-        <HeroStat k="Esta semana" v={kpi.semana == null ? '—' : kpi.semana.toLocaleString('es-MX')} sub="últimos 7 días" mono={mono} />
-        <HeroStat k="Usuarios activos" v={kpi.usuarios == null ? '—' : String(kpi.usuarios)} sub="últimos 30 días" mono={mono} />
-      </div>
+    <div ref={rootRef}><Recuadro><div style={{ fontFamily: TYPO.fontText, color: theme.text, display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <Cifras cols={5} cifras={[
+        { pro: true, eti: 'Cambios hoy', v: kpi.hoy == null ? '—' : kpi.hoy.toLocaleString('es-MX'), sub: narrativa,
+          nota: ultimo ? `Último: ${nombreCorto(ultimo.usuario_email)} · ${ultimo.label}, ${fmtRelativo(ultimo.creado_at)}.` : null },
+        { eti: 'Esta semana', v: kpi.semana == null ? '—' : kpi.semana.toLocaleString('es-MX'), sub: 'últimos 7 días' },
+        { eti: 'Usuarios activos', v: kpi.usuarios == null ? '—' : String(kpi.usuarios), sub: 'últimos 30 días' },
+        { eti: 'En pantalla', v: filtradas.length.toLocaleString('es-MX'), sub: rangoLabel.toLowerCase() },
+      ]} />
 
       {/* ═══ Filtros ═══ */}
-      <div style={{ background: theme.surface, border, borderRadius: 12, padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{ background: RELLENO, borderRadius: 22, padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           {/* Rango · segmented */}
           <ControlesCabecera><Segmented options={RANGOS} value={rango} onChange={setRango} /></ControlesCabecera>
 
           {/* Búsqueda (sin acentos: acción, tabla, persona, contenido del cambio) */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, border, borderRadius: 9, padding: '4px 9px', flex: '1 1 200px', minWidth: 160, background: theme.bg }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, borderRadius: 999, padding: '5px 11px', flex: '1 1 200px', minWidth: 160, background: theme.surface }}>
             <Search style={{ width: 12, height: 12, color: theme.textMuted, flexShrink: 0 }} />
             <input
               value={busqueda}
@@ -494,7 +480,7 @@ export default function HistorialCambios() {
       </div>
 
       {/* ═══ Tabla ═══ */}
-      <div style={{ background: theme.surface, border, borderRadius: 12, overflow: 'hidden' }}>
+      <div style={{ background: RELLENO, borderRadius: 22, overflow: 'hidden', padding: '4px 6px' }}>
         {loading ? (
           <Cargando pantalla="historialCambios" label="Cargando historial…" sub="Leyendo auditoría de cambios" minHeight={260} />
         ) : error ? (
@@ -569,7 +555,7 @@ export default function HistorialCambios() {
                       </tr>
                       {abierto && (
                         <tr>
-                          <td colSpan={7} style={{ padding: '0 8px 10px 38px', borderBottom: `1px solid ${theme.border}`, background: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)' }}>
+                          <td colSpan={7} style={{ padding: '0 8px 10px 38px', background: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)' }}>
                             <DetalleCambios row={r} cambios={cambios} theme={theme} P={P} mono={mono} border={border} eyebrow={eyebrow} />
                           </td>
                         </tr>
@@ -583,7 +569,7 @@ export default function HistorialCambios() {
         )}
 
         {!loading && !error && rows.length > 0 && (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', borderTop: border, gap: 8, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', gap: 8, flexWrap: 'wrap' }}>
             <span style={{ ...mono, fontSize: 11, color: theme.textMuted }}>
               {filtradas.length.toLocaleString('es-MX')} {filtradas.length === 1 ? 'cambio' : 'cambios'}
               {hayFiltro ? ` de ${rows.length.toLocaleString('es-MX')} cargados` : ''}
@@ -604,21 +590,11 @@ export default function HistorialCambios() {
           </div>
         )}
       </div>
-    </div>
+    </div></Recuadro></div>
   );
 }
 
 // ═══════════════════ Subcomponentes ═══════════════════
-function HeroStat({ k, v, sub, mono }) {
-  return (
-    <div style={{ textAlign: 'right', minWidth: 84 }}>
-      <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 9.5, textTransform: 'uppercase', letterSpacing: '0.09em', color: 'rgba(255,255,255,0.55)', fontWeight: 600 }}>{k}</div>
-      <div style={{ ...mono, fontSize: 24, fontWeight: 600, letterSpacing: '-0.03em', lineHeight: 1.05, color: '#FFF', marginTop: 2 }}>{v}</div>
-      {sub && <div style={{ fontSize: 10.5, color: 'rgba(255,255,255,0.55)', marginTop: 2 }}>{sub}</div>}
-    </div>
-  );
-}
-
 function Avatar({ email, size = 20 }) {
   const col = colorAvatar(email);
   return (
@@ -676,18 +652,18 @@ function DetalleCambios({ row, cambios, theme, P, mono, border, eyebrow }) {
       {cambios.length === 0 ? (
         <span style={{ fontSize: 11.5, color: theme.textMuted }}>Sin campos.</span>
       ) : (
-        <div style={{ border, borderRadius: 10, overflow: 'hidden', background: theme.surface }}>
+        <div style={{ borderRadius: 14, overflow: 'hidden', background: theme.surface }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr>
-                <th style={{ ...eyebrow, textAlign: 'left', padding: '5px 10px', borderBottom: border, width: 180 }}>Campo</th>
-                {esUpdate && <th style={{ ...eyebrow, textAlign: 'left', padding: '5px 10px', borderBottom: border }}>Antes</th>}
-                <th style={{ ...eyebrow, textAlign: 'left', padding: '5px 10px', borderBottom: border }}>{esUpdate ? 'Después' : 'Valor'}</th>
+                <th style={{ ...eyebrow, textAlign: 'left', padding: '5px 10px', width: 180 }}>Campo</th>
+                {esUpdate && <th style={{ ...eyebrow, textAlign: 'left', padding: '5px 10px' }}>Antes</th>}
+                <th style={{ ...eyebrow, textAlign: 'left', padding: '5px 10px' }}>{esUpdate ? 'Después' : 'Valor'}</th>
               </tr>
             </thead>
             <tbody>
               {cambios.map((c, i) => (
-                <tr key={c.campo} style={{ borderBottom: i < cambios.length - 1 ? `1px solid ${theme.border}` : 'none' }}>
+                <tr key={c.campo} >
                   <td style={{ padding: '5px 10px', fontSize: 11.5, color: theme.textMuted, fontFamily: TYPO.fontDisplay, fontWeight: 500, verticalAlign: 'top' }}>{c.campo}</td>
                   {esUpdate && <td style={{ ...mono, padding: '5px 10px', fontSize: 11.5, color: P.red, verticalAlign: 'top', wordBreak: 'break-word' }}>{fmtValor(c.de, false)}</td>}
                   <td style={{ ...mono, padding: '5px 10px', fontSize: 11.5, color: esUpdate ? P.green : theme.text, fontWeight: esUpdate ? 600 : 400, verticalAlign: 'top', wordBreak: 'break-word' }}>{fmtValor(c.a, false)}</td>

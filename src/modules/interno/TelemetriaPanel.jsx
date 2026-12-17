@@ -9,11 +9,12 @@ import { TYPO } from '../../lib/themeTokens';
 import { usePerfil } from '../../lib/perfilContext';
 import { relativo } from '../../lib/format';
 import SinAcceso from '../../components/SinAcceso';
-import { Hero, KpiCard, Panel, Pill, Segmented, Boton, Cargando, GraficaLineas, AccionesCabecera, ControlesCabecera, useEnCabecera } from '../../components/kit';
+import { Panel, Pill, Segmented, Boton, Cargando, GraficaLineas, AccionesCabecera, ControlesCabecera, useEnCabecera } from '../../components/kit';
+import { Recuadro, Cifras } from '../../components/kit/EstiloV5';
 import { serieActividadDias } from '../../movil/pestanas/equipo/calculo';
 import { useDatosEquipo, useUmbralInactividad, useIndicesPorUsuario } from './equipo/datos.js';
 import { resumenTelemetria, resumenAcciones, cumplimientoAgenda, inactividad, evaluacionPendiente, pulsoEquipo, ordenarPersonas, UMBRALES_INACTIVIDAD, inicioSemana } from './equipo/calculo.js';
-import { fraseHero, fmtHm, plural, MESES, MESES_CORTO } from './equipo/textos.js';
+import { fraseHero, fmtHm, plural, MESES_CORTO } from './equipo/textos.js';
 import TarjetaPersona from './equipo/TarjetaPersona.jsx';
 import HojaPersona from './equipo/HojaPersona.jsx';
 import CalendarioPersona from './equipo/CalendarioPersona.jsx';
@@ -66,31 +67,23 @@ export default function TelemetriaPanel() {
   const sub = { fontSize: 11, color: theme.textMuted };
 
   return (
+    <Recuadro>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontFamily: TYPO.fontText }} data-stagger>
-      <Hero eyebrow={`Interno · Actividad del equipo · ${MESES[hoy.getMonth()]} ${hoy.getFullYear()}`}
-        titulo={fraseHero(pulso, internos.length)}
-        sub={`Semana del ${semLbl} · telemetría automática, acciones registradas en el historial y pendientes de Agenda. Sólo lo ve el super admin.`}
-        stats={[
-          { k: 'Activos hoy', v: `${pulso.activosHoy}/${internos.length}`, sub: 'equipo interno' },
-          { k: 'Sesiones', v: pulso.sesionesSemana, sub: 'esta semana' },
-          { k: 'Pendientes vencidos', v: pulso.vencidosEquipo == null ? '—' : pulso.vencidosEquipo, sub: agenda?.disponible ? 'del equipo' : 'Agenda no disponible', color: pulso.vencidosEquipo > 0 ? (theme.orangeSoft || theme.orange) : undefined },
-          { k: 'Acciones', v: pulso.accionesSemana, sub: 'registradas esta semana' },
-        ]}>
-        {error && <div style={{ marginTop: 6, fontSize: 11, color: theme.orangeSoft || theme.orange }}>No se pudo cargar todo: {String(error.message || error)}</div>}
-      </Hero>
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10 }}>
-        <KpiCard eyebrow="Tiempo activo" big={fmtHm(pulso.minutosSemana)} bigSmall="esta semana" sub={`${plural(pulso.sesionesSemana, 'sesión', 'sesiones')} · ${plural(internos.length, 'persona')}`} />
-        <KpiCard eyebrow="Pendientes a tiempo" big={pulso.pctATiempo != null ? `${pulso.pctATiempo}%` : '—'} bigSmall="30 días"
-          sub={agenda?.disponible ? `${pulso.vencidosEquipo ?? 0} vencidos hoy` : 'Agenda no disponible'} progress={pulso.pctATiempo ?? undefined} />
-        <KpiCard eyebrow="Inactividad" big={pulso.inactivos} bigSmall={pulso.inactivos === 1 ? 'persona' : 'personas'}
-          sub={`umbral ${plural(umbral, 'día hábil', 'días hábiles')} sin entrar o sin cerrar pendientes`} bigColor={pulso.inactivos > 0 ? theme.red : theme.green}
-          badge={pulso.inactivos > 0 ? { l: 'atender', tone: 'red' } : { l: 'al día', tone: 'green' }} />
-        <KpiCard eyebrow="Evaluaciones" big={evalsPendientes.length} bigSmall="por cerrar"
-          sub={evalsPendientes.length ? `${evalsPendientes.map((u) => (u.nombre || '').split(' ')[0]).join(', ')} · ${MESES_CORTO[porUsuario.get(evalsPendientes[0].user_id).evalPendiente.mes - 1]}` : `${plural(internos.filter((u) => u.se_evalua).length, 'persona')} con evaluación mensual`}
-          onClick={evalsPendientes.length ? () => { setSelId(evalsPendientes[0].user_id); setHojaAbierta(true); } : undefined}
-          badge={evalsPendientes.length && hoy.getDate() > 3 ? { l: 'venció el día 3', tone: 'orange' } : undefined} />
-      </div>
+      <Cifras cols={6} cifras={[
+        { pro: true, eti: `Activos hoy · semana del ${semLbl}`, v: `${pulso.activosHoy}/${internos.length}`, chico: 'equipo interno',
+          sub: `${plural(pulso.sesionesSemana, 'sesión', 'sesiones')} · ${plural(pulso.accionesSemana, 'acción registrada', 'acciones registradas')} esta semana`,
+          nota: fraseHero(pulso, internos.length),
+          extra: error ? <span style={{ marginTop: 4, fontSize: 11, color: theme.orange }}>No se pudo cargar todo: {String(error.message || error)}</span> : null },
+        { eti: 'Tiempo activo', v: fmtHm(pulso.minutosSemana), chico: 'esta semana', sub: `${plural(pulso.sesionesSemana, 'sesión', 'sesiones')} · ${plural(internos.length, 'persona')}` },
+        { eti: 'Pendientes a tiempo', v: pulso.pctATiempo != null ? `${pulso.pctATiempo}%` : '—', chico: '30 días', progress: pulso.pctATiempo ?? undefined,
+          sub: agenda?.disponible ? `${pulso.vencidosEquipo ?? 0} vencidos hoy del equipo` : 'Agenda no disponible', color: pulso.vencidosEquipo > 0 ? theme.orange : undefined },
+        { eti: 'Inactividad', v: pulso.inactivos, chico: pulso.inactivos === 1 ? 'persona' : 'personas', color: pulso.inactivos > 0 ? theme.red : theme.green,
+          badge: pulso.inactivos > 0 ? { l: 'atender', tone: 'red' } : { l: 'al día', tone: 'green' }, sub: `umbral ${plural(umbral, 'día hábil', 'días hábiles')} sin entrar o sin cerrar pendientes` },
+        { eti: 'Evaluaciones', v: evalsPendientes.length, chico: 'por cerrar',
+          sub: evalsPendientes.length ? `${evalsPendientes.map((u) => (u.nombre || '').split(' ')[0]).join(', ')} · ${MESES_CORTO[porUsuario.get(evalsPendientes[0].user_id).evalPendiente.mes - 1]}` : `${plural(internos.filter((u) => u.se_evalua).length, 'persona')} con evaluación mensual`,
+          onClick: evalsPendientes.length ? () => { setSelId(evalsPendientes[0].user_id); setHojaAbierta(true); } : undefined,
+          badge: evalsPendientes.length && hoy.getDate() > 3 ? { l: 'venció el día 3', tone: 'orange' } : undefined },
+      ]} />
 
       <div style={enCabecera ? { display: 'none' } : { display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
         <ControlesCabecera>
@@ -135,5 +128,6 @@ export default function TelemetriaPanel() {
       <HojaPersona u={sel} datos={sel ? porUsuario.get(sel.user_id) : null} abierto={!!sel && hojaAbierta} onClose={() => setHojaAbierta(false)} registrosHoy={datos.registrosHoy || []}
         agendaDisponible={!!agenda?.disponible} evaluaciones={evaluaciones} internos={internos} />
     </div>
+    </Recuadro>
   );
 }

@@ -60,7 +60,7 @@ export default function TarjetaPersona({ u, datos, agendaDisponible, mesActual, 
         </div>
 
         {/* Cifras de la semana */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: 8, marginTop: 10, paddingTop: 10, borderTop: `1px solid ${hairline(theme)}` }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: 8, marginTop: 10, paddingTop: 10}}>
           <Cifra k="Días" v={`${tele?.diasActivosSemana ?? 0}/5`} sub="esta semana" />
           <Cifra k="Tiempo" v={fmtHmCorto(tele?.minutosSemana || 0)} sub={`${tele?.sesionesSemana || 0} ${tele?.sesionesSemana === 1 ? 'sesión' : 'sesiones'}`} />
           <Cifra k="Acciones" v={acc?.semana ?? 0} sub={acc?.total ? `${acc.total} en 28 d` : 'registradas'} />
@@ -70,7 +70,7 @@ export default function TarjetaPersona({ u, datos, agendaDisponible, mesActual, 
         </div>
 
         {/* Qué hizo esta semana */}
-        <div style={{ marginTop: 10, paddingTop: 8, borderTop: `1px solid ${hairline(theme)}` }}>
+        <div style={{ marginTop: 10, paddingTop: 8}}>
           <div style={{ ...sub, marginBottom: 4 }}>Qué hizo esta semana</div>
           {acc?.principales?.length
             ? <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>{acc.principales.map((p) => <Pill key={p.label} tone="gray" size="xs">{p.label} · {p.n}</Pill>)}</div>
