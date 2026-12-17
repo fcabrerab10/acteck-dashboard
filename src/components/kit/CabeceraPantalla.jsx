@@ -37,7 +37,7 @@ export default function CabeceraPantalla({ seccion }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 10, fontFamily: TYPO.fontText }}>
       <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
         <div style={{ minWidth: 0 }}>
-          {seccion.grupo && <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 10.5, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: seccion.color }}>{seccion.grupo}</div>}
+          {seccion.grupo && <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 12, fontWeight: 600, color: seccion.color }}>{String(seccion.grupo)[0] + String(seccion.grupo).slice(1).toLowerCase()}</div>}
           <h1 style={{ margin: 0, fontFamily: TYPO.fontDisplay, fontSize: 24, fontWeight: 700, letterSpacing: '-0.025em', lineHeight: 1.1, color: theme.text }}>{seccion.titulo}</h1>
         </div>
         <div ref={setAcc} style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end', minWidth: 0, maxWidth: '100%', paddingRight: 'var(--hueco-avatar, 0px)' }} />

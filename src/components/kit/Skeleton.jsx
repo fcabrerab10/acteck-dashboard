@@ -31,7 +31,11 @@ function Lineas({ n = 5, offset = 0 }) {
   return Array.from({ length: n }, (_, i) => <Skeleton key={i} w={`${ANCHOS[(i + offset) % ANCHOS.length]}%`} h={11} />);
 }
 
+const V5Ctx = React.createContext(false);
+
 function Caja({ theme, children, style, padding = 12 }) {
+  const v5 = React.useContext(V5Ctx);
+  if (v5) return <div style={{ background: 'rgba(120,120,128,0.12)', borderRadius: 22, padding, display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0, boxSizing: 'border-box', ...style }}>{children}</div>;
   return (
     <div style={{ background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, padding, display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0, boxSizing: 'border-box', ...style }}>
       {children}
@@ -43,11 +47,12 @@ function HeroSk({ theme, stats = 0 }) {
   // Card inversa (negra en Claro/Marfil): el shimmer va claro encima.
   // En tema oscuro la tarjeta inversa es blanca: como silueta era un bloque blanco que destellaba en cada carga.
   // Ahí va en gris translúcido (la forma se entiende igual y no deslumbra); en claro sigue negra.
+  const v5 = React.useContext(V5Ctx);
   const oscuro = theme.mode === 'dark';
-  const bg = oscuro ? 'rgba(255,255,255,0.13)' : (theme.surfaceInverse || '#000');
+  const bg = v5 ? 'rgba(120,120,128,0.24)' : oscuro ? 'rgba(255,255,255,0.13)' : (theme.surfaceInverse || '#000');
   const sh = { background: oscuro ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.10)', animation: 'none' };
   return (
-    <div style={{ background: bg, borderRadius: 12, height: 88, padding: '14px 18px', display: 'grid', gridTemplateColumns: `minmax(0,1fr) repeat(${stats}, auto)`, gap: 20, alignItems: 'center', boxSizing: 'border-box' }}>
+    <div style={{ background: bg, borderRadius: v5 ? 22 : 12, height: 88, padding: '14px 18px', display: 'grid', gridTemplateColumns: `minmax(0,1fr) repeat(${stats}, auto)`, gap: 20, alignItems: 'center', boxSizing: 'border-box' }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 7, minWidth: 0 }}>
         <Skeleton w={120} h={9} style={sh} />
         <Skeleton w="42%" h={18} r={6} style={sh} />
@@ -74,10 +79,11 @@ function KpiSk({ theme }) {
 }
 
 function PanelSk({ theme, lineas = 5, alto, titulo = true, offset = 0, chart }) {
+  const v5 = React.useContext(V5Ctx);
   return (
     <Caja theme={theme} padding={0} style={{ height: alto, gap: 0 }}>
       {titulo && (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', borderBottom: `1px solid ${theme.border}`, height: 38, boxSizing: 'border-box' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', borderBottom: v5 ? 0 : `1px solid ${theme.border}`, height: 38, boxSizing: 'border-box' }}>
           <Skeleton w={140} h={12} />
           <Skeleton w={60} h={9} />
         </div>
@@ -99,14 +105,15 @@ function ChartSk({ alto = 160 }) {
 }
 
 function TablaSk({ theme, filas = 8, cols = 6, alto }) {
+  const v5 = React.useContext(V5Ctx);
   const widths = Array.from({ length: cols }, (_, i) => (i === 0 ? '2fr' : '1fr')).join(' ');
   const Row = ({ header, i }) => (
-    <div style={{ display: 'grid', gridTemplateColumns: widths, gap: 12, alignItems: 'center', height: 26, padding: '0 8px', borderBottom: `1px solid ${theme.border}`, boxSizing: 'border-box' }}>
+    <div style={{ display: 'grid', gridTemplateColumns: widths, gap: 12, alignItems: 'center', height: 26, padding: '0 8px', borderBottom: v5 ? 0 : `1px solid ${theme.border}`, boxSizing: 'border-box' }}>
       {Array.from({ length: cols }, (_, c) => <Skeleton key={c} w={header ? '60%' : `${c === 0 ? 75 : ANCHOS[(i + c) % ANCHOS.length] - 20}%`} h={header ? 8 : 10} style={{ justifySelf: c === 0 ? 'start' : 'end' }} />)}
     </div>
   );
   return (
-    <div style={{ background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 10, overflow: 'hidden', height: alto, boxSizing: 'border-box' }}>
+    <div style={{ background: v5 ? 'rgba(120,120,128,0.12)' : theme.surface, border: v5 ? 0 : `1px solid ${theme.border}`, borderRadius: v5 ? 22 : 10, overflow: 'hidden', height: alto, boxSizing: 'border-box', padding: v5 ? '6px 8px' : undefined }}>
       <Row header i={0} />
       {Array.from({ length: filas }, (_, i) => <Row key={i} i={i + 1} />)}
     </div>
@@ -156,9 +163,13 @@ function Bloque({ fila, theme, idx = 0 }) {
 export function SkeletonPantalla({ silueta, pantalla, style }) {
   const { theme } = useTheme();
   const filas = silueta || SILUETAS[pantalla] || SILUETAS.default;
+  // Marco v5: la silueta de las pantallas web tiene la forma nueva (recuadro, cuadros de relleno). El celular no cambia.
+  const v5 = !String(pantalla || '').startsWith('movil') && !silueta;
   return (
-    <div className="kit-silueta" style={{ display: 'flex', flexDirection: 'column', gap: 10, '--sk-brillo': theme.mode === 'dark' ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.55)', ...style }}>
+    <V5Ctx.Provider value={v5}>
+    <div className="kit-silueta" style={{ display: 'flex', flexDirection: 'column', gap: 10, '--sk-brillo': theme.mode === 'dark' ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.55)', ...(v5 ? { background: theme.surface, borderRadius: 28, padding: 16 } : null), ...style }}>
       {filas.map((f, i) => <div key={i} className="kit-arma" style={{ '--i': Math.min(i, 8), ...(f.gap != null ? { marginBottom: f.gap - 10 } : null) }}><Bloque fila={f} theme={theme} idx={i} /></div>)}
     </div>
+    </V5Ctx.Provider>
   );
 }

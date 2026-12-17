@@ -10,7 +10,7 @@ export default function Respuesta({ r, cargando, theme, on, onAbrir, onIr }) {
   const borde = `1px solid ${hairline(theme)}`;
   if (cargando && !r) {
     return (
-      <div style={{ margin: 6, padding: '12px 14px', borderRadius: 10, border: borde, background: hoverBg(theme) }}>
+      <div style={{ margin: 6, padding: '12px 14px', borderRadius: 20, background: hoverBg(theme) }}>
         <div style={{ height: 9, width: 160, borderRadius: 4, background: theme.border, opacity: 0.6 }} />
         <div style={{ height: 24, width: 110, borderRadius: 6, background: theme.border, opacity: 0.5, marginTop: 10 }} />
         <div style={{ height: 9, width: 220, borderRadius: 4, background: theme.border, opacity: 0.4, marginTop: 8 }} />
@@ -19,7 +19,7 @@ export default function Respuesta({ r, cargando, theme, on, onAbrir, onIr }) {
   }
   if (!r) return null;
   return (
-    <div data-respuesta style={{ margin: 6, padding: '12px 14px', borderRadius: 10, border: `1px solid ${on ? theme.accent : hairline(theme)}`, background: on ? (theme.accentBg || 'rgba(0,122,255,0.08)') : hoverBg(theme), transition: `border-color ${DUR.tap}ms ${EASE}, background ${DUR.tap}ms ${EASE}` }}>
+    <div data-respuesta style={{ margin: 6, padding: '12px 14px', borderRadius: 20, background: theme.text, color: theme.bg, boxShadow: on ? `0 0 0 2px ${theme.accent}` : 'none', transition: `box-shadow ${DUR.tap}ms ${EASE}, background ${DUR.tap}ms ${EASE}` }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 9.5, fontWeight: 600, letterSpacing: '0.09em', textTransform: 'uppercase', color: theme.textSubtle || theme.textMuted }}>
         <Sparkles size={11} />{r.titulo}
       </div>
@@ -58,7 +58,7 @@ export function Sugerencias({ lista, theme, onElegir }) {
   return (
     <div style={{ padding: '6px 10px 10px', display: 'flex', flexWrap: 'wrap', gap: 6 }}>
       {lista.map((s) => (
-        <button key={s} type="button" onClick={() => onElegir(s)} style={{ border: `1px solid ${hairline(theme)}`, background: 'transparent', color: theme.textMuted, borderRadius: 999, padding: '4px 10px', fontFamily: TYPO.fontText, fontSize: 11.5, cursor: 'pointer' }}>{s}</button>
+        <button key={s} type="button" onClick={() => onElegir(s)} style={{ border: 0, background: 'rgba(120,120,128,0.12)', color: theme.textMuted, borderRadius: 999, padding: '4px 10px', fontFamily: TYPO.fontText, fontSize: 11.5, cursor: 'pointer' }}>{s}</button>
       ))}
     </div>
   );

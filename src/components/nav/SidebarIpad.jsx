@@ -85,7 +85,7 @@ export default function SidebarIpad({ arbol, favoritos, toggleFavorito, estado, 
     if (clienteDelActivo && (colapsada || clienteAbierto !== clienteDelActivo)) return `cliente-${clienteDelActivo}`;
     return activoNodo;
   }, [activoNodo, favs, clienteDelActivo, colapsada, clienteAbierto]);
-  const res = useResaltadoDeslizante(claveActiva, { theme, radio: 7, plano: true, deps: `${colapsada}-${compacta}-${clienteAbierto}-${favs.length}-${arbol.length}` });
+  const res = useResaltadoDeslizante(claveActiva, { theme, radio: plegable ? 7 : 10, plano: true, deps: `${colapsada}-${compacta}-${clienteAbierto}-${favs.length}-${arbol.length}` });
 
   // La pestaña activa siempre a la vista dentro del menú (en el riel del Duo la lista no cabe y quedaba fuera).
   const refNav = res.refContenedor;
@@ -103,14 +103,16 @@ export default function SidebarIpad({ arbol, favoritos, toggleFavorito, estado, 
   }, [claveActiva, colapsada, refNav]);
 
   const flotante = plegable && overlay;
+  // Marco v5 (2026-12-17): en computadora el menú es un recuadro redondeado sin rayas. El riel del iPhone Duo no cambia.
+  const v5 = !plegable;
   return (
     <>
     {plegable && <div aria-hidden style={{ width: SIDEBAR_COLAPSADA, minWidth: SIDEBAR_COLAPSADA, flexShrink: 0, display: flotante ? 'block' : 'none' }} />}
     {flotante && <div onClick={() => setOverlay(false)} style={{ position: 'fixed', inset: 0, zIndex: 59, background: 'rgba(0,0,0,0.28)', animation: `fadeIn ${DUR.state}ms ${EASE} both` }} />}
     <aside data-entrada-lado style={{
       // Alto del contenedor (no 100dvh): con barra de estado arriba, 100dvh + el relleno hacía desbordar el documento.
-      width: ancho, minWidth: ancho, height: flotante ? '100dvh' : '100%', display: 'flex', flexDirection: 'column', flexShrink: 0,
-      ...vidrio(theme, 'chrome'), borderRight: `1px solid ${hairline(theme)}`,
+      width: ancho, minWidth: ancho, height: flotante ? '100dvh' : '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: 0,
+      ...(v5 ? { background: theme.surface, borderRadius: colapsada ? 22 : 28, margin: '8px 0 8px 8px', height: 'calc(100% - 16px)' } : { ...vidrio(theme, 'chrome'), borderRight: `1px solid ${hairline(theme)}` }),
       color: theme.text, fontFamily: TYPO.fontText, overflow: 'hidden',
       transition: `width ${DUR.content}ms ${EASE}, min-width ${DUR.content}ms ${EASE}`,
       position: flotante ? 'fixed' : 'relative', top: flotante ? 0 : undefined, left: flotante ? 0 : undefined, zIndex: flotante ? 60 : 30,
@@ -119,7 +121,7 @@ export default function SidebarIpad({ arbol, favoritos, toggleFavorito, estado, 
     }}>
       {/* Tarjeta de perfil + colapso */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: colapsada ? '12px 0 6px' : '10px 8px 6px 8px', flexDirection: colapsada ? 'column' : 'row', justifyContent: colapsada ? 'center' : 'space-between', minHeight: 48 }}>
-        <TarjetaPerfil theme={theme} perfil={perfil} colapsada={colapsada} modoPresent={modoPresent} onClick={() => abrirPanelAvatar()} />
+        <TarjetaPerfil v5={v5} theme={theme} perfil={perfil} colapsada={colapsada} modoPresent={modoPresent} onClick={() => abrirPanelAvatar()} />
         <BotonIcono theme={theme} title={colapsada ? 'Expandir menú' : 'Colapsar menú'} onClick={toggleColapso}>
           {colapsada ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
         </BotonIcono>
@@ -130,8 +132,8 @@ export default function SidebarIpad({ arbol, favoritos, toggleFavorito, estado, 
         <button type="button" onClick={onAbrirPaleta} title="Buscar (⌘K)"
           style={{
             width: '100%', height: 30, display: 'flex', alignItems: 'center', gap: 8, padding: colapsada ? 0 : '0 9px', justifyContent: colapsada ? 'center' : 'flex-start',
-            border: `1px solid ${hairline(theme)}`, borderRadius: 8, cursor: 'pointer',
-            background: dark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.65)', color: theme.textMuted, fontFamily: TYPO.fontText, fontSize: 12.5,
+            border: v5 ? 0 : `1px solid ${hairline(theme)}`, borderRadius: v5 ? 999 : 8, cursor: 'pointer',
+            background: v5 ? 'rgba(120,120,128,0.12)' : dark ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.65)', color: theme.textMuted, fontFamily: TYPO.fontText, fontSize: 12.5,
           }}>
           <Search size={13} />
           {!colapsada && <><span style={{ flex: 1, textAlign: 'left' }}>Buscar</span><Kbd theme={theme}>⌘K</Kbd></>}
@@ -142,7 +144,7 @@ export default function SidebarIpad({ arbol, favoritos, toggleFavorito, estado, 
       <nav ref={res.refContenedor} style={{ position: 'relative', flex: 1, overflowY: 'auto', overflowX: 'hidden', padding: colapsada ? '0 8px 12px' : '0 10px 12px', scrollbarWidth: 'thin' }}>
         {res.pastilla}
         {favs.length > 0 && (
-          <Seccion theme={theme} titulo="Favoritos" colapsada={colapsada}>
+          <Seccion v5={v5} theme={theme} titulo="Favoritos" colapsada={colapsada}>
             {favs.map((n) => (
               <Item key={`fav-${n.id}`} theme={theme} nodo={n} colapsada={colapsada} compacta={compacta} innerRef={res.refItem(`fav-${n.id}`)} clave={`fav-${n.id}`}
                 activo={esNodoActivo(n, estado)} fav={true} onFav={() => toggleFavorito(n.id)}
@@ -164,7 +166,7 @@ export default function SidebarIpad({ arbol, favoritos, toggleFavorito, estado, 
             );
           }
           return (
-            <Seccion key={g.id} theme={theme} titulo={g.label} colapsada={colapsada}>
+            <Seccion key={g.id} v5={v5} theme={theme} titulo={g.label} colapsada={colapsada}>
               {g.nodos.map((n) => (
                 <Item key={n.id} theme={theme} nodo={n} colapsada={colapsada} compacta={compacta} activo={esNodoActivo(n, estado)} innerRef={res.refItem(n.id)} clave={n.id}
                   fav={favoritos.includes(n.id)} onFav={() => toggleFavorito(n.id)} onClick={() => irANodo(n, onNavegar)} />
@@ -210,7 +212,7 @@ export default function SidebarIpad({ arbol, favoritos, toggleFavorito, estado, 
       </nav>
 
       {/* Pie: logotipo + versión (colapsada: monograma) */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: colapsada ? 'center' : 'space-between', gap: 8, padding: colapsada ? '8px 0 14px' : '8px 16px 14px', borderTop: `1px solid ${hairline(theme)}`, flexShrink: 0 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: colapsada ? 'center' : 'space-between', gap: 8, padding: colapsada ? '8px 0 14px' : '8px 16px 14px', borderTop: v5 ? 0 : `1px solid ${hairline(theme)}`, flexShrink: 0 }}>
         {colapsada
           ? <Monograma theme={theme} title={`Acteck Dashboard ${versionLabel()}`} />
           : <>
@@ -223,7 +225,7 @@ export default function SidebarIpad({ arbol, favoritos, toggleFavorito, estado, 
   );
 }
 
-function TarjetaPerfil({ theme, perfil, colapsada, modoPresent, onClick }) {
+function TarjetaPerfil({ v5, theme, perfil, colapsada, modoPresent, onClick }) {
   const [h, setH] = useState(false);
   const nombre = perfil?.nombre || perfil?.email || 'Usuario';
   const cargo = modoPresent ? 'Presentación' : cargoDe(perfil);
@@ -231,7 +233,7 @@ function TarjetaPerfil({ theme, perfil, colapsada, modoPresent, onClick }) {
     <button type="button" onClick={onClick} title={`${nombre} · perfil, avisos y datos`} onMouseEnter={() => setH(true)} onMouseLeave={() => setH(false)}
       style={{
         display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: colapsada ? '0 0 auto' : 1, border: 0, cursor: 'pointer', textAlign: 'left',
-        padding: colapsada ? 2 : '3px 6px 3px 3px', borderRadius: colapsada ? 999 : 9, background: h ? hoverBg(theme) : 'transparent',
+        padding: colapsada ? 2 : v5 ? '6px 8px 6px 6px' : '3px 6px 3px 3px', borderRadius: colapsada ? 999 : v5 ? 18 : 9, background: v5 && !colapsada ? (h ? 'rgba(120,120,128,0.2)' : 'rgba(120,120,128,0.12)') : h ? hoverBg(theme) : 'transparent',
         color: theme.text, fontFamily: TYPO.fontText, transition: `background ${DUR.state}ms ${EASE}`,
       }}>
       <span style={{ display: 'inline-flex', borderRadius: 999, boxShadow: modoPresent ? `0 0 0 2px ${theme.green || '#34C759'}` : 'none', flexShrink: 0 }}>
@@ -247,6 +249,9 @@ function TarjetaPerfil({ theme, perfil, colapsada, modoPresent, onClick }) {
   );
 }
 
+// «Dirección Comercial» → «Dirección comercial» (títulos en minúsculas normales, estilo v5).
+const minusculas = (t) => (typeof t === 'string' && t ? t[0] + t.slice(1).toLowerCase() : t);
+
 function BotonIcono({ theme, title, onClick, children }) {
   const [h, setH] = useState(false);
   return (
@@ -257,18 +262,18 @@ function BotonIcono({ theme, title, onClick, children }) {
   );
 }
 
-function Seccion({ theme, titulo, colapsada, children }) {
+function Seccion({ theme, titulo, colapsada, children, v5 }) {
   if (colapsada) {
     return (
       <div style={{ marginTop: 6 }}>
-        <div style={{ height: 1, background: hairline(theme), margin: '6px 8px 6px' }} title={titulo} />
+        <div style={{ height: v5 ? 0 : 1, background: hairline(theme), margin: v5 ? '12px 0 0' : '6px 8px 6px' }} title={titulo} />
         {children}
       </div>
     );
   }
   return (
     <div>
-      <TituloSeccion theme={theme}>{titulo}</TituloSeccion>
+      <TituloSeccion theme={theme} style={v5 ? { fontSize: 11.5, fontWeight: 500, letterSpacing: 0, textTransform: 'none', color: theme.textMuted } : undefined}>{v5 ? minusculas(titulo) : titulo}</TituloSeccion>
       {children}
     </div>
   );
@@ -283,7 +288,7 @@ function FilaBase({ theme, colapsada, compacta, leading, label, trailing, onClic
       style={{
         position: 'relative',
         width: '100%', height: alto, display: 'flex', alignItems: 'center', gap: 9, padding: colapsada ? 0 : '0 8px', justifyContent: colapsada ? 'center' : 'flex-start',
-        border: 0, borderRadius: 7, cursor: disabled ? 'not-allowed' : 'pointer', marginBottom: 1,
+        border: 0, borderRadius: 10, cursor: disabled ? 'not-allowed' : 'pointer', marginBottom: 1,
         background: activo ? 'transparent' : h && !disabled ? hoverBg(theme) : 'transparent',
         color: disabled ? (theme.textSubtle || theme.textMuted) : theme.text,
         fontFamily: TYPO.fontText, fontSize: compacta ? 12.5 : 13, fontWeight: activo ? 600 : peso, letterSpacing: '-0.01em', textAlign: 'left',

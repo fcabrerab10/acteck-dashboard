@@ -167,12 +167,12 @@ export default function Paleta({ abierto, onClose, arbol, onNavegar, perfil }) {
     <Overlay abierto={abierto} onClose={onClose} zIndex={70} alinear="flex-start">
       <div role="dialog" aria-modal="true" aria-label="Buscar" onKeyDown={onKey}
         style={{
-          width: 'min(520px, calc(100vw - 24px))', marginTop: 'min(14vh, 120px)', borderRadius: 12, overflow: 'hidden',
+          width: 'min(520px, calc(100vw - 24px))', marginTop: 'min(14vh, 120px)', borderRadius: 26, overflow: 'hidden', padding: 6,
           ...vidrio(theme, 'popover'), fontFamily: TYPO.fontText, color: theme.text,
           animation: `paletaIn ${DUR.state}ms ${EASE} both`,
         }}>
         <style>{`@keyframes paletaIn { from { opacity: 0; transform: translateY(-6px) scale(0.985); } to { opacity: 1; transform: none; } }`}</style>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderBottom: `1px solid ${hairline(theme)}` }}>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 16px', borderRadius: 999, background: 'rgba(120,120,128,0.12)' }}>
           <Search size={16} style={{ color: theme.textMuted, flexShrink: 0 }} />
           <input ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar o preguntar…"
             autoComplete="off" spellCheck={false}
@@ -199,7 +199,7 @@ export default function Paleta({ abierto, onClose, arbol, onNavegar, perfil }) {
                   return (
                     <div key={it.key} data-idx={idx} onMouseEnter={() => setSel(idx)} onClick={() => ejecutar(it)}
                       style={{
-                        display: 'flex', alignItems: 'center', gap: 10, padding: '7px 10px', borderRadius: 8, cursor: 'pointer',
+                        display: 'flex', alignItems: 'center', gap: 10, padding: '7px 10px', borderRadius: 14, cursor: 'pointer',
                         background: on ? theme.accent : 'transparent', color: on ? '#FFF' : theme.text,
                         transition: `background ${DUR.tap}ms ${EASE}`,
                       }}>
@@ -217,7 +217,7 @@ export default function Paleta({ abierto, onClose, arbol, onNavegar, perfil }) {
           })}
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 14px', borderTop: `1px solid ${hairline(theme)}`, fontSize: 10.5, color: theme.textMuted }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 14px', fontSize: 10.5, color: theme.textMuted }}>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Kbd theme={theme}><ArrowUp size={9} /></Kbd><Kbd theme={theme}><ArrowDown size={9} /></Kbd> navegar</span>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><Kbd theme={theme}>↵</Kbd> abrir</span>
           <span style={{ opacity: 0.8 }}>o pregunta: «cuánto va Digitalife de cuota»</span>

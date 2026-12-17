@@ -169,7 +169,7 @@ export default function PanelAvatar({ perfil: perfilProp, onNavegar, onCerrarSes
 
       {abierto && (
         <div role="dialog" aria-label="Panel de usuario" style={{
-          ...vidrio(theme, 14), position: 'absolute', top: size + 10, right: 0, zIndex: 1000, width: ANCHO, maxWidth: 'calc(100vw - 16px)', padding: 8, overflow: 'hidden',
+          ...vidrio(theme, 24), position: 'absolute', top: size + 10, right: 0, zIndex: 1000, width: ANCHO, maxWidth: 'calc(100vw - 16px)', padding: 8, overflow: 'hidden',
           opacity: visible ? 1 : 0, transform: visible ? 'translateY(0) scale(1)' : 'translateY(-6px) scale(0.97)', transformOrigin: 'top right',
           transition: reduceMotion() ? 'none' : `opacity ${DUR.state}ms ${EASE}, transform ${DUR.state}ms ${EASE}`,
         }}>
@@ -186,7 +186,7 @@ export default function PanelAvatar({ perfil: perfilProp, onNavegar, onCerrarSes
                   style={{ position: 'relative', border: 0, padding: 0, background: 'transparent', cursor: 'pointer', borderRadius: 999, flexShrink: 0 }}>
                   <AvatarImg perfil={perfil} size={40} />
                   <span aria-hidden style={{ position: 'absolute', right: -2, bottom: -2, width: 16, height: 16, borderRadius: 999, background: hoverAvatar ? theme.accent : theme.surface,
-                    border: `1px solid ${hairline(theme)}`, color: hoverAvatar ? (theme.textOnDark || theme.surface) : theme.textMuted, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                    color: hoverAvatar ? (theme.textOnDark || theme.surface) : theme.textMuted, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                     transition: `background ${DUR.state}ms ${EASE}, color ${DUR.state}ms ${EASE}` }}>
                     <Pencil size={9} strokeWidth={2.2} />
                   </span>
@@ -251,7 +251,7 @@ function FilaPrefs({ theme, hora, onClick }) {
   const [hover, setHover] = useState(false);
   return (
     <button type="button" onClick={onClick} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
-      style={{ display: 'flex', alignItems: 'center', gap: 6, width: '100%', padding: '9px 16px', border: 0, borderTop: `1px solid ${hairline(theme)}`, cursor: 'pointer', textAlign: 'left',
+      style={{ display: 'flex', alignItems: 'center', gap: 6, width: '100%', padding: '9px 16px', border: 0, cursor: 'pointer', textAlign: 'left',
         background: hover ? hoverBg(theme) : 'transparent', color: theme.text, fontFamily: TYPO.fontText, fontSize: 12, fontWeight: 500, transition: `background ${DUR.state}ms ${EASE}` }}>
       <span style={{ flex: 1 }}>Preferencias de notificaciones <span style={{ color: theme.textMuted, fontWeight: 400 }}>· Resumen <span style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 600, color: theme.text }}>{hora}</span></span></span>
       <span style={{ color: theme.textSubtle || theme.textMuted }}>›</span>
