@@ -1,5 +1,6 @@
 // Piezas base del perfil: vidrio translúcido, Overlay, Modal centrado, HojaLateral, filas y controles.
 // Sólo tokens de tema + rgba; nada de hex ni Tailwind de color.
+import { createPortal } from 'react-dom';
 import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { TYPO } from '../../lib/themeTokens';
@@ -41,7 +42,9 @@ export function Overlay({ abierto, onClose, zIndex = 80, alinear = 'center', jus
     return () => window.removeEventListener('keydown', onKey, true);
   }, [abierto, onClose]);
   if (!montado) return null;
-  return (
+  // En `body`: dentro de la pastilla del avatar (que lleva backdrop-filter) un `fixed` queda encerrado en ella y la
+  // hoja de Preferencias salía de 36 px de alto (2026-12-17).
+  const cuerpo = (
     <div onMouseDown={(e) => { if (e.target === e.currentTarget) onClose?.(); }}
       style={{
         position: 'fixed', inset: 0, zIndex, display: 'flex', alignItems: alinear, justifyContent: justificar,
@@ -51,6 +54,7 @@ export function Overlay({ abierto, onClose, zIndex = 80, alinear = 'center', jus
       {children}
     </div>
   );
+  return typeof document !== 'undefined' ? createPortal(cuerpo, document.body) : cuerpo;
 }
 
 function useVisible(abierto) {
@@ -82,7 +86,7 @@ export function Modal({ abierto, onClose, titulo, sub, ancho = 480, children, pi
           <BotonIcono theme={theme} icon={X} onClick={onClose} title="Cerrar" />
         </div>
         <div style={{ overflowY: 'auto', padding: '4px 18px 16px', WebkitOverflowScrolling: 'touch' }}>{children}</div>
-        {pie && <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '10px 18px 14px', borderTop: `1px solid ${hairline(theme)}` }}>{pie}</div>}
+        {pie && <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, padding: '10px 18px 14px' }}>{pie}</div>}
       </div>
     </Overlay>
   );
@@ -127,7 +131,7 @@ export function HojaLateral({ abierto, onClose, titulo, sub, ancho = 440, childr
       <div role="dialog" aria-modal="true" aria-label={titulo} style={{
         ...vidrio(theme, 0),
         background: `var(--vidrio-bg, ${esOscuro(theme) ? 'rgba(30,30,32,0.97)' : theme?.key === 'marfil' ? 'rgba(252,249,243,0.98)' : 'rgba(250,250,252,0.98)'})`,
-        borderRadius: '16px 0 0 16px', borderRight: 0, width: anchoCSS, height: '100%', display: 'flex', flexDirection: 'column',
+        borderRadius: '28px 0 0 28px', borderRight: 0, width: anchoCSS, height: '100%', display: 'flex', flexDirection: 'column',
         transform: visible ? 'translateX(0)' : 'translateX(100%)', transition: `transform ${DUR.page}ms ${EASE}`,
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '18px 18px 10px' }}>
@@ -164,8 +168,8 @@ export function BotonIcono({ theme, icon: Icon, onClick, title, size = 30, style
 export function Seccion({ theme, children, style }) {
   return (
     <div style={{
-      fontSize: 10.5, fontWeight: 600, letterSpacing: '0.07em', textTransform: 'uppercase',
-      color: theme?.textSubtle || theme?.textMuted, padding: '18px 10px 6px', ...style,
+      fontSize: 12, fontWeight: 500,
+      color: theme?.textMuted, padding: '16px 10px 6px', ...style,
     }}>{children}</div>
   );
 }
@@ -173,7 +177,7 @@ export function Seccion({ theme, children, style }) {
 /** Grupo de filas estilo Ajustes (card con hairlines). */
 export function Grupo({ theme, children, style }) {
   return (
-    <div style={{ background: esOscuro(theme) ? 'rgba(255,255,255,0.04)' : theme?.surface, border: `1px solid ${hairline(theme)}`, borderRadius: 12, overflow: 'hidden', ...style }}>
+    <div style={{ background: 'rgba(120,120,128,0.12)', borderRadius: 18, overflow: 'hidden', ...style }}>
       {children}
     </div>
   );
@@ -188,7 +192,7 @@ export function Fila({ theme, icon: Icon, label, sub, children, onClick, peligro
       onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
       style={{
         display: 'flex', alignItems: 'center', gap: 10, width: '100%', minHeight: alto, padding: '6px 12px', border: 0,
-        borderTop: primera ? 0 : `1px solid ${hairline(theme)}`, background: onClick && hover ? hoverBg(theme) : 'transparent',
+        background: onClick && hover ? hoverBg(theme) : 'transparent',
         cursor: onClick ? 'pointer' : 'default', textAlign: 'left', color: peligro ? theme?.red : theme?.text, fontFamily: TYPO.fontText,
         transition: `background ${DUR.state}ms ${EASE}`,
       }}>

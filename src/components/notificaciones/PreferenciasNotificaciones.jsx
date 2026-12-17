@@ -65,14 +65,14 @@ export default function PreferenciasNotificaciones({ onVolver, valor, onGuardar,
     guardar({ ...prefs, clientes: next.length ? next : null });
   };
 
-  const secTitulo = { fontFamily: TYPO.fontDisplay, fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: theme.textSubtle, padding: '14px 16px 6px' };
-  const fila = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '9px 16px', borderTop: `1px solid ${theme.border}` };
+  const secTitulo = { fontFamily: TYPO.fontDisplay, fontSize: 12, fontWeight: 500, color: theme.textMuted, padding: '14px 16px 6px' };
+  const fila = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '9px 16px' };
   const lbl = { fontSize: 13, color: theme.text, fontWeight: 500 };
   const sub = { fontSize: 11, color: theme.textMuted, marginTop: 1 };
 
   return (
     <div style={{ fontFamily: TYPO.fontText }}>
-      {onVolver && <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '12px 12px 10px', borderBottom: `1px solid ${theme.border}` }}>
+      {onVolver && <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '12px 12px 10px' }}>
         <button type="button" onClick={onVolver} title="Volver" style={{ display: 'inline-flex', alignItems: 'center', gap: 2, border: 0, background: 'transparent', color: theme.accent || '#007AFF', fontFamily: TYPO.fontText, fontSize: 13, fontWeight: 500, cursor: 'pointer', padding: '2px 4px 2px 0' }}>
           <ChevronLeft size={16} /> Atrás
         </button>
@@ -140,7 +140,7 @@ export default function PreferenciasNotificaciones({ onVolver, valor, onGuardar,
       <div style={{ ...fila, borderTop: 'none' }}>
         <div><div style={lbl}>Hora del resumen</div><div style={sub}>Hora de la Ciudad de México.</div></div>
         <select value={prefs.resumen.hora} onChange={(e) => guardar({ ...prefs, resumen: { ...prefs.resumen, hora: e.target.value } })}
-          style={{ height: 28, padding: '0 8px', borderRadius: 8, border: `1px solid ${theme.border}`, background: theme.surface, color: theme.text, fontFamily: TYPO.fontText, fontSize: 12.5, fontVariantNumeric: 'tabular-nums' }}>
+          style={{ height: 28, padding: '0 8px', borderRadius: 8, border: 0, background: 'rgba(120,120,128,0.12)', color: theme.text, fontFamily: TYPO.fontText, fontSize: 12.5, fontVariantNumeric: 'tabular-nums' }}>
           {HORAS_RESUMEN.map((h) => <option key={h} value={h}>{h}</option>)}
         </select>
       </div>
@@ -152,7 +152,7 @@ export default function PreferenciasNotificaciones({ onVolver, valor, onGuardar,
         <div><div style={lbl}>Correo de críticas</div><div style={sub}>Las críticas nuevas llegan al momento, sin esperar el resumen.</div></div>
         <ToggleIOS on={prefs.criticas_correo} label="Correo de críticas" onChange={(v) => guardar({ ...prefs, criticas_correo: v })} />
       </div>
-      <div style={{ padding: '10px 16px 14px', fontSize: 11, color: theme.textSubtle, borderTop: `1px solid ${theme.border}` }}>{pieTexto || 'Se guarda al instante en tu perfil.'}</div>
+      <div style={{ padding: '10px 16px 14px', fontSize: 11, color: theme.textSubtle }}>{pieTexto || 'Se guarda al instante en tu perfil.'}</div>
     </div>
   );
 }

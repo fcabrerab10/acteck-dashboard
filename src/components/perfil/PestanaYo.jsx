@@ -61,7 +61,7 @@ export default function PestanaYo({ perfil, onNavegar, onCerrarSesion, modoPrese
         <FilaMenu theme={theme} icon={SlidersHorizontal} onClick={() => { onCerrar?.(); onAbrirPrefs?.('cuenta'); }}>Todas las preferencias</FilaMenu>
         {onCerrarSesion && (
           <>
-            <div style={{ height: 1, background: hairline(theme), margin: '4px 2px' }} />
+            <div style={{ height: 6 }} />
             <FilaMenu theme={theme} icon={LogOut} peligro chevron={false} onClick={() => { onCerrar?.(); onCerrarSesion(); }}>Cerrar sesión</FilaMenu>
           </>
         )}
@@ -84,11 +84,11 @@ export function Tile({ theme, label, children, span = 1, onClick, activo = false
   return (
     <Tag type={onClick ? 'button' : undefined} onClick={onClick}
       onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
-      style={{ gridColumn: span === 2 ? '1 / -1' : 'auto', borderRadius: 10, border: 0, padding: '7px 8px 7px', textAlign: 'left', cursor: onClick ? 'pointer' : 'default',
+      style={{ gridColumn: span === 2 ? '1 / -1' : 'auto', borderRadius: 16, border: 0, padding: '9px 10px', textAlign: 'left', cursor: onClick ? 'pointer' : 'default',
         background: onClick && hover ? hoverBg(theme) : suaveBg(theme), display: 'flex', flexDirection: onClick ? 'row' : 'column', alignItems: onClick ? 'center' : 'flex-start', gap: 6,
         boxShadow: activo ? `inset 0 0 0 1px ${theme.green}66` : 'none',
         fontFamily: TYPO.fontText, transition: `background ${DUR.state}ms ${EASE}` }}>
-      <span style={{ fontSize: 10.5, fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase', color: theme.textSubtle || theme.textMuted, whiteSpace: 'nowrap' }}>{label}</span>
+      <span style={{ fontSize: 11.5, fontWeight: 500, color: theme.textMuted, whiteSpace: 'nowrap' }}>{label}</span>
       {children}
     </Tag>
   );
@@ -99,7 +99,7 @@ export function FilaMenu({ theme, icon: Icon, iconColor, children, onClick, peli
   const color = peligro ? theme.red : theme.text;
   return (
     <button type="button" onClick={onClick} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
-      style={{ display: 'flex', alignItems: 'center', gap: 9, width: '100%', padding: '8px 8px', borderRadius: 8, border: 0, cursor: 'pointer', textAlign: 'left',
+      style={{ display: 'flex', alignItems: 'center', gap: 9, width: '100%', padding: '8px 10px', borderRadius: 12, border: 0, cursor: 'pointer', textAlign: 'left',
         background: hover ? (peligro ? `${theme.red}14` : hoverBg(theme)) : 'transparent', color, fontFamily: TYPO.fontText, fontSize: 12.5, fontWeight: 500, letterSpacing: '-0.005em',
         transition: `background ${DUR.state}ms ${EASE}` }}>
       <Icon size={14} strokeWidth={2} style={{ color: peligro ? theme.red : (iconColor || theme.textMuted), flexShrink: 0 }} fill={Icon === Star ? 'currentColor' : 'none'} />

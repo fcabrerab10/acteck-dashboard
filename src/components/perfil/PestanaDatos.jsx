@@ -48,8 +48,8 @@ export default function PestanaDatos({ activo = true, onNavegar, onCerrar }) {
   const latido = useMemo(() => latidoPuente(status), [status]);
   const cargando = cargandoVista || cargandoStatus || !r;
 
-  const tile = { borderRadius: 10, padding: '8px 10px', background: suaveBg(theme), display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 };
-  const eyebrow = { fontSize: 10, fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase', color: theme.textSubtle || theme.textMuted, whiteSpace: 'nowrap' };
+  const tile = { borderRadius: 16, padding: '8px 10px', background: suaveBg(theme), display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 };
+  const eyebrow = { fontSize: 11, fontWeight: 500, color: theme.textMuted, whiteSpace: 'nowrap' };
   const cifra = { fontFamily: TYPO.fontDisplay, fontSize: 15, fontWeight: 600, letterSpacing: '-0.02em', color: theme.text, fontVariantNumeric: 'tabular-nums', display: 'flex', alignItems: 'center', gap: 6 };
   const sub = { fontSize: 11, color: theme.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' };
 
@@ -113,7 +113,7 @@ export default function PestanaDatos({ activo = true, onNavegar, onCerrar }) {
       )}
 
       <button type="button" onClick={() => { onCerrar?.(); onNavegar?.(null, 'actualizacion'); }}
-        style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, width: '100%', height: 32, marginTop: 2, borderRadius: 9, border: 0, cursor: 'pointer',
+        style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, width: '100%', height: 34, marginTop: 2, borderRadius: 999, border: 0, cursor: 'pointer',
           background: theme.accent, color: '#FFF', fontFamily: TYPO.fontDisplay, fontSize: 12, fontWeight: 600, letterSpacing: '-0.005em' }}>
         Abrir importador central <ArrowRight size={13} strokeWidth={2.2} />
       </button>
@@ -126,10 +126,10 @@ function Lista({ theme, titulo, items, tone, pill }) {
   const extra = items.length - MAX_LISTA;
   return (
     <div>
-      <div style={{ fontSize: 10, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: theme.textSubtle || theme.textMuted, padding: '6px 2px 3px' }}>{titulo}</div>
-      <div style={{ borderRadius: 10, border: `1px solid ${hairline(theme)}`, overflow: 'hidden' }}>
+      <div style={{ fontSize: 11.5, fontWeight: 500, color: theme.textMuted, padding: '6px 4px 4px' }}>{titulo}</div>
+      <div style={{ borderRadius: 16, background: suaveBg(theme), overflow: 'hidden', padding: '3px 0' }}>
         {items.slice(0, MAX_LISTA).map((x, i) => (
-          <div key={x.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', borderTop: i ? `1px solid ${hairline(theme)}` : 0 }}>
+          <div key={x.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px'}}>
             <span style={{ flex: 1, minWidth: 0, fontSize: 12, color: theme.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {x.nombre}
               {!x.auto && NOMBRE_GRUPO[x.grupo] && <span style={{ color: theme.textMuted }}> · {NOMBRE_GRUPO[x.grupo]}</span>}
@@ -138,7 +138,7 @@ function Lista({ theme, titulo, items, tone, pill }) {
             <Pill tone={tone} size="xs">{pill(x)}</Pill>
           </div>
         ))}
-        {extra > 0 && <div style={{ padding: '5px 10px', fontSize: 11, color: theme.textMuted, borderTop: `1px solid ${hairline(theme)}` }}>y {extra} más en el importador</div>}
+        {extra > 0 && <div style={{ padding: '5px 10px', fontSize: 11, color: theme.textMuted}}>y {extra} más en el importador</div>}
       </div>
     </div>
   );

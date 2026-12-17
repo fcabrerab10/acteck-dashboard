@@ -184,7 +184,7 @@ export default function PreferenciasHoja({ abierto, onClose, perfil: perfilProp,
           </Fila>
           <Fila theme={theme} icon={Star} label="Favoritos" sub={favs.length ? `${favs.length} fijado${favs.length === 1 ? '' : 's'} · aparecen primero en el menú` : 'Marca la ★ en cualquier pantalla del menú'} />
           {favs.map((n, i) => (
-            <div key={n.id} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 10px 4px 38px', borderTop: `1px solid ${hairline(theme)}`, fontFamily: TYPO.fontText }}>
+            <div key={n.id} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 10px 4px 38px', fontFamily: TYPO.fontText }}>
               {n.color && <span aria-hidden style={{ width: 7, height: 7, borderRadius: 999, background: n.color, flexShrink: 0 }} />}
               <span style={{ flex: 1, minWidth: 0, fontSize: 12.5, color: theme.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{etiquetaNodo(n)}</span>
               <BotonIcono theme={theme} icon={ArrowUp} size={24} title="Subir" onClick={() => moverFavorito(n.id, -1)} style={{ opacity: i === 0 ? 0.35 : 1 }} />
@@ -234,8 +234,8 @@ export default function PreferenciasHoja({ abierto, onClose, perfil: perfilProp,
           <Fila theme={theme} primera icon={Info} label="Acteck Dashboard" sub={`Versión ${APP_VERSION}`}>
             <span style={{ fontFamily: '"SF Mono", ui-monospace, monospace', fontSize: 10.5, color: theme.textMuted, userSelect: 'text' }}>{versionLabel()}</span>
           </Fila>
-          <div style={{ padding: '8px 12px 10px', borderTop: `1px solid ${hairline(theme)}` }}>
-            <div style={{ fontSize: 10.5, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: theme.textSubtle || theme.textMuted, marginBottom: 6 }}>Novedades</div>
+          <div style={{ padding: '8px 12px 10px'}}>
+            <div style={{ fontSize: 12, fontWeight: 500, color: theme.textMuted, marginBottom: 6 }}>Novedades</div>
             <ul style={{ margin: 0, paddingLeft: 16, display: 'flex', flexDirection: 'column', gap: 3 }}>
               {CHANGELOG.map((c) => <li key={c} style={{ fontSize: 12, color: theme.textMuted, lineHeight: 1.4 }}>{c}</li>)}
             </ul>
