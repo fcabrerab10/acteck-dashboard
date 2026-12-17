@@ -20,7 +20,7 @@ export default function Cargando({ pantalla, silueta, label, sub, minHeight = 32
     : { minHeight };
   return (
     <div role="status" aria-busy="true" aria-label={label || 'Cargando'} style={{ ...base, fontFamily: TYPO.fontText, ...style }}>
-      <SkeletonPantalla silueta={silueta || resolverSilueta(pantalla)} />
+      <SkeletonPantalla silueta={silueta || resolverSilueta(pantalla)} pantalla={pantalla} entera={!silueta} />
       {(label || sub) && (
         <div style={{ marginTop: 14, textAlign: 'center' }}>
           {label && <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 12.5, fontWeight: 500, color: theme?.textMuted || '#6E6E73', letterSpacing: '-0.005em' }}>{label}</div>}

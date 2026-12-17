@@ -85,7 +85,7 @@ export default function SidebarIpad({ arbol, favoritos, toggleFavorito, estado, 
     if (clienteDelActivo && (colapsada || clienteAbierto !== clienteDelActivo)) return `cliente-${clienteDelActivo}`;
     return activoNodo;
   }, [activoNodo, favs, clienteDelActivo, colapsada, clienteAbierto]);
-  const res = useResaltadoDeslizante(claveActiva, { theme, radio: plegable ? 7 : 10, plano: true, deps: `${colapsada}-${compacta}-${clienteAbierto}-${favs.length}-${arbol.length}` });
+  const res = useResaltadoDeslizante(claveActiva, { theme, radio: 10, plano: true, deps: `${colapsada}-${compacta}-${clienteAbierto}-${favs.length}-${arbol.length}` });
 
   // La pestaña activa siempre a la vista dentro del menú (en el riel del Duo la lista no cabe y quedaba fuera).
   const refNav = res.refContenedor;
@@ -104,15 +104,15 @@ export default function SidebarIpad({ arbol, favoritos, toggleFavorito, estado, 
 
   const flotante = plegable && overlay;
   // Marco v5 (2026-12-17): en computadora el menú es un recuadro redondeado sin rayas. El riel del iPhone Duo no cambia.
-  const v5 = !plegable;
+  const v5 = true;   // 5.0.69: también el riel del iPhone Duo
   return (
     <>
-    {plegable && <div aria-hidden style={{ width: SIDEBAR_COLAPSADA, minWidth: SIDEBAR_COLAPSADA, flexShrink: 0, display: flotante ? 'block' : 'none' }} />}
+    {plegable && <div aria-hidden style={{ width: SIDEBAR_COLAPSADA + 6, minWidth: SIDEBAR_COLAPSADA + 6, flexShrink: 0, display: flotante ? 'block' : 'none' }} />}
     {flotante && <div onClick={() => setOverlay(false)} style={{ position: 'fixed', inset: 0, zIndex: 59, background: 'rgba(0,0,0,0.28)', animation: `fadeIn ${DUR.state}ms ${EASE} both` }} />}
     <aside data-entrada-lado style={{
       // Alto del contenedor (no 100dvh): con barra de estado arriba, 100dvh + el relleno hacía desbordar el documento.
       width: ancho, minWidth: ancho, height: flotante ? '100dvh' : '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: 0,
-      ...(v5 ? { background: theme.surface, borderRadius: colapsada ? 22 : 28, margin: '8px 0 8px 8px', height: 'calc(100% - 16px)' } : { ...vidrio(theme, 'chrome'), borderRight: `1px solid ${hairline(theme)}` }),
+      ...(v5 ? (flotante ? { background: theme.surface, borderRadius: '0 28px 28px 0' } : { background: theme.surface, borderRadius: colapsada ? 22 : 28, margin: plegable ? '6px 0 6px 6px' : '8px 0 8px 8px', height: plegable ? 'calc(100% - 12px)' : 'calc(100% - 16px)' }) : { ...vidrio(theme, 'chrome'), borderRight: `1px solid ${hairline(theme)}` }),
       color: theme.text, fontFamily: TYPO.fontText, overflow: 'hidden',
       transition: `width ${DUR.content}ms ${EASE}, min-width ${DUR.content}ms ${EASE}`,
       position: flotante ? 'fixed' : 'relative', top: flotante ? 0 : undefined, left: flotante ? 0 : undefined, zIndex: flotante ? 60 : 30,

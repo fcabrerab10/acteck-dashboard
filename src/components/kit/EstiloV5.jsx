@@ -29,12 +29,12 @@ export function Cifras({ cifras, movil = false, pad, cols }) {
   const { theme } = useTheme();
   const lista = cifras.filter(Boolean);
   return (
-    <div data-entrada-kpis style={{ display: 'grid', gridTemplateColumns: cols && !movil ? `repeat(${cols}, minmax(0, 1fr))` : `repeat(auto-fit, minmax(${movil ? 150 : 190}px, 1fr))`, gap: 10, padding: pad }}>
+    <div data-entrada-kpis className="cifras-v5" style={{ display: 'grid', gridTemplateColumns: cols && !movil ? `repeat(${cols}, minmax(0, 1fr))` : `repeat(auto-fit, minmax(${movil ? 150 : 190}px, 1fr))`, gap: 10, padding: pad }}>
       {lista.map((c, i) => {
         const pro = !!c.pro;
         const tenue = pro ? { color: 'inherit', opacity: 0.68 } : { color: theme.textMuted };
         return (
-          <div key={i} onClick={c.onClick} role={c.onClick ? 'button' : undefined} style={{ cursor: c.onClick ? 'pointer' : undefined, background: pro ? theme.text : RELLENO, color: pro ? theme.bg : theme.text, borderRadius: 22, padding: '13px 14px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2, gridColumn: pro && !movil ? 'span 2' : (pro ? '1 / -1' : undefined) }}>
+          <div key={i} data-pro={pro ? '' : undefined} onClick={c.onClick} role={c.onClick ? 'button' : undefined} style={{ cursor: c.onClick ? 'pointer' : undefined, background: pro ? theme.text : RELLENO, color: pro ? theme.bg : theme.text, borderRadius: 22, padding: '13px 14px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2, gridColumn: pro && !movil ? 'span 2' : (pro ? '1 / -1' : undefined) }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
               <span style={{ fontSize: 12, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', ...tenue }}>{c.eti}</span>
               {c.badge ? <Pill tone={c.badge.tone} size="xs">{c.badge.l}</Pill> : null}

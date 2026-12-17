@@ -413,3 +413,11 @@ html[data-contenido="angosto"] .precios5-drill, html[data-contenido="medio"] .pr
 /* Estado de Resultados v5: los subtotales son una banda de relleno con las puntas redondeadas (sin rayas). */
 .tabla-fin tr.fin-sub > td:first-child { border-radius: 10px 0 0 10px; }
 .tabla-fin tr.fin-sub > td:last-child { border-radius: 0 10px 10px 0; }
+
+/* Franjas de cifras v5 en contenido angosto o medio (iPhone Duo abierto, ventanas chicas): la protagonista ocupa el
+   renglón completo y las demás se reparten parejo debajo, llenando el ancho (2026-12-17). Va en flex y no en rejilla:
+   con la protagonista de lado a lado, auto-fit no cierra las columnas vacías y quedaba un hueco a la derecha. */
+html[data-contenido="medio"] .cifras-v5, html[data-contenido="angosto"] .cifras-v5 { display: flex !important; flex-wrap: wrap; }
+html[data-contenido="medio"] .cifras-v5 > *, html[data-contenido="angosto"] .cifras-v5 > * { flex: 1 1 150px; min-width: 0; }
+html[data-contenido="angosto"] .cifras-v5 > * { flex-basis: 40%; }
+html[data-contenido="medio"] .cifras-v5 > [data-pro], html[data-contenido="angosto"] .cifras-v5 > [data-pro] { flex-basis: 100%; }
