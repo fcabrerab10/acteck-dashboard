@@ -9,7 +9,8 @@
 import { compacto } from '../../lib/format.js';
 import { MontoAuto } from '../../components/kit/Monto';
 import { useCajaTactil, filasIniciales } from '../../lib/useCajaTactil';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { PayChico, EnsamblesV5, DrillDigitalife, DrillPcel, PillDias } from './sellout/DigitalifeV5';
 import { SucursalesLista, RankingVendedores, RankingClientes, DrillDicotech, useDimDicotech } from './sellout/DicotechV5';
 import { unirVendedores, mesDeReferencia, fisicoVsLinea, listaSucursales, clientesDelMes } from './sellout/dicotech';
@@ -31,7 +32,7 @@ import { Cargando, Panel, GraficaLineas, SelectorTrimestres, usePersistTrimestre
 import SinAcceso from '../../components/SinAcceso';
 import { usePerfil } from '../../lib/perfilContext';
 import { puedeVerPestanaCliente } from '../../lib/permisos';
-import { Search, ArrowUp, ArrowDown, ChevronRight } from 'lucide-react';
+import { Search, ArrowUp, ArrowDown, ChevronRight, ChevronDown, ChevronsUpDown, SlidersHorizontal, Check } from 'lucide-react';
 import { fetchAll as fetchAllCentral } from '../../lib/queries';
 
 // Lo que cambia por cliente (cada uno manda su información distinta).
@@ -42,7 +43,7 @@ const CFG = {
   digitalife: { nombre: 'Digitalife', mensual: 'v_sellout_digitalife_mensual', skuMes: 'v_sellout_digitalife_sku_mes', selSku: 'sku,anio,mes,piezas,monto,piezas_suelto,monto_suelto,piezas_ensamble,monto_ensamble', ensambles: true, sucursales: true,
     rapidos: [['todos', 'Todos'], ['agot', 'Agotado y sí lo vende'], ['sin60', 'Sin venta 60 días o más']] },
   pcel: { nombre: 'PCEL', mensual: 'v_sellout_pcel_mensual', skuMes: 'v_sellout_pcel_sku_mes', selSku: 'sku,sku_pcel,anio,mes,piezas,monto', ensambles: false, sucursales: false, aCosto: true,
-    rapidos: [['todos', 'Todos'], ['agot', 'Agotado y sí lo vende'], ['sin3m', 'Sin venta en 3 meses'], ['bo', 'Con back order']] },
+    rapidos: [['todos', 'Todos'], ['agot', 'Agotado y sí lo vende'], ['sin3m', 'Sin venta en 3 meses']] },
   // Dicotech: venta por SKU (semanal) + el detalle del puente por sucursal, vendedor y cliente final (`dim`); inventario por sucursal.
   dicotech: { nombre: 'Dicotech', mensual: 'v_sellout_dicotech_mensual', skuMes: 'v_sellout_dicotech_sku_mes', selSku: 'sku,anio,mes,piezas,monto', ensambles: false, sucursales: true, dim: true,
     rapidos: [['todos', 'Todos'], ['agot', 'Agotado y sí lo vende'], ['sin3m', 'Sin venta en 3 meses']] },
@@ -513,6 +514,8 @@ export default function SellOutClienteV2({ clienteKey = 'digitalife' }) {
   const interno = esInterno(perfil);
   let agotadosVende = 0;
   for (const [sku, v] of venta3) if (v.pz > 0 && !(inventarioMap.get(sku)?.stock > 0)) agotadosVende += 1;
+  let sinVenta3 = 0;
+  for (const [sku, v] of inventarioMap) if (v.stock > 0 && !(venta3.get(sku)?.pz > 0)) sinVenta3 += 1;
   const mAnt = enCurso && mesActual >= 2 ? mesActual - 1 : null;
   const montoAnt = mAnt ? mensualPorAnio.monto[anio][mAnt - 1] : 0;
   const montoAntPrev = mAnt ? mensualPorAnio.monto[anioPrev][mAnt - 1] : 0;
@@ -536,9 +539,9 @@ export default function SellOutClienteV2({ clienteKey = 'digitalife' }) {
       nota: invDiasTotal != null ? <><b style={{ color: colorDias }}>{fmt.int(invDiasTotal)} días</b> · objetivo {objetivoDias}</> : null },
     { eti: 'Acumulado del año', v: <MontoAuto v={kpis.ytdMonto} />, sub: `${fmt.int(kpis.ytdPiezas)} pz`,
       nota: yoyAcum != null ? <><span style={tonoV(yoyAcum)}>{sig(yoyAcum)}</span> vs {anioPrev} a {MESES_LARGO[hastaYoy - 1].toLowerCase()}</> : null },
-    cfg.aCosto ? { eti: 'Back order de PCEL', v: fmt.int(invTotales.backOrder), chico: 'pz', onClick: () => setRapido('bo'),
-      sub: `${fmt.int(invTotales.transito)} pz en tránsito`,
-      nota: agotadosVende > 0 ? <><b style={{ color: P.red }}>{fmt.int(agotadosVende)} SKUs</b> agotados que sí vende</> : null } : null,
+    cfg.aCosto ? { eti: 'Agotados que sí vende', v: fmt.int(agotadosVende), chico: 'SKUs', color: agotadosVende > 0 ? P.red : undefined, onClick: () => setRapido('agot'),
+      sub: 'en cero en su inventario y con venta en 3 meses',
+      nota: sinVenta3 > 0 ? <><b>{fmt.int(sinVenta3)} SKUs</b> con inventario y sin venta en 3 meses</> : null } : null,
     cfg.dim ? { eti: mesDim ? `Clientes finales en ${MESES_LARGO[mesDim - 1].toLowerCase()}` : 'Clientes finales', v: cdm ? fmt.int(cdm.clientes) : '—',
       sub: cdm ? `${fmt.int(cdm.nuevos)} nuevos · ${fmt.int(cdm.recurrentes)} que ya compraban` : (dimCarga ? 'cargando…' : 'sin detalle del mes'),
       nota: cdm ? `${fmt.int(cdm.vendedores)} vendedores con venta` : null } : null,
@@ -678,10 +681,7 @@ function TablaSKU({ clienteKey, theme, P, isDark, apoyosSku, ensPorSku, rows, bu
             placeholder="Buscar SKU o producto"
             style={{ border: 0, outline: 0, background: 'transparent', flex: 1, minWidth: 0, fontFamily: TYPO.fontText, fontSize: 12, color: theme.text }} />
         </div>
-        {cfg.rapidos.map(([id, l]) => (
-          <button key={id} type="button" onClick={() => onRapido(id)} aria-pressed={rapido === id}
-            style={{ border: 0, cursor: 'pointer', borderRadius: 999, padding: '0 12px', height: 30, fontFamily: TYPO.fontText, fontSize: 12, background: rapido === id ? P.accent : RELLENO, color: rapido === id ? '#FFF' : theme.text }}>{l}</button>
-        ))}
+        <FiltroBoton theme={theme} P={P} opciones={cfg.rapidos} valor={rapido} onElegir={onRapido} />
         {marcaFilter && (
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '0 10px', height: 30, borderRadius: 999, background: `${colorMarca(marcaFilter)}22`, color: colorMarca(marcaFilter), fontSize: 12, fontWeight: 600 }}>
             {marcaFilter}
@@ -796,12 +796,48 @@ function TablaSKU({ clienteKey, theme, P, isDark, apoyosSku, ensPorSku, rows, bu
   );
 }
 
+// Los filtros de la tabla van escondidos en un botón: al tocarlo sale la lista de los que se pueden aplicar.
+function FiltroBoton({ theme, P, opciones = [], valor, onElegir }) {
+  const ref = useRef(null);
+  const [pos, setPos] = useState(null);
+  useEffect(() => {
+    if (!pos) return undefined;
+    const cerrar = (e) => { if (!e.target.closest?.('[data-filtro-so]')) setPos(null); };
+    const fuera = () => setPos(null);
+    document.addEventListener('pointerdown', cerrar); window.addEventListener('resize', fuera); window.addEventListener('scroll', fuera, true);
+    return () => { document.removeEventListener('pointerdown', cerrar); window.removeEventListener('resize', fuera); window.removeEventListener('scroll', fuera, true); };
+  }, [pos]);
+  const abrir = () => {
+    if (pos) return setPos(null);
+    const r = ref.current.getBoundingClientRect();
+    return setPos({ top: r.bottom + 6, left: Math.max(8, Math.min(r.left, window.innerWidth - 248)) });
+  };
+  const activo = valor && valor !== 'todos';
+  const etiqueta = opciones.find(([id]) => id === valor)?.[1] || 'Todos';
+  return (
+    <>
+      <button ref={ref} type="button" data-filtro-so="" onClick={abrir} aria-haspopup="listbox" aria-expanded={!!pos}
+        style={{ border: 0, cursor: 'pointer', borderRadius: 999, padding: '0 12px', height: 30, display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: TYPO.fontText, fontSize: 12, whiteSpace: 'nowrap', background: activo ? P.accent : RELLENO, color: activo ? '#FFF' : theme.text }}>
+        <SlidersHorizontal size={12} />{activo ? etiqueta : 'Filtros'}<ChevronDown size={12} />
+      </button>
+      {pos ? createPortal(
+        <div data-filtro-so="" role="listbox" style={{ position: 'fixed', top: pos.top, left: pos.left, width: 240, zIndex: 1000, background: theme.surface, color: theme.text, borderRadius: 16, padding: 6, boxShadow: '0 12px 40px rgba(0,0,0,0.35)', fontFamily: TYPO.fontText }}>
+          {opciones.map(([id, l]) => (
+            <button key={id} type="button" role="option" aria-selected={valor === id} onClick={() => { onElegir(id); setPos(null); }}
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, width: '100%', border: 0, cursor: 'pointer', textAlign: 'left', borderRadius: 10, padding: '9px 10px', fontSize: 13, background: valor === id ? RELLENO : 'transparent', color: theme.text }}>
+              {l}{valor === id ? <Check size={14} color={P.accent} /> : null}
+            </button>
+          ))}
+        </div>, document.body) : null}
+    </>
+  );
+}
 function SortableHeader({ theme, col, label, orden, onToggleSort, align, tenue = false }) {
   const active = orden.col === col;
-  const Icon = !active ? null : orden.dir === 'asc' ? ArrowUp : ArrowDown;
+  const Icon = !active ? ChevronsUpDown : orden.dir === 'asc' ? ArrowUp : ArrowDown;
   return (
     <th style={{ ...headStyle(theme), textAlign: align || 'left', cursor: 'pointer', opacity: tenue && !active ? 0.5 : 1 }} onClick={() => onToggleSort(col)} title="Ordenar de mayor a menor">
-      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, color: active ? (theme.accent || '#007AFF') : theme.textMuted, fontWeight: active ? 700 : 500 }}>{label}{Icon ? <Icon size={10} /> : null}</span>
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2, color: active ? (theme.accent || '#007AFF') : theme.textMuted, fontWeight: active ? 700 : 500 }}>{label}<Icon size={active ? 10 : 9} style={{ opacity: active ? 1 : 0.45, flex: 'none' }} /></span>
     </th>
   );
 }

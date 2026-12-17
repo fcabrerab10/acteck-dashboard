@@ -298,6 +298,7 @@ export function DrillPcel({ clienteKey, P, skuRow, inv, anio, venta3, dias3, cod
   const semanas = data?.semanas || [];
   const costo = Number(inv?.costo_convenio) || data?.costoHoy || 0;
   const dias = inv?.stock > 0 ? diasDe(inv.stock, venta3?.pz || 0, dias3) : null;
+  const prom12 = semanas.length ? semanas.reduce((x, w) => x + w.pz, 0) / semanas.length : null;
   const cambio = data?.costoAntes && costo && Math.abs(costo - data.costoAntes) >= 1 ? costo - data.costoAntes : null;
   return (
     <div style={{ background: RELLENO, borderRadius: 22, padding: 14, margin: '6px 0 10px', whiteSpace: 'normal', textAlign: 'left' }}>
@@ -312,7 +313,7 @@ export function DrillPcel({ clienteKey, P, skuRow, inv, anio, venta3, dias3, cod
         <Dato k="Costo promedio de PCEL" v={costo ? peso(costo) : '—'} s={cambio != null ? <>{cambio < 0 ? 'bajó' : 'subió'} {peso(Math.abs(cambio))} en 12 semanas</> : 'de su último reporte'} />
         <Dato k="Sell out · 3 meses cerrados" v={`${int(venta3?.pz || 0)} pz`} s={venta3?.monto > 0 ? `${peso(venta3.monto)} a su costo` : 'sin venta'} />
         <Dato k="Le quedan" v={`${int(inv?.stock || 0)} pz`} s={<span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}><PillDias dias={dias} stock={inv?.stock || 0} vende={venta3?.pz > 0} />{inv?.valor > 0 ? `${peso(inv.valor)} a su costo` : ''}</span>} />
-        <Dato k="Back order" v={`${int(inv?.back_order || 0)} pz`} color={inv?.back_order > 0 ? P.orange : undefined} s={`${int(inv?.transito || 0)} pz en tránsito`} />
+        <Dato k="Venta por semana" v={prom12 != null ? `${prom12 >= 10 ? int(prom12) : prom12.toFixed(1).replace('.0', '')} pz` : '—'} s={semanas.length ? `promedio de ${semanas.length} semanas · la última ${int(semanas[semanas.length - 1].pz)} pz` : 'sin reporte semanal'} />
       </div>
       <div style={{ background: theme.surface, borderRadius: 16, padding: '11px 14px', minWidth: 0, marginTop: 10 }}>
         <Titulo>Venta por semana · piezas, y abajo su inventario de esa semana</Titulo>
