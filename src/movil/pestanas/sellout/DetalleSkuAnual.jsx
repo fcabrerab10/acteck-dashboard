@@ -79,7 +79,7 @@ export default function DetalleSkuAnual({ titulo = 'Detalle por SKU', filas = []
         )}
         {recorte && (
           <button type="button" onClick={() => setTodas(true)}
-            style={{ display: 'block', width: '100%', marginTop: 8, padding: '10px 0', border: `1px solid ${theme.border}`, borderRadius: 12, background: theme.surface, color: theme.accent, fontFamily: TYPO.fontText, fontSize: 13.5, fontWeight: 600, cursor: 'pointer' }}>
+            style={{ display: 'block', width: '100%', marginTop: 8, padding: '10px 0', border: 0, borderRadius: 12, background: theme.surface, color: theme.accent, fontFamily: TYPO.fontText, fontSize: 13.5, fontWeight: 600, cursor: 'pointer' }}>
             Mostrar más · {visibles.length - TOPE} SKUs más
           </button>
         )}

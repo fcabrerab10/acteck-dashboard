@@ -62,7 +62,7 @@ export function SelectM({ value, onChange, opciones, placeholder, style }) {
   const dark = theme.mode === 'dark';
   return (
     <select value={value ?? ''} onChange={(e) => onChange?.(e.target.value)}
-      style={{ width: '100%', boxSizing: 'border-box', minHeight: 44, padding: '0 10px', borderRadius: 12, border: `1px solid ${theme.border}`, background: dark ? 'rgba(255,255,255,0.06)' : theme.surface, color: theme.text, fontFamily: TYPO.fontText, fontSize: 16, appearance: 'auto', ...style }}>
+      style={{ width: '100%', boxSizing: 'border-box', minHeight: 44, padding: '0 10px', borderRadius: 12, border: 0, background: dark ? 'rgba(255,255,255,0.06)' : theme.surface, color: theme.text, fontFamily: TYPO.fontText, fontSize: 16, appearance: 'auto', ...style }}>
       {placeholder != null && <option value="">{placeholder}</option>}
       {opciones.map((o) => <option key={o.id ?? o} value={o.id ?? o}>{o.label ?? o}</option>)}
     </select>
@@ -113,10 +113,10 @@ export function BuscadorSkuM({ roadmap = [], onElegir, placeholder = 'Buscar SKU
         <BotonMic onTexto={(t) => setQ(t)} size={44} />
       </div>
       {res.length > 0 && (
-        <div style={{ marginTop: 8, border: `1px solid ${theme.border}`, borderRadius: 12, overflow: 'hidden', background: theme.surface }}>
+        <div style={{ marginTop: 8, border: 0, borderRadius: 12, overflow: 'hidden', background: theme.surface }}>
           {res.map((r, i) => (
             <button key={r.sku} type="button" onClick={() => elegir(r)}
-              style={{ display: 'flex', gap: 10, width: '100%', textAlign: 'left', minHeight: 46, alignItems: 'center', padding: '6px 12px', border: 0, borderTop: i ? `1px solid ${theme.border}` : 0, background: 'transparent', cursor: 'pointer', fontFamily: TYPO.fontText, fontSize: 13.5, color: theme.text }}>
+              style={{ display: 'flex', gap: 10, width: '100%', textAlign: 'left', minHeight: 46, alignItems: 'center', padding: '6px 12px', border: 0, background: 'transparent', cursor: 'pointer', fontFamily: TYPO.fontText, fontSize: 13.5, color: theme.text }}>
               <span style={{ fontFamily: MONO, fontWeight: 600, minWidth: 84 }}>{r.sku}</span>
               <span style={{ color: theme.textMuted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.descripcion}</span>
             </button>

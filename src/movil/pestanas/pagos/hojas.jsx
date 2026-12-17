@@ -99,7 +99,7 @@ export function HojaFolio({ pago, abierto, onCerrar, onGuardar, ocupado }) {
     <HojaM abierto={abierto} onClose={onCerrar} titulo="Folio de finanzas" sub={sub(pago)} alto="44vh">
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: '0 16px 20px' }}>
         <input value={folio} onChange={(e) => setFolio(e.target.value)} placeholder="Folio de finanzas" autoFocus
-          style={{ height: 46, borderRadius: 12, border: `1px solid ${theme.border}`, background: theme.surface, color: theme.text, padding: '0 12px', fontFamily: MONO, fontSize: 16 }} />
+          style={{ height: 46, borderRadius: 12, border: 0, background: theme.surface, color: theme.text, padding: '0 12px', fontFamily: MONO, fontSize: 16 }} />
         <BotonGrande primario icon={Hash} disabled={ocupado || !folio.trim()} onClick={() => onGuardar?.(folio.trim())}>Capturar folio</BotonGrande>
       </div>
     </HojaM>

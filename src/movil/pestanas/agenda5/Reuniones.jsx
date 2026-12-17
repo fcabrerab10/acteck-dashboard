@@ -49,7 +49,7 @@ export default function Reuniones() {
                 <span style={{ position: 'absolute', left: 7, top: 0, bottom: 0, width: 2, background: theme.border, borderRadius: i === 0 ? '2px 2px 0 0' : 0 }} />
                 <span style={{ position: 'absolute', left: 2, top: 12, width: 12, height: 12, borderRadius: 999, background: pasada ? theme.textMuted : esEvento ? theme.purple || theme.indigo : theme.accent, border: `2px solid ${theme.bg}`, boxShadow: activa ? `0 0 0 3px ${theme.accent}33` : 'none' }} />
               </div>
-              <div onClick={() => (esEvento ? null : abrirMinuta(r))} role="button" style={{ background: theme.surface, border: `1px solid ${activa ? theme.accent : theme.border}`, borderRadius: 12, padding: '10px 12px', marginBottom: 10, fontFamily: TYPO.fontText, minWidth: 0 }}>
+              <div onClick={() => (esEvento ? null : abrirMinuta(r))} role="button" style={{ background: theme.surface, border: `1px solid ${activa ? theme.accent : 'transparent'}`, borderRadius: 12, padding: '10px 12px', marginBottom: 10, fontFamily: TYPO.fontText, minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
                   <b style={{ fontFamily: TYPO.fontDisplay, fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em', color: esHoy ? theme.accent : theme.text, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{esHoy ? 'Hoy' : cuando(iso, hoy).replace(/^./, (c) => c.toUpperCase())} {fmtHora(f)} · {nombreClienteAgenda(r.cliente_key)}</b>
                   {esEvento && <Pill tone="purple" size="xs">evento</Pill>}
@@ -90,7 +90,7 @@ export default function Reuniones() {
   );
 }
 
-const btn = (theme, primario) => ({ flex: 1, height: 38, borderRadius: 10, border: primario ? 0 : `1px solid ${theme.border}`, background: primario ? theme.accent : theme.surface, color: primario ? '#FFF' : theme.text, fontFamily: TYPO.fontDisplay, fontSize: 13, fontWeight: 600, cursor: 'pointer' });
+const btn = (theme, primario) => ({ flex: 1, height: 38, borderRadius: 10, border: 0, background: primario ? theme.accent : theme.surface, color: primario ? '#FFF' : theme.text, fontFamily: TYPO.fontDisplay, fontSize: 13, fontWeight: 600, cursor: 'pointer' });
 const pad = (n) => String(n).padStart(2, '0');
 
 export function FormReunionM({ personas, hoy, inicial = {}, onClose, onCreada }) {

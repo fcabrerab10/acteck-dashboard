@@ -114,20 +114,20 @@ export default function Calculadora({ catalogo = [], filasPorSku, sensible = fal
 
   const titulo = (t, extra) => (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 }}>
-      <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 11, fontWeight: 600, letterSpacing: '0.07em', textTransform: 'uppercase', color: theme.textSubtle || theme.textMuted }}>{t}</span>
+      <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 11.5, fontWeight: 600, color: theme.textSubtle || theme.textMuted }}>{t}</span>
       {extra}
     </div>
   );
   const dato = (k, v, sub, color) => (
-    <div style={{ minWidth: 0, padding: '10px 12px', borderRadius: 10, background: theme.bg, border: `1px solid ${theme.border}` }}>
-      <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 9.5, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: theme.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{k}</div>
+    <div style={{ minWidth: 0, padding: '10px 12px', borderRadius: 10, background: theme.bg, border: 0 }}>
+      <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 11.5, fontWeight: 600, color: theme.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{k}</div>
       <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 19, fontWeight: 600, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums', color: color || theme.text, lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{v}</div>
       {sub != null && <div style={{ fontSize: 10.5, color: theme.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sub}</div>}
     </div>
   );
 
   return (
-    <div data-calculadora style={{ margin: '0 16px', borderRadius: 12, border: `1px solid ${theme.border}`, background: theme.surface, padding: '12px 14px 14px', fontFamily: TYPO.fontText }}>
+    <div data-calculadora style={{ margin: '0 16px', borderRadius: 12, border: 0, background: theme.surface, padding: '12px 14px 14px', fontFamily: TYPO.fontText }}>
       {titulo('Calculadora', sensible && (
         <button type="button" onClick={() => setAjustando(true)} aria-label="Margen mínimo" style={{ display: 'inline-flex', alignItems: 'center', gap: 5, height: 26, padding: '0 8px', border: 0, borderRadius: 999, background: `${theme.text}0A`, color: theme.textMuted, fontFamily: TYPO.fontText, fontSize: 11.5, cursor: 'pointer' }}>
           <Settings2 size={12} />mínimo {margenMinimo} %
@@ -166,7 +166,7 @@ export default function Calculadora({ catalogo = [], filasPorSku, sensible = fal
 
           {/* Lista + cliente */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
-            <button type="button" onClick={() => listas.length > 0 && setEligiendoLista(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 32, padding: '0 10px', borderRadius: 999, border: `1px solid ${theme.border}`, background: theme.bg, color: listaValida ? theme.accent : theme.orange, fontFamily: TYPO.fontText, fontSize: 13, fontWeight: 500, cursor: 'pointer', maxWidth: '100%' }}>
+            <button type="button" onClick={() => listas.length > 0 && setEligiendoLista(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 32, padding: '0 10px', borderRadius: 999, border: 0, background: theme.bg, color: listaValida ? theme.accent : theme.orange, fontFamily: TYPO.fontText, fontSize: 13, fontWeight: 500, cursor: 'pointer', maxWidth: '100%' }}>
               <Tag size={13} /><span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{listaValida ? `Lista ${listaLbl(listaValida)}` : 'Sin precio de lista'}</span>{listas.length > 1 && <span style={{ color: theme.textMuted }}>▾</span>}
             </button>
             {sensible && costo > 0 && <span style={{ fontSize: 12, color: theme.textMuted, whiteSpace: 'nowrap' }}>costo promedio <b style={{ fontFamily: MONO, fontWeight: 600, color: theme.text }}>{fmt2(costo)}</b></span>}
@@ -199,7 +199,7 @@ export default function Calculadora({ catalogo = [], filasPorSku, sensible = fal
               {/* Piezas */}
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 10 }}>
                 <span style={{ fontSize: 13, fontWeight: 500 }}>Piezas</span>
-                <span style={{ display: 'inline-flex', alignItems: 'center', height: 36, borderRadius: 10, border: `1px solid ${theme.border}`, background: theme.bg, overflow: 'hidden' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', height: 36, borderRadius: 10, border: 0, background: theme.bg, overflow: 'hidden' }}>
                   <button type="button" aria-label="Menos 5" onClick={() => setPiezas((p) => Math.max(0, N(p) - 5))} style={{ width: 36, height: 36, border: 0, background: 'transparent', color: theme.accent, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><Minus size={15} strokeWidth={2.4} /></button>
                   <CampoNumero value={piezas} onChange={(v) => setPiezas(v == null ? null : v)} ancho={64} alto={34} ariaLabel="Piezas" style={{ border: 0, borderRadius: 0, background: 'transparent', fontSize: 14, textAlign: 'center' }} />
                   <button type="button" aria-label="Más 5" onClick={() => setPiezas((p) => N(p) + 5)} style={{ width: 36, height: 36, border: 0, background: 'transparent', color: theme.accent, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><Plus size={15} strokeWidth={2.4} /></button>
@@ -252,7 +252,7 @@ export default function Calculadora({ catalogo = [], filasPorSku, sensible = fal
       <HojaM abierto={ajustando} onClose={() => setAjustando(false)} titulo="Margen mínimo" sub="Debajo de este margen la calculadora avisa en naranja · se guarda en tus preferencias" alto="46vh">
         <div style={{ padding: '0 16px', display: 'flex', flexDirection: 'column', gap: 12 }}>
           <Segmented size="md" value={String(margenMinimo)} onChange={(v) => onMargenMinimo?.(Number(v))} style={{ width: '100%', display: 'flex' }} options={[10, 15, 20, 25].map((n) => ({ id: String(n), label: `${n} %` }))} />
-          <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 48, padding: '8px 14px', borderRadius: 12, background: theme.surface, border: `1px solid ${theme.border}` }}>
+          <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 48, padding: '8px 14px', borderRadius: 12, background: theme.surface, border: 0 }}>
             <span style={{ fontSize: 15, fontWeight: 500 }}>Otro valor</span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><CampoNumero value={margenMinimo} onChange={(v) => { if (v != null && v >= 0 && v <= 90) onMargenMinimo?.(v); }} ancho={72} alto={34} style={{ fontSize: 14 }} ariaLabel="Margen mínimo" /><span style={{ fontFamily: MONO, color: theme.textMuted }}>%</span></span>
           </label>

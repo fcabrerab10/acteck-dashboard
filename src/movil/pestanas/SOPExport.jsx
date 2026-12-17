@@ -31,7 +31,7 @@ export function CampoCantidad({ value, onChange, paso = 1, min = 0, ancho = 132,
     </button>
   );
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', height: 40, width: ancho, borderRadius: 10, border: `1px solid ${theme.border}`, background: theme.bg, overflow: 'hidden' }}>
+    <span style={{ display: 'inline-flex', alignItems: 'center', height: 40, width: ancho, borderRadius: 10, border: 0, background: theme.bg, overflow: 'hidden' }}>
       {btn(Minus, -paso, 'Menos')}
       <input inputMode="numeric" pattern="[0-9]*" value={txt} autoFocus={autoFocus}
         onChange={(e) => setTxt(e.target.value.replace(/[^\d]/g, ''))}
@@ -146,8 +146,8 @@ export default function SOPExport({ abierto, onClose, sol, borrador, lineas, row
 
 function Dato({ theme, k, v, sub }) {
   return (
-    <div style={{ background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '10px 12px', minWidth: 0 }}>
-      <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 9.5, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: theme.textMuted }}>{k}</div>
+    <div style={{ background: theme.surface, border: 0, borderRadius: 12, padding: '10px 12px', minWidth: 0 }}>
+      <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 11.5, fontWeight: 600, color: theme.textMuted }}>{k}</div>
       <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 20, fontWeight: 600, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums', lineHeight: 1.15, marginTop: 2 }}>{v}</div>
       {sub && <div style={{ fontSize: 10.5, color: theme.textMuted }}>{sub}</div>}
     </div>

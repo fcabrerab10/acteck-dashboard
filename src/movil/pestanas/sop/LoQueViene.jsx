@@ -57,7 +57,7 @@ export function LoQueVieneVista({ arribos = [], sensible = false, vista = 'fecha
       ))}
       {tiempos && tiempos.proveedores?.length > 0 && (
         <div style={{ margin: '18px 16px 0' }}>
-          <button type="button" onClick={() => setVerTiempos((v) => !v)} style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '12px 14px', color: theme.text, fontFamily: TYPO.fontText, fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
+          <button type="button" onClick={() => setVerTiempos((v) => !v)} style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: theme.surface, border: 0, borderRadius: 12, padding: '12px 14px', color: theme.text, fontFamily: TYPO.fontText, fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
             <span>Tiempos reales <span style={{ color: theme.textMuted, fontWeight: 500 }}>· {tiempos.proveedores.length} proveedores · {tiempos.navieras.length} navieras</span></span>
             {verTiempos ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
           </button>

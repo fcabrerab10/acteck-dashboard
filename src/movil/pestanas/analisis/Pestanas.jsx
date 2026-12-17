@@ -56,7 +56,7 @@ export function ZoomDiarioM({ titulo, filas, anio, mes, cargando, formato = mone
   return (
     <>
       <TituloSeccionM style={seg()} meta={`${MESES[mes - 1]} ${anio}`}>{titulo}</TituloSeccionM>
-      <div style={{ margin: '0 16px', padding: '8px 8px 10px', background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12 }}>
+      <div style={{ margin: '0 16px', padding: '8px 8px 10px', background: theme.surface, border: 0, borderRadius: 12 }}>
         {cargando ? <Skeleton h={120} r={8} /> : (
           <>
             <GraficaLineas compacto alto={150} datos={datos} formato={formato}
@@ -299,7 +299,7 @@ export function SellOutVista({ cuenta, nombre, fila, bloques, nota, anio, mes, d
         {fila.ticket != null && <KpiM eyebrow="Ticket promedio" big={money(fila.ticket)} sub={`${fmtPz(fila.facturas)} facturas en ${mesL.toLowerCase()}`} />}
         <KpiM eyebrow={`Inventario en ${nombre.split(' ')[0]}`} big={fila.invPiezas != null ? (fila.invSemanas != null ? `${Math.round(fila.invSemanas)} sem` : `${fmtPz(fila.invPiezas)} pz`) : '—'} sub={fila.invPiezas != null ? <>{fmtPz(fila.invPiezas)} pz{fila.invValor ? <> · <Monto v={fila.invValor} chico /></> : ''}</> : 'no reporta inventario'} />
       </KpiGrid>
-      {nota && <div style={{ margin: '10px 16px 0', padding: '10px 12px', background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, fontSize: 11.5, color: theme.textMuted, lineHeight: 1.45 }}>{nota}</div>}
+      {nota && <div style={{ margin: '10px 16px 0', padding: '10px 12px', background: theme.surface, border: 0, borderRadius: 12, fontSize: 11.5, color: theme.textMuted, lineHeight: 1.45 }}>{nota}</div>}
       <ZoomDiarioM titulo="Sell out por día" filas={dias.map((r) => ({ anio: r.anio, mes: r.mes, dia: r.dia, valor: r[campo] }))} anio={anio} mes={mes} formato={f} cargando={cargando.dias} hoy={hoy} />
       <Evolucion12M titulo="Evolución · 12 meses" datos={evol} unidad={unidad} anio={anio} color={morado} />
       {bloques.includes('cambios') && <MovimientoM titulo="Dónde está el movimiento" movs={movs} meta={`${movs.mesLbl} vs ${movs.mesPrevLbl} · ${dimsTxt}`} nota="Mayores subidas y bajadas en pesos contra el mes anterior." onSku={onSku} />}

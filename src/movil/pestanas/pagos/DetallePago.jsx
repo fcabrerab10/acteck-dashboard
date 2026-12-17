@@ -130,7 +130,7 @@ export default function DetallePago({ pago, abierto, onCerrar, perfil, reglas, p
             {pago.estado === 'autorizado' && (
               <>
                 <input value={folio} onChange={(e) => setFolio(e.target.value)} placeholder="Folio de finanzas"
-                       style={{ height: 44, borderRadius: 12, border: `1px solid ${theme.border}`, background: theme.surface, color: theme.text, padding: '0 12px', fontFamily: TYPO.fontText, fontSize: 15 }} />
+                       style={{ height: 44, borderRadius: 12, border: 0, background: theme.surface, color: theme.text, padding: '0 12px', fontFamily: TYPO.fontText, fontSize: 15 }} />
                 <BotonGrande primario icon={Hash} disabled={ocupado || !folio.trim()} onClick={() => mover('folio', { folio: folio.trim() })}>Capturar folio</BotonGrande>
               </>
             )}

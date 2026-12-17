@@ -17,7 +17,7 @@ export default function SelectorPeriodoM({ anio, mes, anioHoy, mesHoy, onChange,
   return (
     <>
       <button type="button" onClick={() => setAbierto(true)}
-        style={{ display: 'inline-flex', alignItems: 'center', gap: 4, height: 32, padding: '0 10px 0 12px', borderRadius: 9, border: `1px solid ${theme.border}`, background: theme.surface, color: theme.text, fontFamily: TYPO.fontDisplay, fontSize: 13, fontWeight: 600, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', flexShrink: 0, cursor: 'pointer' }}>
+        style={{ display: 'inline-flex', alignItems: 'center', gap: 4, height: 32, padding: '0 10px 0 12px', borderRadius: 9, border: 0, background: theme.surface, color: theme.text, fontFamily: TYPO.fontDisplay, fontSize: 13, fontWeight: 600, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', flexShrink: 0, cursor: 'pointer' }}>
         {label}<ChevronDown size={14} style={{ color: theme.textMuted }} />
       </button>
       <HojaM abierto={abierto} onClose={() => setAbierto(false)} titulo="Período" sub={conAnio ? 'Mes o año completo · se compara con el año anterior' : 'Mes · se compara con el mismo mes del año anterior'} alto="75vh">

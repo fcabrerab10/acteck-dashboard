@@ -176,4 +176,4 @@ export default function FichaOC({ ocId }) {
   );
 }
 
-const btn = (theme) => ({ border: `1px solid ${theme.border}`, background: theme.surface, color: theme.accent, borderRadius: 999, padding: '6px 10px', fontSize: 12, fontFamily: TYPO.fontDisplay, fontWeight: 600, cursor: 'pointer' });
+const btn = (theme) => ({ border: 0, background: theme.surface, color: theme.accent, borderRadius: 999, padding: '6px 10px', fontSize: 12, fontFamily: TYPO.fontDisplay, fontWeight: 600, cursor: 'pointer' });

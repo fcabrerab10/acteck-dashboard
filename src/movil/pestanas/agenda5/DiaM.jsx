@@ -58,8 +58,8 @@ export default function DiaM({ d, uid, propietario, puedeEditar, hoy, abrirItem,
   );
 }
 
-const Eyebrow = ({ icon: Icon, children }) => <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600, opacity: 0.65, fontFamily: TYPO.fontDisplay }}>{Icon && <Icon size={13} />}{children}</div>;
-const Hilo = ({ id }) => { const hh = hiloDeId(id); return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 10.5, fontWeight: 600, color: hh.color, textTransform: 'uppercase', letterSpacing: '0.06em', fontFamily: TYPO.fontDisplay }}><i style={{ width: 7, height: 7, borderRadius: 4, background: hh.color }} />{hh.label}</span>; };
+const Eyebrow = ({ icon: Icon, children }) => <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, fontWeight: 600, opacity: 0.65, fontFamily: TYPO.fontDisplay }}>{Icon && <Icon size={13} />}{children}</div>;
+const Hilo = ({ id }) => { const hh = hiloDeId(id); return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11.5, fontWeight: 600, color: hh.color, fontFamily: TYPO.fontDisplay }}><i style={{ width: 7, height: 7, borderRadius: 4, background: hh.color }} />{hh.label}</span>; };
 const filaItem = (it, hoyIso, abrirItem, toggle, puedeEditar) => <Fila key={it.id} titulo={it.titulo} sub={[it.hora ? `a las ${it.hora}` : null, it.duracion_min ? `${it.duracion_min} min` : null, it.cuando && it.cuando < hoyIso ? `vencido · ${it.cuando}` : null, it.origen?.porque].filter(Boolean).join(' · ')} chevron={false} alto={54}
   trailing={puedeEditar ? <button type="button" onClick={(e) => { e.stopPropagation(); toggle(it, true); }} aria-label="Hecha" style={{ width: 26, height: 26, borderRadius: 13, border: '1.5px solid currentColor', background: 'transparent', color: 'inherit', opacity: 0.6, cursor: 'pointer' }} /> : undefined} onClick={() => abrirItem(it)} />;
 
@@ -82,7 +82,7 @@ function ArmarM({ theme, inv, h, props, cargando, horas, uid, propietario, hoyIs
       {grupos.map((g) => (
         <ListaAgrupada key={g.id} titulo={<Hilo id={g.id} />} meta={String(g.props.length)} style={{ marginTop: 16 }}>
           {g.props.map((p) => (
-            <div key={p.id} style={{ padding: '10px 16px', borderTop: `1px solid ${theme.border}` }}>
+            <div key={p.id} style={{ padding: '10px 16px'}}>
               <div style={{ fontSize: 14, fontWeight: 600, color: theme.text }}>{p.titulo}</div>
               <div style={{ fontSize: 11.5, color: theme.textMuted, marginTop: 2 }}>{p.sub} · {p.min} min</div>
               <div style={{ fontSize: 11, color: theme.accent, marginTop: 3 }}>Por qué: {p.porque}</div>

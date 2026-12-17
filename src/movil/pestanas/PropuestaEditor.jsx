@@ -312,7 +312,7 @@ export default function PropuestaEditor({ id, skusIniciales = null, clienteInici
       <TituloGrande titulo={tituloVista} sub={subTitulo} />
       {propuestaLista.length > 0 && (
         <div style={{ margin: '0 16px 10px', padding: '12px 14px', borderRadius: 12, background: theme.surfaceInverse || theme.surfaceDark, color: theme.textOnInverse || theme.textOnDark, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
-          <div><div style={{ fontFamily: TYPO.fontDisplay, fontSize: 10, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', opacity: 0.65 }}>Mi propuesta</div><div style={{ fontFamily: TYPO.fontDisplay, fontSize: 24, fontWeight: 600, letterSpacing: '-0.025em', fontVariantNumeric: 'tabular-nums' }}>{money(total)}</div></div>
+          <div><div style={{ fontFamily: TYPO.fontDisplay, fontSize: 11.5, fontWeight: 600, opacity: 0.65 }}>Mi propuesta</div><div style={{ fontFamily: TYPO.fontDisplay, fontSize: 24, fontWeight: 600, letterSpacing: '-0.025em', fontVariantNumeric: 'tabular-nums' }}>{money(total)}</div></div>
           <div style={{ fontSize: 11.5, opacity: 0.75, textAlign: 'right', lineHeight: 1.4 }}>{int(propuestaLista.length)} SKUs · {int(piezas)} pz<br />{listaShort(lista)}{piezas > 0 ? ` · ${money(total / piezas)} prom.` : ''}{cat?.contexto?.cuota > 0 ? <><br />{cat.contexto.gap > 0 ? `cubre ${Math.round((total / cat.contexto.gap) * 100)}% del gap de ${money(cat.contexto.gap)}` : 'cuota del mes cumplida'}</> : null}</div>
         </div>
       )}
@@ -338,12 +338,12 @@ export default function PropuestaEditor({ id, skusIniciales = null, clienteInici
       {propuestaLista.length === 0 && <Vacio icon={ClipboardList} color={theme.textMuted} titulo="Sin líneas todavía" sub={`Abre el catálogo: cada SKU trae su venta mes a mes, el inventario con el que arrancó y lo que le falta para ${objetivo} días. Nada se agrega solo.`} style={{ padding: '24px 20px 8px' }} />}
       {propuestaLista.length > 0 && (
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', padding: '16px 28px 6px' }}>
-          <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 11, fontWeight: 600, letterSpacing: '0.07em', textTransform: 'uppercase', color: theme.textSubtle || theme.textMuted }}>Líneas <span style={{ fontFamily: MONO, letterSpacing: 0, textTransform: 'none', fontWeight: 500 }}>{propuestaLista.length}</span></span>
+          <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 11.5, fontWeight: 600, color: theme.textSubtle || theme.textMuted }}>Líneas <span style={{ fontFamily: MONO, letterSpacing: 0, textTransform: 'none', fontWeight: 500 }}>{propuestaLista.length}</span></span>
           <span style={{ fontSize: 11.5, color: theme.textSubtle || theme.textMuted }}>Piezas y precio editables</span>
         </div>
       )}
       {propuestaLista.map((r) => (
-        <div key={r.sku} style={{ margin: '0 16px 10px', borderRadius: 12, border: `1px solid ${theme.border}`, background: theme.surface }}>
+        <div key={r.sku} style={{ margin: '0 16px 10px', borderRadius: 12, border: 0, background: theme.surface }}>
             <div style={{ padding: '12px 14px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'flex-start' }}>
                 <div style={{ minWidth: 0 }}>
@@ -404,11 +404,11 @@ function PrecioLinea({ r, theme, onPrecio, onLista }) {
   const chipColor = custom ? theme.orange : listaColor(r.listaSel);
   const commit = () => { const n = Number(String(txt).replace(/[^0-9.]/g, '')) || 0; if (n !== N(r.precio)) onPrecio(n); else setTxt(N(r.precio) ? String(N(r.precio)) : ''); };
   return (
-    <span style={{ flex: 1, display: 'inline-flex', alignItems: 'center', height: 40, borderRadius: 10, border: `1px solid ${theme.border}`, background: theme.bg, overflow: 'hidden', minWidth: 0 }}>
+    <span style={{ flex: 1, display: 'inline-flex', alignItems: 'center', height: 40, borderRadius: 10, border: 0, background: theme.bg, overflow: 'hidden', minWidth: 0 }}>
       <span style={{ paddingLeft: 10, color: theme.textMuted, fontFamily: MONO, fontSize: 13 }}>$</span>
       <input inputMode="decimal" value={txt} onChange={(e) => setTxt(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') { commit(); e.currentTarget.blur(); } }} placeholder="0.00"
         style={{ flex: 1, minWidth: 0, width: 40, border: 0, outline: 'none', background: 'transparent', padding: '0 6px', fontFamily: MONO, fontSize: 15, fontWeight: 600, color: r.precio > 0 ? theme.text : theme.red, fontVariantNumeric: 'tabular-nums' }} />
-      <button type="button" onClick={onLista} style={{ height: 40, padding: '0 10px', border: 0, borderLeft: `1px solid ${theme.border}`, background: `${chipColor}18`, color: chipColor, fontFamily: TYPO.fontDisplay, fontSize: 10.5, fontWeight: 700, letterSpacing: '0.04em', cursor: 'pointer', flexShrink: 0 }}>{chip} ▾</button>
+      <button type="button" onClick={onLista} style={{ height: 40, padding: '0 10px', border: 0, background: `${chipColor}18`, color: chipColor, fontFamily: TYPO.fontDisplay, fontSize: 10.5, fontWeight: 700, letterSpacing: '0.04em', cursor: 'pointer', flexShrink: 0 }}>{chip} ▾</button>
     </span>
   );
 }

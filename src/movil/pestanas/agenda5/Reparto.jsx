@@ -47,7 +47,7 @@ export default function Reparto({ abierto, onClose, reunion, filas, personas, ho
           const abiertaEsta = abierta === f.id;
           const persona = personas.find((p) => p.user_id === f.persona);
           return (
-            <div key={f.id} style={{ borderBottom: `1px solid ${theme.border}`, padding: '10px 0', opacity: f.incluir ? 1 : 0.45 }}>
+            <div key={f.id} style={{ padding: '10px 0', opacity: f.incluir ? 1 : 0.45 }}>
               <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
                 <div style={{ paddingTop: 1 }}><PalomitaM hecha={f.incluir} onClick={() => parchar(f.id, { incluir: !f.incluir })} /></div>
                 <button type="button" onClick={() => setAbierta(abiertaEsta ? null : f.id)}
@@ -75,7 +75,7 @@ export default function Reparto({ abierto, onClose, reunion, filas, personas, ho
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
                     {fechas.map((o) => <ChipM key={o.id} on={(f.fecha || null) === o.fecha} tone="green" onClick={() => parchar(f.id, { fecha: o.fecha })}>{o.label}</ChipM>)}
                     <input type="date" value={f.fecha || ''} onChange={(e) => parchar(f.id, { fecha: e.target.value || null })} aria-label="Fecha"
-                      style={{ border: `1px solid ${theme.border}`, borderRadius: 999, background: theme.surface, color: theme.text, fontFamily: TYPO.fontText, fontSize: 12, padding: '5px 10px', minHeight: 30 }} />
+                      style={{ border: 0, borderRadius: 999, background: theme.surface, color: theme.text, fontFamily: TYPO.fontText, fontSize: 12, padding: '5px 10px', minHeight: 30 }} />
                   </div>
                   <div style={{ fontSize: 11.5, color: theme.textMuted }}>Queda como acuerdo de {nombreClienteAgenda(f.clienteKey || reunion?.cliente_key)}.</div>
                 </div>

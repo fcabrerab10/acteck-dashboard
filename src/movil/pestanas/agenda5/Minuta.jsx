@@ -187,7 +187,7 @@ export default function Minuta({ reunionId }) {
         <div style={{ height: 96 }} />
       </div>
 
-      <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, padding: `10px 16px calc(12px + ${bottomPie})`, background: dark ? 'rgba(0,0,0,0.78)' : 'rgba(245,245,247,0.86)', backdropFilter: 'saturate(180%) blur(20px)', WebkitBackdropFilter: 'saturate(180%) blur(20px)', borderTop: `1px solid ${theme.border}`, display: 'flex', gap: 8, zIndex: 30 }}>
+      <div style={{ position: 'fixed', left: 0, right: 0, bottom: 0, padding: `10px 16px calc(12px + ${bottomPie})`, background: dark ? 'rgba(0,0,0,0.78)' : 'rgba(245,245,247,0.86)', backdropFilter: 'saturate(180%) blur(20px)', WebkitBackdropFilter: 'saturate(180%) blur(20px)', display: 'flex', gap: 8, zIndex: 30 }}>
         <button type="button" onClick={compartirWa} style={pie(theme, false)}><Share2 size={16} />Compartir</button>
         {puedeEditar && <button type="button" onClick={() => setVerCorreo(true)} style={pie(theme, false)}><Mail size={16} />Correo</button>}
         {editable && <button type="button" onClick={cerrar} disabled={cerrando} style={{ ...pie(theme, true), opacity: cerrando ? 0.5 : 1 }}><Lock size={16} />Cerrar reunión</button>}
@@ -202,7 +202,7 @@ export default function Minuta({ reunionId }) {
   );
 }
 
-const pie = (theme, primario) => ({ flex: 1, height: 48, borderRadius: 12, border: primario ? 0 : `1px solid ${theme.border}`, background: primario ? theme.accent : theme.surface, color: primario ? '#FFF' : theme.text, fontFamily: TYPO.fontDisplay, fontSize: 15, fontWeight: 600, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, cursor: 'pointer' });
+const pie = (theme, primario) => ({ flex: 1, height: 48, borderRadius: 12, border: 0, background: primario ? theme.accent : theme.surface, color: primario ? '#FFF' : theme.text, fontFamily: TYPO.fontDisplay, fontSize: 15, fontWeight: 600, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, cursor: 'pointer' });
 
 function LineaPunto({ p, theme, editable, personas, personasPorId, porId, hoy, hilo = [], nPendientes = 0, reunionOrigen = null, reunionId, onEnlace, onTexto, onToggle, onMas }) {
   const [texto, setTexto] = useState(() => textoConEtiquetas(p, personas));
@@ -252,13 +252,13 @@ function NotasMinuta({ theme, valor, onChange, editable, hoy }) {
   const resalte = dark ? 'rgba(10,132,255,0.22)' : 'rgba(0,122,255,0.12)';
   if (!editable) {
     return (
-      <div style={{ ...caja, border: `1px solid ${theme.border}`, background: dark ? 'rgba(255,255,255,0.04)' : theme.surface, color: valor ? theme.text : theme.textMuted, minHeight: 60 }}>
+      <div style={{ ...caja, border: 0, background: dark ? 'rgba(255,255,255,0.04)' : theme.surface, color: valor ? theme.text : theme.textMuted, minHeight: 60 }}>
         {valor || 'Sin notas.'}
       </div>
     );
   }
   return (
-    <div style={{ position: 'relative', border: `1px solid ${theme.border}`, borderRadius: 12, background: dark ? 'rgba(255,255,255,0.04)' : theme.surface }}>
+    <div style={{ position: 'relative', border: 0, borderRadius: 12, background: dark ? 'rgba(255,255,255,0.04)' : theme.surface }}>
       <div ref={fondo} aria-hidden style={{ ...caja, position: 'absolute', inset: 0, color: 'transparent', overflow: 'hidden', pointerEvents: 'none' }}>
         {marcas.map((l) => (
           <React.Fragment key={l.i}>
@@ -292,14 +292,14 @@ function PanelAnterior({ reunion, reuniones, items, porId, comentariosPor, perso
     setBusy(false);
   };
   return (
-    <div style={{ border: `1px solid ${theme.border}`, borderRadius: 12, background: theme.surface, marginBottom: 8 }}>
+    <div style={{ border: 0, borderRadius: 12, background: theme.surface, marginBottom: 8 }}>
       <button type="button" onClick={() => setAbierto((v) => !v)} style={{ width: '100%', display: 'flex', gap: 8, alignItems: 'center', padding: '10px 12px', border: 0, background: 'transparent', color: theme.text, cursor: 'pointer', textAlign: 'left' }}>
         {abierto ? <ChevronDown size={16} style={{ color: theme.textMuted }} /> : <ChevronRight size={16} style={{ color: theme.textMuted }} />}
         <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 14, fontWeight: 600 }}>Reunión anterior · {cuando(isoDia(new Date(previa.fecha)), hoy)}</span>
         <span style={{ marginLeft: 'auto' }}><Pill tone={res.abiertos.length ? 'orange' : 'green'} size="xs">{res.abiertos.length} abierto{res.abiertos.length === 1 ? '' : 's'}</Pill></span>
       </button>
       {abierto && (
-        <div style={{ borderTop: `1px solid ${theme.border}`, padding: '8px 12px 12px' }}>
+        <div style={{ padding: '8px 12px 12px' }}>
           {!res.puntos.length && <div style={{ fontSize: 13, color: theme.textMuted }}>Esa reunión no tuvo puntos.</div>}
           {res.puntos.map((p) => {
             const hilo = hiloComentarios([], p, porId, { porItem: comentariosPor });

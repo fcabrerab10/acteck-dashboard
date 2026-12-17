@@ -17,8 +17,8 @@ export default function TablaSop({ columnas = [], filas = [], ordenInicial = nul
     return [...filas].sort((a, b) => { const va = a.valores?.[orden.col], vb = b.valores?.[orden.col]; if (va == null && vb == null) return 0; if (va == null) return 1; if (vb == null) return -1; return (va - vb) * dir; });
   }, [filas, orden]);
   const tocar = (i) => setOrden((o) => (!o || o.col !== i ? { col: i, dir: 'desc' } : o.dir === 'desc' ? { col: i, dir: 'asc' } : null));
-  const th = { fontFamily: TYPO.fontDisplay, fontSize: 10, fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase', color: theme.textMuted, padding: '6px 4px', textAlign: 'right', whiteSpace: 'nowrap', cursor: 'pointer', userSelect: 'none' };
-  const td = { padding: '7px 4px', textAlign: 'right', fontFamily: MONO, fontSize: 12, fontVariantNumeric: 'tabular-nums', borderTop: `1px solid ${theme.border}`, whiteSpace: 'nowrap', color: theme.text };
+  const th = { fontFamily: TYPO.fontDisplay, fontSize: 11.5, fontWeight: 600, color: theme.textMuted, padding: '6px 4px', textAlign: 'right', whiteSpace: 'nowrap', cursor: 'pointer', userSelect: 'none' };
+  const td = { padding: '7px 4px', textAlign: 'right', fontFamily: MONO, fontSize: 12, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', color: theme.text };
   const COLOR_DIAS = { sinDato: theme.textMuted, agotado: theme.red, critico: theme.red, justo: theme.orange, sano: theme.text, sobre: theme.text };
   const colorDias = (f) => COLOR_DIAS[estadoCobertura(f.dias, PERFILES.sop, { agotado: f.dias != null && f.dias <= 0, soloNull: true })];
   return (

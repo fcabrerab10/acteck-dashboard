@@ -66,7 +66,7 @@ export default function FichaProducto({ raiz = false, listaInicial = null }) {
           {!listaValida && <div style={{ fontSize: 12.5, color: theme.orange, textAlign: 'center' }}>Elige una lista de precios para ver el precio y compartir.</div>}
           <BotonGrande primario icon={Share2} disabled={!puedeCompartir} onClick={onCompartir}>Compartir por WhatsApp</BotonGrande>
           <BotonGrande icon={Copy} disabled={!puedeCompartir} onClick={onCopiar}>Copiar texto</BotonGrande>
-          {puedeCompartir && <pre style={{ margin: '4px 0 0', padding: '12px 14px', background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, fontFamily: MONO, fontSize: 11.5, lineHeight: 1.5, color: theme.textMuted, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{texto}</pre>}
+          {puedeCompartir && <pre style={{ margin: '4px 0 0', padding: '12px 14px', background: theme.surface, border: 0, borderRadius: 12, fontFamily: MONO, fontSize: 11.5, lineHeight: 1.5, color: theme.textMuted, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{texto}</pre>}
         </div>
       )}
 
@@ -92,13 +92,13 @@ function TarjetaSku({ it, ean, lista, onQuitar, theme }) {
   const tono = tonoCobertura(it.cobertura, it.inventario);
   const dato = (k, v, sub, color) => (
     <div style={{ minWidth: 0 }}>
-      <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 9.5, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: theme.textMuted, whiteSpace: 'nowrap' }}>{k}</div>
+      <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 11.5, fontWeight: 600, color: theme.textMuted, whiteSpace: 'nowrap' }}>{k}</div>
       <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums', color: color || theme.text, lineHeight: 1.2, whiteSpace: 'nowrap' }}>{v}</div>
       {sub && <div style={{ fontSize: 10.5, color: theme.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sub}</div>}
     </div>
   );
   return (
-    <div style={{ margin: '0 16px 10px', borderRadius: 12, overflow: 'hidden', border: `1px solid ${theme.border}` }}>
+    <div style={{ margin: '0 16px 10px', borderRadius: 12, overflow: 'hidden', border: 0 }}>
       <FilaDeslizable acciones={[{ label: 'Quitar', icon: Trash2, color: theme.red, onClick: onQuitar }]}>
         <div style={{ padding: '12px 14px', background: theme.surface, fontFamily: TYPO.fontText }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>

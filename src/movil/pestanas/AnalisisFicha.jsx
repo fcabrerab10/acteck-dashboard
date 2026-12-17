@@ -48,7 +48,7 @@ export const nombreBonito = (s) => String(s || '').trim().toLowerCase().split(/\
 export function MiniLineas({ serie, fmt = moneyCompact, alto = 150, nombre = 'Monto' }) {
   const { theme } = useTheme();
   return (
-    <div style={{ margin: '0 16px', background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '10px 8px 4px' }}>
+    <div style={{ margin: '0 16px', background: theme.surface, border: 0, borderRadius: 12, padding: '10px 8px 4px' }}>
       <GraficaLineas compacto datos={serie.map((s) => ({ x: s.label, v: s.v }))} series={[{ key: 'v', label: nombre, tipo: 'principal' }]}
         formato={fmt} alto={alto} mesActivo={serie.findIndex((s) => s.actual)} cabecera />
     </div>
@@ -229,7 +229,7 @@ export default function AnalisisFicha({ codigo: codigoProp, clienteNombre, canal
 
       <HojaM abierto={compartiendo} onClose={() => setCompartiendo(false)} titulo="Compartir ficha" sub="Texto limpio · sin alertas, márgenes ni cartera" alto="70vh">
         <div style={{ padding: '0 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <pre style={{ margin: 0, padding: '12px 14px', background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, fontFamily: MONO, fontSize: 12, lineHeight: 1.5, color: theme.text, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{texto}</pre>
+          <pre style={{ margin: 0, padding: '12px 14px', background: theme.surface, border: 0, borderRadius: 12, fontFamily: MONO, fontSize: 12, lineHeight: 1.5, color: theme.text, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{texto}</pre>
           <BotonGrande primario icon={Share2} onClick={onCompartir}>Compartir por WhatsApp</BotonGrande>
           <BotonGrande icon={Copy} onClick={onCopiar}>Copiar texto</BotonGrande>
         </div>

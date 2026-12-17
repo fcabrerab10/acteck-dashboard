@@ -43,12 +43,12 @@ export default function KpiM({ eyebrow, big, bigColor, sub, pill, progress, onCl
     <div ref={raiz} onClick={onClick} role={onClick ? 'button' : undefined}
       onTouchStart={() => onClick && setDown(true)} onTouchEnd={() => setDown(false)} onTouchCancel={() => setDown(false)}
       style={{
-        background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 16, padding: '12px 14px', minWidth: 0, position: 'relative', boxShadow: elevation(theme, 'tarjeta'),
+        background: theme.surface, border: 0, borderRadius: 22, padding: '13px 14px', minWidth: 0, position: 'relative',
         fontFamily: TYPO.fontText, cursor: onClick ? 'pointer' : 'default',
         transform: down ? 'scale(0.97)' : 'scale(1)', transition: `transform ${DUR.tap}ms ${EASE}`, ...style,
       }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-        <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 9.5, textTransform: 'uppercase', letterSpacing: '0.08em', color: theme.textMuted, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{eyebrow}</span>
+        <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 11.5, color: theme.textMuted, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{eyebrow}</span>
         {pill && <Pill tone={pill.tone || 'gray'} size="xs">{pill.label}</Pill>}
         {!pill && onClick && <ChevronRight size={13} style={{ color: theme.textSubtle || theme.textMuted, flexShrink: 0 }} />}
       </div>

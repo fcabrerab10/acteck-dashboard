@@ -105,7 +105,7 @@ export function SopEmpresaVista({ res, serie, comprar, filas, categorias = [], s
         <div style={{ marginTop: 8 }}>
           <TablaSop columnas={COLS_DETALLE} filas={tabla} vacio="Ningún SKU con esos filtros." />
         </div>
-        {visibles.length > 80 && !todas && <button type="button" onClick={() => setTodas(true)} style={{ width: '100%', marginTop: 8, height: 40, borderRadius: 10, border: `1px solid ${theme.border}`, background: theme.surface, color: theme.accent, fontFamily: TYPO.fontText, fontSize: 13.5, fontWeight: 600, cursor: 'pointer' }}>Mostrar los {visibles.length}</button>}
+        {visibles.length > 80 && !todas && <button type="button" onClick={() => setTodas(true)} style={{ width: '100%', marginTop: 8, height: 40, borderRadius: 10, border: 0, background: theme.surface, color: theme.accent, fontFamily: TYPO.fontText, fontSize: 13.5, fontWeight: 600, cursor: 'pointer' }}>Mostrar los {visibles.length}</button>}
         <div style={{ fontSize: 11, color: theme.textMuted, marginTop: 8, lineHeight: 1.4 }}>Días = cobertura con la venta real de 3 meses · Venta/mes = demanda mensual del motor · Llega = en tránsito · Sug. = sugerido de compra. Toca un encabezado para ordenar y un SKU para abrirlo.</div>
       </div>
     </>
@@ -122,7 +122,7 @@ export function SopClientesVista({ res, sensible = false, puedeEditar = false, e
       <HeroM eyebrow="Forecast − inventario − tránsito" frase={fraseMisClientes(res, { sensible })} sub={sub || undefined} />
       <div style={{ padding: '0 16px', marginTop: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
         {res.porCliente.map((c) => (
-          <div key={c.key} role="button" onClick={() => onCliente?.(c.key)} style={{ background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '12px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
+          <div key={c.key} role="button" onClick={() => onCliente?.(c.key)} style={{ background: theme.surface, border: 0, borderRadius: 12, padding: '12px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
             <div style={{ minWidth: 0 }}>
               <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 15, fontWeight: 600, color: theme.text }}>{c.label}</div>
               <div style={{ fontSize: 11, color: theme.textMuted, marginTop: 3, fontVariantNumeric: 'tabular-nums' }}>{c.forecastPz > 0 ? `${pz(c.forecastPz)} forecast · ${c.skus} SKU${c.skus === 1 ? '' : 's'}` : 'sin forecast capturado'}</div>

@@ -47,7 +47,7 @@ export function CobranzaGlobalVista({ t, cls = [], vista = 'vencidas', onVista, 
       <TituloSeccionM style={{ margin: '18px 0 0', padding: '0 28px 6px' }} meta="toca un tramo para filtrar">Aging del vencido</TituloSeccionM>
       <CajaMonto style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: 6, padding: '0 16px' }}>
         {TRAMOS.map((tr) => { const b = t.aging[tr.id]; const on = tramo === tr.id; return (
-          <button key={tr.id} type="button" onClick={() => { onTramo?.(on ? null : tr.id); onVista?.('vencidas'); }} style={{ background: on ? theme.text : theme.surface, color: on ? theme.surface : theme.text, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '10px 4px', textAlign: 'center', cursor: 'pointer', fontFamily: TYPO.fontText }}>
+          <button key={tr.id} type="button" onClick={() => { onTramo?.(on ? null : tr.id); onVista?.('vencidas'); }} style={{ background: on ? theme.text : theme.surface, color: on ? theme.surface : theme.text, border: 0, borderRadius: 12, padding: '10px 4px', textAlign: 'center', cursor: 'pointer', fontFamily: TYPO.fontText }}>
             <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 15, fontWeight: 600, fontVariantNumeric: 'tabular-nums', color: on ? theme.surface : b.monto > 0 ? (tr.id === 'mas90' || tr.id === 'd61_90' ? theme.red : tr.id === 'd31_60' ? theme.orange : theme.text) : theme.textMuted }}>{b.monto > 0 ? <Monto v={b.monto} /> : '—'}</div>
             <div style={{ fontSize: 10, color: on ? theme.surface : theme.textMuted }}>{tr.label.replace(' días', ' d')}{b.n ? ` · ${b.n}` : ''}</div>
           </button>); })}

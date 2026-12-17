@@ -170,7 +170,7 @@ export function Pantalla({ fase = 'activa', cubierta = false, puedeVolver = fals
       <div aria-hidden style={{ position: 'absolute', inset: 0, background: '#000', opacity: cubierta && !arrastrando ? 0.08 : 0, transition: sinAnim ? 'none' : `opacity ${DUR.page}ms ${EASE}`, pointerEvents: 'none', zIndex: 3 }} />
       {onRefrescar && (
         <div aria-hidden style={{ position: 'absolute', top: `calc(${PADDING_SUPERIOR} + 2px)`, left: 0, right: 0, display: 'flex', justifyContent: 'center', pointerEvents: 'none', zIndex: 2, opacity: pull > 8 ? Math.min(1, pull / UMBRAL_REFRESCO) : 0, transform: `translateY(${Math.max(0, pull - 28)}px)`, transition: pull === 0 ? `opacity ${DUR.state}ms ${EASE}, transform ${DUR.content}ms ${EASE}` : 'none' }}>
-          <span style={{ width: 30, height: 30, borderRadius: 999, background: theme.surface, border: `1px solid ${theme.border}`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: pull >= UMBRAL_REFRESCO || refrescando ? theme.accent : theme.textMuted }}>
+          <span style={{ width: 30, height: 30, borderRadius: 999, background: theme.surface, border: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: pull >= UMBRAL_REFRESCO || refrescando ? theme.accent : theme.textMuted }}>
             <RefreshCw size={15} strokeWidth={2.2} style={{ transform: refrescando ? undefined : `rotate(${pull * 3}deg)`, animation: refrescando ? 'movilGiro 0.9s linear infinite' : 'none' }} />
           </span>
         </div>

@@ -155,7 +155,7 @@ export default function Inicio() {
       {/* Interruptor al modo tarjetas (las mismas de la web; se eligen y acomodan). Se recuerda en este dispositivo. */}
       {sensible && (
         <div style={{ padding: '18px 16px 0' }}>
-          <button type="button" onClick={() => ponerInicio('tarjetas')} style={{ width: '100%', minHeight: 46, borderRadius: 12, border: `1px solid ${theme.border}`, background: theme.surface, color: theme.text, fontFamily: TYPO.fontDisplay, fontSize: 14, fontWeight: 600, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
+          <button type="button" onClick={() => ponerInicio('tarjetas')} style={{ width: '100%', minHeight: 46, borderRadius: 12, border: 0, background: theme.surface, color: theme.text, fontFamily: TYPO.fontDisplay, fontSize: 14, fontWeight: 600, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, cursor: 'pointer' }}>
             <LayoutGrid size={16} />Ver Inicio en tarjetas
           </button>
         </div>

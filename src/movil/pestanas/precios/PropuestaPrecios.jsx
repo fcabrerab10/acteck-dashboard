@@ -61,8 +61,8 @@ export function PropuestaVista({ m, sensible = false, costoDe, ocupado = null, o
       </ListaAgrupada>
 
       <div style={{ margin: '14px 16px 0' }}>
-        <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 11, fontWeight: 600, letterSpacing: '0.07em', textTransform: 'uppercase', color: theme.textSubtle || theme.textMuted, padding: '0 12px 6px' }}>Texto de WhatsApp</div>
-        <pre style={{ margin: 0, padding: '12px 14px', background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, fontFamily: MONO, fontSize: 11.5, lineHeight: 1.5, color: theme.textMuted, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{texto}</pre>
+        <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 11.5, fontWeight: 600, color: theme.textSubtle || theme.textMuted, padding: '0 12px 6px' }}>Texto de WhatsApp</div>
+        <pre style={{ margin: 0, padding: '12px 14px', background: theme.surface, border: 0, borderRadius: 12, fontFamily: MONO, fontSize: 11.5, lineHeight: 1.5, color: theme.textMuted, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{texto}</pre>
       </div>
 
       <div style={{ padding: '14px 16px 0', display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>

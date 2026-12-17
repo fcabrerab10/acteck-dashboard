@@ -41,7 +41,7 @@ export default function CapturaM6({ abierto, onClose, personas, propietario, uid
           <div><span style={lbl(theme)}>Cliente</span>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {CLIENTES_AGENDA.filter((c) => c.key !== 'interno').slice(0, 8).map((c) => { const on = i.clientes.includes(c.key); return (
-                <button key={c.key} type="button" onClick={() => cap.toggleCliente(c.key)} aria-pressed={on} style={{ minHeight: 36, border: `1px solid ${on ? '#C77700' : theme.border}`, background: on ? 'rgba(255,159,10,0.16)' : theme.surface, color: on ? '#C77700' : theme.text, borderRadius: 999, padding: '0 12px', fontSize: 13, fontWeight: 600, fontFamily: TYPO.fontDisplay }}>{c.label}</button>); })}
+                <button key={c.key} type="button" onClick={() => cap.toggleCliente(c.key)} aria-pressed={on} style={{ minHeight: 36, border: `1px solid ${on ? '#C77700' : 'transparent'}`, background: on ? 'rgba(255,159,10,0.16)' : theme.surface, color: on ? '#C77700' : theme.text, borderRadius: 999, padding: '0 12px', fontSize: 13, fontWeight: 600, fontFamily: TYPO.fontDisplay }}>{c.label}</button>); })}
             </div>
           </div>
         </>}

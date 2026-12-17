@@ -15,7 +15,7 @@ export default function TituloGrande({ titulo, sub, derecha, style, seccion }) {
   return (
     <div style={{ padding: '6px 20px 10px', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, ...style }}>
       <div style={{ minWidth: 0 }}>
-        {verSeccion && <div data-seccion style={{ fontFamily: TYPO.fontDisplay, fontSize: 10.5, fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', lineHeight: '13px', height: 13, color: sec.color, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sec.grupo}</div>}
+        {verSeccion && <div data-seccion style={{ fontFamily: TYPO.fontDisplay, fontSize: 11.5, fontWeight: 700, lineHeight: '13px', height: 13, color: sec.color, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{String(sec.grupo)[0] + String(sec.grupo).slice(1).toLowerCase()}</div>}
         <h1 style={{ margin: 0, fontFamily: TYPO.fontDisplay, fontSize: 28, fontWeight: 600, letterSpacing: '-0.03em', lineHeight: 1.1, color: theme.text }}>{titulo}</h1>
         {sub != null && (
           <div style={{ marginTop: 5, fontFamily: TYPO.fontText, fontSize: 13, color: theme.textMuted, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>{sub}</div>

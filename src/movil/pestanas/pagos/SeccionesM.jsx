@@ -31,7 +31,7 @@ const CHIP_44 = { minHeight: 44, padding: '0 14px', fontSize: 13.5 }; // objetiv
 
 function Tarjeta({ children, style }) {
   const { theme } = useTheme();
-  return <div style={{ background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 16, padding: 14, fontFamily: TYPO.fontText, color: theme.text, minWidth: 0, ...style }}>{children}</div>;
+  return <div style={{ background: theme.surface, border: 0, borderRadius: 16, padding: 14, fontFamily: TYPO.fontText, color: theme.text, minWidth: 0, ...style }}>{children}</div>;
 }
 function Nota({ children, color, style }) {
   const { theme } = useTheme();
@@ -41,7 +41,7 @@ function Nota({ children, color, style }) {
 function BotonM({ children, onClick, primario, disabled, icon: Icon, style }) {
   const { theme } = useTheme();
   return (
-    <button type="button" disabled={disabled} onClick={onClick} style={{ minHeight: 44, padding: '0 14px', borderRadius: 12, border: primario ? 0 : `1px solid ${theme.border}`, background: primario ? theme.accent : theme.surface, color: primario ? '#fff' : theme.text, fontFamily: TYPO.fontDisplay, fontSize: 13.5, fontWeight: 600, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.5 : 1, ...style }}>
+    <button type="button" disabled={disabled} onClick={onClick} style={{ minHeight: 44, padding: '0 14px', borderRadius: 12, border: 0, background: primario ? theme.accent : theme.surface, color: primario ? '#fff' : theme.text, fontFamily: TYPO.fontDisplay, fontSize: 13.5, fontWeight: 600, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.5 : 1, ...style }}>
       {Icon && <Icon size={15} strokeWidth={2.4} />}{children}
     </button>
   );
@@ -70,7 +70,7 @@ function LineaPropuesta({ p, etiqueta, factor, existe, puedeEditar, onCrearPago,
   if (!p) return null;
   const explica = explicaPropuesta(p, { dinero: moneyCompact, pct: pctTxt });
   return (
-    <div style={{ paddingTop: 12, marginTop: 12, borderTop: `1px solid ${theme.border}` }}>
+    <div style={{ paddingTop: 12, marginTop: 12}}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
         <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 14, fontWeight: 600 }}>{etiqueta}</span>
         <span style={{ fontFamily: TYPO.fontRounded, fontSize: 19, fontWeight: 600, fontVariantNumeric: 'tabular-nums', color: p.aplica ? theme.text : theme.textMuted }}>{money(p.monto)}</span>
@@ -119,7 +119,7 @@ export function CalculoVista({ bloques = [], dinamica = null, anio, mes, meses =
             ? (
               <div style={{ marginTop: 8 }}>
                 {dinamica.calc.detalle.ganadores.map((g) => (
-                  <div key={g.posicion} style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, borderTop: `1px solid ${theme.border}` }}>
+                  <div key={g.posicion} style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44}}>
                     <b style={{ width: 22, fontFamily: TYPO.fontDisplay, fontSize: 14, color: theme.textMuted }}>{g.posicion}</b>
                     <span style={{ flex: 1, minWidth: 0 }}>
                       <span style={{ display: 'block', fontSize: 14, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{g.nombre}</span>
@@ -306,7 +306,7 @@ export function PagoManualVista({ f, clientes = [], onCampo, apoyo = null, carga
       <div><span style={L}>Notas</span><CampoM multiline value={f.notas} onChange={(v) => onCampo('notas', v)} placeholder="Opcional" /></div>
 
       {f.tipo === 'proteccion_precio' && (
-        <div style={{ border: `1px solid ${theme.border}`, borderRadius: 14, padding: 12 }}>
+        <div style={{ border: 0, borderRadius: 14, padding: 12 }}>
           <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 14, fontWeight: 600, color: theme.text }}>Apoyo de cálculo</div>
           <Nota style={{ margin: '3px 0 10px' }}>Inventario reportado por el cliente × la baja de su lista de precios. El monto final lo decides tú.</Nota>
           <BotonM icon={Calculator} disabled={cargandoApoyo} onClick={onApoyo} style={{ width: '100%' }}>{cargandoApoyo ? 'Calculando…' : 'Traer inventario del cliente'}</BotonM>
@@ -314,7 +314,7 @@ export function PagoManualVista({ f, clientes = [], onCampo, apoyo = null, carga
             <div style={{ marginTop: 10 }}>
               <Nota>{apoyo.inventario} SKU con existencia · {apoyo.filas.length} con baja de precio · apoyo {money(apoyo.total)}</Nota>
               {apoyo.filas.slice(0, 30).map((r) => (
-                <div key={r.sku} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '8px 0', borderTop: `1px solid ${theme.border}`, marginTop: 6 }}>
+                <div key={r.sku} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '8px 0', marginTop: 6 }}>
                   <span style={{ minWidth: 0 }}>
                     <span style={{ display: 'block', fontFamily: MONO, fontSize: 13, color: theme.text }}>{r.sku}</span>
                     <span style={{ fontSize: 12, color: theme.textMuted }}>{r.piezas} pz · {money(r.precio_anterior)} → {money(r.precio_nuevo)}</span>

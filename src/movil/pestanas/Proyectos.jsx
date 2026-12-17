@@ -252,7 +252,7 @@ function FichaProyecto({ abierto, proyecto, stock, arribos, puedeEditar, onCerra
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
                   <input type="number" min={0} defaultValue={l.piezas} inputMode="numeric"
                     onBlur={(e) => { const v = Math.round(Number(e.target.value)) || 0; if (v !== Number(l.piezas)) onPiezas?.(l, v); }}
-                    style={{ width: 74, height: 32, textAlign: 'right', borderRadius: 9, border: `1px solid ${theme.border}`, background: theme.surface, color: theme.text, fontFamily: MONO, fontSize: 14, padding: '0 8px' }} />
+                    style={{ width: 74, height: 32, textAlign: 'right', borderRadius: 9, border: 0, background: theme.surface, color: theme.text, fontFamily: MONO, fontSize: 14, padding: '0 8px' }} />
                   <button type="button" onClick={() => onQuitar?.(l)} aria-label="Quitar"
                     style={{ border: 0, background: 'transparent', color: theme.textMuted, padding: 4, cursor: 'pointer' }}><Trash2 size={15} /></button>
                 </span>
@@ -315,7 +315,7 @@ function FormNuevo({ abierto, horizonte, catalogoSkus, onCerrar, onCrear }) {
     <HojaM abierto={abierto} onClose={onCerrar} titulo="Nuevo proyecto" alto="90vh">
       <div style={{ padding: '0 16px', display: 'flex', flexDirection: 'column', gap: 14 }}>
         <input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Nombre del proyecto"
-          style={{ height: 44, borderRadius: 11, border: `1px solid ${theme.border}`, background: theme.surface, color: theme.text, fontFamily: TYPO.fontText, fontSize: 16, padding: '0 12px' }} />
+          style={{ height: 44, borderRadius: 11, border: 0, background: theme.surface, color: theme.text, fontFamily: TYPO.fontText, fontSize: 16, padding: '0 12px' }} />
 
         <div style={{ display: 'flex', gap: 6, overflowX: 'auto' }}>
           {CLIENTES.map((c) => (
@@ -336,7 +336,7 @@ function FormNuevo({ abierto, horizonte, catalogoSkus, onCerrar, onCrear }) {
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <div style={{ flex: 1 }}><CampoBusqueda value={busca} onChange={setBusca} placeholder="Buscar SKU" /></div>
           <input type="number" min={0} inputMode="numeric" value={piezas} onChange={(e) => setPiezas(e.target.value)} placeholder="pz"
-            style={{ width: 86, height: 38, textAlign: 'right', borderRadius: 11, border: `1px solid ${theme.border}`, background: theme.surface, color: theme.text, fontFamily: MONO, fontSize: 16, padding: '0 10px' }} />
+            style={{ width: 86, height: 38, textAlign: 'right', borderRadius: 11, border: 0, background: theme.surface, color: theme.text, fontFamily: MONO, fontSize: 16, padding: '0 10px' }} />
         </div>
 
         {sugerencias.length > 0 && (

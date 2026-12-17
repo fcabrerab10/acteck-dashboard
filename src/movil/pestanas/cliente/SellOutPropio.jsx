@@ -38,8 +38,8 @@ function TablaSkuInv({ columnas, filas, unidad, onSku }) {
   const [orden, setOrden] = useState({ col: null, dir: 'desc' });   // sin columna = orden del roadmap (como llegan)
   const lista = useMemo(() => { if (orden.col == null) return filas; const dir = orden.dir === 'asc' ? 1 : -1; return [...filas].sort((a, b) => (N(a.valores[orden.col]) - N(b.valores[orden.col])) * dir); }, [filas, orden]);
   const f = (i, v) => (i === 4 ? int(v) : i === 3 ? moneyCompact(v) : unidad === 'piezas' ? int(v) : moneyCompact(v));
-  const th = { fontFamily: TYPO.fontDisplay, fontSize: 10, fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase', padding: '6px 3px', textAlign: 'right', whiteSpace: 'nowrap', cursor: 'pointer', userSelect: 'none' };
-  const td = { padding: '7px 3px', textAlign: 'right', fontFamily: MONO, fontSize: 11.5, fontVariantNumeric: 'tabular-nums', borderTop: `1px solid ${theme.border}`, whiteSpace: 'nowrap' };
+  const th = { fontFamily: TYPO.fontDisplay, fontSize: 11.5, fontWeight: 600, padding: '6px 3px', textAlign: 'right', whiteSpace: 'nowrap', cursor: 'pointer', userSelect: 'none' };
+  const td = { padding: '7px 3px', textAlign: 'right', fontFamily: MONO, fontSize: 11.5, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' };
   return (
     <div style={{ background: theme.surface, borderRadius: 14, padding: '4px 10px 6px', overflowX: 'auto' }}>
       <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
@@ -141,7 +141,7 @@ export function SellOutPropioVista({ ck, nombre, fila, bloques = [], anio, mes, 
         <CampoBusqueda value={q} onChange={setQ} placeholder="SKU, marca, categoría, pulgadas…" />
         <ChipsEntendido chips={interp.chips} onQuitar={(c) => setQ(quitarChip(q, c, { categorias }))} />
         <div style={{ marginTop: 8 }}>{cargando.skus ? <Skeleton h={160} r={14} /> : <TablaSkuInv columnas={colsSkuInv(anio, mes)} filas={visibles} unidad={unidad} onSku={onSku} />}</div>
-        {!verMas && filas.length > 60 && <button type="button" onClick={() => setVerMas(true)} style={{ width: '100%', marginTop: 8, height: 40, borderRadius: 10, border: `1px solid ${theme.border}`, background: theme.surface, color: theme.accent, fontFamily: TYPO.fontText, fontSize: 13.5, fontWeight: 600, cursor: 'pointer' }}>Mostrar los {filas.length}</button>}
+        {!verMas && filas.length > 60 && <button type="button" onClick={() => setVerMas(true)} style={{ width: '100%', marginTop: 8, height: 40, borderRadius: 10, border: 0, background: theme.surface, color: theme.accent, fontFamily: TYPO.fontText, fontSize: 13.5, fontWeight: 600, cursor: 'pointer' }}>Mostrar los {filas.length}</button>}
         <div style={{ fontSize: 11, color: theme.textMuted, marginTop: 8, lineHeight: 1.4 }}>Inv = última foto de inventario que reportó {nombre} ($ y piezas, con semanas al ritmo de 3 meses). Toca un encabezado para ordenar y un SKU para abrirlo.</div>
       </div>
 

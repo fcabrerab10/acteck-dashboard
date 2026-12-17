@@ -107,7 +107,7 @@ function Captura({ cfg, personas, reuniones, hoy, onClose, onGuardado, onAbrirMi
       <div style={{ position: 'relative', background: dark ? 'rgba(255,255,255,0.06)' : 'rgba(120,120,128,0.10)', borderRadius: 12 }}>
         <div aria-hidden style={{ position: 'absolute', inset: 0, padding: '10px 12px', border: '1px solid transparent', fontSize: 16, lineHeight: 1.4, color: theme.text, whiteSpace: 'pre-wrap', wordBreak: 'break-word', pointerEvents: 'none', fontFamily: TYPO.fontText, overflow: 'hidden' }}>{texto ? resaltado : <span style={{ color: theme.textSubtle || theme.textMuted }}>{tipo === 'punto' ? 'Punto… #cliente @persona /categoría, fecha' : 'Mandar muestras a @karolina #pcel el viernes'}</span>}{texto.endsWith('\n') ? ' ' : ''}</div>
         <CampoM multiline inputRef={inputRef} value={texto} onChange={setTexto} onEnter={guardar} placeholder={tipo === 'punto' ? 'Punto… #cliente @persona /categoría, fecha' : 'Mandar muestras a @karolina #pcel el viernes'} autoCapitalize="sentences" autoCorrect="on" spellCheck={false}
-          style={{ background: 'transparent', color: 'transparent', caretColor: theme.text, border: `1px solid ${theme.border}`, minHeight: 74, position: 'relative' }} />
+          style={{ background: 'rgba(120,120,128,0.12)', color: 'rgba(120,120,128,0.12)', caretColor: theme.text, border: 0, minHeight: 74, position: 'relative' }} />
       </div>
 
       {/* Chips: lo entendido */}
@@ -140,7 +140,7 @@ function Captura({ cfg, personas, reuniones, hoy, onClose, onGuardado, onAbrirMi
             {candidatas.map((r) => {
               const on = r.id === reunionId; const f = new Date(r.fecha);
               return (
-                <button key={r.id} type="button" onClick={() => setReunionId(r.id)} style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', minHeight: 44, padding: '6px 12px', borderRadius: 12, border: `1px solid ${on ? theme.accent : theme.border}`, background: on ? (theme.accentBg || 'rgba(0,122,255,0.08)') : theme.surface, color: theme.text, fontFamily: TYPO.fontText, fontSize: 14, textAlign: 'left', cursor: 'pointer' }}>
+                <button key={r.id} type="button" onClick={() => setReunionId(r.id)} style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', minHeight: 44, padding: '6px 12px', borderRadius: 12, border: `1px solid ${on ? theme.accent : 'transparent'}`, background: on ? (theme.accentBg || 'rgba(0,122,255,0.08)') : theme.surface, color: theme.text, fontFamily: TYPO.fontText, fontSize: 14, textAlign: 'left', cursor: 'pointer' }}>
                   <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{nombreClienteAgenda(r.cliente_key)} · {r.titulo}</span>
                   <span style={{ fontSize: 12, color: theme.textMuted, whiteSpace: 'nowrap' }}>{cuando(isoDia(f), hoy)} {fmtHora(f)}</span>
                   {on && <Check size={16} color={theme.accent} />}
@@ -160,7 +160,7 @@ function Captura({ cfg, personas, reuniones, hoy, onClose, onGuardado, onAbrirMi
         </div>
       )}
       {item?.reunion_id && onAbrirMinuta && (
-        <button type="button" onClick={() => { onClose?.(); onAbrirMinuta(item.reunion_id); }} style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', minHeight: 44, padding: '0 12px', borderRadius: 12, border: `1px solid ${theme.border}`, background: theme.surface, color: theme.text, fontFamily: TYPO.fontText, fontSize: 14, cursor: 'pointer', textAlign: 'left' }}>
+        <button type="button" onClick={() => { onClose?.(); onAbrirMinuta(item.reunion_id); }} style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', minHeight: 44, padding: '0 12px', borderRadius: 12, border: 0, background: theme.surface, color: theme.text, fontFamily: TYPO.fontText, fontSize: 14, cursor: 'pointer', textAlign: 'left' }}>
           <span style={{ flex: 1 }}>Reunión · {reuniones.find((r) => r.id === item.reunion_id)?.titulo || 'ver minuta'}</span><ChevronRight size={16} color={theme.textMuted} />
         </button>
       )}

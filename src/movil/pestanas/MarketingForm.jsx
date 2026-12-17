@@ -68,7 +68,7 @@ function Campo({ label, children }) {
   const { theme } = useTheme();
   return (
     <label style={{ display: 'flex', flexDirection: 'column', gap: 5, minWidth: 0 }}>
-      <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.08em', color: theme.textMuted, fontWeight: 600 }}>{label}</span>
+      <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 11.5, color: theme.textMuted, fontWeight: 600 }}>{label}</span>
       {children}
     </label>
   );
@@ -88,7 +88,7 @@ export default function MarketingForm({ clienteKey, actividad = null, fechaInici
 
   const dark = theme.mode === 'dark';
   const input = useMemo(() => ({
-    height: 44, padding: '0 12px', border: `1px solid ${theme.border}`, borderRadius: 11, fontSize: 16, width: '100%', boxSizing: 'border-box',
+    height: 44, padding: '0 12px', border: 0, borderRadius: 11, fontSize: 16, width: '100%', boxSizing: 'border-box',
     background: dark ? 'rgba(255,255,255,0.06)' : theme.surface, color: theme.text, fontFamily: TYPO.fontText, outline: 'none', WebkitAppearance: 'none',
   }), [theme, dark]);
   const num = { ...input, fontFamily: TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums', textAlign: 'right' };
@@ -175,7 +175,7 @@ export default function MarketingForm({ clienteKey, actividad = null, fechaInici
         <div style={{ background: `${tm.color}14`, border: `1px solid ${tm.color}44`, padding: '10px 12px', borderRadius: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
             <tm.Icon size={13} strokeWidth={2} style={{ color: tm.color }} />
-            <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.07em', color: tm.color, fontWeight: 700 }}>Métricas · {tm.label}</span>
+            <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 11.5, color: tm.color, fontWeight: 700 }}>Métricas · {tm.label}</span>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
             {tm.metricas.map((m) => (

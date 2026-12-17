@@ -22,7 +22,7 @@ const TAM_TXT = { g: 'grande', m: 'mediana', c: 'chica' };
 function BotonCab({ children, primario, onClick, icon: Icon }) {
   const { theme } = useTheme();
   return (
-    <button type="button" onClick={onClick} style={{ minHeight: 44, padding: '0 14px', borderRadius: 999, border: primario ? 0 : `1px solid ${theme.border}`, background: primario ? theme.accent : theme.surface, color: primario ? '#fff' : theme.text, fontFamily: TYPO.fontDisplay, fontSize: 13.5, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+    <button type="button" onClick={onClick} style={{ minHeight: 44, padding: '0 14px', borderRadius: 999, border: 0, background: primario ? theme.accent : theme.surface, color: primario ? '#fff' : theme.text, fontFamily: TYPO.fontDisplay, fontSize: 13.5, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer', whiteSpace: 'nowrap' }}>
       {Icon && <Icon size={15} strokeWidth={2.4} />}{children}
     </button>
   );
@@ -41,7 +41,7 @@ function Tarjeta({ t, n, editando, mio, transform, refEl, onBajar, onTocar, onQu
       style={{
         gridColumn: t.tam === 'c' ? 'span 1' : 'span 2', gridRow: t.tam === 'g' ? 'span 2' : 'span 1', minWidth: 0, position: 'relative',
         backgroundColor: bg, backgroundImage: inv ? `radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, ${bg} 86%, #8A90A8), ${bg} 62%)` : 'none', color: fg,
-        border: inv ? 0 : `1px solid ${theme.border}`, borderRadius: 18, padding: 14, boxShadow: mio ? elevation(theme, 'flotante') : elevation(theme, 'tarjeta'),
+        border: 0, borderRadius: 18, padding: 14, boxShadow: mio ? elevation(theme, 'flotante') : elevation(theme, 'tarjeta'),
         display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8, cursor: t.pagina && !editando ? 'pointer' : 'default',
         userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', touchAction: editando ? 'none' : 'manipulation', fontFamily: TYPO.fontText,
         transform, zIndex: mio ? 5 : 1, opacity: mio ? 0.96 : 1,
@@ -49,7 +49,7 @@ function Tarjeta({ t, n, editando, mio, transform, refEl, onBajar, onTocar, onQu
         transition: 'box-shadow 160ms, opacity 160ms',
       }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, minWidth: 0 }}>
-        <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 10, fontWeight: 600, letterSpacing: '0.07em', textTransform: 'uppercase', color: mut, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{t.eyebrow}</span>
+        <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 11.5, fontWeight: 600, color: mut, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{t.eyebrow}</span>
         {!editando && t.pill && t.tam !== 'c' && <Pill tone={t.pill.tone} size="xs">{t.pill.l}</Pill>}
       </div>
       {t.lista ? (
@@ -75,7 +75,7 @@ function Tarjeta({ t, n, editando, mio, transform, refEl, onBajar, onTocar, onQu
         // El círculo mide 28 px pero el área que recibe el dedo es de 44 × 44.
         <button type="button" aria-label={`Quitar ${t.label}`} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); onQuitar?.(t.id); }}
           style={{ position: 'absolute', top: -14, left: -14, width: 44, height: 44, border: 0, background: 'transparent', padding: 0, display: 'grid', placeItems: 'center', cursor: 'pointer' }}>
-          <span style={{ width: 28, height: 28, borderRadius: 999, border: `1px solid ${theme.border}`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: theme.mode === 'dark' ? '#3A3A3C' : '#E5E5EA', color: theme.text, boxShadow: elevation(theme, 'hover') }}><Minus size={16} strokeWidth={2.6} /></span>
+          <span style={{ width: 28, height: 28, borderRadius: 999, border: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: theme.mode === 'dark' ? '#3A3A3C' : '#E5E5EA', color: theme.text, boxShadow: elevation(theme, 'hover') }}><Minus size={16} strokeWidth={2.6} /></span>
         </button>
       )}
     </div>

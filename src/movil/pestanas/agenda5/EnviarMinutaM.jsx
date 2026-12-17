@@ -47,7 +47,7 @@ export default function EnviarMinutaM({ abierto, onClose, reunion }) {
           </div>
           <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
             <input value={nuevo} onChange={(e) => setNuevo(e.target.value)} placeholder="Nombre <correo@cliente.com>" inputMode="email" autoCapitalize="none" style={{ ...campo, flex: 1 }} />
-            <button type="button" onClick={agregar} aria-label="Agregar contacto" style={{ width: 42, borderRadius: 10, border: `1px solid ${theme.border}`, background: theme.surface, color: theme.text, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Plus size={16} /></button>
+            <button type="button" onClick={agregar} aria-label="Agregar contacto" style={{ width: 42, borderRadius: 10, border: 0, background: theme.surface, color: theme.text, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Plus size={16} /></button>
           </div>
           {delCliente.some((c) => sel.has(c.email)) && <div style={{ marginTop: 6, fontSize: 11.5, color: theme.textMuted }}>Quitar de la lista: {delCliente.filter((c) => sel.has(c.email)).map((c) => <button key={c.id} type="button" onClick={() => borrarContacto(c.id).then(() => toggle(c.email)).catch((e) => toast.error(e.message))} style={{ border: 0, background: 'transparent', color: theme.textMuted, fontFamily: 'inherit', fontSize: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 2, padding: '0 4px' }}><X size={10} />{c.nombre || c.email}</button>)}</div>}
         </div>

@@ -136,7 +136,7 @@ export function EquipoVista({ hoy, hoyIso, internos, externos, internosOrden, ex
           <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 13, fontWeight: 600, letterSpacing: '-0.01em', color: theme.text }}>Actividad por día · 4 semanas</span>
           <span style={{ fontSize: 11, color: theme.textMuted }}>arrastra para leer</span>
         </div>
-        <div style={{ background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '8px 6px 6px' }}>
+        <div style={{ background: theme.surface, border: 0, borderRadius: 12, padding: '8px 6px 6px' }}>
           <GraficaScrub alto={150} datos={serie} etiqueta={etiquetaDia}
             series={[{ key: 'personas', label: 'Personas activas', color: theme.accent, area: true }, { key: 'horas', label: 'Horas activas', color: theme.purple || '#AF52DE' }]}
             formato={(n) => String(n)}

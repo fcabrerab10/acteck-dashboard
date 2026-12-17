@@ -73,7 +73,7 @@ export default function HojaM({ abierto, onClose, titulo, sub, alto = '78vh', ac
           background: `var(--vidrio-bg, ${dark ? 'rgba(28,28,30,0.97)' : theme.bg})`,
           backdropFilter: 'var(--vidrio-blur, none)', WebkitBackdropFilter: 'var(--vidrio-blur, none)',
           color: theme.text, fontFamily: TYPO.fontText,
-          borderRadius: '18px 18px 0 0', border: `var(--vidrio-border, ${bordeFlotante(theme)})`, borderBottom: 0,
+          borderRadius: '28px 28px 0 0', border: `var(--vidrio-border, 0px solid transparent)`, borderBottom: 0,
           boxShadow: `var(--vidrio-shine, 0 0 0 0 rgba(0,0,0,0)), ${elevation(theme, 'flotante')}`,
           transform: visible ? `translateY(${dy}px)` : 'translateY(100%)',
           transition: anim ? `transform ${DUR.page}ms ${EASE}` : 'none',

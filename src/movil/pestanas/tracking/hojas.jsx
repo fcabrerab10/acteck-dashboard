@@ -45,8 +45,8 @@ function FacturasPreviewM({ folios, erpFacturas, onUsarComoPedido }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 10 }}>
       {filas.map(({ folio, f }) => (
-        <div key={folio} style={{ border: `1px solid ${theme.border}`, borderRadius: 12, overflow: 'hidden', background: theme.surface }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '9px 12px', borderBottom: f ? `1px solid ${theme.border}` : 0 }}>
+        <div key={folio} style={{ border: 0, borderRadius: 12, overflow: 'hidden', background: theme.surface }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '9px 12px'}}>
             <span style={{ fontFamily: MONO, fontWeight: 600, fontSize: 13 }}>{folio}</span>
             {f ? <>
               <Pill tone="green" size="xs">ERP</Pill>
@@ -58,7 +58,7 @@ function FacturasPreviewM({ folios, erpFacturas, onUsarComoPedido }) {
             <>
               <div style={{ maxHeight: 190, overflowY: 'auto' }}>
                 {(f.partidas || []).map((p, i) => (
-                  <div key={p.sku} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 12px', borderTop: i ? `1px solid ${theme.border}` : 0, fontSize: 12.5 }}>
+                  <div key={p.sku} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 12px', fontSize: 12.5 }}>
                     <span style={{ fontFamily: MONO, fontWeight: 600, minWidth: 84 }}>{p.sku}</span>
                     <span style={{ flex: 1, minWidth: 0, color: theme.textMuted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.descripcion}</span>
                     <span style={{ fontFamily: MONO, textAlign: 'right' }}>{fmtInt(p.piezas)} pz</span>
@@ -181,9 +181,9 @@ export function HojaOC({ abierto, onClose, modo = 'nueva', oc = null, cotizacion
                 <CampoF label="SKUs del pedido" sub={skus.length ? `${skus.length} SKU · ${fmtInt(totalPz)} pz` : 'busca en el roadmap o dicta'}>
                   <BuscadorSkuM roadmap={roadmap} onElegir={addSku} />
                   {skus.length > 0 && (
-                    <div style={{ marginTop: 10, border: `1px solid ${theme.border}`, borderRadius: 12, overflow: 'hidden', background: theme.surface }}>
+                    <div style={{ marginTop: 10, border: 0, borderRadius: 12, overflow: 'hidden', background: theme.surface }}>
                       {skus.map((s, i) => (
-                        <div key={s.sku} style={{ padding: '9px 12px', borderTop: i ? `1px solid ${theme.border}` : 0 }}>
+                        <div key={s.sku} style={{ padding: '9px 12px'}}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                             <span style={{ fontFamily: MONO, fontWeight: 600, fontSize: 13 }}>{s.sku}</span>
                             <span style={{ flex: 1, minWidth: 0, fontSize: 12, color: theme.textMuted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.descripcion}</span>

@@ -73,7 +73,7 @@ export function FrenteVista({ nombre, anio, mes, rank, rankPrev, peso, oport, in
       {cf && (
         <>
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', padding: '18px 28px 6px' }}>
-            <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 11, fontWeight: 600, letterSpacing: '0.07em', textTransform: 'uppercase', color: theme.textSubtle || theme.textMuted }}>Clientes finales</span>
+            <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 11.5, fontWeight: 600, color: theme.textSubtle || theme.textMuted }}>Clientes finales</span>
             <span style={{ fontSize: 11, color: theme.textMuted }}>{mesL.toLowerCase()} · vs 6 meses atrás</span>
           </div>
           <KpiGrid>

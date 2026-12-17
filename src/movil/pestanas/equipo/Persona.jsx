@@ -154,7 +154,7 @@ function Semana({ tele, acc, hoy }) {
           <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 13, fontWeight: 600, letterSpacing: '-0.01em', color: theme.text }}>Semana</span>
           <span style={sub}>entradas por día</span>
         </div>
-        <div style={{ background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '12px 10px 10px' }}>
+        <div style={{ background: theme.surface, border: 0, borderRadius: 12, padding: '12px 10px 10px' }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4, textAlign: 'center' }}>
             {semana.map((d) => (
               <div key={d.dia} style={{ opacity: d.futuro ? 0.45 : 1 }}>
@@ -174,7 +174,7 @@ function Semana({ tele, acc, hoy }) {
           <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 13, fontWeight: 600, letterSpacing: '-0.01em', color: theme.text }}>Día por día</span>
           <span style={sub}>últimos 7 días</span>
         </div>
-        <div style={{ background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, overflow: 'hidden' }}>
+        <div style={{ background: theme.surface, border: 0, borderRadius: 12, overflow: 'hidden' }}>
           {dias.map((d, i) => {
             const ses = sesPorDia.get(d) || [];
             const accs = accPorDia.get(d) || [];
@@ -184,7 +184,7 @@ function Semana({ tele, acc, hoy }) {
               ...accs.map((a) => ({ ts: a.ts, tipo: 'accion', a })),
             ].sort((x, y) => String(y.ts).localeCompare(String(x.ts)));
             return (
-              <div key={d} style={{ padding: '9px 12px', borderTop: i === 0 ? 0 : `1px solid ${theme.border}`, opacity: d < semIso ? 0.75 : 1 }}>
+              <div key={d} style={{ padding: '9px 12px', opacity: d < semIso ? 0.75 : 1 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
                   <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 13, fontWeight: 600, letterSpacing: '-0.01em', color: vacio ? theme.textMuted : theme.text, textTransform: 'capitalize' }}>
                     {fmtDiaLargo(d)}{d === hoyIso ? ' · hoy' : ''}

@@ -31,7 +31,7 @@ const mxn = (n) => `$${Math.round(N(n)).toLocaleString('es-MX')}`;
 
 function Campo({ label, children }) {
   const { theme } = useTheme();
-  return <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '8px 0', borderTop: `1px solid ${theme.border}` }}><span style={{ fontSize: 13, color: theme.textMuted }}>{label}</span>{children}</div>;
+  return <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '8px 0'}}><span style={{ fontSize: 13, color: theme.textMuted }}>{label}</span>{children}</div>;
 }
 function Entrada({ value, onChange, sufijo, ancho = 86, placeholder }) {
   const { theme } = useTheme();
@@ -57,7 +57,7 @@ export function PagosPropioVista({ nombre, anio, mes, r, rebate, apoyos, fondo, 
       <TituloSeccionM style={{ margin: '18px 0 0', padding: '0 28px 6px' }} meta="toca una etapa para filtrar">Flujo del mes</TituloSeccionM>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0,1fr))', gap: 4, padding: '0 16px' }}>
         {r.flujo.map((e) => { const on = filtro === e.id; return (
-          <button key={e.id} type="button" onClick={() => onFiltro?.(on ? null : e.id)} style={{ background: on ? theme.text : theme.surface, color: on ? theme.surface : theme.text, border: `1px solid ${theme.border}`, borderRadius: 10, padding: '8px 2px', textAlign: 'center', cursor: 'pointer', fontFamily: TYPO.fontText }}>
+          <button key={e.id} type="button" onClick={() => onFiltro?.(on ? null : e.id)} style={{ background: on ? theme.text : theme.surface, color: on ? theme.surface : theme.text, border: 0, borderRadius: 10, padding: '8px 2px', textAlign: 'center', cursor: 'pointer', fontFamily: TYPO.fontText }}>
             <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 15, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{e.n}</div>
             <div style={{ fontSize: 9.5, color: on ? theme.surface : theme.textMuted, lineHeight: 1.2 }}>{e.label}</div>
           </button>); })}
@@ -139,7 +139,7 @@ export function HojaApoyoM({ abierto, onClose, ck, nombre, anio, mes, perfil, pr
       <ListaAgrupada titulo="Productos" meta={productos.length ? `${productos.length} · ${mxn(calc.total)}` : undefined} style={{ marginTop: 12 }} pie="Piezas = las que tiene en piso (puedes cambiarlas). Apoyo por pieza = lo que se le reconoce; su nuevo costo = factura − apoyo.">
         {!productos.length && <Fila titulo="Busca el SKU al que quieres dar apoyo" chevron={false} />}
         {productos.map((p) => { const l = calc.lineas.find((x) => x.sku === p.sku) || p; return (
-          <div key={p.sku} style={{ padding: '10px 12px', borderTop: `1px solid ${theme.border}` }}>
+          <div key={p.sku} style={{ padding: '10px 12px'}}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}><div style={{ minWidth: 0 }}><div style={{ fontFamily: TYPO.fontDisplay, fontWeight: 600, fontSize: 14 }}>{p.sku}</div><div style={{ fontSize: 11.5, color: theme.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.descripcion || '—'}{p.cargando ? ' · cargando…' : p.precio_factura ? ` · factura ${mxn(p.precio_factura)}` : ' · sin factura reciente'}{p.inv_restante != null ? ` · ${int(p.inv_restante)} pz en piso` : ''}</div></div><button type="button" onClick={() => setProductos((prev) => prev.filter((x) => x.sku !== p.sku))} aria-label="Quitar" style={{ border: 0, background: 'transparent', color: theme.textMuted, cursor: 'pointer' }}><Trash2 size={15} /></button></div>
             <Campo label="Piezas"><CampoCantidad value={N(p.piezas)} onChange={(v) => editar(p.sku, { piezas: v })} paso={10} ancho={130} /></Campo>
             <Campo label="Apoyo por pieza"><Entrada value={p.apoyo_pz ?? ''} onChange={(v) => editar(p.sku, { apoyo_pz: v })} sufijo="$" placeholder="0" /></Campo>

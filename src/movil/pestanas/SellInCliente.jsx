@@ -73,7 +73,7 @@ export function SelectorMes({ valor, onChange, anioActual, mesActual, disponible
   return (
     <>
       <button type="button" onClick={() => setAbierto(true)}
-        style={{ display: 'inline-flex', alignItems: 'center', gap: 4, height: 32, padding: '0 10px 0 12px', borderRadius: 9, border: `1px solid ${theme.border}`, background: theme.surface, color: theme.text, fontFamily: TYPO.fontDisplay, fontSize: 13, fontWeight: 600, letterSpacing: '-0.01em', cursor: 'pointer', flexShrink: 0 }}>
+        style={{ display: 'inline-flex', alignItems: 'center', gap: 4, height: 32, padding: '0 10px 0 12px', borderRadius: 9, border: 0, background: theme.surface, color: theme.text, fontFamily: TYPO.fontDisplay, fontSize: 13, fontWeight: 600, letterSpacing: '-0.01em', cursor: 'pointer', flexShrink: 0 }}>
         {MESES[valor.mes - 1]} {valor.anio}<ChevronDown size={14} style={{ color: theme.textMuted }} />
       </button>
       <HojaM abierto={abierto} onClose={() => setAbierto(false)} titulo="Mes" sub="Año en curso y anterior" alto="70vh">
@@ -292,7 +292,7 @@ export default function SellInCliente({ clienteKey, nombre }) {
 
             {heatFilas.clientes.length > 0 && (
               <>
-                <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 11, fontWeight: 600, letterSpacing: '0.07em', textTransform: 'uppercase', color: theme.textSubtle || theme.textMuted, padding: '4px 4px 6px' }}>
+                <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 11.5, fontWeight: 600, color: theme.textSubtle || theme.textMuted, padding: '4px 4px 6px' }}>
                   Clientes finales {heat.a}
                 </div>
                 <TablaAnual columnas={MESES} filas={heatFilas.clientes} fmt={fmtSku} etiquetaFilas={`${heatFilas.clientes.length} clientes`} totalLabel="Total" />
@@ -309,7 +309,7 @@ export default function SellInCliente({ clienteKey, nombre }) {
 
       <HojaM abierto={compartiendo} onClose={() => setCompartiendo(false)} titulo="Compartir avance" sub={`${nombre} · ${MESES[sel.mes - 1]} ${sel.anio} · sin pagos ni márgenes`} alto="70vh">
         <div style={{ padding: '0 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <pre style={{ margin: 0, padding: '12px 14px', background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, fontFamily: MONO, fontSize: 12, lineHeight: 1.5, color: theme.text, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{textoCompartir}</pre>
+          <pre style={{ margin: 0, padding: '12px 14px', background: theme.surface, border: 0, borderRadius: 12, fontFamily: MONO, fontSize: 12, lineHeight: 1.5, color: theme.text, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{textoCompartir}</pre>
           <BotonGrande primario icon={Share2} onClick={onCompartir}>Compartir por WhatsApp</BotonGrande>
           <BotonGrande icon={Copy} onClick={onCopiar}>Copiar texto</BotonGrande>
         </div>

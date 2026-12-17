@@ -63,7 +63,7 @@ export function EditorSku({ sku, descripcion, ventana, meses, onMeses, justifica
       </div>
       <div style={{ fontSize: 11.5, color: theme.textMuted, marginTop: 8, fontVariantNumeric: 'tabular-nums' }}>Total {int(total)} pz en {ventana.filter((m) => N(meses[m.key]) > 0).length} mes{ventana.filter((m) => N(meses[m.key]) > 0).length === 1 ? '' : 'es'}</div>
       <div style={{ marginTop: 10 }}>
-        <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 10.5, letterSpacing: '0.07em', textTransform: 'uppercase', color: faltaJust ? theme.orange : theme.textMuted, fontWeight: 600, marginBottom: 6 }}>Justificación · mínimo {MIN_JUSTIFICACION} caracteres</div>
+        <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 11.5, color: faltaJust ? theme.orange : theme.textMuted, fontWeight: 600, marginBottom: 6 }}>Justificación · mínimo {MIN_JUSTIFICACION} caracteres</div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
           <div style={{ flex: 1 }}><CampoM value={justificacion || ''} onChange={onJustificacion} multiline placeholder="Por qué va a consumir estas piezas…" /></div>
           <BotonMic onTexto={(t) => onJustificacion(`${justificacion ? `${justificacion} ` : ''}${t}`)} size={40} />

@@ -264,7 +264,7 @@ export function GuiameM({ abierto, onClose, d, propietario, hoy, puedeEditar, ab
           <>
             {s.actual && s.actual.tipo !== 'tarea' && <div style={{ fontSize: 12.5, color: theme.textMuted }}>Ahora estás en <b style={{ color: theme.text }}>{s.actual.titulo}</b> hasta las {hhmm(s.actual.fin)}. Lo siguiente:</div>}
             <div onClick={() => abrirItem(it)} style={{ background: theme.surfaceInverse || theme.text, color: theme.textOnInverse || theme.bg, borderRadius: 16, padding: '18px 18px 16px', cursor: 'pointer', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 6 }}>
-              {h.deAyer.some((x) => x.id === it.id) && <span style={{ fontSize: 11, fontWeight: 700, color: '#FF453A', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Vencido</span>}
+              {h.deAyer.some((x) => x.id === it.id) && <span style={{ fontSize: 11.5, fontWeight: 700, color: '#FF453A' }}>Vencido</span>}
               <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.2 }}>{it.titulo}</div>
               <div style={{ fontSize: 13, opacity: 0.7 }}>{[it.hora ? `a las ${it.hora}` : null, it.duracion_min ? fmtMin(it.duracion_min) : 'sin estimado', it.cliente_key && it.cliente_key !== 'interno' ? nombreClienteAgenda(it.cliente_key) : null, it.prioridad === 'alta' ? 'prioridad alta' : null].filter(Boolean).join(' · ')}</div>
               {it.notas && <div style={{ fontSize: 12.5, opacity: 0.8, marginTop: 4, whiteSpace: 'pre-wrap', maxHeight: 72, overflow: 'hidden' }}>{it.notas}</div>}
@@ -334,13 +334,13 @@ function MasM({ d, uid, propietario, puedeEditar, hoy, verEquipo = false }) {
   const [energia, setEnergia] = useState(reg.energia || null);
   const [checkin, setCheckin] = useState(() => d.checkins.find((c) => c.usuario === uid && c.fecha === hoyIso && c.tipo === 'dia')?.respuesta || '');
   const cerrar = () => guardarRegistroDia(propietario, hoyIso, { reflexion, energia, min_planeados: h.minTareas, min_reales: h.minReales, cerrado_at: new Date().toISOString() }).then(() => toast.ok('Día cerrado')).catch((e) => toast.error(e.message));
-  const inp = { width: '100%', borderRadius: 11, border: `1px solid ${theme.border}`, background: theme.surface, color: theme.text, padding: '10px 12px', fontFamily: TYPO.fontText, fontSize: 14 };
+  const inp = { width: '100%', borderRadius: 11, border: 0, background: theme.surface, color: theme.text, padding: '10px 12px', fontFamily: TYPO.fontText, fontSize: 14 };
   return (
     <>
       <ListaAgrupada titulo="Registro del día" meta={`${h.hechasHoy.length} hechas · ${fmtMin(h.minReales)} reales`} style={{ marginTop: 4 }}>
         <div style={{ padding: '10px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
           <textarea value={reflexion} onChange={(e) => setReflexion(e.target.value)} disabled={!puedeEditar} rows={2} placeholder="¿Cómo estuvo el día? Una línea." style={inp} />
-          <div style={{ display: 'flex', gap: 6 }}>{[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" disabled={!puedeEditar} onClick={() => setEnergia(n)} style={{ flex: 1, height: 36, borderRadius: 10, border: `1px solid ${energia === n ? theme.accent : theme.border}`, background: energia === n ? `${theme.accent}18` : theme.surface, color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{n}</button>)}</div>
+          <div style={{ display: 'flex', gap: 6 }}>{[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" disabled={!puedeEditar} onClick={() => setEnergia(n)} style={{ flex: 1, height: 36, borderRadius: 10, border: `1px solid ${energia === n ? theme.accent : 'transparent'}`, background: energia === n ? `${theme.accent}18` : theme.surface, color: theme.text, fontFamily: TYPO.fontDisplay, fontWeight: 600 }}>{n}</button>)}</div>
           {puedeEditar && <BotonGrande primario onClick={cerrar}>Cerrar el día</BotonGrande>}
         </div>
       </ListaAgrupada>

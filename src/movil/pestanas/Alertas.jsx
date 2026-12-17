@@ -130,7 +130,7 @@ function PilaM({ pila, lecturas, saliendo, onVer, onPosponer, onResolver, onHech
   const top = pila.alertas[0];
   const toggle = () => { const n = !abierta; setAbierta(n); if (n) onAbrir?.(pila); };
   return (
-    <section style={{ margin: '0 16px 10px', background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, overflow: 'hidden' }}>
+    <section style={{ margin: '0 16px 10px', background: theme.surface, border: 0, borderRadius: 12, overflow: 'hidden' }}>
       <button type="button" onClick={toggle} aria-expanded={abierta}
         style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', minHeight: 54, padding: '8px 12px', border: 0, background: 'transparent', color: theme.text, fontFamily: TYPO.fontText, textAlign: 'left', cursor: 'pointer' }}>
         <span style={{ width: 9, height: 9, borderRadius: 999, background: colorSev(theme, top?.severidad), flexShrink: 0, boxShadow: pila.criticaNueva && !quieta ? `0 0 0 3px ${colorSev(theme, 'critica')}33` : 'none' }} />
@@ -156,7 +156,7 @@ function PilaM({ pila, lecturas, saliendo, onVer, onPosponer, onResolver, onHech
                   ? { label: 'Hecho', icon: Check, color: theme.green, onClick: () => onHecho(a) }
                   : { label: 'Resolver', icon: Check, color: theme.green, onClick: () => onResolver(a) },
               ]}>
-                <div style={{ borderTop: `1px solid ${theme.border}` }}>
+                <div style={{}}>
                   <Fila tono={colorSev(theme, a.severidad)} alto={56} chevron={false}
                     titulo={<span style={{ fontWeight: nueva ? 600 : 500 }}>{a.titulo}</span>}
                     sub={[SEV_LABEL[a.severidad], a.cliente_key ? nombreCliente(a.cliente_key) : null, a.sku, a.detalle].filter(Boolean).join(' · ')}

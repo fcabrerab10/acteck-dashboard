@@ -57,10 +57,10 @@ export default function CalendarioM({ pagos = [], anio, mes, hoy, dia, onDia, on
       </div>
 
       <div style={{ padding: '0 16px' }}>
-        <div style={{ background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, padding: 8 }}>
+        <div style={{ background: theme.surface, border: 0, borderRadius: 12, padding: 8 }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0,1fr))', gap: 3 }}>
             {DIAS.map((d, i) => (
-              <div key={i} style={{ textAlign: 'center', fontFamily: TYPO.fontDisplay, fontSize: 10, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: theme.textSubtle || theme.textMuted, paddingBottom: 4 }}>{d}</div>
+              <div key={i} style={{ textAlign: 'center', fontFamily: TYPO.fontDisplay, fontSize: 11.5, fontWeight: 600, color: theme.textSubtle || theme.textMuted, paddingBottom: 4 }}>{d}</div>
             ))}
             {celdas.map((n, i) => {
               if (n == null) return <div key={`h${i}`} />;
@@ -130,7 +130,7 @@ function BotonMes({ icon: Icon, label, onClick }) {
   const { theme } = useTheme();
   return (
     <button type="button" onClick={onClick} aria-label={label}
-      style={{ width: 40, height: 34, borderRadius: 10, border: `1px solid ${theme.border}`, background: theme.surface, color: theme.textMuted, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
+      style={{ width: 40, height: 34, borderRadius: 10, border: 0, background: theme.surface, color: theme.textMuted, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 }}>
       <Icon size={16} />
     </button>
   );

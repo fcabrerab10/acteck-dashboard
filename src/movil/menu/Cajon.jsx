@@ -105,7 +105,7 @@ export default function Cajon({ abierto, arrastre = null, onClose, onAbrirPerfil
           position: 'absolute', top: 0, bottom: 0, left: 0, width: ancho, display: 'flex', flexDirection: 'column', boxSizing: 'border-box',
           background: `var(--vidrio-bg, ${dark ? 'rgba(22,22,24,0.97)' : theme.key === 'marfil' ? 'rgba(250,247,241,0.98)' : 'rgba(247,247,249,0.98)'})`,
           backdropFilter: 'var(--vidrio-blur, saturate(180%) blur(24px))', WebkitBackdropFilter: 'var(--vidrio-blur, saturate(180%) blur(24px))',
-          borderRight: `1px solid ${hairline(theme)}`, boxShadow: progreso > 0 ? '8px 0 32px rgba(0,0,0,0.22)' : 'none',
+          boxShadow: progreso > 0 ? '8px 0 32px rgba(0,0,0,0.22)' : 'none',
           color: theme.text, fontFamily: TYPO.fontText, transform: `translateX(${x}px)`, transition: sinAnim ? 'none' : `transform ${DUR.page}ms ${EASE}`,
           paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)', willChange: 'transform',
         }}>
@@ -176,7 +176,7 @@ export default function Cajon({ abierto, arrastre = null, onClose, onAbrirPerfil
         </nav>
 
         {/* Pie: logotipo + versión + selector de modo */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '10px 16px 12px', borderTop: `1px solid ${hairline(theme)}`, flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '10px 16px 12px', flexShrink: 0 }}>
           <span style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
             <Logotipo theme={theme} size={16} title="Acteck Dashboard" />
             <span title="Versión del dashboard" style={{ fontFamily: '"SF Mono", ui-monospace, monospace', fontSize: 9.5, color: theme.textSubtle || theme.textMuted, whiteSpace: 'nowrap', userSelect: 'text' }}>{versionLabel()}</span>
@@ -212,7 +212,7 @@ function Fila({ theme, leading, label, trailing, onClick, activo, peso = 500, ti
       }}>
       {leading}
       <span style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</span>
-      {hint && !activo && <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: theme.textSubtle || theme.textMuted }}>{hint}</span>}
+      {hint && !activo && <span style={{ fontSize: 11.5, fontWeight: 700, color: theme.textSubtle || theme.textMuted }}>{hint}</span>}
       {trailing}
     </button>
   );

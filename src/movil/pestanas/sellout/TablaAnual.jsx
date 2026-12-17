@@ -86,16 +86,16 @@ export default function TablaAnual({
   const flecha = (col) => (ordenable && orden && orden.col === col ? (orden.dir === 'desc' ? ' ▾' : ' ▴') : '');
   const activo = (col) => (ordenable && orden && orden.col === col ? { color: theme.accent } : null);
 
-  const th = { position: 'sticky', top: 0, background: theme.surface, zIndex: 1, padding: '8px 6px', fontFamily: TYPO.fontDisplay, fontSize: 10.5, fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase', color: theme.textMuted, textAlign: 'center', whiteSpace: 'nowrap', borderBottom: `1px solid ${theme.border}`, cursor: ordenable ? 'pointer' : 'default', userSelect: 'none', WebkitUserSelect: 'none' };
+  const th = { position: 'sticky', top: 0, background: theme.surface, zIndex: 1, padding: '8px 6px', fontFamily: TYPO.fontDisplay, fontSize: 11.5, fontWeight: 600, color: theme.textMuted, textAlign: 'center', whiteSpace: 'nowrap', borderBottom: `1px solid ${theme.border}`, cursor: ordenable ? 'pointer' : 'default', userSelect: 'none', WebkitUserSelect: 'none' };
   const tdLabel = { position: 'sticky', left: 0, background: theme.surface, zIndex: 1, padding: '7px 10px', fontSize: 12.5, fontWeight: 500, color: theme.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 132, borderRight: `1px solid ${theme.border}` };
   const td = { padding: '5px 5px', textAlign: 'center' };
   const tdTot = { ...td, fontFamily: MONO, fontSize: 11, color: theme.textMuted, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' };
-  const sepL = { borderLeft: `1px solid ${theme.border}` };
+  const sepL = {};
   const colorDelta = (d) => (d == null ? theme.textMuted : d >= 0 ? theme.green : theme.red);
   const fmtDelta = (d) => (d == null ? '—' : `${d > 0 ? '+' : ''}${Math.round(d)}%`);
 
   return (
-    <div style={{ background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, overflow: 'hidden' }}>
+    <div style={{ background: theme.surface, border: 0, borderRadius: 12, overflow: 'hidden' }}>
       {filas.length === 0 && <div style={{ padding: 18, fontSize: 12.5, color: theme.textMuted, textAlign: 'center' }}>{vacio}</div>}
       {/* touch-action explícito: el navegador mueve la tabla de lado sin esperar a ningún código de la página. */}
       {filas.length > 0 && (
@@ -127,11 +127,11 @@ export default function TablaAnual({
               })}
               {conTotalFila && filas.length > 1 && (
                 <tr>
-                  <td style={{ ...tdLabel, fontFamily: TYPO.fontDisplay, fontWeight: 600, borderTop: `1px solid ${theme.border}` }}>{totalLabel}</td>
-                  {totalesCol.map((v, i) => <td key={i} style={{ ...td, borderTop: `1px solid ${theme.border}` }}><HeatCell v={v} max={maxTotalCol} fmt={f} /></td>)}
-                  {conProm && <td style={{ ...tdTot, ...sepL, borderTop: `1px solid ${theme.border}` }}>{f(prom(totalesCol, promMeses))}</td>}
-                  {conTotalCol && <td style={{ ...tdTot, ...(conProm ? null : sepL), borderTop: `1px solid ${theme.border}`, fontWeight: 700, color: theme.text }}>{f(granTotal)}</td>}
-                  {conDelta && <td style={{ ...tdTot, ...(conProm || conTotalCol ? null : sepL), borderTop: `1px solid ${theme.border}`, fontWeight: 700, color: colorDelta(deltaTotal) }}>{fmtDelta(deltaTotal)}</td>}
+                  <td style={{ ...tdLabel, fontFamily: TYPO.fontDisplay, fontWeight: 600}}>{totalLabel}</td>
+                  {totalesCol.map((v, i) => <td key={i} style={{ ...td}}><HeatCell v={v} max={maxTotalCol} fmt={f} /></td>)}
+                  {conProm && <td style={{ ...tdTot, ...sepL}}>{f(prom(totalesCol, promMeses))}</td>}
+                  {conTotalCol && <td style={{ ...tdTot, ...(conProm ? null : sepL), fontWeight: 700, color: theme.text }}>{f(granTotal)}</td>}
+                  {conDelta && <td style={{ ...tdTot, ...(conProm || conTotalCol ? null : sepL), fontWeight: 700, color: colorDelta(deltaTotal) }}>{fmtDelta(deltaTotal)}</td>}
                 </tr>
               )}
             </tbody>

@@ -26,7 +26,7 @@ export function HojaPeriodo({ abierto, id, periodo, anios = [], onCambio, onClos
   const { theme } = useTheme();
   if (!periodo) return null;
   const lista = anios.includes(periodo.anio) ? anios : [periodo.anio, ...anios];
-  const boton = (on) => ({ height: 44, borderRadius: 10, border: `1px solid ${on ? theme.accent : theme.border}`, background: on ? theme.accent : theme.surface, color: on ? (theme.textOnDark || '#FFF') : theme.text, fontFamily: TYPO.fontDisplay, fontSize: 14, fontWeight: 600, cursor: 'pointer', fontVariantNumeric: 'tabular-nums' });
+  const boton = (on) => ({ height: 44, borderRadius: 10, border: `1px solid ${on ? theme.accent : 'transparent'}`, background: on ? theme.accent : theme.surface, color: on ? (theme.textOnDark || '#FFF') : theme.text, fontFamily: TYPO.fontDisplay, fontSize: 14, fontWeight: 600, cursor: 'pointer', fontVariantNumeric: 'tabular-nums' });
   const rejilla = (campo) => (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: 8 }}>
       {MESES.map((m, i) => {
@@ -60,7 +60,7 @@ export function ComparadorVista({ c, preset = 'ytd', onPreset, onPeriodo, sensib
   const [A, B] = c.totales;
   const [pA, pB] = c.periodos;
   const serie = useMemo(() => serieComparada(c.totales.slice(0, 2), c.periodos.slice(0, 2)), [c]);
-  if (c.sinDatos || !A || !B) return <div style={{ margin: '0 16px', padding: '18px 14px', background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, fontSize: 13, color: theme.textMuted, textAlign: 'center' }}>Sin facturación para comparar.</div>;
+  if (c.sinDatos || !A || !B) return <div style={{ margin: '0 16px', padding: '18px 14px', background: theme.surface, border: 0, borderRadius: 12, fontSize: 13, color: theme.textMuted, textAlign: 'center' }}>Sin facturación para comparar.</div>;
 
   const kpi = (eyebrow, get, fmt, extra) => {
     const a = get(A), b = get(B);
@@ -74,7 +74,7 @@ export function ComparadorVista({ c, preset = 'ytd', onPreset, onPeriodo, sensib
   };
   const selector = (id, p, color) => (
     <button type="button" onClick={() => onPeriodo?.(id)} aria-label={`Elegir período ${id}`}
-      style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 48, padding: '6px 10px 6px 12px', borderRadius: 12, border: `1px solid ${theme.border}`, background: theme.surface, color: theme.text, cursor: 'pointer', textAlign: 'left', minWidth: 0 }}>
+      style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 48, padding: '6px 10px 6px 12px', borderRadius: 12, border: 0, background: theme.surface, color: theme.text, cursor: 'pointer', textAlign: 'left', minWidth: 0 }}>
       <span style={{ width: 22, height: 22, borderRadius: 999, background: color, color: '#FFF', fontFamily: TYPO.fontDisplay, fontSize: 12, fontWeight: 700, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{id}</span>
       <span style={{ flex: 1, minWidth: 0, fontFamily: TYPO.fontDisplay, fontSize: 13.5, fontWeight: 600, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{labelPeriodo(p)}</span>
       <ChevronDown size={15} style={{ color: theme.textMuted, flexShrink: 0 }} />
@@ -90,7 +90,7 @@ export function ComparadorVista({ c, preset = 'ytd', onPreset, onPeriodo, sensib
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', padding: '0 16px 10px' }}>
         {PRESETS_M.map((p) => (
           <button key={p.k} type="button" onClick={() => onPreset?.(p.k)}
-            style={{ height: 44, padding: '0 14px', borderRadius: 999, border: `1px solid ${preset === p.k ? theme.accent : theme.border}`, background: preset === p.k ? theme.accent : theme.surface, color: preset === p.k ? (theme.textOnDark || '#FFF') : theme.text, fontFamily: TYPO.fontDisplay, fontSize: 12.5, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}>{p.corto}</button>
+            style={{ height: 44, padding: '0 14px', borderRadius: 999, border: `1px solid ${preset === p.k ? theme.accent : 'transparent'}`, background: preset === p.k ? theme.accent : theme.surface, color: preset === p.k ? (theme.textOnDark || '#FFF') : theme.text, fontFamily: TYPO.fontDisplay, fontSize: 12.5, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}>{p.corto}</button>
         ))}
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 8, padding: '0 16px' }}>

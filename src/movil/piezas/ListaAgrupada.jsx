@@ -16,8 +16,8 @@ export function TituloSeccionM({ children, meta, accion, style }) {
   const { theme } = useTheme();
   return (
     <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, padding: '0 12px 6px', ...style }}>
-      <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 11, fontWeight: 600, letterSpacing: '0.07em', textTransform: 'uppercase', color: theme.textSubtle || theme.textMuted }}>
-        {children}{meta != null && <span style={{ marginLeft: 6, letterSpacing: 0, textTransform: 'none', fontFamily: MONO, fontWeight: 500 }}>{meta}</span>}
+      <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 11.5, fontWeight: 600, color: theme.textSubtle || theme.textMuted }}>
+        {children}{meta != null && <span style={{ marginLeft: 6, letterSpacing: 0, textTransform: 'none', fontVariantNumeric: 'tabular-nums', fontWeight: 400 }}>{meta}</span>}
       </span>
       {accion}
     </div>
@@ -26,7 +26,7 @@ export function TituloSeccionM({ children, meta, accion, style }) {
 
 // Estilo de la versión 5 (sin líneas): la pantalla que ya se rehízo envuelve su contenido en <SinLineas> y sus
 // listas pierden el borde y las rayas entre renglones (radio 20). Se aplica pestaña por pestaña; el resto no cambia.
-const SinLineasCtx = React.createContext(false);
+const SinLineasCtx = React.createContext(true);   // 2026-12-17: toda la app del celular va sin líneas
 export function SinLineas({ children }) { return <SinLineasCtx.Provider value>{children}</SinLineasCtx.Provider>; }
 
 export default function ListaAgrupada({ titulo, meta, accion, pie, children, style }) {
@@ -43,9 +43,9 @@ export default function ListaAgrupada({ titulo, meta, accion, pie, children, sty
   return (
     <section style={{ padding: '0 16px', ...style }}>
       {titulo && <TituloSeccionM meta={meta} accion={accion}>{titulo}</TituloSeccionM>}
-      <div style={{ background: theme.surface, border: v5 ? 0 : `1px solid ${theme.border}`, borderRadius: v5 ? 20 : 12, overflow: 'hidden', padding: v5 ? '4px 0' : 0 }}>
+      <div style={{ background: theme.surface, border: 0, borderRadius: v5 ? 20 : 12, overflow: 'hidden', padding: v5 ? '4px 0' : 0 }}>
         {items.map((ch, i) => (
-          <div key={ch.key ?? i} style={{ borderTop: i === 0 || v5 ? 0 : `1px solid ${theme.border}`, ...saltar }}>{ch}</div>
+          <div key={ch.key ?? i} style={{ ...saltar }}>{ch}</div>
         ))}
       </div>
       {pie && <div style={{ fontSize: 11.5, color: theme.textSubtle || theme.textMuted, padding: '6px 12px 0', lineHeight: 1.4 }}>{pie}</div>}

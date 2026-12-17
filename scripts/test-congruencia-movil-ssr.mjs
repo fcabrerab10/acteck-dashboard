@@ -261,9 +261,9 @@ test('TituloGrande · sección en su color encima del título (13 px), una sola 
   assert.equal(seccionDeId(null), null); assert.equal(seccionDeId('noExiste'), null);
 
   const con = render(h(SeccionContext.Provider, { value: sec }, h(TituloGrande, { titulo: 'Sell In' })));
-  assert.ok(con.includes('data-seccion') && con.includes('Dirección Comercial'));
+  assert.ok(con.includes('data-seccion') && con.includes('Dirección comercial'));
   assert.ok(/color:#00A3B4/i.test(con), 'en el color de la sección');
-  assert.ok(con.includes('height:13px') && con.includes('text-transform:uppercase') && con.includes('letter-spacing:0.07em'), '≤ 14 px de alto, mayúsculas con tracking');
+  assert.ok(con.includes('height:13px') && !con.includes('text-transform:uppercase'), '≤ 14 px de alto, en minúsculas (estilo v5)');
   // Sin sección (pestañas raíz sin grupo, pruebas viejas): nada cambia.
   assert.ok(!render(h(TituloGrande, { titulo: 'Clientes' })).includes('data-seccion'));
   // Sección con el mismo nombre que el título (Inicio › Inicio · Digitalife › Digitalife): no se repite.

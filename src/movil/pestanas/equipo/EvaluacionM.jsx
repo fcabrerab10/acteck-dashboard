@@ -132,18 +132,18 @@ export default function EvaluacionM({ u, agenda, evaluaciones, mesActual }) {
       {/* Bono del mes */}
       <section style={{ padding: '0 16px' }}>
         <TituloSeccionM meta={cerrada ? 'cerrada' : 'abierta'}>Bono · {MESES_CORTO[mesRef.mes - 1]} {mesRef.anio}</TituloSeccionM>
-        <div style={{ background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '12px 14px' }}>
+        <div style={{ background: theme.surface, border: 0, borderRadius: 12, padding: '12px 14px' }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
             <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 26, fontWeight: 600, letterSpacing: '-0.03em', color: theme.text, fontVariantNumeric: 'tabular-nums', lineHeight: 1 }}>{money(bonoTotal)}</span>
             <span style={sub}>a pagar</span>
             {cerrada && <Pill tone="green" size="xs" dot>cerrada</Pill>}
           </div>
-          <div style={{ marginTop: 10, paddingTop: 8, borderTop: `1px solid ${theme.border}` }}>
+          <div style={{ marginTop: 10, paddingTop: 8}}>
             <div style={fila}><span style={sub}>Variable fija</span><span style={num}>{money(BONO_BASE)}</span></div>
             <div style={fila}><span style={sub}>{(BONO_PCT * 100).toFixed(2)}% sobre {money(facturacion)}</span><span style={num}>+{money(facturacion * BONO_PCT)}</span></div>
             {ajustesTotal !== 0 && <div style={fila}><span style={sub}>Ajustes</span><span style={{ ...num, color: ajustesTotal >= 0 ? theme.green : theme.red }}>{ajustesTotal >= 0 ? '+' : ''}{money(ajustesTotal)}</span></div>}
           </div>
-          <div style={{ marginTop: 10, paddingTop: 8, borderTop: `1px solid ${theme.border}` }}>
+          <div style={{ marginTop: 10, paddingTop: 8}}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 5 }}>
               <span style={sub}>Facturado vs cuota</span>
               <span style={{ ...num, color: cuotaPct >= 100 ? theme.green : theme.text }}>{cuotaPct.toFixed(0)}%</span>
@@ -162,9 +162,9 @@ export default function EvaluacionM({ u, agenda, evaluaciones, mesActual }) {
       {/* Calificaciones */}
       <section style={{ padding: '0 16px' }}>
         <TituloSeccionM meta="1 a 5">Evaluación cualitativa</TituloSeccionM>
-        <div style={{ background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '4px 12px' }}>
+        <div style={{ background: theme.surface, border: 0, borderRadius: 12, padding: '4px 12px' }}>
           {RATINGS.map((r, i) => (
-            <div key={r.key} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '9px 0', borderTop: i === 0 ? 0 : `1px solid ${theme.border}` }}>
+            <div key={r.key} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '9px 0'}}>
               <span style={{ fontSize: 13.5, color: theme.text }}>{r.label}</span>
               <Segmented value={local?.[r.key] || 0} onChange={(n) => guardar({ [r.key]: n })}
                 options={[1, 2, 3, 4, 5].map((n) => ({ id: n, label: String(n), disabled: cerrada }))} />
@@ -191,7 +191,7 @@ export default function EvaluacionM({ u, agenda, evaluaciones, mesActual }) {
       {/* Historial */}
       <section style={{ padding: '0 16px' }}>
         <TituloSeccionM meta="12 meses">Historial de bonos</TituloSeccionM>
-        <div style={{ background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '10px 8px' }}>
+        <div style={{ background: theme.surface, border: 0, borderRadius: 12, padding: '10px 8px' }}>
           {datosGrafica.some((x) => x.bono != null)
             ? <GraficaLineas compacto datos={datosGrafica} series={[{ key: 'bono', label: 'Bono', tipo: 'principal' }]} formato={moneyCompact} alto={130} leyenda={false} />
             : <div style={{ fontSize: 12, color: theme.textMuted, padding: '10px 6px' }}>Aún no hay evaluaciones cerradas.</div>}

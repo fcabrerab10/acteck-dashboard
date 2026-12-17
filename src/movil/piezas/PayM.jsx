@@ -35,7 +35,7 @@ export default function PayM({ titulo, filas = [], formato = (n) => String(n), a
           {acciones && <span style={{ display: 'inline-flex', gap: 4, flexShrink: 0 }}>{acciones}</span>}
         </div>
       )}
-      <div style={{ background: theme.surface, borderRadius: 14, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 14 }}>
+      <div style={{ background: theme.surface, borderRadius: 22, padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 14 }}>
         {lista.length === 0 ? <div style={{ fontSize: 12.5, color: theme.textMuted, padding: '12px 0' }}>{vacio}</div> : (
           <>
             <svg viewBox="0 0 124 124" style={{ width: 124, height: 124, flexShrink: 0 }}>

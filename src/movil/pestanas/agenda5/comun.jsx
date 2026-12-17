@@ -76,7 +76,7 @@ export function SeccionM({ children, n, tone, style }) {
   const { theme } = useTheme();
   const col = tone ? toneColors(theme, tone)[1] : theme.textSubtle || theme.textMuted;
   return (
-    <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, padding: '12px 4px 6px', fontFamily: TYPO.fontDisplay, fontSize: 10.5, letterSpacing: '0.07em', textTransform: 'uppercase', fontWeight: 600, color: col, ...style }}>
+    <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, padding: '12px 4px 6px', fontFamily: TYPO.fontDisplay, fontSize: 11.5, fontWeight: 600, color: col, ...style }}>
       {children}{n != null && <span style={{ fontFamily: MONO, letterSpacing: 0, fontWeight: 500 }}>· {n}</span>}
     </div>
   );
@@ -291,7 +291,7 @@ export function CampoM({ value, onChange, placeholder, multiline = false, inputR
     : <input ref={inputRef} type={type} value={value ?? ''} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} onKeyDown={onKey} autoFocus={autoFocus} style={st} {...rest} />;
 }
 
-export const lbl = (theme) => ({ fontFamily: TYPO.fontDisplay, fontSize: 10.5, letterSpacing: '0.07em', textTransform: 'uppercase', color: theme.textMuted, fontWeight: 600, marginBottom: 6, display: 'block' });
+export const lbl = (theme) => ({ fontFamily: TYPO.fontDisplay, fontSize: 11.5, color: theme.textMuted, fontWeight: 600, marginBottom: 6, display: 'block' });
 
 /** Mías · Equipo · Todo — filtro de responsables sobre ítems. */
 export function filtrarPor(items, seg, uid) {

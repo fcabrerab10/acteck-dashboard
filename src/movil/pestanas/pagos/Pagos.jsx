@@ -277,7 +277,7 @@ export default function PagosMovil({ clienteKey = null, inicial = null }) {
             return (
               <button key={c.key} onClick={() => { setCliente(c.key); setAbierto(null); }}
                 style={{ flex: '0 0 auto', minWidth: 138, scrollSnapAlign: 'start', textAlign: 'left', padding: '9px 11px', borderRadius: 14, cursor: 'pointer',
-                  border: `1px solid ${on ? color : theme.border}`, background: on ? `${color}18` : theme.surface, color: theme.text,
+                  border: `1px solid ${on ? color : 'transparent'}`, background: on ? `${color}18` : theme.surface, color: theme.text,
                   boxShadow: on ? `inset 0 0 0 1px ${color}` : 'none', transition: 'background 160ms, border-color 160ms' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700 }}>
                   <span style={{ width: 7, height: 7, borderRadius: 999, background: color }} />{CLIENTE_LABEL[c.key] || c.key}
@@ -414,8 +414,8 @@ export default function PagosMovil({ clienteKey = null, inicial = null }) {
                 { k: `Abonos ${hoy.slice(0, 4)}`, v: <Monto v={fondoSel.abonos_ytd} /> },
                 { k: `Cargos ${hoy.slice(0, 4)}`, v: <Monto v={fondoSel.cargos_ytd} /> },
               ].map((x) => (
-                <div key={x.k} style={{ background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, padding: '8px 10px', minWidth: 0 }}>
-                  <div style={{ fontSize: 10, color: theme.textMuted, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{x.k}</div>
+                <div key={x.k} style={{ background: theme.surface, border: 0, borderRadius: 12, padding: '8px 10px', minWidth: 0 }}>
+                  <div style={{ fontSize: 11.5, color: theme.textMuted }}>{x.k}</div>
                   <div style={{ fontVariantNumeric: 'tabular-nums', fontSize: 15, fontWeight: 600, color: x.color || theme.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{x.v}</div>
                 </div>
               ))}

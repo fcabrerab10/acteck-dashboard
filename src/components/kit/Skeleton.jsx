@@ -164,10 +164,11 @@ export function SkeletonPantalla({ silueta, pantalla, style }) {
   const { theme } = useTheme();
   const filas = silueta || SILUETAS[pantalla] || SILUETAS.default;
   // Marco v5: la silueta de las pantallas web tiene la forma nueva (recuadro, cuadros de relleno). El celular no cambia.
-  const v5 = !String(pantalla || '').startsWith('movil') && !silueta;
+  const movil = String(pantalla || '').startsWith('movil');
+  const v5 = !silueta;
   return (
     <V5Ctx.Provider value={v5}>
-    <div className="kit-silueta" style={{ display: 'flex', flexDirection: 'column', gap: 10, '--sk-brillo': theme.mode === 'dark' ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.55)', ...(v5 ? { background: theme.surface, borderRadius: 28, padding: 16 } : null), ...style }}>
+    <div className="kit-silueta" style={{ display: 'flex', flexDirection: 'column', gap: 10, '--sk-brillo': theme.mode === 'dark' ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.55)', ...(v5 && !movil ? { background: theme.surface, borderRadius: 28, padding: 16 } : null), ...style }}>
       {filas.map((f, i) => <div key={i} className="kit-arma" style={{ '--i': Math.min(i, 8), ...(f.gap != null ? { marginBottom: f.gap - 10 } : null) }}><Bloque fila={f} theme={theme} idx={i} /></div>)}
     </div>
     </V5Ctx.Provider>

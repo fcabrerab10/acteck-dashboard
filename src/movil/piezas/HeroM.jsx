@@ -19,9 +19,9 @@ export default function HeroM({ eyebrow, frase, sub, stats = [], children, onCli
   return (
     <CabeCtx.Provider value={cabe}>
     <div ref={raiz} onClick={onClick} role={onClick ? 'button' : undefined}
-      style={{ backgroundColor: bg, backgroundImage: `radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, ${bg} 86%, #8A90A8), ${bg} 62%)`, boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.08)', color: text, borderRadius: 18, padding: '16px 18px 14px', margin: '0 16px', fontFamily: TYPO.fontText, position: 'relative', cursor: onClick ? 'pointer' : 'default', transition: `transform ${DUR.tap}ms ${EASE}`, ...style }}>
+      style={{ backgroundColor: bg, backgroundImage: `radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, ${bg} 86%, #8A90A8), ${bg} 62%)`, boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.08)', color: text, borderRadius: 24, padding: '16px 18px 14px', margin: '0 16px', fontFamily: TYPO.fontText, position: 'relative', cursor: onClick ? 'pointer' : 'default', transition: `transform ${DUR.tap}ms ${EASE}`, ...style }}>
       {eyebrow && (
-        <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 10, fontWeight: 600, letterSpacing: '0.09em', textTransform: 'uppercase', color: muted, display: 'flex', alignItems: 'center', gap: 6 }}>
+        <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 11.5, fontWeight: 600, color: muted, display: 'flex', alignItems: 'center', gap: 6 }}>
           <span style={{ width: 6, height: 6, borderRadius: 999, background: theme.red, display: 'inline-block' }} />{eyebrow}
         </div>
       )}
@@ -29,10 +29,10 @@ export default function HeroM({ eyebrow, frase, sub, stats = [], children, onCli
       {sub && <div style={{ fontSize: 12, color: muted, marginTop: 4, lineHeight: 1.4 }}>{sub}</div>}
       {children}
       {stats.length > 0 && (
-        <div style={{ display: 'grid', gridTemplateColumns: `repeat(${stats.length}, minmax(0,1fr))`, gap: 12, marginTop: 14, paddingTop: 12, borderTop: `1px solid ${hair}` }}>
+        <div style={{ display: 'grid', gridTemplateColumns: `repeat(${stats.length}, minmax(0,1fr))`, gap: 12, marginTop: 14, paddingTop: 12}}>
           {stats.map((s, i) => (
             <div key={i} style={{ minWidth: 0 }}>
-              <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 9.5, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: muted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.k}</div>
+              <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 11.5, fontWeight: 600, color: muted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.k}</div>
               <div style={{ fontFamily: TYPO.fontRounded, fontSize: 20, fontWeight: 600, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums', color: s.color || text, lineHeight: 1.15, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.v}</div>
               {s.sub != null && <div style={{ fontSize: 10.5, lineHeight: 1.3, color: muted, overflowWrap: 'break-word' }}>{s.sub}</div>}
             </div>

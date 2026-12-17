@@ -36,7 +36,7 @@ function BotonIcono({ icon: Icon, label, onClick, color }) {
 function BotonM({ children, onClick, primario, disabled, style }) {
   const { theme } = useTheme();
   return (
-    <button type="button" disabled={disabled} onClick={onClick} style={{ minHeight: 44, padding: '0 14px', borderRadius: 12, border: primario ? 0 : `1px solid ${theme.border}`, background: primario ? theme.accent : theme.surface, color: primario ? '#fff' : theme.text, fontFamily: TYPO.fontDisplay, fontSize: 13.5, fontWeight: 600, cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.5 : 1, whiteSpace: 'nowrap', ...style }}>{children}</button>
+    <button type="button" disabled={disabled} onClick={onClick} style={{ minHeight: 44, padding: '0 14px', borderRadius: 12, border: 0, background: primario ? theme.accent : theme.surface, color: primario ? '#fff' : theme.text, fontFamily: TYPO.fontDisplay, fontSize: 13.5, fontWeight: 600, cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.5 : 1, whiteSpace: 'nowrap', ...style }}>{children}</button>
   );
 }
 
@@ -214,7 +214,7 @@ export function EquipoVista({ equipo = [], uid = null, miCheckin = '', onCheckin
       {equipo.length === 0 && <Vacio icon={Users} titulo="Sin equipo que mostrar" style={{ padding: '26px 16px' }} />}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '14px 16px 0' }}>
         {equipo.map(({ persona: p, hechas, abiertas, atrasadas, deHoy, checkin }) => (
-          <div key={p.user_id} style={{ background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 16, padding: 14, fontFamily: TYPO.fontText }}>
+          <div key={p.user_id} style={{ background: theme.surface, border: 0, borderRadius: 16, padding: 14, fontFamily: TYPO.fontText }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <Avatar persona={p} size={34} />
               <div style={{ flex: 1, minWidth: 0 }}>
@@ -228,7 +228,7 @@ export function EquipoVista({ equipo = [], uid = null, miCheckin = '', onCheckin
               {deHoy.length > 4 && <div style={{ fontSize: 12, color: theme.textMuted }}>y {deHoy.length - 4} más</div>}
               {deHoy.length === 0 && <div style={{ fontSize: 13, color: theme.textMuted }}>Sin pendientes para hoy.</div>}
             </div>
-            <div style={{ marginTop: 10, paddingTop: 8, borderTop: `1px solid ${theme.border}`, fontSize: 12.5, color: theme.textMuted, lineHeight: 1.4 }}>
+            <div style={{ marginTop: 10, paddingTop: 8, fontSize: 12.5, color: theme.textMuted, lineHeight: 1.4 }}>
               {checkin?.respuesta ? <><b style={{ color: theme.text }}>Check-in:</b> {checkin.respuesta}</> : 'Sin check-in hoy.'}
             </div>
             {onVerAgenda && p.user_id !== uid && <BotonM style={{ width: '100%', marginTop: 10 }} onClick={() => onVerAgenda(p)}>Ver agenda de {String(p.nombre || '').split(' ')[0]}</BotonM>}

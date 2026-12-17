@@ -85,7 +85,7 @@ export function PreciosVista({ r, sensible, catalogo, filasPorSku, costoDe, clie
           );
         })}
         {lineas.length > 0 && (
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10, padding: '10px 12px 12px', borderTop: `1px solid ${theme.border}` }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10, padding: '10px 12px 12px'}}>
             <span style={{ fontSize: 12, color: theme.textMuted }}>{int(pz)} pz{sensible && mg.margenPct != null ? ` · margen ${fmtPct(mg.margenPct)} (${money(mg.utilidad)})` : ''}{sensible && mg.sinCosto ? ` · ${mg.sinCosto} sin costo` : ''}</span>
             <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>{money(mg.monto)}</span>
           </div>

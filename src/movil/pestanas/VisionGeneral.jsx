@@ -240,13 +240,13 @@ function HojaCierre({ abierto, onClose, r, data, extra, anio, mesActual, hoy, th
 
   const mesesOpc = ultimosMeses(anio, mesActual, 6).reverse();
   const campo = { width: '100%', boxSizing: 'border-box', border: `1px solid ${theme.border}`, borderRadius: 10, background: theme.surface, color: theme.text, fontFamily: TYPO.fontText, fontSize: 15, padding: '10px 12px', outline: 'none' };
-  const etiqueta = { fontFamily: TYPO.fontDisplay, fontSize: 10.5, fontWeight: 600, letterSpacing: '0.07em', textTransform: 'uppercase', color: theme.textMuted, margin: '12px 0 6px' };
+  const etiqueta = { fontFamily: TYPO.fontDisplay, fontSize: 11.5, fontWeight: 600, color: theme.textMuted, margin: '12px 0 6px' };
   return (
     <HojaM abierto={abierto} onClose={onClose} titulo="Compartir cierre" sub="Reporte del mes para dirección · edita y comparte" alto="92vh">
       <div style={{ padding: '0 16px 8px' }}>
         <div style={etiqueta}>Mes</div>
         <div style={{ display: 'flex', gap: 6, overflowX: 'auto', paddingBottom: 4 }}>
-          {mesesOpc.map((m) => { const on = m.anio === sel.anio && m.mes === sel.mes; return <button key={`${m.anio}-${m.mes}`} type="button" onClick={() => { setSel({ anio: m.anio, mes: m.mes }); setEditado(false); }} style={{ flexShrink: 0, height: 32, padding: '0 12px', borderRadius: 9, border: `1px solid ${on ? theme.accent : theme.border}`, background: on ? theme.accent : theme.surface, color: on ? (theme.textOnDark || '#FFF') : theme.text, fontFamily: TYPO.fontDisplay, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{MESES[m.mes - 1]} {m.anio}{m.anio === anio && m.mes === mesActual ? ' · en curso' : ''}</button>; })}
+          {mesesOpc.map((m) => { const on = m.anio === sel.anio && m.mes === sel.mes; return <button key={`${m.anio}-${m.mes}`} type="button" onClick={() => { setSel({ anio: m.anio, mes: m.mes }); setEditado(false); }} style={{ flexShrink: 0, height: 32, padding: '0 12px', borderRadius: 9, border: `1px solid ${on ? theme.accent : 'transparent'}`, background: on ? theme.accent : theme.surface, color: on ? (theme.textOnDark || '#FFF') : theme.text, fontFamily: TYPO.fontDisplay, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>{MESES[m.mes - 1]} {m.anio}{m.anio === anio && m.mes === mesActual ? ' · en curso' : ''}</button>; })}
         </div>
 
         <div style={etiqueta}>Cobranza</div>
@@ -269,7 +269,7 @@ function HojaCierre({ abierto, onClose, r, data, extra, anio, mesActual, hoy, th
         <textarea value={comentario} onChange={(e) => setComentario(e.target.value)} rows={3} placeholder="Opcional · va al final del mensaje" style={{ ...campo, resize: 'vertical', minHeight: 70 }} />
 
         <div style={etiqueta}>Texto</div>
-        <pre style={{ margin: 0, padding: '12px 14px', background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 12, fontFamily: MONO, fontSize: 12, lineHeight: 1.5, color: theme.text, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{texto}</pre>
+        <pre style={{ margin: 0, padding: '12px 14px', background: theme.surface, border: 0, borderRadius: 12, fontFamily: MONO, fontSize: 12, lineHeight: 1.5, color: theme.text, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{texto}</pre>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 12 }}>
           <BotonGrande primario icon={Share2} onClick={onCompartir}>Compartir por WhatsApp</BotonGrande>
           <BotonGrande icon={Copy} onClick={onCopiar}>Copiar texto</BotonGrande>

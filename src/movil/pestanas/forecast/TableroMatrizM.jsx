@@ -35,7 +35,7 @@ export function TarjetaProyectoM({ proyecto: p, onAbrir, onMover }) {
   const { theme } = useTheme();
   const col = colorPct(theme, p.cubiertoPct);
   return (
-    <div data-proyecto={p.id} style={{ display: 'flex', alignItems: 'stretch', background: theme.surface, border: `1px solid ${theme.border}`, borderLeft: `3px solid ${colorCliente(p.cliente)}`, borderRadius: 12, overflow: 'hidden', opacity: p.probabilidad === 'cancelado' ? 0.55 : 1, fontFamily: TYPO.fontText }}>
+    <div data-proyecto={p.id} style={{ display: 'flex', alignItems: 'stretch', background: theme.surface, border: 0, borderLeft: `3px solid ${colorCliente(p.cliente)}`, borderRadius: 12, overflow: 'hidden', opacity: p.probabilidad === 'cancelado' ? 0.55 : 1, fontFamily: TYPO.fontText }}>
       <button type="button" onClick={() => onAbrir?.(p)} style={{ flex: 1, minWidth: 0, minHeight: 64, padding: '10px 12px', border: 0, background: 'transparent', color: theme.text, textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ flex: 1, minWidth: 0, fontFamily: TYPO.fontDisplay, fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.nombre}</span>
@@ -54,7 +54,7 @@ export function TarjetaProyectoM({ proyecto: p, onAbrir, onMover }) {
       </button>
       {onMover && (
         <button type="button" onClick={() => onMover(p)} aria-label={`Mover ${p.nombre} a otro mes`}
-          style={{ width: 56, minHeight: 44, flexShrink: 0, border: 0, borderLeft: `1px solid ${theme.border}`, background: 'transparent', color: theme.accent, cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3, fontFamily: TYPO.fontText, fontSize: 10.5, fontWeight: 600 }}>
+          style={{ width: 56, minHeight: 44, flexShrink: 0, border: 0, background: 'transparent', color: theme.accent, cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3, fontFamily: TYPO.fontText, fontSize: 10.5, fontWeight: 600 }}>
           <ArrowLeftRight size={17} strokeWidth={2.2} />Mover
         </button>
       )}
@@ -120,7 +120,7 @@ export function HojaMover({ abierto, proyecto, horizonte = [], onMover, onClose 
 export function MatrizVista({ filas = [], horizonte = [], medida = 'necesidad', onMedida, soloFaltante = false, onSoloFaltante, onSku }) {
   const { theme } = useTheme();
   const hair = `1px solid ${theme.border}`;
-  const th = { padding: '8px 4px', fontFamily: TYPO.fontDisplay, fontSize: 10, fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase', color: theme.textMuted, borderBottom: hair, background: theme.surface, whiteSpace: 'nowrap', textAlign: 'center' };
+  const th = { padding: '8px 4px', fontFamily: TYPO.fontDisplay, fontSize: 11.5, fontWeight: 600, color: theme.textMuted, borderBottom: hair, background: theme.surface, whiteSpace: 'nowrap', textAlign: 'center' };
   const fija = { position: 'sticky', left: 0, background: theme.surface, zIndex: 1, borderRight: hair };
   return (
     <div data-matriz>
@@ -128,7 +128,7 @@ export function MatrizVista({ filas = [], horizonte = [], medida = 'necesidad', 
         <Segmented options={MEDIDAS_MATRIZ} value={medida} onChange={onMedida} style={{ width: '100%' }} />
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           <button type="button" onClick={() => onSoloFaltante?.(!soloFaltante)} aria-pressed={soloFaltante}
-            style={{ height: 44, padding: '0 14px', borderRadius: 999, border: `1px solid ${soloFaltante ? theme.red : theme.border}`, background: soloFaltante ? `${theme.red}1A` : theme.surface, color: soloFaltante ? theme.red : theme.text, fontFamily: TYPO.fontDisplay, fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}>Sólo con faltante</button>
+            style={{ height: 44, padding: '0 14px', borderRadius: 999, border: `1px solid ${soloFaltante ? theme.red : 'transparent'}`, background: soloFaltante ? `${theme.red}1A` : theme.surface, color: soloFaltante ? theme.red : theme.text, fontFamily: TYPO.fontDisplay, fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}>Sólo con faltante</button>
           <span style={{ display: 'inline-flex', gap: 8, fontSize: 11, color: theme.textMuted, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
             {Object.entries(TONOS).map(([k, t]) => <span key={k} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}><span style={{ width: 9, height: 9, borderRadius: 3, background: TINTA[k]?.(theme) }} />{t.label}</span>)}
           </span>

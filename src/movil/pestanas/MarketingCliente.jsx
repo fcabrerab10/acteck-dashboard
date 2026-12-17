@@ -223,7 +223,7 @@ export default function MarketingCliente({ clienteKey, nombre, embebido = false 
   };
 
   const btnMes = (Icon, onClick, aria) => (
-    <button type="button" aria-label={aria} onClick={onClick} style={{ width: 40, height: 40, borderRadius: 999, border: `1px solid ${theme.border}`, background: theme.surface, color: theme.accent, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
+    <button type="button" aria-label={aria} onClick={onClick} style={{ width: 40, height: 40, borderRadius: 999, border: 0, background: theme.surface, color: theme.accent, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}>
       <Icon size={20} strokeWidth={2.2} />
     </button>
   );

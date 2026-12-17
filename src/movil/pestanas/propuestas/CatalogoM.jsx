@@ -68,7 +68,7 @@ export default function CatalogoM({ abierto, onClose, cargando, skus = [], refs,
       {!cargando && filtrados.slice(0, limite).map((r) => {
         const ya = enLineas.has(r.sku);
         return (
-          <div key={r.sku} role="button" tabIndex={0} onClick={() => onToggle(r)} style={{ margin: '0 16px 8px', padding: '10px 12px', borderRadius: 12, border: `1px solid ${ya ? (theme.accent || '#007AFF') : theme.border}`, background: ya ? `${theme.accent || '#007AFF'}14` : theme.surface, cursor: 'pointer' }}>
+          <div key={r.sku} role="button" tabIndex={0} onClick={() => onToggle(r)} style={{ margin: '0 16px 8px', padding: '10px 12px', borderRadius: 12, border: `1px solid ${ya ? (theme.accent || '#007AFF') : 'transparent'}`, background: ya ? `${theme.accent || '#007AFF'}14` : theme.surface, cursor: 'pointer' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
               <div style={{ minWidth: 0, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 13 }}>
                 <span style={{ fontFamily: TYPO.fontDisplay, fontWeight: 600, color: ya ? (theme.accent || '#007AFF') : theme.text }}>{r.sku}</span> <span style={{ color: theme.textMuted }}>{r.descripcion}</span>
