@@ -45,8 +45,8 @@ function BotonMini({ children, color, onClick, title, primario = false }) {
       onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
       style={{
         display: 'inline-flex', alignItems: 'center', gap: 4, height: 24, padding: primario ? '0 10px' : '0 8px', borderRadius: 999,
-        border: `1px solid ${primario ? (theme.accent || '#007AFF') : theme.border}`,
-        background: primario ? (theme.accent || '#007AFF') : hover ? (theme.surfaceHover || 'rgba(0,0,0,0.03)') : 'transparent',
+        border: 0,
+        background: primario ? (theme.accent || '#007AFF') : hover ? 'rgba(120,120,128,0.24)' : 'rgba(120,120,128,0.12)',
         color: primario ? '#FFF' : col, fontFamily: TYPO.fontText, fontSize: 11.5, fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap',
         transition: `background ${DUR.state}ms ${EASE}`,
       }}>
@@ -63,8 +63,8 @@ export function FilaAlerta({ a, lecturas, onAccion, onVer, onPosponer, onResolve
   const pill = a.sku || (a.cliente_key ? (NOMBRE_CLIENTE[a.cliente_key] || a.cliente_key) : null);
   return (
     <div style={{
-      display: 'grid', gridTemplateColumns: '10px 1fr', gap: 10, padding: '10px 14px 10px 16px',
-      borderTop: `1px solid ${theme.border}`, opacity: saliendo ? 0 : 1, transform: saliendo ? 'translateX(12px)' : 'none',
+      display: 'grid', gridTemplateColumns: '10px 1fr', gap: 10, padding: '8px 12px 10px',
+      opacity: saliendo ? 0 : 1, transform: saliendo ? 'translateX(12px)' : 'none',
       transition: `opacity ${DUR.exit}ms ${EASE}, transform ${DUR.exit}ms ${EASE}`,
     }}>
       <span title={SEV_LABEL[a.severidad]} style={{ width: 8, height: 8, borderRadius: 999, marginTop: 5, background: col, boxShadow: a.severidad === 'critica' ? `0 0 6px ${col}88` : 'none', opacity: quieta ? 0.7 : 1 }} />
@@ -98,10 +98,10 @@ export default function Pila({ pila, lecturas, abiertaInicial = false, quieta = 
   const col = colorSev(theme, primera?.severidad);
   const toggle = () => { const v = !abierta; setAbierta(v); if (v) onAbrir?.(pila); };
   return (
-    <div style={{ borderTop: `1px solid ${theme.border}` }}>
+    <div style={{ background: 'rgba(120,120,128,0.12)', borderRadius: 18, overflow: 'hidden', margin: '0 8px 6px' }}>
       <div role="button" tabIndex={0} onClick={toggle} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } }}
         onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
-        style={{ padding: '10px 14px 10px 16px', cursor: 'pointer', background: hover ? (theme.surfaceHover || 'rgba(0,0,0,0.02)') : 'transparent', transition: `background ${DUR.state}ms ${EASE}`, userSelect: 'none' }}>
+        style={{ padding: '10px 12px', cursor: 'pointer', background: hover ? 'rgba(120,120,128,0.10)' : 'transparent', transition: `background ${DUR.state}ms ${EASE}`, userSelect: 'none' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 13, fontWeight: 600, letterSpacing: '-0.01em', color: theme.text }}>{pila.label}</span>
           {pila.nuevas > 0 && (

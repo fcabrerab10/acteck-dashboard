@@ -53,8 +53,8 @@ export function Vacio({ texto = 'Todo al corriente', sub }) {
 function Seccion({ titulo, meta }) {
   const { theme } = useTheme();
   return (
-    <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, padding: '12px 16px 6px', background: theme.bg }}>
-      <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 11, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: theme.textSubtle }}>{titulo}</span>
+    <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, padding: '10px 16px 6px' }}>
+      <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 11.5, fontWeight: 500, color: theme.textMuted }}>{titulo}</span>
       {meta && <span style={{ fontSize: 11, color: theme.textSubtle }}>{meta}</span>}
     </div>
   );
@@ -151,7 +151,7 @@ const CuerpoNotificaciones = forwardRef(function CuerpoNotificaciones({ onNavega
         <Segmented size="sm" value={tab} onChange={setTab} style={{ width: '100%', display: 'flex' }}
           options={TABS.map((t) => ({ ...t, badge: t.id === 'hoy' && contador.nuevas ? contador.nuevas : undefined }))} />
       </div>
-      <div style={{ maxHeight: maxAlto, overflowY: 'auto', borderTop: `1px solid ${theme.border}` }}>
+      <div style={{ maxHeight: maxAlto, overflowY: 'auto', paddingBottom: 2 }}>
         {cuerpo()}
       </div>
     </div>
