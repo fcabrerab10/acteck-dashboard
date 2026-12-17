@@ -18,8 +18,9 @@ import { puedeEditarPestanaCliente, puedeVerPestanaCliente } from '../../lib/per
 import { clientes as CLIENTES } from '../../lib/constants';
 import SinAcceso from '../../components/SinAcceso';
 import ExportMenu from '../../components/ExportMenu';
-import { Hero, KpiCard, Pill, Segmented, Panel, Boton, SkeletonPantalla, toast, AccionesCabecera, ControlesCabecera, useEnCabecera } from '../../components/kit';
-import Monto from '../../components/kit/Monto';
+import { Pill, Segmented, Panel, Boton, SkeletonPantalla, toast, AccionesCabecera, ControlesCabecera, useEnCabecera } from '../../components/kit';
+import Monto, { MontoAuto } from '../../components/kit/Monto';
+import { Recuadro, Cifras } from '../../components/kit/EstiloV5';
 import {
   TIPOS, MARCAS, REDES_SOCIALES, MESES, MESES_CORTOS, tipoMeta, parseFecha, mesAnioDe, fechaCorta, isoHoy, diasEntre,
   fmtMXN, fmtNum, money, esCerrada, emptyForm,
@@ -318,52 +319,32 @@ export default function MarketingCliente({ cliente, clienteKey }) {
   const sharePromo = enPromo + fueraPromo ? (enPromo / (enPromo + fueraPromo)) * 100 : 0;
   const tmProx = proxima ? tipoMeta(proxima.a.tipo) : null;
 
-  const barLabel = { fontFamily: TYPO.fontDisplay, fontSize: 9.5, textTransform: 'uppercase', letterSpacing: '0.08em', color: theme.textMuted, fontWeight: 600, marginRight: 2 };
+  const barLabel = { fontSize: 12, color: theme.textMuted, marginRight: 2 };
 
   return (
-    <div ref={rootRef} data-stagger style={{ display: 'flex', flexDirection: 'column', gap: 10, fontFamily: TYPO.fontText, color: theme.text }}>
-      {/* 1 · Hero */}
-      <Hero
-        eyebrow={`Marketing · ${clienteLabel} · ${anio}`}
-        titulo={heroTitulo}
-        sub={heroSub}
-        stats={[
-          { k: 'Invertido YTD', monto: anual.ytd, sub: `${anio}` },
-          { k: 'Actividades', v: `${anual.total} · ${anual.activas}`, sub: 'total · activas' },
-          { k: 'Inversión del mes', monto: totales.inversion, sub: `${totales.actividades} en ${MESES_CORTOS[mesSel - 1]}` },
-        ]}
-      />
-
-      {/* 2 · KPIs */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: 8 }}>
-        <KpiCard
-          eyebrow="Sell-out en promo" badge={{ l: 'Global', tone: 'gray' }}
-          {...(promo.loading ? { big: '…' } : { monto: promoOn ? enPromo : null })}
-          bigSmall={promo.loading ? '' : promoOn ? <>vs <Monto v={fueraPromo} chico /> fuera</> : 'sin campaña activa'}
-          sub={promo.loading ? 'Cargando…' : promoOn ? `${p.campania || 'Campaña'} · ${fmtNum(p.skus_campania)} SKUs · mes actual` : <>Fuera de promo <Monto v={fueraPromo} /> · mes actual</>}
-          progress={promoOn ? sharePromo : undefined} progressColor={theme.accent}
-        />
-        <KpiCard
-          eyebrow="Costo por actividad" badge={{ l: `${anio}`, tone: 'gray' }}
-          monto={anual.costoPorActividad ?? null}
-          bigSmall={anual.total ? `${anual.total} act.` : ''}
-          sub={anual.total ? `${fmtMXN(anual.inversion)} ÷ ${anual.total} ${anual.total === 1 ? 'actividad' : 'actividades'}` : 'Sin actividades en el año'}
-        />
-        <KpiCard
-          eyebrow="Mailing · apertura" badge={{ l: 'Promedio', tone: 'green' }}
-          big={anual.apertura != null ? `${anual.apertura.toFixed(1)}%` : '—'}
-          bigSmall={anual.mailings ? `${anual.mailings} ${anual.mailings === 1 ? 'mailing' : 'mailings'}` : ''}
-          sub={anual.mailings ? `${fmtNum(anual.mailAperturas)} aperturas de ${fmtNum(anual.mailEnvios)} envíos` : 'Sin envíos capturados'}
-          progress={anual.apertura != null ? anual.apertura : undefined} progressColor={theme.green}
-        />
-        <KpiCard
-          eyebrow="Próxima actividad" badge={tmProx ? { l: tmProx.label, tone: tmProx.tone } : undefined}
-          big={proxima ? fechaCorta(proxima.a.fecha) : '—'}
-          bigSmall={proxima ? proxima.a.nombre : 'nada programado'}
-          sub={proxima ? `${dTxt(proxima.dias)}${MARCAS[proxima.a.marca] ? ` · ${MARCAS[proxima.a.marca].label}` : ''}${proxima.a.responsable ? ` · ${proxima.a.responsable}` : ''}` : `Sin actividades futuras en ${anio}`}
-          onClick={proxima ? () => { const { m } = mesAnioDe(proxima.a); setMesSel(m); setCalVista('mes'); setDiaSeleccionado(null); } : undefined}
-        />
-      </div>
+    <div ref={rootRef}>
+    <Recuadro>
+    <div data-stagger style={{ display: 'flex', flexDirection: 'column', gap: 12, fontFamily: TYPO.fontText, color: theme.text }}>
+      {/* 1 · Cifras (lo mismo que traían el hero y las cuatro tarjetas) */}
+      <Cifras cols={6} cifras={[
+        { pro: true, eti: `Inversión en marketing · ${anio}`, v: <MontoAuto v={anual.ytd} />,
+          chico: `${anual.total} ${anual.total === 1 ? 'actividad' : 'actividades'} · ${anual.activas} activas`,
+          sub: anual.total ? <>Costo por actividad <b style={{ opacity: 1 }}><MontoAuto v={anual.costoPorActividad ?? 0} chico /></b>{anual.enPago ? ` · ${anual.enPago} en pago` : ''}</> : 'Sin actividades en el año',
+          nota: heroTitulo },
+        { eti: `Inversión de ${mesLabel.toLowerCase()}`, v: <MontoAuto v={totales.inversion} />,
+          sub: `${totales.actividades} ${totales.actividades === 1 ? 'actividad' : 'actividades'} · ${totales.activas} activas`,
+          nota: totales.sinPago && totales.inversionSinPago ? <><b style={{ color: theme.orange || '#FF9500' }}>{fmtMXN(totales.inversionSinPago)}</b> sin cerrar</> : null },
+        { eti: 'Sell out en promo', v: promo.loading ? '…' : promoOn ? <MontoAuto v={enPromo} /> : '—',
+          progress: promoOn ? sharePromo : undefined,
+          sub: promo.loading ? 'Cargando…' : promoOn ? <>vs <Monto v={fueraPromo} chico /> fuera · {p.campania || 'Campaña'} · {fmtNum(p.skus_campania)} SKUs</> : <>sin campaña activa · fuera de promo <Monto v={fueraPromo} chico /></> },
+        { eti: 'Mailing · apertura', v: anual.apertura != null ? `${anual.apertura.toFixed(1)}%` : '—', chico: anual.mailings ? `${anual.mailings} ${anual.mailings === 1 ? 'mailing' : 'mailings'}` : '',
+          progress: anual.apertura != null ? anual.apertura : undefined, color: anual.apertura != null ? (theme.green || '#34C759') : undefined,
+          sub: anual.mailings ? `${fmtNum(anual.mailAperturas)} aperturas de ${fmtNum(anual.mailEnvios)} envíos` : 'Sin envíos capturados' },
+        { eti: 'Próxima actividad', badge: tmProx ? { l: tmProx.label, tone: tmProx.tone } : undefined, v: proxima ? fechaCorta(proxima.a.fecha) : '—',
+          sub: proxima ? proxima.a.nombre : 'nada programado',
+          nota: proxima ? `${dTxt(proxima.dias)}${MARCAS[proxima.a.marca] ? ` · ${MARCAS[proxima.a.marca].label}` : ''}${proxima.a.responsable ? ` · ${proxima.a.responsable}` : ''}` : `Sin actividades futuras en ${anio}`,
+          onClick: proxima ? () => { const { m } = mesAnioDe(proxima.a); setMesSel(m); setCalVista('mes'); setDiaSeleccionado(null); } : undefined },
+      ]} />
 
       {/* 3 · Barra de control */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -420,7 +401,7 @@ export default function MarketingCliente({ cliente, clienteKey }) {
       </div>
 
       {/* 4 · Calendario + Actividades */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 0.9fr) minmax(0, 1.4fr)', gap: 10, alignItems: 'start' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 0.9fr) minmax(0, 1.4fr)', gap: 12, alignItems: 'start' }}>
         <Panel
           titulo={calVista === 'mes' ? `${mesLabel} ${anio}` : `${anio}`}
           meta={calVista === 'mes' ? `${porMes[mesSel]?.total || 0} act. · ${money(porMes[mesSel]?.inv || 0)}` : `${anual.total} act. · ${money(anual.inversion)}`}
@@ -428,7 +409,7 @@ export default function MarketingCliente({ cliente, clienteKey }) {
           {calVista === 'mes'
             ? <CalendarioMes anio={anio} mes={mesSel} actividades={actividadesDelMes.filter(pasaFiltros)} diaSeleccionado={diaSeleccionado} onSelectDia={setDiaSeleccionado} hoy={hoy} />
             : <CalendarioAnual anio={anio} porMes={porMes} mesSel={mesSel} onSelectMes={(m) => { setMesSel(m); setCalVista('mes'); setDiaSeleccionado(null); }} />}
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10, paddingTop: 8, borderTop: `1px solid ${theme.border}` }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
             {Object.entries(TIPOS).map(([k, t]) => (
               <span key={k} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 9.5, color: theme.textMuted, fontFamily: TYPO.fontDisplay, fontWeight: 500 }}>
                 <span style={{ width: 5, height: 5, borderRadius: 999, background: t.color, display: 'inline-block' }} />{t.label}
@@ -467,6 +448,8 @@ export default function MarketingCliente({ cliente, clienteKey }) {
 
       {/* 5 · Formulario */}
       {showForm && <ActividadForm form={form} setForm={setForm} editId={editId} saving={saving} onSave={save} onClose={closeForm} />}
+    </div>
+    </Recuadro>
     </div>
   );
 }

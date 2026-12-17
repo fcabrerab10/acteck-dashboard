@@ -21,8 +21,9 @@ import { puedeVerPestanaCliente } from '../../lib/permisos';
 import { tramosCon, tramoDe as tramoCartera, diasAtraso as diasAtrasoA, diasParaVencer as diasParaVencerA, dsoDe, agingDe } from '../../lib/cartera.js';
 import SinAcceso from '../../components/SinAcceso';
 import ExportMenu from '../../components/ExportMenu';
-import Monto, { CajaMonto } from '../../components/kit/Monto';
-import { Hero, KpiCard, Pill, Segmented, TablaCompacta, Panel, Boton, SkeletonPantalla, GraficaLineas, EASE, DUR, AccionesCabecera } from '../../components/kit';
+import Monto, { CajaMonto, MontoAuto } from '../../components/kit/Monto';
+import { Recuadro, Cifras } from '../../components/kit/EstiloV5';
+import { Pill, Segmented, TablaCompacta, Panel, Boton, SkeletonPantalla, GraficaLineas, EASE, DUR, AccionesCabecera } from '../../components/kit';
 
 const NOMBRES_MES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const MESES_CORTOS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
@@ -280,7 +281,7 @@ export default function CreditoCobranzaV2({ cliente, clienteKey }) {
   }
 
   const mono = { fontFamily: TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums' };
-  const eyebrowStyle = { fontFamily: TYPO.fontDisplay, fontSize: 9.5, textTransform: 'uppercase', letterSpacing: '0.08em', color: theme.textMuted, fontWeight: 600, whiteSpace: 'nowrap' };
+  const eyebrowStyle = { fontSize: 11.5, color: theme.textMuted, whiteSpace: 'nowrap' };
   const tooltipStyle = { background: theme.surface, border: `1px solid ${theme.border}`, borderRadius: 10, fontSize: 11, fontFamily: TYPO.fontText, color: theme.text };
   const cursorFill = { fill: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.03)' };
   const totalPorCobrar = mesesVenc.reduce((s, m) => s + m.monto, 0) + saldoVencido;
@@ -331,46 +332,32 @@ export default function CreditoCobranzaV2({ cliente, clienteKey }) {
   ];
 
   return (
-    <div ref={rootRef} data-stagger style={{ fontFamily: TYPO.fontText, color: theme.text, display: 'flex', flexDirection: 'column', gap: 10, fontVariantNumeric: 'tabular-nums' }}>
-      {/* Hero */}
-      <Hero
-        eyebrow={`Crédito y Cobranza · ${nombreCliente} · semana ${estado.semana}${estado.fecha_corte ? ` · corte ${fmtFechaCorta(estado.fecha_corte)}` : ''}`}
-        titulo={frase}
-        sub={subFrase}
-        dot={saldoVencido > 0}
-        stats={[
-          { k: 'Saldo actual', monto: saldoActual, sub: `${facturasConSaldo.length} factura${facturasConSaldo.length === 1 ? '' : 's'}` },
-          { k: 'Vencido', monto: saldoVencido, sub: `${pctVencido.toFixed(0)}% del saldo`, color: saldoVencido > 0 ? P.red : P.green },
-          { k: 'DSO', v: dso != null ? `${dso} días` : '—', sub: `vs ${PLAZO}d de plazo`, color: dsoStatus ? colorDe(dsoStatus) : undefined },
-        ]}
-      >
-        {recos.length > 0 && (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
-            {recos.map((r, i) => <Pill key={i} tone={r.tone} dot title={r.s}>{r.t}</Pill>)}
-          </div>
-        )}
-      </Hero>
+    <div ref={rootRef}>
+    <Recuadro>
+    <div data-stagger style={{ fontFamily: TYPO.fontText, color: theme.text, display: 'flex', flexDirection: 'column', gap: 12, fontVariantNumeric: 'tabular-nums' }}>
+      {/* Cifras (lo mismo que traía el hero): saldo, vencido y DSO */}
+      <Cifras cols={4} cifras={[
+        { pro: true, eti: `Saldo actual · semana ${estado.semana}${estado.fecha_corte ? ` · corte ${fmtFechaCorta(estado.fecha_corte)}` : ''}`, v: <MontoAuto v={saldoActual} />,
+          chico: `${facturasConSaldo.length} factura${facturasConSaldo.length === 1 ? '' : 's'}`, sub: frase, nota: subFrase,
+          extra: recos.length > 0 ? <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>{recos.map((r, k) => <Pill key={k} tone={r.tone} dot title={r.s}>{r.t}</Pill>)}</div> : null },
+        { eti: 'Vencido', v: <MontoAuto v={saldoVencido} />, color: saldoVencido > 0 ? P.red : P.green, sub: `${pctVencido.toFixed(0)}% del saldo`,
+          nota: <>A vencer <b style={{ opacity: 1 }}><MontoAuto v={saldoAVencer} chico /></b></> },
+        { eti: 'DSO', v: dso != null ? `${dso} días` : '—', color: dsoStatus ? colorDe(dsoStatus) : undefined, sub: `vs ${PLAZO} días de plazo`, nota: dsoStatus?.label || null },
+      ]} />
 
-      {/* Aging · 4 KpiCard */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))', gap: 8, ...detStyle }}>
-        {TRAMOS.map((t) => {
+      {/* Antigüedad del vencido · cuatro tramos (tocar uno filtra las facturas) */}
+      <div style={detStyle}>
+        <Cifras cols={4} cifras={TRAMOS.map((t) => {
           const b = aging[t.id];
           const pct = agTotal > 0 ? Math.round((b.monto / agTotal) * 100) : 0;
-          const col = P[t.tone];
-          return (
-            <KpiCard key={t.id}
-              eyebrow={t.label}
-              badge={{ l: filtro === t.id ? 'Filtrando' : `${pct}%`, tone: b.monto > 0 ? t.tone : 'gray' }}
-              big={b.monto > 0 ? <Monto v={b.monto} /> : '—'}
-              bigColor={b.monto > 0 ? (t.id === '0_30' ? theme.text : col) : theme.textMuted}
-              bigSmall={b.n > 0 ? `${b.n} factura${b.n === 1 ? '' : 's'}` : ''}
-              sub={b.n > 0 ? `Hasta ${b.maxDias}d de atraso · ${pct}% del vencido` : 'Sin facturas en este tramo'}
-              progress={pct}
-              progressColor={col}
-              onClick={() => setFiltro((f) => (f === t.id ? 'todas' : t.id))}
-            />
-          );
-        })}
+          return {
+            eti: t.label, badge: { l: filtro === t.id ? 'Filtrando' : `${pct}%`, tone: b.monto > 0 ? t.tone : 'gray' },
+            v: b.monto > 0 ? <MontoAuto v={b.monto} /> : '—', chico: b.n > 0 ? `${b.n} factura${b.n === 1 ? '' : 's'}` : '',
+            color: b.monto > 0 ? (t.id === '0_30' ? undefined : P[t.tone]) : theme.textMuted, progress: pct,
+            sub: b.n > 0 ? `Hasta ${b.maxDias} d de atraso · ${pct}% del vencido` : 'Sin facturas en este tramo',
+            onClick: () => setFiltro((f) => (f === t.id ? 'todas' : t.id)),
+          };
+        })} />
       </div>
 
       {/* Vencimientos próximos + Línea de crédito y corte */}
@@ -379,7 +366,7 @@ export default function CreditoCobranzaV2({ cliente, clienteKey }) {
           <div style={{ height: 150, minWidth: 0 }}>
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={vencData} margin={{ top: 6, right: 6, left: 0, bottom: 0 }}>
-                <CartesianGrid vertical={false} stroke={theme.border} strokeDasharray="2 4" />
+                
                 <XAxis dataKey="k" tick={{ fontSize: 10, fill: theme.textMuted, fontFamily: TYPO.fontDisplay }} axisLine={false} tickLine={false} />
                 <YAxis hide />
                 <Tooltip cursor={cursorFill} contentStyle={tooltipStyle} formatter={(v, _n, p) => [fmt$Full(v), p?.payload?.sub || 'Monto']} />
@@ -397,7 +384,7 @@ export default function CreditoCobranzaV2({ cliente, clienteKey }) {
               </div>
             ))}
           </CajaMonto>
-          <CajaMonto style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 6, marginTop: 10, paddingTop: 8, borderTop: `1px solid ${theme.divider || theme.border}` }}>
+          <CajaMonto style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 6, marginTop: 10 }}>
             <StatCell theme={theme} k="Notas de crédito" v={notasCredito > 0 ? <Monto v={notasCredito} /> : '—'} />
             <StatCell theme={theme} k="Saldo / Sell In YTD" v={ratioSaldoSI != null ? `${ratioSaldoSI}%` : '—'} />
             <StatCell theme={theme} k="A vencer" v={<Monto v={saldoAVencer} />} />
@@ -417,7 +404,7 @@ export default function CreditoCobranzaV2({ cliente, clienteKey }) {
           <div style={{ marginTop: 8, height: 4, background: `${theme.text}0F`, borderRadius: 999, overflow: 'hidden' }}>
             <div style={{ height: '100%', width: `${Math.min(100, usoPct || 0)}%`, background: usoStatus ? colorDe(usoStatus) : theme.textMuted, borderRadius: 999, transition: `width 600ms ${EASE}` }} />
           </div>
-          <CajaMonto style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 8, marginTop: 12, paddingTop: 10, borderTop: `1px solid ${theme.divider || theme.border}` }}>
+          <CajaMonto style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 8, marginTop: 12 }}>
             <DeltaCell theme={theme} P={P} k="Saldo" v={<Monto v={saldoActual} />} delta={deltaSaldo} fmt={fmt$} extra={deltaSaldoPct != null ? `${deltaSaldoPct >= 0 ? '+' : '−'}${Math.abs(deltaSaldoPct)}%` : null} />
             <DeltaCell theme={theme} P={P} k="Vencido" v={<Monto v={saldoVencido} />} delta={deltaVencido} fmt={fmt$} extra={vencidoStatus.label} />
             <DeltaCell theme={theme} P={P} k="DSO" v={dso != null ? `${dso}d` : '—'} delta={deltaDso} fmt={(n) => `${n}d`} extra={dsoStatus?.label} />
@@ -529,6 +516,8 @@ export default function CreditoCobranzaV2({ cliente, clienteKey }) {
         />
       </Panel>
     </div>
+    </Recuadro>
+    </div>
   );
 }
 
@@ -536,7 +525,7 @@ export default function CreditoCobranzaV2({ cliente, clienteKey }) {
 function StatCell({ theme, k, v }) {
   return (
     <div style={{ minWidth: 0 }}>
-      <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 9.5, textTransform: 'uppercase', letterSpacing: '0.08em', color: theme.textMuted, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{k}</div>
+      <div style={{ fontSize: 11.5, color: theme.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{k}</div>
       <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 14, fontWeight: 600, letterSpacing: '-0.015em', color: theme.text, marginTop: 1, fontVariantNumeric: 'tabular-nums' }}>{v}</div>
     </div>
   );
@@ -547,7 +536,7 @@ function DeltaCell({ theme, P, k, v, delta, fmt, extra }) {
   const col = delta == null ? theme.textMuted : delta <= 0 ? P.green : P.orange;
   return (
     <div style={{ minWidth: 0 }}>
-      <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 9.5, textTransform: 'uppercase', letterSpacing: '0.08em', color: theme.textMuted, fontWeight: 600, whiteSpace: 'nowrap' }}>{k}</div>
+      <div style={{ fontSize: 11.5, color: theme.textMuted, whiteSpace: 'nowrap' }}>{k}</div>
       <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 14, fontWeight: 600, letterSpacing: '-0.015em', color: theme.text, marginTop: 1, fontVariantNumeric: 'tabular-nums' }}>{v}</div>
       <div style={{ fontSize: 10.5, color: theme.textMuted, marginTop: 2, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
         {delta != null

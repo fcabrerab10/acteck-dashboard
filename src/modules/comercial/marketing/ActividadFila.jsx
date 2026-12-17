@@ -14,8 +14,8 @@ function IconBtn({ Icon, title, onClick, disabled, peligro }) {
     <button type="button" title={title} disabled={disabled} onClick={(e) => { e.stopPropagation(); onClick?.(); }}
       onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
       style={{
-        width: 24, height: 24, borderRadius: 999, border: `1px solid ${theme.border}`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-        background: hover && !disabled ? (theme.surfaceHover || 'rgba(0,0,0,0.03)') : theme.surface,
+        width: 26, height: 26, borderRadius: 999, border: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+        background: hover && !disabled ? 'rgba(120,120,128,0.24)' : 'rgba(120,120,128,0.12)',
         color: disabled ? (theme.textSubtle || theme.textMuted) : peligro ? (theme.red || '#FF3B30') : theme.text,
         cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.5 : 1, transition: `background ${DUR.tap}ms ${EASE}`,
       }}>
@@ -42,9 +42,9 @@ export default function ActividadFila({ a, hoy, canEdit, onEdit, onToggle, onArc
   return (
     <div onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} onClick={canEdit ? () => onEdit(a) : undefined}
       style={{
-        display: 'grid', gridTemplateColumns: '28px minmax(0,1fr) auto', gap: 10, alignItems: 'center', padding: '8px 4px',
-        borderBottom: ultima ? 'none' : `1px solid ${theme.border}`, opacity: cerrada ? 0.62 : 1, cursor: canEdit ? 'pointer' : 'default',
-        background: hover ? (theme.surfaceHover || 'rgba(0,0,0,0.02)') : 'transparent', borderRadius: 8, transition: `background ${DUR.state}ms ${EASE}`,
+        display: 'grid', gridTemplateColumns: '28px minmax(0,1fr) auto', gap: 10, alignItems: 'center', padding: '8px 8px',
+        opacity: cerrada ? 0.62 : 1, cursor: canEdit ? 'pointer' : 'default',
+        background: hover ? 'rgba(120,120,128,0.12)' : 'transparent', borderRadius: 12, transition: `background ${DUR.state}ms ${EASE}`,
       }}>
       <span style={{ width: 28, height: 28, borderRadius: 8, background: `${tm.color}22`, color: tm.color, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
         <Icon size={14} strokeWidth={1.8} />
