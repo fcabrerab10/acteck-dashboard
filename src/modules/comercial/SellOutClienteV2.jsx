@@ -1,4 +1,4 @@
-// SellOutClienteV2 · rediseño Apple V2 · exclusivo Digitalife
+// SellOutClienteV2 · Sell out v5 de Digitalife y de PCEL (misma pantalla; lo que cambia por cliente está en CFG)
 // ─ Hero editorial narrativo con 3 stats
 // ─ 4 KPI cards planas (MTD · YTD · YoY · Inv. Digitalife)
 // ─ Timeline lineal SO 2025 vs 2026 + filtros Q + sums row
@@ -10,7 +10,7 @@ import { compacto } from '../../lib/format.js';
 import { MontoAuto } from '../../components/kit/Monto';
 import { useCajaTactil, filasIniciales } from '../../lib/useCajaTactil';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { PayChico, EnsamblesV5, DrillDigitalife, PillDias } from './sellout/DigitalifeV5';
+import { PayChico, EnsamblesV5, DrillDigitalife, DrillPcel, PillDias } from './sellout/DigitalifeV5';
 import { mesesCerrados, ventaEnMeses, diasDe, pcsPorMes, mezclaDelMes, componentesEnPcs } from './sellout/digitalife';
 import { Recuadro, Cifras, RELLENO } from '../../components/kit/EstiloV5';
 import { normalizarMarca, marcaDeSku, colorMarca } from '../../lib/marcas';
@@ -31,6 +31,17 @@ import { usePerfil } from '../../lib/perfilContext';
 import { puedeVerPestanaCliente } from '../../lib/permisos';
 import { Search, ArrowUp, ArrowDown, ChevronRight } from 'lucide-react';
 import { fetchAll as fetchAllCentral } from '../../lib/queries';
+
+// Lo que cambia por cliente (cada uno manda su información distinta).
+//   Digitalife: ventas por día, inventario con precio de venta y costo convenio, ensambles.
+//   PCEL: venta-marca semanal (venta, inventario, su costo promedio, tránsito y back order); NO manda precio de venta,
+//         así que su sell out en dinero va A SU COSTO (vistas v_sellout_pcel_*, 2026-12-17) y no hay margen.
+const CFG = {
+  digitalife: { nombre: 'Digitalife', mensual: 'v_sellout_digitalife_mensual', skuMes: 'v_sellout_digitalife_sku_mes', selSku: 'sku,anio,mes,piezas,monto,piezas_suelto,monto_suelto,piezas_ensamble,monto_ensamble', ensambles: true, sucursales: true,
+    rapidos: [['todos', 'Todos'], ['agot', 'Agotado y sí lo vende'], ['sin60', 'Sin venta 60 días o más']] },
+  pcel: { nombre: 'PCEL', mensual: 'v_sellout_pcel_mensual', skuMes: 'v_sellout_pcel_sku_mes', selSku: 'sku,sku_pcel,anio,mes,piezas,monto', ensambles: false, sucursales: false, aCosto: true,
+    rapidos: [['todos', 'Todos'], ['agot', 'Agotado y sí lo vende'], ['sin3m', 'Sin venta en 3 meses'], ['bo', 'Con back order']] },
+};
 
 const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 const MESES_LARGO = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
@@ -106,6 +117,7 @@ export default function SellOutClienteV2({ clienteKey = 'digitalife' }) {
   const P = paletteFromTheme(theme);
   const isDark = theme.mode === 'dark';
 
+  const cfg = CFG[clienteKey] || CFG.digitalife;
   const anio = new Date().getFullYear();
   const anioPrev = anio - 1;
 
@@ -120,7 +132,6 @@ export default function SellOutClienteV2({ clienteKey = 'digitalife' }) {
   const [pcsFilas, setPcsFilas] = useState([]);   // v_sellout_ensambles_pc del año
   const [rapido, setRapido] = useState('todos'); // filtro rápido de la tabla: todos · agotado · sin60
   const [inventarioSucursal, setInventarioSucursal] = useState([]);
-  const [marcaMes, setMarcaMes] = useState([]);
   const [rango, setRango, rangoPersistido] = usePersistTrimestres(`sellOut:${clienteKey}`, () => new Set(['Q3']));
   const [busqueda, setBusqueda] = useState('');
   const [orden, setOrden] = useState({ col: null, dir: null }) /* sin elegir columna = orden del roadmap */;
@@ -131,26 +142,21 @@ export default function SellOutClienteV2({ clienteKey = 'digitalife' }) {
   useEffect(() => {
     setLoading(true);
     (async () => {
-      const [mes, skuMes, invSuc, mrcMes, pcsAnio] = await Promise.all([
-        fetchAll('v_sellout_digitalife_mensual', 'anio,mes,piezas,monto,tx,skus_distintos,clientes_distintos,facturas,piezas_ensamble,monto_ensamble,ensambles'),
-        // Ensambles (2026-09-28): piezas sumadas; monto estimado a precio promedio; las dos partes vienen separadas.
-        fetchAll('v_sellout_digitalife_sku_mes', 'sku,anio,mes,piezas,monto,piezas_suelto,monto_suelto,piezas_ensamble,monto_ensamble',
-          (q) => q.in('anio', [anioPrev, anio])),
-        fetchAll('v_inventario_cliente_sucursal_ultimo', 'sku,sucursal,stock,valor,costo_convenio,anio,semana',
-          (q) => q.eq('cliente', clienteKey)),
-        fetchAll('v_sellout_digitalife_marca_mes', 'marca,anio,mes,piezas,monto,tx,skus_distintos',
-          (q) => q.in('anio', [anioPrev, anio])),
+      const [mes, skuMes, invSuc, pcsAnio] = await Promise.all([
+        fetchAll(cfg.mensual, 'anio,mes,piezas,monto'),
+        // Digitalife: las piezas en PCs van sumadas (monto estimado a precio promedio) y vienen separadas. PCEL: monto a su costo.
+        fetchAll(cfg.skuMes, cfg.selSku, (q) => q.in('anio', [anioPrev, anio])),
+        cfg.sucursales ? fetchAll('v_inventario_cliente_sucursal_ultimo', 'sku,sucursal,stock,valor,costo_convenio,anio,semana', (q) => q.eq('cliente', clienteKey)) : Promise.resolve([]),
         // PCs armadas (una fila por folio + modelo) del año: cuántas y con cuántos componentes nuestros.
-        fetchAll('v_sellout_ensambles_pc', 'anio,mes,pcs,combo,componentes', (q) => q.eq('cliente', clienteKey).eq('anio', anio)).catch(() => []),
+        cfg.ensambles ? fetchAll('v_sellout_ensambles_pc', 'anio,mes,pcs,combo,componentes', (q) => q.eq('cliente', clienteKey).eq('anio', anio)).catch(() => []) : Promise.resolve([]),
       ]);
       setPcsFilas(pcsAnio || []);
       setMensual(mes);
       setSkuMesRaw(skuMes);
       setInventarioSucursal(invSuc);
-      setMarcaMes(mrcMes);
       setLoading(false);
     })();
-  }, [clienteKey, anio, anioPrev]);
+  }, [clienteKey, anio, anioPrev, cfg]);
 
   // Mes actual = último con data
   const mesActual = useMemo(() => {
@@ -214,22 +220,18 @@ export default function SellOutClienteV2({ clienteKey = 'digitalife' }) {
     return { mtdMonto, mtdPiezas, mtdPrev, mtdPiezasPrev, yoyMtd, ytdMonto, ytdPiezas, ytdMontoPrev, yoyYtd, momPrev, momPct };
   }, [mensualPorAnio, anio, anioPrev, mesActual]);
 
-  // Ensambles del año y del mes (piezas reales, monto estimado a precio promedio suelto).
-  const ens = useMemo(() => {
-    let ytdPz = 0, ytdMonto = 0, ytdN = 0, mtdPz = 0, mtdMonto = 0, mtdN = 0;
-    for (const r of mensual) {
-      if (Number(r.anio) !== anio || Number(r.mes) > mesActual) continue;
-      ytdPz += Number(r.piezas_ensamble) || 0; ytdMonto += Number(r.monto_ensamble) || 0; ytdN += Number(r.ensambles) || 0;
-      if (Number(r.mes) === mesActual) { mtdPz += Number(r.piezas_ensamble) || 0; mtdMonto += Number(r.monto_ensamble) || 0; mtdN += Number(r.ensambles) || 0; }
-    }
-    return { ytdPz, ytdMonto, ytdN, mtdPz, mtdMonto, mtdN };
-  }, [mensual, anio, mesActual]);
-  const familiaDeSku = useCallback((sku) => roadmapMap.get(sku)?.familia || '', [roadmapMap]);
   const ensPorSku = useMemo(() => {
     const m = new Map();
     for (const r of skuMesRaw) { if (Number(r.anio) !== anio) continue; const pz = Number(r.piezas_ensamble) || 0; if (pz > 0) m.set(r.sku, (m.get(r.sku) || 0) + pz); }
     return m;
   }, [skuMesRaw, anio]);
+  const codigosPcel = useMemo(() => {
+    const m = new Map();
+    if (!cfg.aCosto) return m;
+    for (const r of skuMesRaw) { if (!r.sku_pcel) continue; if (!m.has(r.sku)) m.set(r.sku, new Set()); m.get(r.sku).add(String(r.sku_pcel)); }
+    return m;
+  }, [skuMesRaw, cfg]);
+
   // Matriz SKU × mes
   const matrizSku = useMemo(() => {
     const m = new Map();
@@ -284,6 +286,7 @@ export default function SellOutClienteV2({ clienteKey = 'digitalife' }) {
           precio_venta: precioVta,
           fecha_ultima_venta: r.fecha_ultima_venta,
           dias_sin_venta: Number(r.dias_sin_venta) || null,
+          transito: Number(r.transito) || 0, back_order: Number(r.back_order) || 0,
           _key: key,
         });
       }
@@ -292,9 +295,9 @@ export default function SellOutClienteV2({ clienteKey = 'digitalife' }) {
   }, [inventarioCliente]);
 
   const invTotales = useMemo(() => {
-    let stock = 0, valor = 0, skus = 0;
-    for (const [, v] of inventarioMap) { stock += v.stock; valor += v.valor; if (v.stock > 0) skus++; }
-    return { stock, valor, skus };
+    let stock = 0, valor = 0, skus = 0, transito = 0, backOrder = 0;
+    for (const [, v] of inventarioMap) { stock += v.stock; valor += v.valor; if (v.stock > 0) skus++; transito += v.transito || 0; backOrder += v.back_order || 0; }
+    return { stock, valor, skus, transito, backOrder };
   }, [inventarioMap]);
 
   const skusConInventario = useMemo(() => {
@@ -352,38 +355,6 @@ export default function SellOutClienteV2({ clienteKey = 'digitalife' }) {
     return { stock, valor };
   }, [familiasInvYTD]);
 
-  // Marca YTD (sell out)
-  const marcaYTD = useMemo(() => {
-    const map = new Map(); const mapPrev = new Map();
-    for (const r of marcaMes) {
-      const key = r.marca || '(sin marca)';
-      const tgt = r.anio === anio ? map : (r.anio === anioPrev ? mapPrev : null);
-      if (!tgt) continue;
-      if (r.mes > mesActual) continue;
-      const acc = tgt.get(key) || { name: key, monto: 0, piezas: 0, skus: 0 };
-      acc.monto += Number(r.monto) || 0;
-      acc.piezas += Number(r.piezas) || 0;
-      acc.skus = Math.max(acc.skus, Number(r.skus_distintos) || 0);
-      tgt.set(key, acc);
-    }
-    const out = [];
-    for (const [k, v] of map) {
-      const prev = mapPrev.get(k);
-      out.push({
-        ...v,
-        color: marcaColor(v.name),
-        prevMonto: prev?.monto || 0,
-        yoy: prev && prev.monto > 0 ? ((v.monto - prev.monto) / prev.monto * 100) : null,
-      });
-    }
-    return out.sort((a, b) => b.monto - a.monto);
-  }, [marcaMes, anio, anioPrev, mesActual]);
-
-  const totalYTD = useMemo(() => ({
-    monto: kpis.ytdMonto,
-    piezas: kpis.ytdPiezas,
-  }), [kpis]);
-
   // Timeline data
   const timelineMeses = useMemo(() => {
     return Q_MESES.anio.map((m) => {
@@ -439,6 +410,14 @@ export default function SellOutClienteV2({ clienteKey = 'digitalife' }) {
     return resto > 0 ? [...top, { name: 'Otras', valor: resto, color: '#8E8E93', fijo: true }] : top;
   }, [familiasInvYTD]);
 
+  // PCEL: claves de su reporte que no traen SKU nuestro (salen con su clave).
+  const sinMapear = useMemo(() => {
+    const set = new Set(); let piezas = 0;
+    if (!cfg.aCosto) return { skus: 0, piezas: 0 };
+    for (const r of skuMesRaw) { if (Number(r.anio) !== anio || !(Number(r.piezas) > 0)) continue; if (!roadmapMap.has(r.sku) && !/^[A-Z]{2}-\d/.test(String(r.sku))) { set.add(r.sku); piezas += Number(r.piezas) || 0; } }
+    return { skus: set.size, piezas };
+  }, [skuMesRaw, roadmapMap, anio, cfg]);
+
   // Roadmap ordenado (sort_order)
   const roadmapOrdenado = useMemo(() => {
     return [...roadmap].sort((a, b) => {
@@ -479,8 +458,10 @@ export default function SellOutClienteV2({ clienteKey = 'digitalife' }) {
       const stock = inv?.stock || 0;
       if (rapido === 'agot' && !(stock === 0 && p3 > 0)) continue;
       if (rapido === 'sin60' && !(stock > 0 && (inv?.dias_sin_venta || 0) >= 60)) continue;
+      if (rapido === 'sin3m' && !(stock > 0 && p3 === 0)) continue;
+      if (rapido === 'bo' && !((inv?.back_order || 0) > 0)) continue;
       rows.push({
-        p3, dias: stock > 0 ? diasDe(stock, p3, dias3) : null,
+        p3, dias: stock > 0 ? diasDe(stock, p3, dias3) : null, backOrder: inv?.back_order || 0, transito: inv?.transito || 0,
         ...r, piezas, montos, total, promedio,
         vendido: tieneVenta,
         invStock: inv?.stock || 0,
@@ -512,10 +493,12 @@ export default function SellOutClienteV2({ clienteKey = 'digitalife' }) {
   };
 
   if (loading) {
-    return <Cargando pantalla="sellOut" label="Cargando Sell Out…" sub={`Trayendo sell out de ${clienteKey}`} minHeight={480} />;
+    return <Cargando pantalla="sellOut" label="Cargando Sell Out…" sub={`Trayendo sell out de ${cfg.nombre}`} minHeight={480} />;
   }
 
   const interno = esInterno(perfil);
+  let agotadosVende = 0;
+  for (const [sku, v] of venta3) if (v.pz > 0 && !(inventarioMap.get(sku)?.stock > 0)) agotadosVende += 1;
   const mAnt = enCurso && mesActual >= 2 ? mesActual - 1 : null;
   const montoAnt = mAnt ? mensualPorAnio.monto[anio][mAnt - 1] : 0;
   const montoAntPrev = mAnt ? mensualPorAnio.monto[anioPrev][mAnt - 1] : 0;
@@ -529,7 +512,7 @@ export default function SellOutClienteV2({ clienteKey = 'digitalife' }) {
   const tonoV = (n) => ({ color: n >= 0 ? P.green : P.red, fontWeight: 600 });
   const colorDias = invDiasTotal == null ? undefined : invDiasTotal > objetivoDias * 1.2 ? P.orange : invDiasTotal < objetivoDias / 3 ? P.red : P.green;
   const cifras = [
-    { pro: true, eti: `Sell out de ${MESES_LARGO[mesActual - 1].toLowerCase()}${enCurso ? ' · mes en curso' : ''}`,
+    { pro: true, eti: `Sell out de ${MESES_LARGO[mesActual - 1].toLowerCase()}${enCurso ? ' · mes en curso' : ''}${cfg.aCosto ? ' · a su costo' : ''}`,
       v: <MontoAuto v={kpis.mtdMonto} />, chico: `${fmt.int(kpis.mtdPiezas)} pz`,
       nota: mAnt
         ? <>{MESES_LARGO[mAnt - 1]} cerró en <b style={{ opacity: 1 }}><MontoAuto v={montoAnt} chico /></b>{yoyAnt != null ? <> · {sig(yoyAnt)} vs {MESES[mAnt - 1].toLowerCase()} {String(anioPrev).slice(2)}</> : null}</>
@@ -539,6 +522,9 @@ export default function SellOutClienteV2({ clienteKey = 'digitalife' }) {
       nota: invDiasTotal != null ? <><b style={{ color: colorDias }}>{fmt.int(invDiasTotal)} días</b> · objetivo {objetivoDias}</> : null },
     { eti: 'Acumulado del año', v: <MontoAuto v={kpis.ytdMonto} />, sub: `${fmt.int(kpis.ytdPiezas)} pz`,
       nota: yoyAcum != null ? <><span style={tonoV(yoyAcum)}>{sig(yoyAcum)}</span> vs {anioPrev} a {MESES_LARGO[hastaYoy - 1].toLowerCase()}</> : null },
+    cfg.aCosto ? { eti: 'Back order de PCEL', v: fmt.int(invTotales.backOrder), chico: 'pz', onClick: () => setRapido('bo'),
+      sub: `${fmt.int(invTotales.transito)} pz en tránsito`,
+      nota: agotadosVende > 0 ? <><b style={{ color: P.red }}>{fmt.int(agotadosVende)} SKUs</b> agotados que sí vende</> : null } : null,
     pcsAnioTot > 0 ? { eti: 'PCs armadas con nuestros componentes', v: fmt.int(pcsAnioTot), chico: 'en el año',
       sub: `${fmt.int(pcMes[mesRef - 1].pcs)} en ${MESES_LARGO[mesRef - 1].toLowerCase()}`,
       nota: enCurso && mesRef !== mesActual ? `${fmt.int(pcMes[mesActual - 1].pcs)} en lo que va de ${MESES_LARGO[mesActual - 1].toLowerCase()}` : null } : null,
@@ -548,6 +534,9 @@ export default function SellOutClienteV2({ clienteKey = 'digitalife' }) {
     <Recuadro>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <Cifras cifras={cifras} />
+      {cfg.aCosto && interno && sinMapear.skus > 0 ? (
+        <div style={{ fontSize: 11.5, color: theme.textMuted, padding: '0 6px' }}>{fmt.int(sinMapear.skus)} claves de PCEL sin SKU nuestro asignado ({fmt.int(sinMapear.piezas)} pz en el año): salen con su clave de PCEL.</div>
+      ) : null}
 
       {/* Evolución mensual + inventario por familia y por marca (pays chicos; tocar filtra la tabla) */}
       <div className="rej-angosta" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr)', gap: 12, alignItems: 'stretch' }}>
@@ -579,7 +568,7 @@ export default function SellOutClienteV2({ clienteKey = 'digitalife' }) {
         inventarioSucursalMap={inventarioSucursalMap}
         skuMesRaw={skuMesRaw}
         rapido={rapido} onRapido={setRapido} venta3={venta3} dias3={dias3} inventarioMap={inventarioMap}
-        interno={interno} objetivoDias={objetivoDias} marcaDe={marcaDe}
+        interno={interno} objetivoDias={objetivoDias} marcaDe={marcaDe} cfg={cfg} codigosPcel={codigosPcel}
       />
     </div>
     </Recuadro>
@@ -628,7 +617,7 @@ function SumStat({ theme, k, v, vColor }) {
 }
 
 // ═══════════════ Tabla SKU ═══════════════
-function TablaSKU({ clienteKey, theme, P, isDark, apoyosSku, ensPorSku, rows, busqueda, onChangeBusqueda, orden, onToggleSort, maxCelda, mesActual, unidad = 'piezas', onUnidad = () => {}, marcaFilter, onClearMarca, familiaFilter, onClearFamilia, skuOpen, onToggleSku, anio, inventarioSucursalMap, rapido = 'todos', onRapido = () => {}, venta3, dias3, inventarioMap, interno = false, objetivoDias = 90 }) {
+function TablaSKU({ clienteKey, theme, P, isDark, apoyosSku, ensPorSku, rows, busqueda, onChangeBusqueda, orden, onToggleSort, maxCelda, mesActual, unidad = 'piezas', onUnidad = () => {}, marcaFilter, onClearMarca, familiaFilter, onClearFamilia, skuOpen, onToggleSku, anio, inventarioSucursalMap, rapido = 'todos', onRapido = () => {}, venta3, dias3, inventarioMap, interno = false, objetivoDias = 90, cfg = CFG.digitalife, codigosPcel }) {
   const [tope, setTope] = useState(filasIniciales); // rendimiento: se montan 120 filas (40 con dedo) y «Mostrar más» añade de 200 en 200
   const cajaRef = useCajaTactil();
   const fmtU = fmtUnidad(unidad);
@@ -654,7 +643,7 @@ function TablaSKU({ clienteKey, theme, P, isDark, apoyosSku, ensPorSku, rows, bu
             placeholder="Buscar SKU o producto"
             style={{ border: 0, outline: 0, background: 'transparent', flex: 1, minWidth: 0, fontFamily: TYPO.fontText, fontSize: 12, color: theme.text }} />
         </div>
-        {[['todos', 'Todos'], ['agot', 'Agotado y sí lo vende'], ['sin60', 'Sin venta 60 días o más']].map(([id, l]) => (
+        {cfg.rapidos.map(([id, l]) => (
           <button key={id} type="button" onClick={() => onRapido(id)} aria-pressed={rapido === id}
             style={{ border: 0, cursor: 'pointer', borderRadius: 999, padding: '0 12px', height: 30, fontFamily: TYPO.fontText, fontSize: 12, background: rapido === id ? P.accent : RELLENO, color: rapido === id ? '#FFF' : theme.text }}>{l}</button>
         ))}
@@ -709,7 +698,7 @@ function TablaSKU({ clienteKey, theme, P, isDark, apoyosSku, ensPorSku, rows, bu
                   onMouseEnter={(e) => { if (clickable && !isOpen) e.currentTarget.style.background = `${theme.text}05`; }}
                   onMouseLeave={(e) => { if (clickable && !isOpen) e.currentTarget.style.background = 'transparent'; }}>
                   <td style={{ ...cellStyle(theme), fontFamily: TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums', color: (clickable && isOpen) ? P.accent : theme.text, fontWeight: clickable ? 600 : 400 }}>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' }}>
                       {clickable && <ChevronRight size={11} style={{ color: isOpen ? P.accent : theme.textSubtle, transform: isOpen ? 'rotate(90deg)' : 'none', transition: 'transform 280ms cubic-bezier(.4,0,.2,1)' }} />}
                       {r.sku}
                       {interno && <PillApoyoSku a={apoyosSku?.get?.(r.sku)} />}
@@ -740,10 +729,16 @@ function TablaSKU({ clienteKey, theme, P, isDark, apoyosSku, ensPorSku, rows, bu
                 {isOpen && (
                   <tr>
                     <td colSpan={2 + MESES.length + 4} style={{ padding: 0, border: 0 }}>
-                      <DrillDigitalife clienteKey={clienteKey} P={P} skuRow={r} inv={inventarioMap?.get(r.sku)} anio={anio}
-                        venta3={venta3?.get(r.sku)} dias3={dias3} invSuc={inventarioSucursalMap?.get(r.sku) || []}
-                        ensAnio={ensPorSku?.get?.(r.sku) || 0} totalAnio={r.piezas.reduce((a, b) => a + b, 0)} interno={interno}
-                        onClose={() => onToggleSku(r.sku)} />
+                      {cfg.aCosto ? (
+                        <DrillPcel clienteKey={clienteKey} P={P} skuRow={r} inv={inventarioMap?.get(r.sku)} anio={anio}
+                          venta3={venta3?.get(r.sku)} dias3={dias3} codigos={[...(codigosPcel?.get(r.sku) || [])]} interno={interno}
+                          onClose={() => onToggleSku(r.sku)} />
+                      ) : (
+                        <DrillDigitalife clienteKey={clienteKey} P={P} skuRow={r} inv={inventarioMap?.get(r.sku)} anio={anio}
+                          venta3={venta3?.get(r.sku)} dias3={dias3} invSuc={inventarioSucursalMap?.get(r.sku) || []}
+                          ensAnio={ensPorSku?.get?.(r.sku) || 0} totalAnio={r.piezas.reduce((a, b) => a + b, 0)} interno={interno}
+                          onClose={() => onToggleSku(r.sku)} />
+                      )}
                     </td>
                   </tr>
                 )}

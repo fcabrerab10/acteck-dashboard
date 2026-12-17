@@ -11,7 +11,7 @@ import { Pill, Boton } from '../../../components/kit';
 import { RELLENO } from '../../../components/kit/EstiloV5';
 import { compacto, isoLocal, fechaCorta } from '../../../lib/format';
 import { usePrecioCostoSku } from './PrecioCosto';
-import { ventaPorSemana, margenCliente, diasDe, tonoDias } from './digitalife';
+import { ventaPorSemana, semanasPcel, margenCliente, diasDe, tonoDias } from './digitalife';
 
 const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 const MESES_LARGO = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -153,6 +153,48 @@ function useSemanasSku(clienteKey, sku, anio) {
   });
 }
 
+/** Barras de venta por semana (suelto y en PCs) con el inventario de cada semana debajo. */
+function BarrasSemana({ semanas, P }) {
+  const { theme } = useTheme();
+  const maxS = Math.max(1, ...semanas.map((s) => s.pz + s.ens));
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: `repeat(${semanas.length}, minmax(0, 1fr))`, gap: 4, alignItems: 'end' }}>
+      {semanas.map((s) => {
+        const t = s.pz + s.ens;
+        return (
+          <div key={`${s.anio}-${s.semana}`} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }} title={`Semana ${s.semana} · ${int(t)} pz${s.ens ? ` (${int(s.ens)} en PCs)` : ''}${s.stock != null ? ` · inventario ${int(s.stock)}` : ''}`}>
+            <div style={{ height: 100, width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end' }}>
+              <span style={{ ...num, fontSize: 11, fontWeight: 600, marginBottom: 3 }}>{t > 0 ? int(t) : ''}</span>
+              <div style={{ width: '64%', maxWidth: 26, display: 'flex', flexDirection: 'column-reverse', borderRadius: 5, overflow: 'hidden', height: `${Math.round(t / maxS * 78)}px`, minHeight: t > 0 ? 2 : 0 }}>
+                {s.pz > 0 ? <div style={{ background: P.accent, flex: `${s.pz} 0 0` }} /> : null}
+                {s.ens > 0 ? <div style={{ background: P.purple, flex: `${s.ens} 0 0` }} /> : null}
+              </div>
+            </div>
+            <span style={{ fontSize: 10.5, color: theme.textMuted, marginTop: 4 }}>s{s.semana}</span>
+            <span style={{ ...num, fontSize: 10.5, color: s.stock === 0 ? P.red : theme.text, opacity: s.stock == null ? 0.35 : 0.8 }}>{s.stock == null ? '·' : int(s.stock)}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Sólo internos: a cuánto le facturamos nosotros y el atajo a Pagos (el cliente no ve esta tira). */
+function TiraInterna({ pc, costo, P, clienteKey, sku }) {
+  const { theme } = useTheme();
+  if (!pc?.promFacturado && !pc?.ultima) return null;
+  const dif = pc.promFacturado && costo ? pc.promFacturado - costo : null;
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 10, fontSize: 12, color: theme.textMuted }}>
+      <Pill tone="gray" size="xs">sólo internos</Pill>
+      {pc.promFacturado ? <span>Le facturamos en promedio <b style={{ color: theme.text }}>{peso(pc.promFacturado)}</b>{pc.promBase ? ` (${pc.promBase})` : ''}</span> : null}
+      {pc.ultima ? <span>· última factura <b style={{ color: theme.text }}>{peso(pc.ultima.precio)}</b> el {fechaCorta(pc.ultima.fecha)}</span> : null}
+      {dif != null && Math.abs(dif) >= 1 ? <span>· su costo está <b style={{ color: dif > 0 ? P.green : P.red }}>{peso(Math.abs(dif))}</b> {dif > 0 ? 'abajo (apoyo aplicado)' : 'arriba'}</span> : null}
+      <span style={{ marginLeft: 'auto' }}><Boton size="sm" onClick={() => window.dispatchEvent(new CustomEvent('acteck:navegar', { detail: { pagina: 'pagos', clienteKey, extra: { sku } } }))}>Ver en Pagos</Boton></span>
+    </div>
+  );
+}
+
 function Dato({ k, v, s, color }) {
   const { theme } = useTheme();
   return (
@@ -180,10 +222,8 @@ export function DrillDigitalife({ clienteKey, P, skuRow, inv, anio, venta3, dias
   const margen = margenCliente(precioProm || precioActual, costo);
   const margenHoy = margenCliente(precioActual, costo);
   const dias = inv?.stock > 0 ? diasDe(inv.stock, venta3?.pz || 0, dias3) : null;
-  const maxS = Math.max(1, ...semanas.map((s) => s.pz + s.ens));
   const hayEns = semanas.some((s) => s.ens > 0);
   const desde = pc?.igualDesde && pc.igualDesde.anio === anio ? `igual desde la semana ${pc.igualDesde.semana}` : null;
-  const dif = pc?.promFacturado && costo ? pc.promFacturado - costo : null;
   return (
     <div style={{ background: RELLENO, borderRadius: 22, padding: 14, margin: '6px 0 10px', whiteSpace: 'normal', textAlign: 'left' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 10 }}>
@@ -204,24 +244,7 @@ export function DrillDigitalife({ clienteKey, P, skuRow, inv, anio, venta3, dias
         <div style={{ background: theme.surface, borderRadius: 16, padding: '11px 14px', minWidth: 0 }}>
           <Titulo derecha={hayEns ? <span style={{ display: 'inline-flex', gap: 12 }}><Punto color={P.accent}>suelto</Punto><Punto color={P.purple}>en PCs</Punto></span> : null}>Venta por semana · piezas, y abajo su inventario de esa semana</Titulo>
           {isLoading ? <div style={{ height: 150, fontSize: 12, color: theme.textMuted }}>Cargando…</div> : semanas.length === 0 ? <div style={{ height: 60, fontSize: 12, color: theme.textMuted }}>Sin venta en las últimas semanas</div> : (
-            <div style={{ display: 'grid', gridTemplateColumns: `repeat(${semanas.length}, minmax(0, 1fr))`, gap: 4, alignItems: 'end' }}>
-              {semanas.map((s) => {
-                const t = s.pz + s.ens;
-                return (
-                  <div key={`${s.anio}-${s.semana}`} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }} title={`Semana ${s.semana} · ${int(t)} pz${s.ens ? ` (${int(s.ens)} en PCs)` : ''}${s.stock != null ? ` · inventario ${int(s.stock)}` : ''}`}>
-                    <div style={{ height: 100, width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end' }}>
-                      <span style={{ ...num, fontSize: 11, fontWeight: 600, marginBottom: 3 }}>{t > 0 ? int(t) : ''}</span>
-                      <div style={{ width: '64%', maxWidth: 26, display: 'flex', flexDirection: 'column-reverse', borderRadius: 5, overflow: 'hidden', height: `${Math.round(t / maxS * 78)}px`, minHeight: t > 0 ? 2 : 0 }}>
-                        {s.pz > 0 ? <div style={{ background: P.accent, flex: `${s.pz} 0 0` }} /> : null}
-                        {s.ens > 0 ? <div style={{ background: P.purple, flex: `${s.ens} 0 0` }} /> : null}
-                      </div>
-                    </div>
-                    <span style={{ fontSize: 10.5, color: theme.textMuted, marginTop: 4 }}>s{s.semana}</span>
-                    <span style={{ ...num, fontSize: 10.5, color: s.stock === 0 ? P.red : theme.text, opacity: s.stock == null ? 0.35 : 0.8 }}>{s.stock == null ? '·' : int(s.stock)}</span>
-                  </div>
-                );
-              })}
-            </div>
+            <BarrasSemana semanas={semanas} P={P} />
           )}
         </div>
         <div style={{ background: theme.surface, borderRadius: 16, padding: '11px 14px', minWidth: 0 }}>
@@ -244,15 +267,57 @@ export function DrillDigitalife({ clienteKey, P, skuRow, inv, anio, venta3, dias
           {ensAnio > 0 ? <div style={{ fontSize: 11.5, color: theme.textMuted, marginTop: 10 }}>En {anio}: <b style={{ color: theme.text }}>{int(totalAnio - ensAnio)}</b> pz sueltas y <b style={{ color: P.purple }}>{int(ensAnio)}</b> dentro de PCs.</div> : null}
         </div>
       </div>
-      {interno && (pc?.promFacturado || pc?.ultima) ? (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 10, fontSize: 12, color: theme.textMuted }}>
-          <Pill tone="gray" size="xs">sólo internos</Pill>
-          {pc.promFacturado ? <span>Le facturamos en promedio <b style={{ color: theme.text }}>{peso(pc.promFacturado)}</b>{pc.promBase ? ` (${pc.promBase})` : ''}</span> : null}
-          {pc.ultima ? <span>· última factura <b style={{ color: theme.text }}>{peso(pc.ultima.precio)}</b> el {fechaCorta(pc.ultima.fecha)}</span> : null}
-          {dif != null && Math.abs(dif) >= 1 ? <span>· su costo convenio está <b style={{ color: dif > 0 ? P.green : P.red }}>{peso(Math.abs(dif))}</b> {dif > 0 ? 'abajo (apoyo aplicado)' : 'arriba'}</span> : null}
-          <span style={{ marginLeft: 'auto' }}><Boton size="sm" onClick={() => window.dispatchEvent(new CustomEvent('acteck:navegar', { detail: { pagina: 'pagos', clienteKey, extra: { sku } } }))}>Ver en Pagos</Boton></span>
+      {interno ? <TiraInterna pc={pc} costo={costo} P={P} clienteKey={clienteKey} sku={sku} /> : null}
+    </div>
+  );
+}
+
+function useSemanasPcel(codigos, anio) {
+  const llave = [...codigos].sort().join(',');
+  return useQuery({
+    queryKey: ['so_pcel_semanas', llave],
+    enabled: codigos.length > 0,
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const filas = await fetchAll('sellout_pcel', 'anio,semana,vta_semana,inventario,costo_promedio', (q) => q.in('sku', codigos).gte('anio', anio - 1));
+      return semanasPcel(filas, 12);
+    },
+  });
+}
+
+/**
+ * Desglose del SKU en PCEL. PCEL no manda su precio de venta: no hay precio ni margen; lo que sí manda es su costo
+ * promedio, su venta e inventario por semana, y lo que trae en tránsito y en back order.
+ */
+export function DrillPcel({ clienteKey, P, skuRow, inv, anio, venta3, dias3, codigos = [], interno = false, onClose }) {
+  const { theme } = useTheme();
+  const sku = skuRow.sku;
+  const { data: pc } = usePrecioCostoSku(clienteKey, sku, anio);
+  const { data, isLoading } = useSemanasPcel(codigos, anio);
+  const semanas = data?.semanas || [];
+  const costo = Number(inv?.costo_convenio) || data?.costoHoy || 0;
+  const dias = inv?.stock > 0 ? diasDe(inv.stock, venta3?.pz || 0, dias3) : null;
+  const cambio = data?.costoAntes && costo && Math.abs(costo - data.costoAntes) >= 1 ? costo - data.costoAntes : null;
+  return (
+    <div style={{ background: RELLENO, borderRadius: 22, padding: 14, margin: '6px 0 10px', whiteSpace: 'normal', textAlign: 'left' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+        <div style={{ minWidth: 0 }}>
+          <span style={{ fontWeight: 700, fontSize: 14 }}>{sku}</span>
+          <span style={{ color: theme.textMuted, fontSize: 12.5 }}> · {skuRow.descripcion || ''}{codigos.length ? ` · clave PCEL ${codigos.join(', ')}` : ''}</span>
         </div>
-      ) : null}
+        <button type="button" onClick={(e) => { e.stopPropagation(); onClose(); }} title="Cerrar" style={{ border: 0, background: theme.surface, color: theme.text, width: 28, height: 28, borderRadius: 99, cursor: 'pointer', flex: 'none' }}>✕</button>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 10 }}>
+        <Dato k="Costo promedio de PCEL" v={costo ? peso(costo) : '—'} s={cambio != null ? <>{cambio < 0 ? 'bajó' : 'subió'} {peso(Math.abs(cambio))} en 12 semanas</> : 'de su último reporte'} />
+        <Dato k="Sell out · 3 meses cerrados" v={`${int(venta3?.pz || 0)} pz`} s={venta3?.monto > 0 ? `${peso(venta3.monto)} a su costo` : 'sin venta'} />
+        <Dato k="Le quedan" v={`${int(inv?.stock || 0)} pz`} s={<span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}><PillDias dias={dias} stock={inv?.stock || 0} vende={venta3?.pz > 0} />{inv?.valor > 0 ? `${peso(inv.valor)} a su costo` : ''}</span>} />
+        <Dato k="Back order" v={`${int(inv?.back_order || 0)} pz`} color={inv?.back_order > 0 ? P.orange : undefined} s={`${int(inv?.transito || 0)} pz en tránsito`} />
+      </div>
+      <div style={{ background: theme.surface, borderRadius: 16, padding: '11px 14px', minWidth: 0, marginTop: 10 }}>
+        <Titulo>Venta por semana · piezas, y abajo su inventario de esa semana</Titulo>
+        {isLoading ? <div style={{ height: 150, fontSize: 12, color: theme.textMuted }}>Cargando…</div> : semanas.length === 0 ? <div style={{ height: 60, fontSize: 12, color: theme.textMuted }}>Sin reporte semanal de este producto</div> : <BarrasSemana semanas={semanas} P={P} />}
+      </div>
+      {interno ? <TiraInterna pc={pc} costo={costo} P={P} clienteKey={clienteKey} sku={sku} /> : null}
     </div>
   );
 }

@@ -129,3 +129,22 @@ export function margenCliente(precio, costo) {
   if (!(precio > 0) || !(costo > 0)) return null;
   return { pct: (precio - costo) / precio * 100, porPieza: precio - costo };
 }
+
+/**
+ * PCEL: semanas de su venta-marca (una fila por clave de PCEL y semana) → las últimas `n` semanas reportadas con
+ * venta e inventario sumados, y su costo promedio de hoy y de la primera de esas semanas.
+ * filas = [{ anio, semana, vta_semana, inventario, costo_promedio }]
+ */
+export function semanasPcel(filas = [], n = 12) {
+  const m = new Map();
+  for (const r of filas) {
+    const a = N(r.anio), w = N(r.semana); if (!a || !w) continue;
+    const k = a * 100 + w;
+    const c = m.get(k) || { anio: a, semana: w, pz: 0, ens: 0, stock: 0, costo: 0 };
+    c.pz += N(r.vta_semana); c.stock += N(r.inventario); c.costo = Math.max(c.costo, N(r.costo_promedio));
+    m.set(k, c);
+  }
+  const semanas = [...m.keys()].sort((x, y) => x - y).slice(-n).map((k) => m.get(k));
+  const conCosto = semanas.filter((s) => s.costo > 0);
+  return { semanas, costoHoy: conCosto.length ? conCosto[conCosto.length - 1].costo : 0, costoAntes: conCosto.length ? conCosto[0].costo : 0 };
+}

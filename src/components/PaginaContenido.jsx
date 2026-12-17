@@ -46,7 +46,6 @@ const SellInClienteV2        = lazy(() => import('../modules/comercial/SellInCli
 const TrackingPedidos        = lazy(() => import('../modules/comercial/TrackingPedidos'));
 const SellOutClienteV2       = lazy(() => import('../modules/comercial/SellOutClienteV2'));
 const SellOutDicotech        = lazy(() => import('../modules/comercial/SellOutDicotech'));
-const SellOutPcel            = lazy(() => import('../modules/comercial/SellOutPcel'));
 const EstadoResultados       = lazy(() => import('../modules/general/EstadoResultados'));
 const Inicio                 = lazy(() => import('../modules/general/Inicio'));
 const Cabina                 = lazy(() => import('../modules/general/Cabina'));
@@ -289,7 +288,7 @@ export default function PaginaContenido({
                 : clienteKey === 'dicotech'
                   ? <SellOutDicotech clienteKey={clienteKey} />
                   : clienteKey === 'pcel'
-                    ? <SellOutPcel clienteKey={clienteKey} />
+                    ? <SellOutClienteV2 clienteKey={clienteKey} />
                     : <EstrategiaProducto cliente={c.nombre} clienteKey={clienteKey} />
           )}
           {pagina === 'marketing' && (

@@ -348,7 +348,7 @@ async function inventarioPcelUltimaSemana() {
   if (!u) return [];
   // El reporte trae el código PCEL (556285…): se traduce a SKU Acteck con pcel_sku_map (sin mapa se deja el código).
   const [rows, mapa] = await Promise.all([
-    fetchAll('sellout_pcel', 'sku,pcel_sku,marca,producto,inventario,costo_promedio', (q) => q.eq('anio', u.anio).eq('semana', u.semana)),
+    fetchAll('sellout_pcel', 'sku,pcel_sku,marca,producto,inventario,costo_promedio,transito,back_order', (q) => q.eq('anio', u.anio).eq('semana', u.semana)),
     fetchAll('pcel_sku_map', 'sku_pcel,sku_acteck'),
   ]);
   const aSku = new Map((mapa || []).map((x) => [String(x.sku_pcel), x.sku_acteck]));
@@ -358,8 +358,9 @@ async function inventarioPcelUltimaSemana() {
     if (!cod) continue;
     const sku = aSku.get(String(cod)) || (r.sku && /^(AC|BR|AV)-/.test(r.sku) ? r.sku : String(cod));
     const stock = Number(r.inventario) || 0, costo = Number(r.costo_promedio) || 0;
-    const o = m.get(sku) || { sku, marca: r.marca || null, titulo: r.producto || null, stock: 0, valor: 0, costo_convenio: costo, precio_venta: null, fecha_ultima_venta: null, dias_sin_venta: null, anio: u.anio, semana: u.semana };
+    const o = m.get(sku) || { sku, marca: r.marca || null, titulo: r.producto || null, stock: 0, valor: 0, costo_convenio: costo, precio_venta: null, fecha_ultima_venta: null, dias_sin_venta: null, anio: u.anio, semana: u.semana, transito: 0, back_order: 0 };
     o.stock += stock; o.valor += stock * costo;
+    o.transito += Number(r.transito) || 0; o.back_order += Number(r.back_order) || 0;
     m.set(sku, o);
   }
   return [...m.values()];

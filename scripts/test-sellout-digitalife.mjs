@@ -1,7 +1,7 @@
 // Sell out de Digitalife v5 · motor puro.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mesesCerrados, ventaEnMeses, diasDe, tonoDias, pcsPorMes, mezclaDelMes, componentesEnPcs, semanaIso, ventaPorSemana, margenCliente } from '../src/modules/comercial/sellout/digitalife.js';
+import { mesesCerrados, ventaEnMeses, diasDe, tonoDias, pcsPorMes, mezclaDelMes, componentesEnPcs, semanaIso, ventaPorSemana, semanasPcel, margenCliente } from '../src/modules/comercial/sellout/digitalife.js';
 
 test('meses cerrados cruzan de año', () => {
   assert.deepEqual(mesesCerrados(new Date(2026, 11, 17)).map((x) => `${x.anio}-${x.mes}`), ['2026-9', '2026-10', '2026-11']);
@@ -75,4 +75,16 @@ test('margen del cliente', () => {
   assert.equal(Math.round(m.pct), 19);
   assert.equal(Math.round(m.porPieza), 215);
   assert.equal(margenCliente(0, 905), null);
+});
+
+test('PCEL: semanas de su venta-marca sumando claves', () => {
+  const r = semanasPcel([
+    { anio: 2026, semana: 49, vta_semana: 5, inventario: 40, costo_promedio: 400 },
+    { anio: 2026, semana: 50, vta_semana: 7, inventario: 33, costo_promedio: 380 },
+    { anio: 2026, semana: 50, vta_semana: 1, inventario: 2, costo_promedio: 0 },
+    { anio: 2025, semana: 52, vta_semana: 9, inventario: 9, costo_promedio: 410 },
+  ], 2);
+  assert.deepEqual(r.semanas.map((s) => [s.semana, s.pz, s.stock]), [[49, 5, 40], [50, 8, 35]]);
+  assert.equal(r.costoHoy, 380);
+  assert.equal(r.costoAntes, 400);
 });
