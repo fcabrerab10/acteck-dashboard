@@ -409,3 +409,7 @@ html[data-contenido="angosto"] .rso-12 > .rso-ancho, html[data-contenido="medio"
 
 /* Estrategia de Precios v5 · el desglose del SKU se apila en contenido angosto */
 html[data-contenido="angosto"] .precios5-drill, html[data-contenido="medio"] .precios5-drill { grid-template-columns: minmax(0, 1fr) !important; }
+
+/* Estado de Resultados v5: los subtotales son una banda de relleno con las puntas redondeadas (sin rayas). */
+.tabla-fin tr.fin-sub > td:first-child { border-radius: 10px 0 0 10px; }
+.tabla-fin tr.fin-sub > td:last-child { border-radius: 0 10px 10px 0; }

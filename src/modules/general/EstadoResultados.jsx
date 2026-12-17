@@ -15,6 +15,7 @@ import SinAcceso from '../../components/SinAcceso';
 import ExportMenu from '../../components/ExportMenu';
 import FrescuraPill from '../../components/FrescuraPill';
 import { Segmented, Panel, Cargando, AccionesCabecera, ControlesCabecera, useEnCabecera } from '../../components/kit';
+import { Recuadro, Cifras, RELLENO } from '../../components/kit/EstiloV5';
 import { cargarLibro, cargarAniosLibro } from './resultados/libro';
 import {
   MESES_LBL, MESES_FULL, indexar, mesesConLibro, estado, mesAMes, indicadores, cincoAnios, carteraPorMes, balance,
@@ -110,7 +111,8 @@ export function EstadoLibroVista({ datos, anio, anios = [], mes, meses, periodo,
   const { est, mm, ind, cinco, cartera, bal, gastosCuenta } = datos;
   const titulo = periodo === 'acum' ? `Acumulado · enero a ${MESES_FULL[mes - 1]}` : `${MESES_FULL[mes - 1][0].toUpperCase()}${MESES_FULL[mes - 1].slice(1)}`;
   return (
-    <div data-stagger style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: '4px 20px 32px', fontFamily: TYPO.fontText, color: theme.text }}>
+    <Recuadro>
+    <div data-stagger style={{ display: 'flex', flexDirection: 'column', gap: 12, fontFamily: TYPO.fontText, color: theme.text }}>
       <div style={enCabecera ? { display: 'none' } : { display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
         {!enCabecera && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
@@ -128,6 +130,8 @@ export function EstadoLibroVista({ datos, anio, anios = [], mes, meses, periodo,
           <AccionesCabecera>{acciones}</AccionesCabecera>
         </div>
       </div>
+
+      <Cifras cols={5} cifras={cifrasDe(est, periodo)} />
 
       <Panel titulo={titulo} meta={`real · % de la venta · presupuesto · alcance · ${anio - 1} · variación`} padding="4px 6px 8px">
         <TablaEstado est={est} anio={anio} />
@@ -154,22 +158,37 @@ export function EstadoLibroVista({ datos, anio, anios = [], mes, meses, periodo,
         <TablaCinco filas={cinco} anio={anio} />
       </Panel>
     </div>
+    </Recuadro>
   );
+}
+
+/** Franja de arriba: las mismas cifras de la tabla del periodo (miles de pesos). */
+function cifrasDe(est, periodo) {
+  const f = Object.fromEntries(est.filas.map((x) => [x.id, x]));
+  const TONO = { ok: 'green', casi: 'orange', mal: 'red' };
+  const badge = (x, largo) => (x?.alcance == null || x.ppto == null ? null : { tone: TONO[x.tono] || 'gray', l: `${alcanceTxt(x.alcance)}${largo ? ' del plan' : ''}` });
+  const vs = (x) => (x?.ant == null ? null : `año anterior ${x.negativo ? miles(Math.abs(x.ant)) : miles(x.ant)} · ${deltaTxt(x.delta)}`);
+  const un = f.utilidad_neta, v = f.ventas, ub = f.utilidad_bruta, g = f.gastos;
+  return [
+    un && { pro: true, eti: periodo === 'acum' ? 'Utilidad neta acumulada' : 'Utilidad neta del mes', v: miles(un.real), chico: 'miles', badge: badge(un, true), sub: `margen neto ${pctTxt(f.margen_neto?.real)}${un.ppto == null ? '' : ` · presupuesto ${miles(un.ppto)}`}`, nota: vs(un) },
+    v && { eti: 'Ventas netas', v: miles(v.real), badge: badge(v), sub: vs(v) || 'alcance del plan' },
+    ub && { eti: 'Utilidad bruta', v: miles(ub.real), badge: badge(ub), sub: `margen bruto ${pctTxt(f.margen_bruto?.real)} · alcance del plan` },
+    g && { eti: 'Gastos de operación', v: miles(Math.abs(g.real ?? 0)), badge: badge(g), sub: `${pctTxt(g.pctVenta)} de la venta · contra el plan` },
+  ];
 }
 
 // ─── tablas estilo estado financiero ───
 function useEstilos() {
   const { theme } = useTheme();
   const t = tonos(theme);
-  const hair = theme.border;
   return {
     theme, t,
     tabla: { borderCollapse: 'collapse', width: '100%', fontSize: 13, fontFamily: TYPO.fontText },
-    th: { fontSize: 10.5, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: theme.textMuted, textAlign: 'right', padding: '6px 10px 8px', borderBottom: `1px solid ${theme.text}33`, whiteSpace: 'nowrap' },
+    th: { fontSize: 11.5, fontWeight: 500, color: theme.textMuted, textAlign: 'right', padding: '6px 10px 8px', whiteSpace: 'nowrap' },
     thL: { textAlign: 'left' },
-    td: { padding: '7px 10px', textAlign: 'right', whiteSpace: 'nowrap', borderBottom: `1px solid ${hair}`, fontFamily: MONO, fontVariantNumeric: 'tabular-nums', fontSize: 12.5 },
+    td: { padding: '7px 10px', textAlign: 'right', whiteSpace: 'nowrap', fontFamily: MONO, fontVariantNumeric: 'tabular-nums', fontSize: 12.5 },
     tdL: { textAlign: 'left', fontFamily: TYPO.fontText, fontSize: 13 },
-    sub: { fontWeight: 700, borderTop: `1px solid ${theme.text}33`, borderBottom: `1px solid ${theme.text}33`, background: theme.mode === 'dark' ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.025)' },
+    sub: { fontWeight: 700, background: RELLENO },
     pct: { fontSize: 11.5, color: theme.textMuted, paddingTop: 2, paddingBottom: 8 },
     hijo: { color: theme.textMuted, fontSize: 12 },
     mut: { color: theme.textMuted },
@@ -209,7 +228,7 @@ function TablaEstado({ est, anio }) {
             const abierto = abiertos.has(f.id);
             const deltaTono = f.delta == null ? null : (f.negativo ? f.delta <= 0 : f.delta >= 0) ? 'ok' : 'mal';
             return (
-              <tr key={f.id} style={esSub ? s.sub : undefined}>
+              <tr key={f.id} className={esSub ? 'fin-sub' : undefined} style={esSub ? s.sub : undefined}>
                 <td style={{ ...s.td, ...s.tdL, ...(nivel ? s.hijo : null), paddingLeft: 10 + nivel * 16, fontWeight: esSub ? 700 : undefined }}>
                   {desplegable ? (
                     <button type="button" onClick={() => toggle(f.id)} aria-expanded={abierto} style={{ border: 0, background: 'transparent', color: 'inherit', font: 'inherit', cursor: 'pointer', padding: 0, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
@@ -236,10 +255,10 @@ function TablaEstado({ est, anio }) {
 function TablaMeses({ mm, mes, onMes }) {
   const s = useEstilos();
   const cols = [...mm.columnas, ...(mm.acum ? [{ ...mm.acum, esAcum: true }] : [])];
-  const celda = (c, v, extra) => <td key={c.label} style={{ ...s.td, ...(c.mes === mes && !c.esAcum ? { background: s.theme.mode === 'dark' ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.03)' } : null), ...(c.esAcum ? { borderLeft: `1px solid ${s.theme.text}33`, fontWeight: 700 } : null), ...extra }}>{v}</td>;
+  const celda = (c, v, extra) => <td key={c.label} style={{ ...s.td, ...(c.mes === mes && !c.esAcum ? { background: s.theme.mode === 'dark' ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.03)' } : null), ...(c.esAcum ? { fontWeight: 700 } : null), ...extra }}>{v}</td>;
   let renglon = 0;
   const fila = (label, f, { tipo = 'linea', tono } = {}) => (
-    <tr key={`${renglon++}-${label}`} style={tipo === 'subtotal' ? s.sub : undefined}>
+    <tr key={`${renglon++}-${label}`} className={tipo === 'subtotal' ? 'fin-sub' : undefined} style={tipo === 'subtotal' ? s.sub : undefined}>
       <td style={{ ...s.td, ...s.tdL, ...(tipo === 'pct' ? { ...s.pct, paddingLeft: 26 } : null), fontWeight: tipo === 'subtotal' ? 700 : undefined }}>{label}</td>
       {cols.map((c) => celda(c, f(c), { ...(tipo === 'pct' ? s.pct : null), ...(tono ? s.tono(tono(c)) : null) }))}
     </tr>
@@ -251,7 +270,7 @@ function TablaMeses({ mm, mes, onMes }) {
         <thead><tr>
           <th style={{ ...s.th, ...s.thL, width: 200 }}>Concepto</th>
           {cols.map((c) => (
-            <th key={c.label} style={{ ...s.th, ...(c.esAcum ? { borderLeft: `1px solid ${s.theme.text}33` } : null) }}>
+            <th key={c.label} style={{ ...s.th, ...(c.esAcum ? { color: s.theme.text } : null) }}>
               {c.esAcum ? 'Acum' : <button type="button" onClick={() => onMes?.(c.mes)} style={{ border: 0, background: 'transparent', color: c.mes === mes ? s.theme.text : 'inherit', font: 'inherit', cursor: 'pointer', padding: 0, textDecoration: c.mes === mes ? 'underline' : 'none' }}>{c.label}</button>}
             </th>
           ))}
@@ -325,7 +344,7 @@ function TablaGastosCuenta({ grupos, meses }) {
   return (
     <div className="tabla-fin" style={{ overflowX: 'auto' }}>
       <table style={s.tabla}>
-        <thead><tr><th style={{ ...s.th, ...s.thL, width: 260 }}>Cuenta</th>{meses.map((m) => <th key={m} style={s.th}>{MESES_LBL[m - 1]}</th>)}<th style={{ ...s.th, borderLeft: `1px solid ${s.theme.text}33` }}>Acum</th></tr></thead>
+        <thead><tr><th style={{ ...s.th, ...s.thL, width: 260 }}>Cuenta</th>{meses.map((m) => <th key={m} style={s.th}>{MESES_LBL[m - 1]}</th>)}<th style={{ ...s.th, color: s.theme.text }}>Acum</th></tr></thead>
         <tbody>
           {filas.map((f) => (
             <tr key={f.clave}>
@@ -333,10 +352,10 @@ function TablaGastosCuenta({ grupos, meses }) {
                 {(f.hijos || []).length ? <button type="button" onClick={() => toggle(f.clave)} aria-expanded={abiertos.has(f.clave)} style={{ border: 0, background: 'transparent', color: 'inherit', font: 'inherit', cursor: 'pointer', padding: 0, display: 'inline-flex', alignItems: 'center', gap: 4 }}><ChevronRight size={12} style={{ transform: abiertos.has(f.clave) ? 'rotate(90deg)' : 'none', color: s.theme.textMuted }} />{f.concepto}</button> : f.concepto}
               </td>
               {f.meses.map((v, i) => <td key={i} style={{ ...s.td, ...(f.nivel ? s.hijo : null) }}>{v == null ? '—' : miles(v)}</td>)}
-              <td style={{ ...s.td, borderLeft: `1px solid ${s.theme.text}33`, fontWeight: f.nivel ? undefined : 600 }}>{miles(f.total)}</td>
+              <td style={{ ...s.td, fontWeight: f.nivel ? undefined : 600 }}>{miles(f.total)}</td>
             </tr>
           ))}
-          <tr style={s.sub}><td style={{ ...s.td, ...s.tdL, fontWeight: 700 }}>Suma total</td>{totales.map((v, i) => <td key={i} style={{ ...s.td, fontWeight: 700 }}>{miles(v)}</td>)}<td style={{ ...s.td, fontWeight: 700, borderLeft: `1px solid ${s.theme.text}33` }}>{miles(totales.reduce((a, b) => a + b, 0))}</td></tr>
+          <tr className="fin-sub" style={s.sub}><td style={{ ...s.td, ...s.tdL, fontWeight: 700 }}>Suma total</td>{totales.map((v, i) => <td key={i} style={{ ...s.td, fontWeight: 700 }}>{miles(v)}</td>)}<td style={{ ...s.td, fontWeight: 700, }}>{miles(totales.reduce((a, b) => a + b, 0))}</td></tr>
         </tbody>
       </table>
     </div>
@@ -349,12 +368,12 @@ function TablaCartera({ filas }) {
   return (
     <div className="tabla-fin" style={{ overflowX: 'auto' }}>
       <table style={s.tabla}>
-        <thead><tr><th style={{ ...s.th, ...s.thL, width: 120 }}>Mes</th><th style={s.th}>Por vencer</th><th style={s.th}>1–30</th><th style={s.th}>31–60</th><th style={s.th}>61–90</th><th style={s.th}>91–180</th><th style={s.th}>+180</th><th style={{ ...s.th, borderLeft: `1px solid ${s.theme.text}33` }}>Total</th><th style={s.th}>Reserva</th><th style={s.th}>Días</th><th style={s.th}>% vencido</th></tr></thead>
+        <thead><tr><th style={{ ...s.th, ...s.thL, width: 120 }}>Mes</th><th style={s.th}>Por vencer</th><th style={s.th}>1–30</th><th style={s.th}>31–60</th><th style={s.th}>61–90</th><th style={s.th}>91–180</th><th style={s.th}>+180</th><th style={{ ...s.th, color: s.theme.text }}>Total</th><th style={s.th}>Reserva</th><th style={s.th}>Días</th><th style={s.th}>% vencido</th></tr></thead>
         <tbody>
           {filas.map((f) => { const venc = f.total ? ((f.d1_30 || 0) + (f.d31_60 || 0) + (f.d61_90 || 0) + (f.d91_180 || 0) + (f.mas_180 || 0)) / f.total : null; return (
             <tr key={`${f.anio}-${f.mes}`}>
               <td style={{ ...s.td, ...s.tdL }}>{f.label}</td><td style={s.td}>{k(f.por_vencer)}</td><td style={s.td}>{k(f.d1_30)}</td><td style={s.td}>{k(f.d31_60)}</td><td style={s.td}>{k(f.d61_90)}</td><td style={s.td}>{k(f.d91_180)}</td><td style={{ ...s.td, ...s.tono(f.mas_180 > 0 && f.total && f.mas_180 / f.total > 0.03 ? 'mal' : null) }}>{k(f.mas_180)}</td>
-              <td style={{ ...s.td, borderLeft: `1px solid ${s.theme.text}33`, fontWeight: 600 }}>{k(f.total)}</td><td style={{ ...s.td, ...s.mut }}>{k(f.reserva)}</td><td style={{ ...s.td, ...s.tono(f.dias == null ? null : f.dias <= 90 ? 'ok' : f.dias <= 105 ? 'casi' : 'mal') }}>{f.dias == null ? '—' : f.dias.toFixed(0)}</td><td style={{ ...s.td, ...s.mut }}>{pctTxt(venc)}</td>
+              <td style={{ ...s.td, fontWeight: 600 }}>{k(f.total)}</td><td style={{ ...s.td, ...s.mut }}>{k(f.reserva)}</td><td style={{ ...s.td, ...s.tono(f.dias == null ? null : f.dias <= 90 ? 'ok' : f.dias <= 105 ? 'casi' : 'mal') }}>{f.dias == null ? '—' : f.dias.toFixed(0)}</td><td style={{ ...s.td, ...s.mut }}>{pctTxt(venc)}</td>
             </tr>); })}
         </tbody>
       </table>
@@ -375,7 +394,7 @@ function TablaBalance({ secciones }) {
               {sec.lineas.map((l) => (
                 <tr key={l.clave}><td style={{ ...s.td, ...s.tdL, paddingLeft: 26 }}>{l.concepto}</td><td style={{ ...s.td, ...s.mut }}>{miles(l.inicial)}</td><td style={s.td}>{miles(l.saldo)}</td><td style={{ ...s.td, ...s.mut }}>{l.inicial == null || l.saldo == null ? '—' : miles(l.saldo - l.inicial)}</td><td style={{ ...s.td, ...s.mut }}>{l.origen ? miles(l.origen) : ''}</td><td style={{ ...s.td, ...s.mut }}>{l.aplicacion ? miles(l.aplicacion) : ''}</td></tr>
               ))}
-              {sec.suma && <tr style={s.sub}><td style={{ ...s.td, ...s.tdL, fontWeight: 700 }}>Suma {sec.label.toLowerCase()}</td><td style={{ ...s.td, fontWeight: 700 }}>{miles(sec.suma.inicial)}</td><td style={{ ...s.td, fontWeight: 700 }}>{miles(sec.suma.saldo)}</td><td style={{ ...s.td, fontWeight: 700 }}>{sec.suma.inicial == null || sec.suma.saldo == null ? '—' : miles(sec.suma.saldo - sec.suma.inicial)}</td><td style={s.td}></td><td style={s.td}></td></tr>}
+              {sec.suma && <tr className="fin-sub" style={s.sub}><td style={{ ...s.td, ...s.tdL, fontWeight: 700 }}>Suma {sec.label.toLowerCase()}</td><td style={{ ...s.td, fontWeight: 700 }}>{miles(sec.suma.inicial)}</td><td style={{ ...s.td, fontWeight: 700 }}>{miles(sec.suma.saldo)}</td><td style={{ ...s.td, fontWeight: 700 }}>{sec.suma.inicial == null || sec.suma.saldo == null ? '—' : miles(sec.suma.saldo - sec.suma.inicial)}</td><td style={s.td}></td><td style={s.td}></td></tr>}
             </React.Fragment>
           ))}
         </tbody>
@@ -389,12 +408,12 @@ function TablaCinco({ filas, anio }) {
   return (
     <div className="tabla-fin" style={{ overflowX: 'auto' }}>
       <table style={s.tabla}>
-        <thead><tr><th style={{ ...s.th, ...s.thL, width: 120 }}>Año</th><th style={s.th}>Ventas</th><th style={s.th}>Utilidad neta</th><th style={s.th}>Margen</th><th style={{ ...s.th, borderLeft: `1px solid ${s.theme.text}33` }}>Año completo · ventas</th><th style={s.th}>Utilidad</th><th style={s.th}>Margen</th></tr></thead>
+        <thead><tr><th style={{ ...s.th, ...s.thL, width: 120 }}>Año</th><th style={s.th}>Ventas</th><th style={s.th}>Utilidad neta</th><th style={s.th}>Margen</th><th style={{ ...s.th, color: s.theme.text }}>Año completo · ventas</th><th style={s.th}>Utilidad</th><th style={s.th}>Margen</th></tr></thead>
         <tbody>
           {filas.map((f) => (
-            <tr key={f.anio} style={f.anio === anio ? s.sub : undefined}>
+            <tr key={f.anio} className={f.anio === anio ? 'fin-sub' : undefined} style={f.anio === anio ? s.sub : undefined}>
               <td style={{ ...s.td, ...s.tdL, fontWeight: f.anio === anio ? 700 : undefined }}>{f.anio}</td><td style={s.td}>{miles(f.ventas)}</td><td style={{ ...s.td, ...s.tono(f.utilidad == null ? null : f.utilidad >= 0 ? null : 'mal') }}>{miles(f.utilidad)}</td><td style={{ ...s.td, ...s.mut }}>{pctTxt(f.margen)}</td>
-              <td style={{ ...s.td, ...s.mut, borderLeft: `1px solid ${s.theme.text}33` }}>{f.totalVentas == null ? '—' : miles(f.totalVentas)}</td><td style={{ ...s.td, ...s.mut }}>{f.totalUtilidad == null ? '—' : miles(f.totalUtilidad)}</td><td style={{ ...s.td, ...s.mut }}>{pctTxt(f.margenTotal)}</td>
+              <td style={{ ...s.td, ...s.mut, }}>{f.totalVentas == null ? '—' : miles(f.totalVentas)}</td><td style={{ ...s.td, ...s.mut }}>{f.totalUtilidad == null ? '—' : miles(f.totalUtilidad)}</td><td style={{ ...s.td, ...s.mut }}>{pctTxt(f.margenTotal)}</td>
             </tr>
           ))}
         </tbody>
