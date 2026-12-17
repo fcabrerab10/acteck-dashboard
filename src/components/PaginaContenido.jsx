@@ -45,7 +45,6 @@ const SellInCliente          = lazy(() => import('../modules/comercial/SellInCli
 const SellInClienteV2        = lazy(() => import('../modules/comercial/SellInClienteV2'));
 const TrackingPedidos        = lazy(() => import('../modules/comercial/TrackingPedidos'));
 const SellOutClienteV2       = lazy(() => import('../modules/comercial/SellOutClienteV2'));
-const SellOutDicotech        = lazy(() => import('../modules/comercial/SellOutDicotech'));
 const EstadoResultados       = lazy(() => import('../modules/general/EstadoResultados'));
 const Inicio                 = lazy(() => import('../modules/general/Inicio'));
 const Cabina                 = lazy(() => import('../modules/general/Cabina'));
@@ -283,11 +282,7 @@ export default function PaginaContenido({
           )}
           {pagina === 'analisis' && React.createElement(AnalisisCliente, { cliente: clientesDinamicos[clienteKey] ? clientesDinamicos[clienteKey].nombre : clienteKey, clienteKey })}
           {pagina === 'estrategia' && (
-            clienteKey === 'digitalife'
-                ? <SellOutClienteV2 clienteKey={clienteKey} />
-                : clienteKey === 'dicotech'
-                  ? <SellOutDicotech clienteKey={clienteKey} />
-                  : clienteKey === 'pcel'
+            (clienteKey === 'digitalife' || clienteKey === 'dicotech' || clienteKey === 'pcel')
                     ? <SellOutClienteV2 clienteKey={clienteKey} />
                     : <EstrategiaProducto cliente={c.nombre} clienteKey={clienteKey} />
           )}

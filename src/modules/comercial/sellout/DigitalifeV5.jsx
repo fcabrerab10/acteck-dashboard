@@ -19,8 +19,8 @@ const int = (n) => (n == null || !isFinite(n) ? '—' : Math.round(n).toLocaleSt
 const peso = (n) => (n == null || !isFinite(n) || n === 0 ? '—' : `$${Math.round(n).toLocaleString('en-US')}`);
 const num = { fontFamily: TYPO.fontRounded || TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums' };
 
-const Caja = ({ children, style }) => <div style={{ background: RELLENO, borderRadius: 22, padding: '14px 16px', minWidth: 0, ...style }}>{children}</div>;
-const Titulo = ({ children, derecha }) => {
+export const Caja = ({ children, style }) => <div style={{ background: RELLENO, borderRadius: 22, padding: '14px 16px', minWidth: 0, ...style }}>{children}</div>;
+export const Titulo = ({ children, derecha }) => {
   const { theme } = useTheme();
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10, flexWrap: 'wrap', marginBottom: 8 }}>
@@ -33,7 +33,7 @@ const Punto = ({ color, children }) => {
   const { theme } = useTheme();
   return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 11.5, color: theme.textMuted }}><span style={{ width: 8, height: 8, borderRadius: 99, background: color }} />{children}</span>;
 };
-const Nota = ({ children }) => {
+export const Nota = ({ children }) => {
   const { theme } = useTheme();
   return <div style={{ background: `${theme.accent || '#007AFF'}1F`, borderRadius: 14, padding: '9px 12px', fontSize: 12.5, lineHeight: 1.4, marginTop: 12, color: theme.text }}>{children}</div>;
 };
@@ -44,7 +44,7 @@ export function PillDias({ dias, stock, vende, objetivo = 90 }) {
 }
 
 /** Pay chico con leyenda: filas = [{ name, valor, color, fijo }] (`fijo` = no filtra, p. ej. «Otras»). */
-export function PayChico({ titulo, filas = [], selected, onSelect, pie = 'en su piso' }) {
+export function PayChico({ titulo, filas = [], selected, onSelect, pie = 'en su piso', nota = null, vacio = 'Sin inventario reportado' }) {
   const { theme } = useTheme();
   const total = filas.reduce((s, f) => s + f.valor, 0);
   const size = 132, c = size / 2, ro = 64, ri = 44;
@@ -59,7 +59,7 @@ export function PayChico({ titulo, filas = [], selected, onSelect, pie = 'en su 
   return (
     <Caja>
       <Titulo derecha={selected ? <button type="button" onClick={() => onSelect(null)} style={{ border: 0, background: 'none', color: theme.accent, fontSize: 11.5, cursor: 'pointer', padding: 0 }}>Ver todo</button> : null}>{titulo}</Titulo>
-      {total <= 0 ? <div style={{ fontSize: 12, color: theme.textMuted, padding: '20px 0' }}>Sin inventario reportado</div> : (
+      {total <= 0 ? <div style={{ fontSize: 12, color: theme.textMuted, padding: '20px 0' }}>{vacio}</div> : (
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
           <div style={{ position: 'relative', width: size, height: size, flex: 'none' }}>
             <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size}>
@@ -83,6 +83,7 @@ export function PayChico({ titulo, filas = [], selected, onSelect, pie = 'en su 
           </div>
         </div>
       )}
+    {nota && total > 0 ? <div style={{ fontSize: 11.5, color: theme.textMuted, marginTop: 8, lineHeight: 1.45 }}>{nota}</div> : null}
     </Caja>
   );
 }
@@ -136,7 +137,7 @@ export function EnsamblesV5({ P, pcMes = [], mezcla, mesRef, mesActual, componen
   );
 }
 
-function useSemanasSku(clienteKey, sku, anio) {
+export function useSemanasSku(clienteKey, sku, anio) {
   return useQuery({
     queryKey: ['so_dl_semanas', clienteKey, sku],
     enabled: !!sku,
@@ -154,7 +155,7 @@ function useSemanasSku(clienteKey, sku, anio) {
 }
 
 /** Barras de venta por semana (suelto y en PCs) con el inventario de cada semana debajo. */
-function BarrasSemana({ semanas, P }) {
+export function BarrasSemana({ semanas, P }) {
   const { theme } = useTheme();
   const maxS = Math.max(1, ...semanas.map((s) => s.pz + s.ens));
   return (
@@ -195,7 +196,7 @@ function TiraInterna({ pc, costo, P, clienteKey, sku }) {
   );
 }
 
-function Dato({ k, v, s, color }) {
+export function Dato({ k, v, s, color }) {
   const { theme } = useTheme();
   return (
     <div style={{ background: theme.surface, borderRadius: 16, padding: '11px 14px', minWidth: 0 }}>

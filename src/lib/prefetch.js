@@ -47,7 +47,7 @@ const SELL_IN = {
 };
 const SELL_OUT = {
   digitalife: () => import('../modules/comercial/SellOutClienteV2'),
-  dicotech:   () => import('../modules/comercial/SellOutDicotech'),
+  dicotech:   () => import('../modules/comercial/SellOutClienteV2'),
   pcel:       () => import('../modules/comercial/SellOutClienteV2'),
 };
 const HOME_CLIENTE = () => import('../modules/comercial/HomeClienteV3');

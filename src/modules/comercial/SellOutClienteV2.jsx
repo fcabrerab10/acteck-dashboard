@@ -1,4 +1,4 @@
-// SellOutClienteV2 · Sell out v5 de Digitalife y de PCEL (misma pantalla; lo que cambia por cliente está en CFG)
+// SellOutClienteV2 · Sell out v5 de Digitalife, PCEL y Dicotech (misma pantalla; lo que cambia por cliente está en CFG)
 // ─ Hero editorial narrativo con 3 stats
 // ─ 4 KPI cards planas (MTD · YTD · YoY · Inv. Digitalife)
 // ─ Timeline lineal SO 2025 vs 2026 + filtros Q + sums row
@@ -11,6 +11,8 @@ import { MontoAuto } from '../../components/kit/Monto';
 import { useCajaTactil, filasIniciales } from '../../lib/useCajaTactil';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { PayChico, EnsamblesV5, DrillDigitalife, DrillPcel, PillDias } from './sellout/DigitalifeV5';
+import { SucursalesLista, RankingVendedores, RankingClientes, DrillDicotech, useDimDicotech } from './sellout/DicotechV5';
+import { unirVendedores, mesDeReferencia, fisicoVsLinea, listaSucursales, clientesDelMes } from './sellout/dicotech';
 import { mesesCerrados, ventaEnMeses, diasDe, pcsPorMes, mezclaDelMes, componentesEnPcs } from './sellout/digitalife';
 import { Recuadro, Cifras, RELLENO } from '../../components/kit/EstiloV5';
 import { normalizarMarca, marcaDeSku, colorMarca } from '../../lib/marcas';
@@ -41,6 +43,9 @@ const CFG = {
     rapidos: [['todos', 'Todos'], ['agot', 'Agotado y sí lo vende'], ['sin60', 'Sin venta 60 días o más']] },
   pcel: { nombre: 'PCEL', mensual: 'v_sellout_pcel_mensual', skuMes: 'v_sellout_pcel_sku_mes', selSku: 'sku,sku_pcel,anio,mes,piezas,monto', ensambles: false, sucursales: false, aCosto: true,
     rapidos: [['todos', 'Todos'], ['agot', 'Agotado y sí lo vende'], ['sin3m', 'Sin venta en 3 meses'], ['bo', 'Con back order']] },
+  // Dicotech: venta por SKU (semanal) + el detalle del puente por sucursal, vendedor y cliente final (`dim`); inventario por sucursal.
+  dicotech: { nombre: 'Dicotech', mensual: 'v_sellout_dicotech_mensual', skuMes: 'v_sellout_dicotech_sku_mes', selSku: 'sku,anio,mes,piezas,monto', ensambles: false, sucursales: true, dim: true,
+    rapidos: [['todos', 'Todos'], ['agot', 'Agotado y sí lo vende'], ['sin3m', 'Sin venta en 3 meses']] },
 };
 
 const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
@@ -138,6 +143,8 @@ export default function SellOutClienteV2({ clienteKey = 'digitalife' }) {
   const [marcaFilter, setMarcaFilter] = useState(null);
   const [familiaFilter, setFamiliaFilter] = useState(null);
   const [skuOpen, setSkuOpen] = useState(null); // sku actualmente expandido en drill
+  const [sucFilter, setSucFilter] = useState(null); // Dicotech: sucursal elegida en la lista (filtra vendedores y clientes finales)
+  const { data: dim = [], isLoading: dimCarga } = useDimDicotech(anio, !!cfg.dim);
 
   useEffect(() => {
     setLoading(true);
@@ -410,6 +417,13 @@ export default function SellOutClienteV2({ clienteKey = 'digitalife' }) {
     return resto > 0 ? [...top, { name: 'Otras', valor: resto, color: '#8E8E93', fijo: true }] : top;
   }, [familiasInvYTD]);
 
+  // Dicotech: sucursales, físico vs en línea y clientes finales (detalle del puente; su último mes con importe).
+  const vend = useMemo(() => (cfg.dim ? unirVendedores(dim) : null), [dim, cfg]);
+  const mesDim = useMemo(() => (cfg.dim ? mesDeReferencia(dim, anio, hoy) : null), [dim, anio, hoy, cfg]);
+  const fvl = useMemo(() => (cfg.dim ? fisicoVsLinea(dim, anio) : null), [dim, anio, cfg]);
+  const sucursales = useMemo(() => (cfg.dim ? listaSucursales(dim, anio, mesDim, inventarioSucursal, vend) : []), [dim, anio, mesDim, inventarioSucursal, vend, cfg]);
+  const cdm = useMemo(() => (cfg.dim && mesDim ? clientesDelMes(dim, anio, mesDim, vend) : null), [dim, anio, mesDim, vend, cfg]);
+
   // PCEL: claves de su reporte que no traen SKU nuestro (salen con su clave).
   const sinMapear = useMemo(() => {
     const set = new Set(); let piezas = 0;
@@ -525,6 +539,9 @@ export default function SellOutClienteV2({ clienteKey = 'digitalife' }) {
     cfg.aCosto ? { eti: 'Back order de PCEL', v: fmt.int(invTotales.backOrder), chico: 'pz', onClick: () => setRapido('bo'),
       sub: `${fmt.int(invTotales.transito)} pz en tránsito`,
       nota: agotadosVende > 0 ? <><b style={{ color: P.red }}>{fmt.int(agotadosVende)} SKUs</b> agotados que sí vende</> : null } : null,
+    cfg.dim ? { eti: mesDim ? `Clientes finales en ${MESES_LARGO[mesDim - 1].toLowerCase()}` : 'Clientes finales', v: cdm ? fmt.int(cdm.clientes) : '—',
+      sub: cdm ? `${fmt.int(cdm.nuevos)} nuevos · ${fmt.int(cdm.recurrentes)} que ya compraban` : (dimCarga ? 'cargando…' : 'sin detalle del mes'),
+      nota: cdm ? `${fmt.int(cdm.vendedores)} vendedores con venta` : null } : null,
     pcsAnioTot > 0 ? { eti: 'PCs armadas con nuestros componentes', v: fmt.int(pcsAnioTot), chico: 'en el año',
       sub: `${fmt.int(pcMes[mesRef - 1].pcs)} en ${MESES_LARGO[mesRef - 1].toLowerCase()}`,
       nota: enCurso && mesRef !== mesActual ? `${fmt.int(pcMes[mesActual - 1].pcs)} en lo que va de ${MESES_LARGO[mesActual - 1].toLowerCase()}` : null } : null,
@@ -539,13 +556,31 @@ export default function SellOutClienteV2({ clienteKey = 'digitalife' }) {
       ) : null}
 
       {/* Evolución mensual + inventario por familia y por marca (pays chicos; tocar filtra la tabla) */}
-      <div className="rej-angosta" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr)', gap: 12, alignItems: 'stretch' }}>
+      <div className="rej-angosta" style={{ display: 'grid', gridTemplateColumns: cfg.dim ? 'minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)' : 'minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr)', gap: 12, alignItems: 'stretch' }}>
         <TimelineLineal mesesRango={mesesRango} theme={theme} P={P}
           data={timelineMeses} sums={timelineSums} rango={rango} onChangeRango={setRango}
           anio={anio} anioPrev={anioPrev} mesActual={mesActual} />
         <PayChico titulo="Inventario por familia" filas={familiasPay} selected={familiaFilter} onSelect={setFamiliaFilter} />
         <PayChico titulo="Inventario por marca" filas={marcasInv} selected={marcaFilter} onSelect={setMarcaFilter} />
+        {cfg.dim ? (
+          <PayChico titulo="Físico vs en línea" pie={`sell out ${anio}`} vacio={dimCarga ? 'Cargando…' : 'Sin detalle por sucursal'}
+            filas={fvl ? [{ name: 'Físico', valor: fvl.fisico, color: P.accent, fijo: true }, { name: 'En línea', valor: fvl.linea, color: P.purple, fijo: true }] : []}
+            nota={fvl && fvl.canales.length ? <>En línea: {fvl.canales.map((c, i) => <span key={c.label}>{i ? ' · ' : ''}{c.label} <b style={{ color: theme.text }}>{fmt.money(c.monto)}</b></span>)}</> : null} />
+        ) : null}
       </div>
+
+      {/* Dicotech: sucursales como lista (con su tira de meses) y, debajo, vendedores y clientes finales */}
+      {cfg.dim ? (
+        <>
+          <SucursalesLista P={P} filas={sucursales} mesRef={mesDim} hastaMes={mesDim || mesActual} selected={sucFilter} onSelect={setSucFilter} cargando={dimCarga} />
+          <div className="rej-angosta" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 12, alignItems: 'start' }}>
+            <RankingVendedores P={P} dim={dim} anio={anio} mesRef={mesDim} vend={vend} sucursal={sucFilter}
+              sucursalLabel={sucFilter ? (sucursales.find((x) => x.key === sucFilter)?.label || sucFilter) : null} onQuitarSucursal={() => setSucFilter(null)} />
+            <RankingClientes P={P} dim={dim} anio={anio} mesRef={mesDim} sucursal={sucFilter}
+              sucursalLabel={sucFilter ? (sucursales.find((x) => x.key === sucFilter)?.label || sucFilter) : null} onQuitarSucursal={() => setSucFilter(null)} />
+          </div>
+        </>
+      ) : null}
 
       {/* Ensambles: PCs armadas por mes y componentes que se van en PCs */}
       {pcsAnioTot > 0 && (
@@ -568,7 +603,7 @@ export default function SellOutClienteV2({ clienteKey = 'digitalife' }) {
         inventarioSucursalMap={inventarioSucursalMap}
         skuMesRaw={skuMesRaw}
         rapido={rapido} onRapido={setRapido} venta3={venta3} dias3={dias3} inventarioMap={inventarioMap}
-        interno={interno} objetivoDias={objetivoDias} marcaDe={marcaDe} cfg={cfg} codigosPcel={codigosPcel}
+        interno={interno} objetivoDias={objetivoDias} marcaDe={marcaDe} cfg={cfg} codigosPcel={codigosPcel} meses3={meses3}
       />
     </div>
     </Recuadro>
@@ -617,7 +652,7 @@ function SumStat({ theme, k, v, vColor }) {
 }
 
 // ═══════════════ Tabla SKU ═══════════════
-function TablaSKU({ clienteKey, theme, P, isDark, apoyosSku, ensPorSku, rows, busqueda, onChangeBusqueda, orden, onToggleSort, maxCelda, mesActual, unidad = 'piezas', onUnidad = () => {}, marcaFilter, onClearMarca, familiaFilter, onClearFamilia, skuOpen, onToggleSku, anio, inventarioSucursalMap, rapido = 'todos', onRapido = () => {}, venta3, dias3, inventarioMap, interno = false, objetivoDias = 90, cfg = CFG.digitalife, codigosPcel }) {
+function TablaSKU({ clienteKey, theme, P, isDark, apoyosSku, ensPorSku, rows, busqueda, onChangeBusqueda, orden, onToggleSort, maxCelda, mesActual, unidad = 'piezas', onUnidad = () => {}, marcaFilter, onClearMarca, familiaFilter, onClearFamilia, skuOpen, onToggleSku, anio, inventarioSucursalMap, rapido = 'todos', onRapido = () => {}, venta3, dias3, inventarioMap, interno = false, objetivoDias = 90, cfg = CFG.digitalife, codigosPcel, meses3 = [] }) {
   const [tope, setTope] = useState(filasIniciales); // rendimiento: se montan 120 filas (40 con dedo) y «Mostrar más» añade de 200 en 200
   const cajaRef = useCajaTactil();
   const fmtU = fmtUnidad(unidad);
@@ -729,7 +764,11 @@ function TablaSKU({ clienteKey, theme, P, isDark, apoyosSku, ensPorSku, rows, bu
                 {isOpen && (
                   <tr>
                     <td colSpan={2 + MESES.length + 4} style={{ padding: 0, border: 0 }}>
-                      {cfg.aCosto ? (
+                      {cfg.dim ? (
+                        <DrillDicotech clienteKey={clienteKey} P={P} skuRow={r} inv={inventarioMap?.get(r.sku)} anio={anio}
+                          venta3={venta3?.get(r.sku)} dias3={dias3} meses3={meses3} invSuc={inventarioSucursalMap?.get(r.sku) || []}
+                          interno={interno} onClose={() => onToggleSku(r.sku)} />
+                      ) : cfg.aCosto ? (
                         <DrillPcel clienteKey={clienteKey} P={P} skuRow={r} inv={inventarioMap?.get(r.sku)} anio={anio}
                           venta3={venta3?.get(r.sku)} dias3={dias3} codigos={[...(codigosPcel?.get(r.sku) || [])]} interno={interno}
                           onClose={() => onToggleSku(r.sku)} />

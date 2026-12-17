@@ -105,7 +105,7 @@ test('las tarjetas principales de la web pasan el número, no el texto abreviado
   }
   // Página del cliente v5: sus cifras viven en SieteCifras (drill y página) y pasan por <Monto>.
   assert.ok((leer('src/modules/comercial/analisis/SieteCifras.jsx').match(/<Monto v=/g) || []).length >= 5);
-  for (const f of ['SellInClienteV2', 'SellInPcel', 'SellInDicotech', 'SellOutClienteV2', 'SellOutDicotech']) {
+  for (const f of ['SellInClienteV2', 'SellInPcel', 'SellInDicotech', 'SellOutClienteV2']) {
     assert.match(leer(`src/modules/comercial/${f}.jsx`), /<Monto(Auto)? v=\{/, `${f} usa Monto en sus cifras`);
   }
 });
