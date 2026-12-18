@@ -132,6 +132,8 @@ export const PAGINA_A_PERMISO_GLOBAL = {
   ciudad:           "__super_admin_only__", // Acteck Ciudad (2026-10-05): en construcción, sólo super admin
   adminInterna:     "agenda",         // página vieja → mismo permiso
   telemetria:       "__super_admin_only__",
+  submayoreo:        "__super_admin_only__", // Submayoreo (2026-12-17): sólo Fernando
+  submayoreoControl: "__super_admin_only__",
   propuestas:       "propuestas",
   axonMexico:       "axon_mexico",
   configuracion:    "__super_admin_only__",

@@ -41,6 +41,7 @@ const EstrategiaPrecios      = lazy(() => import('../modules/comercial/Estrategi
 const ForecastCliente        = lazy(() => import('../modules/comercial/ForecastCliente'));
 const ProyectosAbasto        = lazy(() => import('../modules/comercial/ProyectosAbasto'));
 const ActeckPCs              = lazy(() => import('../modules/comercial/pcs/ActeckPCs')); // 2026-11-11
+const Submayoreo             = lazy(() => import('../modules/comercial/submayoreo/Submayoreo')); // 2026-12-17 · sólo super admin
 const SellInCliente          = lazy(() => import('../modules/comercial/SellInCliente'));
 const SellInClienteV2        = lazy(() => import('../modules/comercial/SellInClienteV2'));
 const TrackingPedidos        = lazy(() => import('../modules/comercial/TrackingPedidos'));
@@ -241,6 +242,9 @@ export default function PaginaContenido({
           ? <Cabina onNavegar={onNavegar} inicial={extra} />
           : <SinAcceso motivo="No tienes acceso a la Agenda. Pídele a Fernando que te la habilite desde Administración." />
       )}
+      {(pagina === 'submayoreo' || pagina === 'submayoreoControl') && (perfil?.es_super_admin
+        ? <Submayoreo key={pagina} vista={pagina === 'submayoreoControl' ? 'control' : 'lista'} />
+        : <SinAcceso motivo="Submayoreo sólo lo ve el Super Admin." />)}
       {pagina === 'telemetria' && (
         perfil?.es_super_admin
           ? (<TelemetriaPanel />)

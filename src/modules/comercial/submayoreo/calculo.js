@@ -1,0 +1,213 @@
+// Submayoreo · motor puro (sin red ni React). La compra de cada distribuidor sale de `v_submayoreo_sku_mes`
+// (distribuidor × mayorista × año × mes × SKU), ya cuadrada con la regla del CRM.
+import { normalizarMarca, marcaDeSku } from '../../../lib/marcas.js';
+import { esDeProducto } from '../../../lib/sku.js';
+
+export const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+const n = (v) => Number(v) || 0;
+const div = (a, b) => (b > 0 ? a / b : null);
+export const pctDe = (a, b) => { const r = div(a, b); return r == null ? null : r * 100; };
+// Contra el año anterior; si el año anterior fue casi nada (menos del 10 % de este), no se compara: es cuenta nueva.
+export const yoyDe = (act, ant) => (ant > 0 && ant >= Math.abs(act) * 0.1 ? (act - ant) / ant * 100 : null);
+export const tonoCuota = (p) => (p == null ? 'gris' : p >= 100 ? 'verde' : p >= 80 ? 'naranja' : 'rojo');
+
+/** Diccionario del roadmap: sku → { descripcion, categoria, familia, marca }. */
+export function diccionario(roadmap = []) {
+  const m = new Map();
+  for (const r of roadmap || []) if (r?.sku) m.set(String(r.sku).toUpperCase(), r);
+  return m;
+}
+const metaDe = (dic, sku) => {
+  const r = dic?.get(sku);
+  return {
+    descripcion: r?.descripcion || '',
+    categoria: r?.categoria || 'Sin categoría',
+    familia: r?.familia || '',
+    marca: normalizarMarca(r?.marca) || marcaDeSku(sku) || 'Otras',
+  };
+};
+
+/** Cuotas: Map distribuidor → año → [12]. */
+export function indiceCuotas(cuotas = []) {
+  const m = new Map();
+  for (const c of cuotas || []) {
+    if (!m.has(c.distribuidor_id)) m.set(c.distribuidor_id, new Map());
+    const a = m.get(c.distribuidor_id);
+    if (!a.has(c.anio)) a.set(c.anio, Array(12).fill(0));
+    a.get(c.anio)[c.mes - 1] = n(c.cuota);
+  }
+  return m;
+}
+const cuotaDe = (idx, id, anio) => idx.get(id)?.get(anio) || Array(12).fill(0);
+const suma = (arr, hasta) => arr.slice(0, hasta).reduce((s, v) => s + v, 0);
+
+/** Trimestre del mes y el rebate que le toca según los tramos del convenio (100–119 · 120–139 · 140+). */
+export function rebateTrimestre({ ventas, cuotas, mes, tramos }) {
+  const q = Math.floor((mes - 1) / 3);
+  const ms = [q * 3, q * 3 + 1, q * 3 + 2];
+  const venta = ms.reduce((s, i) => s + n(ventas[i]), 0);
+  const cuota = ms.reduce((s, i) => s + n(cuotas[i]), 0);
+  const pct = pctDe(venta, cuota);
+  let tasa = 0;
+  if (pct != null && Array.isArray(tramos) && tramos.length >= 3) tasa = pct >= 140 ? n(tramos[2]) : pct >= 120 ? n(tramos[1]) : pct >= 100 ? n(tramos[0]) : 0;
+  return { q: q + 1, venta, cuota, pct, tasa, monto: venta * tasa / 100, falta: cuota > venta ? cuota - venta : 0 };
+}
+
+/**
+ * Lista de distribuidores con sus cifras al mes elegido.
+ * filas = v_submayoreo_sku_mes de `anio` y `anio - 1`.
+ */
+export function armarLista({ distribuidores = [], filas = [], cuotas = [], roadmap = [], anio, mes, hoy = new Date() }) {
+  const dic = diccionario(roadmap);
+  const idx = indiceCuotas(cuotas);
+  const por = new Map();
+  for (const d of distribuidores) por.set(d.id, { d, act: Array(12).fill(0), ant: Array(12).fill(0), mays: new Set(), skus: new Set(), cats: new Set(), ultima: null });
+  for (const f of filas) {
+    const x = por.get(f.distribuidor_id);
+    if (!x) continue;
+    const imp = n(f.importe);
+    if (f.anio === anio) {
+      x.act[f.mes - 1] += imp;
+      if (f.mes <= mes && imp > 0) {
+        x.mays.add(f.idcliente);
+        if (esDeProducto(f.sku)) { x.skus.add(f.sku); x.cats.add(metaDe(dic, f.sku).categoria); }
+      }
+      if (f.ultima && (!x.ultima || f.ultima > x.ultima)) x.ultima = f.ultima;
+    } else if (f.anio === anio - 1) x.ant[f.mes - 1] += imp;
+  }
+  const lista = [...por.values()].map((x) => {
+    const cu = cuotaDe(idx, x.d.id, anio);
+    const ytd = suma(x.act, mes), ytdAnt = suma(x.ant, mes), cuotaYtd = suma(cu, mes);
+    const doce = [];
+    for (let k = 11; k >= 0; k--) { const i = mes - 1 - k; doce.push(i >= 0 ? x.act[i] : x.ant[12 + i]); }
+    const dias = x.ultima ? Math.round((hoy - new Date(`${x.ultima}T12:00:00`)) / 86400000) : null;
+    return {
+      id: x.d.id, d: x.d, nombre: x.d.nombre, alias: x.d.alias, ejecutivo: x.d.ejecutivo || 'Sin ejecutivo', convenio: x.d.convenio || 'sin dato', fase: x.d.fase || '',
+      estado: x.d.estado || '', meses: x.act, mesV: x.act[mes - 1], cuotaMes: cu[mes - 1], ytd, ytdAnt,
+      yoy: yoyDe(ytd, ytdAnt), cuotaYtd, cuotaAnual: suma(cu, 12), pctCuota: pctDe(ytd, cuotaYtd),
+      mayoristas: x.mays.size, mayIds: [...x.mays], skus: x.skus.size, categorias: x.cats.size, ultima: x.ultima, dias, doce,
+    };
+  });
+  return lista;
+}
+
+/** Totales de un conjunto de filas de la lista (los % se recalculan, nunca se promedian). */
+export function totales(lista = [], mes) {
+  const t = { n: lista.length, ytd: 0, ytdAnt: 0, mesV: 0, cuotaYtd: 0, cuotaMes: 0, cuotaAnual: 0, activos: 0, conCuota: 0, enCuota: 0, bajo80: 0, skus: 0, cats: 0, conCompra: 0 };
+  for (const r of lista) {
+    t.ytd += r.ytd; t.ytdAnt += r.ytdAnt; t.mesV += r.mesV; t.cuotaYtd += r.cuotaYtd; t.cuotaMes += r.cuotaMes; t.cuotaAnual += r.cuotaAnual;
+    if (r.mesV > 0) t.activos += 1;
+    if (r.cuotaYtd > 0) { t.conCuota += 1; if (r.pctCuota >= 100) t.enCuota += 1; if (r.pctCuota < 80) t.bajo80 += 1; }
+    if (r.skus > 0) { t.conCompra += 1; t.skus += r.skus; t.cats += r.categorias; }
+  }
+  t.pctCuota = pctDe(t.ytd, t.cuotaYtd);
+  t.pctMes = pctDe(t.mesV, t.cuotaMes);
+  t.yoy = t.ytdAnt > 0 ? (t.ytd - t.ytdAnt) / t.ytdAnt * 100 : null;
+  t.skusProm = t.conCompra ? t.skus / t.conCompra : 0;
+  t.catsProm = t.conCompra ? t.cats / t.conCompra : 0;
+  t.mes = mes;
+  return t;
+}
+
+/** Un cuadro por ejecutivo. */
+export function porEjecutivo(lista = [], mes) {
+  const m = new Map();
+  for (const r of lista) { if (!m.has(r.ejecutivo)) m.set(r.ejecutivo, []); m.get(r.ejecutivo).push(r); }
+  return [...m.entries()].map(([nombre, rs]) => ({ nombre, ...totales(rs, mes) })).sort((a, b) => b.ytd - a.ytd);
+}
+
+/**
+ * Página de un distribuidor. `filas` = todas (todos los distribuidores, dos años): hacen falta las de los demás
+ * para las oportunidades. `mayorista` (idcliente) filtra la tabla por SKU.
+ */
+export function armarPagina({ id, filas = [], cuotas = [], roadmap = [], mayoristas = [], distribuidores = [], anio, mes, mayorista = null }) {
+  const dic = diccionario(roadmap);
+  const orden = new Map((roadmap || []).map((r, i) => [String(r.sku).toUpperCase(), i]));
+  const nomMay = new Map((mayoristas || []).map((m) => [m.idcliente, m.nombre]));
+  const d = distribuidores.find((x) => x.id === id) || {};
+  const cu = cuotaDe(indiceCuotas(cuotas), id, anio);
+  const act = Array(12).fill(0), ant = Array(12).fill(0);
+  const may = new Map(), cat = new Map(), mar = new Map(), sku = new Map();
+  const otros = new Map(); // sku → Map(distribuidor → importe del año) de los demás
+  let total = 0;
+  for (const f of filas) {
+    const imp = n(f.importe), pz = n(f.piezas);
+    if (f.distribuidor_id !== id) {
+      if (f.anio === anio && f.mes <= mes && esDeProducto(f.sku)) {
+        if (!otros.has(f.sku)) otros.set(f.sku, new Map());
+        const o = otros.get(f.sku); o.set(f.distribuidor_id, (o.get(f.distribuidor_id) || 0) + imp);
+      }
+      continue;
+    }
+    if (f.anio === anio - 1) { ant[f.mes - 1] += imp; }
+    if (f.anio !== anio && !(f.anio === anio - 1)) continue;
+    // SKU: 12 meses corridos que terminan en el mes elegido (para «dejó de comprar» hace falta el año anterior).
+    const pos = f.anio === anio ? f.mes - 1 - (mes - 12) : f.mes - 1 - mes; // 0..11 dentro de la ventana
+    const enVentana = pos >= 0 && pos < 12 && (f.anio === anio ? f.mes <= mes : f.mes > mes);
+    if (f.anio === anio) act[f.mes - 1] += imp;
+    if (esDeProducto(f.sku) && enVentana) {
+      if (!sku.has(f.sku)) sku.set(f.sku, { sku: f.sku, ...metaDe(dic, f.sku), m: Array(12).fill(0), pz: Array(12).fill(0), anioImp: 0, anioPz: 0, mays: new Map(), ultima: null });
+      const s = sku.get(f.sku);
+      if (!mayorista || f.idcliente === mayorista) { s.m[pos] += imp; s.pz[pos] += pz; }
+      if (f.anio === anio) {
+        if (!mayorista || f.idcliente === mayorista) { s.anioImp += imp; s.anioPz += pz; }
+        const mm = s.mays.get(f.idcliente) || { imp: 0, pz: 0 }; mm.imp += imp; mm.pz += pz; s.mays.set(f.idcliente, mm);
+      }
+      if (f.ultima && (!s.ultima || f.ultima > s.ultima)) s.ultima = f.ultima;
+    }
+    if (f.anio !== anio || f.mes > mes) continue;
+    total += imp;
+    const a = may.get(f.idcliente) || { idcliente: f.idcliente, nombre: nomMay.get(f.idcliente) || `Mayorista ${f.idcliente}`, importe: 0, piezas: 0, skus: new Set() };
+    a.importe += imp; a.piezas += pz; if (esDeProducto(f.sku)) a.skus.add(f.sku); may.set(f.idcliente, a);
+    const me = metaDe(dic, f.sku);
+    const c = cat.get(me.categoria) || { nombre: me.categoria, importe: 0, skus: new Set() }; c.importe += imp; c.skus.add(f.sku); cat.set(me.categoria, c);
+    const b = mar.get(me.marca) || { nombre: me.marca, importe: 0, skus: new Set() }; b.importe += imp; b.skus.add(f.sku); mar.set(me.marca, b);
+  }
+  const conPct = (arr) => arr.map((x) => ({ ...x, skus: x.skus.size, pct: pctDe(x.importe, total) })).sort((a, b) => b.importe - a.importe);
+  const etiquetas = [];
+  for (let k = 11; k >= 0; k--) { const i = ((mes - 1 - k) % 12 + 12) % 12; etiquetas.push(MESES[i]); }
+
+  const totalFiltro = [...sku.values()].reduce((s, r) => s + r.anioImp, 0);
+  const filasSku = [...sku.values()].map((s) => {
+    const ult3 = s.m[9] + s.m[10] + s.m[11];
+    const antes = s.m.slice(0, 9).reduce((a, v) => a + v, 0);
+    const mesesCon = s.m.slice(0, 9).filter((v) => v > 0).length;
+    const lista = [...s.mays.entries()].map(([k, v]) => ({ idcliente: k, nombre: nomMay.get(k) || String(k), ...v, precio: div(v.imp, v.pz) })).sort((a, b) => b.imp - a.imp);
+    return {
+      ...s, tipo: 'compra', mayLista: lista, total12: s.m.reduce((a, v) => a + v, 0), pct: pctDe(s.anioImp, totalFiltro),
+      precio: div(s.anioImp, s.anioPz), dejo: ult3 <= 0 && antes > 0, compraba: mesesCon ? antes / mesesCon : 0, orden: orden.get(s.sku) ?? 1e9,
+    };
+  }).filter((r) => !mayorista || r.total12 !== 0 || r.anioImp !== 0);
+
+  // Oportunidades: lo compra al menos la cuarta parte de los demás distribuidores este año (mínimo 3) y este no lo ha comprado en 12 meses.
+  const nOtros = Math.max(0, distribuidores.filter((x) => x.activo !== false).length - 1);
+  const minimo = Math.max(3, Math.ceil(nOtros * 0.25));
+  const oportunidades = [];
+  for (const [k, o] of otros) {
+    if (sku.has(k)) continue;
+    const compradores = [...o.values()].filter((v) => v > 0);
+    if (compradores.length < minimo) continue;
+    const tot = compradores.reduce((a, v) => a + v, 0);
+    oportunidades.push({ sku: k, ...metaDe(dic, k), tipo: 'oportunidad', compradores: compradores.length, nOtros, promedio: tot / compradores.length, m: Array(12).fill(0), pz: Array(12).fill(0), anioImp: 0, anioPz: 0, mayLista: [], orden: orden.get(k) ?? 1e9 });
+  }
+  oportunidades.sort((a, b) => b.compradores - a.compradores || b.promedio - a.promedio);
+
+  const reb = rebateTrimestre({ ventas: act, cuotas: cu, mes, tramos: d.rebate });
+  const ytd = suma(act, mes), cuotaYtd = suma(cu, mes), ytdAnt = suma(ant, mes);
+  return {
+    d, meses: act, anterior: ant, cuotas: cu, ytd, ytdAnt, cuotaYtd, cuotaAnual: suma(cu, 12), pctCuota: pctDe(ytd, cuotaYtd),
+    yoy: yoyDe(ytd, ytdAnt), mesV: act[mes - 1], mesAnt: mes > 1 ? act[mes - 2] : ant[11],
+    mayoristas: conPct([...may.values()]), categorias: conPct([...cat.values()]), marcas: conPct([...mar.values()]),
+    skus: filasSku, oportunidades, dejaron: filasSku.filter((r) => r.dejo).length, etiquetas, rebate: reb, total,
+    skusAnio: filasSku.filter((r) => r.anioImp > 0).length,
+  };
+}
+
+/** «Hace 3 d», «hoy», «hace 2 meses». */
+export function haceDias(dias) {
+  if (dias == null) return '—';
+  if (dias <= 0) return 'hoy';
+  if (dias === 1) return 'ayer';
+  if (dias < 60) return `hace ${dias} d`;
+  return `hace ${Math.round(dias / 30)} meses`;
+}

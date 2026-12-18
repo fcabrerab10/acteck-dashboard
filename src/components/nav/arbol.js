@@ -10,7 +10,7 @@
 import {
   Home, LayoutGrid, Calculator, Activity, PieChart, ShoppingCart, ShoppingBag, Boxes, HandCoins, Target,
   BarChart3, ClipboardList, TrendingUp, FileCheck, Megaphone, Wallet, CreditCard, History, Building2,
-  Shield, Users, Briefcase, Landmark, Store, CalendarCheck, MonitorSmartphone,
+  Shield, Users, Briefcase, Landmark, Store, CalendarCheck, MonitorSmartphone, Network, SlidersHorizontal,
 } from 'lucide-react';
 import { puedeVerPaginaGlobal, puedeVerPestanaGlobal, puedeVerCliente, puedeVerPestanaCliente } from '../../lib/permisos';
 import { MARCAS_CASA_LABEL } from '../../lib/marcas';
@@ -62,6 +62,14 @@ const GRUPOS_BASE = [
       { pagina: 'cobranzaGlobal',   label: 'Cobranza',             icon: HandCoins },
       { pagina: 'forecastClientes', label: 'S&OP',                 icon: Target },
       { pagina: 'acteckPcs',        label: 'Acteck PCs',           icon: MonitorSmartphone }, // 2026-11-11 · proyecto de PCs ensambladas con DECME
+    ],
+  },
+  {
+    // Submayoreo (5.0.71 · 2026-12-17): distribuidores indirectos que coordina Fernando. Sólo él (super admin); sólo web por ahora.
+    id: 'submayoreo', label: 'Submayoreo', icon: Network, color: '#FF9F0A',
+    nodos: [
+      { pagina: 'submayoreo',        label: 'Distribuidores', icon: Network,           soloWeb: true, ver: (p) => !!p?.es_super_admin },
+      { pagina: 'submayoreoControl', label: 'Control',        icon: SlidersHorizontal, soloWeb: true, ver: (p) => !!p?.es_super_admin },
     ],
   },
   {
