@@ -30,6 +30,9 @@ export const KEY_PERSONAS = ['agenda', 'personas'];
 const STALE_MS = 60 * 1000;
 const DIAS_HISTORIAL_HECHAS = 120;   // tareas hechas que se cargan (para cumplimiento y "hecho hoy")
 const DIAS_REUNIONES_ATRAS = 365;
+const DIAS_HECHAS_RECIENTES = 14;    // lo cerrado que se vuelve a leer cada minuto; lo anterior, cada 30 min
+const HISTORIAL_VIEJO_MS = 30 * 60 * 1000;
+let historialViejo = { desde: null, ts: 0, filas: [] };
 
 const lanzar = (r) => { if (r?.error) throw new Error(r.error.message || String(r.error)); return r?.data; };
 
@@ -56,12 +59,21 @@ export function usePersonas() {
 export async function fetchAgenda() {
   if (!DB_CONFIGURED) return { items: [], reuniones: [] };
   const desdeHechas = isoDia(sumarDias(new Date(), -DIAS_HISTORIAL_HECHAS));
+  const desdeReciente = isoDia(sumarDias(new Date(), -DIAS_HECHAS_RECIENTES));
   const desdeReu = sumarDias(new Date(), -DIAS_REUNIONES_ATRAS).toISOString();
-  const [abiertos, hechos, reuniones] = await Promise.all([
+  // 2026-12-18 · la Agenda se vuelve a leer cada minuto y lo hecho de 120 días pesaba 560 KB en cada vuelta. Ahora cada
+  // minuto sólo baja lo abierto y lo cerrado en los últimos 14 días; lo cerrado más viejo (que ya no cambia: cualquier
+  // cambio le mueve `updated_at` y lo trae a la parte reciente) se baja una vez y se refresca cada 30 minutos.
+  const viejoVigente = historialViejo.desde === desdeReciente && Date.now() - historialViejo.ts < HISTORIAL_VIEJO_MS;
+  const [abiertos, recientes, viejos, reuniones] = await Promise.all([
     leer('agenda_items', '*', (q) => q.in('estado', ['abierta', 'arrastrada'])),
-    leer('agenda_items', '*', (q) => q.in('estado', ['hecha', 'cancelada']).gte('updated_at', desdeHechas)),
+    leer('agenda_items', '*', (q) => q.in('estado', ['hecha', 'cancelada']).gte('updated_at', desdeReciente)),
+    viejoVigente ? historialViejo.filas : leer('agenda_items', '*', (q) => q.in('estado', ['hecha', 'cancelada']).gte('updated_at', desdeHechas).lt('updated_at', desdeReciente)),
     leer('agenda_reuniones', '*', (q) => q.gte('fecha', desdeReu), 'fecha'),
   ]);
+  if (!viejoVigente) historialViejo = { desde: desdeReciente, ts: Date.now(), filas: viejos };
+  const frescos = new Set([...abiertos, ...recientes].map((r) => r.id));
+  const hechos = [...recientes, ...viejos.filter((r) => !frescos.has(r.id))];
   return { items: [...abiertos, ...hechos], reuniones };
 }
 

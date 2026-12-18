@@ -3,7 +3,7 @@
 // que espera calcularForecast (forecast/calculo.js) más lo que usan el drill y las tarjetas secundarias.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../../../lib/supabase';
-import { fetchAllQ } from '../../../lib/queries';
+import { fetchAllQ, fetchAll as fetchTabla } from '../../../lib/queries';
 
 const ESTADO_INICIAL = {
   loading: true,
@@ -88,7 +88,10 @@ export function useForecastData() {
       fetchAll(() => supabase.from('v_sku_metadata').select('sku,descripcion,supplier,familia,unit_price_usd_ultima,costo_promedio_mxn'), 5000).then((d) => ({ data: d })),
       fetchAll(() => supabase.from('v_demanda_sku').select('sku,anio,mes,cliente,piezas').gte('anio', anioCorte).in('cliente', ['digitalife', 'pcel'])),
       vacio,
-      fetchAll(() => supabase.from('v_skus_producto').select('sku,descripcion,rdmp,marca,familia,en_roadmap').eq('activo', true), 5000).then((d) => ({ data: d })),
+      // 2026-12-18 · la MISMA lectura de useRoadmap() (misma URL → una sola descarga, y casi siempre ya está en memoria
+      // por otra pantalla); aquí sólo cuentan los activos. Antes el S&OP bajaba el catálogo dos veces con columnas distintas.
+      fetchTabla('v_skus_producto', 'sku,marca,categoria,familia,rdmp,descripcion,sort_order,en_roadmap,activo', (q) => q.order('sort_order', { ascending: true, nullsFirst: false }))
+        .then((d) => ({ data: (d || []).filter((r) => r.activo === true) })),
       // Master de embarques completo (timeline tránsito + histórico de compras). La tabla no tiene `eta` ni
       // `marca`: se usa eta_puerto / arribo_almacen y la marca sale de v_sku_metadata.
       // OJO: en supabase-js `.or()` va DESPUÉS de `.select()` (from() no tiene .or: tiraba «.or is not a function» y el S&OP no cargaba).
@@ -101,10 +104,12 @@ export function useForecastData() {
       vacio, // cuotas_mensuales: sólo las leía NecesidadCard (sin uso)
       fetchAll(() => supabase.from('facturacion_clientes')
         .select('sku, cliente_nombre, canal, anio, mes, piezas')
+        .gt('piezas', 0) // el motor descarta piezas <= 0 (calculo.js)
         .or(filtro6m)),
       supabase.from('programacion_arribos')
         .select('contenedor, terminal, cita, arribo_almacen, linea_transportista, dias_demoras'),
-      fetchAll(() => supabase.from('catalogo_articulos').select('articulo, descripcion')),
+      // sólo claves con forma de producto (XX-…): es el respaldo de descripción y el universo del S&OP son SKUs de producto
+      fetchAll(() => supabase.from('catalogo_articulos').select('articulo, descripcion').like('articulo', '__-%')),
       supabase.from('sku_config').select('sku, es_critico, meses_seguridad, crecimiento_override')
         .then((r) => r, () => ({ data: [] })),
       fetchAll(() => supabase.from('v_compras_pendientes_sku')
