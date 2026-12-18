@@ -15,7 +15,7 @@ const MESES_LARGO = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'jul
 export function rebateProgreso({ fact = [], cuotas = [], regla, anio, mes } = {}) {
   if (!regla) return null;
   const si = (a, m) => fact.filter((r) => N(r.anio) === a && N(r.mes) === m).reduce((s, r) => s + N(r.monto), 0);
-  const cu = (a, m) => cuotas.filter((r) => N(r.anio) === a && N(r.mes) === m).reduce((s, r) => s + N(r.cuota_min), 0);
+  const cu = (a, m) => cuotas.filter((r) => N(r.anio) === a && N(r.mes) === m).reduce((s, r) => s + (N(r.cuota_ideal) || N(r.cuota_min)), 0);   // Cuota Venta (2026-12-18)
   // Esta vista nunca devolvió null con regla: lo que no es mensual se trata como trimestral.
   const comoRegla = { ...regla, frecuencia: regla.frecuencia === 'mensual' ? 'mensual' : 'trimestral' };
   const modo = modoRebate(comoRegla, { trimestralSinModo: 'niveles' });

@@ -52,7 +52,7 @@ export async function traerDatos({ anio, mes, sbGetAll }) {
     sbGetAll('pagos_reglas?select=cliente,seccion,config,vigente_desde,vigente_hasta'),
     // Sell in sin IVA por cliente y mes (fuente canónica).
     sbGetAll(`v_fact_cliente_mes?select=cliente_key,anio,mes,monto&anio=eq.${anio}&mes=gte.${desdeMes}&mes=lte.${mes}`),
-    sbGetAll(`cuotas_mensuales?select=cliente,anio,mes,cuota_min,cuota_minima_interna&anio=eq.${anio}`),
+    sbGetAll(`cuotas_mensuales?select=cliente,anio,mes,cuota_min,cuota_ideal,cuota_minima_interna&anio=eq.${anio}`),
     sbGetAll(`sellout_sku?select=cliente,anio,mes,monto_pesos&anio=eq.${anio}&mes=eq.${mes}`),
     sbGetAll(`v_sellout_dicotech_vendedor_mes?select=anio,mes,vendedor_nombre,importe&anio=eq.${anio}&mes=eq.${mes}&mayorista=ilike.*dicotech*`),
     sbGetAll(`pagos_dinamica_mes?select=cliente,anio,mes,meta,premios&anio=eq.${anio}&mes=eq.${mes}`),
@@ -68,7 +68,7 @@ export async function traerDatos({ anio, mes, sbGetAll }) {
   }
   for (const r of cuotas) {
     const k = `${r.anio}-${pad(r.mes)}`;
-    (cuotaMes[r.cliente] ||= {})[k] = Number(r.cuota_min) || 0;
+    (cuotaMes[r.cliente] ||= {})[k] = Number(r.cuota_ideal) || Number(r.cuota_min) || 0;   // rebates con Cuota Venta (Fernando, 2026-12-18)
   }
   for (const r of sellout) {
     const k = `${r.anio}-${pad(r.mes)}`;

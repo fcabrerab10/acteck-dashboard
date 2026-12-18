@@ -55,7 +55,7 @@ export function useDatosPagos({ perfil, anio, mes }) {
         supabase.from('pagos_fondos_movimientos').select('*').in('cliente', visibles).order('fecha', { ascending: false }).limit(500),
         supabase.from('pagos_dinamica_mes').select('*').eq('anio', anio),
         cachedQuery(supabase.from('v_fact_cliente_mes').select('cliente_key,anio,mes,monto').eq('anio', anio).in('cliente_key', visibles)),
-        supabase.from('cuotas_mensuales').select('cliente,anio,mes,cuota_min,cuota_minima_interna').eq('anio', anio).in('cliente', visibles),
+        supabase.from('cuotas_mensuales').select('cliente,anio,mes,cuota_min,cuota_ideal,cuota_minima_interna').eq('anio', anio).in('cliente', visibles),
         supabase.from('sellout_sku').select('cliente,anio,mes,monto_pesos').eq('anio', anio).in('cliente', visibles),
         visibles.includes('dicotech')
           ? cachedQuery(supabase.from('v_sellout_dicotech_vendedor_mes').select('anio,mes,vendedor_nombre,importe').eq('anio', anio).ilike('mayorista', '%dicotech%'))
@@ -90,7 +90,7 @@ export function useDatosPagos({ perfil, anio, mes }) {
   const datosMotor = useMemo(() => {
     const sellInMes = {}, cuotaMes = {}, sellOutMes = {}, alcanceQ = {}, acts = {}, vend = {}, din = {};
     for (const r of sellIn) (sellInMes[r.cliente_key] ||= {})[periodoDe(r.anio, r.mes)] = Number(r.monto) || 0;
-    for (const r of cuotas) (cuotaMes[r.cliente] ||= {})[periodoDe(r.anio, r.mes)] = Number(r.cuota_min) || 0;
+    for (const r of cuotas) (cuotaMes[r.cliente] ||= {})[periodoDe(r.anio, r.mes)] = Number(r.cuota_ideal) || Number(r.cuota_min) || 0;   // rebates con Cuota Venta (2026-12-18)
     for (const r of sellOut) {
       const k = periodoDe(r.anio, r.mes);
       (sellOutMes[r.cliente] ||= {})[k] = ((sellOutMes[r.cliente] || {})[k] || 0) + (Number(r.monto_pesos) || 0);
