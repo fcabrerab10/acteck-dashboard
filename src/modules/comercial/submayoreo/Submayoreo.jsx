@@ -16,7 +16,7 @@ import Seguimiento from './Seguimiento';
 
 const sel = (theme) => ({ border: 0, borderRadius: 999, padding: '0 10px', height: 30, background: RELLENO, color: theme.text, fontSize: 12.5, fontFamily: 'inherit' });
 
-export default function Submayoreo({ vista = 'lista' }) {
+export default function Submayoreo({ vista = 'lista', movil = false }) {
   const { theme } = useTheme();
   const hoy = useMemo(() => new Date(), []);
   const [anio, setAnio] = useState(hoy.getFullYear());
@@ -45,7 +45,7 @@ export default function Submayoreo({ vista = 'lista' }) {
 
   const controles = (
     <ControlesCabecera>
-      <select aria-label="Mes" value={mes} onChange={(e) => setMes(Number(e.target.value))} style={sel(theme)}>
+      <select aria-label="Mes" value={mes} onChange={(e) => setMes(Number(e.target.value))} style={{ ...sel(theme), marginLeft: movil ? 12 : 0 }}>
         {MESES.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
       </select>
       <select aria-label="Año" value={anio} onChange={(e) => setAnio(Number(e.target.value))} style={sel(theme)}>
@@ -54,9 +54,9 @@ export default function Submayoreo({ vista = 'lista' }) {
     </ControlesCabecera>
   );
 
-  if (vista === 'control') return <>{controles}<Control data={data} anio={anio} /></>;
-  if (vista === 'seguimiento' && !abierto) return <Seguimiento data={data} onAbrirDist={setAbierto} />;
-  if (abierto) return <>{controles}<PaginaDistribuidor id={abierto} data={data} roadmap={roadmap} anio={anio} mes={mes} onVolver={() => setAbierto(null)} lista={lista} /></>;
+  if (vista === 'control') return <>{controles}<Control data={data} anio={anio} movil={movil} /></>;
+  if (vista === 'seguimiento' && !abierto) return <Seguimiento data={data} onAbrirDist={setAbierto} movil={movil} />;
+  if (abierto) return <>{controles}<PaginaDistribuidor id={abierto} data={data} roadmap={roadmap} anio={anio} mes={mes} onVolver={() => setAbierto(null)} lista={lista} movil={movil} /></>;
 
   const T = totales(lista, mes);
   const TF = totales(filtrada, mes);
@@ -72,16 +72,16 @@ export default function Submayoreo({ vista = 'lista' }) {
   const tc = (p) => colorTono(theme, tonoCuota(p));
   const columnas = [
     { k: 'nombre', t: 'Distribuidor', izq: true, valor: (r) => r.nombre, max: 185, render: (r) => <span title={r.alias || r.nombre}><b style={{ fontWeight: 600 }}>{r.nombre}</b></span> },
-    { k: 'ejecutivo', t: 'Ejecutivo', izq: true, valor: (r) => r.ejecutivo, render: (r) => <span style={{ color: theme.textMuted }}>{r.ejecutivo}</span> },
-    { k: 'mesV', t: nomMes, valor: (r) => r.mesV, render: (r) => fmtM(r.mesV) },
+    { desde: 640, k: 'ejecutivo', t: 'Ejecutivo', izq: true, valor: (r) => r.ejecutivo, render: (r) => <span style={{ color: theme.textMuted }}>{r.ejecutivo}</span> },
+    { desde: 460, k: 'mesV', t: nomMes, valor: (r) => r.mesV, render: (r) => fmtM(r.mesV) },
     { k: 'ytd', t: mes === 12 ? 'Año' : `Ene–${nomMes}`, valor: (r) => r.ytd, render: (r) => <b style={{ fontWeight: 600 }}>{fmtM(r.ytd)}</b> },
-    { k: 'yoy', t: `vs ${anio - 1}`, valor: (r) => r.yoy, render: (r) => (r.yoy == null ? <span style={{ color: theme.textMuted }}>{r.ytd > 0 ? 'nuevo' : '—'}</span> : <span style={{ color: r.yoy >= 0 ? theme.green : theme.red }}>{r.yoy >= 0 ? '+' : '−'}{Math.abs(r.yoy).toFixed(0)} %</span>) },
+    { desde: 700, k: 'yoy', t: `vs ${anio - 1}`, valor: (r) => r.yoy, render: (r) => (r.yoy == null ? <span style={{ color: theme.textMuted }}>{r.ytd > 0 ? 'nuevo' : '—'}</span> : <span style={{ color: r.yoy >= 0 ? theme.green : theme.red }}>{r.yoy >= 0 ? '+' : '−'}{Math.abs(r.yoy).toFixed(0)} %</span>) },
     { k: 'pctCuota', t: 'Cuota', valor: (r) => r.pctCuota, title: 'Compra ÷ cuota, de enero al mes elegido', render: (r) => (r.cuotaYtd > 0 ? <span title={`${moneyCompact(r.ytd)} de ${moneyCompact(r.cuotaYtd)}`}><PctBarra pct={r.pctCuota} color={tc(r.pctCuota)} /></span> : <span style={{ color: theme.textMuted }}>sin cuota</span>) },
-    { k: 'mayoristas', t: 'Mayor.', title: 'Mayoristas en los que compra', valor: (r) => r.mayoristas },
-    { k: 'skus', t: 'SKUs', valor: (r) => r.skus },
-    { k: 'categorias', t: 'Categ.', title: 'Categorías que compra', valor: (r) => r.categorias },
-    { k: 'dias', t: 'Última compra', valor: (r) => (r.dias == null ? null : -r.dias), render: (r) => <span style={{ color: r.dias != null && r.dias > 30 ? theme.orange : theme.textMuted }}>{haceDias(r.dias)}</span> },
-    { k: 'doce', t: '12 meses', render: (r) => <Tira valores={r.doce} /> },
+    { desde: 1000, k: 'mayoristas', t: 'Mayor.', title: 'Mayoristas en los que compra', valor: (r) => r.mayoristas },
+    { desde: 960, k: 'skus', t: 'SKUs', valor: (r) => r.skus },
+    { desde: 1000, k: 'categorias', t: 'Categ.', title: 'Categorías que compra', valor: (r) => r.categorias },
+    { desde: 900, k: 'dias', t: 'Última compra', valor: (r) => (r.dias == null ? null : -r.dias), render: (r) => <span style={{ color: r.dias != null && r.dias > 30 ? theme.orange : theme.textMuted }}>{haceDias(r.dias)}</span> },
+    { desde: 560, k: 'doce', t: '12 meses', render: (r) => <Tira valores={r.doce} /> },
   ];
   const pie = filtrada.length > 1 ? { nombre: `${filtrada.length} distribuidores`, mesV: fmtM(TF.mesV), ytd: fmtM(TF.ytd), yoy: TF.yoy == null ? '' : `${TF.yoy >= 0 ? '+' : '−'}${Math.abs(TF.yoy).toFixed(0)} %`, pctCuota: fmtPct(TF.pctCuota) } : null;
 
@@ -90,7 +90,7 @@ export default function Submayoreo({ vista = 'lista' }) {
       {controles}
       <Recuadro>
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 14 }}>
-          <Cifras cols={6} cifras={[
+          <Cifras cols={movil ? undefined : 6} movil={movil} cifras={[
             { pro: true, eti: `Compra ${mes === 12 ? 'del año' : `de enero a ${nomMes.toLowerCase()}`} · ${T.n} distribuidores`, v: <MontoAuto v={T.ytd} />, progress: T.pctCuota, sub: `${fmtPct(T.pctCuota)} de ${moneyCompact(T.cuotaYtd)} de cuota${T.yoy != null ? ` · ${T.yoy >= 0 ? '+' : '−'}${Math.abs(T.yoy).toFixed(0)} % vs ${anio - 1}` : ''}` },
             { eti: `Compra de ${nomMes.toLowerCase()}`, v: <MontoAuto v={T.mesV} />, sub: T.cuotaMes > 0 ? `${fmtPct(T.pctMes)} de la cuota del mes` : 'sin cuota del mes' },
             { eti: 'Activos en el mes', v: T.activos, sub: `de ${T.n} · ${T.n - T.activos} sin compra` },

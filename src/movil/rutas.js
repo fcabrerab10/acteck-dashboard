@@ -28,6 +28,7 @@ const ClientePropioM   = lazy(() => import('./pestanas/cliente/ClientePropioM'))
 const ForecastM        = lazy(() => import('./pestanas/forecast/ForecastM')); // Proyectos (3.83.0 · 2026-10-05)
 const InventarioM      = lazy(() => import('./pestanas/inventario/InventarioM')); // 2026-10-05 · Inventario global
 const ActeckPcsM        = lazy(() => import('./pestanas/ActeckPcsM')); // 2026-11-11 · la MISMA pantalla que la web
+const SubmayoreoM        = lazy(() => import('./pestanas/SubmayoreoM')); // 2026-12-18 · la MISMA pantalla que la web
 const EstrategiaPreciosM = lazy(() => import('./pestanas/precios/EstrategiaPreciosM')); // 2026-10-05 · calculadora de margen y propuesta
 
 /** Pestañas raíz del shell (cada una con pila push/pop propia). Sólo `inicio` y `agenda` son nodos del árbol. */
@@ -49,6 +50,9 @@ const GLOBALES = {
   // La Ficha de producto («Compartir disponibilidad») se abre desde la calculadora.
   estrategiaPrecios: (extra) => ({ tipo: 'push', key: 'precios', el: h(EstrategiaPreciosM, { inicial: extra || null }) }),
   acteckPcs:         () => ({ tipo: 'push', key: 'acteck-pcs', el: h(ActeckPcsM) }),
+  submayoreo:            () => ({ tipo: 'push', key: 'submayoreo', el: h(SubmayoreoM, { vista: 'lista' }) }),
+  submayoreoSeguimiento: () => ({ tipo: 'push', key: 'submayoreo-seg', el: h(SubmayoreoM, { vista: 'seguimiento' }) }),
+  submayoreoControl:     () => ({ tipo: 'push', key: 'submayoreo-ctl', el: h(SubmayoreoM, { vista: 'control' }) }),
   historialCambios:  () => ({ tipo: 'push', key: 'historial', el: h(Historial) }),
   telemetria:        () => ({ tipo: 'push', key: 'equipo', el: h(Equipo) }),   // Actividad del equipo (sólo super admin)
   actualizacion:     () => ({ tipo: 'push', key: 'fuentes', el: h(Fuentes) }), // Importador (sólo lectura)

@@ -1,5 +1,5 @@
 // Submayoreo · piezas de la pantalla (estilo v5: sin líneas, cuadros de relleno).
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowUp, ArrowDown, ChevronsUpDown, SlidersHorizontal, ChevronDown } from 'lucide-react';
 import { useTheme } from '../../../lib/themeContext';
@@ -163,9 +163,22 @@ export function Tabla({ columnas, filas, onFila, lote = 60, pie, vacio = 'Sin da
   const [orden, setOrden] = useState(null); // { k, dir }
   const [n, setN] = useState(lote);
   useEffect(() => { setN(lote); }, [filas, lote]);
+  // Columnas con `desde: N` sólo se pintan si la caja mide N px o más (Duo y celular): lo que sale va en el renglón abierto.
+  const caja = useRef(null);
+  const [ancho, setAncho] = useState(null);
+  useLayoutEffect(() => {
+    const el = caja.current; if (!el) return undefined;
+    const medir = () => setAncho(el.clientWidth);
+    medir();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(medir); ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const todas = columnas;
+  columnas = useMemo(() => (ancho == null ? todas : todas.filter((c) => !c.desde || ancho >= c.desde)), [todas, ancho]);
   const ordenadas = useMemo(() => {
     if (!orden) return filas;
-    const col = columnas.find((c) => c.k === orden.k);
+    const col = todas.find((c) => c.k === orden.k);
     if (!col?.valor) return filas;
     const s = orden.dir === 'asc' ? 1 : -1;
     return [...filas].sort((a, b) => {
@@ -173,12 +186,12 @@ export function Tabla({ columnas, filas, onFila, lote = 60, pie, vacio = 'Sin da
       if (va == null && vb == null) return 0; if (va == null) return 1; if (vb == null) return -1;
       return (typeof va === 'string' ? va.localeCompare(vb) : va - vb) * s;
     });
-  }, [filas, orden, columnas]);
+  }, [filas, orden, todas]);
   const tocar = (c) => setOrden((o) => (!o || o.k !== c.k ? { k: c.k, dir: c.izq ? 'asc' : 'desc' } : o.dir === (c.izq ? 'asc' : 'desc') ? { k: c.k, dir: c.izq ? 'desc' : 'asc' } : null));
   const th = { fontWeight: 500, color: theme.textMuted, fontSize: 12, padding: '6px 6px', whiteSpace: 'nowrap' };
   const td = { padding: '7px 6px', whiteSpace: 'nowrap', fontSize: 13 };
   return (
-    <div style={{ overflowX: 'auto' }}>
+    <div ref={caja} style={{ overflowX: 'auto' }}>
       <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 0, fontVariantNumeric: 'tabular-nums', fontFamily: TYPO.fontText }}>
         <thead>
           <tr>
@@ -203,10 +216,10 @@ export function Tabla({ columnas, filas, onFila, lote = 60, pie, vacio = 'Sin da
               <React.Fragment key={key}>
                 <tr onClick={onFila ? () => onFila(r) : undefined} className="sub-fila" style={{ cursor: onFila ? 'pointer' : 'default', background: abierta ? RELLENO : undefined }}>
                   {columnas.map((c, j) => (
-                    <td key={c.k} style={{ ...td, textAlign: c.izq ? 'left' : 'right', borderRadius: j === 0 ? '10px 0 0 10px' : j === columnas.length - 1 ? '0 10px 10px 0' : 0, maxWidth: c.max, overflow: c.max ? 'hidden' : undefined, textOverflow: c.max ? 'ellipsis' : undefined }}>{c.render ? c.render(r) : r[c.k]}</td>
+                    <td key={c.k} style={{ ...td, textAlign: c.izq ? 'left' : 'right', borderRadius: j === 0 ? '10px 0 0 10px' : j === columnas.length - 1 ? '0 10px 10px 0' : 0, maxWidth: c.max && ancho != null && ancho < 520 ? Math.min(c.max, 150) : c.max, overflow: c.max ? 'hidden' : undefined, textOverflow: c.max ? 'ellipsis' : undefined }}>{c.render ? c.render(r, { ancho }) : r[c.k]}</td>
                   ))}
                 </tr>
-                {abierta && renderExpandida ? <tr><td colSpan={columnas.length} style={{ padding: '4px 0 10px' }}>{renderExpandida(r)}</td></tr> : null}
+                {abierta && renderExpandida ? <tr><td colSpan={columnas.length} style={{ padding: '4px 0 10px' }}>{renderExpandida(r, { ancho })}</td></tr> : null}
               </React.Fragment>
             );
           })}

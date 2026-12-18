@@ -13,7 +13,7 @@ import { Caja, Titulo, Tabla, Dona, FiltrosBoton, Buscador, Pastilla, fmtPct, fm
 
 const Chip = ({ children }) => <span style={{ borderRadius: 999, padding: '2px 9px', fontSize: 11.5, background: RELLENO, whiteSpace: 'nowrap' }}>{children}</span>;
 
-export default function PaginaDistribuidor({ id, data, roadmap, anio, mes, onVolver }) {
+export default function PaginaDistribuidor({ id, data, roadmap, anio, mes, onVolver, movil = false }) {
   const { theme } = useTheme();
   const [mayorista, setMayorista] = useState(null); // idcliente
   const [categoria, setCategoria] = useState(null);
@@ -48,23 +48,25 @@ export default function PaginaDistribuidor({ id, data, roadmap, anio, mes, onVol
   }, [P, mostrar, categoria, marca, q]);
 
   const cel = (r, i) => { const v = unidad === '$' ? r.m[i] : r.pz[i]; return v ? (unidad === '$' ? moneyCompact(v) : int(v)) : <span style={{ color: theme.textMuted, opacity: 0.5 }}>·</span>; };
-  const colSku = { k: 'sku', t: 'SKU', izq: true, valor: (r) => r.sku, render: (r) => <b style={{ fontWeight: 600 }}>{r.sku}</b> };
-  const colDesc = { k: 'descripcion', t: 'Descripción', izq: true, max: 200, render: (r) => <span title={r.descripcion} style={{ color: theme.textMuted, fontSize: 12 }}>{r.descripcion || r.familia || '—'}</span> };
+  const colSku = { k: 'sku', t: 'SKU', izq: true, valor: (r) => r.sku, render: (r, x) => (x?.ancho != null && x.ancho < 620
+    ? <div style={{ maxWidth: Math.max(120, x.ancho - 190) }}><b style={{ fontWeight: 600 }}>{r.sku}</b><div style={{ fontSize: 11.5, color: theme.textMuted, overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.descripcion}</div></div>
+    : <b style={{ fontWeight: 600 }}>{r.sku}</b>) };
+  const colDesc = { desde: 620, k: 'descripcion', t: 'Descripción', izq: true, max: 200, render: (r) => <span title={r.descripcion} style={{ color: theme.textMuted, fontSize: 12 }}>{r.descripcion || r.familia || '—'}</span> };
   const meses6 = [6, 7, 8, 9, 10, 11];
   const columnas = mostrar === 'oportunidades' ? [
     colSku, colDesc,
-    { k: 'categoria', t: 'Categoría', izq: true, valor: (r) => r.categoria, render: (r) => <span style={{ color: theme.textMuted }}>{r.categoria}</span> },
-    { k: 'marca', t: 'Marca', izq: true, valor: (r) => r.marca },
+    { desde: 700, k: 'categoria', t: 'Categoría', izq: true, valor: (r) => r.categoria, render: (r) => <span style={{ color: theme.textMuted }}>{r.categoria}</span> },
+    { desde: 560, k: 'marca', t: 'Marca', izq: true, valor: (r) => r.marca },
     { k: 'compradores', t: 'Lo compran', valor: (r) => r.compradores, render: (r) => `${r.compradores} de ${r.nOtros}`, title: 'De los demás distribuidores, cuántos lo compraron este año' },
     { k: 'promedio', t: 'Cada uno en el año', valor: (r) => r.promedio, render: (r) => moneyCompact(r.promedio) },
   ] : [
     colSku, colDesc,
-    { k: 'mays', t: 'Mayoristas', izq: true, max: 120, render: (r) => <span style={{ color: theme.textMuted, fontSize: 12 }}>{r.mayLista.map((m) => m.nombre.split(' ')[0]).join(' · ') || '—'}</span> },
-    ...meses6.map((i) => ({ k: `m${i}`, t: P.etiquetas[i], valor: (r) => (unidad === '$' ? r.m[i] : r.pz[i]), render: (r) => cel(r, i) })),
+    { desde: 980, k: 'mays', t: 'Mayoristas', izq: true, max: 120, render: (r) => <span style={{ color: theme.textMuted, fontSize: 12 }}>{r.mayLista.map((m) => m.nombre.split(' ')[0]).join(' · ') || '—'}</span> },
+    ...meses6.map((i, n) => ({ desde: n < 3 ? 900 : n < 5 ? 560 : 400, k: `m${i}`, t: P.etiquetas[i], valor: (r) => (unidad === '$' ? r.m[i] : r.pz[i]), render: (r) => cel(r, i) })),
     ...(mostrar === 'dejo' ? [{ k: 'compraba', t: 'Compraba', valor: (r) => r.compraba, render: (r) => `${moneyCompact(r.compraba)}/mes` }] : []),
     { k: 'anioImp', t: mes === 12 ? 'Año' : `Ene–${nomMes}`, valor: (r) => r.anioImp, render: (r) => <b style={{ fontWeight: 600 }}>{fmtM(r.anioImp)}</b> },
-    { k: 'pct', t: '%', valor: (r) => r.pct, title: 'Parte de la compra del distribuidor', render: (r) => fmtPct(r.pct, 1) },
-    { k: 'anioPz', t: 'Pz', valor: (r) => r.anioPz, render: (r) => (r.anioPz ? int(r.anioPz) : '—') },
+    { desde: 860, k: 'pct', t: '%', valor: (r) => r.pct, title: 'Parte de la compra del distribuidor', render: (r) => fmtPct(r.pct, 1) },
+    { desde: 700, k: 'anioPz', t: 'Pz', valor: (r) => r.anioPz, render: (r) => (r.anioPz ? int(r.anioPz) : '—') },
     { k: 'precio', t: 'Precio ⌀', valor: (r) => r.precio, title: 'Importe ÷ piezas: el precio al que le vende el mayorista', render: (r) => (r.precio ? money(r.precio) : '—') },
   ];
 
@@ -116,7 +118,7 @@ export default function PaginaDistribuidor({ id, data, roadmap, anio, mes, onVol
           {d.ciudad ? <Chip>{[d.ciudad, d.estado].filter(Boolean).join(', ')}</Chip> : null}
         </div>
 
-        <Cifras cols={7} cifras={[
+        <Cifras cols={movil ? undefined : 7} movil={movil} cifras={[
           { pro: true, eti: mes === 12 ? `Compra de ${anio}` : `Compra de enero a ${nomMes.toLowerCase()}`, v: <MontoAuto v={P.ytd} />, progress: P.cuotaYtd > 0 ? P.pctCuota : null, color: undefined,
             sub: P.cuotaYtd > 0 ? `${fmtPct(P.pctCuota)} de ${moneyCompact(P.cuotaYtd)} de cuota${P.yoy != null ? ` · ${P.yoy >= 0 ? '+' : '−'}${Math.abs(P.yoy).toFixed(0)} % vs ${anio - 1}` : ''}` : 'sin cuota capturada' },
           { eti: nomMes, v: <MontoAuto v={P.mesV} />, sub: `mes anterior ${moneyCompact(P.mesAnt)}` },
@@ -127,7 +129,7 @@ export default function PaginaDistribuidor({ id, data, roadmap, anio, mes, onVol
             sub: R.cuota <= 0 ? 'sin cuota' : R.tasa > 0 ? `${R.tasa} % = ${moneyCompact(R.monto)}` : `faltan ${moneyCompact(R.falta)}` },
         ]} />
 
-        <div className="rej-angosta" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)', gap: 10 }}>
+        <div className="rej-angosta" style={{ display: 'grid', gridTemplateColumns: movil ? 'minmax(0, 1fr)' : 'minmax(0, 1.4fr) minmax(0, 1fr)', gap: 10 }}>
           <Caja>
             <Titulo nota={`${anio} contra ${anio - 1} y la cuota`}>Compra por mes</Titulo>
             <GraficaLineas datos={datosMes} series={series} alto={210} mesActivo={mes - 1} />
@@ -153,7 +155,7 @@ export default function PaginaDistribuidor({ id, data, roadmap, anio, mes, onVol
           </Caja>
         </div>
 
-        <div className="rej-angosta" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 10 }}>
+        <div className="rej-angosta" style={{ display: 'grid', gridTemplateColumns: movil ? 'minmax(0, 1fr)' : 'minmax(0, 1fr) minmax(0, 1fr)', gap: 10 }}>
           <Caja>
             <Titulo nota="% de su compra · tocar filtra el detalle">Categorías</Titulo>
             <Dona filas={P.categorias} centro={moneyCompact(P.total)} sub={`${P.skusAnio} SKUs`} elegido={categoria} onElegir={(c) => { setCategoria(c); setAbierta(null); }} />
@@ -177,7 +179,7 @@ export default function PaginaDistribuidor({ id, data, roadmap, anio, mes, onVol
             vacio={mostrar === 'oportunidades' ? 'Sin oportunidades con esos filtros' : mostrar === 'dejo' ? 'No ha dejado de comprar nada' : 'Sin compra con esos filtros'} />
         </Caja>
 
-        <Seguimiento data={data} distribuidor={d} />
+        <Seguimiento data={data} distribuidor={d} movil={movil} />
       </div>
     </Recuadro>
   );

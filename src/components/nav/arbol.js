@@ -68,9 +68,9 @@ const GRUPOS_BASE = [
     // Submayoreo (5.0.71 · 2026-12-17): distribuidores indirectos que coordina Fernando. Sólo él (super admin); sólo web por ahora.
     id: 'submayoreo', label: 'Submayoreo', icon: Network, color: '#FF9F0A',
     nodos: [
-      { pagina: 'submayoreo',        label: 'Distribuidores', icon: Network,           soloWeb: true, ver: (p) => !!p?.es_super_admin },
-      { pagina: 'submayoreoSeguimiento', label: 'Seguimiento',  icon: ClipboardList,     soloWeb: true, ver: (p) => !!p?.es_super_admin },
-      { pagina: 'submayoreoControl', label: 'Control',        icon: SlidersHorizontal, soloWeb: true, ver: (p) => !!p?.es_super_admin },
+      { pagina: 'submayoreo',        label: 'Distribuidores', icon: Network,           ver: (p) => !!p?.es_super_admin },
+      { pagina: 'submayoreoSeguimiento', label: 'Seguimiento',  icon: ClipboardList,     ver: (p) => !!p?.es_super_admin },
+      { pagina: 'submayoreoControl', label: 'Control',        icon: SlidersHorizontal, ver: (p) => !!p?.es_super_admin },
     ],
   },
   {

@@ -23,7 +23,7 @@ import { interpretarSeguimiento, indiceDistribuidores, renglones, fechaJunta, ar
 
 const EJEMPLO = 'Monica: revisar cuota de Santaclara el viernes\nJunta de seguimiento con Ramiro el martes 10am\nGectech pedir forecast de monitores';
 
-export default function Seguimiento({ data, distribuidor = null, onAbrirDist }) {
+export default function Seguimiento({ data, distribuidor = null, onAbrirDist, movil = false }) {
   const { theme } = useTheme();
   const perfil = usePerfil();
   const uid = perfil?.user_id || null;
@@ -152,7 +152,7 @@ export default function Seguimiento({ data, distribuidor = null, onAbrirDist }) 
     const g = S.porDistribuidor.get(distribuidor.id) || { abiertos: [], juntas: [], proxima: null };
     if (minutaCompleta) return minutaCompleta;
     return (
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }} className="rej-2-1">
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 12 }} className="rej-2-1">
         {captura}
         <Caja>
           <Titulo nota={d.cargando ? 'cargando…' : `${g.abiertos.length} pendiente${g.abiertos.length === 1 ? '' : 's'} · ${g.juntas.length} junta${g.juntas.length === 1 ? '' : 's'}`}
@@ -172,7 +172,7 @@ export default function Seguimiento({ data, distribuidor = null, onAbrirDist }) 
   return (
     <Recuadro>
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 14 }}>
-        <Cifras cols={5} cifras={[
+        <Cifras cols={movil ? undefined : 5} movil={movil} cifras={[
           { pro: true, eti: 'Pendientes abiertos', v: S.abiertos, sub: S.vencidos ? `${S.vencidos} vencido${S.vencidos === 1 ? '' : 's'}` : 'ninguno vencido' },
           { eti: 'Juntas programadas', v: S.ejecutivos.reduce((n, e) => n + e.juntas.filter((j) => j.dia >= hoyIso && j.estado !== 'cerrada').length, 0), sub: `${S.proximas} de ${S.ejecutivos.length} ejecutivos con junta` },
           { eti: 'Ejecutivos', v: S.ejecutivos.length, sub: `${distribuidores.length} distribuidores` },
@@ -195,7 +195,7 @@ export default function Seguimiento({ data, distribuidor = null, onAbrirDist }) 
                 </span>
               </div>
               {ab && (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 14, marginTop: 10 }} className="rej-2-1">
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 14, marginTop: 10 }} className="rej-2-1">
                   <div style={{ minWidth: 0 }}>
                     <div style={{ ...tenue, marginBottom: 4 }}>pendientes</div>
                     {e.abiertos.length ? e.abiertos.map(filaPendiente) : <div style={tenue}>Nada abierto con {pila}.</div>}

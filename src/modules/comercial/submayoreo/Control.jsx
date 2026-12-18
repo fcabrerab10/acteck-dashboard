@@ -36,7 +36,7 @@ function Campo({ valor, onGuardar, ancho = 150, numero = false, lista, opciones,
     onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') { setV(null); e.currentTarget.blur(); } }} style={est} />;
 }
 
-export default function Control({ data, anio }) {
+export default function Control({ data, anio, movil = false }) {
   const { theme } = useTheme();
   const [q, setQ] = useState('');
   const [abierta, setAbierta] = useState(null);
@@ -68,16 +68,24 @@ export default function Control({ data, anio }) {
   const g = (id, campo) => (v) => guardarDistribuidor(id, { [campo]: v || null });
   const columnas = [
     { k: 'nombre', t: 'Distribuidor', izq: true, valor: (r) => r.nombre, render: (r) => <Campo valor={r.nombre} onGuardar={g(r.id, 'nombre')} ancho={200} /> },
-    { k: 'ejecutivo', t: 'Ejecutivo', izq: true, valor: (r) => r.ejecutivo || '', render: (r) => <Campo valor={r.ejecutivo} onGuardar={g(r.id, 'ejecutivo')} lista="sub-ejecutivos" ancho={128} /> },
-    { k: 'convenio', t: 'Convenio', izq: true, valor: (r) => r.convenio || '', render: (r) => <Campo valor={r.convenio} onGuardar={g(r.id, 'convenio')} opciones={CONVENIOS} ancho={118} /> },
-    { k: 'fase', t: 'Fase', izq: true, valor: (r) => r.fase || '', render: (r) => <Campo valor={r.fase} onGuardar={g(r.id, 'fase')} opciones={FASES} ancho={108} /> },
+    { desde: 560, k: 'ejecutivo', t: 'Ejecutivo', izq: true, valor: (r) => r.ejecutivo || '', render: (r) => <Campo valor={r.ejecutivo} onGuardar={g(r.id, 'ejecutivo')} lista="sub-ejecutivos" ancho={128} /> },
+    { desde: 640, k: 'convenio', t: 'Convenio', izq: true, valor: (r) => r.convenio || '', render: (r) => <Campo valor={r.convenio} onGuardar={g(r.id, 'convenio')} opciones={CONVENIOS} ancho={118} /> },
+    { desde: 790, k: 'fase', t: 'Fase', izq: true, valor: (r) => r.fase || '', render: (r) => <Campo valor={r.fase} onGuardar={g(r.id, 'fase')} opciones={FASES} ancho={108} /> },
     { k: 'cuotaAnual', t: `Cuota ${anio}`, valor: (r) => r.cuotaAnual, render: (r) => <Campo numero valor={r.cuotaAnual} onGuardar={(v) => guardarCuotaAnual(r.id, anio, v)} ancho={110} />, title: 'Escribir aquí la reparte en doce partes iguales; mes por mes se edita abriendo el renglón' },
-    { k: 'rfc', t: 'RFC', izq: true, render: (r) => <Campo valor={r.rfc} onGuardar={g(r.id, 'rfc')} ancho={120} /> },
-    { k: 'nums', t: 'Números', valor: (r) => r.nums.length, render: (r) => <span style={{ color: r.nums.length ? theme.textMuted : theme.orange }}>{r.nums.length ? `${r.nums.length} · ${new Set(r.nums.map((x) => x.idcliente)).size} may.` : 'sin números'}</span> },
+    { desde: 880, k: 'rfc', t: 'RFC', izq: true, render: (r) => <Campo valor={r.rfc} onGuardar={g(r.id, 'rfc')} ancho={120} /> },
+    { desde: 960, k: 'nums', t: 'Números', valor: (r) => r.nums.length, render: (r) => <span style={{ color: r.nums.length ? theme.textMuted : theme.orange }}>{r.nums.length ? `${r.nums.length} · ${new Set(r.nums.map((x) => x.idcliente)).size} may.` : 'sin números'}</span> },
   ];
 
-  const expandida = (r) => (
+  const expandida = (r, { ancho } = {}) => (
     <div onClick={(e) => e.stopPropagation()} style={{ background: RELLENO, borderRadius: 16, padding: '12px 14px', margin: '0 4px', display: 'grid', gap: 12, whiteSpace: 'normal' }}>
+      {ancho != null && ancho < 880 ? (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8 }}>
+          {ancho < 560 ? <label style={{ display: 'grid', gap: 2, fontSize: 11.5, color: theme.textMuted }}>ejecutivo<Campo valor={r.ejecutivo} onGuardar={g(r.id, 'ejecutivo')} lista="sub-ejecutivos" ancho="100%" /></label> : null}
+          {ancho < 640 ? <label style={{ display: 'grid', gap: 2, fontSize: 11.5, color: theme.textMuted }}>convenio<Campo valor={r.convenio} onGuardar={g(r.id, 'convenio')} opciones={CONVENIOS} ancho="100%" /></label> : null}
+          {ancho < 790 ? <label style={{ display: 'grid', gap: 2, fontSize: 11.5, color: theme.textMuted }}>fase<Campo valor={r.fase} onGuardar={g(r.id, 'fase')} opciones={FASES} ancho="100%" /></label> : null}
+          <label style={{ display: 'grid', gap: 2, fontSize: 11.5, color: theme.textMuted }}>RFC<Campo valor={r.rfc} onGuardar={g(r.id, 'rfc')} ancho="100%" /></label>
+        </div>
+      ) : null}
       <div>
         <div style={{ fontSize: 12, color: theme.textMuted, marginBottom: 6 }}>Cuota de {anio} mes por mes</div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(86px, 1fr))', gap: 6 }}>
@@ -127,7 +135,7 @@ export default function Control({ data, anio }) {
     <Recuadro>
       <datalist id="sub-ejecutivos">{ejecutivos.map((e) => <option key={e} value={e} />)}</datalist>
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 14 }}>
-        <Cifras cols={4} cifras={[
+        <Cifras cols={movil ? undefined : 4} movil={movil} cifras={[
           { eti: 'Distribuidores', v: distribuidores.length, sub: 'meta 2026: 100' },
           { eti: 'Ejecutivos', v: ejecutivos.length, sub: ejecutivos.map((e) => e.split(' ')[0]).join(' · ') },
           { eti: `Cuota ${anio}`, v: moneyCompact(totalCuota), sub: sinCuota ? `${sinCuota} sin cuota` : 'todos con cuota' },
