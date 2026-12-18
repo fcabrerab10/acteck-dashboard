@@ -40,3 +40,79 @@ test('rebate por tramos y comparación contra un año casi vacío', () => {
   assert.equal(r.q, 4); assert.equal(Math.round(r.pct), 120); assert.equal(r.tasa, 1.25); assert.equal(r.monto, 4.5);
   assert.equal(yoyDe(1000, 10), null); assert.equal(yoyDe(1000, 500), 100);
 });
+
+// ── Seguimiento: lo que se escribe «como se habla» se vuelve pendientes y juntas de la Agenda ──
+import { interpretarSeguimiento, armarSeguimiento, renglones, fechaJunta, claveDist, claveKam } from '../src/modules/comercial/submayoreo/seguimientoCalc.js';
+import { nombreClienteAgenda } from '../src/modules/agenda5/base/etiquetas.js';
+
+const DS = [{ id: '1', nombre: 'GECTECH', ejecutivo: 'Fernando Cabrera' }, { id: '2', nombre: 'ALMACENES SANTACLARA JB', ejecutivo: 'Monica Gomez' }, { id: '3', nombre: 'CONSORCIO COMERCIAL ADUSE', ejecutivo: 'Ramiro Romo' }, { id: '4', nombre: 'COMERCIALIZADORA TENKO', ejecutivo: 'Monica Gomez' }];
+const HOY = new Date('2026-12-17T12:00:00');
+
+test('seguimiento: cada renglón se asigna a su distribuidor y a su ejecutivo', () => {
+  const a = interpretarSeguimiento('Monica: revisar cuota de Santaclara el viernes', { distribuidores: DS, hoy: HOY });
+  assert.equal(a.titulo, 'Revisar cuota de Santaclara'); assert.equal(a.junta, false); assert.equal(a.fecha, '2026-12-18');
+  assert.deepEqual(a.clientes, ['sub:ALMACENES SANTACLARA JB', 'kam:Monica Gomez']);
+  const b = interpretarSeguimiento('Junta de seguimiento con Ramiro el martes 10am', { distribuidores: DS, hoy: HOY });
+  assert.equal(b.junta, true); assert.equal(b.cliente_key, 'kam:Ramiro Romo'); assert.equal(b.fecha, '2026-12-22'); assert.equal(new Date(fechaJunta(b)).getHours(), 10);
+  const c = interpretarSeguimiento('la siguiente semana junta de seguimiento con Aduse', { distribuidores: DS, hoy: HOY });
+  assert.equal(c.junta, true); assert.equal(c.fecha, '2026-12-21'); assert.equal(c.ejecutivo, 'Ramiro Romo');
+  // Sin fecha, una junta queda como pendiente; en la página de un distribuidor todo queda con él.
+  assert.equal(interpretarSeguimiento('Junta con Monica', { distribuidores: DS, hoy: HOY }).junta, false);
+  assert.equal(interpretarSeguimiento('pedir forecast', { distribuidores: DS, fijo: DS[0], hoy: HOY }).cliente_key, 'sub:GECTECH');
+  assert.equal(renglones('uno\n\n dos \n').length, 2);
+  assert.equal(nombreClienteAgenda('sub:GECTECH'), 'GECTECH'); assert.equal(nombreClienteAgenda('kam:Monica Gomez'), 'Monica Gomez'); assert.equal(nombreClienteAgenda('pcel'), 'PCEL');
+});
+
+test('seguimiento: agrupado por ejecutivo y por distribuidor', () => {
+  const items = [
+    { id: 'i1', tipo: 'tarea', estado: 'abierta', cliente_key: claveDist(DS[1]), clientes: [claveKam('Monica Gomez')], cuando: '2026-12-10', titulo: 'a' },
+    { id: 'i2', tipo: 'tarea', estado: 'abierta', cliente_key: claveKam('Ramiro Romo'), fecha_limite: '2026-12-20', titulo: 'b' },
+    { id: 'i3', tipo: 'punto', estado: 'hecha', reunion_id: 'r1', cliente_key: claveKam('Monica Gomez'), titulo: 'c' },
+    { id: 'i4', tipo: 'punto', estado: 'abierta', reunion_id: 'r1', cliente_key: claveDist(DS[3]), titulo: 'd' },
+    { id: 'i5', tipo: 'tarea', estado: 'abierta', cliente_key: 'pcel', titulo: 'no es de submayoreo' },
+  ];
+  const reuniones = [{ id: 'r1', tipo: 'reunion', estado: 'programada', cliente_key: claveKam('Monica Gomez'), fecha: '2026-12-22T16:00:00Z', titulo: 'Junta Monica' }, { id: 'r2', tipo: 'reunion', cliente_key: 'pcel', fecha: '2026-12-22T16:00:00Z' }];
+  const s = armarSeguimiento({ items, reuniones, distribuidores: DS, hoyIso: '2026-12-17' });
+  assert.equal(s.abiertos, 3); assert.equal(s.vencidos, 1);
+  const m = s.ejecutivos[0]; assert.equal(m.nombre, 'Monica Gomez'); assert.equal(m.abiertos.length, 2); assert.equal(m.distribuidores, 2);
+  assert.equal(m.proxima.id, 'r1'); assert.equal(m.juntas[0].total, 2); assert.equal(m.juntas[0].hechos, 1);
+  assert.equal(s.porDistribuidor.get('2').abiertos.length, 1); assert.equal(s.porDistribuidor.get('4').abiertos.length, 1); assert.equal(s.porDistribuidor.has('1'), false);
+  assert.equal(s.ejecutivos.length, 3);
+});
+
+// ── Render de Seguimiento (pantalla completa y bloque del distribuidor) con datos sembrados, sin red ──
+import React from 'react';
+import { renderToString } from 'react-dom/server';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createServer } from 'vite';
+
+test('seguimiento: la pantalla y el bloque del distribuidor se pintan con lo que hay en la Agenda', async () => {
+  const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
+  try {
+    const { ThemeContext } = await vite.ssrLoadModule('/src/lib/themeContext.jsx');
+    const { getTheme } = await vite.ssrLoadModule('/src/lib/themeTokens.js');
+    const { PerfilContext } = await vite.ssrLoadModule('/src/lib/perfilContext.js');
+    const { KEY_AGENDA, KEY_PERSONAS } = await vite.ssrLoadModule('/src/modules/agenda5/base/datos.js');
+    const Seg = (await vite.ssrLoadModule('/src/modules/comercial/submayoreo/Seguimiento.jsx')).default;
+    const hoy = new Date(); const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const man = new Date(hoy.getTime() + 3 * 864e5);
+    const qc = new QueryClient();
+    qc.setQueryData(KEY_PERSONAS, [{ user_id: 'u1', nombre: 'Fernando Cabrera', email: 'f@x' }]);
+    qc.setQueryData(KEY_AGENDA, {
+      items: [
+        { id: 'i1', tipo: 'tarea', estado: 'abierta', titulo: 'Revisar cuota de Santaclara', cliente_key: 'sub:ALMACENES SANTACLARA JB', clientes: ['kam:Monica Gomez'], cuando: '2026-01-05', responsables: ['u1'], propietario: 'u1' },
+        { id: 'i2', tipo: 'punto', estado: 'abierta', titulo: 'Tenko sube su cuota', reunion_id: 'r1', cliente_key: 'kam:Monica Gomez', responsables: ['u1'], orden: 0 },
+      ],
+      reuniones: [{ id: 'r1', tipo: 'reunion', estado: 'programada', titulo: 'Junta de seguimiento con Monica', cliente_key: 'kam:Monica Gomez', fecha: `${iso(man)}T16:00:00.000Z` }],
+    });
+    const theme = getTheme('midnight');
+    const h = (props) => renderToString(React.createElement(QueryClientProvider, { client: qc }, React.createElement(ThemeContext.Provider, { value: { theme, setThemeKey() {} } },
+      React.createElement(PerfilContext.Provider, { value: { user_id: 'u1', es_super_admin: true, nombre: 'Fernando Cabrera' } }, React.createElement(Seg, props))))).replace(/<!-- -->/g, '');
+    const a = h({ data: { distribuidores: DS } });
+    for (const t of ['Escribe como hablas', 'Monica Gomez', 'Ramiro Romo', 'Próxima junta', 'Agendar junta', '2 distribuidores', '1 vencido']) assert.ok(a.includes(t), `falta «${t}»`);
+    const b = h({ data: { distribuidores: DS }, distribuidor: DS[1] });
+    for (const t of ['Seguimiento', 'Revisar cuota de Santaclara', 'ALMACENES SANTACLARA JB']) assert.ok(b.includes(t), `falta «${t}» en el bloque`);
+    const c = h({ data: { distribuidores: DS }, distribuidor: DS[0] });
+    assert.ok(c.includes('lo que escribas queda con GECTECH') && !c.includes('Revisar cuota de Santaclara'));
+  } finally { await vite.close(); }
+});

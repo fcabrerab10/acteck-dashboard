@@ -8,6 +8,7 @@ import { GraficaLineas, Segmented } from '../../../components/kit';
 import { MontoAuto } from '../../../components/kit/Monto';
 import { moneyCompact, money, int } from '../../../lib/format';
 import { armarPagina, tonoCuota, MESES } from './calculo';
+import Seguimiento from './Seguimiento';
 import { Caja, Titulo, Tabla, Dona, FiltrosBoton, Buscador, Pastilla, fmtPct, fmtM, colorTono, PALETA } from './piezas';
 
 const Chip = ({ children }) => <span style={{ borderRadius: 999, padding: '2px 9px', fontSize: 11.5, background: RELLENO, whiteSpace: 'nowrap' }}>{children}</span>;
@@ -175,6 +176,8 @@ export default function PaginaDistribuidor({ id, data, roadmap, anio, mes, onVol
             onFila={mostrar === 'oportunidades' ? undefined : (r) => setAbierta((a) => (a === r.sku ? null : r.sku))}
             vacio={mostrar === 'oportunidades' ? 'Sin oportunidades con esos filtros' : mostrar === 'dejo' ? 'No ha dejado de comprar nada' : 'Sin compra con esos filtros'} />
         </Caja>
+
+        <Seguimiento data={data} distribuidor={d} />
       </div>
     </Recuadro>
   );

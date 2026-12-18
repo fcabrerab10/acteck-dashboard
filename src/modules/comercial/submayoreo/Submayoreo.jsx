@@ -12,6 +12,7 @@ import { armarLista, totales, porEjecutivo, tonoCuota, haceDias, MESES } from '.
 import { Caja, Titulo, Tabla, Tira, PctBarra, FiltrosBoton, Buscador, fmtPct, fmtM, colorTono } from './piezas';
 import PaginaDistribuidor from './PaginaDistribuidor';
 import Control from './Control';
+import Seguimiento from './Seguimiento';
 
 const sel = (theme) => ({ border: 0, borderRadius: 999, padding: '0 10px', height: 30, background: RELLENO, color: theme.text, fontSize: 12.5, fontFamily: 'inherit' });
 
@@ -54,6 +55,7 @@ export default function Submayoreo({ vista = 'lista' }) {
   );
 
   if (vista === 'control') return <>{controles}<Control data={data} anio={anio} /></>;
+  if (vista === 'seguimiento' && !abierto) return <Seguimiento data={data} onAbrirDist={setAbierto} />;
   if (abierto) return <>{controles}<PaginaDistribuidor id={abierto} data={data} roadmap={roadmap} anio={anio} mes={mes} onVolver={() => setAbierto(null)} lista={lista} /></>;
 
   const T = totales(lista, mes);

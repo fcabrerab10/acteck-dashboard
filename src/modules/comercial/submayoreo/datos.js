@@ -40,7 +40,16 @@ export function useSubmayoreo(anio) {
 const ok = async (q) => { const { data, error } = await q; if (error) throw error; return data; };
 
 export async function guardarDistribuidor(id, cambios) {
-  if (id) await ok(supabase.from('submayoreo_distribuidores').update({ ...cambios, updated_at: new Date().toISOString() }).eq('id', id));
+  if (id) {
+    // El seguimiento en la Agenda lleva el nombre en su clave ('sub:<nombre>', 'kam:<ejecutivo>' no cambia): si se renombra, se mueve.
+    let antes = null;
+    if (cambios.nombre != null) antes = (await ok(supabase.from('submayoreo_distribuidores').select('nombre').eq('id', id).maybeSingle()))?.nombre || null;
+    await ok(supabase.from('submayoreo_distribuidores').update({ ...cambios, updated_at: new Date().toISOString() }).eq('id', id));
+    if (antes && cambios.nombre && antes !== cambios.nombre) {
+      await ok(supabase.from('agenda_items').update({ cliente_key: `sub:${cambios.nombre}` }).eq('cliente_key', `sub:${antes}`));
+      await ok(supabase.from('agenda_reuniones').update({ cliente_key: `sub:${cambios.nombre}` }).eq('cliente_key', `sub:${antes}`));
+    }
+  }
   else await ok(supabase.from('submayoreo_distribuidores').insert(cambios));
   await invalidarSubmayoreo();
 }

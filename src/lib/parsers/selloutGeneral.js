@@ -6,9 +6,10 @@
 import { XLSX, objSnake, toStr, toNum, toInt, toISODate, primeraHoja } from './_util';
 
 export const MAYORISTAS = {
-  183: 'CT INTERNACIONAL', 417: 'CVA', 335: 'GRUPO UNIDADES DE COMPUTO', 683: 'INGRAM MICRO',
-  1145: 'ARROBA COMPUTERS', 514: 'TECHS MART', 708: 'DICOTECH', 226: 'EXEL DEL NORTE',
-  662: 'DC MAYORISTA', 870: 'GROUP NSSTORE', 676: 'GRUPO LOMA DEL NORTE', 106: 'PCH MAYOREO', 7424: 'INTEGRADORA KABIK',
+  // idcliente = código de cliente del ERP (corregido 2026-12-18; la base además lo fija con un disparador).
+  183: 'CT INTERNACIONAL', 417: 'CVA', 335: 'GRUPO UNIDADES DE COMPUTO', 226: 'INGRAM MICRO',
+  1145: 'ARROBA COMPUTERS', 514: 'TECHS MART', 708: 'DICOTECH', 676: 'EXEL DEL NORTE',
+  106: 'DC MAYORISTA', 870: 'GROUP NSSTORE', 748: 'GROUP NSSTORE', 662: 'GRUPO LOMA DEL NORTE', 683: 'PCH MAYOREO', 7424: 'INTEGRADORA KABIK',
 };
 
 export function selloutGeneral(wb) {

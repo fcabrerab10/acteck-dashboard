@@ -242,8 +242,8 @@ export default function PaginaContenido({
           ? <Cabina onNavegar={onNavegar} inicial={extra} />
           : <SinAcceso motivo="No tienes acceso a la Agenda. Pídele a Fernando que te la habilite desde Administración." />
       )}
-      {(pagina === 'submayoreo' || pagina === 'submayoreoControl') && (perfil?.es_super_admin
-        ? <Submayoreo key={pagina} vista={pagina === 'submayoreoControl' ? 'control' : 'lista'} />
+      {(pagina === 'submayoreo' || pagina === 'submayoreoControl' || pagina === 'submayoreoSeguimiento') && (perfil?.es_super_admin
+        ? <Submayoreo key={pagina} vista={pagina === 'submayoreoControl' ? 'control' : pagina === 'submayoreoSeguimiento' ? 'seguimiento' : 'lista'} />
         : <SinAcceso motivo="Submayoreo sólo lo ve el Super Admin." />)}
       {pagina === 'telemetria' && (
         perfil?.es_super_admin

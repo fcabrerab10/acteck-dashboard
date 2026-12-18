@@ -22,7 +22,8 @@ export const CLIENTES_AGENDA = [
   { key: 'mercadolibre', label: 'Mercado Libre',    alias: ['ml', 'meli'] },
 ];
 export const CLIENTE_LABEL = Object.fromEntries(CLIENTES_AGENDA.map((c) => [c.key, c.label]));
-export const nombreClienteAgenda = (k) => (k ? CLIENTE_LABEL[k] || (k === 'mercadolibre' ? 'Mercado Libre' : k[0].toUpperCase() + k.slice(1)) : '—');
+// Submayoreo (2026-12-18): 'sub:<distribuidor>' y 'kam:<ejecutivo>' llevan el nombre en la clave.
+export const nombreClienteAgenda = (k) => (k ? (/^(sub|kam):/.test(k) ? k.slice(4) : null) || CLIENTE_LABEL[k] || (k === 'mercadolibre' ? 'Mercado Libre' : k[0].toUpperCase() + k.slice(1)) : '—');
 
 export const CATEGORIAS = [
   { id: 'comercial',      label: 'Comercial',      corto: 'Com.',  tone: 'blue',   alias: ['com', 'ventas', 'venta'] },

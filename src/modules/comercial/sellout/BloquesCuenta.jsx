@@ -22,16 +22,17 @@ const MapaMexico = lazy(() => import('./MapaMexico'));
 export const RECETAS = {
   cva:         { bloques: ['resumen', 'cambios', 'mapa', 'sucursales', 'clientes', 'skus'] },
   guc:         { bloques: ['resumen', 'cambios', 'mapa', 'sucursales', 'clientes', 'skus'] },
-  dcmayorista: { bloques: ['resumen', 'cambios', 'sucursales', 'clientes', 'skus'] },
-  loma:        { bloques: ['resumen', 'cambios', 'mapa', 'sucursales', 'clientes', 'skus'], nota: 'Loma reporta desde marzo 2026; la mitad de sus líneas llega sin estado ni factura.' },
+  // 2026-12-18: el nombre de cinco mayoristas estaba cruzado con su código del ERP; las recetas siguen a los datos.
+  dcmayorista: { bloques: ['resumen', 'cambios', 'clientes', 'mapa', 'skus'], nota: 'DC Mayorista reporta desde junio 2026, sin vendedor ni folio de factura.' },
+  loma:        { bloques: ['resumen', 'cambios', 'sucursales', 'clientes', 'skus'] },
   kabik:       { bloques: ['resumen', 'cambios', 'sucursales', 'clientes', 'skus'], nota: 'Kabik reporta desde mayo 2026.' },
   ct:          { bloques: ['resumen', 'cambios', 'sucursales', 'vendedores', 'skus'], nota: 'CT no manda cliente final ni estado: el foco es su red de 56 sucursales y sus vendedores.' },
-  ingram:      { bloques: ['resumen', 'cambios', 'sucursales', 'vendedores', 'skus'], nota: 'Ingram no manda cliente final ni estado.' },
+  ingram:      { bloques: ['resumen', 'cambios', 'vendedores', 'clientes', 'skus'], nota: 'Ingram no reporta sucursal ni estado.' },
   techsmart:   { bloques: ['resumen', 'cambios', 'vendedores', 'clientes', 'mapa', 'skus'], nota: 'TechSmart no reporta sucursal.' },
-  exel:        { bloques: ['resumen', 'cambios', 'vendedores', 'clientes', 'skus'], nota: 'Exel no reporta sucursal ni estado.' },
+  exel:        { bloques: ['resumen', 'cambios', 'mapa', 'sucursales', 'clientes', 'skus'], nota: 'Exel reporta desde marzo 2026; la mitad de sus líneas llega sin estado ni factura.' },
   arroba:      { bloques: ['resumen', 'cambios', 'sucursales', 'skus'], nota: 'Arroba sólo reporta sucursal (6): sin vendedor, cliente final ni estado.' },
-  pch:         { bloques: ['resumen', 'cambios', 'clientes', 'mapa', 'skus'], nota: 'PCH reporta desde junio 2026, sin vendedor ni folio de factura.' },
-  nsstore:     { bloques: ['resumen', 'skus'], nota: 'NS Store no ha reportado en 2026: lo que se ve es histórico.' },
+  pch:         { bloques: ['resumen', 'cambios', 'sucursales', 'vendedores', 'skus'], nota: 'PCH no manda cliente final ni estado.' },
+  nsstore:     { bloques: ['resumen', 'skus'], nota: 'NS Store reporta desde octubre 2026.' },
 };
 export const RECETA_DEFAULT = { bloques: ['resumen', 'cambios', 'sucursales', 'vendedores', 'clientes', 'mapa', 'skus'] };
 

@@ -69,6 +69,7 @@ const GRUPOS_BASE = [
     id: 'submayoreo', label: 'Submayoreo', icon: Network, color: '#FF9F0A',
     nodos: [
       { pagina: 'submayoreo',        label: 'Distribuidores', icon: Network,           soloWeb: true, ver: (p) => !!p?.es_super_admin },
+      { pagina: 'submayoreoSeguimiento', label: 'Seguimiento',  icon: ClipboardList,     soloWeb: true, ver: (p) => !!p?.es_super_admin },
       { pagina: 'submayoreoControl', label: 'Control',        icon: SlidersHorizontal, soloWeb: true, ver: (p) => !!p?.es_super_admin },
     ],
   },
