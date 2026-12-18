@@ -52,14 +52,14 @@ function HeroSk({ theme, stats = 0 }) {
   const bg = v5 ? 'rgba(120,120,128,0.24)' : oscuro ? 'rgba(255,255,255,0.13)' : (theme.surfaceInverse || '#000');
   const sh = { background: oscuro ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.10)', animation: 'none' };
   return (
-    <div style={{ background: bg, borderRadius: v5 ? 22 : 12, height: 88, padding: '14px 18px', display: 'grid', gridTemplateColumns: `minmax(0,1fr) repeat(${stats}, auto)`, gap: 20, alignItems: 'center', boxSizing: 'border-box' }}>
+    <div className="sk-hero" style={{ background: bg, borderRadius: v5 ? 22 : 12, height: 88, padding: '14px 18px', display: 'grid', gridTemplateColumns: `minmax(0,1fr) repeat(${stats}, auto)`, gap: 20, alignItems: 'center', boxSizing: 'border-box' }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 7, minWidth: 0 }}>
         <Skeleton w={120} h={9} style={sh} />
         <Skeleton w="42%" h={18} r={6} style={sh} />
         <Skeleton w="60%" h={10} style={sh} />
       </div>
       {Array.from({ length: stats }, (_, i) => (
-        <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
+        <div key={i} className="sk-hero-stat" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
           <Skeleton w={56} h={9} style={sh} />
           <Skeleton w={84} h={18} r={6} style={sh} />
         </div>
@@ -108,7 +108,7 @@ function TablaSk({ theme, filas = 8, cols = 6, alto }) {
   const v5 = React.useContext(V5Ctx);
   const widths = Array.from({ length: cols }, (_, i) => (i === 0 ? '2fr' : '1fr')).join(' ');
   const Row = ({ header, i }) => (
-    <div style={{ display: 'grid', gridTemplateColumns: widths, gap: 12, alignItems: 'center', height: 26, padding: '0 8px', borderBottom: v5 ? 0 : `1px solid ${theme.border}`, boxSizing: 'border-box' }}>
+    <div className="sk-tabla-fila" style={{ display: 'grid', '--cols': widths, gap: 12, alignItems: 'center', height: 26, padding: '0 8px', borderBottom: v5 ? 0 : `1px solid ${theme.border}`, boxSizing: 'border-box' }}>
       {Array.from({ length: cols }, (_, c) => <Skeleton key={c} w={header ? '60%' : `${c === 0 ? 75 : ANCHOS[(i + c) % ANCHOS.length] - 20}%`} h={header ? 8 : 10} style={{ justifySelf: c === 0 ? 'start' : 'end' }} />)}
     </div>
   );
@@ -135,7 +135,7 @@ function Bloque({ fila, theme, idx = 0 }) {
     case 'kpis': {
       const n = fila.n ?? 4;
       return (
-        <div style={{ display: 'grid', gridTemplateColumns: fila.cols || `repeat(${n}, minmax(0,1fr))`, gap: 8 }}>
+        <div className="sk-kpis" style={{ display: 'grid', '--cols': fila.cols || `repeat(${n}, minmax(0,1fr))`, gap: 8 }}>
           {Array.from({ length: n }, (_, i) => <KpiSk key={i} theme={theme} />)}
         </div>
       );
@@ -147,7 +147,7 @@ function Bloque({ fila, theme, idx = 0 }) {
     case 'grid': {
       const items = fila.items || [];
       return (
-        <div style={{ display: 'grid', gridTemplateColumns: fila.cols || `repeat(${items.length}, minmax(0,1fr))`, gap: fila.gap ?? 10, alignItems: fila.align || 'start' }}>
+        <div className="sk-grid" style={{ display: 'grid', '--cols': fila.cols || `repeat(${items.length}, minmax(0,1fr))`, gap: fila.gap ?? 10, alignItems: fila.align || 'start' }}>
           {items.map((it, i) => (
             <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
               {(Array.isArray(it) ? it : [it]).map((sub, j) => <Bloque key={j} fila={sub} theme={theme} idx={idx + i + j} />)}
@@ -169,7 +169,11 @@ export function SkeletonPantalla({ silueta, pantalla, style, entera }) {
   const recuadro = !movil && (entera ?? !silueta);   // la pantalla entera va en recuadro; un pedazo (silueta a la medida) no
   return (
     <V5Ctx.Provider value={v5}>
-    <div className="kit-silueta" style={{ display: 'flex', flexDirection: 'column', gap: 10, '--sk-brillo': theme.mode === 'dark' ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.55)', ...(recuadro ? { background: theme.surface, borderRadius: 28, padding: 16 } : null), ...style }}>
+    {/* Silueta que respira (5.0.75 · 2026-12-18, la A que eligió Fernando): es un contenedor con consultas de ancho
+        (reglas .sk-* de index.css), así las cifras pasan de un renglón a 3 o 2 columnas, los bloques lado a lado se
+        apilan y la tabla pierde columnas según el ancho REAL (laptop, Duo horizontal o vertical, celular). La pantalla
+        entera llena el alto disponible y su último bloque se estira. */}
+    <div className={`kit-silueta${recuadro ? ' sk-entera' : ''}`} style={{ containerType: 'inline-size', display: 'flex', flexDirection: 'column', gap: 10, boxSizing: 'border-box', ...(recuadro ? { background: theme.surface, borderRadius: 28, padding: 16, minHeight: '100%' } : null), ...style }}>
       {filas.map((f, i) => <div key={i} className="kit-arma" style={{ '--i': Math.min(i, 8), ...(f.gap != null ? { marginBottom: f.gap - 10 } : null) }}><Bloque fila={f} theme={theme} idx={i} /></div>)}
     </div>
     </V5Ctx.Provider>

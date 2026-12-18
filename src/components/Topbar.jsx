@@ -62,7 +62,14 @@ export default function Topbar(props) {
       display: 'flex', alignItems: 'center', justifyContent: marca ? 'space-between' : 'flex-end', gap: 10,
       padding: marca ? '10px 20px 0' : '8px 16px 0', paddingRight: `calc(${marca ? 20 : 16}px + var(--safe-right-top, 0px))`, maxWidth: marca ? 1040 : 1600, margin: '0 auto', width: '100%', fontFamily: TYPO.fontText,
       // iPhone Duo con barra abajo (2026-11-11): el avatar vive en la franja derecha, debajo del reloj, y no gasta renglón.
-      ...(franja ? { maxWidth: 'none', padding: 'calc(min(108px, env(safe-area-inset-right, 0px) * 10) + 8px) max(12px, calc(env(safe-area-inset-right, 0px) - 88px)) 0 0' } : null),
+      // 2026-12-18 (video del Duo en horizontal: la pastilla quedaba SOBRE el contenido, a la izquierda del reloj): ahora
+      // va fija a la pantalla, centrada en la franja del sistema y DEBAJO del reloj y el wifi (terminan en ~150 px).
+      // Sin franja (vertical, iPad, maqueta) queda en la esquina superior derecha, como siempre.
+      ...(franja ? {
+        position: 'fixed', left: 'auto', width: 'auto', maxWidth: 'none', margin: 0, padding: 0,
+        top: 'calc(var(--sat, 0px) + min(150px, var(--sar, 0px) * 10) + 8px)',
+        right: 'max(12px, calc(var(--sar, 0px) / 2 - 45px))',
+      } : null),
     }}>
       {marca}
       {modoPresent && (

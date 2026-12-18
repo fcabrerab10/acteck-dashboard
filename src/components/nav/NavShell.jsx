@@ -153,14 +153,16 @@ export default function NavShell({ clienteActivo, paginaActiva, vistaActual, onN
   const riel = plegable || disp.ancho < 900;
   const franja = esGrupos || (esSidebar && plegable);
   const safeShell = esSidebar || esGrupos ? SAFE_LADO : SAFE;
-  const padInferior = esGrupos ? `calc(${GRUPOS_PADDING_INFERIOR}px + env(safe-area-inset-bottom))` : esIphone ? `calc(${IPHONE_PADDING_INFERIOR}px + env(safe-area-inset-bottom))` : undefined;
+  const padInferior = esSidebar && plegable ? 'var(--sab, 0px)' : esGrupos ? `calc(${GRUPOS_PADDING_INFERIOR}px + env(safe-area-inset-bottom))` : esIphone ? `calc(${IPHONE_PADDING_INFERIOR}px + env(safe-area-inset-bottom))` : undefined;
   const estiloContenido = franja
     ? { ...(PAD_CONTENIDO || null), paddingTop: 8, '--hueco-avatar': 'max(0px, calc(60px - env(safe-area-inset-right, 0px)))' }
     : esIphone ? { maxWidth: 1040, margin: '0 auto', width: '100%' } /* como una app de iPad: columna centrada */ : undefined;
   const cuerpo = (
     // overflow hidden: nada de adentro puede hacer más alto el documento (con el teléfono en vertical el menú medía
     // 100dvh + la barra de estado y toda la app se deslizaba debajo del reloj).
-    <div className="font-sans" style={{ ...fondo, ...safeShell, display: 'flex', height: '100dvh', overflow: 'hidden' }}>
+    // 2026-12-18 · `position: fixed; inset: 0` en vez de `height: 100dvh`: instalada en el iPhone (pantalla completa),
+    // con el teléfono en vertical 100dvh mide la pantalla MENOS la barra de estado y abajo sobraba una banda negra.
+    <div className="font-sans" style={{ ...fondo, ...safeShell, display: 'flex', position: 'fixed', inset: 0, overflow: 'hidden' }}>
       {esSidebar && <SidebarIpad {...comunNav} plegable={riel} />}
       <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
         {esBarra && <BarraApple {...comunNav} chrome={chrome} onAbrirAtajos={() => mostrarAtajos(true)} />}

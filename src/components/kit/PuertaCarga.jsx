@@ -26,7 +26,20 @@ const ahoraMs = () => (typeof performance !== 'undefined' ? performance.now() : 
 
 function Aviso({ onListo }) { useEffect(() => { onListo(); }, []); return null; } // eslint-disable-line react-hooks/exhaustive-deps
 
-export default function PuertaCarga({ fallback, children, calma = 100, tope = 12000, topeSueltos = 4000, alto = 'calc(100dvh - 170px)', espera = 70 }) {
+export default function PuertaCarga({ fallback, children, calma = 100, tope = 12000, topeSueltos = 4000, alto: altoProp = 'calc(100dvh - 170px)', espera = 70 }) {
+  // Alto REAL que queda en pantalla (2026-12-18): en la web la silueta llega hasta el pie del área de contenido, sea
+  // laptop, Duo en horizontal o en vertical (antes restaba 170 px fijos y se quedaba a tres cuartos de la pantalla).
+  const raizRef = useRef(null);
+  const [altoMedido, setAltoMedido] = useState(null);
+  useLayoutEffect(() => {
+    const el = raizRef.current, sc = el?.closest?.('[data-scroll-principal]');
+    if (!el || !sc) return undefined;
+    const medir = () => { const h = Math.round(sc.getBoundingClientRect().bottom - el.getBoundingClientRect().top - sc.scrollTop * 0 - 8); if (h > 200) setAltoMedido(h); };
+    medir();
+    window.addEventListener('resize', medir);
+    return () => window.removeEventListener('resize', medir);
+  }, []);
+  const alto = altoMedido != null ? `${altoMedido}px` : altoProp;
   // cerrada → (directa | fundido) → abierta.  directa = abrió sin que la silueta llegara a verse.
   const [estado, setEstado] = useState('cerrada');
   const ref = useRef(null), montada = useRef(false), t0 = useRef(ahoraMs()), hecho = useRef(false);
@@ -86,7 +99,7 @@ export default function PuertaCarga({ fallback, children, calma = 100, tope = 12
 
   const cerrada = estado === 'cerrada', fundido = estado === 'fundido';
   return (
-    <div data-puerta={cerrada ? 'cerrada' : 'abierta'} style={{ position: 'relative', minHeight: cerrada ? alto : undefined }}>
+    <div ref={raizRef} data-puerta={cerrada ? 'cerrada' : 'abierta'} style={{ position: 'relative', minHeight: cerrada ? alto : undefined }}>
       <div ref={ref} className={fundido ? 'puerta-entra' : undefined} aria-hidden={cerrada ? true : undefined}
         style={cerrada ? { visibility: 'hidden', pointerEvents: 'none', maxHeight: alto, overflow: 'hidden' } : undefined}>
         <Suspense fallback={null}>{children}<Aviso onListo={alMontar} /></Suspense>

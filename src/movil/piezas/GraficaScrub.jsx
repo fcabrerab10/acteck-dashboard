@@ -59,6 +59,25 @@ export default function GraficaScrub({ series = [], datos = [], formato = (n) =>
     document.addEventListener('pointerdown', fuera, true);
     return () => document.removeEventListener('pointerdown', fuera, true);
   }, [i]);
+  // De corrido (2026-12-18): si el dedo va de lado, o se queda quieto un instante antes de moverse, la gráfica se queda
+  // con el gesto y la página ya no se lo roba aunque el dedo suba o baje. Sólo escucha sobre la gráfica.
+  useEffect(() => {
+    const el = raiz.current; if (!el) return undefined;
+    let ini = null, mio = false;
+    const st = (e) => { const t = e.touches?.length === 1 ? e.touches[0] : null; ini = t ? { x: t.clientX, y: t.clientY, t: Date.now() } : null; mio = false; };
+    const mv = (e) => {
+      const t = e.touches?.[0]; if (!t || !ini) return;
+      if (!mio) {
+        const dx = Math.abs(t.clientX - ini.x), dy = Math.abs(t.clientY - ini.y);
+        if (Math.max(dx, dy) < 5) return;
+        if (dy > dx * 1.3 && Date.now() - ini.t <= 140) { ini = null; return; }
+        mio = true;
+      }
+      if (e.cancelable) e.preventDefault();
+    };
+    el.addEventListener('touchstart', st, { passive: true }); el.addEventListener('touchmove', mv, { passive: false });
+    return () => { el.removeEventListener('touchstart', st); el.removeEventListener('touchmove', mv); };
+  }, []);
   const sel = i != null ? datos[i] : null;
   // La burbuja se alinea en proporción a la posición del punto: pegada a la izquierda en el primer mes, centrada a la
   // mitad y pegada a la derecha en el último. Así nunca se sale ni se corta en las orillas, mida lo que mida.

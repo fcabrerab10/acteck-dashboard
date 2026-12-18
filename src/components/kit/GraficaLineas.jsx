@@ -124,24 +124,33 @@ function CursorFluido({ contRef, theme, alto, indiceEnX, onIndice }) {
     const onOut = () => { ultimoX = null; pedir(); };
     // Dedo: el primer movimiento decide. De lado → se recorre la gráfica; hacia arriba o abajo → es la página la que
     // se mueve y la gráfica no hace nada. Al soltar, la lectura se queda donde quedó; se quita al tocar fuera.
+    // 2026-12-18 (Fernando, Duo: «no las puedo navegar bien… de corrido»): tocar ya muestra la lectura; si el dedo va
+    // de lado, o se queda quieto un instante antes de moverse, la gráfica se queda con el gesto (preventDefault: la
+    // página ya no se lo roba aunque el dedo suba, baje o se salga de la gráfica) y se recorre de corrido hasta soltar.
     let inicio = null, recorre = false;
-    const onTouchStart = (e) => { const t = e.touches?.length === 1 ? e.touches[0] : null; inicio = t ? { x: t.clientX, y: t.clientY } : null; recorre = false; };
+    const onTouchStart = (e) => {
+      const t = e.touches?.length === 1 ? e.touches[0] : null;
+      inicio = t ? { x: t.clientX, y: t.clientY, t: Date.now() } : null; recorre = false;
+      if (t) { ultimoX = t.clientX; pedir(); }
+    };
     const onTouchMove = (e) => {
       const t = e.touches?.[0];
       if (!t || !inicio) return;
       if (!recorre) {
         const dx = Math.abs(t.clientX - inicio.x), dy = Math.abs(t.clientY - inicio.y);
-        if (Math.max(dx, dy) < 6) return;
-        if (dy > dx) { inicio = null; return; }
+        if (Math.max(dx, dy) < 5) return;
+        const quieto = Date.now() - inicio.t > 140;
+        if (dy > dx * 1.3 && !quieto) { inicio = null; return; }
         recorre = true;
       }
+      if (e.cancelable) e.preventDefault();
       ultimoX = t.clientX; pedir();
     };
     const onTouchEnd = () => { inicio = null; recorre = false; };
     const onFuera = (e) => { if (ultimoX != null && !(e.target instanceof Node && cont.contains(e.target))) onOut(); };
     const pasivo = { passive: true };
     cont.addEventListener('mousemove', onMove); cont.addEventListener('mouseleave', onOut);
-    cont.addEventListener('touchstart', onTouchStart, pasivo); cont.addEventListener('touchmove', onTouchMove, pasivo);
+    cont.addEventListener('touchstart', onTouchStart, pasivo); cont.addEventListener('touchmove', onTouchMove, { passive: false });
     cont.addEventListener('touchend', onTouchEnd); cont.addEventListener('touchcancel', onTouchEnd);
     document.addEventListener('touchstart', onFuera, { passive: true, capture: true });
     return () => {

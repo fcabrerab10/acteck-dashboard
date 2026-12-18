@@ -111,11 +111,11 @@ export default function SidebarIpad({ arbol, favoritos, toggleFavorito, estado, 
     {flotante && <div onClick={() => setOverlay(false)} style={{ position: 'fixed', inset: 0, zIndex: 59, background: 'rgba(0,0,0,0.28)', animation: `fadeIn ${DUR.state}ms ${EASE} both` }} />}
     <aside data-entrada-lado style={{
       // Alto del contenedor (no 100dvh): con barra de estado arriba, 100dvh + el relleno hacía desbordar el documento.
-      width: ancho, minWidth: ancho, height: flotante ? '100dvh' : '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: 0,
-      ...(v5 ? (flotante ? { background: theme.surface, borderRadius: '0 28px 28px 0' } : { background: theme.surface, borderRadius: colapsada ? 22 : 28, margin: plegable ? '6px 0 6px 6px' : '8px 0 8px 8px', height: plegable ? 'calc(100% - 12px)' : 'calc(100% - 16px)' }) : { ...vidrio(theme, 'chrome'), borderRight: `1px solid ${hairline(theme)}` }),
+      width: ancho, minWidth: ancho, height: flotante ? '100%' : '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', flexShrink: 0,
+      ...(v5 ? (flotante ? { background: theme.surface, borderRadius: '0 28px 28px 0' } : { background: theme.surface, borderRadius: colapsada ? 22 : 28, margin: plegable ? '6px 0 calc(6px + var(--sab, 0px)) 6px' : '8px 0 8px 8px', height: plegable ? 'calc(100% - 12px - var(--sab, 0px))' : 'calc(100% - 16px)' }) : { ...vidrio(theme, 'chrome'), borderRight: `1px solid ${hairline(theme)}` }),
       color: theme.text, fontFamily: TYPO.fontText, overflow: 'hidden',
       transition: `width ${DUR.content}ms ${EASE}, min-width ${DUR.content}ms ${EASE}`,
-      position: flotante ? 'fixed' : 'relative', top: flotante ? 0 : undefined, left: flotante ? 0 : undefined, zIndex: flotante ? 60 : 30,
+      position: flotante ? 'fixed' : 'relative', top: flotante ? 0 : undefined, bottom: flotante ? 0 : undefined, left: flotante ? 0 : undefined, zIndex: flotante ? 60 : 30,
       boxShadow: flotante ? '12px 0 40px rgba(0,0,0,0.35)' : undefined,
       paddingTop: flotante ? 'env(safe-area-inset-top, 0px)' : undefined, paddingLeft: flotante ? 'env(safe-area-inset-left, 0px)' : undefined, boxSizing: 'border-box',
     }}>
@@ -179,6 +179,17 @@ export default function SidebarIpad({ arbol, favoritos, toggleFavorito, estado, 
                     <FilaBase theme={theme} colapsada={colapsada} compacta={compacta} title={c.label} innerRef={res.refItem(`cliente-${c.key}`)} clave={`cliente-${c.key}`}
                       activo={claveActiva === `cliente-${c.key}`}
                       onClick={() => {
+                        // Duo abierto (riel + menú flotante): tocar un cliente NO navega; abre el menú con sus pestañas
+                        // para elegir a cuál entrar (Fernando, 2026-12-18).
+                        if (plegable) {
+                          if (colapsada) {
+                            setClienteAbierto(c.key); setOverlay(true);
+                            // el menú abre con ese cliente a la vista (sus pestañas quedan justo debajo)
+                            setTimeout(() => { try { const cont = refNav.current, el = cont?.querySelector(`[data-nav-clave="cliente-${c.key}"]`); if (cont && el) cont.scrollTop += el.getBoundingClientRect().top - cont.getBoundingClientRect().top - cont.clientHeight * 0.35; } catch { /* sin menú */ } }, 320);
+                            return;
+                          }
+                          setClienteAbierto(abierto ? null : c.key); return;
+                        }
                         if (colapsada) { onNavegar?.(c.key, c.nodos[0]?.pagina || 'home'); return; }
                         // Tocar OTRO cliente lo elige de verdad: abre su grupo y lleva a la misma pestaña en ese cliente (o a
                         // su Resumen). Antes sólo desplegaba el grupo y la pantalla seguía en el cliente anterior (2026-12-15).
