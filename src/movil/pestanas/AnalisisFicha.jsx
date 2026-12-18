@@ -63,7 +63,7 @@ export function ResumenVista({ nombre, anio, mes, enCurso, mtd, mtdNeta = null, 
   const [dimCat, setDimCat] = useState('si');
   const mesL = MESES[mes - 1];
   // La cuota se mide con VENTA NETA (2026-12-07); sin ese dato no se pinta el % (nunca se cae a lo facturado).
-  const pctCuota = alcanceCuota(mtdNeta, cuotaMes);
+  const pctCuota = alcanceCuota(mtd, cuotaMes);   // regla del CRM (2026-12-18): Fact Neta ÷ Cuota Venta
   const frase = fraseCliente({ nombre, anio, mes, mtd, pctCuota, yoy: yoyMes, soSi: so?.soSi ?? null, semanas: so?.semanas ?? null, enCurso });
   const gris = theme.textSubtle || theme.textMuted;
   const series = [
@@ -74,14 +74,14 @@ export function ResumenVista({ nombre, anio, mes, enCurso, mtd, mtdNeta = null, 
   const tooltip = (f) => (
     <>
       <b style={{ fontSize: 12.5 }}>{f.label}{f.enCurso ? ' ·' : ''}</b> · sell in <b style={{ fontSize: 12.5 }}>{f.si != null ? moneyCompact(f.si) : '—'}</b>{f.so != null ? ` · sell out ${moneyCompact(f.so)}` : ''}<br />
-      {f.soSi != null ? `SO/SI ${f.soSi.toFixed(2)}` : ''}{f.cuota ? `${f.soSi != null ? ' · ' : ''}cuota ${moneyCompact(f.cuota)}${f.vn != null && f.cuota > 0 ? ` (${Math.round((f.vn / f.cuota) * 100)} % con ${moneyCompact(f.vn)} netos)` : ''}` : ''}
+      {f.soSi != null ? `SO/SI ${f.soSi.toFixed(2)}` : ''}{f.cuota ? `${f.soSi != null ? ' · ' : ''}cuota ${moneyCompact(f.cuota)}${f.si != null && f.cuota > 0 ? ` (${Math.round((f.si / f.cuota) * 100)} %)` : ''}` : ''}
     </>
   );
   const catFilas = dimCat === 'si' ? catSi : catSo;
   return (
     <>
       <HeroM eyebrow={`${mesL} ${anio}${enCurso ? ' · a mismo día' : ''}`} frase={frase}>
-        <BarraCuotaM valor={mtdNeta} unidad="netos" cuota={cuotaMes} label={`cuota de ${mesL.toLowerCase()}`} />
+        <BarraCuotaM valor={mtd} cuota={cuotaMes} label={`cuota de ${mesL.toLowerCase()}`} />
       </HeroM>
       <KpiGrid data-entrada-kpis style={{ marginTop: 12 }}>
         <KpiM eyebrow={`Sell in · ${mesL.toLowerCase()}`} big={<Monto v={mtd} />} sub={<span>{yoyMes != null ? <><span style={{ color: yoyMes >= 0 ? theme.green : theme.red }}>{deltaPct(yoyMes)}</span> vs {anio - 1}</> : `sin ${anio - 1}`}{cuotaMes && pctCuota != null ? ` · ${Math.round(pctCuota)} % de cuota` : ''}</span>} />

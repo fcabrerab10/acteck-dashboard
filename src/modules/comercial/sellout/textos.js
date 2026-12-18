@@ -48,7 +48,7 @@ export function textoResumenMes({ anio, mes, tot, canales, top = [], corteDia, c
   L.push(`Piezas: ${int(tot.cantidad)}`);
   L.push(`YTD ${anio}: ${money(tot.ytd)} (${signo(tot.yoyYtd)})`);
   if (tot.soSi != null) L.push(`Sell out / sell in del mes: ${pct(tot.soSi)}`);
-  if (tot.pctCuota != null) L.push(`Cuota: ${pct(tot.pctCuota)} (${money(tot.ventaNetaConCuota)} de venta neta de ${money(tot.cuota)}) · ${int(tot.enCuota)} de ${int(tot.conCuota)} cuentas en cuota`);
+  if (tot.pctCuota != null) L.push(`Cuota: ${pct(tot.pctCuota)} (${money(tot.ventaNetaConCuota)} facturados de ${money(tot.cuota)}) · ${int(tot.enCuota)} de ${int(tot.conCuota)} cuentas en cuota`);
   if (tot.conInventario > 0) L.push(`Inventario en clientes: ${money(tot.invValor)} · ${int(tot.invPiezas)} pz`);
   L.push('');
   L.push('POR CANAL');
@@ -60,7 +60,7 @@ export function textoResumenMes({ anio, mes, tot, canales, top = [], corteDia, c
   }
   if (cuotas.length) {
     L.push('');
-    L.push('CUOTA (CON VENTA NETA)');
+    L.push('CUOTA');
     cuotas.slice(0, 8).forEach((f) => L.push(`· ${f.nombre}: ${pct(f.pctCuota)} de ${money(f.cuota)}`));
   }
   L.push('');
@@ -78,7 +78,7 @@ export function textoEstatusCuenta({ fila, anio, mes, corteDia, topSkus = [], al
   L.push(`YTD ${anio}: ${money(fila.ytd)} (${signo(fila.yoyYtd)})`);
   if (fila.sellIn != null) L.push(`Sell in del mes: ${money(fila.sellIn)} · sell out / sell in ${pct(fila.soSi)}`);
   if (fila.pctCuota != null) {
-    L.push(`Cuota: ${money(fila.cuota)} · ${pct(fila.pctCuota)} con ${money(fila.ventaNeta)} de venta neta${fila.faltaCuota > 0 ? ` · faltan ${money(fila.faltaCuota)}` : ''}`);
+    L.push(`Cuota: ${money(fila.cuota)} · ${pct(fila.pctCuota)} con ${money(fila.sellIn)} facturados${fila.faltaCuota > 0 ? ` · faltan ${money(fila.faltaCuota)}` : ''}`);
   }
   if (fila.invValor != null) {
     L.push(`Inventario en su almacén: ${money(fila.invValor)} · ${int(fila.invPiezas)} pz · ${int(fila.invSkus)} SKUs`);

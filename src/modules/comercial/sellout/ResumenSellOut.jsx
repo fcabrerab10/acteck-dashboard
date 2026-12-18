@@ -138,7 +138,7 @@ export default function ResumenSellOut({ cuenta, anio, mes, corteDia, compacto =
         ) : (
           <>
             <Cifra v={fmtPct(fila.pctCuota)}
-              sub={<><MontoAuto v={fila.ventaNeta} chico /> netos de <MontoAuto v={fila.cuota} chico /></>}
+              sub={<><MontoAuto v={fila.sellIn} chico /> facturados de <MontoAuto v={fila.cuota} chico /></>}
               color={fila.pctCuota >= 100 ? theme.green : fila.pctCuota >= 85 ? undefined : theme.orange} />
             <div style={{ fontSize: 10.5, color: fila.faltaCuota > 0 ? theme.textMuted : theme.green }}>{fila.faltaCuota > 0 ? `faltan ${fmtMoney(fila.faltaCuota)}` : `${fmtMoney(-fila.faltaCuota)} arriba`}</div>
           </>

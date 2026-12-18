@@ -191,9 +191,9 @@ export default function SellOutGlobal() {
     { key: 'soSi', label: 'SO/SI', width: 60, sort: true, render: (f) => (f.soSi == null ? '—' : <span title={f.soSi > 999 ? `${Math.round(f.soSi).toLocaleString('es-MX')} % — el sell in del mes apenas empieza` : undefined} style={{ color: f.soSi < 60 ? theme.orange : f.soSi > 999 ? theme.textMuted : theme.text }}>{f.soSi > 999 ? '> 999 %' : fmtPct(f.soSi)}</span>), renderTotal: (v) => fmtPct(v) },
     { key: 'ticket', label: 'Ticket ⌀', width: 76, sort: true, desde: 900, render: (f) => (f.ticket == null ? <span style={{ color: theme.textSubtle || theme.textMuted }} title="La fuente no trae folio de factura">—</span> : <span title={`${money(f.importe)} entre ${Number(f.facturas).toLocaleString('es-MX')} facturas`}>{money(f.ticket)}</span>) },
     // Cuota del mes (RevkoBi por cliente del ERP), medida con VENTA NETA desde 2026-12-07: ≥ 100 % verde, ≥ 85 % azul, el resto naranja.
-    { key: 'pctCuota', label: 'Cuota', title: 'Venta neta del mes (bruta − devoluciones − notas de crédito − bonificaciones) ÷ cuota · igual que en Inicio y Análisis por cliente', width: 62, sort: true, render: (f) => (f.pctCuota == null
+    { key: 'pctCuota', label: 'Cuota', title: 'Fact Neta del mes ÷ Cuota Venta · igual que en Inicio y Análisis por cliente', width: 62, sort: true, render: (f) => (f.pctCuota == null
       ? <span style={{ color: theme.textMuted }} title="Este cliente no tiene cuota cargada">—</span>
-      : <Pill tone={toneCuota(f.pctCuota)} size="xs" title={`Cuota ${mesLbl}: ${money(f.cuota)} · venta neta ${money(f.ventaNeta)}`}>{fmtPct(f.pctCuota)}</Pill>), renderTotal: (v) => (v == null ? '—' : fmtPct(v)) },
+      : <Pill tone={toneCuota(f.pctCuota)} size="xs" title={`Cuota ${mesLbl}: ${money(f.cuota)} · facturado ${money(f.sellIn)}`}>{fmtPct(f.pctCuota)}</Pill>), renderTotal: (v) => (v == null ? '—' : fmtPct(v)) },
     // Las semanas de cobertura van DENTRO de esta celda: una columna menos y la tabla cabe en la tarjeta.
     { key: 'invValor', label: 'Inv. cliente', sort: true, fmt: fmtMoney, render: (f) => (f.invValor == null ? <span style={{ color: theme.textSubtle || theme.textMuted }}>—</span> : (
       <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 4, justifyContent: 'flex-end' }}>
@@ -230,7 +230,7 @@ export default function SellOutGlobal() {
         { label: `YTD ${anio}`, key: 'ytd', tipo: 'moneda', ancho: 15 }, { label: `YTD ${anio - 1}`, key: 'ytdPrev', tipo: 'moneda', ancho: 15 },
         { label: 'Facturas', key: 'facturas', tipo: 'numero', ancho: 10 }, { label: 'Ticket promedio', key: 'ticket', tipo: 'moneda', ancho: 14 },
         { label: `Sell in ${mesLbl}`, key: 'sellIn', tipo: 'moneda', ancho: 15 }, { label: 'Sell out / sell in', key: 'soSi', tipo: 'pct', ancho: 11 },
-        { label: `Venta neta ${mesLbl}`, key: 'ventaNeta', tipo: 'moneda', ancho: 15 }, { label: `Cuota ${mesLbl}`, key: 'cuota', tipo: 'moneda', ancho: 15 }, { label: '% de cuota (venta neta)', key: 'pctCuota', tipo: 'pct', ancho: 12 },
+        { label: `Fact Neta ${mesLbl}`, key: 'sellIn', tipo: 'moneda', ancho: 15 }, { label: `Cuota ${mesLbl}`, key: 'cuota', tipo: 'moneda', ancho: 15 }, { label: '% de cuota (Fact Neta ÷ Cuota Venta)', key: 'pctCuota', tipo: 'pct', ancho: 12 },
         { label: 'Inventario en el cliente', key: 'invValor', tipo: 'moneda', ancho: 16 }, { label: 'Piezas inv.', key: 'invPiezas', tipo: 'numero', ancho: 11 },
         { label: 'Semanas inv.', key: 'invSemanas', tipo: 'numero', ancho: 11 },
         { label: 'Sucursales', key: 'sucursales', tipo: 'numero', ancho: 10 }, { label: 'Clientes finales', key: 'clientesFinales', tipo: 'numero', ancho: 12 },
@@ -298,7 +298,7 @@ export default function SellOutGlobal() {
         <div style={tile}>
           <span style={tEti}>Cuentas en cuota</span>
           <span style={tNum}>{fmtInt(totalesGlobal.enCuota)} de {fmtInt(totalesGlobal.conCuota)}</span>
-          <span style={tSub}>{totalesGlobal.pctCuota == null ? 'sin cuota' : `${fmtPct(totalesGlobal.pctCuota)} de cuota · venta neta`}</span>
+          <span style={tSub}>{totalesGlobal.pctCuota == null ? 'sin cuota' : `${fmtPct(totalesGlobal.pctCuota)} de cuota`}</span>
         </div>
         <div style={tile}>
           <span style={tEti}>Inventario en clientes</span>

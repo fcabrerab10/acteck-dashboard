@@ -260,8 +260,8 @@ export function textoResumenMesCanal({ mes, anio, mtd, cuota, ytd, yoyYtd, venta
   const conCuota = esNum(cuota) && Number(cuota) > 0;
   const lineas = [
     `*${marca} · Sell In ${m} ${anio}*`,
-    `Facturado: ${mdp(mtd)}${conCuota && !esNum(ventaNeta) ? ` · ${pctEntero((Number(mtd) / Number(cuota)) * 100)} de cuota` : ''}`,
-    ...(esNum(ventaNeta) ? [`Venta neta: ${mdp(ventaNeta)}${conCuota ? ` · ${pctEntero((Number(ventaNeta) / Number(cuota)) * 100)} de cuota` : ''}`] : []),
+    `Facturado: ${mdp(mtd)}${conCuota ? ` · ${pctEntero((Number(mtd) / Number(cuota)) * 100)} de cuota` : ''}`,
+    ...(esNum(ventaNeta) ? [`Venta neta: ${mdp(ventaNeta)}`] : []),
     `Acumulado ${anio}: ${mdp(ytd)}${esNum(yoyYtd) ? `${yoyTxt(yoyYtd)}${anio - 1})` : ''}`,
   ];
   const lista = (canales || []).filter((c) => esNum(c.monto) && Number(c.monto) !== 0).slice().sort((a, b) => Number(b.monto) - Number(a.monto));
@@ -270,7 +270,7 @@ export function textoResumenMesCanal({ mes, anio, mtd, cuota, ytd, yoyYtd, venta
     lista.forEach((c) => {
       // Con venta neta en el encabezado, el canal también se mide con la suya; si no la trae no se pinta el % (no se
       // compara en silencio contra lo facturado).
-      const base = esNum(ventaNeta) ? (esNum(c.ventaNeta) ? Number(c.ventaNeta) : null) : Number(c.monto);
+      const base = Number(c.monto);   // regla del CRM (2026-12-18): Fact Neta ÷ Cuota Venta
       const cola = esNum(c.cuota) && Number(c.cuota) > 0 && base != null
         ? ` · ${pctEntero((base / Number(c.cuota)) * 100)} de cuota`
         : esNum(c.yoy) ? ` · ${Number(c.yoy) >= 0 ? '+' : ''}${Math.round(Number(c.yoy))}% vs ${anio - 1}` : '';

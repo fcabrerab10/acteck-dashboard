@@ -264,7 +264,7 @@ function SellInGlobal({ sensible }) {
   const cuotaMes = cuotas.mes(mesActual);
   // El alcance de cuota se mide con VENTA NETA (ya sin notas de crédito ni bonificaciones), igual que en Inicio.
   const netaMes = neta ? N(neta.total.get(`${anio}|${mesActual}`)) : null;
-  const pctMTD = cuotaMes && netaMes != null ? (netaMes / cuotaMes) * 100 : null;
+  const pctMTD = cuotaMes ? (mtd / cuotaMes) * 100 : null;   // regla del CRM (2026-12-18): Fact Neta ÷ Cuota Venta
   const yoyMes = pctDelta(mtd, mtdPrev), yoyYtd = pctDelta(ytd, ytdPrev);
   const momIdx = mesActual - 2;
   const momPrev = momIdx < 0 ? global.monto[anioPrev][11] : global.monto[anio][momIdx];
@@ -288,8 +288,8 @@ function SellInGlobal({ sensible }) {
 
   const fraseEnCurso = pctMTD != null
     ? (pctMTD >= 100
-      ? `${mesLargo} ya cumplió la cuota: ${fmtMoneyShort(netaMes)} de venta neta, ${pctMTD.toFixed(0)} % del objetivo${diasRestantes ? ` con ${diasRestantes} días por delante` : ''}.`
-      : `${mesLargo} va al ${pctMTD.toFixed(0)} % de la cuota; faltan ${fmtMoneyShort(cuotaMes - netaMes)}${diasRestantes ? ` con ${diasRestantes} día${diasRestantes === 1 ? '' : 's'} por delante` : ' y el mes cerró'}.`)
+      ? `${mesLargo} ya cumplió la cuota: ${fmtMoneyShort(mtd)} facturados, ${pctMTD.toFixed(0)} % del objetivo${diasRestantes ? ` con ${diasRestantes} días por delante` : ''}.`
+      : `${mesLargo} va al ${pctMTD.toFixed(0)} % de la cuota; faltan ${fmtMoneyShort(cuotaMes - mtd)}${diasRestantes ? ` con ${diasRestantes} día${diasRestantes === 1 ? '' : 's'} por delante` : ' y el mes cerró'}.`)
     : `${mesLargo} lleva ${fmtMoneyShort(mtd)} facturados${yoyMes != null ? `, ${yoyMes >= 0 ? 'arriba' : 'abajo'} ${Math.abs(yoyMes).toFixed(0)} % de ${mesLargo} ${anioPrev}` : ''}.`;
   const frase = modo === 'mes' && enCurso ? fraseEnCurso : r.frase;
 
@@ -299,7 +299,7 @@ function SellInGlobal({ sensible }) {
     ventaNeta: neta ? N(neta.canal.get(`${c}|${anio}|${mesActual}`)) : null,
     cuota: cuotas.porCanal.get(c) || null, yoy: pctDelta(m[anio][mesActual - 1], m[anioPrev][mesActual - 1]),
   })).filter((c) => c.monto || c.prev).sort((a, b) => b.monto - a.monto), [global, anio, anioPrev, mesActual, cuotas, neta]);
-  const textoResumen = () => textoResumenMesCanal({ mes: mesActual, anio, mtd, cuota: cuotaMes || null, ytd, yoyYtd, ventaNeta: netaMes, canales });
+  const textoResumen = () => textoResumenMesCanal({ mes: mesActual, anio, mtd, cuota: cuotaMes || null, ytd, yoyYtd, canales: canales.map((c) => ({ ...c, ventaNeta: null })) });
   const onCompartirResumen = async () => { const r = await compartir(textoResumen(), { titulo: `Sell In ${mesLargo} ${anio}` }); if (r === 'share') toast.ok('Compartido'); };
   const onCopiarResumen = async () => { if (await copiar(textoResumen())) toast.ok('Resumen copiado'); else toast.error('No se pudo copiar'); };
 
@@ -513,12 +513,12 @@ function SellInGlobal({ sensible }) {
           <div style={{ height: 6, borderRadius: 999, background: 'rgba(120,120,128,0.35)', overflow: 'hidden', margin: '4px 0 2px' }}>
             <div style={{ height: '100%', width: `${Math.min(100, Math.max(0, r.pctCuota ?? 0))}%`, borderRadius: 999, background: r.pctCuota == null ? theme.textMuted : r.pctCuota >= 100 ? green : r.pctCuota >= 85 ? blue : r.pctCuota >= 60 ? orange : red }} />
           </div>
-          <span style={{ ...tSub, color: 'inherit', opacity: 0.7 }}>{r.hayNeta ? <>venta neta <Monto v={r.cur.venta_neta} chico />{r.pctCuota != null ? ` · ${r.pctCuota.toFixed(0)}% de cuota` : ''}</> : 'venta neta sin cargar'}</span>
+          <span style={{ ...tSub, color: 'inherit', opacity: 0.7 }}>{r.pctCuota != null ? `${r.pctCuota.toFixed(0)}% de cuota` : 'sin cuota'}{r.hayNeta ? <> · venta neta <Monto v={r.cur.venta_neta} chico /></> : null}</span>
         </div>
         <div style={tile}>
           <span style={tEti}>{modo === 'mes' ? 'Cuota del mes' : 'Cuota a la fecha'}</span>
           <span style={tNum}>{r.cuotaPeriodo ? <MontoAuto v={r.cuotaPeriodo} /> : '—'}</span>
-          <span style={{ ...tSub, color: !r.cuotaPeriodo || !r.hayNeta ? theme.textMuted : r.cur.venta_neta >= r.cuotaPeriodo ? green : theme.textMuted }}>{!r.cuotaPeriodo ? 'sin cuota' : !r.hayNeta ? 'venta neta sin cargar' : r.cur.venta_neta >= r.cuotaPeriodo ? <>superada por <Monto v={r.cur.venta_neta - r.cuotaPeriodo} chico /></> : <>faltan <Monto v={r.cuotaPeriodo - r.cur.venta_neta} chico /></>}</span>
+          <span style={{ ...tSub, color: !r.cuotaPeriodo ? theme.textMuted : r.cur.fact_neta >= r.cuotaPeriodo ? green : theme.textMuted }}>{!r.cuotaPeriodo ? 'sin cuota' : r.cur.fact_neta >= r.cuotaPeriodo ? <>superada por <Monto v={r.cur.fact_neta - r.cuotaPeriodo} chico /></> : <>faltan <Monto v={r.cuotaPeriodo - r.cur.fact_neta} chico /></>}</span>
         </div>
         <div style={tile}>
           <span style={tEti}>{modo === 'mes' ? `Año ${anio}` : MESES[mesActual - 1]}</span>

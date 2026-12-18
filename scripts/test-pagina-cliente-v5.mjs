@@ -15,7 +15,7 @@ const so = [
 test('siete cifras: mes pasado, mes, año, cuota del mes, sell out, inventario y margen', () => {
   const c = cifrasCliente({ cliente, anio: 2026, mesMax: 11, cuotas: new Map([['00417|2026|11', 300]]), mensualSO: so, cuenta: 'cva' });
   assert.equal(c.mesPrev.monto, 100); assert.equal(c.mesPrev.etiqueta, 'Oct');
-  assert.equal(c.mes.monto, 150); assert.equal(c.cuota.pct, 50);
+  assert.equal(c.mes.monto, 150); assert.equal(Math.round(c.cuota.pct), 53);   // Fact Neta ÷ Cuota Venta (160 ÷ 300)
   assert.equal(c.sellOut.monto, 300); assert.equal(c.sellOut.soSi, 2);
   assert.equal(c.inventario.piezas, 20); assert.equal(c.inventario.semanas, 2);
   assert.equal(c.margen, 25);

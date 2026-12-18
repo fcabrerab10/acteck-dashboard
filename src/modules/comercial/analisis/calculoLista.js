@@ -49,7 +49,7 @@ export function resumenLista({ rows = [], cuotasRows = [], anio, mes, modo = 'me
   const clientes = todos.filter((c) => !filtro || filtro(c)).map((c) => {
     const cur = c.cur.fact_neta, prevBruto = c.prev.fact_neta;
     // % de cuota = venta neta ÷ cuota (2026-12-07); «compraron» y el YoY de la lista siguen en lo facturado.
-    const curVn = hayNeta ? c.cur.venta_neta : null, ytdVn = hayNeta ? c.ytd.venta_neta : null;
+    const curVn = c.cur.fact_neta, ytdVn = c.ytd.fact_neta;   // Regla del CRM (2026-12-18): % de cuota = Fact Neta ÷ Cuota Venta. (nombres heredados)
     const prevMesCompleto = N(c.mensual.get(iPrevAnioMes)?.fact_neta);
     // A mismo día: en modo mes se prorratea el mes del año anterior; en YTD sólo el mes en curso.
     const prev = modo === 'mes' ? prevBruto * factor : prevBruto - prevMesCompleto * (1 - factor);
@@ -79,8 +79,8 @@ export function resumenLista({ rows = [], cuotasRows = [], anio, mes, modo = 'me
   const nuevos = clientes.filter((c) => c.nuevo);
   const conCuota = clientes.filter((c) => c.cuota != null && c.cuota > 0);
   const conCuotaYtd = clientes.filter((c) => c.cuotaYtd != null && c.cuotaYtd > 0);
-  const cuotaTotal = conCuota.reduce((s, c) => s + c.cuota, 0), ventaConCuota = hayNeta ? conCuota.reduce((s, c) => s + N(c.curVn), 0) : null;   // venta NETA de los clientes con cuota
-  const cuotaYtdTotal = conCuotaYtd.reduce((s, c) => s + c.cuotaYtd, 0), ytdConCuota = hayNeta ? conCuotaYtd.reduce((s, c) => s + N(c.ytdVn), 0) : null;
+  const cuotaTotal = conCuota.reduce((s, c) => s + c.cuota, 0), ventaConCuota = conCuota.reduce((s, c) => s + N(c.curVn), 0);   // venta NETA de los clientes con cuota
+  const cuotaYtdTotal = conCuotaYtd.reduce((s, c) => s + c.cuotaYtd, 0), ytdConCuota = conCuotaYtd.reduce((s, c) => s + N(c.ytdVn), 0);
   const total = clientes.reduce((s, c) => s + c.cur, 0), totalPrev = clientes.reduce((s, c) => s + c.prev, 0);
   const grandes = [...conCuota].sort((a, b) => b.ytd - a.ytd).slice(0, 12);
   const bajoCuota = grandes.filter((c) => c.pctCuota != null && c.pctCuota < 100).length;

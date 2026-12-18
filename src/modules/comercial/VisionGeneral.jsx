@@ -525,8 +525,8 @@ export default function VisionGeneral() {
     const cuotaFuente = cuotaAnualRow > 0 ? 'cuotas_canales' : cuotasMensuales.length ? 'cuotas_mensuales' : null;
     // El alcance se mide con VENTA NETA (ya sin notas de crédito ni bonificaciones), igual que el hero de Inicio.
     const hayNeta = ventaNetaMes.length > 0;
-    const netaMes = hayNeta ? ventaNetaMes.filter((r) => N(r.mes) === mesMax).reduce((s, r) => s + N(r.venta_neta), 0) : null;
-    const netaYTD = hayNeta ? ventaNetaMes.filter((r) => N(r.mes) <= mesMax).reduce((s, r) => s + N(r.venta_neta), 0) : null;
+    const netaMes = ventaMes;   // regla del CRM (2026-12-18): el alcance es Fact Neta ÷ Cuota Venta (nombre heredado)
+    const netaYTD = ventaYTD;
 
     return {
       ventaYTD, piezasYTD, ventaPrev, ventaPrev2,
@@ -922,7 +922,7 @@ function HeroCard({ kpis, anio, mesMaxLabel }) {
               </p>
               {tieneCuota && (
                 <span style={{ fontSize: 12, fontWeight: 500, color: theme.textMuted, fontVariantNumeric: 'tabular-nums' }}>
-                  {kpis.netaMes != null ? <><MontoAuto v={kpis.netaMes} chico /> de venta neta</> : <><MontoAuto v={kpis.ventaMes} chico /> facturado</>}
+                  <><MontoAuto v={kpis.ventaMes} chico /> facturado</>
                 </span>
               )}
             </div>

@@ -43,7 +43,7 @@ export function serieSiSoAnio({ mensual, mensualSO = [], cuenta = null, cuotas =
  * La cuota se compara con `cuotaCon` = 'ventaNeta' (default, 2026-12-07) o 'sellIn'; si el dato no viene, la frase
  * no habla de cuota (nunca compara en silencio con otra medida).
  */
-export function fraseSiSo(serie = [], { anio, hastaMes = 12, cuotaCon = 'ventaNeta' } = {}) {
+export function fraseSiSo(serie = [], { anio, hastaMes = 12, cuotaCon = 'sellIn' } = {}) {
   const conSI = serie.filter((d) => d.mes <= hastaMes && (d.sellIn || 0) > 0);
   if (!conSI.length) return `Sin facturación en ${anio}.`;
   const ult = conSI.at(-1);

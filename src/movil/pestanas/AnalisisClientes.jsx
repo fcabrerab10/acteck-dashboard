@@ -52,7 +52,7 @@ export function ListaVista({ r, anio, mes, modo, chip, q, onChip, onQ, onAbrir, 
   return (
     <>
       <HeroM eyebrow={`Dirección comercial · ${periodoLbl}`} frase={r.hero.frase}>
-        <BarraCuotaM valor={r.hero.ventaConCuota} unidad="netos" cuota={r.hero.cuota} label={modo === 'mes' ? `cuota de ${mesL.toLowerCase()}` : 'cuota a la fecha'} />
+        <BarraCuotaM valor={r.hero.ventaConCuota} cuota={r.hero.cuota} label={modo === 'mes' ? `cuota de ${mesL.toLowerCase()}` : 'cuota a la fecha'} />
       </HeroM>
       <KpiGrid data-entrada-kpis style={{ marginTop: 12 }}>
         <KpiM eyebrow={modo === 'mes' ? `Activos en ${mesL.toLowerCase()}` : `Activos en ${anio}`} big={String(k.activos)} sub={`de ${k.conVentaAnio} con venta en ${anio}`} />

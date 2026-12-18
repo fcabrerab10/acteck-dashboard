@@ -103,7 +103,7 @@ export default function AnalisisClientesGlobal({ inicial = null }) {
     // Cuota del periodo (mes o YTD) por código de cliente; los que no tienen van en null → "—".
     const conCuota = (f) => {
       const cuota = cuotaPeriodo(cuotas, f.cliente, anio, mesMax, modo);
-      return { ...f, cuota, pctCuota: cuota == null ? null : alcanceCuota(f.venta_neta, cuota) };
+      return { ...f, cuota, pctCuota: cuota == null ? null : alcanceCuota(f.fact_neta, cuota) };
     };
     const regulares = lista.filter((c) => !c.ocasional).map(aplanar).map(conCuota);
     const ocas = lista.filter((c) => c.ocasional).map(aplanar).map(conCuota);
@@ -121,7 +121,7 @@ export default function AnalisisClientesGlobal({ inicial = null }) {
     // El % de cuota del total se recalcula sobre los clientes CON cuota: los % nunca se suman.
     for (const f of [...regulares, ...ocas]) {
       if (f.cuota == null) continue;
-      tot.cuota += f.cuota; tot.vnConCuota += f.venta_neta; tot.clientesConCuota += 1;
+      tot.cuota += f.cuota; tot.vnConCuota += f.fact_neta; tot.clientesConCuota += 1;
       if (f.pctCuota != null && f.pctCuota >= 100) tot.clientesEnCuota += 1;
     }
     tot.pctCuota = alcanceCuota(tot.vnConCuota, tot.cuota);
@@ -210,7 +210,7 @@ export default function AnalisisClientesGlobal({ inicial = null }) {
         ],
         filas: todos.map((c) => {
           const cuota = cuotaPeriodo(cuotas, c.cliente, anio, mesMax, modo);
-          return { ...c, propioTxt: c.propio ? 'Sí' : '', ocasTxt: c.ocasional ? 'Sí' : '', cuota, pctCuota: cuota == null ? null : alcanceCuota(c.venta_neta, cuota) };
+          return { ...c, propioTxt: c.propio ? 'Sí' : '', ocasTxt: c.ocasional ? 'Sí' : '', cuota, pctCuota: cuota == null ? null : alcanceCuota(c.fact_neta, cuota) };
         }),
         totales: { nombre: 'TOTAL', cuota: totales.cuota, pctCuota: totales.pctCuota, fact_bruta: totales.fact_bruta, devoluciones: totales.devoluciones, rmas: totales.rmas, bonificaciones: totales.bonificaciones, fact_neta: totales.fact_neta, venta_neta: totales.venta_neta, piezas: totales.piezas, prevVn: totales.prevVn, yoy: totales.yoy, ...(verSensible ? { margen: totales.margen, mc: totales.mc } : {}) },
       }],
@@ -315,7 +315,7 @@ function CuotaCelda({ cuota, pct: p, periodo }) {
   const { theme } = useTheme();
   const color = p >= 100 ? theme.green : p >= 85 ? theme.accent : p >= 60 ? theme.orange : theme.red;
   return (
-    <div style={{ minWidth: 0 }} title={`Cuota ${periodo}: ${moneyFull(cuota)} · ${Math.round(p)}% alcanzado con venta neta`}>
+    <div style={{ minWidth: 0 }} title={`Cuota ${periodo}: ${moneyFull(cuota)} · ${Math.round(p)}% alcanzado (Fact Neta ÷ Cuota Venta)`}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6, fontSize: 10.5, fontVariantNumeric: 'tabular-nums', lineHeight: 1.2 }}>
         <span style={{ color: theme.textMuted }}>{money(cuota)}</span>
         <span style={{ fontFamily: TYPO.fontDisplay, fontWeight: 700, color }}>{Math.round(p)}%</span>

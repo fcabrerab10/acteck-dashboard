@@ -28,7 +28,7 @@ export function cifrasCliente({ cliente, anio, mesMax, cuotas = null, mensualSO 
     mesPrev: { etiqueta: MESES[mesPrev - 1], monto: prev ? N(prev.venta_neta) : 0 },
     mes: { etiqueta: MESES[mesMax - 1], monto: ventaMes },
     anio: { monto: N(cliente.ytd?.venta_neta), prev: N(cliente.ytdPrev?.venta_neta) },
-    cuota: { monto: cuotaMes, pct: cuotaMes == null ? null : alcanceCuota(ventaMes, cuotaMes) },
+    cuota: { monto: cuotaMes, pct: cuotaMes == null ? null : alcanceCuota(mes ? N(mes.fact_neta) : 0, cuotaMes) },
     sellOut: so ? { etiqueta: MESES[N(so.mes) - 1], monto: N(so.importe), soSi: N(so.sell_in) > 0 ? N(so.importe) / N(so.sell_in) : null } : null,
     reporta: !!cuenta,
     inventario: inv,

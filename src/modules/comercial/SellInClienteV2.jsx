@@ -183,7 +183,7 @@ export default function SellInClienteV2({ clienteKey }) {
 
   const cuotaPorMes = useMemo(() => {
     const m = new Map();
-    for (const c of cuotas) m.set(Number(c.mes), { min: Number(c.cuota_min) || 0, ideal: Number(c.cuota_min) || Number(c.cuota_ideal) || 0 });   // un solo objetivo para el cliente: el de 25 M (Fernando, 2026-12-15)
+    for (const c of cuotas) { const cv = Number(c.cuota_ideal) || Number(c.cuota_min) || 0; m.set(Number(c.mes), { min: cv, ideal: cv }); }   // un solo objetivo: la Cuota Venta (Fernando, 2026-12-18: «todo debe ser con cuota venta»)
     return m;
   }, [cuotas]);
 

@@ -174,7 +174,7 @@ export async function fetchCatalogo(clienteKey) {
   });
   // El catálogo sale en el orden del roadmap (lo trae la consulta); Fernando, 2026-12-14. Antes: por sell out 90 d.
 
-  const cuota = (cuotaRes.data || []).reduce((s, r) => s + (Number(r.cuota_min) || Number(r.cuota_ideal) || 0), 0);
+  const cuota = (cuotaRes.data || []).reduce((s, r) => s + (Number(r.cuota_ideal) || Number(r.cuota_min) || 0), 0);
   const facturado = (factRes?.data || []).reduce((t, r) => t + (Number(r.monto) || 0), 0);
   const hoy = new Date();
   const finMes = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0);
@@ -224,7 +224,7 @@ export async function fetchKpisClientes() {
   ]);
   const out = {};
   for (const k of cliKeys) out[k] = { cuota: 0, facturado: 0, gap: 0 };
-  (cuotas.data || []).forEach((r) => { if (out[r.cliente]) out[r.cliente].cuota += Number(r.cuota_min || r.cuota_ideal || 0); });
+  (cuotas.data || []).forEach((r) => { if (out[r.cliente]) out[r.cliente].cuota += Number(r.cuota_ideal || r.cuota_min || 0); });
   (factRes.data || []).forEach((r) => { if (out[r.cliente_key]) out[r.cliente_key].facturado += Number(r.monto || 0); });
   Object.values(out).forEach((v) => { v.gap = Math.max(0, v.cuota - v.facturado); });
   return out;

@@ -141,7 +141,8 @@ export function calcular(d, alertas, { anio, mesActual, hoy, modo, sensible = tr
   const cuotaOtro = modo === 'mes' ? q.ytd : q.mes(mesActual);
   // Alcance de cuota sobre VENTA NETA (2026-12-07, Fernando): bruta − devoluciones − notas de crédito − bonificaciones.
   // Las cifras de sell in de la pantalla siguen siendo Fact Neta; sólo lo que se compara contra la cuota va en venta neta.
-  const pctCuota = pctDe(cur.venta_neta, cuotaPeriodo), pctOtro = pctDe(otro.venta_neta, cuotaOtro), pctAnual = pctDe(agg(d.medidas.filter((r) => N(r.anio) === anio)).venta_neta, q.anual);
+  // Regla del CRM (2026-12-18): % de cuota = Fact Neta ÷ Cuota Venta.
+  const pctCuota = pctDe(cur.fact_neta, cuotaPeriodo), pctOtro = pctDe(otro.fact_neta, cuotaOtro), pctAnual = pctDe(agg(d.medidas.filter((r) => N(r.anio) === anio)).fact_neta, q.anual);
 
   // Mes en curso: el año anterior se prorratea al mismo día del mes (MTD vs MTD), si no el YoY
   // compararía 9 días contra 30. En YTD no hace falta (meses completos hasta el actual).
@@ -185,7 +186,7 @@ export function calcular(d, alertas, { anio, mesActual, hoy, modo, sensible = tr
   const canales = Object.entries(porCanal).map(([canal, g]) => {
     const a = agg(g.cur), p = agg(g.prev), qc = q.porCanal[canal.toUpperCase()];
     const cuota = qc ? qc.anual * factorCuota : null;
-    return { canal, fact: a.fact_neta, vn: a.venta_neta, prev: p.fact_neta, yoy: delta(a.fact_neta, pro(p.fact_neta)), cuota, pct: cuota ? pctDe(a.venta_neta, cuota) : null, mc: a.mc, dMc: a.mc != null && p.mc != null ? a.mc - p.mc : null, margenObjetivo: qc?.margen ?? null, piezas: a.piezas };
+    return { canal, fact: a.fact_neta, vn: a.venta_neta, prev: p.fact_neta, yoy: delta(a.fact_neta, pro(p.fact_neta)), cuota, pct: cuota ? pctDe(a.fact_neta, cuota) : null, mc: a.mc, dMc: a.mc != null && p.mc != null ? a.mc - p.mc : null, margenObjetivo: qc?.margen ?? null, piezas: a.piezas };
   }).filter((c) => c.fact !== 0 || c.prev !== 0).sort((a, b) => b.fact - a.fact);
   const totalCanales = sum(canales, (c) => c.fact);
 
@@ -206,7 +207,7 @@ export function calcular(d, alertas, { anio, mesActual, hoy, modo, sensible = tr
     const esCurso = enCurso && m === mesActual && modo === 'mes';
     return { mes: m, label: MESES[i], fn: a.fact_neta, vn: a.venta_neta, prev: p.fact_neta, cuota: cuotaM || null,
       yoy: a.fact_neta > 0 ? delta(a.fact_neta, esCurso ? proMes(p.fact_neta) : p.fact_neta) : null,
-      pct: a.fact_neta > 0 ? pctDe(a.venta_neta, cuotaM) : null, mc: a.mc, mcPrev: p.mc, dMc: a.mc != null && p.mc != null ? a.mc - p.mc : null,
+      pct: a.fact_neta > 0 ? pctDe(a.fact_neta, cuotaM) : null, mc: a.mc, mcPrev: p.mc, dMc: a.mc != null && p.mc != null ? a.mc - p.mc : null,
       contribucion: a.contribucion, piezas: a.piezas, conDatos: a.fact_neta !== 0 || a.n > 0, enCurso: esCurso };
   });
   const ultimoMesConDatos = mesesAnio.reduce((u, x) => (x.conDatos ? x.mes : u), 0);
@@ -236,7 +237,7 @@ export function calcular(d, alertas, { anio, mesActual, hoy, modo, sensible = tr
     return [...m.values()].map((x) => {
       const qc = dim === 'canal' ? q.porCanal[String(x.key).toUpperCase()] : null;
       const cuota = qc ? qc.anual * factorCuota : null;
-      const vn = qc ? vnCanal.get(String(x.key).toUpperCase()) : null;
+      const vn = qc ? x.cur : null;   // lo facturado del canal (Fact Neta)
       return { ...x, share: pctDe(x.cur, total), yoy: delta(x.cur, pro(x.prev)), mc: x.cur ? (x.contribucion / x.cur) * 100 : null, cuota, pct: cuota && vn != null ? pctDe(vn, cuota) : null };
     }).filter((x) => x.cur !== 0 || x.prev !== 0).sort((a, b) => b.cur - a.cur);
   };
@@ -299,7 +300,7 @@ export function calcular(d, alertas, { anio, mesActual, hoy, modo, sensible = tr
     titulo = pctCuota == null ? `${anio} ${cerrado ? 'cerró en' : 'lleva'} ${fmtM(cur.fact_neta)}${yoyTxt}.` : `${anio} ${cerrado ? 'cerró al' : 'va al'} ${Math.round(pctCuota)} % de la cuota anual${yoyTxt}.`;
   }
   const sub = [
-    cuotaPeriodo > 0 ? `Venta neta ${fmtM(cur.venta_neta)} de ${fmtM(cuotaPeriodo)} de cuota` : `Fact Neta ${fmtM(cur.fact_neta)} · sin cuota cargada`,
+    cuotaPeriodo > 0 ? `Fact Neta ${fmtM(cur.fact_neta)} de ${fmtM(cuotaPeriodo)} de cuota` : `Fact Neta ${fmtM(cur.fact_neta)} · sin cuota cargada`,
     runRate > 0 ? `run-rate ${mesL.slice(0, 3)} ${fmtM(runRate)}${runRateYoy != null ? ` (${runRateYoy >= 0 ? '+' : ''}${runRateYoy.toFixed(0)} % vs ${mesL.slice(0, 3)} ${anio - 1})` : ''}` : null,
     sensible ? `utilidad comercial ${fmtM(cur.utilidad_comercial)}` : `${Math.round(cur.piezas).toLocaleString("es-MX")} pzs netas`,
     cart.vencido > 0 ? `cartera vencida ${fmtM(cart.vencido)}` : 'cartera sin vencidos',

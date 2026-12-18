@@ -76,7 +76,7 @@ export function ZoomDiarioM({ titulo, filas, anio, mes, cargando, formato = mone
 
 // ── Cuotas por trimestre (mismo cálculo que la web: cuotasPorTrimestre) ──
 // `medida`: 'venta_neta' (default; Análisis por cliente desde 2026-12-07) o 'fact_neta' (fichas de clientes propios).
-export function CuotasTrimestreM({ mensual, cuotasRows = [], codigo, anio, mes, medida = 'venta_neta' }) {
+export function CuotasTrimestreM({ mensual, cuotasRows = [], codigo, anio, mes, medida = 'fact_neta' }) {
   const qs = useMemo(() => cuotasPorTrimestre(mensual, mapaCuotas(cuotasRows), codigo, anio, mes, medida), [mensual, cuotasRows, codigo, anio, mes, medida]);
   const logrados = qs.filter((q) => q.logrado === true).length, cerrados = qs.filter((q) => q.cerrado).length;
   return (
@@ -156,7 +156,7 @@ function serie12De(get, anio, mes) {
 
 // ───────────────────────────── Sell In ─────────────────────────────
 /** Vista pura (sin red). mensual = Map idx → { fact_neta, piezas, contribucion… } · detalle = mv_analisis_cliente_sku_mes. */
-export function SellInVista({ codigo, mensual, detalle = [], diario = [], cuotasRows = [], anio, mes, sensible = false, rd = new Map(), cargandoDia = false, cargandoDetalle = false, onSku, hoy = new Date(), medidaCuota = 'venta_neta' }) {
+export function SellInVista({ codigo, mensual, detalle = [], diario = [], cuotasRows = [], anio, mes, sensible = false, rd = new Map(), cargandoDia = false, cargandoDetalle = false, onSku, hoy = new Date(), medidaCuota = 'fact_neta' }) {
   const { theme } = useTheme();
   const [unidad, setUnidad] = useState('monto');
   const [busca, setBusca] = useState('');

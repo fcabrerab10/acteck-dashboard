@@ -27,7 +27,7 @@ export function SiSoAnioVista({ serie = [], frase, anio, tieneSellOut, cargandoS
     `${anio} mes a mes`,
     tieneSellOut ? 'sell out de la cuenta ligada' : 'este cliente no reporta sell out',
     `gris = sell in ${anio - 1}`,
-    tieneCuota ? 'punteado verde = cuota (se mide con venta neta)' : 'sin cuota cargada',
+    tieneCuota ? 'punteado verde = cuota' : 'sin cuota cargada',
   ].join(' · ');
   const series = [
     { key: 'sellIn', label: 'Sell in', tipo: 'principal' },

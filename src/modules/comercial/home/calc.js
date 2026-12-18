@@ -42,7 +42,7 @@ export function calcular(d, cfg, anio, mesActual) {
   const soPzCur = porMes(d.so.mes, anio, 'piezas');
   // Un solo objetivo por cliente (Fernando, 2026-12-15: «déjale nada más el objetivo de 25 M»): la cuota mínima, que es
   // la misma con la que se calculan los rebates. `min` queda en 0 para que la pantalla no repita la cifra.
-  const cuotaDe = (m) => { const c = d.cuotas.find((x) => num(x.mes) === m); return { ideal: num(c?.cuota_min) || num(c?.cuota_ideal), min: 0 }; };
+  const cuotaDe = (m) => { const c = d.cuotas.find((x) => num(x.mes) === m); return { ideal: num(c?.cuota_ideal) || num(c?.cuota_min), min: 0 }; };   // 2026-12-18: el objetivo es la Cuota Venta (regla del CRM)
   const hasta = Q_MESES.anio.filter((m) => m <= mesActual);
 
   // Sell-in del mes y YTD vs cuota

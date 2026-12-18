@@ -57,8 +57,8 @@ export function armarCabina({ medidas = [], cuotaAnual = null, cuotasMes = [], s
   const q = cuotasDe({ cuotaAnual, cuotasMes, anio, mes });
 
   const facturacion = {
-    mes: { monto: m ? N(m.fact_neta) : null, cuota: q.mes, pct: m && q.mes ? div(N(m.venta_neta), q.mes) : null, etiqueta: MESES_CORTOS[mes - 1] },
-    anio: { monto: delAnio.length ? suma('fact_neta') : null, cuota: q.ytd, pct: delAnio.length && q.ytd ? div(suma('venta_neta'), q.ytd) : null, etiqueta: `${anio} a hoy` },
+    mes: { monto: m ? N(m.fact_neta) : null, cuota: q.mes, pct: m && q.mes ? div(N(m.fact_neta), q.mes) : null, etiqueta: MESES_CORTOS[mes - 1] },
+    anio: { monto: delAnio.length ? suma('fact_neta') : null, cuota: q.ytd, pct: delAnio.length && q.ytd ? div(suma('fact_neta'), q.ytd) : null, etiqueta: `${anio} a hoy` },
   };
 
   // Sell out: el mes que se enseña es el último CERRADO con dato (el mes en curso llega por semanas y a medias).

@@ -43,10 +43,10 @@ test('enCaminoDe: monto por embarque, lo que llega este mes y lo que no tiene pr
   assert.equal(r.proximo, '2026-12-27');
 });
 
-test('armarCabina: ocho cifras; el % de cuota va con venta neta y el sell out enseña el último mes cerrado', () => {
+test('armarCabina: ocho cifras; el % de cuota es Fact Neta ÷ Cuota Venta y el sell out enseña el último mes cerrado', () => {
   const c = armarCabina(base);
   assert.equal(c.facturacion.mes.monto, 6.8e6);
-  assert.equal(Math.round(c.facturacion.mes.pct * 1000), Math.round((6.5e6 / 60e6) * 1000));   // venta neta ÷ cuota
+  assert.equal(Math.round(c.facturacion.mes.pct * 1000), Math.round((6.8e6 / 60e6) * 1000));   // Fact Neta ÷ Cuota Venta (regla del CRM)
   assert.equal(c.facturacion.anio.monto, 81.8e6);
   assert.equal(c.facturacion.anio.cuota, 720e6);
   assert.equal(c.porFacturar.monto, null, 'sin órdenes de surtido del ERP no hay cifra (nunca el apartado)');
@@ -83,7 +83,7 @@ test('FranjaCabinaVista: las ocho tarjetas, la marca de voltear y las dos caras'
   for (const t of ['Facturación · dic', 'Por facturar · en surtido', 'En camino', 'Inventario actual', 'Sell out · nov', 'Devoluciones · dic', 'Bonificaciones · dic', 'Margen · dic']) assert.ok(mes.includes(t), t);
   assert.equal((mes.match(/data-voltea="anio"/g) || []).length, 4, 'las cuatro de período avisan que se voltean');
   assert.ok(mes.includes('falta conectar las órdenes de surtido'));
-  assert.ok(mes.includes('venta neta')); assert.ok(mes.includes('dic lleva')); assert.ok(mes.includes('llega en dic'));
+  assert.ok(mes.includes('de la cuota de')); assert.ok(mes.includes('dic lleva')); assert.ok(mes.includes('llega en dic'));
   const anio = pintar({ cabina, caras: { facturacion: true, sellOut: true, devoluciones: true } });
   assert.ok(anio.includes('Facturación · 2026 a hoy')); assert.ok(anio.includes('Sell out · 2026 a hoy'));
   assert.equal((anio.match(/data-voltea="mes"/g) || []).length, 3); assert.ok(anio.includes('Devoluciones · 2026 a hoy'));

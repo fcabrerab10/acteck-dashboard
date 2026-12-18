@@ -56,7 +56,7 @@ function Protagonista({ f, otra, voltea, onClick }) {
       </span>
       <span className="cab-hero-medio">
         {f.pct != null && <span style={{ display: 'block', height: 8, borderRadius: 99, background: `${texto}29`, overflow: 'hidden', margin: '12px 0 8px' }}><span style={{ display: 'block', height: '100%', width: `${Math.max(2, Math.min(100, f.pct * 100))}%`, borderRadius: 99, background: col }} /></span>}
-        <span style={{ fontSize: 12, color: tenue, fontVariantNumeric: 'tabular-nums', display: 'block' }}>{f.pct != null ? <>{pct(f.pct * 100, 0)} de la cuota de <Monto v={f.cuota} chico /> · venta neta</> : 'sin cuota cargada'}</span>
+        <span style={{ fontSize: 12, color: tenue, fontVariantNumeric: 'tabular-nums', display: 'block' }}>{f.pct != null ? <>{pct(f.pct * 100, 0)} de la cuota de <Monto v={f.cuota} chico /></> : 'sin cuota cargada'}</span>
       </span>
       <span className="cab-hero-pie">
         <span style={{ fontSize: 12, color: tenue, fontVariantNumeric: 'tabular-nums' }}>{otra.etiqueta} <b style={{ color: texto, fontWeight: 600 }}>{otra.monto != null ? moneyCompact(otra.monto) : vacio}</b>{otra.pct != null ? ` · ${pct(otra.pct * 100, 0)}` : ''}</span>

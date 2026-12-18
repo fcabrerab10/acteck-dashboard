@@ -12,7 +12,7 @@ import { MontoAuto } from '../../../components/kit/Monto';
 const N = (v) => Number(v) || 0;
 const Q = [[1, 2, 3], [4, 5, 6], [7, 8, 9], [10, 11, 12]];
 
-export function cuotasPorTrimestre(mensual, cuotas, cliente, anio, mesMax, medida = 'venta_neta') {
+export function cuotasPorTrimestre(mensual, cuotas, cliente, anio, mesMax, medida = 'fact_neta') {
   return Q.map((meses, i) => {
     const venta = meses.reduce((s, m) => s + N(mensual.get(idxMes(anio, m))?.[medida]), 0);
     const ventaPrev = meses.reduce((s, m) => s + N(mensual.get(idxMes(anio - 1, m))?.[medida]), 0);

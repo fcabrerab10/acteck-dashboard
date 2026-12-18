@@ -127,7 +127,7 @@ export default function VisionGeneral() {
 
       <HeroM eyebrow={`Dirección general · ${periodo}`} frase={sensible ? r.titulo : sinMargen(r.titulo)} sub={sensible ? r.sub : sinUtilidad(r.sub)}
         stats={sensible ? [
-          { k: modo === 'mes' ? 'Fact Neta MTD' : 'Fact Neta YTD', v: <Monto v={r.cur.fact_neta} />, sub: r.pctCuota != null ? <>{Math.round(r.pctCuota)}% de cuota · <Monto v={r.cur.venta_neta} chico /> netos</> : r.yoy != null ? `${deltaPct(r.yoy)} ${r.yoyLabel}` : 'sin cuota' },
+          { k: modo === 'mes' ? 'Fact Neta MTD' : 'Fact Neta YTD', v: <Monto v={r.cur.fact_neta} />, sub: r.pctCuota != null ? <>{Math.round(r.pctCuota)}% de cuota · <Monto v={r.cur.fact_neta} chico /></> : r.yoy != null ? `${deltaPct(r.yoy)} ${r.yoyLabel}` : 'sin cuota' },
           { k: 'Margen MC', v: r.cur.mc != null ? pct(r.cur.mc) : '—', sub: r.dMc != null ? `${r.dMc >= 0 ? '+' : ''}${r.dMc.toFixed(1)} pp vs ${anio - 1}` : undefined },
           { k: 'Utilidad com.', v: <Monto v={r.cur.utilidad_comercial} />, sub: r.yoyUtilidad != null ? `${deltaPct(r.yoyUtilidad)} YoY` : undefined },
         ] : [

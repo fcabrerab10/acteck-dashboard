@@ -261,7 +261,8 @@ export function construirFilas({ cuentas = [], mensual = [], dias = [], anio, me
     const cuota = cuotaDe.get(`${c.cuenta}|${anio}|${mes}`) ?? null;
     // La cuota se mide con la venta neta del mes (ya sin notas de crédito ni bonificaciones); SO/SI sigue con el sell in.
     const ventaNeta = netaDe.get(`${c.cuenta}|${anio}|${mes}`) ?? null;
-    const pctCuota = alcanceCuota(ventaNeta, cuota);
+    // Regla del CRM (2026-12-18): % de cuota = Fact Neta ÷ Cuota Venta. Aquí Fact Neta = el sell in de la cuenta.
+    const pctCuota = alcanceCuota(sellIn, cuota);
 
     return {
       cuenta: c.cuenta,
@@ -289,7 +290,7 @@ export function construirFilas({ cuentas = [], mensual = [], dias = [], anio, me
       cuota,
       pctCuota,
       ventaNeta,
-      faltaCuota: cuota == null || ventaNeta == null ? null : cuota - ventaNeta,
+      faltaCuota: cuota == null || sellIn == null ? null : cuota - sellIn,
       // Ticket promedio (2026-10-06, Fernando: «el ticket promedio de cada cliente que comparte sell out»): monto del mes
       // entre facturas distintas de la fuente (mv_sellout_dim_cuenta_mes.facturas). PCH no trae folio y los propios sin
       // detalle de factura (Digitalife, PCEL) quedan en null → «—».
@@ -343,8 +344,8 @@ export function totalesDeFilas(filas = []) {
     if (f.canal === 'mayoreo') { t.mayoreoImporte += f.importe; t.sinEstado += N(f.sinEstado); }
     // La cuota sólo se suma donde hay cuota cargada Y venta neta del mes: así el % del equipo compara
     // manzanas con manzanas (venta neta de esas cuentas contra su propia cuota).
-    if (f.cuota != null && f.ventaNeta != null) {
-      t.cuota += f.cuota; t.ventaNetaConCuota += f.ventaNeta; t.conCuota += 1;
+    if (f.cuota != null && f.sellIn != null) {
+      t.cuota += f.cuota; t.ventaNetaConCuota += f.sellIn; t.sellInConCuota = t.ventaNetaConCuota; t.conCuota += 1;   // nombre heredado: desde 2026-12-18 suma lo FACTURADO
       if (f.pctCuota != null && f.pctCuota >= 100) t.enCuota += 1;
     }
   }
