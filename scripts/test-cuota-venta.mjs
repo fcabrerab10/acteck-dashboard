@@ -59,5 +59,5 @@ test('ninguna pantalla divide la venta neta entre la cuota', () => {
 
 test('clientes propios: el objetivo es la Cuota Venta (cuota_ideal), no la mínima', () => {
   assert.match(leer('modules/comercial/home/calc.js'), /ideal: num\(c\?\.cuota_ideal\) \|\| num\(c\?\.cuota_min\)/);
-  assert.match(leer('modules/comercial/SellInClienteV2.jsx'), /ideal: Number\(c\.cuota_ideal\) \|\| Number\(c\.cuota_min\)/);
+  assert.match(leer('modules/comercial/SellInClienteV2.jsx'), /const cv = Number\(c\.cuota_ideal\) \|\| Number\(c\.cuota_min\)/);
 });
