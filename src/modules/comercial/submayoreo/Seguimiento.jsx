@@ -172,7 +172,7 @@ export default function Seguimiento({ data, distribuidor = null, onAbrirDist }) 
   return (
     <Recuadro>
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 14 }}>
-        <Cifras cols={4} cifras={[
+        <Cifras cols={5} cifras={[
           { pro: true, eti: 'Pendientes abiertos', v: S.abiertos, sub: S.vencidos ? `${S.vencidos} vencido${S.vencidos === 1 ? '' : 's'}` : 'ninguno vencido' },
           { eti: 'Juntas programadas', v: S.ejecutivos.reduce((n, e) => n + e.juntas.filter((j) => j.dia >= hoyIso && j.estado !== 'cerrada').length, 0), sub: `${S.proximas} de ${S.ejecutivos.length} ejecutivos con junta` },
           { eti: 'Ejecutivos', v: S.ejecutivos.length, sub: `${distribuidores.length} distribuidores` },
