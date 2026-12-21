@@ -29,6 +29,7 @@ import { HojaCorreo, HojaFolio, HojaRegistrar, HojaConfirmar } from './hojas';
 import Monto, { MontoAuto, CajaMonto } from '../../../components/kit/Monto';
 
 const MotorM = lazy(() => import('./SeccionesM').then((m) => ({ default: m.MotorM })));
+const PanelHojaControl = lazy(() => import('../../../modules/comercial/pagosv3/PanelHojaControl'));
 const ReglasM = lazy(() => import('./SeccionesM').then((m) => ({ default: m.ReglasM })));
 const HojaPagoManualM = lazy(() => import('./SeccionesM').then((m) => ({ default: m.HojaPagoManualM })));
 
@@ -308,6 +309,7 @@ export default function PagosMovil({ clienteKey = null, inicial = null }) {
         {[
           { id: 'hoy', label: porHacer ? `Hoy · ${porHacer}` : 'Hoy' },
           { id: 'calendario', label: 'Calendario' },
+          { id: 'hoja', label: 'Hoja de control' },
           { id: 'calculo', label: 'Cálculo' },
           { id: 'marketing', label: 'Marketing' },
           { id: 'fondos', label: 'Fondo' },
@@ -352,6 +354,11 @@ export default function PagosMovil({ clienteKey = null, inicial = null }) {
         </div>
       )}
 
+      {vista === 'hoja' && (
+        <Suspense fallback={<Cargando silueta={SIL_MOVIL_PAGOS} style={{ padding: '12px 16px' }} />}>
+          <div style={{ paddingTop: 12 }}><PanelHojaControl movil cliente={clienteSel} onCliente={(c) => { if (visibles.includes(c)) setCliente(c); }} /></div>
+        </Suspense>
+      )}
       {vista === 'fondos' && (
         <div style={{ padding: '12px 0' }}>
           <ListaAgrupada titulo={`Fondo de ${CLIENTE_LABEL[clienteSel] || clienteSel}`} pie="Saldo = abonos − cargos. Un fondo en negativo bloquea cargos nuevos.">

@@ -10,11 +10,12 @@ import { useTheme } from '../../lib/themeContext';
 import { TYPO } from '../../lib/themeTokens';
 import SinAcceso from '../../components/SinAcceso';
 import ExportMenu from '../../components/ExportMenu';
-import { Hero, KpiCard, Panel, Cargando, Segmented, AccionesCabecera, Monto } from '../../components/kit';
+import { Hero, KpiCard, Panel, Cargando, Segmented, AccionesCabecera, Monto, Boton } from '../../components/kit';
 import { usePerfil } from '../../lib/perfilContext';
 import { puedeVerPestanaGlobal, puedeVerSensible } from '../../lib/permisos';
 import { fecha as fmtFecha } from '../../lib/format';
 import BuscadorEntiende from './sellin/BuscadorEntiende';
+import { skusBuscados, skusNoEncontrados, posicionEnLista } from '../../lib/buscarSku';
 import { Recuadro, Cifras, RELLENO } from '../../components/kit/EstiloV5';
 import Filtros from './sellin/Filtros';
 import TablaPrecios from './precios/TablaPrecios';
@@ -72,7 +73,21 @@ function Pantalla({ sensible, inicial = null }) {
   const todas = useMemo(() => (datos ? construirFilas({ roadmap, ...datos, listas: listasTodas }) : []), [roadmap, datos, listasTodas]);
   const categorias = useMemo(() => [...new Set(todas.map((r) => r.categoria).filter(Boolean))], [todas]);
   const filasPorSku = useMemo(() => new Map(todas.map((r) => [r.sku, r])), [todas]);
-  const filas = useMemo(() => ordenar(todas.filter((r) => pasaTodos(r, f, null)), orden, { listaMargen, miPrecio }), [todas, f, orden, listaMargen, miPrecio]);
+  // Varios SKUs pegados en el buscador = una lista (2026-12-21): salen todos, en el orden del roadmap o como se pegaron.
+  const [comoPegue, setComoPegue] = useState(false);
+  const [copiada, setCopiada] = useState(false);
+  const enLista = skusBuscados(f.interp).length >= 2;
+  const filas = useMemo(() => {
+    const pasan = todas.filter((r) => pasaTodos(r, f, null));
+    if (enLista && comoPegue && !orden) return [...pasan].sort((a, b) => posicionEnLista(a, f.interp, a.indice) - posicionEnLista(b, f.interp, b.indice));
+    return ordenar(pasan, orden, { listaMargen, miPrecio });
+  }, [todas, f, orden, listaMargen, miPrecio, enLista, comoPegue]);
+  const noEncontrados = useMemo(() => (enLista ? skusNoEncontrados(todas, f.interp) : []), [todas, f.interp, enLista]);
+  const malos = useMemo(() => new Set(noEncontrados.map((c) => c.valor)), [noEncontrados]);
+  const copiarLista = () => {
+    const t = filas.map((r) => { const p = precioEfectivo(r.precios, r.promo, listaMargen); return `${r.sku} · ${r.descripcion || ''}${p != null ? ` · $${p.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : ''}`; }).join('\n');
+    navigator.clipboard?.writeText(`Precios ${listaLbl(listaMargen)} · sin IVA\n${t}`); setCopiada(true); setTimeout(() => setCopiada(false), 1500);
+  };
   const facetas = useMemo(() => calcFacetas(todas, f, listasTodas), [todas, f, listasTodas]);
   const kpi = useMemo(() => resumen(filas, { ...periodo, listaMargen }), [filas, periodo.anio, periodo.mes, listaMargen]); // eslint-disable-line react-hooks/exhaustive-deps
   const bajas = useMemo(() => filasPrecioBajo(filas), [filas]);
@@ -162,8 +177,24 @@ function Pantalla({ sensible, inicial = null }) {
         <Filtros grupos={grupos} toggles={toggles} activos={activos} onToggle={toggleSet} onToggleFlag={toggleFlag}
           onLimpiar={() => setF((p) => ({ ...FILTROS_VACIOS(), q: p.q, tokens: p.tokens }))}
           resumen={`${fmtInt(filas.length)} de ${fmtInt(todas.length)} SKUs`}
-          buscador={<BuscadorEntiende value={f.q} onChange={(q) => setF((p) => conBusqueda(p, q, categorias))} resultados={f.q ? `${fmtInt(filas.length)} SKUs` : null} categorias={categorias} width={400}
-            placeholder={'Buscar: AC-9431, monitor 27", balam, mouse inalámbrico…'} />} />
+          buscador={<BuscadorEntiende value={f.q} onChange={(q) => setF((p) => conBusqueda(p, q, categorias))} resultados={f.q ? `${fmtInt(filas.length)} SKUs` : null} categorias={categorias} width={enLista ? 620 : 400} malos={malos}
+            placeholder={'Pega varios SKUs o busca: monitor 27", balam, mouse inalámbrico…'} />} />
+        {enLista && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 8, fontFamily: TYPO.fontText, fontSize: 11.5, color: theme.textMuted }}>
+            <span><b style={{ color: theme.text, fontWeight: 600 }}>{fmtInt(filas.length)} SKU{filas.length === 1 ? '' : 's'}</b> en tu lista</span>
+            <span style={{ flex: 1 }} />
+            <span>orden</span>
+            <Segmented size="sm" value={comoPegue && !orden ? 'peg' : 'road'} onChange={(v) => { setOrden(null); setComoPegue(v === 'peg'); }}
+              options={[{ id: 'road', label: 'Roadmap' }, { id: 'peg', label: 'Como los pegué' }]} />
+            <Boton size="sm" onClick={copiarLista} disabled={!filas.length}>{copiada ? 'Copiada' : 'Copiar lista'}</Boton>
+            <Boton size="sm" onClick={() => setF((p) => conBusqueda(p, '', categorias))}>Limpiar lista</Boton>
+          </div>
+        )}
+        {noEncontrados.length > 0 && (
+          <div style={{ marginTop: 8, padding: '8px 12px', borderRadius: 14, background: `${theme.red || '#FF3B30'}1F`, color: theme.red || '#FF3B30', fontFamily: TYPO.fontText, fontSize: 11.5 }}>
+            No encontré {noEncontrados.length === 1 ? 'este SKU' : `estos ${noEncontrados.length}`}: <span style={{ color: theme.text }}>{noEncontrados.map((c) => c.label.replace(/^SKU /, '')).join(' · ')}</span>. Revisa la clave o quítalo.
+          </div>
+        )}
       </Panel>
 
       {sensible && listasTodas.length > 0 && (

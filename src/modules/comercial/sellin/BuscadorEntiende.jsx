@@ -8,7 +8,7 @@ import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { interpretarBusqueda, quitarChip } from '../../../lib/buscarSku';
 
-export default function BuscadorEntiende({ value, onChange, resultados, categorias = [], placeholder = 'Buscar: AC-9431, monitor 27", balam, teclado inalámbrico…', width = 420, autoFocus = false, title }) {
+export default function BuscadorEntiende({ value, onChange, resultados, categorias = [], placeholder = 'Buscar: AC-9431, monitor 27", balam, teclado inalámbrico…', width = 420, autoFocus = false, title, malos = null }) {
   const { theme } = useTheme();
   const [focus, setFocus] = React.useState(false);
   const interp = React.useMemo(() => interpretarBusqueda(value, { categorias }), [value, categorias]);
@@ -21,11 +21,16 @@ export default function BuscadorEntiende({ value, onChange, resultados, categori
     }}>
       <Search size={13} style={{ color: theme.textMuted, flexShrink: 0 }} />
       <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} autoFocus={autoFocus}
+        onPaste={(e) => { // una lista pegada de Excel o WhatsApp trae saltos de renglón, comas o tabuladores: se vuelve una sola línea
+          const t = e.clipboardData?.getData('text') || ''; if (!/[\n\r\t,;]/.test(t)) return;
+          e.preventDefault(); const el = e.target, a = el.selectionStart ?? value.length, b = el.selectionEnd ?? value.length;
+          onChange(`${value.slice(0, a)} ${t.replace(/[\s,;]+/g, ' ').trim()} ${value.slice(b)}`.replace(/\s+/g, ' ').trim());
+        }}
         onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} aria-label="Buscar SKU"
         style={{ flex: 1, minWidth: 120, border: 0, outline: 0, background: 'transparent', fontFamily: TYPO.fontText, fontSize: 12, color: theme.text, height: 24 }} />
       {chips.map((c, i) => (
         <button key={`${c.tipo}-${c.valor}-${i}`} type="button" onClick={() => onChange(quitarChip(value, c, { categorias }))} aria-label={`Quitar ${c.label}`} title="Quitar"
-          style={{ display: 'inline-flex', alignItems: 'center', gap: 4, border: 0, borderRadius: 999, padding: '2px 6px 2px 8px', background: `${theme.accent}1A`, color: theme.accent, fontFamily: TYPO.fontText, fontSize: 10.5, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 4, border: 0, borderRadius: 999, padding: '2px 6px 2px 8px', background: malos?.has(c.valor) ? `${theme.red || '#FF3B30'}22` : `${theme.accent}1A`, color: malos?.has(c.valor) ? (theme.red || '#FF3B30') : theme.accent, fontFamily: TYPO.fontText, fontSize: 10.5, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}>
           {c.label}<X size={10} strokeWidth={2.6} />
         </button>
       ))}

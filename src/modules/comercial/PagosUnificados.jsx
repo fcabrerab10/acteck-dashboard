@@ -47,6 +47,7 @@ import PanelApoyosConvenio from './pagosv3/PanelApoyosConvenio';
 import { PillCuadre } from './pagosv3/TablaApoyo';
 import { cuadreCon } from './pagosv3/apoyos';
 import HojaRegistrarPago from './pagosv3/HojaRegistrarPago';
+import PanelHojaControl from './pagosv3/PanelHojaControl';
 const MESES = M.MESES_LARGOS;
 
 export default function PagosUnificados({ clienteKey = null, extra = null }) {
@@ -57,7 +58,7 @@ export default function PagosUnificados({ clienteKey = null, extra = null }) {
   const [anio, setAnio] = useState(Number(hoy.slice(0, 4)));
   const [mes, setMes] = useState(Number(hoy.slice(5, 7)));
   const [cliente, setCliente] = useState(clienteKey || null);   // un cliente a la vez (diseño B)
-  const [seccion, setSeccion] = useState('calculo');             // sección secundaria visible
+  const [seccion, setSeccion] = useState('hoja');             // sección secundaria visible
   const [filtroEtapa, setFiltroEtapa] = useState(null);
   const [filtroTipo, setFiltroTipo] = useState(null);
   const [filtroOrigen, setFiltroOrigen] = useState(null);
@@ -265,6 +266,7 @@ export default function PagosUnificados({ clienteKey = null, extra = null }) {
   const conteoTipo = (t) => delMes.filter((p) => p.tipo === t).length;
   const reglaDest = reglaDe(d.reglas, '_global', 'destinatarios');
   const SECCIONES = [
+    { id: 'hoja', label: 'Hoja de control' },
     { id: 'calculo', label: 'Cálculo' },
     { id: 'apoyos', label: 'Apoyos' },
     { id: 'marketing', label: 'Marketing' },
@@ -415,6 +417,7 @@ export default function PagosUnificados({ clienteKey = null, extra = null }) {
         <span style={{ fontSize: 10.5, color: theme.textMuted }}>de {nombreSel}</span>
       </div>
 
+      {seccion === 'hoja' && <PanelHojaControl cliente={clienteSel} onCliente={(c) => { if (visibles.includes(c)) setCliente(c); }} />}
       {seccion === 'calculo' && (
         <PanelCalculo
           clientes={clientesFiltro} reglas={d.reglas} datosMotor={d.datosMotor}

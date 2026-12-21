@@ -36,16 +36,33 @@ export const indiceSku = (r) => {
   return ` ${normalizarBusqueda(`${r.sku || ''} ${r.descripcion || ''} ${r.marca || ''} ${r.categoria || ''} ${r.familia || ''}`)} ${sku.replace(/[^a-z0-9]/g, '')} `;
 };
 
-/** ¿La fila cumple TODO lo entendido? La marca se compara normalizada; la categoría por nombre; el SKU por prefijo/contenido. */
+const limpio = (sku) => normalizar(sku || '').replace(/[^a-z0-9]/g, '');
+const cumpleSku = (r, c, indice) => limpio(r.sku).includes(c.valor) || indice.includes(c.valor); // «SP270» también es un modelo dentro de la descripción
+
+/** Los SKUs de lo escrito (2026-12-21: se pueden pegar varios a la vez y salen todos en la lista). */
+export const skusBuscados = (interp) => (interp?.chips || []).filter((c) => c.tipo === 'sku');
+
+/**
+ * ¿La fila cumple lo entendido? Marca, categoría, pulgadas y palabras se cumplen TODAS; los SKUs, CUALQUIERA: una fila
+ * no puede ser dos SKUs a la vez, así que pegar varios lista todos.
+ */
 export function coincideSku(r, interp, indice = indiceSku(r)) {
+  let hayS = false, algunS = false;
   for (const c of interp.chips) {
     if (c.tipo === 'marca') { const m = normalizarMarca(r.marca) || null; if ((m || '').toLowerCase() !== c.valor.toLowerCase()) return false; continue; }
     if (c.tipo === 'categoria') { if (normalizar(r.categoria || '') !== normalizar(c.valor) && !normalizar(r.categoria || '').includes(normalizar(c.valor))) return false; continue; }
-    if (c.tipo === 'sku') { if (!normalizar(r.sku || '').replace(/[^a-z0-9]/g, '').includes(c.valor) && !indice.includes(c.valor)) return false; continue; } // «SP270» también es un modelo dentro de la descripción
+    if (c.tipo === 'sku') { hayS = true; if (!algunS && cumpleSku(r, c, indice)) algunS = true; continue; }
     if (c.tipo === 'pulgadas') { if (!new RegExp(`(^|[^\\d])${c.valor.replace('.', '\\.')}(\\s*(\\"|''|pulg|in\\b)|\\s|$)`).test(normalizarBusqueda(r.descripcion || ''))) return false; continue; }
     if (!indice.includes(` ${c.valor}`) && !indice.includes(c.valor)) return false;
   }
-  return true;
+  return !hayS || algunS;
+}
+
+/** Posición de la fila en lo pegado (para verla «como los pegué») y SKUs escritos que no dieron con ninguna fila. */
+export function posicionEnLista(r, interp, indice = indiceSku(r)) { const i = skusBuscados(interp).findIndex((c) => cumpleSku(r, c, indice)); return i < 0 ? 1e9 : i; }
+export function skusNoEncontrados(filas, interp) {
+  const s = skusBuscados(interp); if (s.length < 2) return [];
+  return s.filter((c) => !filas.some((r) => cumpleSku(r, c, r.indice || indiceSku(r))));
 }
 
 /** Texto corto de lo entendido: «SKU AC-9431 · Categoría Monitores · 27"». */
