@@ -9,7 +9,7 @@ import { MontoAuto } from '../../../components/kit/Monto';
 import { moneyCompact, money, int } from '../../../lib/format';
 import { armarPagina, tonoCuota, MESES } from './calculo';
 import Seguimiento from './Seguimiento';
-import { Caja, Titulo, Tabla, Dona, FiltrosBoton, Buscador, Pastilla, fmtPct, fmtM, colorTono, PALETA } from './piezas';
+import { Caja, Titulo, Tabla, Dona, FiltrosBoton, Buscador, Pastilla, fmtPct, fmtM, colorTono, PALETA, NormalYMemorias } from './piezas';
 
 const Chip = ({ children }) => <span style={{ borderRadius: 999, padding: '2px 9px', fontSize: 11.5, background: RELLENO, whiteSpace: 'nowrap' }}>{children}</span>;
 
@@ -128,6 +128,8 @@ export default function PaginaDistribuidor({ id, data, roadmap, anio, mes, onVol
           { eti: `Rebate Q${R.q}`, v: R.cuota > 0 ? fmtPct(R.pct) : '—', color: R.cuota > 0 ? colorTono(theme, tonoCuota(R.pct)) : undefined,
             sub: R.cuota <= 0 ? 'sin cuota' : R.tasa > 0 ? `${R.tasa} % = ${moneyCompact(R.monto)}` : `faltan ${moneyCompact(R.falta)}` },
         ]} />
+
+        {P.memYtd > 0 ? <NormalYMemorias ytd={P.ytd} memYtd={P.memYtd} mesV={P.mesV} memMes={P.memMes} cuotaYtd={P.cuotaYtd} movil={movil} nomMes={nomMes} periodo={mes === 12 ? `${anio}` : `enero a ${nomMes.toLowerCase()} de ${anio}`} /> : null}
 
         <div className="rej-angosta" style={{ display: 'grid', gridTemplateColumns: movil ? 'minmax(0, 1fr)' : 'minmax(0, 1.4fr) minmax(0, 1fr)', gap: 10 }}>
           <Caja>

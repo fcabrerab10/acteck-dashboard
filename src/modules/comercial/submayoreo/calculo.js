@@ -27,6 +27,17 @@ const metaDe = (dic, sku) => {
   };
 };
 
+/** Memorias USB: cuentan para la cuota, pero se muestran aparte del negocio normal (son operaciones de volumen). */
+export const esMemoria = (dic, sku) => {
+  const k = String(sku || '').toUpperCase();
+  return dic?.get(k)?.familia === 'Memorias USB' || k.startsWith('USMETACT');
+};
+/** Reparto de una compra entre negocio normal y memorias. */
+export const repartoMemorias = ({ ytd = 0, memYtd = 0, mesV = 0, memMes = 0, cuotaYtd = 0 }) => ({
+  normalYtd: ytd - memYtd, memYtd, normalMes: mesV - memMes, memMes,
+  pctMem: pctDe(memYtd, ytd), pctCuotaNormal: cuotaYtd > 0 ? pctDe(ytd - memYtd, cuotaYtd) : null,
+});
+
 /** Cuotas: Map distribuidor → año → [12]. */
 export function indiceCuotas(cuotas = []) {
   const m = new Map();
@@ -61,13 +72,14 @@ export function armarLista({ distribuidores = [], filas = [], cuotas = [], roadm
   const dic = diccionario(roadmap);
   const idx = indiceCuotas(cuotas);
   const por = new Map();
-  for (const d of distribuidores) por.set(d.id, { d, act: Array(12).fill(0), ant: Array(12).fill(0), mays: new Set(), skus: new Set(), cats: new Set(), ultima: null });
+  for (const d of distribuidores) por.set(d.id, { d, act: Array(12).fill(0), ant: Array(12).fill(0), mem: Array(12).fill(0), mays: new Set(), skus: new Set(), cats: new Set(), ultima: null });
   for (const f of filas) {
     const x = por.get(f.distribuidor_id);
     if (!x) continue;
     const imp = n(f.importe);
     if (f.anio === anio) {
       x.act[f.mes - 1] += imp;
+      if (esMemoria(dic, f.sku)) x.mem[f.mes - 1] += imp;
       if (f.mes <= mes && imp > 0) {
         x.mays.add(f.idcliente);
         if (esDeProducto(f.sku)) { x.skus.add(f.sku); x.cats.add(metaDe(dic, f.sku).categoria); }
@@ -83,7 +95,7 @@ export function armarLista({ distribuidores = [], filas = [], cuotas = [], roadm
     const dias = x.ultima ? Math.round((hoy - new Date(`${x.ultima}T12:00:00`)) / 86400000) : null;
     return {
       id: x.d.id, d: x.d, nombre: x.d.nombre, alias: x.d.alias, ejecutivo: x.d.ejecutivo || 'Sin ejecutivo', convenio: x.d.convenio || 'sin dato', fase: x.d.fase || '',
-      estado: x.d.estado || '', meses: x.act, mesV: x.act[mes - 1], cuotaMes: cu[mes - 1], ytd, ytdAnt,
+      estado: x.d.estado || '', meses: x.act, mesV: x.act[mes - 1], cuotaMes: cu[mes - 1], ytd, ytdAnt, memYtd: suma(x.mem, mes), memMes: x.mem[mes - 1],
       yoy: yoyDe(ytd, ytdAnt), cuotaYtd, cuotaAnual: suma(cu, 12), pctCuota: pctDe(ytd, cuotaYtd),
       mayoristas: x.mays.size, mayIds: [...x.mays], skus: x.skus.size, categorias: x.cats.size, ultima: x.ultima, dias, doce,
     };
@@ -93,9 +105,9 @@ export function armarLista({ distribuidores = [], filas = [], cuotas = [], roadm
 
 /** Totales de un conjunto de filas de la lista (los % se recalculan, nunca se promedian). */
 export function totales(lista = [], mes) {
-  const t = { n: lista.length, ytd: 0, ytdAnt: 0, mesV: 0, cuotaYtd: 0, cuotaMes: 0, cuotaAnual: 0, activos: 0, conCuota: 0, enCuota: 0, bajo80: 0, skus: 0, cats: 0, conCompra: 0 };
+  const t = { n: lista.length, memYtd: 0, memMes: 0, ytd: 0, ytdAnt: 0, mesV: 0, cuotaYtd: 0, cuotaMes: 0, cuotaAnual: 0, activos: 0, conCuota: 0, enCuota: 0, bajo80: 0, skus: 0, cats: 0, conCompra: 0 };
   for (const r of lista) {
-    t.ytd += r.ytd; t.ytdAnt += r.ytdAnt; t.mesV += r.mesV; t.cuotaYtd += r.cuotaYtd; t.cuotaMes += r.cuotaMes; t.cuotaAnual += r.cuotaAnual;
+    t.ytd += r.ytd; t.memYtd += r.memYtd || 0; t.memMes += r.memMes || 0; t.ytdAnt += r.ytdAnt; t.mesV += r.mesV; t.cuotaYtd += r.cuotaYtd; t.cuotaMes += r.cuotaMes; t.cuotaAnual += r.cuotaAnual;
     if (r.mesV > 0) t.activos += 1;
     if (r.cuotaYtd > 0) { t.conCuota += 1; if (r.pctCuota >= 100) t.enCuota += 1; if (r.pctCuota < 80) t.bajo80 += 1; }
     if (r.skus > 0) { t.conCompra += 1; t.skus += r.skus; t.cats += r.categorias; }
@@ -126,7 +138,7 @@ export function armarPagina({ id, filas = [], cuotas = [], roadmap = [], mayoris
   const nomMay = new Map((mayoristas || []).map((m) => [m.idcliente, m.nombre]));
   const d = distribuidores.find((x) => x.id === id) || {};
   const cu = cuotaDe(indiceCuotas(cuotas), id, anio);
-  const act = Array(12).fill(0), ant = Array(12).fill(0);
+  const act = Array(12).fill(0), ant = Array(12).fill(0), mem = Array(12).fill(0);
   const may = new Map(), cat = new Map(), mar = new Map(), sku = new Map();
   const otros = new Map(); // sku → Map(distribuidor → importe del año) de los demás
   let total = 0;
@@ -144,7 +156,7 @@ export function armarPagina({ id, filas = [], cuotas = [], roadmap = [], mayoris
     // SKU: 12 meses corridos que terminan en el mes elegido (para «dejó de comprar» hace falta el año anterior).
     const pos = f.anio === anio ? f.mes - 1 - (mes - 12) : f.mes - 1 - mes; // 0..11 dentro de la ventana
     const enVentana = pos >= 0 && pos < 12 && (f.anio === anio ? f.mes <= mes : f.mes > mes);
-    if (f.anio === anio) act[f.mes - 1] += imp;
+    if (f.anio === anio) { act[f.mes - 1] += imp; if (esMemoria(dic, f.sku)) mem[f.mes - 1] += imp; }
     if (esDeProducto(f.sku) && enVentana) {
       if (!sku.has(f.sku)) sku.set(f.sku, { sku: f.sku, ...metaDe(dic, f.sku), m: Array(12).fill(0), pz: Array(12).fill(0), anioImp: 0, anioPz: 0, mays: new Map(), ultima: null });
       const s = sku.get(f.sku);
@@ -196,7 +208,7 @@ export function armarPagina({ id, filas = [], cuotas = [], roadmap = [], mayoris
   const ytd = suma(act, mes), cuotaYtd = suma(cu, mes), ytdAnt = suma(ant, mes);
   return {
     d, meses: act, anterior: ant, cuotas: cu, ytd, ytdAnt, cuotaYtd, cuotaAnual: suma(cu, 12), pctCuota: pctDe(ytd, cuotaYtd),
-    yoy: yoyDe(ytd, ytdAnt), mesV: act[mes - 1], mesAnt: mes > 1 ? act[mes - 2] : ant[11],
+    yoy: yoyDe(ytd, ytdAnt), memYtd: suma(mem, mes), memMes: mem[mes - 1], memorias: mem, mesV: act[mes - 1], mesAnt: mes > 1 ? act[mes - 2] : ant[11],
     mayoristas: conPct([...may.values()]), categorias: conPct([...cat.values()]), marcas: conPct([...mar.values()]),
     skus: filasSku, oportunidades, dejaron: filasSku.filter((r) => r.dejo).length, etiquetas, rebate: reb, total,
     skusAnio: filasSku.filter((r) => r.anioImp > 0).length,

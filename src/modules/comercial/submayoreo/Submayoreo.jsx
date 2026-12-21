@@ -9,7 +9,7 @@ import { useRoadmap } from '../../../lib/queries';
 import { moneyCompact } from '../../../lib/format';
 import { useSubmayoreo } from './datos';
 import { armarLista, totales, porEjecutivo, tonoCuota, haceDias, MESES } from './calculo';
-import { Caja, Titulo, Tabla, Tira, PctBarra, FiltrosBoton, Buscador, fmtPct, fmtM, colorTono } from './piezas';
+import { Caja, Titulo, Tabla, Tira, PctBarra, FiltrosBoton, Buscador, fmtPct, fmtM, colorTono, NormalYMemorias } from './piezas';
 import PaginaDistribuidor from './PaginaDistribuidor';
 import Control from './Control';
 import Seguimiento from './Seguimiento';
@@ -75,6 +75,7 @@ export default function Submayoreo({ vista = 'lista', movil = false }) {
     { desde: 640, k: 'ejecutivo', t: 'Ejecutivo', izq: true, valor: (r) => r.ejecutivo, render: (r) => <span style={{ color: theme.textMuted }}>{r.ejecutivo}</span> },
     { desde: 460, k: 'mesV', t: nomMes, valor: (r) => r.mesV, render: (r) => fmtM(r.mesV) },
     { k: 'ytd', t: mes === 12 ? 'Año' : `Ene–${nomMes}`, valor: (r) => r.ytd, render: (r) => <b style={{ fontWeight: 600 }}>{fmtM(r.ytd)}</b> },
+    { desde: 860, k: 'memYtd', t: 'Memorias', title: 'Memorias USB dentro de su compra (sí cuentan para la cuota)', valor: (r) => r.memYtd, render: (r) => (r.memYtd > 0 ? <span title={`negocio normal ${moneyCompact(r.ytd - r.memYtd)}`} style={{ color: '#FF9F0A' }}>{fmtM(r.memYtd)}</span> : <span style={{ color: theme.textMuted }}>—</span>) },
     { desde: 700, k: 'yoy', t: `vs ${anio - 1}`, valor: (r) => r.yoy, render: (r) => (r.yoy == null ? <span style={{ color: theme.textMuted }}>{r.ytd > 0 ? 'nuevo' : '—'}</span> : <span style={{ color: r.yoy >= 0 ? theme.green : theme.red }}>{r.yoy >= 0 ? '+' : '−'}{Math.abs(r.yoy).toFixed(0)} %</span>) },
     { k: 'pctCuota', t: 'Cuota', valor: (r) => r.pctCuota, title: 'Compra ÷ cuota, de enero al mes elegido', render: (r) => (r.cuotaYtd > 0 ? <span title={`${moneyCompact(r.ytd)} de ${moneyCompact(r.cuotaYtd)}`}><PctBarra pct={r.pctCuota} color={tc(r.pctCuota)} /></span> : <span style={{ color: theme.textMuted }}>sin cuota</span>) },
     { desde: 1000, k: 'mayoristas', t: 'Mayor.', title: 'Mayoristas en los que compra', valor: (r) => r.mayoristas },
@@ -83,7 +84,7 @@ export default function Submayoreo({ vista = 'lista', movil = false }) {
     { desde: 900, k: 'dias', t: 'Última compra', valor: (r) => (r.dias == null ? null : -r.dias), render: (r) => <span style={{ color: r.dias != null && r.dias > 30 ? theme.orange : theme.textMuted }}>{haceDias(r.dias)}</span> },
     { desde: 560, k: 'doce', t: '12 meses', render: (r) => <Tira valores={r.doce} /> },
   ];
-  const pie = filtrada.length > 1 ? { nombre: `${filtrada.length} distribuidores`, mesV: fmtM(TF.mesV), ytd: fmtM(TF.ytd), yoy: TF.yoy == null ? '' : `${TF.yoy >= 0 ? '+' : '−'}${Math.abs(TF.yoy).toFixed(0)} %`, pctCuota: fmtPct(TF.pctCuota) } : null;
+  const pie = filtrada.length > 1 ? { nombre: `${filtrada.length} distribuidores`, mesV: fmtM(TF.mesV), ytd: fmtM(TF.ytd), memYtd: fmtM(TF.memYtd), yoy: TF.yoy == null ? '' : `${TF.yoy >= 0 ? '+' : '−'}${Math.abs(TF.yoy).toFixed(0)} %`, pctCuota: fmtPct(TF.pctCuota) } : null;
 
   return (
     <>
@@ -97,6 +98,8 @@ export default function Submayoreo({ vista = 'lista', movil = false }) {
             { eti: 'En cuota', v: T.enCuota, sub: `de ${T.conCuota} con cuota · ${T.bajo80} abajo del 80 %` },
             { eti: 'SKUs por distribuidor', v: T.skusProm.toFixed(0), sub: `promedio · ${T.catsProm.toFixed(1)} categorías` },
           ]} />
+
+          <NormalYMemorias ytd={T.ytd} memYtd={T.memYtd} mesV={T.mesV} memMes={T.memMes} cuotaYtd={T.cuotaYtd} movil={movil} nomMes={nomMes} periodo={mes === 12 ? `${anio}` : `enero a ${nomMes.toLowerCase()} de ${anio}`} />
 
           <Caja>
             <Titulo nota="tocar uno filtra la tabla">Por ejecutivo</Titulo>

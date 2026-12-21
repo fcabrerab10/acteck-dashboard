@@ -116,3 +116,23 @@ test('seguimiento: la pantalla y el bloque del distribuidor se pintan con lo que
     assert.ok(c.includes('lo que escribas queda con GECTECH') && !c.includes('Revisar cuota de Santaclara'));
   } finally { await vite.close(); }
 });
+
+test('memorias USB: cuentan para la cuota y se separan del negocio normal', async () => {
+  const { armarLista, totales, armarPagina, repartoMemorias } = await import('../src/modules/comercial/submayoreo/calculo.js');
+  const roadmap = [{ sku: 'AC-946193', familia: 'Memorias USB', categoria: 'Almacenamiento' }, { sku: 'AC-900001', familia: 'Teclados', categoria: 'Accesorios' }];
+  const distribuidores = [{ id: 1, nombre: 'Uno' }];
+  const filas = [
+    { distribuidor_id: 1, idcliente: 417, anio: 2026, mes: 12, sku: 'AC-946193', piezas: 100, importe: 400 },
+    { distribuidor_id: 1, idcliente: 417, anio: 2026, mes: 12, sku: 'USMETACT946216', piezas: 1, importe: 50 },
+    { distribuidor_id: 1, idcliente: 417, anio: 2026, mes: 11, sku: 'AC-900001', piezas: 2, importe: 550 },
+  ];
+  const cuotas = Array.from({ length: 12 }, (_, i) => ({ distribuidor_id: 1, anio: 2026, mes: i + 1, cuota: 100 }));
+  const lista = armarLista({ distribuidores, filas, cuotas, roadmap, anio: 2026, mes: 12 });
+  assert.equal(lista[0].ytd, 1000); assert.equal(lista[0].memYtd, 450); assert.equal(lista[0].memMes, 450);
+  assert.equal(Math.round(lista[0].pctCuota), 83); // la cuota se mide con todo
+  const T = totales(lista, 12); assert.equal(T.memYtd, 450);
+  const r = repartoMemorias({ ytd: T.ytd, memYtd: T.memYtd, mesV: T.mesV, memMes: T.memMes, cuotaYtd: T.cuotaYtd });
+  assert.equal(r.normalYtd, 550); assert.equal(r.pctMem, 45); assert.equal(r.normalMes, 0);
+  const P = armarPagina({ id: 1, filas, cuotas, roadmap, distribuidores, anio: 2026, mes: 12 });
+  assert.equal(P.memYtd, 450); assert.equal(P.ytd, 1000);
+});

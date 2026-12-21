@@ -6,6 +6,8 @@ import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { RELLENO } from '../../../components/kit/EstiloV5';
 import { moneyCompact } from '../../../lib/format';
+import { MontoAuto } from '../../../components/kit/Monto';
+import { repartoMemorias } from './calculo';
 
 export const RELLENO2 = 'rgba(120,120,128,0.07)';
 export const fmtPct = (p, d = 0) => (p == null || !Number.isFinite(p) ? '—' : `${p.toFixed(d)} %`);
@@ -233,5 +235,32 @@ export function Tabla({ columnas, filas, onFila, lote = 60, pie, vacio = 'Sin da
       </table>
       {ordenadas.length > n ? <button type="button" onClick={() => setN((x) => x + lote * 2)} style={{ border: 0, background: RELLENO, color: theme.text, borderRadius: 999, padding: '6px 14px', margin: '8px 0 0', cursor: 'pointer', fontSize: 12.5 }}>Mostrar {Math.min(lote * 2, ordenadas.length - n)} más · {ordenadas.length - n} restantes</button> : null}
     </div>
+  );
+}
+
+/** Apartado «Negocio normal y memorias USB»: las memorias cuentan para la cuota, pero se ven por separado. */
+export function NormalYMemorias({ ytd, memYtd, mesV, memMes, cuotaYtd, periodo, nomMes, movil }) {
+  const { theme } = useTheme();
+  const r = repartoMemorias({ ytd, memYtd, mesV, memMes, cuotaYtd });
+  const fr = ytd > 0 ? Math.max(0, Math.min(1, r.memYtd / ytd)) : 0;
+  const lado = (eti, color, v, sub) => (
+    <div style={{ flex: '1 1 200px', minWidth: 0, borderRadius: 16, background: RELLENO2, padding: '10px 14px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: theme.textMuted }}><span style={{ width: 8, height: 8, borderRadius: 99, background: color }} />{eti}</div>
+      <div style={{ fontFamily: TYPO.fontRounded, fontSize: movil ? 20 : 22, fontWeight: 700, marginTop: 2 }}><MontoAuto v={v} /></div>
+      <div style={{ fontSize: 12, color: theme.textMuted, marginTop: 2 }}>{sub}</div>
+    </div>
+  );
+  return (
+    <Caja>
+      <Titulo nota={`${periodo} · las memorias sí cuentan para la cuota`}>Negocio normal y memorias USB</Titulo>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+        {lado('Negocio normal', theme.accent || '#0A84FF', r.normalYtd, `${fmtPct(r.pctMem == null ? null : 100 - r.pctMem)} de la compra${r.pctCuotaNormal != null ? ` · ${fmtPct(r.pctCuotaNormal)} de la cuota por sí solo` : ''} · ${nomMes.toLowerCase()} ${fmtM(r.normalMes)}`)}
+        {lado('Memorias USB', '#FF9F0A', r.memYtd, `${fmtPct(r.pctMem)} de la compra · ${nomMes.toLowerCase()} ${fmtM(r.memMes)}`)}
+      </div>
+      <div style={{ display: 'flex', height: 6, borderRadius: 99, overflow: 'hidden', marginTop: 10, background: RELLENO }}>
+        <div style={{ width: `${(1 - fr) * 100}%`, background: theme.accent || '#0A84FF' }} />
+        <div style={{ width: `${fr * 100}%`, background: '#FF9F0A' }} />
+      </div>
+    </Caja>
   );
 }
