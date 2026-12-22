@@ -47,7 +47,10 @@ import PanelApoyosConvenio from './pagosv3/PanelApoyosConvenio';
 import { PillCuadre } from './pagosv3/TablaApoyo';
 import { cuadreCon } from './pagosv3/apoyos';
 import HojaRegistrarPago from './pagosv3/HojaRegistrarPago';
-import PanelHojaControl from './pagosv3/PanelHojaControl';
+import PanelHojaControl, { useHojasControl } from './pagosv3/PanelHojaControl';
+import { resumenHoja } from './pagosv3/hojaControl';
+import { Recuadro, Cifras, RELLENO } from '../../components/kit/EstiloV5';
+import { ControlesCabecera } from '../../components/kit';
 const MESES = M.MESES_LARGOS;
 
 export default function PagosUnificados({ clienteKey = null, extra = null }) {
@@ -73,8 +76,14 @@ export default function PagosUnificados({ clienteKey = null, extra = null }) {
   }, [extra]);
   const [registrando, setRegistrando] = useState(null);
   const [correoLoteTxt, setCorreoLoteTxt] = useState(null);
+  // v5 (2026-12-22): una sola tabla del año, de los tres clientes o de uno.
+  const [todos, setTodos] = useState(!clienteKey);
+  const [q, setQ] = useState('');
+  const [verPagados, setVerPagados] = useState(false);
+  const [verFiltros, setVerFiltros] = useState(false);
+  const hojas = useHojasControl();
 
-  useEffect(() => { if (clienteKey) setCliente(clienteKey); }, [clienteKey]);
+  useEffect(() => { if (clienteKey) { setCliente(clienteKey); setTodos(false); } }, [clienteKey]);
 
   const d = useDatosPagos({ perfil, anio, mes });
   const visibles = d.visibles;
@@ -143,7 +152,26 @@ export default function PagosUnificados({ clienteKey = null, extra = null }) {
   const pagado = pagadoMes.reduce((s, p) => s + (Number(p.monto) || 0), 0);
   const vencen = delMes.filter((p) => venceEn(p, 7, hoy) || estaVencido(p, hoy));
   const vencenMonto = vencen.reduce((s, p) => s + (Number(p.monto) || 0), 0);
-  const porSolicitar = delMes.filter((p) => p.estado === 'calculado' && Number(p.monto) > 0);
+  // ── v5 · el año de los clientes elegidos ──
+  const anioDe = (p) => String(p.fecha_pago_real || p.fecha_programada || p.fecha_compromiso || p.periodo || p.created_at || '').slice(0, 4);
+  const enVista = (c) => (todos ? visibles.includes(c) : c === clienteSel);
+  const delAnio = d.pagos.filter((p) => anioDe(p) === String(anio) && p.estado !== 'cancelado' && enVista(p.cliente));
+  const suma = (l) => l.reduce((t, p) => t + (Number(p.monto) || 0), 0);
+  const abiertosAnio = delAnio.filter(estaAbierto);
+  const pagadosAnio = delAnio.filter((p) => p.estado === 'pagado');
+  const fechaOrden = (p) => String(p.fecha_pago_real || p.fecha_programada || p.fecha_compromiso || '');
+  const qn = q.trim().toLowerCase();
+  const lista = (verPagados ? pagadosAnio : abiertosAnio)
+    .filter((p) => (!filtroTipo || p.tipo === filtroTipo) && (!qn || `${p.concepto || ''} ${p.folio || ''} ${CLIENTE_LABEL[p.cliente] || ''}`.toLowerCase().includes(qn)))
+    .sort((a, b) => (verPagados ? fechaOrden(b).localeCompare(fechaOrden(a)) : fechaOrden(a).localeCompare(fechaOrden(b))));
+  const hojasAnio = (hojas.data || []).filter((h) => h.anio === anio && enVista(h.cliente)).map((h) => ({ c: h.cliente, r: resumenHoja(h.datos) }));
+  const saldoFondos = hojasAnio.length ? hojasAnio.reduce((t, h) => t + h.r.saldo, 0) : null;
+  const hojaSel = !todos ? hojasAnio[0]?.r : null;
+  const semana = abiertosAnio.filter((p) => venceEn(p, 7, hoy) || estaVencido(p, hoy));
+  const porEstado = (e) => abiertosAnio.filter((p) => p.estado === e);
+  const tiposAnio = Object.keys(TIPO_META).filter((t) => delAnio.some((p) => p.tipo === t));
+  const quien = todos ? 'clientes' : (CLIENTE_LABEL[clienteSel] || clienteSel);
+  const porSolicitar = abiertosAnio.filter((p) => p.estado === 'calculado' && Number(p.monto) > 0);
   const porAutorizar = delMes.filter((p) => p.estado === 'solicitado');
   const sinFolio = delMes.filter((p) => p.estado === 'autorizado');
   const pctAuto = comprometido > 0 ? Math.round((auto / comprometido) * 100) : 0;
@@ -192,8 +220,8 @@ export default function PagosUnificados({ clienteKey = null, extra = null }) {
 
   // Lote a finanzas: si hay autorizados/con folio se exportan ésos; si no, todo el mes.
   const exportarLote = () => {
-    const autorizados = delMes.filter((p) => ['autorizado', 'folio'].includes(p.estado));
-    const usar = autorizados.length ? autorizados : delMes;
+    const autorizados = abiertosAnio.filter((p) => ['autorizado', 'folio'].includes(p.estado));
+    const usar = autorizados.length ? autorizados : delAnio;
     const filas = usar.map((p) => ({
       cliente: CLIENTE_LABEL[p.cliente] || p.cliente,
       concepto: p.concepto,
@@ -221,10 +249,10 @@ export default function PagosUnificados({ clienteKey = null, extra = null }) {
       { key: 'factura', label: 'Factura aplicada' },
     ];
     return {
-      titulo: `Pagos · ${MESES[mes - 1]} ${anio}`,
+      titulo: `Pagos · ${quien} · ${anio}`,
       hojas: [{
-        nombre: autorizados.length ? 'Lote a finanzas' : 'Pagos del mes',
-        subtitulo: autorizados.length ? 'Autorizados y con folio' : 'Todos los pagos del mes',
+        nombre: autorizados.length ? 'Lote a finanzas' : `Pagos ${anio}`,
+        subtitulo: autorizados.length ? 'Autorizados y con folio' : 'Todos los pagos del año',
         columnas, filas,
         totales: { monto: filas.reduce((s, f) => s + f.monto, 0) },
       }],
@@ -256,6 +284,7 @@ export default function PagosUnificados({ clienteKey = null, extra = null }) {
       const alerta = estaAbierto(p) && dias !== null && dias < 0;
       return <span style={{ ...MONO, fontSize: 11, color: alerta ? theme.red : theme.text }}>{String(f).slice(5, 10).replace('-', '/')}{alerta ? ` · ${Math.abs(dias)}d` : ''}</span>;
     } },
+    { key: 'folio', label: 'Folio', align: 'left', width: 110, render: (p) => <span style={{ ...MONO, fontSize: 11, color: p.folio ? theme.text : theme.textMuted }}>{p.folio || '—'}</span> },
     { key: 'acc', label: '', align: 'right', width: 120, render: (p) => {
       const meta = ESTADO_META[p.estado];
       if (!meta?.accion || !puedeEditar(p.cliente)) return null;
@@ -267,149 +296,94 @@ export default function PagosUnificados({ clienteKey = null, extra = null }) {
   const reglaDest = reglaDe(d.reglas, '_global', 'destinatarios');
   const SECCIONES = [
     { id: 'hoja', label: 'Hoja de control' },
+    { id: 'calendario', label: 'Calendario' },
     { id: 'calculo', label: 'Cálculo' },
     { id: 'apoyos', label: 'Apoyos' },
     { id: 'marketing', label: 'Marketing' },
     { id: 'fondo', label: 'Fondo' },
     { id: 'reglas', label: 'Reglas' },
-    { id: 'historial', label: 'Historial' },
   ];
 
   return (
+    <Recuadro>
     <div ref={rootRef} style={{ display: 'flex', flexDirection: 'column', gap: 12 }} data-stagger>
-      {/* 0 · Mini resumen de las tres cuentas · las tarjetas eligen el cliente */}
-      {visibles.length > 1 && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <CajaMonto style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', padding: '0 2px' }}>
-            <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 11, fontWeight: 600, letterSpacing: '0.04em', textTransform: 'uppercase', color: theme.textMuted }}>Las tres cuentas · {MESES[mes - 1]} {anio}</span>
-            <span style={{ fontSize: 11, color: theme.textMuted }}>
-              <b style={{ color: theme.text, ...MONO }}><Monto v={totalTres.comprometido} chico /></b> comprometidos
-              {totalTres.porSolicitar ? <> · <b style={{ color: theme.text }}>{totalTres.porSolicitar}</b> por solicitar</> : null}
-              {totalTres.porAutorizar ? <> · <b style={{ color: theme.text }}>{totalTres.porAutorizar}</b> por autorizar</> : null}
-              {totalTres.vencen ? <> · <b style={{ color: theme.orange }}>{totalTres.vencen}</b> vence(n) en 7 días</> : null}
-              {' · '}<b style={{ color: theme.text, ...MONO }}><Monto v={totalTres.pagado} chico /></b> pagados
-              {' · fondos '}<b style={{ color: theme.text, ...MONO }}><Monto v={totalTres.fondo} chico /></b>
-            </span>
-          </CajaMonto>
-          <CajaMonto style={{ display: 'grid', gridTemplateColumns: `repeat(${cuentas.length}, minmax(0, 1fr))`, gap: 8 }}>
-            {cuentas.map((c) => {
-              const on = c.key === clienteSel;
-              const color = CLIENTE_COLOR[c.key] || theme.accent;
-              return (
-                <button key={c.key} onClick={() => { setCliente(c.key); setFiltroEtapa(null); setFiltroTipo(null); setFiltroOrigen(null); setSoloVencidos(false); setExpandido(null); }}
-                  style={{ textAlign: 'left', padding: '10px 12px', borderRadius: 12, cursor: 'pointer', minWidth: 0,
-                    border: `1px solid ${on ? color : theme.border}`, background: on ? `${color}14` : theme.surface, color: theme.text,
-                    boxShadow: on ? `inset 0 0 0 1px ${color}` : 'none', transition: 'background 160ms, border-color 160ms' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <span style={{ width: 8, height: 8, borderRadius: 999, background: color, flexShrink: 0 }} />
-                    <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 12.5, fontWeight: 700 }}>{CLIENTE_LABEL[c.key]}</span>
-                    {c.vencidos > 0 && <Pill tone="red" size="xs">{c.vencidos} vencido{c.vencidos > 1 ? 's' : ''}</Pill>}
-                  </div>
-                  <div style={{ ...MONO, fontSize: 19, fontWeight: 600, letterSpacing: '-0.02em', marginTop: 2, lineHeight: 1.1 }}><Monto v={c.comprometido} /></div>
-                  <div style={{ fontSize: 10.5, color: theme.textMuted, marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {c.n} pago{c.n === 1 ? '' : 's'}{c.porSolicitar ? ` · ${c.porSolicitar} por solicitar` : ''}{c.porAutorizar ? ` · ${c.porAutorizar} por autorizar` : ''} · fondo <Monto v={c.fondo} chico />
-                  </div>
-                </button>
-              );
-            })}
-          </CajaMonto>
-        </div>
-      )}
+      {/* Controles: de quién y qué año (suben a la cabecera común) */}
+      <ControlesCabecera>
+        {visibles.length > 1 && (
+          <Segmented size="sm" value={todos ? 'todos' : clienteSel}
+            onChange={(v) => { setExpandido(null); if (v === 'todos') setTodos(true); else { setTodos(false); setCliente(v); } }}
+            options={[{ id: 'todos', label: 'Todos' }, ...visibles.map((k) => ({ id: k, label: CLIENTE_LABEL[k] || k }))]} />
+        )}
+        <Segmented size="sm" value={String(anio)} onChange={(v) => setAnio(Number(v))}
+          options={[Number(hoy.slice(0, 4)) - 1, Number(hoy.slice(0, 4))].map((a) => ({ id: String(a), label: String(a) }))} />
+      </ControlesCabecera>
+      <AccionesCabecera>
+        {puedeAlgo && <Boton icon={Plus} onClick={() => setFormApoyo(true)} title="Apoyo o protección de precios por producto: SKU, piezas, precio y monto">Apoyo por producto</Boton>}
+        {puedeAlgo && <Boton icon={Plus} primario onClick={() => setFormManual(true)}>Pago</Boton>}
+        <ExportMenu titulo={`Pagos · ${quien} · ${anio}`} excel={exportarLote} pdf={{ ref: rootRef }} />
+      </AccionesCabecera>
 
-      {/* 1 · Hero del cliente elegido · las únicas cifras en dinero de la pantalla */}
-      <Hero
-        eyebrow={`Pagos · ${nombreSel} · ${MESES[mes - 1]} ${anio}`}
-        titulo={frase}
-        sub={sub}
-        stats={[
-          { k: 'Comprometido', monto: comprometido, sub: `${delMes.length} pagos · ${pctAuto} % automático` },
-          { k: 'Pagado en el mes', monto: pagado, sub: `${pagadoMes.length} pago(s)` },
-          { k: 'Vence en 7 días', monto: vencenMonto, sub: `${vencen.length} pago(s)${delMes.filter((p) => estaVencido(p, hoy)).length ? ` · ${delMes.filter((p) => estaVencido(p, hoy)).length} ya vencido(s)` : ''}` },
-          ...(fondoSel != null ? [{ k: 'Fondo', monto: fondoSel, sub: 'disponible' }] : []),
-        ]}
-      >
-        <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-          {/* Con cabecera común los botones suben ahí; sin ella (paneles múltiples) se quedan en el Hero. */}
-          <AccionesCabecera>
-            {puedeAlgo && <Boton icon={Plus} onClick={() => setFormApoyo(true)} title="Apoyo económico a un producto que se alentó; entra al flujo de pagos con sus productos">Apoyo por producto</Boton>}
-            {puedeAlgo && <Boton icon={Plus} onClick={() => setFormManual(true)}>Pago manual</Boton>}
+      {/* 1 · Cifras */}
+      <Cifras cifras={[
+        { pro: true, eti: `por pagar a ${quien}`, v: <Monto v={suma(abiertosAnio)} />,
+          sub: abiertosAnio.length ? `${abiertosAnio.length} pago${abiertosAnio.length === 1 ? '' : 's'}${todos ? ` · ${visibles.map((k) => `${CLIENTE_LABEL[k]} ${abiertosAnio.filter((p) => p.cliente === k).length}`).join(' · ')}` : ''}` : 'nada pendiente',
+          nota: <>Calculado <Monto v={suma(porEstado('calculado'))} chico /> · Solicitado <Monto v={suma(porEstado('solicitado'))} chico /> · Autorizado <Monto v={suma([...porEstado('autorizado'), ...porEstado('folio')])} chico /></>,
+          extra: <span style={{ display: 'flex', gap: 6, marginTop: 6, flexWrap: 'wrap', alignItems: 'center' }}>
             {puedeAlgo && porSolicitar.length > 0 && <Boton icon={Send} onClick={solicitarCalculados}>Solicitar los calculados ({porSolicitar.length})</Boton>}
-            <ExportMenu titulo={`Pagos · ${nombreSel} · ${MESES[mes - 1]} ${anio}`} subtitulo={frase} excel={exportarLote} pdf={{ ref: rootRef }} />
-          </AccionesCabecera>
-          <FrescuraPill pantalla="pagos" clienteKey={clienteSel} inverso />
-          {!DB_CONFIGURED && <Pill tone="orange" size="xs">Solo lectura</Pill>}
+            <FrescuraPill pantalla="pagos" clienteKey={clienteSel} inverso />
+            {!DB_CONFIGURED && <Pill tone="orange" size="xs">Solo lectura</Pill>}
+          </span> },
+        { eti: `pagado en ${anio}`, v: <Monto v={suma(pagadosAnio)} />, sub: `${pagadosAnio.length} pago${pagadosAnio.length === 1 ? '' : 's'}`,
+          nota: tiposAnio.map((t) => ({ t, m: suma(pagadosAnio.filter((p) => p.tipo === t)) })).filter((x) => x.m > 0).sort((a, b) => b.m - a.m).slice(0, 3).map((x) => `${TIPO_META[x.t].label.toLowerCase()} ${Math.round((x.m / (suma(pagadosAnio) || 1)) * 100)}%`).join(' · ') || undefined },
+        saldoFondos != null && { eti: 'saldo de fondos', v: <Monto v={saldoFondos} />, color: saldoFondos < 0 ? theme.red : undefined,
+          sub: todos ? hojasAnio.map((h) => `${CLIENTE_LABEL[h.c]} ${mxnCorto(h.r.saldo)}`).join(' · ') : 'el de tu hoja de control' },
+        { eti: 'esta semana', v: String(semana.length), chico: semana.length === 1 ? 'pago' : 'pagos', color: semana.some((p) => estaVencido(p, hoy)) ? theme.red : undefined,
+          sub: semana.length ? <><Monto v={suma(semana)} chico />{semana.some((p) => estaVencido(p, hoy)) ? ` · ${semana.filter((p) => estaVencido(p, hoy)).length} vencido(s)` : ''}</> : 'sin pagos con fecha' },
+      ]} />
+
+      {/* 2 · Pagos y eventos del año: una sola tabla */}
+      <Panel titulo={`Pagos y eventos de ${anio}`} meta={`${todos ? 'los tres clientes' : quien} · clic en una fila abre el cálculo, la evidencia y el flujo`}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 8 }}>
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar evento o folio…" aria-label="Buscar evento o folio"
+            style={{ flex: '1 1 220px', maxWidth: 320, height: 30, border: 0, outline: 0, borderRadius: 999, padding: '0 14px', background: RELLENO, color: theme.text, fontFamily: TYPO.fontText, fontSize: 12 }} />
+          <Boton onClick={() => setVerFiltros((v) => !v)} style={filtroTipo ? { color: theme.accent } : undefined}>{filtroTipo ? `Filtros · ${TIPO_META[filtroTipo]?.label}` : 'Filtros'}</Boton>
+          <span style={{ flex: 1 }} />
+          <Segmented size="sm" value={verPagados ? 'pag' : 'ab'} onChange={(v) => { setVerPagados(v === 'pag'); setExpandido(null); }}
+            options={[{ id: 'ab', label: `Abiertos ${abiertosAnio.length}` }, { id: 'pag', label: `Pagados ${pagadosAnio.length}` }]} />
         </div>
-      </Hero>
-
-      {/* 2 · Flujo del mes · cuenta en pagos (el hero cuenta en dinero) · cada etapa filtra la tabla */}
-      <CajaMonto style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 6 }}>
-        {flujo.map((e) => {
-          const activo = filtroEtapa === e.id;
-          return (
-            <button key={e.id} onClick={() => setFiltroEtapa(activo ? null : e.id)} style={{
-              textAlign: 'left', padding: '8px 10px', borderRadius: 12, cursor: 'pointer', minWidth: 0,
-              border: `1px solid ${activo ? (theme.accent || '#007AFF') : theme.border}`,
-              background: activo ? `${theme.accent || '#007AFF'}0F` : theme.surface, color: theme.text,
-            }}>
-              <div style={{ ...MONO, fontSize: 20, fontWeight: 600, lineHeight: 1.1 }}>{e.n}</div>
-              <div style={{ fontFamily: TYPO.fontDisplay, fontSize: 11, fontWeight: 600, marginTop: 2 }}>{e.label}</div>
-              <div style={{ fontSize: 10, color: theme.textMuted, marginTop: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}><Monto v={e.monto} chico /> · {e.sub}</div>
-            </button>
-          );
-        })}
-      </CajaMonto>
-
-      {/* 3 · Pagos del mes + calendario, lado a lado */}
-      <div className="rej-2-1" style={{ display: 'grid', gap: 8, alignItems: 'start' }}>
-        <Panel titulo={`Pagos de ${nombreSel}`} meta="clic en una fila abre el cálculo, la evidencia y el flujo">
+        {verFiltros && (
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-            <FiltroPill activo={!filtroOrigen && !filtroTipo && !soloVencidos && !filtroEtapa} onClick={() => { setFiltroOrigen(null); setFiltroTipo(null); setSoloVencidos(false); setFiltroEtapa(null); }}>Todos</FiltroPill>
-            <FiltroPill activo={filtroOrigen === 'auto'} onClick={() => setFiltroOrigen(filtroOrigen === 'auto' ? null : 'auto')} n={delMes.filter((p) => p.origen === 'auto').length}>Automáticos</FiltroPill>
-            <FiltroPill activo={filtroOrigen === 'manual'} onClick={() => setFiltroOrigen(filtroOrigen === 'manual' ? null : 'manual')} n={delMes.filter((p) => p.origen === 'manual').length}>Manuales</FiltroPill>
-            <span style={{ width: 10 }} />
-            {Object.keys(TIPO_META).filter((t) => conteoTipo(t) > 0).map((t) => (
-              <FiltroPill key={t} activo={filtroTipo === t} onClick={() => setFiltroTipo(filtroTipo === t ? null : t)} n={conteoTipo(t)}>{TIPO_META[t].label}</FiltroPill>
-            ))}
-            {delMes.some((p) => estaVencido(p, hoy)) && (
-              <FiltroPill activo={soloVencidos} tone="red" onClick={() => setSoloVencidos((v) => !v)} n={delMes.filter((p) => estaVencido(p, hoy)).length}>Vencidos</FiltroPill>
-            )}
+            <FiltroPill activo={!filtroTipo} onClick={() => setFiltroTipo(null)}>Todos</FiltroPill>
+            {tiposAnio.map((t) => <FiltroPill key={t} activo={filtroTipo === t} onClick={() => setFiltroTipo(filtroTipo === t ? null : t)} n={delAnio.filter((p) => p.tipo === t).length}>{TIPO_META[t].label}</FiltroPill>)}
           </div>
-
-          {filtroEtapa && <Nota style={{ marginBottom: 6 }}>Filtrando por etapa: {ESTADO_META[filtroEtapa]?.label}.</Nota>}
-
-          <TablaCompacta
-            columnas={columnas} filas={filtrados} rowKey={(p) => p.id}
-            onRowClick={(p) => setExpandido(expandido === p.id ? null : p.id)}
-            expandidoKey={expandido}
-            renderExpandido={(p) => (
-              <DrillPago
-                pago={p} perfil={perfil} puedeEditar={puedeEditar(p.cliente)} reglaDestinatarios={reglaDest}
-                onAccion={accion}
-                onRegistrarPago={(pg) => setRegistrando(pg)}
-                onBorrar={(pg) => { if (window.confirm(`¿Borrar "${pg.concepto}"?`)) recargarTras(() => borrarPago({ pago: pg }), 'Pago borrado'); }}
-              />
-            )}
-            vacio="Sin pagos en este mes con los filtros aplicados."
-          />
-
-          {correoLoteTxt && (
-            <div style={{ marginTop: 8, border: `1px solid ${theme.border}`, borderRadius: 10, padding: 10 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 11.5, fontWeight: 600 }}>Correo del lote</span>
-                <span style={{ display: 'inline-flex', gap: 6 }}>
-                  <Boton icon={Mail} onClick={async () => { try { await navigator.clipboard.writeText(correoLoteTxt.texto); toast.ok('Copiado'); } catch { toast.error('Copia el texto a mano'); } }}>Copiar</Boton>
-                  <Boton onClick={() => setCorreoLoteTxt(null)}>Cerrar</Boton>
-                </span>
-              </div>
-              <pre style={{ margin: 0, whiteSpace: 'pre-wrap', fontSize: 11, lineHeight: 1.5, ...MONO, maxHeight: 300, overflowY: 'auto' }}>{correoLoteTxt.texto}</pre>
-            </div>
+        )}
+        <TablaCompacta
+          columnas={columnas.filter((c) => (todos || c.key !== 'cliente') && (verPagados ? c.key !== 'acc' : c.key !== 'folio'))} filas={lista} rowKey={(p) => p.id}
+          onRowClick={(p) => setExpandido(expandido === p.id ? null : p.id)}
+          expandidoKey={expandido}
+          renderExpandido={(p) => (
+            <DrillPago
+              pago={p} perfil={perfil} puedeEditar={puedeEditar(p.cliente)} reglaDestinatarios={reglaDest}
+              onAccion={accion}
+              onRegistrarPago={(pg) => setRegistrando(pg)}
+              onBorrar={(pg) => { if (window.confirm(`¿Borrar "${pg.concepto}"?`)) recargarTras(() => borrarPago({ pago: pg }), 'Pago borrado'); }}
+            />
           )}
-        </Panel>
-
-        <Calendario pagos={delMes} anio={anio} mes={mes} hoyISO={hoy}
-                    onMes={(a, m) => { setAnio(a); setMes(m); }}
-                    onPago={(p) => setExpandido(p.id)} />
-      </div>
+          vacio={verPagados ? `Sin pagos pagados en ${anio}.` : 'Nada por pagar.'}
+        />
+        {correoLoteTxt && (
+          <div style={{ marginTop: 8, background: RELLENO, borderRadius: 16, padding: 10 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+              <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 11.5, fontWeight: 600 }}>Correo del lote</span>
+              <span style={{ display: 'inline-flex', gap: 6 }}>
+                <Boton icon={Mail} onClick={async () => { try { await navigator.clipboard.writeText(correoLoteTxt.texto); toast.ok('Copiado'); } catch { toast.error('Copia el texto a mano'); } }}>Copiar</Boton>
+                <Boton onClick={() => setCorreoLoteTxt(null)}>Cerrar</Boton>
+              </span>
+            </div>
+            <pre className="caja-alta" style={{ margin: 0, whiteSpace: 'pre-wrap', fontSize: 11, lineHeight: 1.5, ...MONO, maxHeight: 300, overflowY: 'auto' }}>{correoLoteTxt.texto}</pre>
+          </div>
+        )}
+      </Panel>
 
       {/* 4 · Secundario · una sección a la vez */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '2px 2px 0' }}>
@@ -417,7 +391,11 @@ export default function PagosUnificados({ clienteKey = null, extra = null }) {
         <span style={{ fontSize: 10.5, color: theme.textMuted }}>de {nombreSel}</span>
       </div>
 
-      {seccion === 'hoja' && <PanelHojaControl cliente={clienteSel} onCliente={(c) => { if (visibles.includes(c)) setCliente(c); }} />}
+      {seccion === 'hoja' && <PanelHojaControl embebido cliente={clienteSel} onCliente={(c) => { if (visibles.includes(c)) { setCliente(c); setTodos(false); } }} />}
+      {seccion === 'calendario' && (
+        <Calendario pagos={delMes} anio={anio} mes={mes} hoyISO={hoy} onMes={(a, m) => { setAnio(a); setMes(m); }}
+          onPago={(p) => { setVerPagados(p.estado === 'pagado'); setExpandido(p.id); }} />
+      )}
       {seccion === 'calculo' && (
         <PanelCalculo
           clientes={clientesFiltro} reglas={d.reglas} datosMotor={d.datosMotor}
@@ -455,7 +433,6 @@ export default function PagosUnificados({ clienteKey = null, extra = null }) {
         />
       )}
 
-      {seccion === 'historial' && <HistorialPagados pagos={d.pagos} clientes={clientesFiltro} abiertoInicial />}
 
       <FormPagoManual
         abierto={formManual} onCerrar={() => setFormManual(false)}
@@ -475,6 +452,7 @@ export default function PagosUnificados({ clienteKey = null, extra = null }) {
         onGuardar={({ pago, extra }) => recargarTras(() => cambiarEstado({ pago, hacia: 'pagado', perfil, extra, nota: `NC ${extra.nc_folio}` }), 'Pago registrado')}
       />
     </div>
+    </Recuadro>
   );
 }
 

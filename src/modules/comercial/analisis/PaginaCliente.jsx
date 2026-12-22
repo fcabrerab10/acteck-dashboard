@@ -21,6 +21,7 @@ import { money, int, toneCanal, labelCanal } from './formato';
 import { libroCliente } from './excelCliente';
 import { cifrasCliente, serieMesAMes, filasProductos, tonoInventario, tonoSellOut, shareCategorias } from './pagina';
 import SieteCifras from './SieteCifras';
+import { usePendienteFacturar, pendienteDe } from '../../../lib/pendienteFacturar';
 import { comparadorRoadmap, indiceRoadmap } from '../../../lib/ordenRoadmap';
 
 const RELLENO = 'rgba(120,120,128,0.12)';
@@ -45,7 +46,8 @@ export default function PaginaCliente({ cliente, anio, mesMax, modo, verSensible
   const hoy = new Date();
   // La gráfica llega hasta el mes elegido (el mes en curso a medias tiraba la línea a cero).
   const hastaMes = anio === hoy.getFullYear() ? Math.min(hoy.getMonth() + 1, mesMax) : anio > hoy.getFullYear() ? 0 : 12;
-  const cifras = useMemo(() => cifrasCliente({ cliente, anio, mesMax, cuotas, mensualSO, cuenta }), [cliente, anio, mesMax, cuotas, mensualSO, cuenta]);
+  const pf = usePendienteFacturar();
+  const cifras = useMemo(() => cifrasCliente({ cliente, anio, mesMax, cuotas, mensualSO, cuenta, pendiente: pendienteDe(pf, { codigo: cliente.cliente }) }), [cliente, anio, mesMax, cuotas, mensualSO, cuenta, pf]);
   const serie = useMemo(() => serieMesAMes({ cliente, anio, hastaMes, mensualSO, cuenta, invMes }), [cliente, anio, hastaMes, mensualSO, cuenta, invMes]);
   const hayInv = serie.some((d) => d.inventario != null);
   const [categoria, setCategoria] = useState('');

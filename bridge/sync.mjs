@@ -3,7 +3,9 @@
 //
 //   node --env-file=credenciales.env sync.mjs <fuentes…> [--dry-run] [--top N] [--anios 2025,2026] [--dias 45]
 //
-// Fuentes: ventas inventario precios compras cuotas sellout embarques
+// Fuentes: ventas inventario precios compras surtido cuotas sellout embarques
+//          surtido = órdenes de surtido abiertas (pendiente por facturar); opcional, y si está
+//                    configurada corre sola en cada carga de ventas
 //          erp  = ventas + inventario + precios (+ compras si está configurado)
 //          all  = todo lo configurado
 //          test = prueba de conexión a cada SQL Server, al Sheet y al dashboard
@@ -118,6 +120,30 @@ const FUENTES = {
       return { filas: rows.length, detalles: { leidas } };
     },
   },
+  // Órdenes de surtido abiertas = [Pendiente x Facturar] del director (SUM de MontoVentaPesos de la vista).
+  // Opcional: sólo corre si credenciales.env trae ERP_VIEW_SURTIDO (p. ej. Vw_TablaH_OrdenSurtidoOS).
+  // Es una FOTO: los renglones suben con el número de esta corrida y al final se deja el corte en
+  // erp_ordenes_surtido_corte; el dashboard sólo lee la corrida del corte (el cambio es de golpe). Aquí no se
+  // borra nada: al moverse el corte, la base limpia las fotos anteriores (trigger erp_ordenes_surtido_limpiar).
+  // Si la subida falla a medias o la vista llega vacía, la foto vigente se queda como estaba.
+  surtido: {
+    src_id: 'erp-updates', status_key: 'erp_ordenes_surtido', enabled: () => env('ERP_SQL_HOST') && env('ERP_VIEW_SURTIDO'),
+    run: async () => {
+      const corrida = Date.now();
+      const { rows: mapeadas, leidas } = await readView('ERP', env('ERP_VIEW_SURTIDO'), { top, mapRow: M.ordenSurtido });
+      const rows = mapeadas.map((r, i) => ({ ...r, corrida, linea: i + 1 }));
+      const monto = rows.reduce((s, r) => s + (r.monto_venta_pesos || 0), 0);
+      const sinMonto = rows.filter((r) => r.monto_venta_pesos == null).length;
+      log(`  surtido: ${leidas} renglones · $${Math.round(monto).toLocaleString('en-US')} por facturar${sinMonto ? ` · ⚠ ${sinMonto} sin MontoVentaPesos (revisa las columnas de la vista)` : ''}`);
+      if (rows[0]) log(`  surtido: columnas de la vista → ${Object.keys(rows[0].crudo).join(', ')}`);
+      // Vista vacía: no se mueve la foto (misma protección contra lecturas vacías del ERP que el resto del puente).
+      if (!rows.length) { log('  surtido: la vista llegó vacía · se conserva la foto anterior'); return { filas: 0, detalles: { leidas, vacia: true } }; }
+      await upsertRows('erp_ordenes_surtido', 'corrida,linea', rows, { dryRun });
+      // El corte se mueve AL FINAL y sólo con una lectura completa (con --top la foto quedaría a medias).
+      if (!top) await upsertRows('erp_ordenes_surtido_corte', 'id', [{ id: 1, corrida, corrida_at: new Date(corrida).toISOString(), leidas, filas: rows.length, monto: Math.round(monto * 100) / 100 }], { dryRun });
+      return { filas: rows.length, detalles: { leidas, monto: Math.round(monto), sin_monto: sinMonto } };
+    },
+  },
   cuotas: {
     src_id: 'cuotas-anuales', status_key: 'cuotas_mensuales', enabled: () => env('CUOTAS_SQL_HOST') && env('CUOTAS_VIEW'),
     run: async () => {
@@ -189,7 +215,10 @@ const FUENTES = {
     },
   },
 };
-const GRUPOS = { erp: ['ventas', 'inventario', 'precios', 'compras'], all: Object.keys(FUENTES) };
+const GRUPOS = { erp: ['ventas', 'inventario', 'precios', 'compras', 'surtido'], all: Object.keys(FUENTES) };
+// La foto de las órdenes de surtido va de la mano con las ventas: si está configurada, corre en cada carga de
+// ventas (así no hay que tocar los agentes de launchd). Sin ERP_VIEW_SURTIDO la lista no cambia.
+const conSurtido = (lista) => (lista.includes('ventas') && !lista.includes('surtido') && FUENTES.surtido.enabled() ? [...lista, 'surtido'] : lista);
 
 // ── Ejecución ───────────────────────────────────────────────────────────────
 async function correr(nombre) {
@@ -211,7 +240,7 @@ async function correr(nombre) {
   }
 }
 // import-central exige una tabla válida en el body aunque sólo se registre un evento.
-const tablaDe = (n) => ({ ventas: 'erp_ventas', inventario: 'inventario_acteck', precios: 'precios_sku', compras: 'compras_oc', cuotas: 'cuotas_mensuales', sellout: 'sellout_general', embarques: 'embarques_compras' }[n]);
+const tablaDe = (n) => ({ ventas: 'erp_ventas', inventario: 'inventario_acteck', precios: 'precios_sku', compras: 'compras_oc', surtido: 'erp_ordenes_surtido', cuotas: 'cuotas_mensuales', sellout: 'sellout_general', embarques: 'embarques_compras' }[n]);
 
 async function test() {
   log('▸ test de conexiones');
@@ -219,6 +248,7 @@ async function test() {
   const checks = [
     ['ERP', env('ERP_VIEW_VENTAS', 'Vw_TablaH_Ventas')], ['ERP', env('ERP_VIEW_INVENTARIO', 'Vw_TablaH_Inventario')], ['ERP', env('ERP_VIEW_PRECIOS', 'Vw_TablaM_Precios')],
     ['CUOTAS', env('CUOTAS_VIEW')], ['SELLOUT', env('SELLOUT_VIEW')],
+    ...(env('ERP_VIEW_SURTIDO') ? [['ERP', env('ERP_VIEW_SURTIDO')]] : []),
   ];
   let fallas = 0;
   for (const [prefix, view] of checks) {
@@ -247,7 +277,7 @@ async function solicitudes() {
   if (!pend.length) { log('▸ solicitudes: ninguna pendiente'); return 0; }
   log(`▸ solicitudes: ${pend.length} pendiente${pend.length > 1 ? 's' : ''} · ${pend.map((p) => `#${p.id} ${p.fuente} (${p.solicitado_por || '—'})`).join(' · ')}`);
   for (const p of pend) await actualizarSolicitud(p.id, { estado: 'en_proceso' });
-  const lista = [...new Set(pend.flatMap((p) => GRUPOS[p.fuente] || [p.fuente]))].filter((n) => FUENTES[n]);
+  const lista = conSurtido([...new Set(pend.flatMap((p) => GRUPOS[p.fuente] || [p.fuente]))].filter((n) => FUENTES[n]));
   const res = {};
   for (const n of lista) res[n] = await correr(n);
   let fallas = 0;
@@ -268,16 +298,17 @@ async function solicitudes() {
 
 (async () => {
   const pedidas = args.filter((a) => !a.startsWith('--') && a !== opt('--top') && a !== opt('--anios') && a !== opt('--dias'));
-  if (!pedidas.length) { console.log('uso: sync.mjs <ventas|inventario|precios|compras|cuotas|sellout|embarques|erp|all|test|solicitudes> [--dry-run] [--top N] [--anios 2025,2026] [--dias 45]'); process.exit(2); }
+  if (!pedidas.length) { console.log('uso: sync.mjs <ventas|inventario|precios|compras|surtido|cuotas|sellout|embarques|erp|all|test|solicitudes> [--dry-run] [--top N] [--anios 2025,2026] [--dias 45]'); process.exit(2); }
   let exit = 0;
   try {
     if (!dryRun && DIRECTO) await latido({ version: VERSION, agentes: AGENTES, comando: pedidas.join(' ') });
     if (pedidas.includes('test')) { exit = (await test()) ? 1 : 0; }
     else if (pedidas.includes('solicitudes')) { exit = (await solicitudes()) ? 1 : 0; }
     else {
-      const lista = [...new Set(pedidas.flatMap((p) => GRUPOS[p] || [p]))];
-      const desconocidas = lista.filter((n) => !FUENTES[n]);
+      const pedidasLista = [...new Set(pedidas.flatMap((p) => GRUPOS[p] || [p]))];
+      const desconocidas = pedidasLista.filter((n) => !FUENTES[n]);
       if (desconocidas.length) throw new Error('fuente desconocida: ' + desconocidas.join(', '));
+      const lista = conSurtido(pedidasLista);
       const res = [];
       for (const n of lista) res.push(await correr(n));   // secuencial: no saturar el ERP ni Vercel
       const fallas = res.filter((r) => r.ok === false);

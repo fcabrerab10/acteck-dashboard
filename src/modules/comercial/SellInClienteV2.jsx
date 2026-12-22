@@ -20,12 +20,16 @@ import { TYPO } from '../../lib/themeTokens';
 import { Cargando, Panel, GraficaLineas, SelectorTrimestres, usePersistTrimestres, etiquetaTrimestres, AccionesCabecera } from '../../components/kit';
 import SinAcceso from '../../components/SinAcceso';
 import { usePerfil } from '../../lib/perfilContext';
-import { puedeVerPestanaCliente, puedeVerSensible } from '../../lib/permisos';
+import { puedeVerPestanaCliente, puedeVerSensible, esInterno } from '../../lib/permisos';
 import { ChevronRight, Search, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
 import { fetchAll as fetchAllCentral } from '../../lib/queries';
 import DrillFacturasSku from './sellin/DrillFacturasSku';
 import { objetivoAnual, promedioMensual } from './sellin/objetivo';
 import { Recuadro, Cifras } from '../../components/kit/EstiloV5';
+import { useDesgloseCliente } from './sellin/datos';
+import { sumarDesglose, pctVentaNeta } from './sellin/desglose';
+import DesgloseVenta from './sellin/DesgloseVenta';
+import { usePendienteFacturar, pendienteDe } from '../../lib/pendienteFacturar';
 import { useAncho } from '../../lib/useAncho';
 import ExportMenu from '../../components/ExportMenu';
 
@@ -420,6 +424,22 @@ export default function SellInClienteV2({ clienteKey }) {
   // v5 · objetivo anual con cadencia, promedio mensual e inventario del cliente por SKU
   const [refAncho, ancho] = useAncho();
   const hoyV5 = new Date();
+  // De lo facturado a la venta neta (cara de atrás de Facturación · mes y · año). Sólo internos: trae bonificaciones.
+  const interno = esInterno(perfil);
+  const { data: desgRows } = useDesgloseCliente(clienteKey, [anio], interno && !consolidado);
+  const [caras, setCaras] = useState({});
+  const porFacturar = pendienteDe(usePendienteFacturar(interno && !consolidado), { clienteKey });   // null = sin conectar
+  const desg = useMemo(() => (interno && !consolidado && desgRows?.length
+    ? { mes: sumarDesglose(desgRows, anio, mesActual, mesActual), anio: sumarDesglose(desgRows, anio, 1, mesActual) } : null), [interno, consolidado, desgRows, anio, mesActual]);
+  const volteable = (cara, frente, etiqueta) => {
+    const a = desg?.[cara];
+    if (!a || (a.fact_bruta === 0 && a.venta_neta === 0)) return frente;
+    const voltear = () => setCaras((c) => ({ ...c, [cara]: !c[cara] }));
+    if (!caras[cara]) return { ...frente, voltea: true, onClick: voltear, aria: `Facturación de ${etiqueta}. Toca para ver el desglose hasta venta neta` };
+    const p = pctVentaNeta(a);
+    return { eti: `Venta neta · ${etiqueta}`, v: <MontoAuto v={a.venta_neta} />, sub: p != null ? `${Math.round(p)}% de la facturación` : 'sin facturación',
+      extra: <DesgloseVenta a={a} omitir={['venta_neta']} auto pendiente={porFacturar} />, voltea: true, onClick: voltear, aria: `Venta neta de ${etiqueta} con su desglose. Toca para volver a la facturación` };
+  };
   const cuotas12 = Array.from({ length: 12 }, (_, i) => cuotaPorMes.get(i + 1)?.min || 0);
   const obj = objetivoAnual({ mensual: mensualPorAnio.monto[anio], cuotas: cuotas12, mes: mesActual, dia: hoyV5.getDate(), diasMes: new Date(anio, mesActual, 0).getDate() });
   const prom = promedioMensual({ mensual: mensualPorAnio.monto[anio], mensualPrev: mensualPorAnio.monto[anioPrev], cuotas: cuotas12, mes: mesActual });
@@ -441,12 +461,12 @@ export default function SellInClienteV2({ clienteKey }) {
           <Cadencia obj={obj} color={tonoRitmo} />
         </div>
       ) : null },
-    { eti: `Facturación · ${mesTxt}`, v: <MontoAuto v={mesActualData.monto} />,
+    volteable('mes', { eti: `Facturación · ${mesTxt}`, v: <MontoAuto v={mesActualData.monto} />,
       sub: mesActualData.cuota?.min ? <><span style={{ color: pctMTDmin >= 100 ? P.green : pctMTDmin >= 85 ? P.orange : P.red, fontWeight: 600 }}>{Math.round(pctMTDmin)}%</span> de <MontoAuto v={mesActualData.cuota.min} chico /></> : 'sin objetivo del mes',
-      nota: <>{fmt.int(mesActualData.piezas)} pz · {mesTxt} {anioPrev} cerró en <MontoAuto v={mesActualData.prevMonto} chico /></> },
-    { eti: `Facturación · ${anio}`, v: <MontoAuto v={totalYTD.monto} />,
+      nota: <>{fmt.int(mesActualData.piezas)} pz · {mesTxt} {anioPrev} cerró en <MontoAuto v={mesActualData.prevMonto} chico /></> }, mesTxt),
+    volteable('anio', { eti: `Facturación · ${anio}`, v: <MontoAuto v={totalYTD.monto} />,
       sub: yoyYTD != null ? <><span style={{ color: yoyYTD >= 0 ? P.green : P.red, fontWeight: 600 }}>{yoyYTD >= 0 ? '+' : ''}{Math.round(yoyYTD)}%</span> vs {anioPrev} (<MontoAuto v={prevYTD} chico />)</> : `sin venta en ${anioPrev}`,
-      nota: <>{fmt.int(totalYTD.piezas)} pz · {filasSKU.length} SKUs</> },
+      nota: <>{fmt.int(totalYTD.piezas)} pz · {filasSKU.length} SKUs</> }, String(anio)),
     { eti: 'Promedio mensual', v: prom.promedio != null ? <MontoAuto v={prom.promedio} /> : '—',
       sub: prom.pctMes != null ? <>{mesTxt} lleva <MontoAuto v={prom.mesActual} chico /> · <span style={{ color: prom.pctMes >= 100 ? P.green : prom.pctMes >= 60 ? P.orange : P.red, fontWeight: 600 }}>{Math.round(prom.pctMes)}%</span> del promedio</> : 'aún sin meses cerrados',
       nota: <>{prom.meses} {prom.meses === 1 ? 'mes cerrado' : 'meses cerrados'}{prom.prev ? <> · {anioPrev}: <MontoAuto v={prom.prev} chico /></> : null}{prom.pide ? <> · el objetivo pide <MontoAuto v={prom.pide} chico /></> : null}</> },

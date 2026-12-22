@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import { cifrasCliente, serieMesAMes, filasProductos, tonoInventario, tonoSellOut } from '../src/modules/comercial/analisis/pagina.js';
 import { idxMes } from '../src/modules/comercial/analisis/calc.js';
 
-const mensual = new Map([[idxMes(2026, 10), { venta_neta: 100, fact_neta: 120 }], [idxMes(2026, 11), { venta_neta: 150, fact_neta: 160 }]]);
-const cliente = { cliente: '00417', mensual, ytd: { venta_neta: 1000, utilidad_comercial: 250 }, ytdPrev: { venta_neta: 800 } };
+const mensual = new Map([[idxMes(2026, 10), { venta_neta: 100, fact_neta: 120 }], [idxMes(2026, 11), { fact_bruta: 170, devoluciones: -10, fact_neta: 160, rmas: -4, bonificaciones: -6, venta_neta: 150 }]]);
+const cliente = { cliente: '00417', mensual, ytd: { fact_bruta: 1150, devoluciones: -50, fact_neta: 1100, rmas: -30, bonificaciones: -70, venta_neta: 1000, utilidad_comercial: 250 }, ytdPrev: { fact_neta: 880, venta_neta: 800 } };
 const so = [
   { cuenta: 'cva', anio: 2026, mes: 8, importe: 50, cantidad: 130, sell_in: 40 },
   { cuenta: 'cva', anio: 2026, mes: 11, importe: 300, cantidad: 10, sell_in: 150, inv_piezas: 20, inv_valor: 900 },
@@ -14,8 +14,13 @@ const so = [
 
 test('siete cifras: mes pasado, mes, año, cuota del mes, sell out, inventario y margen', () => {
   const c = cifrasCliente({ cliente, anio: 2026, mesMax: 11, cuotas: new Map([['00417|2026|11', 300]]), mensualSO: so, cuenta: 'cva' });
-  assert.equal(c.mesPrev.monto, 100); assert.equal(c.mesPrev.etiqueta, 'Oct');
-  assert.equal(c.mes.monto, 150); assert.equal(Math.round(c.cuota.pct), 53);   // Fact Neta ÷ Cuota Venta (160 ÷ 300)
+  // Las cifras de sell in son lo FACTURADO (Fact Neta), igual que en la página del cliente propio (2026-12-22).
+  assert.equal(c.mesPrev.monto, 120); assert.equal(c.mesPrev.etiqueta, 'Oct');
+  assert.equal(c.mes.monto, 160); assert.equal(Math.round(c.cuota.pct), 53);   // Fact Neta ÷ Cuota Venta (160 ÷ 300)
+  assert.equal(c.anio.monto, 1100); assert.equal(c.anio.prev, 880);
+  // Cara de atrás: de lo facturado a la venta neta, del mes y del año.
+  assert.deepEqual(c.desglose.mes, { fact_bruta: 170, devoluciones: -10, fact_neta: 160, rmas: -4, bonificaciones: -6, venta_neta: 150 });
+  assert.equal(c.desglose.anio.venta_neta, 1000); assert.equal(c.desglose.anio.bonificaciones, -70);
   assert.equal(c.sellOut.monto, 300); assert.equal(c.sellOut.soSi, 2);
   assert.equal(c.inventario.piezas, 20); assert.equal(c.inventario.semanas, 2);
   assert.equal(c.margen, 25);

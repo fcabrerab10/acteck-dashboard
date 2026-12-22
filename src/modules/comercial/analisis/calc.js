@@ -156,7 +156,7 @@ export function aplanar(c) {
   const a = c.cur;
   // La cifra de la tabla es la VENTA NETA (ya sin notas de crédito ni bonificaciones): el YoY y el margen van sobre ella.
   return { ...c, id: c.cliente, fact_bruta: a.fact_bruta, devoluciones: a.devoluciones, rmas: a.rmas, bonificaciones: a.bonificaciones, fact_neta: a.fact_neta, venta_neta: a.venta_neta, piezas: a.piezas_venta_neta, contribucion: a.contribucion,
-    utilidad: a.utilidad_comercial, prevVn: c.prev.venta_neta, yoy: yoyDe(a.venta_neta, c.prev.venta_neta), margen: margenDe(a) };
+    utilidad: a.utilidad_comercial, prevVn: c.prev.venta_neta, prevFn: c.prev.fact_neta, yoy: yoyDe(a.fact_neta, c.prev.fact_neta), margen: margenDe(a) };
 }
 
 /** Pareto sobre fact_neta del periodo: orden desc, % acumulado y corte 80 %. */

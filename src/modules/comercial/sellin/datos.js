@@ -7,6 +7,7 @@
 //   v_ventas_vendedor_cliente_mes   vendedor × cliente × mes (sólo para el drill, filtrada)
 //   v_medidas_ventas_mes / _cliente_mes / mv_analisis_cliente_mes → fact. bruta (denominador del %)
 import { useQuery } from '@tanstack/react-query';
+import { COLS_DESGLOSE } from './desglose';
 import { supabase } from '../../../lib/supabase';
 import { fetchAllQ, cachedQuery } from '../../../lib/queries';
 
@@ -47,6 +48,21 @@ export function useApoyoComercial(anio, clienteKey = null, enabled = true) {
  * Apoyo comercial de UN cliente por CÓDIGO del ERP (el drill de Análisis por Cliente
  * trabaja por código: INGRAM son dos clientes con el mismo nombre).
  */
+/**
+ * De lo facturado a la venta neta de un cliente propio, mes a mes (sin costos). Sólo internos: la pantalla ni lo pide
+ * para un externo. Misma política de caché que la facturación de la página, para que las dos caras salgan del mismo corte.
+ */
+export function useDesgloseCliente(clienteKey, anios, enabled = true) {
+  return useQuery({
+    queryKey: ['sellin', 'desglose', clienteKey, anios], enabled: !!enabled && !!clienteKey,
+    queryFn: async () => {
+      const { data, error } = await cachedQuery(supabase.from('v_erp_medidas_cliente_mes').select(COLS_DESGLOSE).eq('cliente_key', clienteKey).in('anio', anios));
+      if (error) throw error;
+      return data || [];
+    },
+  });
+}
+
 export function useApoyoCliente(codigo, anio, enabled = true) {
   return useQuery({
     queryKey: ['sellin', 'apoyo-cliente', codigo, anio],

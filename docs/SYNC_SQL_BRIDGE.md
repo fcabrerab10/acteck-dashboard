@@ -17,6 +17,7 @@ Google Sheets · Master Embarques (Drive) ────────────�
 | Inventario | `192.168.0.151` · `Vw_TablaH_Inventario` | `inventario_acteck` | Replace completo | Actualizaciones ERP · Inventario |
 | Precios | `192.168.0.151` · `Vw_TablaM_Precios` | `precios_sku` | Replace **sólo del mes en curso** (la historia se conserva) · 10 listas | Actualizaciones ERP · Precios |
 | Compras (opcional) | `192.168.0.151` · `Vw_TablaH_Compras` | `compras_oc` | Replace completo | Actualizaciones ERP · POs |
+| Órdenes de surtido (opcional) | `192.168.0.151` · `Vw_TablaH_OrdenSurtidoOS` | `erp_ordenes_surtido` + `erp_ordenes_surtido_corte` | Foto por corrida (el dashboard lee la corrida del corte) · corre con cada carga de ventas | — (Pendiente por facturar) |
 | Cuotas | `192.168.0.213` · base `RevkoBi` · `dbo.BP` | `cuotas_mensuales` | Replace por año presente | Suma por cliente (IDCLIENTE de 5 dígitos) y mes: CUOTAMINIMA → `cuota_min` (mide vendedores), IMPORTEDEVENTA → `cuota_ideal` (cuota vendor, meta del dashboard) |
 | Sell Out General | `192.168.0.160` · base `SELLOUT` · vista `sell out` | `sellout_general` | Upsert por `id`, ventana de 45 días | Sellout General (mayoristas) |
 | Master Embarques | Google Sheets `1m2I_oTd4EYTQ1v5KQOAZGIPmt58K3jRUbHGk0ed0JoQ` | `embarques_compras`, `programacion_arribos`, `series_generadas`, `proveedores_master`, `catalogo_articulos` | Upsert | Master Embarques |

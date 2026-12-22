@@ -89,9 +89,11 @@ try {
   ok(reg.includes('Desbloquear para editar'), 'botón del candado');
 
   console.log('\nPantalla completa');
-  const pant = h(PagosUnificados, {});
+  // La pantalla lee la hoja de control con React Query: necesita su proveedor, como en la app.
+  const hQ = (Comp, props, p = perfil) => renderToString(React.createElement(QueryClientProvider, { client: new QueryClient({ defaultOptions: { queries: { retry: false } } }) }, wrap(React.createElement(Comp, props), p)));
+  const pant = hQ(PagosUnificados, {});
   ok(/aria-busy="true"|Cargando/.test(pant), 'primer render muestra el loader con la silueta de Pagos');
-  const sinAcceso = h(PagosUnificados, {}, { es_super_admin: false, permisos: {} });
+  const sinAcceso = hQ(PagosUnificados, {}, { es_super_admin: false, permisos: {} });
   ok(/Sin acceso|No tienes acceso/.test(sinAcceso), 'sin permisos → Sin acceso');
 
   console.log('\nMóvil · bandeja por acción (mockup A)');

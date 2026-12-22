@@ -22,6 +22,8 @@ import { money, moneyFull, int, pct, signo, toneDe, toneCanal, labelCanal } from
 import DrillCliente from './analisis/DrillCliente';
 import PaginaCliente from './analisis/PaginaCliente';
 import { useMensual } from './sellout/datos';
+import { usePendienteFacturar, etiquetaCorte } from '../../lib/pendienteFacturar';
+import { useAncho } from '../../lib/useAncho';
 
 const MODOS = [{ id: 'mes', label: 'Mes' }, { id: 'ytd', label: 'YTD' }];
 const ORIGENES = [{ id: 'todos', label: 'Todos' }, { id: 'propios', label: 'Propios' }, { id: 'erp', label: 'ERP' }];
@@ -40,7 +42,7 @@ export default function AnalisisClientesGlobal({ inicial = null }) {
   const [busqueda, setBusqueda] = useState('');
   const [canalFiltro, setCanalFiltro] = useState('TODOS');
   const [origen, setOrigen] = useState('todos');
-  const [orden, setOrden] = useState({ col: 'venta_neta', dir: 'desc' });
+  const [orden, setOrden] = useState({ col: 'fact_neta', dir: 'desc' });
   const [abierto, setAbierto] = useState(null);
   const prefsDisp = usePrefsDispositivo(); // vista dividida (diseño B · 2026-11-11)
   const [paginaCliente, setPaginaCliente] = useState(null); // código ERP del cliente abierto en página completa (2026-10-01)
@@ -50,6 +52,8 @@ export default function AnalisisClientesGlobal({ inicial = null }) {
   const { data: alertas = [] } = useAlertas({ enabled: true });
   const { data: cuotasRows = [] } = useCuotasClientes(anio);
   const cuotas = useMemo(() => mapaCuotas(cuotasRows), [cuotasRows]);
+  const pf = usePendienteFacturar();   // órdenes de surtido abiertas (pendiente por facturar); sin foto del puente no pinta nada
+  const [refTabla, anchoTabla] = useAncho();
 
   useEffect(() => { if (anios.length && !anios.includes(anio)) setAnio(anios[0]); }, [anios, anio]);
   useEffect(() => {
@@ -82,7 +86,7 @@ export default function AnalisisClientesGlobal({ inicial = null }) {
     const mes = tm.get(idxMes(anio, mesMax)) || vacio();
     const mesPrev = tm.get(idxMes(anio - 1, mesMax)) || vacio();
     const ytd = sumarPeriodo(r, anio, mesMax, 'ytd'), ytdPrev = sumarPeriodo(r, anio - 1, mesMax, 'ytd');
-    return { mes, mesPrev, ytd, ytdPrev, yoyMes: yoyDe(mes.venta_neta, mesPrev.venta_neta), yoyYtd: yoyDe(ytd.venta_neta, ytdPrev.venta_neta), mcYtd: mcDe(ytd), mcYtdPrev: mcDe(ytdPrev), margenYtd: margenDe(ytd), margenYtdPrev: margenDe(ytdPrev), ajustesMes: ajustesDe(mes), ajustesMesPrev: ajustesDe(mesPrev) };
+    return { mes, mesPrev, ytd, ytdPrev, yoyMes: yoyDe(mes.fact_neta, mesPrev.fact_neta), yoyYtd: yoyDe(ytd.fact_neta, ytdPrev.fact_neta), mcYtd: mcDe(ytd), mcYtdPrev: mcDe(ytdPrev), margenYtd: margenDe(ytd), margenYtdPrev: margenDe(ytdPrev), ajustesMes: ajustesDe(mes), ajustesMesPrev: ajustesDe(mesPrev) };
   }, [rows, anio, mesMax]);
 
   const canales = useMemo(() => Array.from(new Set(agg.clientes.map((c) => c.canal).filter(Boolean))).sort(), [agg]);
@@ -103,7 +107,9 @@ export default function AnalisisClientesGlobal({ inicial = null }) {
     // Cuota del periodo (mes o YTD) por código de cliente; los que no tienen van en null → "—".
     const conCuota = (f) => {
       const cuota = cuotaPeriodo(cuotas, f.cliente, anio, mesMax, modo);
-      return { ...f, cuota, pctCuota: cuota == null ? null : alcanceCuota(f.fact_neta, cuota) };
+      // Por facturar = órdenes de surtido abiertas del cliente (foto del ERP). «Otros» suma a sus hijos.
+      const porFacturar = !pf.conectado ? null : f.esGrupo ? (f.hijos || []).reduce((s, h) => s + (h.porFacturar || 0), 0) : (pf.porCliente.get(String(f.cliente))?.monto || 0);
+      return { ...f, cuota, pctCuota: cuota == null ? null : alcanceCuota(f.fact_neta, cuota), porFacturar };
     };
     const regulares = lista.filter((c) => !c.ocasional).map(aplanar).map(conCuota);
     const ocas = lista.filter((c) => c.ocasional).map(aplanar).map(conCuota);
@@ -125,10 +131,11 @@ export default function AnalisisClientesGlobal({ inicial = null }) {
       if (f.pctCuota != null && f.pctCuota >= 100) tot.clientesEnCuota += 1;
     }
     tot.pctCuota = alcanceCuota(tot.vnConCuota, tot.cuota);
+    tot.porFacturar = pf.conectado ? [...regulares, ...ocas].reduce((s, f) => s + (f.porFacturar || 0), 0) : null;
     // YoY y margen sobre la VENTA NETA (ya sin NC ni bonificaciones); el % de cuota también (2026-12-07, Fernando: «pásalo a venta neta»).
-    tot.yoy = yoyDe(tot.venta_neta, tot.prevVn); tot.mc = pctDe(tot.contribucion, tot.fact_neta); tot.margen = pctDe(tot.utilidad, tot.venta_neta);
+    tot.yoy = yoyDe(tot.fact_neta, tot.prevFn); tot.mc = pctDe(tot.contribucion, tot.fact_neta); tot.margen = pctDe(tot.utilidad, tot.venta_neta);
     return { filas, ocasionales: ocas, totales: tot };
-  }, [agg, busqueda, canalFiltro, origen, orden, cuotas, anio, mesMax, modo]);
+  }, [agg, busqueda, canalFiltro, origen, orden, cuotas, anio, mesMax, modo, pf]);
 
   const onSort = (col) => setOrden((o) => (o.col === col ? { col, dir: o.dir === 'asc' ? 'desc' : 'asc' } : { col, dir: col === 'nombre' || col === 'cliente' || col === 'canal' ? 'asc' : 'desc' }));
 
@@ -145,7 +152,7 @@ export default function AnalisisClientesGlobal({ inicial = null }) {
     );
     if (c && prefsDisp.dividida) {
       const items = filas.filter((f) => !f.esGrupo && f.cliente).map((f) => ({
-        id: f.cliente, titulo: f.nombre, sub: moneyCompact(f.venta_neta),
+        id: f.cliente, titulo: f.nombre, sub: moneyCompact(f.fact_neta),
         pill: f.pctCuota != null ? { l: `${Math.round(f.pctCuota)} %`, tone: f.pctCuota >= 100 ? 'green' : f.pctCuota >= 85 ? 'orange' : 'red' } : null,
       }));
       return (
@@ -175,26 +182,29 @@ export default function AnalisisClientesGlobal({ inicial = null }) {
       </span>
     ) },
     { key: 'canal', label: 'Canal', align: 'left', width: 84, sort: true, render: (r) => (r.esGrupo ? <span style={{ color: theme.textMuted, fontSize: 10.5 }}>varios</span> : <Pill tone={toneCanal(r.canal)} size="xs">{labelCanal(r.canal)}</Pill>) },
-    { key: 'fact_bruta', fmt: moneyFull, desde: 900, label: 'Bruta', sort: true, sum: true, render: (r) => moneyFull(r.fact_bruta) },
+    ...(pf.conectado && anchoTabla > 0 && anchoTabla < 1180 ? [] : [{ key: 'fact_bruta', fmt: moneyFull, desde: 900, label: 'Bruta', sort: true, sum: true, render: (r) => moneyFull(r.fact_bruta) }]),   // con «Por facturar» en pantalla sólo cabe en cajas anchas (sigue en el Excel y en el desglose)
     { key: 'devoluciones', fmt: moneyFull, desde: 900, label: 'Devol.', sort: true, sum: true, render: (r) => <span style={{ color: r.devoluciones < 0 ? theme.red : theme.textMuted }}>{moneyFull(r.devoluciones)}</span> },
+    { key: 'fact_neta', fmt: moneyFull, label: 'Facturación', title: 'Fact Neta = bruta − devoluciones. Es la misma cifra de la página de cada cliente y la que se mide contra la cuota.', sort: true, sum: true, bold: true, render: (r) => moneyFull(r.fact_neta) },
     { key: 'rmas', fmt: moneyFull, desde: 900, label: 'NC', sort: true, sum: true, render: (r) => <span style={{ color: r.rmas < 0 ? theme.red : theme.textMuted }}>{moneyFull(r.rmas)}</span> },
     { key: 'bonificaciones', fmt: moneyFull, desde: 900, label: 'Bonif.', sort: true, sum: true, render: (r) => <span style={{ color: r.bonificaciones < 0 ? theme.orange : theme.textMuted }}>{moneyFull(r.bonificaciones)}</span> },
     // 2026-12-07 (Fernando): la neta de la tabla ya resta notas de crédito y bonificaciones = [Venta Neta] del director.
-    { key: 'venta_neta', fmt: moneyFull, label: 'Venta neta', title: 'Bruta − devoluciones − notas de crédito − bonificaciones', sort: true, sum: true, bold: true, render: (r) => moneyFull(r.venta_neta) },
+    { key: 'venta_neta', fmt: moneyFull, label: 'Venta neta', envolver: true, title: 'Facturación − notas de crédito − bonificaciones. Sobre ella va el margen real.', sort: true, sum: true, desde: 1100, render: (r) => <span style={{ opacity: 0.75 }}>{moneyFull(r.venta_neta)}</span> },
+    ...(pf.conectado ? [{ key: 'porFacturar', fmt: moneyFull, label: 'Por facturar', envolver: true, title: `Órdenes de surtido abiertas que todavía no se facturan · ${etiquetaCorte(pf.corteAt) || 'foto del ERP'}`, sort: true, sum: true, desde: 1000,
+      render: (r) => (r.porFacturar ? <span style={{ color: theme.accent }}>{moneyFull(r.porFacturar)}</span> : <span style={{ color: theme.textMuted }}>—</span>) }] : []),
     { key: 'piezas', fmt: int, label: 'Pz', sort: true, sum: true, render: (r) => int(r.piezas) },
     { key: 'yoy', label: 'YoY', width: 64, sort: true, render: (r) => <DeltaPill value={r.yoy} />, renderTotal: (v) => <DeltaPill value={v} /> },
     // Cuota de RevkoBi por cliente (v_cuota_erp_mes): % de alcance del mes o del YTD según el modo.
     // 2026-10-02 (Fernando): la cuota se ve en MONTO y en % de alcance, con barra que se llena y cambia de color.
-    { key: 'pctCuota', label: 'Cuota de venta', title: 'Alcance = venta neta (bruta − devoluciones − notas de crédito − bonificaciones) ÷ cuota de venta · igual que en Inicio y Sell Out. Digitalife, PCEL y Dicotech: en su página se miden contra su objetivo (el de sus rebates) y lo facturado, por eso ahí el porcentaje es otro', width: 128, sort: true, align: 'left', render: (r) => (r.pctCuota == null
+    { key: 'pctCuota', label: 'Cuota de venta', title: 'Alcance = facturación (Fact Neta) ÷ cuota de venta · igual que en Cabina, Sell in, Sell out y la página de cada cliente', width: 128, sort: true, align: 'left', render: (r) => (r.pctCuota == null
       ? <span style={{ color: theme.textMuted }} title="Este cliente no tiene cuota cargada">—</span>
-      : <span title={r.propio ? 'Cuota de venta contra venta neta. En la página de este cliente se mide su objetivo (el de sus rebates) contra lo facturado.' : undefined}><CuotaCelda cuota={r.cuota} pct={r.pctCuota} periodo={periodoLbl} /></span>),
+      : <span><CuotaCelda cuota={r.cuota} pct={r.pctCuota} periodo={periodoLbl} /></span>),
       renderTotal: (v) => (v == null ? '—' : <CuotaCelda cuota={totales.cuota} pct={v} periodo={periodoLbl} />) },
     ...(verSensible ? [{ key: 'margen', label: 'Margen', title: `Margen real = utilidad comercial ÷ venta neta (${tooltip('pct_muc')}). Antes de notas de crédito y bonificaciones es el % MC.`, width: 62, sort: true, render: (r) => <span title={r.mc == null ? undefined : `antes de NC y bonificaciones: ${pct(r.mc)}`} style={{ color: r.margen == null ? theme.textMuted : r.margen < 0 ? theme.red : theme.text }}>{pct(r.margen)}</span>, renderTotal: (v) => pct(v) }] : []),
   ];
   const totalesFila = { ...totales, margen: totales.margen, yoy: totales.yoy, pctCuota: totales.pctCuota };
 
   const excelClientes = () => {
-    const todos = [...agg.clientes].filter((c) => (origen === 'propios' ? c.propio : origen === 'erp' ? !c.propio : true)).filter((c) => canalFiltro === 'TODOS' || c.canal === canalFiltro).map(aplanar).sort((a, b) => b.venta_neta - a.venta_neta);
+    const todos = [...agg.clientes].filter((c) => (origen === 'propios' ? c.propio : origen === 'erp' ? !c.propio : true)).filter((c) => canalFiltro === 'TODOS' || c.canal === canalFiltro).map(aplanar).sort((a, b) => b.fact_neta - a.fact_neta);
     return {
       titulo: `Análisis por cliente ${anio}`, archivo: `Analisis por cliente ${periodoLbl}`,
       hojas: [{
@@ -202,17 +212,19 @@ export default function AnalisisClientesGlobal({ inicial = null }) {
         columnas: [
           { label: 'Nº cliente', key: 'cliente', tipo: 'texto', ancho: 10 }, { label: 'Cliente', key: 'nombre', tipo: 'texto', ancho: 34 }, { label: 'Canal', key: 'canal', tipo: 'texto', ancho: 16 },
           { label: 'Propio', key: 'propioTxt', tipo: 'texto', ancho: 8 }, { label: 'Compra ocasional', key: 'ocasTxt', tipo: 'texto', ancho: 10 },
-          { label: 'Fact. bruta', key: 'fact_bruta', tipo: 'moneda', ancho: 15 }, { label: 'Devoluciones', key: 'devoluciones', tipo: 'moneda', ancho: 14 }, { label: 'Notas de crédito', key: 'rmas', tipo: 'moneda', ancho: 14 },
-          { label: 'Bonificaciones', key: 'bonificaciones', tipo: 'moneda', ancho: 14 }, { label: 'Venta neta', key: 'venta_neta', tipo: 'moneda', ancho: 15 }, { label: 'Fact. neta (antes de NC y bonif.)', key: 'fact_neta', tipo: 'moneda', ancho: 18 },
-          { label: 'Piezas', key: 'piezas', tipo: 'numero', ancho: 10 }, { label: `Venta neta ${anio - 1}`, key: 'prevVn', tipo: 'moneda', ancho: 15 }, { label: 'Δ YoY', key: 'yoy', tipo: 'pct', ancho: 9 },
-          { label: 'Cuota del periodo', key: 'cuota', tipo: 'moneda', ancho: 15 }, { label: '% de cuota (venta neta)', key: 'pctCuota', tipo: 'pct', ancho: 12 },
+          // En orden de lectura: bruta − devoluciones = FACTURACIÓN (la de la página de cada cliente) − NC − bonificaciones = venta neta.
+          { label: 'Fact. bruta', key: 'fact_bruta', tipo: 'moneda', ancho: 15 }, { label: 'Devoluciones', key: 'devoluciones', tipo: 'moneda', ancho: 14 }, { label: 'Facturación (Fact Neta)', key: 'fact_neta', tipo: 'moneda', ancho: 18 },
+          { label: 'Notas de crédito', key: 'rmas', tipo: 'moneda', ancho: 14 }, { label: 'Bonificaciones', key: 'bonificaciones', tipo: 'moneda', ancho: 14 }, { label: 'Venta neta', key: 'venta_neta', tipo: 'moneda', ancho: 15 },
+          ...(pf.conectado ? [{ label: 'Por facturar (órdenes de surtido)', key: 'porFacturar', tipo: 'moneda', ancho: 16 }] : []),
+          { label: 'Piezas', key: 'piezas', tipo: 'numero', ancho: 10 }, { label: `Facturación ${anio - 1}`, key: 'prevFn', tipo: 'moneda', ancho: 15 }, { label: 'Δ YoY', key: 'yoy', tipo: 'pct', ancho: 9 },
+          { label: 'Cuota del periodo', key: 'cuota', tipo: 'moneda', ancho: 15 }, { label: '% de cuota (facturación)', key: 'pctCuota', tipo: 'pct', ancho: 12 },
           ...(verSensible ? [{ label: 'Margen real %', key: 'margen', tipo: 'pct', ancho: 10 }, { label: 'MC % (antes de NC y bonif.)', key: 'mc', tipo: 'pct', ancho: 12 }] : []),
         ],
         filas: todos.map((c) => {
           const cuota = cuotaPeriodo(cuotas, c.cliente, anio, mesMax, modo);
-          return { ...c, propioTxt: c.propio ? 'Sí' : '', ocasTxt: c.ocasional ? 'Sí' : '', cuota, pctCuota: cuota == null ? null : alcanceCuota(c.fact_neta, cuota) };
+          return { ...c, propioTxt: c.propio ? 'Sí' : '', ocasTxt: c.ocasional ? 'Sí' : '', cuota, pctCuota: cuota == null ? null : alcanceCuota(c.fact_neta, cuota), porFacturar: pf.conectado ? (pf.porCliente.get(String(c.cliente))?.monto || 0) : null };
         }),
-        totales: { nombre: 'TOTAL', cuota: totales.cuota, pctCuota: totales.pctCuota, fact_bruta: totales.fact_bruta, devoluciones: totales.devoluciones, rmas: totales.rmas, bonificaciones: totales.bonificaciones, fact_neta: totales.fact_neta, venta_neta: totales.venta_neta, piezas: totales.piezas, prevVn: totales.prevVn, yoy: totales.yoy, ...(verSensible ? { margen: totales.margen, mc: totales.mc } : {}) },
+        totales: { nombre: 'TOTAL', cuota: totales.cuota, pctCuota: totales.pctCuota, fact_bruta: totales.fact_bruta, devoluciones: totales.devoluciones, rmas: totales.rmas, bonificaciones: totales.bonificaciones, fact_neta: totales.fact_neta, venta_neta: totales.venta_neta, piezas: totales.piezas, prevFn: totales.prevFn, porFacturar: totales.porFacturar, yoy: totales.yoy, ...(verSensible ? { margen: totales.margen, mc: totales.mc } : {}) },
       }],
     };
   };
@@ -237,11 +249,11 @@ export default function AnalisisClientesGlobal({ inicial = null }) {
       </div>
 
       <Hero eyebrow={`Dirección Comercial · Análisis por cliente · ${periodoLbl}`} dot={false}
-        titulo={`${money(modo === 'mes' ? global.mes.venta_neta : global.ytd.venta_neta)} de venta neta en ${int(agg.clientes.filter((c) => c.cur.fact_neta > 0).length)} clientes.`}
+        titulo={`${money(modo === 'mes' ? global.mes.fact_neta : global.ytd.fact_neta)} facturados a ${int(agg.clientes.filter((c) => c.cur.fact_neta > 0).length)} clientes${pf.conectado && anio === new Date().getFullYear() ? ` · ${money(pf.total.monto)} por facturar` : ''}.`}
         sub={`Los 10 primeros concentran el ${pct(agg.concentracion10, 0)} · ${int(agg.clientes.filter((c) => c.ocasional).length)} clientes de compra ocasional (< ${OCASIONAL.MIN_MESES} meses con compra en ${OCASIONAL.VENTANA} o < ${(OCASIONAL.PCT_MIN * 100).toFixed(1)} % del YTD) van agrupados en "Otros".`}
         stats={[
-          { k: `Venta neta ${mesLbl}`, medida: tooltip('venta_neta', mesLbl), monto: global.mes.venta_neta, sub: global.yoyMes != null ? `${signo(global.yoyMes)} vs ${anio - 1}` : `sin ${anio - 1}` },
-          { k: `YTD ${anio}`, medida: tooltip('venta_neta', `YTD ${anio}`), monto: global.ytd.venta_neta, sub: global.yoyYtd != null ? `${signo(global.yoyYtd)} vs ${anio - 1}` : `sin ${anio - 1}` },
+          { k: `Facturación ${mesLbl}`, medida: tooltip('fact_neta', mesLbl), monto: global.mes.fact_neta, sub: global.yoyMes != null ? `${signo(global.yoyMes)} vs ${anio - 1}` : `sin ${anio - 1}` },
+          { k: `YTD ${anio}`, medida: tooltip('fact_neta', `YTD ${anio}`), monto: global.ytd.fact_neta, sub: global.yoyYtd != null ? `${signo(global.yoyYtd)} vs ${anio - 1}` : `sin ${anio - 1}` },
           { k: `Clientes activos ${mesLbl}`, v: int(agg.activosMes), sub: `de ${int(agg.clientes.length)} en el año` },
           { k: 'Clientes en cuota', v: `${int(totales.clientesEnCuota)} de ${int(totales.clientesConCuota)}`,
             sub: totales.pctCuota == null ? 'sin cuota cargada' : `${pct(totales.pctCuota, 0)} de su cuota · ${periodoLbl}` },
@@ -249,10 +261,10 @@ export default function AnalisisClientesGlobal({ inicial = null }) {
 
       {/* Seis tarjetas: en una fila si caben a 210 px (contenido ≥ 1300 px); si no, tres por fila (antes 5 + 1 huérfana en la laptop). */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(max(210px, min(calc(33.33% - 6px), calc((1300px - 100%) * 999))), 1fr))', gap: 8 }}>
-        <KpiCard medida={tooltip('venta_neta')} eyebrow={`Venta neta · ${mesLbl} ${anio}`} badge={global.yoyMes != null ? { l: `${signo(global.yoyMes)} YoY`, tone: toneDe(global.yoyMes) } : undefined}
-          monto={global.mes.venta_neta} bigSmall={<>vs <Monto v={global.mesPrev.venta_neta} chico /></>} sub={<>{mesLbl} {anio - 1} · antes de NC y bonif. <Monto v={global.mes.fact_neta} /></>} />
-        <KpiCard medida={tooltip('venta_neta', 'YTD')} eyebrow={`Venta neta · YTD ene–${mesLbl.toLowerCase()}`} badge={global.yoyYtd != null ? { l: `${signo(global.yoyYtd)} YoY`, tone: toneDe(global.yoyYtd) } : undefined}
-          monto={global.ytd.venta_neta} bigSmall={<>vs <Monto v={global.ytdPrev.venta_neta} chico /></>} sub={<>mismo periodo {anio - 1} · antes de NC y bonif. <Monto v={global.ytd.fact_neta} /></>} />
+        <KpiCard medida={tooltip('fact_neta')} eyebrow={`Facturación · ${mesLbl} ${anio}`} badge={global.yoyMes != null ? { l: `${signo(global.yoyMes)} YoY`, tone: toneDe(global.yoyMes) } : undefined}
+          monto={global.mes.fact_neta} bigSmall={<>vs <Monto v={global.mesPrev.fact_neta} chico /></>} sub={<>{mesLbl} {anio - 1} · venta neta (tras NC y bonif.) <Monto v={global.mes.venta_neta} /></>} />
+        <KpiCard medida={tooltip('fact_neta', 'YTD')} eyebrow={`Facturación · YTD ene–${mesLbl.toLowerCase()}`} badge={global.yoyYtd != null ? { l: `${signo(global.yoyYtd)} YoY`, tone: toneDe(global.yoyYtd) } : undefined}
+          monto={global.ytd.fact_neta} bigSmall={<>vs <Monto v={global.ytdPrev.fact_neta} chico /></>} sub={<>mismo periodo {anio - 1} · venta neta (tras NC y bonif.) <Monto v={global.ytd.venta_neta} /></>} />
         <KpiCard medida={`${tooltip('devoluciones')} · ${tooltip('rmas')} · ${tooltip('bonificaciones')}`} eyebrow={`Dev + RMA's + bonif · ${mesLbl}`} badge={global.ajustesMes != null && global.ajustesMesPrev != null ? { l: `${signo(global.ajustesMes - global.ajustesMesPrev)} pp`, tone: global.ajustesMes - global.ajustesMesPrev <= 0 ? 'green' : 'red' } : undefined}
           big={pct(global.ajustesMes)} bigSmall="de la fact. bruta" bigColor={global.ajustesMes > 5 ? theme.red : undefined}
           sub={<>dev <Monto v={global.mes.devoluciones} /> · NC <Monto v={global.mes.rmas} /> · bonif <Monto v={global.mes.bonificaciones} /></>} />
@@ -281,6 +293,7 @@ export default function AnalisisClientesGlobal({ inicial = null }) {
         <span style={{ fontSize: 10.5, color: theme.textMuted, ...mono }}>{filas.length - (ocasionales.length ? 1 : 0)} recurrentes · {ocasionales.length} ocasionales</span>
       </div>
 
+      <div ref={refTabla} style={{ minWidth: 0 }}>
       <TablaCompacta columnas={columnas} filas={filas} rowKey={(r) => r.cliente} orden={orden} onSort={onSort} totales={totalesFila} maxHeight="max(640px, calc(100dvh - 440px))" dividir={false}
         vacio="Ningún cliente coincide con el filtro."
         onRowClick={(r) => setAbierto((k) => (k === r.cliente ? null : r.cliente))}
@@ -288,13 +301,13 @@ export default function AnalisisClientesGlobal({ inicial = null }) {
         renderExpandido={(r) => (r.esGrupo
           ? (
             <div style={{ padding: 10, background: theme.mode === 'dark' ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.015)' }}>
-              <div style={{ fontSize: 10.5, color: theme.textMuted, marginBottom: 6 }}>Clientes de compra ocasional en el filtro actual · ordenados por venta neta del periodo.</div>
-              <TablaCompacta dense maxHeight={320} rowKey={(h) => h.cliente} filas={[...r.hijos].sort((a, b) => b.venta_neta - a.venta_neta)}
+              <div style={{ fontSize: 10.5, color: theme.textMuted, marginBottom: 6 }}>Clientes de compra ocasional en el filtro actual · ordenados por facturación del periodo.</div>
+              <TablaCompacta dense maxHeight={320} rowKey={(h) => h.cliente} filas={[...r.hijos].sort((a, b) => b.fact_neta - a.fact_neta)}
                 columnas={[
                   { key: 'cliente', label: 'Nº', align: 'left', width: 70, mono: true },
                   { key: 'nombre', label: 'Cliente', align: 'left', maxWidth: 260 },
                   { key: 'canal', label: 'Canal', align: 'left', width: 90, render: (h) => <Pill tone={toneCanal(h.canal)} size="xs">{labelCanal(h.canal)}</Pill> },
-                  { key: 'venta_neta', label: 'Venta neta', render: (h) => moneyFull(h.venta_neta) },
+                  { key: 'fact_neta', label: 'Facturación', render: (h) => moneyFull(h.fact_neta) },
                   { key: 'piezas', label: 'Piezas', render: (h) => int(h.piezas) },
                   { key: 'mesesCompra12', label: 'Meses c/compra (12)', width: 110 },
                   { key: 'ultima', label: 'Última compra', width: 90, render: (h) => (h.ultimaCompra ? `${MESES[h.ultimaCompra.mes - 1]} ${h.ultimaCompra.anio}` : '—') },
@@ -304,6 +317,7 @@ export default function AnalisisClientesGlobal({ inicial = null }) {
           )
           : <DrillCliente cliente={r} anio={anio} mesMax={mesMax} modo={modo} verSensible={verSensible} alertas={alertas} vista="preview" cuotas={cuotas} onAbrir={(c) => setPaginaCliente(c.cliente)} />
         )} />
+      </div>
 
     </div>
   );

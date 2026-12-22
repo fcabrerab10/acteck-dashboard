@@ -212,6 +212,31 @@ export function cuotasDesdeBP(rows, ctx) {
   return out;
 }
 
+// ── Vw_TablaH_OrdenSurtidoOS → erp_ordenes_surtido (foto de lo que está por facturar) ──
+// Medida del director: Pendiente x Facturar = SUM(Vw_TablaH_OrdenSurtidoOS[MontoVentaPesos]).
+// No se conoce de antemano el nombre exacto de todas las columnas: se toman las de la familia TablaH (las de
+// Ventas) con sus variantes y se guarda además el renglón tal cual en `crudo`. Ningún renglón se descarta.
+// Las fechas del ERP llegan en hora local (useUTC=false): en `crudo` se guardan como texto local, sin pasar a UTC.
+const dos = (n) => String(n).padStart(2, '0');
+const fechaCruda = (v) => (Number.isNaN(v.getTime()) ? null : `${isoDate(v)} ${dos(v.getHours())}:${dos(v.getMinutes())}:${dos(v.getSeconds())}`);
+const valorCrudo = (v) => (v == null ? null : v instanceof Date ? fechaCruda(v) : typeof v === 'bigint' ? String(v) : Buffer.isBuffer(v) ? null : v);
+export function ordenSurtido(row) {
+  const g = rowAccessor(row);
+  const clienteNombre = txt(g('ClienteNombre', 'NombreCliente', 'Nombre')), canal = txt(g('Canal'));
+  const crudo = {}; for (const k of Object.keys(row)) crudo[k] = valorCrudo(row[k]);
+  return {
+    folio: txt(g('Folio', 'MovID', 'OrdenSurtido', 'OS')), referencia: txt(g('Referencia')),
+    cliente: txt(g('Cliente')), cliente_nombre: clienteNombre, cliente_key: mapearCliente(clienteNombre) || slugCanal(canal) || 'otros',
+    canal, vendedor: txt(g('Vendedor')), almacen: int(g('Almacen')),
+    articulo: txt(g('Articulo')), descripcion: txt(g('Descripcion1', 'Descripcion')), rama: txt(g('Rama')),
+    fecha: isoDate(g('periodo', 'FechaEmision', 'Fecha')),
+    unidades: num(g('Unidades')) ?? num(g('Piezas', 'Cantidad', 'CantidadPendiente')),
+    monto_venta_pesos: num(g('MontoVentaPesos', 'MontoVenta', 'Importe')),
+    estatus: txt(g('estatusventa', 'Estatus', 'Situacion')),
+    crudo,
+  };
+}
+
 // ── Vista de Sell Out General → sellout_general (upsert por id) ─────────────
 const MAYORISTAS = {
   183:'CT INTERNACIONAL', 417:'CVA', 335:'GRUPO UNIDADES DE COMPUTO', 683:'INGRAM MICRO', 1145:'ARROBA COMPUTERS',

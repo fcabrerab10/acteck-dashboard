@@ -30,11 +30,14 @@ test('el margen real va sobre la venta neta y queda abajo del % MC', () => {
   assert.equal(margenDe(null), null);
 });
 
-test('el YoY de la fila compara venta neta contra venta neta', () => {
+// 2026-12-22 (Fernando: «que cuadre con la pestaña de mis clientes propios»): la cifra principal de la tabla es lo
+// FACTURADO (Fact Neta), la misma de la página de cada cliente; la venta neta queda como columna de apoyo.
+test('el YoY de la fila compara lo facturado contra lo facturado', () => {
   const { clientes } = agregarClientes(rows, 2026, 2, 'ytd');
   const r = aplanar(clientes[0]);
+  assert.equal(r.prevFn, 99_000_000);
   assert.equal(r.prevVn, 90_000_000);
-  assert.equal(r.yoy.toFixed(1), ((115_272_101 - 90_000_000) / 90_000_000 * 100).toFixed(1));
+  assert.equal(r.yoy.toFixed(1), ((133_386_732 - 99_000_000) / 99_000_000 * 100).toFixed(1));
 });
 
 test('«Otros» y la serie de 12 meses también traen venta neta', () => {

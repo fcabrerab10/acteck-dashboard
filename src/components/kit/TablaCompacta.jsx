@@ -101,6 +101,9 @@ export default function TablaCompacta({ columnas: columnasTodas, filas, rowKey =
       const maxTexto = Math.max(0, ...columnasTodas.map((c) => Number(c.maxWidth) || 0));
       if (maxTexto > 0) {
         const t = topeRef.current;
+        // Cambió el número de columnas (una que llega con los datos, otra que se quita): el recorte se mide de nuevo.
+        // Sin esto el texto se quedaba con el recorte de la tabla más ancha aunque ahora sobrara lugar.
+        if (t.n !== columnasTodas.length) { t.n = columnasTodas.length; if (t.tope != null) { t.tope = null; setTope(null); return; } }
         if (Math.abs(w - t.w) > 8) { t.w = w; if (t.tope != null) { t.tope = null; setTope(null); return; } }
         const exceso = el.scrollWidth - w;
         if (exceso > 6) {

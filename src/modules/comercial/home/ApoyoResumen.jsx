@@ -6,6 +6,7 @@ import { ChevronRight } from 'lucide-react';
 import { useTheme } from '../../../lib/themeContext';
 import { TYPO } from '../../../lib/themeTokens';
 import { usePerfil } from '../../../lib/perfilContext';
+import { esInterno } from '../../../lib/permisos';
 import { RELLENO } from '../../../components/kit/EstiloV5';
 import { MontoAuto } from '../../../components/kit/Monto';
 import { compacto } from '../../../lib/format.js';
@@ -13,7 +14,7 @@ import { useApoyoComercial } from '../sellin/datos';
 import { apoyoPorTipo } from './apoyoTipos';
 
 const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-export const esInterno = (perfil) => !!perfil && (perfil.es_super_admin === true || (perfil.tipo || 'interno') !== 'externo');
+export { esInterno };
 
 function MesAMes({ meses, mesMax, color, theme }) {
   const max = Math.max(...meses.map((v) => Math.abs(v)), 1);

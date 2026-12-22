@@ -52,7 +52,7 @@ Cada cifra visible lleva su nombre oficial en el `title=` vía `tooltip('clave')
 | **Utilidad Promedio** | `DIVIDE([Utilidad Comercial],[Piezas Venta Neta],0)` | `utilidad_promedio` | 🆕 |
 | **CV Ultimos 3 Meses** | `[Costo Venta Neta]` de −1, −2, −3 (DATEADD) | ventana `ROWS 3 PRECEDING AND 1 PRECEDING` | ✅ global · 🆕 por cliente y canal |
 | **YTD Costo de Venta** | `TOTALYTD([Costo Venta Neta])` | `SUM(...) OVER (PARTITION BY anio ORDER BY mes)` | ✅ global · 🆕 por cliente y canal |
-| **Pendiente x Facturar** | `SUM(OrdenSurtidoOS[MontoVentaPesos])` | — | ❌ **no tenemos** `OrdenSurtidoOS`. Falta cargar esa vista del ERP por el puente. |
+| **Pendiente x Facturar** | `SUM(OrdenSurtidoOS[MontoVentaPesos])` | `v_pendiente_facturar_cliente.monto` (foto de `erp_ordenes_surtido`, la corrida que marca `erp_ordenes_surtido_corte`) | 🆕 2026-12-22 · cableado de punta a punta; **falta encenderlo en la Mac mini** (`ERP_VIEW_SURTIDO=Vw_TablaH_OrdenSurtidoOS` en `bridge/credenciales.env`). Sin foto la pantalla pinta «—», nunca $0. |
 | **Sell Out** | `SUM(sellout[importe])` | `sellout_general.importe` | ⚠️ **difiere** (ver §6.5) |
 
 `DIVIDE(x, y, 0)` de DAX devuelve el alternativo cuando el denominador es 0. Nuestro `divide()` de `medidas.js` devuelve **`null` por defecto** (para pintar `—` y no un 0 engañoso); el `0` del director se pide explícitamente con el tercer argumento.
@@ -127,7 +127,7 @@ Trece slugs no son una de las 17 cuentas de Sell Out y sólo salen en Análisis 
 | Medida | DAX | Nuestro | Estado |
 |---|---|---|---|
 | **Sell Out** | `SUM(sellout[importe])` | `sellout_general.importe` (agregados en `v_vision_sellout_*`) | ⚠️ ver §6.5 |
-| **Pendiente x Facturar** | `SUM(OrdenSurtidoOS[MontoVentaPesos])` | — | ❌ falta la fuente |
+| **Pendiente x Facturar** | `SUM(OrdenSurtidoOS[MontoVentaPesos])` | `v_pendiente_facturar_cliente` | 🆕 falta encender la fuente en la Mac mini (`ERP_VIEW_SURTIDO`) |
 
 ---
 

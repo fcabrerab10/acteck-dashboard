@@ -2,6 +2,7 @@
 // mes, el sell out, el inventario y el margen»; «una gráfica lineal con sell in y sell out cruzado junto con inventario»;
 // «una tabla con los productos, qué piezas se le han vendido en qué mes, cuánto inventario tiene, y el sell out… todo en
 // una misma tarjeta, con renglones muy apretados».
+import { medidasDesglose } from '../sellin/desglose.js';
 import { MESES, N, idxMes, cuotaPeriodo, alcanceCuota, margenDe } from './calc.js';
 import { esSkuProducto } from '../../../lib/sku.js';
 
@@ -9,12 +10,12 @@ import { esSkuProducto } from '../../../lib/sku.js';
 export const categoriaDe = (txt) => { const t = String(txt || '').trim().toLowerCase(); return t ? t[0].toUpperCase() + t.slice(1) : ''; };
 
 /** Las siete cifras del mini drill y de la cabecera de la página. Lo que falta queda en null (se pinta «—»). */
-export function cifrasCliente({ cliente, anio, mesMax, cuotas = null, mensualSO = [], cuenta = null }) {
+export function cifrasCliente({ cliente, anio, mesMax, cuotas = null, mensualSO = [], cuenta = null, pendiente }) {
   const k = idxMes(anio, mesMax);
   const mes = cliente.mensual?.get?.(k) || null, prev = cliente.mensual?.get?.(k - 1) || null;
   const mesPrev = ((mesMax + 10) % 12) + 1;
   const cuotaMes = cuotaPeriodo(cuotas, cliente.cliente, anio, mesMax, 'mes');
-  const ventaMes = mes ? N(mes.venta_neta) : 0;
+  const ventaMes = mes ? N(mes.fact_neta) : 0;   // lo facturado: la misma cifra de la página del cliente propio y de la cuota
   // Sell out: último mes con venta de la cuenta (≤ mes elegido); el día 1 el mes en curso sale en $0.
   const filas = cuenta ? mensualSO.filter((r) => r.cuenta === cuenta) : [];
   const so = filas.filter((r) => N(r.anio) === anio && N(r.mes) <= mesMax && N(r.importe) > 0).sort((a, b) => N(b.mes) - N(a.mes))[0] || null;
@@ -25,9 +26,11 @@ export function cifrasCliente({ cliente, anio, mesMax, cuotas = null, mensualSO 
     inv = { piezas: N(so.inv_piezas), valor: so.inv_valor == null ? null : N(so.inv_valor), semanas: pz3 > 0 && N(so.inv_piezas) > 0 ? N(so.inv_piezas) / (pz3 / 13) : null };
   }
   return {
-    mesPrev: { etiqueta: MESES[mesPrev - 1], monto: prev ? N(prev.venta_neta) : 0 },
+    mesPrev: { etiqueta: MESES[mesPrev - 1], monto: prev ? N(prev.fact_neta) : 0 },
     mes: { etiqueta: MESES[mesMax - 1], monto: ventaMes },
-    anio: { monto: N(cliente.ytd?.venta_neta), prev: N(cliente.ytdPrev?.venta_neta) },
+    anio: { monto: N(cliente.ytd?.fact_neta), prev: N(cliente.ytdPrev?.fact_neta) },
+    desglose: { mes: medidasDesglose(mes), anio: medidasDesglose(cliente.ytd) },
+    porFacturar: pendiente,   // órdenes de surtido abiertas: undefined = no se pidió · null = sin conectar · { monto, ordenes }   // de lo facturado a la venta neta (cara de atrás)
     cuota: { monto: cuotaMes, pct: cuotaMes == null ? null : alcanceCuota(mes ? N(mes.fact_neta) : 0, cuotaMes) },
     sellOut: so ? { etiqueta: MESES[N(so.mes) - 1], monto: N(so.importe), soSi: N(so.sell_in) > 0 ? N(so.importe) / N(so.sell_in) : null } : null,
     reporta: !!cuenta,

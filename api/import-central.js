@@ -44,6 +44,8 @@ const ALLOWED = {
   estados_resultados:    'razon_social,anio,mes,cuenta_norm',
   libro_financiero:      'anio,mes,hoja,clave,columna',   // libro mensual de los consultores (2026-11-09)
   compras_oc:            'movid,articulo',
+  erp_ordenes_surtido:        'corrida,linea',   // foto de las órdenes de surtido abiertas (pendiente por facturar, 2026-12-22)
+  erp_ordenes_surtido_corte:  'id',
   promos_temporada:      'sku,anio,mes,campania',
   sellout_general:       'id',
   cuotas_mensuales:      'cliente,mes,anio',

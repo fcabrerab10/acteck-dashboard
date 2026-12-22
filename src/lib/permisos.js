@@ -271,3 +271,9 @@ export const ROLES_UI = [
   { value: "cliente",     label: "Cliente",       desc: "Solo ve su cliente, read-only",        color: "green"  },
   { value: "viewer",      label: "Viewer",        desc: "Solo lectura",                         color: "gray"   },
 ];
+
+/**
+ * Usuario de la casa (no un cliente con usuario). Lo que es sólo nuestro —apoyo comercial, el desglose de lo
+ * facturado a la venta neta— ni se pinta ni se pide sin esto.
+ */
+export const esInterno = (perfil) => !!perfil && (perfil.es_super_admin === true || (perfil.tipo || 'interno') !== 'externo');

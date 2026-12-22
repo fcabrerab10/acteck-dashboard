@@ -185,6 +185,24 @@
       "bloque": "Cabecera común con color por sección",
       "falta": "movil",
       "estado": "hecho · 4.2.0"
+    },
+    {
+      "pantalla": "Pagos",
+      "bloque": "Vista «Todos»: una sola tabla del año de los tres clientes (abiertos · pagados con folio)",
+      "falta": "movil",
+      "estado": "pendiente"
+    },
+    {
+      "pantalla": "Sell in del cliente propio y página del cliente (Análisis)",
+      "bloque": "Tarjeta reversible: atrás la venta neta con su desglose (bruta · devoluciones · facturación · notas de crédito · bonificaciones) y lo pendiente por facturar",
+      "falta": "movil",
+      "estado": "pendiente"
+    },
+    {
+      "pantalla": "Análisis por cliente",
+      "bloque": "Columnas «Venta neta» y «Por facturar» (órdenes de surtido abiertas) junto a la facturación",
+      "falta": "movil",
+      "estado": "pendiente"
     }
   ],
   "importsModulesAMovil": [

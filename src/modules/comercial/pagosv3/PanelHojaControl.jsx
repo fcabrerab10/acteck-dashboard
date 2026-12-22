@@ -81,7 +81,7 @@ function Cuadro({ t, sub, children }) {
 }
 
 /** Vista pura (SSR). hojas = filas de pagos_hoja_control. */
-export function HojaControlVista({ hojas = [], cliente, onCliente, movil = false, anioInicial = null }) {
+export function HojaControlVista({ hojas = [], cliente, onCliente, movil = false, anioInicial = null, embebido = false }) {
   const { theme } = useTheme();
   const aniosDe = (c) => hojas.filter((h) => h.cliente === c).map((h) => h.anio).sort((a, b) => b - a);
   const conHoja = CLIENTES.filter((c) => aniosDe(c).length);
@@ -98,7 +98,7 @@ export function HojaControlVista({ hojas = [], cliente, onCliente, movil = false
   const num = { fontFamily: TYPO.fontRounded || TYPO.fontDisplay, fontWeight: 700, fontVariantNumeric: 'tabular-nums' };
 
   return (
-    <div style={{ margin: movil ? '0 8px' : 0, padding: movil ? 10 : 16, borderRadius: movil ? 24 : 28, background: theme.surface, color: theme.text, fontFamily: TYPO.fontText, display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div style={{ margin: movil ? '0 8px' : 0, padding: embebido ? 0 : movil ? 10 : 16, borderRadius: movil ? 24 : 28, background: embebido ? 'transparent' : theme.surface, color: theme.text, fontFamily: TYPO.fontText, display: 'flex', flexDirection: 'column', gap: 12 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
         <span style={{ fontFamily: TYPO.fontDisplay, fontSize: 16, fontWeight: 600 }}>Hoja de control {anio}</span>
         <Segmented size="sm" value={String(anio)} onChange={(v) => setAnio(Number(v))} options={anios.map((a) => ({ id: String(a), label: String(a) }))} />
@@ -150,10 +150,10 @@ export function HojaControlVista({ hojas = [], cliente, onCliente, movil = false
   );
 }
 
-export default function PanelHojaControl({ cliente, onCliente, movil = false }) {
+export default function PanelHojaControl({ cliente, onCliente, movil = false, embebido = false }) {
   const { data, isLoading, error } = useHojasControl();
   const { theme } = useTheme();
   if (isLoading) return <Cargando minHeight={220} />;
   if (error) return <div style={{ padding: 16, fontSize: 12, color: theme.red || '#FF3B30' }}>No se pudo leer la hoja de control: {String(error.message || error)}</div>;
-  return <HojaControlVista hojas={data || []} cliente={cliente} onCliente={onCliente} movil={movil} />;
+  return <HojaControlVista hojas={data || []} cliente={cliente} onCliente={onCliente} movil={movil} embebido={embebido} />;
 }
