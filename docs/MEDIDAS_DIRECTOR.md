@@ -39,7 +39,7 @@ Cada cifra visible lleva su nombre oficial en el `title=` vía `tooltip('clave')
 | **Contribucion** | `[Fact Neta] − [Costo Fact Neta]` | `contribucion` | ✅ |
 | **Contribucion Bruta** | `[Fact Bruta] − [Costo Fact Bruta]` | `contribucion_bruta` | ✅ |
 | **Utilidad Comercial** | `[Venta Neta] − [Costo Venta Neta]` | `utilidad_comercial` | ✅ |
-| **Piezas Venta Neta** | `SUM(Ventas[Unidades])` | `SUM(COALESCE(unidades, piezas, 0))` | ✅ (ver §6.4) |
+| **Piezas Venta Neta** | `SUM(Ventas[Unidades])` | `SUM(erp_piezas_netas(movimiento_venta, unidades, piezas))` = facturadas − devueltas, sin bonificaciones | ✅ regla del dashboard desde 2026-12-22 (ver §6.4) |
 | **Perdida x Devoluciones** | `[Devoluciones] − [Costo Devoluciones]` | `perdida_devoluciones` | 🆕 **añadida** |
 | **Perdida x RMA's** | `[RMA's] − [Costo RMA's]` | `perdida_rmas` | 🆕 **añadida** |
 | **% MC** | `[Contribucion] / [Fact Neta]` | `pct_mc` | ✅ |
@@ -211,9 +211,30 @@ El director tiene las dos medidas. `[Inv Total (Inv+OC)]` usa **TC 17**; `[Costo
 
 `compras_oc.costo_usd` es **unitario**. Usamos `costo_usd × cantidad_pendiente` de las OC con `estatus = 'PENDIENTE'` = **9,395,132 USD** ⇒ $159.7 M a TC 17. Eso hace `Inv Total` = $303 M y `Dias de Inv Total` = **298 días**, que suena alto. ¿El `Vw_TablaH_Compras` del director trae sólo lo pendiente, o el total ordenado del año?
 
-### 6.4 — Piezas: 107,854 vs 107,726 en agosto
+### 6.4 — Piezas: una sola regla (resuelto 2026-12-22)
 
-`[Piezas Venta Neta]` = `SUM(Unidades)` **sin filtro de movimiento**, así que incluye las unidades de las bonificaciones (128 pzs en agosto). `facturacion_clientes.piezas` y `v_vision_factura_dimension_mes.piezas` sí excluyen las bonificaciones. Diferencia del 0.1 %. ¿Se deja así (cada una con su etiqueta) o se unifica?
+**Decisión de Fernando: piezas = facturadas − devueltas, sin bonificaciones**, en todo el dashboard. Función única
+`erp_piezas_netas(movimiento_venta, unidades, piezas)` (migración `20261222_piezas_netas.sql`): `Factura` y
+`Factura Com.Ext33` suman, `Devolucion Venta` (devolución o nota de crédito) resta el valor absoluto y cualquier otro
+movimiento (`Bonificacion Venta`) vale 0. La usan las vistas materializadas de medidas, `v_erp_medidas`,
+`v_sellin_global_sku_mes_erp`, `v_erp_ventas_buscar`, `v_pcs_ventas` y `refresh_facturacion_clientes()`.
+
+Por qué no basta el `SUM(Unidades)` literal: el signo de las devoluciones cambia con la carga.
+
+| Periodo de `erp_ventas` | `unidades` en una devolución | `piezas` | El `SUM` literal |
+|---|---|---|---|
+| 2025 (archivo del 2026-09-09) | negativa | positiva | ya resta las devoluciones (es neto) |
+| ene–jul 2026 | vacía | positiva | las SUMA (cae a `piezas`) |
+| ago 2026 en adelante (puente) | positiva: la vista del ERP manda `Unidades` vacía y el puente la rellena con `Piezas` | positiva | las SUMA |
+
+2025 es el único periodo donde llegó la columna `Unidades` real (106,836 renglones iguales a `Piezas` y 5,943 con el
+signo contrario, exactamente las devoluciones): en el modelo del director la devolución resta, así que su
+`[Piezas Venta Neta]` es neta de devoluciones; nosotros llegamos a lo mismo con el valor absoluto. La única diferencia que queda contra su medida son
+los documentos de bonificación: él cuenta 1 pieza por documento (≈ 100–130 al mes) y el dashboard no.
+
+Efecto: 2026 pasó de 1,552,150 a 1,472,450 pz (39,204 devueltas dejaron de sumar y ahora restan; 1,292 documentos de
+bonificación dejaron de contar) y 2025 de 1,217,789 a 1,216,355. El dinero no cambió. Análisis por cliente y la página
+del cliente propio dan ya las mismas piezas (2026: Dicotech 50,891 · Digitalife 37,915 · PCEL 46,516).
 
 ### 6.5 — Sell Out: `[Sell Out]` del director no es comparable con el nuestro
 

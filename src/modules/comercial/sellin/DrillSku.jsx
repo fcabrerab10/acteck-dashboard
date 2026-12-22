@@ -20,6 +20,8 @@ import { marcaDeSku, normalizarMarca, toneMarca } from '../../../lib/marcas';
 import { tonoCobertura, etiquetaCobertura } from '../inventario/constantes';
 import { MESES, N, fmtInt, fmtMoneyShort, fmtPct, pctDelta, capitalizar, canalLabel, canalTone, roadmapTone, ultimosMeses, mesesCerrados } from './textos';
 const fmtPz = (n) => Math.round(Math.abs(Number(n) || 0)).toLocaleString('es-MX');
+// Las piezas netas de un mes pueden ser negativas (un mes con más devolución que factura): conservan su signo.
+const fmtPzNeto = (n) => Math.round(Number(n) || 0).toLocaleString('es-MX').replace('-', '−');
 
 function useDrillSku(sku) {
   return useQuery({
@@ -246,11 +248,17 @@ export default function DrillSku({ sku, info = {}, anio, anioPrev, mesActual, se
       </div>
 
       {/* Devoluciones · notas de crédito · bonificaciones por mes (ERP) */}
-      <Panel titulo={`Devoluciones · Notas de crédito ${anio}`} meta="piezas" padding="0" plegable abiertoInicial={false}>
+      <Panel titulo={`Devoluciones · Notas de crédito ${anio}`} meta="piezas · netas = facturadas − devueltas" padding="0" plegable abiertoInicial={false}>
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 0 }}>
             <thead><tr><th style={{ ...th, textAlign: 'left' }}>Concepto</th>{MESES.map((m) => <th key={m} style={th}>{m}</th>)}<th style={th}>Total</th></tr></thead>
             <tbody>
+              {/* Piezas netas = facturadas − devoluciones − notas de crédito (regla única desde 2026-12-22; la bonificación no mueve piezas). */}
+              <tr>
+                <td style={{ ...td, textAlign: 'left', fontFamily: TYPO.fontText, fontWeight: 500 }}>Facturadas</td>
+                {calc.erpMes.map((x, i) => { const f = x.pz + x.devPz + x.rmaPz; return <td key={i} style={{ ...td, color: f ? theme.text : (theme.textSubtle || theme.textMuted) }}>{f ? fmtPz(f) : '—'}</td>; })}
+                <td style={{ ...td, fontWeight: 700 }}>{(calc.erpTot.pz + calc.erpTot.devPz + calc.erpTot.rmaPz) ? fmtPz(calc.erpTot.pz + calc.erpTot.devPz + calc.erpTot.rmaPz) : '—'}</td>
+              </tr>
               {[['Devoluciones', 'devPz'], ['Notas de crédito', 'rmaPz']].map(([lbl, k]) => (
                 <tr key={k}>
                   <td style={{ ...td, textAlign: 'left', fontFamily: TYPO.fontText, fontWeight: 500 }}>{lbl}</td>
@@ -260,8 +268,8 @@ export default function DrillSku({ sku, info = {}, anio, anioPrev, mesActual, se
               ))}
               <tr>
                 <td style={{ ...td, textAlign: 'left', fontFamily: TYPO.fontText, color: theme.textMuted, borderBottom: 0 }}>Piezas netas</td>
-                {calc.erpMes.map((x, i) => <td key={i} style={{ ...td, color: theme.textMuted, borderBottom: 0 }}>{x.pz ? fmtPz(x.pz) : '—'}</td>)}
-                <td style={{ ...td, color: theme.textMuted, fontWeight: 600, borderBottom: 0 }} >{calc.erpTot.pz ? fmtPz(calc.erpTot.pz) : '—'}</td>
+                {calc.erpMes.map((x, i) => <td key={i} style={{ ...td, color: theme.textMuted, borderBottom: 0 }}>{x.pz ? fmtPzNeto(x.pz) : '—'}</td>)}
+                <td style={{ ...td, color: theme.textMuted, fontWeight: 600, borderBottom: 0 }} >{calc.erpTot.pz ? fmtPzNeto(calc.erpTot.pz) : '—'}</td>
               </tr>
             </tbody>
           </table>

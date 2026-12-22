@@ -55,7 +55,8 @@ export function ResultadosVentas({ filas }) {
     { key: 'articulo', label: 'SKU', align: 'left', width: 96, mono: true, sort: true },
     { key: 'descripcion', label: 'Descripción', align: 'left', maxWidth: 230, desde: 1000, render: (r) => <span title={r.descripcion}>{r.descripcion || '—'}</span> },
     { key: 'tipo', label: 'Tipo', align: 'left', width: 96, desde: 760, render: (r) => { const t = tipoDe(r); return <span style={{ color: t === 'Factura' ? theme.textMuted : theme.red }}>{t}</span>; } },
-    { key: 'piezas', label: 'Piezas', align: 'right', width: 64, sort: true, render: (r) => fmtInt(r.piezas), renderTotal: (v) => fmtInt(v) },
+    // Piezas con la regla única (erp_piezas_netas): la factura suma, la devolución resta y la bonificación no mueve piezas.
+    { key: 'piezas', label: 'Piezas', align: 'right', width: 64, sort: true, render: (r) => (N(r.piezas) ? <span style={{ color: N(r.piezas) < 0 ? theme.red : undefined }}>{fmtInt(r.piezas)}</span> : '—'), renderTotal: (v) => fmtInt(v) },
     { key: 'precio', label: 'Precio', align: 'right', width: 84, sort: true, desde: 760, render: (r) => fmtPesos(r.precio) },
     { key: 'monto', label: '$', align: 'right', width: 96, sort: true, bold: true, render: (r) => <span style={{ color: N(r.monto) < 0 ? theme.red : undefined }}>{fmtPesos(r.monto)}</span>, renderTotal: (v) => fmtPesos(v) },
   ], [theme]);

@@ -129,10 +129,27 @@ export function porEjecutivo(lista = [], mes) {
 }
 
 /**
- * Página de un distribuidor. `filas` = todas (todos los distribuidores, dos años): hacen falta las de los demás
- * para las oportunidades. `mayorista` (idcliente) filtra la tabla por SKU.
+ * Meses (1–12) que abarca el período de la página: el año al corte (`trimestre` nulo) o un trimestre (1–4), nunca más
+ * allá del mes elegido. Un trimestre que todavía no empieza queda vacío (`hasta` < `desde`).
  */
-export function armarPagina({ id, filas = [], cuotas = [], roadmap = [], mayoristas = [], distribuidores = [], anio, mes, mayorista = null }) {
+export function rangoPeriodo(mes, trimestre = null) {
+  const q = Number(trimestre) >= 1 && Number(trimestre) <= 4 ? Number(trimestre) : null;
+  if (!q) return { q: null, desde: 1, hasta: mes, vacio: false };
+  const desde = (q - 1) * 3 + 1;
+  const hasta = Math.min(q * 3, mes);
+  return { q, desde, hasta, vacio: hasta < desde };
+}
+
+/**
+ * Página de un distribuidor. `filas` = todas (todos los distribuidores, dos años): hacen falta las de los demás
+ * para las oportunidades. `mayorista` (idcliente) filtra la tabla por SKU. `trimestre` (1–4) deja las cifras, los
+ * mayoristas, las categorías, las marcas y el detalle por SKU en ese Q; sin él, es el año al mes elegido.
+ * Cada SKU trae `cal`/`calPz` (enero a diciembre del año) además de la ventana corrida de 12 meses (`m`/`pz`), que
+ * sólo sirve para «dejó de comprar».
+ */
+export function armarPagina({ id, filas = [], cuotas = [], roadmap = [], mayoristas = [], distribuidores = [], anio, mes, mayorista = null, trimestre = null }) {
+  const per = rangoPeriodo(mes, trimestre);
+  const enPer = (m) => m >= per.desde && m <= per.hasta;
   const dic = diccionario(roadmap);
   const orden = new Map((roadmap || []).map((r, i) => [String(r.sku).toUpperCase(), i]));
   const nomMay = new Map((mayoristas || []).map((m) => [m.idcliente, m.nombre]));
@@ -158,16 +175,20 @@ export function armarPagina({ id, filas = [], cuotas = [], roadmap = [], mayoris
     const enVentana = pos >= 0 && pos < 12 && (f.anio === anio ? f.mes <= mes : f.mes > mes);
     if (f.anio === anio) { act[f.mes - 1] += imp; if (esMemoria(dic, f.sku)) mem[f.mes - 1] += imp; }
     if (esDeProducto(f.sku) && enVentana) {
-      if (!sku.has(f.sku)) sku.set(f.sku, { sku: f.sku, ...metaDe(dic, f.sku), m: Array(12).fill(0), pz: Array(12).fill(0), anioImp: 0, anioPz: 0, mays: new Map(), ultima: null });
+      if (!sku.has(f.sku)) sku.set(f.sku, { sku: f.sku, ...metaDe(dic, f.sku), m: Array(12).fill(0), pz: Array(12).fill(0), cal: Array(12).fill(0), calPz: Array(12).fill(0), anioImp: 0, anioPz: 0, mays: new Map(), ultima: null });
       const s = sku.get(f.sku);
-      if (!mayorista || f.idcliente === mayorista) { s.m[pos] += imp; s.pz[pos] += pz; }
-      if (f.anio === anio) {
+      if (!mayorista || f.idcliente === mayorista) {
+        s.m[pos] += imp; s.pz[pos] += pz;
+        if (f.anio === anio) { s.cal[f.mes - 1] += imp; s.calPz[f.mes - 1] += pz; }
+      }
+      // `anioImp`/`anioPz`/`mays` = lo del período (el año al corte o el Q elegido).
+      if (f.anio === anio && enPer(f.mes)) {
         if (!mayorista || f.idcliente === mayorista) { s.anioImp += imp; s.anioPz += pz; }
         const mm = s.mays.get(f.idcliente) || { imp: 0, pz: 0 }; mm.imp += imp; mm.pz += pz; s.mays.set(f.idcliente, mm);
       }
       if (f.ultima && (!s.ultima || f.ultima > s.ultima)) s.ultima = f.ultima;
     }
-    if (f.anio !== anio || f.mes > mes) continue;
+    if (f.anio !== anio || !enPer(f.mes)) continue;
     total += imp;
     const a = may.get(f.idcliente) || { idcliente: f.idcliente, nombre: nomMay.get(f.idcliente) || `Mayorista ${f.idcliente}`, importe: 0, piezas: 0, skus: new Set() };
     a.importe += imp; a.piezas += pz; if (esDeProducto(f.sku)) a.skus.add(f.sku); may.set(f.idcliente, a);
@@ -204,15 +225,36 @@ export function armarPagina({ id, filas = [], cuotas = [], roadmap = [], mayoris
   }
   oportunidades.sort((a, b) => b.compradores - a.compradores || b.promedio - a.promedio);
 
-  const reb = rebateTrimestre({ ventas: act, cuotas: cu, mes, tramos: d.rebate });
-  const ytd = suma(act, mes), cuotaYtd = suma(cu, mes), ytdAnt = suma(ant, mes);
+  // Con un Q elegido, el rebate es el de ese Q y «el mes» es el último del Q con corte; `ytd`, `cuotaYtd`, `ytdAnt`,
+  // `pctCuota`, `yoy` y `memYtd` son del período (en el año al corte, lo mismo de siempre).
+  const mesRef = per.q && !per.vacio ? per.hasta : mes;
+  const reb = rebateTrimestre({ ventas: act, cuotas: cu, mes: per.q ? per.q * 3 : mes, tramos: d.rebate });
+  const sumaPer = (arr) => arr.slice(per.desde - 1, Math.max(per.desde - 1, per.hasta)).reduce((a, v) => a + v, 0);
+  const ytd = sumaPer(act), cuotaYtd = sumaPer(cu), ytdAnt = sumaPer(ant);
   return {
     d, meses: act, anterior: ant, cuotas: cu, ytd, ytdAnt, cuotaYtd, cuotaAnual: suma(cu, 12), pctCuota: pctDe(ytd, cuotaYtd),
-    yoy: yoyDe(ytd, ytdAnt), memYtd: suma(mem, mes), memMes: mem[mes - 1], memorias: mem, mesV: act[mes - 1], mesAnt: mes > 1 ? act[mes - 2] : ant[11],
+    yoy: yoyDe(ytd, ytdAnt), memYtd: sumaPer(mem), memMes: mem[mesRef - 1], memorias: mem, mesV: act[mesRef - 1], mesAnt: mesRef > 1 ? act[mesRef - 2] : ant[11],
     mayoristas: conPct([...may.values()]), categorias: conPct([...cat.values()]), marcas: conPct([...mar.values()]),
     skus: filasSku, oportunidades, dejaron: filasSku.filter((r) => r.dejo).length, etiquetas, rebate: reb, total,
-    skusAnio: filasSku.filter((r) => r.anioImp > 0).length,
+    skusAnio: filasSku.filter((r) => r.anioImp > 0).length, periodo: per, mesRef,
   };
+}
+
+/**
+ * Deja pasar las columnas por prioridad mientras quepan en `ancho` (px de la caja de la tabla): `pri` 0 = siempre;
+ * después, de menor a mayor, hasta la primera que ya no cabe según su ancho estimado `w`. Así una tabla con muchos
+ * meses nunca se desliza de lado: en una caja angosta se quedan los meses más recientes.
+ */
+export function columnasQueCaben(cols, ancho, holgura = 8) {
+  if (!ancho) return cols;
+  const orden = cols.map((c, i) => ({ i, pri: c.pri || 0, w: c.w || 60 })).sort((a, b) => a.pri - b.pri || a.i - b.i);
+  let acum = 0, lleno = false;
+  const fuera = new Set();
+  for (const o of orden) {
+    if (o.pri === 0) { acum += o.w; continue; }
+    if (!lleno && acum + o.w + holgura <= ancho) acum += o.w; else { lleno = true; fuera.add(o.i); }
+  }
+  return cols.filter((_, i) => !fuera.has(i));
 }
 
 /** «Hace 3 d», «hoy», «hace 2 meses». */

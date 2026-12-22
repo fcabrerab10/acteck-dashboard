@@ -176,7 +176,9 @@ export function Tabla({ columnas, filas, onFila, lote = 60, pie, vacio = 'Sin da
     const ro = new ResizeObserver(medir); ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const todas = columnas;
+  // `columnas` puede ser una función del ancho medido (la página decide qué cabe; ver `columnasQueCaben` en calculo.js).
+  const entrada = columnas;
+  const todas = useMemo(() => (typeof entrada === 'function' ? entrada(ancho) : entrada), [entrada, ancho]);
   columnas = useMemo(() => (ancho == null ? todas : todas.filter((c) => !c.desde || ancho >= c.desde)), [todas, ancho]);
   const ordenadas = useMemo(() => {
     if (!orden) return filas;
@@ -200,7 +202,7 @@ export function Tabla({ columnas, filas, onFila, lote = 60, pie, vacio = 'Sin da
             {columnas.map((c) => {
               const act = orden?.k === c.k;
               return (
-                <th key={c.k} title={c.title} onClick={c.valor ? () => tocar(c) : undefined} style={{ ...th, textAlign: c.izq ? 'left' : 'right', width: c.ancho, cursor: c.valor ? 'pointer' : 'default', color: act ? theme.accent : theme.textMuted }}>
+                <th key={c.k} title={c.title} onClick={c.valor ? () => tocar(c) : undefined} style={{ ...th, ...(c.pad != null ? { padding: `6px ${c.pad}px` } : null), textAlign: c.izq ? 'left' : 'right', width: c.ancho, cursor: c.valor ? 'pointer' : 'default', color: act ? theme.accent : theme.textMuted }}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }}>
                     {c.t}
                     {c.valor ? (act ? (orden.dir === 'asc' ? <ArrowUp size={11} /> : <ArrowDown size={11} />) : <ChevronsUpDown size={11} style={{ opacity: 0.45 }} />) : null}
@@ -218,7 +220,7 @@ export function Tabla({ columnas, filas, onFila, lote = 60, pie, vacio = 'Sin da
               <React.Fragment key={key}>
                 <tr onClick={onFila ? () => onFila(r) : undefined} className="sub-fila" style={{ cursor: onFila ? 'pointer' : 'default', background: abierta ? RELLENO : undefined }}>
                   {columnas.map((c, j) => (
-                    <td key={c.k} style={{ ...td, textAlign: c.izq ? 'left' : 'right', borderRadius: j === 0 ? '10px 0 0 10px' : j === columnas.length - 1 ? '0 10px 10px 0' : 0, maxWidth: c.max && ancho != null && ancho < 520 ? Math.min(c.max, 150) : c.max, overflow: c.max ? 'hidden' : undefined, textOverflow: c.max ? 'ellipsis' : undefined }}>{c.render ? c.render(r, { ancho }) : r[c.k]}</td>
+                    <td key={c.k} style={{ ...td, ...(c.pad != null ? { padding: `7px ${c.pad}px` } : null), ...(c.fs ? { fontSize: c.fs } : null), textAlign: c.izq ? 'left' : 'right', borderRadius: j === 0 ? '10px 0 0 10px' : j === columnas.length - 1 ? '0 10px 10px 0' : 0, maxWidth: c.max && ancho != null && ancho < 520 ? Math.min(c.max, 150) : c.max, overflow: c.max ? 'hidden' : undefined, textOverflow: c.max ? 'ellipsis' : undefined }}>{c.render ? c.render(r, { ancho }) : r[c.k]}</td>
                   ))}
                 </tr>
                 {abierta && renderExpandida ? <tr><td colSpan={columnas.length} style={{ padding: '4px 0 10px' }}>{renderExpandida(r, { ancho })}</td></tr> : null}

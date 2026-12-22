@@ -1,7 +1,7 @@
 // Submayoreo · motor puro (lista, página del distribuidor, rebate).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { armarLista, armarPagina, totales, porEjecutivo, rebateTrimestre, yoyDe } from '../src/modules/comercial/submayoreo/calculo.js';
+import { armarLista, armarPagina, totales, porEjecutivo, rebateTrimestre, yoyDe, rangoPeriodo, columnasQueCaben } from '../src/modules/comercial/submayoreo/calculo.js';
 
 const D = [{ id: 'a', nombre: 'A', ejecutivo: 'Monica', rebate: [1, 1.25, 1.5] }, { id: 'b', nombre: 'B', ejecutivo: 'Monica' }, { id: 'c', nombre: 'C', ejecutivo: 'Karen' }, { id: 'd', nombre: 'D', ejecutivo: 'Karen' }];
 const f = (distribuidor_id, idcliente, anio, mes, sku, piezas, importe) => ({ distribuidor_id, idcliente, anio, mes, sku, piezas, importe, ultima: `${anio}-${String(mes).padStart(2, '0')}-10` });
@@ -33,6 +33,46 @@ test('página: porcentajes por mayorista, oportunidades y lo que dejó de compra
   assert.equal(p.skus.find((r) => r.sku === 'AC-100002').dejo, false);
   const soloCva = armarPagina({ id: 'a', filas, cuotas, roadmap, mayoristas, distribuidores: D, anio: 2026, mes: 12, mayorista: 417 });
   assert.deepEqual(soloCva.skus.map((r) => r.sku), ['AC-100001']); assert.equal(soloCva.skus[0].anioImp, 600);
+});
+
+test('página por trimestre: las cifras, los mayoristas y el detalle quedan en ese Q; cada SKU trae los 12 meses del año', () => {
+  assert.deepEqual(rangoPeriodo(12, null), { q: null, desde: 1, hasta: 12, vacio: false });
+  assert.deepEqual(rangoPeriodo(11, 4), { q: 4, desde: 10, hasta: 11, vacio: false }); // el Q en curso llega al corte
+  assert.equal(rangoPeriodo(5, 3).vacio, true);                                         // un Q que todavía no empieza
+  const base = { id: 'a', filas, cuotas, roadmap, mayoristas, distribuidores: D, anio: 2026 };
+  const anio = armarPagina({ ...base, mes: 12 });
+  // Meses de calendario por SKU (enero a diciembre), además de la ventana corrida.
+  const s1 = anio.skus.find((r) => r.sku === 'AC-100001');
+  assert.equal(s1.cal[0], 1600); assert.equal(s1.calPz[0], 15); assert.equal(s1.cal.slice(1).every((v) => v === 0), true);
+  assert.equal(anio.skus.find((r) => r.sku === 'AC-100002').cal[11], 400);
+  assert.equal(anio.periodo.q, null); assert.equal(anio.mesRef, 12);
+
+  const q1 = armarPagina({ ...base, mes: 12, trimestre: 1 });
+  assert.equal(q1.ytd, 1700); assert.equal(q1.total, 1700); assert.equal(q1.cuotaYtd, 300); assert.equal(Math.round(q1.pctCuota), 567);
+  assert.equal(q1.ytdAnt, 800);                       // mismo Q del año anterior
+  assert.equal(q1.mesRef, 3); assert.equal(q1.mesV, 0); assert.equal(q1.mesAnt, 100);
+  assert.equal(q1.rebate.q, 1); assert.equal(q1.rebate.venta, 1700);
+  assert.deepEqual(q1.mayoristas.map((m) => [m.nombre, m.importe]), [['CT', 1100], ['CVA', 600]]);
+  assert.equal(q1.skusAnio, 2);                       // AC-100001 y AC-100004; el de diciembre no es del Q
+  assert.equal(q1.skus.find((r) => r.sku === 'AC-100002').anioImp, 0);
+  assert.equal(q1.skus.find((r) => r.sku === 'AC-100001').mayLista.length, 2);
+
+  const q4 = armarPagina({ ...base, mes: 12, trimestre: 4 });
+  assert.equal(q4.ytd, 400); assert.equal(q4.rebate.q, 4); assert.equal(q4.mesRef, 12); assert.equal(q4.mesV, 400);
+  assert.deepEqual(q4.mayoristas.map((m) => m.nombre), ['CT']);
+  assert.equal(q4.skus.find((r) => r.sku === 'AC-100001').anioImp, 0);
+  assert.equal(q4.skus.find((r) => r.sku === 'AC-100001').dejo, true); // «dejó de comprar» no depende del Q
+  // Al corte de noviembre, Q4 sólo abarca octubre y noviembre.
+  const q4nov = armarPagina({ ...base, mes: 11, trimestre: 4 });
+  assert.equal(q4nov.ytd, 0); assert.equal(q4nov.cuotaYtd, 200); assert.equal(q4nov.mesRef, 11);
+});
+
+test('las columnas de la tabla entran por prioridad mientras quepan', () => {
+  const cols = [{ k: 'sku', pri: 0, w: 100 }, { k: 'desc', pri: 9, w: 150 }, { k: 'm1', pri: 2, w: 50 }, { k: 'm2', pri: 1, w: 50 }, { k: 'tot', pri: 0, w: 70 }];
+  assert.deepEqual(columnasQueCaben(cols, 500).map((c) => c.k), ['sku', 'desc', 'm1', 'm2', 'tot']);
+  assert.deepEqual(columnasQueCaben(cols, 300).map((c) => c.k), ['sku', 'm1', 'm2', 'tot']);
+  assert.deepEqual(columnasQueCaben(cols, 240).map((c) => c.k), ['sku', 'm2', 'tot']);
+  assert.deepEqual(columnasQueCaben(cols, 0).map((c) => c.k), ['sku', 'desc', 'm1', 'm2', 'tot']);
 });
 
 test('rebate por tramos y comparación contra un año casi vacío', () => {

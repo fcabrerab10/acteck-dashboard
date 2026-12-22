@@ -28,8 +28,9 @@ async function precioCostoSku(clienteKey, sku, anio) {
     clienteKey === 'digitalife'
       ? fetchAll('inventario_cliente', 'anio,semana,costo_convenio,precio_venta', (q) => q.eq('cliente', clienteKey).eq('sku', sku).gte('anio', anio - 1))
       : Promise.resolve([]),
-    cachedQuery(supabase.from('erp_ventas').select('periodo,unidades,precio_unidad_pesos,monto_venta_pesos,lista_precios')
-      .eq('cliente_key', clienteKey).eq('articulo', sku).eq('movimiento_venta', 'Factura').gt('unidades', 0)
+    // Las facturas de ene–jul 2026 llegaron con Unidades vacía (sólo Piezas): se leen las dos, como en las medidas.
+    cachedQuery(supabase.from('erp_ventas').select('periodo,unidades,piezas,precio_unidad_pesos,monto_venta_pesos,lista_precios')
+      .eq('cliente_key', clienteKey).eq('articulo', sku).eq('movimiento_venta', 'Factura')
       .order('periodo', { ascending: false }).limit(60)).then((r) => r.data || []),
   ]);
   const fotos = (conv || []).map((r) => ({ anio: N(r.anio), semana: N(r.semana), convenio: N(r.costo_convenio), venta: N(r.precio_venta) }))
@@ -40,7 +41,7 @@ async function precioCostoSku(clienteKey, sku, anio) {
   if (ultimaFoto) {
     for (let i = fotos.length - 1; i >= 0; i--) { if (Math.abs(fotos[i].convenio - ultimaFoto.convenio) > 0.005) break; igualDesde = fotos[i]; }
   }
-  const facturas = (fact || []).map((r) => ({ fecha: String(r.periodo || '').slice(0, 10), pz: N(r.unidades), precio: N(r.precio_unidad_pesos), monto: N(r.monto_venta_pesos), lista: r.lista_precios || null }));
+  const facturas = (fact || []).map((r) => ({ fecha: String(r.periodo || '').slice(0, 10), pz: N(r.unidades ?? r.piezas), precio: N(r.precio_unidad_pesos), monto: N(r.monto_venta_pesos), lista: r.lista_precios || null })).filter((f) => f.pz > 0);
   const ultima = facturas[0] || null;
   const en90 = facturas.filter((f) => f.fecha >= desde);
   const base = en90.length ? en90 : facturas;
