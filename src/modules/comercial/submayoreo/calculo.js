@@ -94,7 +94,7 @@ export function armarLista({ distribuidores = [], filas = [], cuotas = [], roadm
     for (let k = 11; k >= 0; k--) { const i = mes - 1 - k; doce.push(i >= 0 ? x.act[i] : x.ant[12 + i]); }
     const dias = x.ultima ? Math.round((hoy - new Date(`${x.ultima}T12:00:00`)) / 86400000) : null;
     return {
-      id: x.d.id, d: x.d, nombre: x.d.nombre, alias: x.d.alias, ejecutivo: x.d.ejecutivo || 'Sin ejecutivo', convenio: x.d.convenio || 'sin dato', fase: x.d.fase || '',
+      id: x.d.id, d: x.d, nombre: x.d.nombre, alias: x.d.alias, ejecutivo: x.d.ejecutivo || 'Sin ejecutivo', coordinador: x.d.coordinador || 'Sin coordinador', convenio: x.d.convenio || 'sin dato', fase: x.d.fase || '',
       estado: x.d.estado || '', meses: x.act, mesV: x.act[mes - 1], cuotaMes: cu[mes - 1], ytd, ytdAnt, memYtd: suma(x.mem, mes), memMes: x.mem[mes - 1],
       yoy: yoyDe(ytd, ytdAnt), cuotaYtd, cuotaAnual: suma(cu, 12), pctCuota: pctDe(ytd, cuotaYtd),
       mayoristas: x.mays.size, mayIds: [...x.mays], skus: x.skus.size, categorias: x.cats.size, ultima: x.ultima, dias, doce,

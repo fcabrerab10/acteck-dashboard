@@ -24,7 +24,7 @@ export default function Submayoreo({ vista = 'lista', movil = false }) {
   const [abierto, setAbierto] = useState(null);
   // Al abrir o cerrar un distribuidor la pantalla empieza arriba.
   useEffect(() => { document.querySelector('[data-scroll-principal]')?.scrollTo?.(0, 0); }, [abierto]);
-  const [f, setF] = useState({ ejecutivo: 'todos', mayorista: 'todos', convenio: 'todos', estado: 'todos' });
+  const [f, setF] = useState({ coordinador: 'todos', ejecutivo: 'todos', mayorista: 'todos', convenio: 'todos', estado: 'todos' });
   const [q, setQ] = useState('');
   const { data, isLoading, error } = useSubmayoreo(anio);
   const { data: roadmap = [] } = useRoadmap();
@@ -33,6 +33,7 @@ export default function Submayoreo({ vista = 'lista', movil = false }) {
   const filtrada = useMemo(() => {
     const t = q.trim().toLowerCase();
     return lista.filter((r) => (f.ejecutivo === 'todos' || r.ejecutivo === f.ejecutivo)
+      && (f.coordinador === 'todos' || r.coordinador === f.coordinador)
       && (f.convenio === 'todos' || r.convenio === f.convenio)
       && (f.estado === 'todos' || r.estado === f.estado)
       && (f.mayorista === 'todos' || r.mayIds.includes(Number(f.mayorista)))
@@ -64,6 +65,7 @@ export default function Submayoreo({ vista = 'lista', movil = false }) {
   const nomMes = MESES[mes - 1];
   const uniq = (k) => [...new Set(lista.map((r) => r[k]).filter(Boolean))].sort().map((v) => [v, v]);
   const grupos = [
+    { id: 'coordinador', label: 'Coordinador', valor: f.coordinador, opciones: uniq('coordinador') },
     { id: 'ejecutivo', label: 'Ejecutivo', valor: f.ejecutivo, opciones: uniq('ejecutivo') },
     { id: 'mayorista', label: 'Compra en el mayorista', valor: f.mayorista, opciones: data.mayoristas.map((m) => [String(m.idcliente), m.nombre]) },
     { id: 'convenio', label: 'Convenio', valor: f.convenio, opciones: uniq('convenio') },
