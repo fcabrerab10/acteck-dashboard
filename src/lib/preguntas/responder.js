@@ -6,6 +6,7 @@ import { supabase, DB_CONFIGURED } from '../supabase';
 import { cachedQuery, fetchAll } from '../queries';
 import { puedeVerCliente, puedeVerSensible, puedeVerPaginaGlobal, puedeVerPestanaGlobal } from '../permisos';
 import { money, moneyCompact, int, pct } from '../format';
+import { diaHabilDe } from '../../modules/comercial/sellin/ritmoDiario';
 
 const NOMBRE = { digitalife: 'Digitalife', pcel: 'PCEL', dicotech: 'Dicotech' };
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -41,7 +42,11 @@ async function cuota(i, ctx) {
     ]);
     const f = fact.filter((r) => !mes || N(r.mes) === mes), c = cuo.filter((r) => !mes || N(r.mes) === mes);
     const venta = f.reduce((s, r) => s + N(r.fact_neta), 0), meta = c.reduce((s, r) => s + N(r.cuota_venta), 0);
-    return { titulo: `Empresa · cuota de ${etiqueta}`, cifra: meta > 0 ? pct(venta / meta * 100, 0) : '—', sub: `${moneyCompact(venta)} facturados de ${moneyCompact(meta)}${meta > venta ? ` · faltan ${moneyCompact(meta - venta)}` : ' · cuota cumplida'}`, lineas: [], abrir: ir('Abrir Inicio', 'inicio'), tambien: [ir('Visión General', 'visionGeneral'), ir('Sell In consolidado', 'sellIn')] };
+    // Mes en curso: se añade el ritmo por día hábil y el botón abre Sell in › Día a día (5.0.90).
+    const enCurso = mes && anio === hoy.getFullYear() && mes === hoy.getMonth() + 1;
+    const dh = enCurso ? diaHabilDe(hoy) : null;
+    const lineas = dh && dh.n > 0 ? [`Día hábil ${dh.n} de ${dh.de} · promedio ${moneyCompact(venta / dh.n)} por día hábil`] : [];
+    return { titulo: `Empresa · cuota de ${etiqueta}`, cifra: meta > 0 ? pct(venta / meta * 100, 0) : '—', sub: `${moneyCompact(venta)} facturados de ${moneyCompact(meta)}${meta > venta ? ` · faltan ${moneyCompact(meta - venta)}` : ' · cuota cumplida'}`, lineas, abrir: enCurso ? ir('Abrir día a día', 'sellIn', null, { diaADia: true }) : ir('Abrir Inicio', 'inicio'), tambien: enCurso ? [ir('Cabina', 'inicio'), ir('Sell In consolidado', 'sellIn')] : [ir('Visión General', 'visionGeneral'), ir('Sell In consolidado', 'sellIn')] };
   }
   const ck = i.cliente;
   if (!puedeVerCliente(perfil, ck)) return sinPermiso(NOMBRE[ck]);

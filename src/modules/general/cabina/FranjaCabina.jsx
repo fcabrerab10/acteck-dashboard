@@ -14,6 +14,7 @@ import { pct, int, fechaCorta, moneyCompact } from '../../../lib/format';
 import Monto, { CajaMonto } from '../../../components/kit/Monto';
 import { useCabina } from './datos';
 import { tonoCuota } from './calculo';
+import { diaHabilDe } from '../../comercial/sellin/ritmoDiario';
 
 const LLAVE = 'cabina_caras_v1';
 const leerCaras = () => { try { return JSON.parse(localStorage.getItem(LLAVE) || '{}') || {}; } catch { return {}; } };
@@ -71,7 +72,7 @@ function Paso({ titulo, valor }) {
   return <span className="cab-paso" style={{ background: theme.surface }}><span style={{ fontSize: 11.5, color: theme.textMuted, display: 'block' }}>{titulo}</span><b style={{ ...NUM, fontSize: 18 }}>{valor}</b></span>;
 }
 
-export function FranjaCabinaVista({ cabina, caras = {}, onVoltear, onNavegar }) {
+export function FranjaCabinaVista({ cabina, caras = {}, onVoltear, onNavegar, ritmo = null, onDiaADia }) {
   const { theme } = useTheme();
   if (!cabina) return null;
   const c = cabina;
@@ -84,7 +85,16 @@ export function FranjaCabinaVista({ cabina, caras = {}, onVoltear, onNavegar }) 
   return (
     <div className="cab">
       <div className="cab-rej">
-        <Protagonista f={f} otra={cara('facturacion') ? c.facturacion.mes : c.facturacion.anio} voltea={cara('facturacion') ? 'mes' : 'anio'} onClick={() => onVoltear?.('facturacion')} />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
+          <div style={{ flex: 1, display: 'grid', minWidth: 0 }}><Protagonista f={f} otra={cara('facturacion') ? c.facturacion.mes : c.facturacion.anio} voltea={cara('facturacion') ? 'mes' : 'anio'} onClick={() => onVoltear?.('facturacion')} /></div>
+          {/* Atajo a Sell in › Día a día (5.0.90): la tarjeta no cambia; el renglón va debajo porque la tarjeta completa ya es un botón. */}
+          {ritmo && (
+            <button type="button" onClick={onDiaADia} style={{ border: 0, borderRadius: 99, padding: '7px 14px', background: RELLENO, color: theme.textMuted, fontFamily: TYPO.fontText, fontSize: 12, fontVariantNumeric: 'tabular-nums', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, cursor: 'pointer', textAlign: 'left', minWidth: 0 }}>
+              <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>día {ritmo.n} de {ritmo.de}{ritmo.promedio != null ? <> · {moneyCompact(ritmo.promedio)} por día</> : null}</span>
+              <span style={{ color: theme.accent || '#007AFF', fontWeight: 600, whiteSpace: 'nowrap' }}>día a día →</span>
+            </button>
+          )}
+        </div>
         <div className="cab-tiles">
           <Tarjeta titulo="Por facturar · en surtido"
             sub={c.porFacturar.monto != null ? `${int(c.porFacturar.ordenes)} órdenes de surtido abiertas` : 'falta conectar las órdenes de surtido (OS) del ERP'}>
@@ -136,5 +146,9 @@ export default function FranjaCabina({ onNavegar }) {
       </div></div>
     );
   }
-  return <FranjaCabinaVista cabina={cabina} caras={caras} onVoltear={voltear} onNavegar={onNavegar} />;
+  const dh = diaHabilDe(new Date());
+  const montoMes = cabina.facturacion?.mes?.monto;
+  const ritmo = dh.n > 0 ? { ...dh, promedio: montoMes != null ? montoMes / dh.n : null } : null;
+  const abrirDiaADia = () => window.dispatchEvent(new CustomEvent('acteck:navegar', { detail: { pagina: 'sellIn', extra: { diaADia: true } } }));
+  return <FranjaCabinaVista cabina={cabina} caras={caras} onVoltear={voltear} onNavegar={onNavegar} ritmo={ritmo} onDiaADia={abrirDiaADia} />;
 }

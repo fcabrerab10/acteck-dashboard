@@ -23,6 +23,7 @@ import { useRoadmap, fetchAll, fetchAllQ, cachedQuery } from '../../lib/queries'
 import { cuotas as cuotasMedida, tooltip } from '../../lib/medidas';
 import { Hero, KpiCard, Pill, DeltaPill, Segmented, TablaCompacta, HeatCell, Panel, Boton, Cargando, toast, GraficaLineas, AccionesCabecera, ControlesCabecera, useEnCabecera, Monto } from '../../components/kit';
 import ExportMenu from '../../components/ExportMenu';
+import DiaADia from './sellin/DiaADia';
 import SinAcceso from '../../components/SinAcceso';
 import { textoResumenMesCanal, compartir, copiar } from '../../lib/whatsapp';
 import Buscador from './sellin/Buscador';
@@ -140,13 +141,13 @@ function useAnioMinimo() {
 
 const emptyAnios = (anios) => Object.fromEntries(anios.map((y) => [y, Array(12).fill(0)]));
 
-export default function SellInCliente({ clienteKey = null }) {
+export default function SellInCliente({ clienteKey = null, inicial = null }) {
   const perfil = usePerfil();
   if (!puedeVerPestanaGlobal(perfil, 'sell_in')) return <SinAcceso motivo="No tienes acceso a Sell In." />;
-  return <SellInGlobal sensible={puedeVerSensible(perfil)} clienteKey={clienteKey} />;
+  return <SellInGlobal sensible={puedeVerSensible(perfil)} clienteKey={clienteKey} inicial={inicial} />;
 }
 
-function SellInGlobal({ sensible }) {
+function SellInGlobal({ sensible, inicial = null }) {
   const { theme } = useTheme();
   const enCabecera = useEnCabecera(); // con cabecera común, el período y Exportar suben ahí
   const rootRef = useRef(null);
@@ -156,6 +157,10 @@ function SellInGlobal({ sensible }) {
   // `mesActual` = mes ELEGIDO (por defecto el mes en curso); `mesHoy` = el del calendario.
   const [mesActual, setMesActual] = useState(mesHoy);
   const [modo, setModo] = useState('mes'); // 'mes' | 'ytd'
+  // Día a día (5.0.90): escondido detrás de un botón; abierto, sustituye la franja de cifras por la gráfica del mes
+  // elegido contra el anterior. Llega abierto desde Cabina o ⌘K con `inicial.diaADia`.
+  const [diaADia, setDiaADia] = useState(!!inicial?.diaADia);
+  React.useEffect(() => { if (inicial?.diaADia) setDiaADia(true); }, [inicial]);
   const enCurso = mesActual === mesHoy;
   const diasMes = new Date(anio, mesActual, 0).getDate();
   const diasRestantes = enCurso ? Math.max(0, diasMes - hoy.getDate()) : 0;
@@ -502,10 +507,12 @@ function SellInGlobal({ sensible }) {
         <Segmented value={modo} onChange={setModo} options={[{ id: 'mes', label: 'Mes' }, { id: 'ytd', label: 'YTD', title: 'Acumulado de enero al mes elegido' }]} />
         <Segmented value={mesActual} onChange={(m) => setMesActual(Number(m))} style={{ maxWidth: '100%', overflowX: 'auto' }}
           options={MESES.slice(0, mesHoy).map((l, i) => ({ id: i + 1, label: l, title: `${MESES_LARGO[i]} ${anio}${i + 1 === mesHoy ? ' · en curso' : ''}` }))} />
+        <Boton size="sm" primario={diaADia} onClick={() => setDiaADia((v) => !v)} title="Lo facturado cada día hábil del mes, contra el mes anterior">Día a día</Boton>
         </ControlesCabecera>
       </div>
 
       {/* Cifras del período (v5): la MISMA información que traían el hero y las cuatro tarjetas, en seis cuadros */}
+      {diaADia ? <DiaADia anio={anio} mes={mesActual} /> : (
       <div className="rej-cifras-v5" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.45fr) repeat(5, minmax(0, 1fr))', gap: 10 }}>
         <div style={{ ...tile, background: theme.text, color: theme.bg }}>
           <span style={{ ...tEti, color: 'inherit', opacity: 0.7 }}>Sell in · {modo === 'mes' ? MESES[mesActual - 1].toLowerCase() : 'año'}</span>
@@ -542,6 +549,7 @@ function SellInGlobal({ sensible }) {
           <span style={tSub}>{r.piezasPrevComparable ? `${r.cur.piezas >= r.piezasPrevComparable ? '+' : '−'}${fmtInt(Math.abs(r.cur.piezas - r.piezasPrevComparable))} pz YoY` : ' '}</span>
         </div>
       </div>
+      )}
 
       {/* Evolución mensual + composición por familia */}
       <Panel titulo="Evolución mensual" meta={`${anio} vs ${anioPrev} · monto facturado${familiaSel ? ` · familia ${familiaSel}` : ''}`}

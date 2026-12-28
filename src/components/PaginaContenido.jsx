@@ -192,7 +192,7 @@ export default function PaginaContenido({
       )}
       {!clienteKey && pagina === 'sellIn' && (
         puedeVerPestanaGlobal(perfil, 'sell_in')
-          ? (<SellInCliente clienteKey={null} />)
+          ? (<SellInCliente clienteKey={null} inicial={extra} />)
           : <SinAcceso motivo="No tienes acceso a Sell In." />
       )}
       {pagina === 'sellOut' && (

@@ -7,6 +7,7 @@
 //   Categoría → Detalle por SKU × 12 meses (DetalleSkuAnual). Tocar un SKU → FichaProducto.
 // Datos: sellin/datos.js#useSellInEmpresa (6 consultas) + useRoadmap. Cálculo puro en ./calculo.js.
 // ApoyoM.jsx y EquipoM.jsx (3.24) quedan en la carpeta sin uso desde esta pantalla.
+import DiaADia from '../../../modules/comercial/sellin/DiaADia';
 import React, { useMemo, useState, lazy, Suspense } from 'react';
 import Producto360 from '../producto/Producto360';
 import { AlertTriangle, ArrowLeftRight } from 'lucide-react';
@@ -89,7 +90,7 @@ export function SellInVista({ r, sensible = true, categorias = [], onSku, onMes 
   );
 }
 
-export default function SellInGlobal() {
+export default function SellInGlobal({ inicial = null }) {
   const { theme } = useTheme();
   const nav = useNav();
   const hoy = useMemo(() => new Date(), []);
@@ -97,6 +98,7 @@ export default function SellInGlobal() {
   const [anio, setAnio] = useState(anioHoy);
   const [mes, setMes] = useState(mesHoy);
   const [modo, setModo] = useState('mes');
+  const [diaADia, setDiaADia] = useState(!!inicial?.diaADia);   // la misma vista de la web, detrás de un botón (5.0.90)
   const sensible = puedeVerSensible(nav.perfil);
 
   const { data, isLoading, error } = useSellInEmpresa(anio);
@@ -116,6 +118,10 @@ export default function SellInGlobal() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 16px 12px' }}>
         <Segmented value={modo} onChange={setModo} options={SEG_MODO} />
         <SelectorPeriodoM anio={anio} mes={mes} anioHoy={anioHoy} mesHoy={mesHoy} conAnio={false} onChange={(a, m) => { setAnio(a); setMes(m); }} />
+      </div>
+      <div style={{ padding: '0 16px 12px' }}>
+        <button type="button" onClick={() => setDiaADia((v) => !v)} aria-pressed={diaADia} style={{ border: 0, borderRadius: 99, padding: '8px 16px', minHeight: 36, background: diaADia ? theme.accent : 'rgba(120,120,128,0.16)', color: diaADia ? '#FFF' : theme.text, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>Día a día</button>
+        {diaADia && <div style={{ marginTop: 10 }}><DiaADia anio={anio} mes={mes} movil /></div>}
       </div>
       {error && <Vacio icon={AlertTriangle} color={theme.red} titulo="No se pudo cargar el Sell In" sub={error.message} />}
       {(isLoading || !r) && !error && (
