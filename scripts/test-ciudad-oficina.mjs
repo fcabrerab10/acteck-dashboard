@@ -41,3 +41,23 @@ console.log('oficina: ok ·', areas.length, 'áreas ·', datos.puestos.length, '
   assert.ok(almacenistas(dc).length >= 6 && almacenistas(null).length === 0);
   console.log('cedis: ok ·', ac.length, 'zonas');
 }
+{ // Agentes de la Oficina (2026-12-28): una sola lista, un escritorio por agente y nunca el de una persona
+  const { AGENTES, ESTADOS, agentesValidos, conteoEstados, actividadDe, colocarAgentes, haceCuanto } = await import('../src/modules/ciudad/oficina/agentes.js');
+  assert.equal(agentesValidos(AGENTES).length, AGENTES.length, 'todo agente publicado está completo y en un área real');
+  const ag = (id, area, estado, extra = {}) => ({ id, nombre: `A${id}`, area, estado, ...extra });
+  assert.deepEqual(agentesValidos([ag(1, 'noExiste', 'trabajando'), null, { id: 2 }]), []);
+  assert.deepEqual(agentesValidos(null), []);
+  const orden = agentesValidos([ag(1, 'sellIn', 'terminado'), ag(2, 'sellIn', 'trabajando'), ag(3, 'sellIn', 'esperando'), ag(4, 'sellIn', 'rarísimo')]);
+  assert.deepEqual(orden.map((a) => a.id), [3, 2, 1, 4], 'lo que espera a Fernando va primero; estado desconocido = en pausa');
+  const n = conteoEstados(orden); assert.equal(n.pausado, 1); assert.equal(Object.values(n).reduce((a, b) => a + b, 0), 4); assert.equal(Object.keys(n).length, Object.keys(ESTADOS).length);
+  const gente = sentarPersonas(P, datos);
+  const muchosA = Object.keys(AREAS_OFICINA).flatMap((area, i) => Array.from({ length: 6 }, (_, k) => ag(i * 10 + k, area, 'trabajando')));
+  const c = colocarAgentes(muchosA, datos, gente);
+  assert.equal(c.length, muchosA.length, 'todos caben aunque no haya escritorio');
+  assert.equal(new Set([...c, ...gente].map((x) => `${x.x},${x.y}`)).size, c.length + gente.length, 'nadie encima de nadie');
+  assert.deepEqual(colocarAgentes(muchosA, null, gente), []);
+  const act = actividadDe([ag(1, 'sellIn', 'trabajando', { actividad: [{ cuando: '2026-01-01T10:00:00Z', texto: 'a' }, { cuando: 'x', texto: 'mala' }, { cuando: '2026-01-02T10:00:00Z', texto: 'b' }] })]);
+  assert.deepEqual(act.map((x) => x.texto), ['b', 'a']);
+  assert.equal(haceCuanto(0, 5 * 60000), 'hace 5 min'); assert.equal(haceCuanto(0, 90 * 60000), 'hace 1 h'); assert.equal(haceCuanto(null), '—'); assert.equal(haceCuanto(0, 86400000), 'hace 1 día');
+  console.log('agentes: ok ·', AGENTES.length, 'publicados');
+}

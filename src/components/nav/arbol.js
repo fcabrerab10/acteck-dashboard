@@ -11,7 +11,7 @@ import {
   Home, LayoutGrid, Calculator, Activity, PieChart, ShoppingCart, ShoppingBag, Boxes, HandCoins, Target,
   BarChart3, ClipboardList, TrendingUp, FileCheck, Megaphone, Wallet, CreditCard, History, Building2,
   Shield, Users, Briefcase, Landmark, Store, CalendarCheck, MonitorSmartphone, Network, SlidersHorizontal,
-  Radar,
+  Radar, Bot,
 } from 'lucide-react';
 import { puedeVerPaginaGlobal, puedeVerPestanaGlobal, puedeVerCliente, puedeVerPestanaCliente } from '../../lib/permisos';
 import { MARCAS_CASA_LABEL } from '../../lib/marcas';
@@ -43,6 +43,7 @@ const GRUPOS_BASE = [
       // Cabina (5.0.0 · 2026-12-08): el negocio en seis cifras + la Agenda. El id sigue siendo `inicio`; `agenda` ya no es nodo
       // (cualquier enlace a `agenda` abre Cabina con su `extra`).
       { pagina: 'inicio', label: 'Cabina', icon: LayoutGrid },
+      { pagina: 'oficina', label: 'Oficina', icon: Bot, soloWeb: true, ver: (p) => !!p?.es_super_admin }, // Oficina de los agentes (2026-12-28): la misma de la Ciudad + panel de control; sólo Fernando
       { pagina: 'ciudad', label: 'Ciudad', icon: Building2, soloWeb: true, ver: (p) => !!p?.es_super_admin }, // Acteck Ciudad (etapa 1 · 2026-10-05): sólo Fernando mientras se construye
     ],
   },
