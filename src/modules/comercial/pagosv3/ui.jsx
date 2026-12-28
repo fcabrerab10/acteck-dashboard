@@ -1,4 +1,5 @@
 // Piezas de UI compartidas de Pagos V3 · sólo kit + tokens (nada de Tailwind de color).
+import { TIPOS_CON_SKU, TIPOS_SIN_SKU, ETIQUETA_TIPO_PAGO } from './estados';
 import { compacto } from '../../../lib/format.js';
 import React from 'react';
 import { useTheme } from '../../../lib/themeContext';
@@ -6,6 +7,16 @@ import { TYPO } from '../../../lib/themeTokens';
 import { Pill, EASE, DUR } from '../../../components/kit';
 import { ETAPAS, ETAPAS_IDS, ESTADO_META, TIPO_META, indiceEtapa } from './estados';
 import { CLIENTE_LABEL, CLIENTE_COLOR } from './reglas';
+
+/** Tipo del «＋ Pago» único: los dos primeros llevan detalle por SKU. */
+export function SelectorTipoPago({ value, onChange }) {
+  return (
+    <Selector value={value} onChange={(e) => onChange?.(e.target.value)}>
+      <optgroup label="Con detalle por SKU">{TIPOS_CON_SKU.map((t) => <option key={t} value={t}>{ETIQUETA_TIPO_PAGO[t]}</option>)}</optgroup>
+      <optgroup label="Sólo concepto y monto">{TIPOS_SIN_SKU.map((t) => <option key={t} value={t}>{ETIQUETA_TIPO_PAGO[t]}</option>)}</optgroup>
+    </Selector>
+  );
+}
 
 export const MONO = { fontFamily: TYPO.fontDisplay, fontVariantNumeric: 'tabular-nums' };
 

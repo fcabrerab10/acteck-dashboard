@@ -115,6 +115,34 @@ export function filasProductos({ detalle = [], skuSO = [], inventario = [], rd =
   return { meses, filas, total, categorias };
 }
 
+/**
+ * Estado del inventario de un SKU en el cliente, para los filtros de un toque (5.0.92):
+ *   quiebre = agotado y sí lo vende · oportunidad = le quedan menos de 2 semanas y lo vende ·
+ *   exceso = más de 12 semanas en piso, o tiene y no ha vendido en 3 meses. Misma regla que los colores de la tabla.
+ */
+export function estadoInventario(f) {
+  if (f.inv == null) return null;
+  if (f.inv <= 0) return f.pz3 > 0 ? 'quiebre' : null;
+  if (!(f.pz3 > 0)) return 'exceso';
+  if (f.semanas == null) return null;
+  return f.semanas < 2 ? 'oportunidad' : f.semanas > 12 ? 'exceso' : null;
+}
+
+/** Sell out del año (hasta el mes elegido) por estatus del roadmap (RMI · RML · OUT · 2026…). En % del importe. */
+export function shareEstatus({ skuSO = [], rd = new Map(), anio, mesMax }) {
+  const m = new Map();
+  let total = 0;
+  for (const r of skuSO) {
+    if (N(r.anio) !== anio || N(r.mes) > mesMax || !r.sku) continue;
+    const v = N(r.importe); if (v <= 0) continue;
+    const x = rd.get(r.sku);
+    const e = x && x.en_roadmap !== false && x.rdmp ? String(x.rdmp).toUpperCase() : 'Fuera';
+    m.set(e, N(m.get(e)) + v); total += v;
+  }
+  if (total <= 0) return [];
+  return Array.from(m, ([estatus, monto]) => ({ estatus, monto, pct: (monto / total) * 100 })).sort((a, b) => b.monto - a.monto);
+}
+
 /** Tono del inventario de un SKU: agotado que sí vende, o más de 12 semanas en piso → rojo; menos de 2 → naranja. */
 export function tonoInventario(f) {
   if (f.inv == null) return null;

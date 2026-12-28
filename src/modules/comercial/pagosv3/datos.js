@@ -6,6 +6,7 @@
 //   · Las vistas de sólo lectura (v_fact_cliente_mes, v_sellout_dicotech_vendedor_mes…)
 //     sí pasan por cachedQuery / fetchAllQ.
 
+import { clavesCubiertas } from './hojaClaves';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase, DB_CONFIGURED } from '../../../lib/supabase';
 import { cachedQuery, invalidateDataCache } from '../../../lib/queries';
@@ -173,8 +174,13 @@ export async function reabrir({ pago, perfil, motivo }) {
 
 /** Crea (o actualiza) los pagos calculados por el motor. Idempotente por clave_calculo. */
 export async function guardarPropuestas({ propuestas, perfil }) {
-  const aplicables = propuestas.filter((p) => p.aplica && p.monto > 0);
+  let aplicables = propuestas.filter((p) => p.aplica && p.monto > 0);
   if (aplicables.length === 0) return { creados: 0, actualizados: 0 };
+  // Lo que la hoja de control ya trae pagado no se vuelve a proponer (5.0.92).
+  const { data: deHoja } = await supabase.from('pagos').select('cliente,tipo,concepto,periodo,estado,clave_calculo,detalle').like('clave_calculo', 'hoja:%');
+  const cubiertas = clavesCubiertas(aplicables, deHoja || []);
+  aplicables = aplicables.filter((p) => !cubiertas.has(p.clave));
+  if (aplicables.length === 0) return { creados: 0, actualizados: 0, enHoja: cubiertas.size };
   const claves = aplicables.map((p) => p.clave);
   const { data: existentes } = await supabase.from('pagos').select('id,clave_calculo,estado,monto').in('clave_calculo', claves);
   const porClave = new Map((existentes || []).map((r) => [r.clave_calculo, r]));

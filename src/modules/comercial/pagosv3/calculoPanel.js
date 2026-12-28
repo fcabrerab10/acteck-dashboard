@@ -1,6 +1,7 @@
 // Pagos · lo que pintan los paneles «Cálculo» y «Marketing», ya armado (puro: sin React ni red).
 // Lo comparten la web (PanelCalculo.jsx, PanelMarketing.jsx) y el celular (movil/pestanas/pagos/SeccionesM.jsx).
 // Extraído de los componentes web el 2026-11-18 (congruencia web ↔ celular); las fórmulas siguen en motor.js.
+import { clavesCubiertas } from './hojaClaves.js';
 import M, { mesDeActividad } from './motor.js';
 import { reglaDe } from './reglas.js';
 
@@ -73,7 +74,7 @@ export function marketingDelPeriodo({ actividades = [], clientes = [], anio, mes
     const acts = delMes.filter((a) => a.cliente === c);
     const prop = M.marketingDelMes({ cliente: c, anio, mes, actividades: acts }).pago;
     const fondo = acts.filter((a) => a.cobro === 'fondo').reduce((s, a) => s + (Number(a.inversion ?? a.costo) || 0), 0);
-    return { cliente: c, acts, prop, fondo, yaHay: (pagos || []).some((p) => p.clave_calculo === prop.clave) };
+    return { cliente: c, acts, prop, fondo, yaHay: (pagos || []).some((p) => p.clave_calculo === prop.clave) || clavesCubiertas([prop], pagos || []).has(prop.clave) };
   }).filter((x) => x.acts.length > 0);
   return { delMes, porCliente };
 }

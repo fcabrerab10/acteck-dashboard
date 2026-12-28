@@ -73,6 +73,9 @@ export default function PagosMovil({ clienteKey = null, inicial = null }) {
   const [dia, setDia] = useState(hoy);
   const [vista, setVista] = useState('hoy');
   const [cliente, setCliente] = useState(inicial?.cliente || clienteKey || null);
+  // Vista «Todos» (5.0.92, como la web): la bandeja de hoy y el historial juntan a los clientes; las secciones que son
+  // de un solo cliente (hoja, cálculo, fondo, reglas) siguen con el último elegido.
+  const [verTodos, setVerTodos] = useState(false);
   const [abierto, setAbierto] = useState(null);   // DetallePago
   const [hoja, setHoja] = useState(null);         // { tipo, pago }
   const [ocupado, setOcupado] = useState(false);
@@ -130,7 +133,8 @@ export default function PagosMovil({ clienteKey = null, inicial = null }) {
     vencidos: cuentas.reduce((s, c) => s + c.vencidos, 0),
   };
 
-  const pagos = useMemo(() => todos.filter((p) => p.cliente === clienteSel), [todos, clienteSel]);
+  const juntos = verTodos && visibles.length > 1;
+  const pagos = useMemo(() => todos.filter((p) => (juntos ? visibles.includes(p.cliente) : p.cliente === clienteSel)), [todos, clienteSel, juntos, visibles]);
   const delMes = useMemo(() => pagos.filter(esDelMes), [pagos, per]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Grupos de la bandeja (sin repetir: lo que vence sale de su etapa y va al grupo de urgencia) ──
@@ -220,6 +224,7 @@ export default function PagosMovil({ clienteKey = null, inicial = null }) {
           style={{ background: theme.surface }}
           titulo={p.concepto}
           sub={[
+            juntos ? (CLIENTE_LABEL[p.cliente] || p.cliente) : null,
             TIPO_META[p.tipo]?.label || p.tipo,
             p.origen === 'auto' ? 'auto' : 'manual',
             fechaDe(p) ? fechaDe(p).slice(5, 10).replace('-', '/') : null,
@@ -272,11 +277,18 @@ export default function PagosMovil({ clienteKey = null, inicial = null }) {
       {/* Tira de cuentas: mini resumen de las tres y selector (desliza) */}
       {visibles.length > 1 && (
         <div style={{ display: 'flex', gap: 8, padding: '4px 16px 10px', overflowX: 'auto', WebkitOverflowScrolling: 'touch', scrollSnapType: 'x proximity' }}>
+          <button onClick={() => { setVerTodos(true); setAbierto(null); }} aria-pressed={juntos}
+            style={{ flex: '0 0 auto', minWidth: 118, scrollSnapAlign: 'start', textAlign: 'left', padding: '9px 11px', borderRadius: 14, cursor: 'pointer', border: 0,
+              background: juntos ? theme.text : theme.surface, color: juntos ? theme.bg : theme.text, transition: 'background 160ms' }}>
+            <div style={{ fontSize: 12, fontWeight: 700 }}>Todos</div>
+            <div style={{ fontVariantNumeric: 'tabular-nums', fontSize: 17, fontWeight: 600, letterSpacing: '-0.02em', marginTop: 2, lineHeight: 1.1 }}><MontoAuto v={totalTres.comprometido} /></div>
+            <div style={{ fontSize: 10.5, opacity: 0.7, marginTop: 2, whiteSpace: 'nowrap' }}>{totalTres.vencidos ? `${totalTres.vencidos} vencidos` : totalTres.porHacer ? `${totalTres.porHacer} por atender` : 'al día'}</div>
+          </button>
           {cuentas.map((c) => {
-            const on = c.key === clienteSel;
+            const on = !juntos && c.key === clienteSel;
             const color = CLIENTE_COLOR[c.key] || theme.accent;
             return (
-              <button key={c.key} onClick={() => { setCliente(c.key); setAbierto(null); }}
+              <button key={c.key} onClick={() => { setVerTodos(false); setCliente(c.key); setAbierto(null); }}
                 style={{ flex: '0 0 auto', minWidth: 138, scrollSnapAlign: 'start', textAlign: 'left', padding: '9px 11px', borderRadius: 14, cursor: 'pointer',
                   border: `1px solid ${on ? color : 'transparent'}`, background: on ? `${color}18` : theme.surface, color: theme.text,
                   boxShadow: on ? `inset 0 0 0 1px ${color}` : 'none', transition: 'background 160ms, border-color 160ms' }}>
@@ -294,7 +306,7 @@ export default function PagosMovil({ clienteKey = null, inicial = null }) {
       )}
 
       <HeroM
-        eyebrow={`${CLIENTE_LABEL[clienteSel] || clienteSel} · ${MESES_LARGO[mes - 1]} ${anio}`}
+        eyebrow={`${juntos ? 'Todos los clientes' : (CLIENTE_LABEL[clienteSel] || clienteSel)} · ${MESES_LARGO[mes - 1]} ${anio}`}
         frase={<><Monto v={comprometido} /> comprometidos este mes</>}
         sub={porHacer > 0 ? `${porHacer} cosa(s) que atender · desliza una fila para actuar` : 'Nada pendiente por ahora'}
         stats={[
@@ -399,7 +411,7 @@ export default function PagosMovil({ clienteKey = null, inicial = null }) {
                 {historial.map((p) => (
                   <Fila key={p.id}
                     titulo={p.concepto}
-                    sub={[TIPO_META[p.tipo]?.label || p.tipo, p.nc_folio ? `NC ${p.nc_folio}` : null, String(p.pagado_at || '').slice(0, 10) || null].filter(Boolean).join(' · ')}
+                    sub={[juntos ? (CLIENTE_LABEL[p.cliente] || p.cliente) : null, TIPO_META[p.tipo]?.label || p.tipo, p.folio ? `folio ${p.folio}` : null, p.nc_folio ? `NC ${p.nc_folio}` : null, String(p.pagado_at || '').slice(0, 10) || null].filter(Boolean).join(' · ')}
                     valor={money(p.monto)}
                     tono={CLIENTE_COLOR[p.cliente]}
                     pill={{ tone: ESTADO_META[p.estado]?.tone || 'gray', label: ESTADO_META[p.estado]?.label || p.estado }}

@@ -1,6 +1,7 @@
 // Panel "Cálculo" · lo que el motor calcula solo, antes de convertirse en pago:
 // rebates por cliente con proyección al cierre, barra de niveles (PCEL), SPIFFs,
 // y la dinámica de vendedores de Dicotech con su editor de meta y premios.
+import { coberturaDeHoja, cubiertaPorHoja } from './hojaClaves';
 import React, { useMemo, useState } from 'react';
 import { Plus, Share2, Lock, Unlock } from 'lucide-react';
 import { useTheme } from '../../../lib/themeContext';
@@ -28,6 +29,9 @@ export default function PanelCalculo({
   }, [mes]);
 
   const clavesExistentes = useMemo(() => new Set(pagos.map((p) => p.clave_calculo).filter(Boolean)), [pagos]);
+  // Pagado según la hoja de control = ya existe (el concepto de la hoja dice qué mes o trimestre cubre).
+  const deHoja = useMemo(() => pagos.map(coberturaDeHoja).filter(Boolean), [pagos]);
+  const yaExiste = (clave) => clavesExistentes.has(clave) || cubiertaPorHoja({ clave }, deHoja);
 
   // Rebate y SPIFF por cliente: ./calculoPanel.js (lo comparte el celular).
   const bloques = bloquesCalculo({ clientes, reglas, datosMotor, anio, mes: mesSel });
@@ -39,7 +43,7 @@ export default function PanelCalculo({
         {bloques.map((b) => (
           <BloqueCliente key={b.cliente} {...b} anio={anio} mes={mesSel} q={q}
                          puedeEditar={puedeEditar(b.cliente)} onCrearPago={onCrearPago}
-                         yaExiste={(clave) => clavesExistentes.has(clave)} />
+                         yaExiste={yaExiste} />
         ))}
       </div>
 
@@ -47,7 +51,7 @@ export default function PanelCalculo({
         <DinamicaVendedores
           anio={anio} mes={mesSel} reglas={reglas} datosMotor={datosMotor} dinamica={dinamica}
           puedeEditar={puedeEditar('dicotech')} onCrearPago={onCrearPago} onGuardar={onGuardarDinamica}
-          yaExiste={(clave) => clavesExistentes.has(clave)}
+          yaExiste={yaExiste}
         />
       )}
     </Panel>

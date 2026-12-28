@@ -54,7 +54,7 @@ export function bonificacionesLigadas(pagos = []) {
 
 /** Apoyos acumulados por SKU de un cliente (pagos tipo apoyo_producto, sin cancelados): sku → { monto, piezas, n, ultimo, folios }. */
 export async function apoyosPorSku(clienteKey) {
-  const pagos = await fetchAll('pagos', 'id,cliente,estado,periodo,created_at,detalle', (q) => q.eq('tipo', 'apoyo_producto').eq('cliente', clienteKey).neq('estado', 'cancelado'));
+  const pagos = await fetchAll('pagos', 'id,cliente,estado,periodo,created_at,detalle', (q) => q.in('tipo', ['apoyo_producto', 'proteccion_precio']).eq('cliente', clienteKey).neq('estado', 'cancelado'));
   const m = new Map();
   for (const p of pagos || []) {
     const fecha = p.detalle?.bonificacion?.fecha || (p.periodo ? `${p.periodo}-01` : String(p.created_at || '').slice(0, 10));

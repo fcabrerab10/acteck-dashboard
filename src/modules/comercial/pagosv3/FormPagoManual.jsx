@@ -11,20 +11,20 @@ import { traerApoyoProteccion, detallePagoManual } from './datos';
 import M from './motor';
 import { TIPOS_MANUALES, TIPO_META } from './estados';
 import { CLIENTE_LABEL } from './reglas';
-import { mxn, MONO, Nota, CampoInline, Entrada, Selector, AreaTexto } from './ui';
+import { mxn, MONO, Nota, CampoInline, Entrada, Selector, AreaTexto, SelectorTipoPago } from './ui';
 
-export default function FormPagoManual({ abierto, onCerrar, clientes, clienteInicial, anio, mes, onGuardar }) {
+export default function FormPagoManual({ abierto, onCerrar, clientes, clienteInicial, anio, mes, onGuardar, tipo = null, onTipo }) {
   const { theme } = useTheme();
   const [f, setF] = useState({
-    cliente: clienteInicial || clientes[0], tipo: 'proteccion_precio', concepto: '', monto: '',
+    cliente: clienteInicial || clientes[0], tipo: tipo || 'proteccion_precio', concepto: '', monto: '',
     periodo: M.periodoMes(anio, mes), fecha_programada: '', notas: '',
   });
   const [apoyo, setApoyo] = useState(null);
   const [cargandoApoyo, setCargandoApoyo] = useState(false);
 
   useEffect(() => {
-    if (abierto) setF((x) => ({ ...x, cliente: clienteInicial || clientes[0], periodo: M.periodoMes(anio, mes) }));
-  }, [abierto, clienteInicial, anio, mes]);
+    if (abierto) setF((x) => ({ ...x, cliente: clienteInicial || clientes[0], periodo: M.periodoMes(anio, mes), tipo: tipo || x.tipo }));
+  }, [abierto, clienteInicial, anio, mes, tipo]);
 
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
 
@@ -56,7 +56,7 @@ export default function FormPagoManual({ abierto, onCerrar, clientes, clienteIni
   };
 
   return (
-    <Modal abierto={abierto} onClose={onCerrar} theme={theme} ancho={560} titulo="Pago manual" sub="Entra al mismo flujo: calculado → solicitado → autorizado → folio → pagado">
+    <Modal abierto={abierto} onClose={onCerrar} theme={theme} ancho={560} titulo={onTipo ? 'Nuevo pago' : 'Pago manual'} sub="Entra al mismo flujo: calculado → solicitado → autorizado → folio → pagado">
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontFamily: TYPO.fontText }}>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
           <CampoInline label="Cliente">
@@ -64,13 +64,14 @@ export default function FormPagoManual({ abierto, onCerrar, clientes, clienteIni
               {clientes.map((k) => <option key={k} value={k}>{CLIENTE_LABEL[k]}</option>)}
             </Selector>
           </CampoInline>
-          <CampoInline label="Categoría">
+          <CampoInline label={onTipo ? 'Tipo' : 'Categoría'}>
+            {onTipo ? <SelectorTipoPago value={f.tipo} onChange={onTipo} /> : (
             <Selector value={f.tipo} onChange={set('tipo')}>
               {TIPOS_MANUALES.map((t) => <option key={t} value={t}>{TIPO_META[t].label}</option>)}
-            </Selector>
+            </Selector>)}
           </CampoInline>
         </div>
-        <CampoInline label="Concepto"><Entrada value={f.concepto} onChange={set('concepto')} placeholder="Protección de precio · lista septiembre" /></CampoInline>
+        <CampoInline label="Concepto"><Entrada value={f.concepto} onChange={set('concepto')} placeholder="Qué se paga y de cuándo" /></CampoInline>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
           <CampoInline label="Monto"><Entrada type="number" step="0.01" value={f.monto} onChange={set('monto')} /></CampoInline>
           <CampoInline label="Periodo"><Entrada value={f.periodo} onChange={set('periodo')} placeholder="2026-09" /></CampoInline>

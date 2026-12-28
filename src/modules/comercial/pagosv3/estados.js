@@ -33,6 +33,11 @@ export const TIPO_META = {
 };
 
 export const TIPOS_MANUALES = ['proteccion_precio', 'bonificacion', 'promocion', 'marketing', 'otro'];
+// «＋ Pago» único (5.0.92): un solo formulario; el tipo decide si lleva detalle por SKU (productos, piezas, apoyo por
+// pieza y cuadre con la bonificación del ERP) o sólo concepto y monto.
+export const TIPOS_CON_SKU = ['proteccion_precio', 'apoyo_producto'];
+export const TIPOS_SIN_SKU = ['bonificacion', 'promocion', 'marketing', 'otro'];
+export const ETIQUETA_TIPO_PAGO = { proteccion_precio: 'Protección de precios', apoyo_producto: 'Apoyo por producto', bonificacion: 'Bonificación', promocion: 'Promoción', marketing: 'Marketing', otro: 'Otro' };
 
 export const indiceEtapa = (estado) => ETAPAS_IDS.indexOf(estado);
 

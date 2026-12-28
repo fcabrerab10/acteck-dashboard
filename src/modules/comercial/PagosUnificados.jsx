@@ -41,6 +41,7 @@ import PanelCalculo from './pagosv3/PanelCalculo';
 import PanelFondos from './pagosv3/PanelFondos';
 import PanelReglas from './pagosv3/PanelReglas';
 import PanelMarketing from './pagosv3/PanelMarketing';
+import { TIPOS_CON_SKU } from './pagosv3/estados';
 import FormPagoManual from './pagosv3/FormPagoManual';
 import FormApoyoProducto from './pagosv3/FormApoyoProducto';
 import PanelApoyosConvenio from './pagosv3/PanelApoyosConvenio';
@@ -68,11 +69,13 @@ export default function PagosUnificados({ clienteKey = null, extra = null }) {
   const [soloVencidos, setSoloVencidos] = useState(false);
   const [expandido, setExpandido] = useState(null);
   const [formManual, setFormManual] = useState(false);
+  const elegirTipoPago = (t) => { setTipoPago(t); const conSku = TIPOS_CON_SKU.includes(t); setFormApoyo(conSku); setFormManual(!conSku); };
+  const [tipoPago, setTipoPago] = useState('proteccion_precio');   // «＋ Pago» único (5.0.92): el tipo decide qué formulario se ve
   const [formApoyo, setFormApoyo] = useState(false);       // ＋ Apoyo por producto (2026-09-24)
   const [apoyoSkuInicial, setApoyoSkuInicial] = useState(null); // desde Sell Out › drill del SKU › «Registrar apoyo» (2026-09-29)
   const [apoyoPrefill, setApoyoPrefill] = useState(null);       // desde la sección Apoyos (convenio): { sku, apoyo_pz, piezas } (2026-10-01)
   useEffect(() => {
-    if (extra?.apoyoSku) { setApoyoSkuInicial(extra.apoyoSku); setFormApoyo(true); }
+    if (extra?.apoyoSku) { setApoyoSkuInicial(extra.apoyoSku); setTipoPago('apoyo_producto'); setFormApoyo(true); }
   }, [extra]);
   const [registrando, setRegistrando] = useState(null);
   const [correoLoteTxt, setCorreoLoteTxt] = useState(null);
@@ -318,8 +321,7 @@ export default function PagosUnificados({ clienteKey = null, extra = null }) {
           options={[Number(hoy.slice(0, 4)) - 1, Number(hoy.slice(0, 4))].map((a) => ({ id: String(a), label: String(a) }))} />
       </ControlesCabecera>
       <AccionesCabecera>
-        {puedeAlgo && <Boton icon={Plus} onClick={() => setFormApoyo(true)} title="Apoyo o protección de precios por producto: SKU, piezas, precio y monto">Apoyo por producto</Boton>}
-        {puedeAlgo && <Boton icon={Plus} primario onClick={() => setFormManual(true)}>Pago</Boton>}
+        {puedeAlgo && <Boton icon={Plus} primario onClick={() => elegirTipoPago('proteccion_precio')} title="Protección de precios o apoyo con detalle por SKU, o un pago de sólo concepto y monto">Pago</Boton>}
         <ExportMenu titulo={`Pagos · ${quien} · ${anio}`} excel={exportarLote} pdf={{ ref: rootRef }} />
       </AccionesCabecera>
 
@@ -408,7 +410,7 @@ export default function PagosUnificados({ clienteKey = null, extra = null }) {
 
       {seccion === 'apoyos' && (
         <PanelApoyosConvenio clienteKey={clienteSel} nombre={nombreSel} puedeEditar={puedeAlgo}
-          onRegistrar={(pre) => { setApoyoPrefill(pre); setApoyoSkuInicial(pre.sku); setFormApoyo(true); }} />
+          onRegistrar={(pre) => { setApoyoPrefill(pre); setApoyoSkuInicial(pre.sku); setTipoPago('apoyo_producto'); setFormApoyo(true); }} />
       )}
 
       {seccion === 'marketing' && (
@@ -435,16 +437,16 @@ export default function PagosUnificados({ clienteKey = null, extra = null }) {
 
 
       <FormPagoManual
-        abierto={formManual} onCerrar={() => setFormManual(false)}
+        abierto={formManual} onCerrar={() => setFormManual(false)} tipo={tipoPago} onTipo={elegirTipoPago}
         clientes={visibles.filter(puedeEditar)} clienteInicial={clienteSel}
         anio={anio} mes={mes}
-        onGuardar={(datos) => recargarTras(() => crearPagoManual({ datos, perfil }), 'Pago manual creado')}
+        onGuardar={(datos) => recargarTras(() => crearPagoManual({ datos, perfil }), 'Pago creado')}
       />
 
       <FormApoyoProducto
-        abierto={formApoyo} onCerrar={() => { setFormApoyo(false); setApoyoSkuInicial(null); setApoyoPrefill(null); }} skuInicial={apoyoSkuInicial} prefill={apoyoPrefill}
+        abierto={formApoyo} onCerrar={() => { setFormApoyo(false); setApoyoSkuInicial(null); setApoyoPrefill(null); }} skuInicial={apoyoSkuInicial} prefill={apoyoPrefill} tipo={TIPOS_CON_SKU.includes(tipoPago) ? tipoPago : 'apoyo_producto'} onTipo={elegirTipoPago}
         clientes={visibles.filter(puedeEditar)} clienteInicial={clienteSel} anio={anio} mes={mes} pagos={d.pagos || []}
-        onGuardar={(datos) => recargarTras(() => crearPagoManual({ datos, perfil }), 'Apoyo por producto creado')}
+        onGuardar={(datos) => recargarTras(() => crearPagoManual({ datos, perfil }), 'Pago creado')}
       />
 
       <HojaRegistrarPago

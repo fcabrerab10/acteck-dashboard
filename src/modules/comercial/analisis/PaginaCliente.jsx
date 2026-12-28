@@ -19,7 +19,7 @@ import { useDetalleCliente } from './useAnalisisData';
 import { MESES } from './calc';
 import { money, int, toneCanal, labelCanal } from './formato';
 import { libroCliente } from './excelCliente';
-import { cifrasCliente, serieMesAMes, filasProductos, tonoInventario, tonoSellOut, shareCategorias } from './pagina';
+import { cifrasCliente, serieMesAMes, filasProductos, tonoInventario, tonoSellOut, shareCategorias, shareEstatus, estadoInventario } from './pagina';
 import SieteCifras from './SieteCifras';
 import { usePendienteFacturar, pendienteDe } from '../../../lib/pendienteFacturar';
 import { comparadorRoadmap, indiceRoadmap } from '../../../lib/ordenRoadmap';
@@ -52,6 +52,7 @@ export default function PaginaCliente({ cliente, anio, mesMax, modo, verSensible
   const hayInv = serie.some((d) => d.inventario != null);
   const [categoria, setCategoria] = useState('');
   const share = useMemo(() => shareCategorias({ detalle, rd, anio, mesMax }), [detalle, rd, anio, mesMax]);
+  const estatus = useMemo(() => shareEstatus({ skuSO, rd, anio, mesMax }), [skuSO, rd, anio, mesMax]);
   const sel = { height: 30, padding: '0 10px', border: 0, borderRadius: 999, fontSize: 12, background: RELLENO, color: theme.text, fontFamily: TYPO.fontText, cursor: 'pointer' };
 
   return (
@@ -99,11 +100,30 @@ export default function PaginaCliente({ cliente, anio, mesMax, modo, verSensible
               ...(cuenta ? [{ key: 'sellOut', label: 'Sell out', tipo: 'linea', color: theme.green }] : []),
               ...(hayInv ? [{ key: 'inventario', label: 'Inventario', tipo: 'linea', color: theme.textMuted, dash: '5 5' }] : []),
             ]} />
+          {estatus.length > 0 && <EstatusRoadmap estatus={estatus} />}
         </div>
         <PayCategorias share={share} anio={anio} activa={categoria} onElegir={(c) => setCategoria((x) => (x === c ? '' : c))} />
         </div>
 
         <Productos detalle={detalle} skuSO={skuSO} inventario={inventario} rd={rd} anio={anio} mesMax={mesMax} cuenta={cuenta} cargando={cargandoSi} categoria={categoria} onCategoria={setCategoria} />
+      </div>
+    </div>
+  );
+}
+
+// Sell out del año por estatus del roadmap, en chico (5.0.92): una barra fina y sus % debajo de la gráfica.
+const COLOR_ESTATUS = { RMI: '#0A84FF', RML: '#30D158', OUT: '#FF9F0A', Fuera: '#8E8E93' };
+function EstatusRoadmap({ estatus }) {
+  const { theme } = useTheme();
+  const color = (e, i) => COLOR_ESTATUS[e] || ['#BF5AF2', '#64D2FF', '#FF375F'][i % 3];
+  return (
+    <div style={{ padding: '4px 6px 2px', fontSize: 11.5, color: theme.textMuted }}>
+      <div style={{ display: 'flex', height: 5, borderRadius: 99, overflow: 'hidden', gap: 2, marginBottom: 5 }}>
+        {estatus.map((e, i) => <span key={e.estatus} style={{ width: `${e.pct}%`, background: color(e.estatus, i), borderRadius: 99, minWidth: e.pct > 0.5 ? 3 : 0 }} />)}
+      </div>
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', fontVariantNumeric: 'tabular-nums' }}>
+        <span>Sell out por estatus del roadmap</span>
+        {estatus.map((e, i) => <span key={e.estatus} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' }}><span style={{ width: 7, height: 7, borderRadius: 99, background: color(e.estatus, i) }} />{e.estatus === 'Fuera' ? 'fuera del roadmap' : e.estatus} <b style={{ color: theme.text, fontWeight: 600 }}>{e.pct.toFixed(0)} %</b></span>)}
       </div>
     </div>
   );
@@ -120,6 +140,7 @@ export function Productos({ detalle, skuSO, inventario, rd, anio, mesMax, cuenta
   const [nMeses, setNMeses] = useState(6);
   const setCategoria = onCategoria;
   const [busca, setBusca] = useState('');
+  const [estInv, setEstInv] = useState('');   // filtro de un toque: quiebre · oportunidad · exceso (5.0.92)
   const [orden, setOrden] = useState('roadmap'); // roadmap (por defecto) · totSi · totSo · inv
   const porRoadmap = useMemo(() => comparadorRoadmap(indiceRoadmap([...rd.values()])), [rd]);
   // Qué se ve en cada mes: los dos (sell in arriba, sell out abajo en chico, como en Propuestas), o uno solo.
@@ -129,9 +150,10 @@ export function Productos({ detalle, skuSO, inventario, rd, anio, mesMax, cuenta
   const { meses, filas, total, categorias } = useMemo(() => filasProductos({ detalle, skuSO, inventario, rd, anio, mesMax, nMeses, unidad }), [detalle, skuSO, inventario, rd, anio, mesMax, nMeses, unidad]);
   const vistas = useMemo(() => {
     const q = busca.trim().toLowerCase();
-    return filas.filter((f) => (!categoria || f.categoria === categoria) && (!q || `${f.sku} ${f.descripcion} ${f.categoria}`.toLowerCase().includes(q)))
+    return filas.filter((f) => (!categoria || f.categoria === categoria) && (!estInv || estadoInventario(f) === estInv) && (!q || `${f.sku} ${f.descripcion} ${f.categoria}`.toLowerCase().includes(q)))
       .sort((a, b) => (orden === 'roadmap' ? porRoadmap(a, b) : (Number(b[orden]) || 0) - (Number(a[orden]) || 0)));
-  }, [filas, categoria, busca, orden, porRoadmap]);
+  }, [filas, categoria, busca, orden, porRoadmap, estInv]);
+  const nEst = useMemo(() => { const n = { quiebre: 0, oportunidad: 0, exceso: 0 }; for (const f of filas) { const e = estadoInventario(f); if (e) n[e] += 1; } return n; }, [filas]);
   const fmt = unidad === 'pesos' ? (n) => (n ? compacto(n) : '—') : (n) => (n ? int(n) : '—');
   const cols = `minmax(150px, 2.2fr) repeat(${meses.length + 1}, minmax(52px, 1fr))${total.hayInv ? ' minmax(96px, 1fr)' : ''}`;
   const fila = { display: 'grid', gridTemplateColumns: cols, columnGap: 4, alignItems: 'center', padding: '0 8px', fontSize: 11.5, lineHeight: '20px', fontVariantNumeric: 'tabular-nums' };
@@ -161,6 +183,12 @@ export function Productos({ detalle, skuSO, inventario, rd, anio, mesMax, cuenta
         {cuenta && <MenuFiltro titulo="Mostrar" opciones={VER} valor={verSel} onElegir={(v) => { setVer(v); setOrden((o) => (/^tot/.test(o) ? (v === 'so' ? 'totSo' : 'totSi') : o)); }} />}
         <MenuFiltro titulo="Ver en" opciones={UNIDADES} valor={unidad} onElegir={setUnidad} />
         <MenuFiltro titulo="Meses" opciones={VENTANAS} valor={nMeses} onElegir={setNMeses} />
+        {total.hayInv && <MenuFiltro titulo="Inventario" valor={estInv} onElegir={setEstInv} opciones={[
+          { id: '', label: 'Todo el inventario' },
+          { id: 'quiebre', label: `En quiebre · ${nEst.quiebre}` },
+          { id: 'oportunidad', label: `Oportunidad · ${nEst.oportunidad}` },
+          { id: 'exceso', label: `Exceso · ${nEst.exceso}` },
+        ]} />}
         {categorias.length > 1 && <MenuFiltro titulo="Categoría" opciones={[{ id: '', label: 'Todas las categorías' }, ...categorias.map((c) => ({ id: c, label: c }))]} valor={categoria} onElegir={setCategoria} />}
         {ver !== 'si' && (
           <span style={{ marginLeft: 'auto', display: 'inline-flex', gap: 8, alignItems: 'center', fontSize: 11, color: theme.textMuted }}>

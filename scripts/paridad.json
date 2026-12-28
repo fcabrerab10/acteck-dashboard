@@ -188,9 +188,15 @@
     },
     {
       "pantalla": "Pagos",
-      "bloque": "Vista «Todos»: una sola tabla del año de los tres clientes (abiertos · pagados con folio)",
+      "bloque": "«＋ Pago» único: el tipo decide si lleva detalle por SKU (protección de precios · apoyo por producto); en el celular el detalle por SKU sólo está en Pagos del cliente propio",
       "falta": "movil",
       "estado": "pendiente"
+    },
+    {
+      "pantalla": "Pagos",
+      "bloque": "Vista «Todos»: una sola tabla del año de los tres clientes (abiertos · pagados con folio)",
+      "falta": "movil",
+      "estado": "hecho · 5.0.92"
     },
     {
       "pantalla": "Sell in del cliente propio y página del cliente (Análisis)",

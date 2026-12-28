@@ -10,12 +10,12 @@ import { Modal } from '../../../components/perfil/comun';
 import CampoNumero from '../propuestas/CampoNumero';
 import M from './motor';
 import { CLIENTE_LABEL } from './reglas';
-import { mxn, mxn2, MONO, Nota, CampoInline, Selector, AreaTexto, Entrada } from './ui';
+import { mxn, mxn2, MONO, Nota, CampoInline, Selector, AreaTexto, Entrada, SelectorTipoPago } from './ui';
 import { calcularApoyo, conceptoApoyo, detalleApoyo, historialSku } from './apoyos';
 import { buscarSkus, datosProducto, bonificacionesErp, bonificacionesLigadas } from './datosApoyos';
 import { PillCuadre } from './TablaApoyo';
 
-export default function FormApoyoProducto({ abierto, onCerrar, clientes, clienteInicial, anio, mes, pagos = [], onGuardar, skuInicial = null, prefill = null }) {
+export default function FormApoyoProducto({ abierto, onCerrar, clientes, clienteInicial, anio, mes, pagos = [], onGuardar, skuInicial = null, prefill = null, tipo = 'apoyo_producto', onTipo }) {
   const { theme } = useTheme();
   const [cliente, setCliente] = useState(clienteInicial || clientes[0]);
   const [productos, setProductos] = useState([]);
@@ -71,7 +71,7 @@ export default function FormApoyoProducto({ abierto, onCerrar, clientes, cliente
     setGuardando(true);
     try {
       await onGuardar?.({
-        cliente, tipo: 'apoyo_producto', concepto: conceptoApoyo(productos, bonif), monto: calc.total,
+        cliente, tipo, concepto: tipo === 'proteccion_precio' ? conceptoApoyo(productos, bonif).replace(/^Apoyo( por producto)?/i, 'Protección de precios') : conceptoApoyo(productos, bonif), monto: calc.total,
         periodo: bonif?.fecha ? bonif.fecha.slice(0, 7) : M.periodoMes(anio, mes), fecha_programada: fechaPago || null, notas,
         detalle: detalleApoyo(productos, bonif),
       });
@@ -84,9 +84,10 @@ export default function FormApoyoProducto({ abierto, onCerrar, clientes, cliente
   const td = { textAlign: 'right', padding: '5px 6px', borderBottom: `1px solid ${theme.border}`, fontSize: 11.5, ...MONO, whiteSpace: 'nowrap' };
 
   return (
-    <Modal abierto={abierto} onClose={onCerrar} theme={theme} ancho={860} titulo="Apoyo por producto" sub="Entra al flujo de pagos con sus productos; la suma debe cuadrar con la bonificación del ERP">
+    <Modal abierto={abierto} onClose={onCerrar} theme={theme} ancho={860} titulo={onTipo ? 'Nuevo pago' : 'Apoyo por producto'} sub="Entra al flujo de pagos con sus productos; la suma debe cuadrar con la bonificación del ERP">
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontFamily: TYPO.fontText }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '180px 1fr', gap: 8 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: onTipo ? '170px 190px 1fr' : '180px 1fr', gap: 8 }}>
+          {onTipo && <CampoInline label="Tipo"><SelectorTipoPago value={tipo} onChange={onTipo} /></CampoInline>}
           <CampoInline label="Cliente">
             <Selector value={cliente} onChange={(e) => { setCliente(e.target.value); setProductos([]); setBonif(null); }}>
               {clientes.map((k) => <option key={k} value={k}>{CLIENTE_LABEL[k]}</option>)}

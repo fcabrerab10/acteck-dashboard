@@ -20,6 +20,7 @@
 //     · fondo_negativo          saldo de un fondo bajo cero      → Fernando
 
 import M from '../src/modules/comercial/pagosv3/motor.js';
+import { clavesCubiertas } from '../src/modules/comercial/pagosv3/hojaClaves.js';
 import { CLIENTE_LABEL, CLIENTES } from '../src/modules/comercial/pagosv3/reglas.js';
 import { diasEnEtapa, diasParaPago } from '../src/modules/comercial/pagosv3/estados.js';
 
@@ -136,8 +137,13 @@ export function filaDePropuesta(p) {
 
 /** Inserta las propuestas que aún no existen (idempotente por clave_calculo). */
 export async function aplicarPagosCalculados({ propuestas, sbGetAll, sbPost, sbPatch = null, dryRun = false }) {
-  const aplicables = propuestas.filter((p) => p.aplica && p.monto > 0);
+  let aplicables = propuestas.filter((p) => p.aplica && p.monto > 0);
   if (aplicables.length === 0) return { creados: 0, existentes: 0, filas: [] };
+  // Lo que la hoja de control ya trae pagado no se vuelve a proponer (2026-12-28).
+  const deHoja = await sbGetAll('pagos?select=cliente,tipo,concepto,periodo,estado,clave_calculo,detalle&clave_calculo=like.hoja:*').catch(() => []);
+  const cubiertas = clavesCubiertas(aplicables, deHoja || []);
+  aplicables = aplicables.filter((p) => !cubiertas.has(p.clave));
+  if (aplicables.length === 0) return { creados: 0, existentes: 0, filas: [], enHoja: cubiertas.size };
   const claves = aplicables.map((p) => p.clave);
   const yaHay = await sbGetAll(`pagos?select=id,clave_calculo,estado,monto&clave_calculo=in.(${claves.map((c) => `"${c}"`).join(',')})`);
   const set = new Set(yaHay.map((r) => r.clave_calculo));
