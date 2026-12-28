@@ -403,9 +403,10 @@ export function kit(E, T, raiz) {
   ];
   const PEINADOS = ['corto', 'largo', 'chongo', 'coleta', 'rapado', 'rizado', 'copete', 'barba'];
   const POSES = ['parado', 'camina', 'sentado', 'telefono', 'caja', 'senala'];
-  function personaMW({ x = 0, z = 0, ry = 0, i = 0, atuendo, peinado, pose = 'parado', lentes = false, gorra = false, casco: cascoObra, logo, zancada = 1, p = raiz } = {}) {
-    const A = ATUENDOS[(atuendo ?? i) % ATUENDOS.length], pe = PEINADOS[(peinado ?? i) % PEINADOS.length], k = E.cabeza ?? 1;
-    const piel = E.piel ?? PIEL_MW[i % PIEL_MW.length], pelo = PELO_MW[(i * 2 + 1) % PELO_MW.length], cp = { crudo: !!E.piel, liso: true };
+  function personaMW({ x = 0, z = 0, ry = 0, i = 0, atuendo, peinado, pose = 'parado', lentes = false, gorra = false, casco: cascoObra, logo, zancada = 1, brazos, colorPiel, colorPelo, cabeza, p = raiz } = {}) {
+    // `atuendo` también puede ser un objeto { c, p, saco… }; `brazos` = [izq, der] con { ax, ex, rz } (agentes.js)
+    const A = atuendo && typeof atuendo === 'object' ? atuendo : ATUENDOS[(atuendo ?? i) % ATUENDOS.length], pe = PEINADOS[(peinado ?? i) % PEINADOS.length], k = cabeza ?? E.cabeza ?? 1;
+    const piel = colorPiel ?? E.piel ?? PIEL_MW[i % PIEL_MW.length], pelo = colorPelo ?? PELO_MW[(i * 2 + 1) % PELO_MW.length], cp = { crudo: !!E.piel, liso: true };
     const g = grupo(x, 0, z, ry, p), sent = pose === 'sentado', cam = pose === 'camina', cadera = sent ? .47 : .85;
     // piernas: cadera → muslo → rodilla → espinilla → zapato
     [-1, 1].forEach((s) => {
@@ -417,18 +418,19 @@ export function kit(E, T, raiz) {
     caja(.3, .14, .18, A.p, 0, cadera - .07, 0, g, LS);
     if (A.falda) { const f = cil(.2, .26, A.vestido ? .42 : .36, A.p, 0, cadera - .3, sent ? .05 : 0, g); f.scale.z = .75; }
     const yt = cadera + .05; caja(.34, .5, .2, A.c, 0, yt, 0, g, LS);
-    if (A.saco) { caja(.08, .42, .01, A.saco, 0, yt + .08, .101, g, LS); caja(.03, .24, .012, ROJO, 0, yt + .22, .103, g, LS); }
+    if (A.saco) { caja(.08, .42, .01, A.saco, 0, yt + .08, .101, g, LS); caja(.03, .24, .012, A.corbata ?? ROJO, 0, yt + .22, .103, g, LS); }
     if (A.chaleco) { caja(.36, .36, .22, 0xff8a1e, 0, yt + .1, 0, g, LS); caja(.37, .04, .23, 0xf4f1ea, 0, yt + .3, 0, g, LS); }
     if (logo ?? A.logo) { caja(.1, .04, .006, 0xffffff, -.08, yt + .36, .101, g, LS); caja(.03, .04, .008, ROJO, -.115, yt + .36, .103, g, LS); }
     // brazos: hombro → codo → mano
-    const ys = yt + .47, telefono = pose === 'telefono', carga = pose === 'caja', senala = pose === 'senala';
+    const codos = []; const ys = yt + .47, telefono = pose === 'telefono', carga = pose === 'caja', senala = pose === 'senala';
     [-1, 1].forEach((s) => {
       const sh = grupo(s * .22, ys, 0, 0, g); sh.rotation.z = s * .1;
       let ax = 0, ex = 0;
       if (cam) ax = (s * zancada > 0 ? -.4 : .4) * Math.abs(zancada); if (sent) { ax = -.55; ex = -.9; } if (carga) { ax = -.95; ex = -.55; } if (pose === 'empuja') { ax = -1; ex = -.25; }
       if (telefono && s > 0) { ax = -.35; ex = -2.45; sh.rotation.z = .35; } if (senala && s > 0) { ax = -1.45; sh.rotation.z = .25; }
+      const bz = brazos?.[s < 0 ? 0 : 1]; if (bz) { ax = bz.ax ?? ax; ex = bz.ex ?? ex; if (bz.rz != null) sh.rotation.z = s * bz.rz; }
       sh.rotation.x = ax; caja(.1, .3, .11, A.vestido ? piel : A.c, 0, -.3, 0, sh, LS);
-      const el = grupo(0, -.3, 0, 0, sh); el.rotation.x = ex; caja(.09, .27, .1, A.vestido ? piel : A.c, 0, -.27, 0, el, LS); esf(.055, piel, 0, -.31, 0, el, cp);
+      const el = grupo(0, -.3, 0, 0, sh); el.rotation.x = ex; codos.push(el); caja(.09, .27, .1, A.vestido ? piel : A.c, 0, -.27, 0, el, LS); esf(.055, piel, 0, -.31, 0, el, cp);
       if (telefono && s > 0) caja(.05, .12, .02, 0x1e1e20, 0, -.38, .05, el, LS);
       if (senala && s > 0) caja(.025, .09, .025, piel, 0, -.4, 0, el, cp);
     });
@@ -452,6 +454,7 @@ export function kit(E, T, raiz) {
     if (lentes) { [-1, 1].forEach((s) => T.malla(new THREE.TorusGeometry(.032 * k, .005 * k, 6, 16), 0x2b2b2e, s * .045 * k, .01 * k, R * 1.0, cab, { crudo: true })); caja(.03 * k, .006 * k, .006 * k, 0x2b2b2e, 0, .012 * k, R * 1.0, cab, { crudo: true, liso: true }); }
     if (cascoObra) { const cc = cascoObra === true ? 0xf2c23a : cascoObra, c = esf(R * 1.12, cc, 0, .07 * k, 0, cab); c.scale.set(1, .72, 1.06); cil(R * 1.3, R * 1.3, .02, cc, 0, .03 * k, 0, cab).scale.z = 1.1; caja(.03 * k, .04 * k, R * 2.1, osc(cc, .85), 0, R * .78, 0, cab, LS); }
     if (gorra) { const c = esf(R * 1.08, ROJO, 0, .05 * k, 0, cab); c.scale.set(1, .62, 1); const v = cil(R * .9, R * .9, .015, ROJO, 0, .04 * k, R * .7, cab); v.scale.z = .7; esf(R * .14, 0xffffff, 0, R * .7, 0, cab, { crudo: true }); }
+    g.userData = { codos, cab, R, yt, ys, cadera };
     return g;
   }
 
