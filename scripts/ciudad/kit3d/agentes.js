@@ -9,7 +9,7 @@ export const AGENTES_MW = {
   ceo:        { nombre: 'CEO', piel: PIEL.clara, pelo: 0xb9b6b0, peinado: 'lado', lentes: true, traje: 0x2c3a5c, pantalon: 0x2c3a5c, camisa: 0xfaf7f0, corbata: 0xc9992f, chaleco: 0x3d4d75, pose: 'atras' },
   comercial:  { nombre: 'Director comercial', piel: PIEL.media, pelo: 0x33251f, peinado: 'atras', barba: true, traje: 0x59616e, pantalon: 0x59616e, camisa: 0xfaf7f0, corbata: 0x1f7f7c, pose: 'bolsillo' },
   mayoreo:    { nombre: 'Gerente de mayoreo', piel: PIEL.morena, pelo: 0x241d1c, peinado: 'corto', traje: 0x3569a8, pantalon: 0x3569a8, camisa: 0xfaf7f0, corbata: 0x22365c, pose: 'cruzados' },
-  kam:        { nombre: 'KAM', mujer: true, piel: PIEL.clara, pelo: 0x5b3524, peinado: 'largo', traje: 0xb0382c, pantalon: 0x33353f, camisa: 0xfaf7f0, pose: 'juntas' },
+  kam:        { nombre: 'KAM', piel: PIEL.clara, pelo: 0x1f1a1b, peinado: 'atras', traje: 0x7a2a36, pantalon: 0x7a2a36, camisa: 0xfaf7f0, corbata: 0x2b2d38, chaleco: 0x8b8d96, pose: 'bolsillo' },
   submayoreo: { nombre: 'Coordinador de submayoreo', piel: PIEL.media, pelo: 0x5a3b26, peinado: 'lado', traje: 0xb98a57, pantalon: 0x4a4650, camisa: 0xfaf7f0, corbata: 0xc8641c, pose: 'lados' },
   marketing:  { nombre: 'Gerente de marketing', mujer: true, piel: PIEL.morena, pelo: 0x2e1f1d, peinado: 'chongo', traje: 0x7a4a86, falda: 0x7a4a86, camisa: 0xf6ead9, pose: 'cintura' },
 };
