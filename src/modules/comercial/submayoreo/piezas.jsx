@@ -61,6 +61,21 @@ export function PillRitmo({ ritmo }) {
   return <span title="Últimos 3 meses contra los 3 anteriores" style={{ display: 'inline-block', borderRadius: 999, padding: '2px 9px', fontSize: 12, fontWeight: 600, color, background: ritmo.t === 'igual' ? RELLENO : `color-mix(in srgb, ${color} 15%, transparent)` }}>{txt}</span>;
 }
 
+/** Compra del mes elegido y de los dos anteriores, en cuadritos. meses = [{ eti, v, actual }]. */
+export function TresMeses({ meses = [] }) {
+  const { theme } = useTheme();
+  return (
+    <span style={{ display: 'inline-flex', gap: 6, flex: 'none', fontVariantNumeric: 'tabular-nums' }}>
+      {meses.map((m) => (
+        <span key={m.eti} style={{ background: theme.surface, borderRadius: 12, padding: '5px 11px', display: 'grid', gap: 0, minWidth: 64, boxShadow: m.actual ? `inset 0 0 0 1.5px color-mix(in srgb, ${theme.accent} 60%, transparent)` : undefined }}>
+          <span style={{ fontSize: 11, color: theme.textMuted }}>{m.eti}</span>
+          <b style={{ fontSize: 14, fontWeight: 650, color: theme.text }}>{m.v > 0 ? moneyCompact(m.v) : '—'}</b>
+        </span>
+      ))}
+    </span>
+  );
+}
+
 /** % con barrita. */
 export function PctBarra({ pct, color, ancho = 44 }) {
   const { theme } = useTheme();

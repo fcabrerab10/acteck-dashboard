@@ -9,7 +9,7 @@ import { useRoadmap } from '../../../lib/queries';
 import { moneyCompact } from '../../../lib/format';
 import { useSubmayoreo } from './datos';
 import { armarLista, totales, porEjecutivo, tonoCuota, haceDias, MESES } from './calculo';
-import { Caja, Titulo, Tabla, PillRitmo, Pastilla, PctBarra, FiltrosBoton, Buscador, fmtPct, fmtM, colorTono, NormalYMemorias } from './piezas';
+import { Caja, Titulo, Tabla, PillRitmo, Pastilla, TresMeses, PctBarra, FiltrosBoton, Buscador, fmtPct, fmtM, colorTono, NormalYMemorias } from './piezas';
 import PaginaDistribuidor from './PaginaDistribuidor';
 import Control from './Control';
 import Seguimiento from './Seguimiento';
@@ -138,9 +138,11 @@ export default function Submayoreo({ vista = 'lista', movil = false }) {
                 const parte = (xs, nom) => xs.map((x) => `${nom(x.k)} ${x.pct.toFixed(0)} %`).join(' · ');
                 const conteo = ancho != null && ancho < 1200 && r.skus ? `${ancho < 1060 ? `${r.skus} SKUs · ` : ''}${r.categorias} categorías${r.memYtd > 0 && ancho < 1120 ? ` · memorias ${moneyCompact(r.memYtd)}` : ''}` : '';
                 const trozos = [ancho != null && ancho < 820 ? r.ejecutivo : '', conteo, parte(r.mayTop, (k) => may.get(k) || `#${k}`), parte(r.catTop, (k) => k), [r.convenio !== 'sin dato' ? `convenio ${r.convenio}` : '', r.fase, r.d.ciudad].filter(Boolean).join(' · ')].filter(Boolean);
+                const tres = [2, 1, 0].map((k) => ({ eti: MESES[(mes - 1 - k + 12) % 12], v: r.doce[11 - k], actual: k === 0 }));
                 return (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0 6px', fontSize: 12, color: theme.textMuted, boxSizing: 'border-box', width: ancho || undefined, position: 'sticky', left: 0, flexWrap: movil ? 'wrap' : 'nowrap' }}>
-                    <span style={{ minWidth: 0, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: movil ? 'normal' : 'nowrap' }} title={trozos.join('   |   ')}>
+                  <div style={{ boxSizing: 'border-box', width: ancho || undefined, position: 'sticky', left: 0, background: RELLENO, borderRadius: 16, padding: 10, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', fontSize: 12, color: theme.textMuted, whiteSpace: 'normal' }}>
+                    <TresMeses meses={tres} />
+                    <span style={{ minWidth: 180, flex: 1, lineHeight: 1.5 }}>
                       {trozos.length ? trozos.map((t, i) => <span key={i}>{i ? <span style={{ opacity: 0.5 }}>{'   |   '}</span> : null}{t}</span>) : 'Sin compra en el período'}
                     </span>
                     <span style={{ flex: 'none' }}><Pastilla activo onClick={() => setAbierto(r.id)}>Ir a la página del distribuidor →</Pastilla></span>

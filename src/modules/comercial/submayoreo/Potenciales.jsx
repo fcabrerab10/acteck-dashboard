@@ -10,15 +10,15 @@ import { Cargando, toast } from '../../../components/kit';
 import { MontoAuto } from '../../../components/kit/Monto';
 import { moneyCompact } from '../../../lib/format';
 import { usePotenciales, usePotencialSkus, asignarPotencial, seguirCliente, descartarPotencial, restaurarPotencial, dejarDeSeguir, guardarDistribuidor } from './datos';
-import { armarPotenciales, haceDias } from './calculo';
-import { Caja, Titulo, Tabla, FiltrosBoton, Buscador, Pastilla, PillRitmo, fmtM } from './piezas';
+import { armarPotenciales, haceDias, MESES } from './calculo';
+import { Caja, Titulo, Tabla, FiltrosBoton, Buscador, Pastilla, PillRitmo, TresMeses, fmtM } from './piezas';
 
 const campo = (theme, ancho) => ({ border: 0, borderRadius: 999, padding: '0 12px', height: 30, width: ancho, maxWidth: '100%', background: theme.surface, color: theme.text, fontSize: 13, fontFamily: 'inherit', outlineColor: theme.accent });
 const MINIMOS = [['todos', 'Desde $50K'], ['100000', '$100K o más'], ['300000', '$300K o más'], ['1000000', '$1M o más']];
 const diasDe = (ultima, hoy) => (ultima ? Math.round((hoy - new Date(`${ultima}T12:00:00`)) / 86400000) : null);
 
 /** Renglón abierto de un potencial: qué compra y las tres acciones. */
-function Abierto({ p, anio, distribuidores, nomMay, ancho }) {
+function Abierto({ p, anio, mes, distribuidores, nomMay, ancho }) {
   const { theme } = useTheme();
   const { data: skus, isLoading } = usePotencialSkus(p.numeros, anio, true);
   const [dist, setDist] = useState('');
@@ -28,8 +28,9 @@ function Abierto({ p, anio, distribuidores, nomMay, ancho }) {
   const chico = ancho != null && ancho < 620;
   return (
     <div onClick={(e) => e.stopPropagation()} style={{ background: RELLENO, borderRadius: 16, padding: 12, display: 'grid', gap: 10, whiteSpace: 'normal' }}>
-      <div style={{ fontSize: 12.5, color: theme.textMuted }}>
-        {p.numeros.map((x) => `${nomMay(x.idcliente)} ${x.cliente_codigo} · ${moneyCompact(x.importe)}`).join('   ·   ')}{p.rfc ? `   ·   RFC ${p.rfc}` : ''}
+      <div style={{ fontSize: 12.5, color: theme.textMuted, display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+        <TresMeses meses={[2, 1, 0].filter((k) => mes - 1 - k >= 0).map((k) => ({ eti: MESES[mes - 1 - k], v: p.m[mes - 1 - k], actual: k === 0 }))} />
+        <span style={{ flex: 1, minWidth: 180 }}>{p.numeros.map((x) => `${nomMay(x.idcliente)} ${x.cliente_codigo} · ${moneyCompact(x.importe)}`).join('   ·   ')}{p.rfc ? `   ·   RFC ${p.rfc}` : ''}</span>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: chico ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))', gap: '2px 18px', fontSize: 12.5 }}>
         {isLoading ? <span style={{ color: theme.textMuted }}>Leyendo lo que compra…</span> : null}
@@ -173,7 +174,7 @@ export default function Potenciales({ data, lista = [], anio, mes, hoy = new Dat
           </div>
           <Tabla columnas={cols} filas={filtrados} filaKey={(p) => p.key} alto={movil ? 460 : 440} lote={500}
             onFila={(p) => setAbierto((a) => (a === p.key ? null : p.key))} expandida={abierto}
-            renderExpandida={(p, { ancho }) => <Abierto key={p.key} p={p} anio={anio} distribuidores={data.distribuidores} nomMay={nomMay} ancho={ancho} />}
+            renderExpandida={(p, { ancho }) => <Abierto key={p.key} p={p} anio={anio} mes={mes} distribuidores={data.distribuidores} nomMay={nomMay} ancho={ancho} />}
             vacio="Ningún cliente sin identificar con esos filtros" />
         </div>
       </div>
