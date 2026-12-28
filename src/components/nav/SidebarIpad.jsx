@@ -155,9 +155,9 @@ export default function SidebarIpad({ arbol, favoritos, toggleFavorito, estado, 
         )}
 
         {arbol.map((g) => {
-          if (g.id === 'inicio') {
+          if (g.id === 'inicio' || g.suelta) {
             return (
-              <div key={g.id} style={{ marginTop: favs.length ? 8 : 4 }}>
+              <div key={g.id} style={{ marginTop: g.suelta ? 0 : favs.length ? 8 : 4 }}>
                 {g.nodos.map((n) => (
                   <Item key={n.id} theme={theme} nodo={n} colapsada={colapsada} compacta={compacta} activo={esNodoActivo(n, estado)} innerRef={res.refItem(n.id)} clave={n.id}
                     fav={favoritos.includes(n.id)} onFav={() => toggleFavorito(n.id)} onClick={() => irANodo(n, onNavegar)} />

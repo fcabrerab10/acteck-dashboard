@@ -1,4 +1,4 @@
-// Oficina (2026-12-28) · pestaña debajo de Cabina, sólo super admin. Fernando: «esa oficina es la misma de la Ciudad, pero
+// Oficina (2026-12-28) · pestaña propia debajo de Cabina (no dentro de Cabina), sólo super admin. Fernando: «esa oficina es la misma de la Ciudad, pero
 // aparte de que sea visual también quiero como un panel de control de los agentes».
 //   · Oficina: la imagen viva de la Ciudad (OficinaPorDentro) con un panel al lado: tocar un área o un agente lo abre ahí.
 //     Debajo, el tablero con las 17 áreas (estado, cifras y agentes); tocar una la abre arriba.
