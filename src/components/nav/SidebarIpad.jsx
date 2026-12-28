@@ -191,14 +191,8 @@ export default function SidebarIpad({ arbol, favoritos, toggleFavorito, estado, 
                           setClienteAbierto(abierto ? null : c.key); return;
                         }
                         if (colapsada) { onNavegar?.(c.key, c.nodos[0]?.pagina || 'home'); return; }
-                        // Tocar OTRO cliente lo elige de verdad: abre su grupo y lleva a la misma pestaña en ese cliente (o a
-                        // su Resumen). Antes sólo desplegaba el grupo y la pantalla seguía en el cliente anterior (2026-12-15).
-                        if (!clienteActivo) {
-                          const misma = c.nodos.find((n) => n.pagina === estado.paginaActiva) || c.nodos[0];
-                          setClienteAbierto(c.key);
-                          if (misma) onNavegar?.(c.key, misma.pagina);
-                          return;
-                        }
+                        // Con el menú abierto, tocar un cliente SÓLO despliega sus pestañas; la pantalla no cambia hasta
+                        // elegir una (Fernando, 2026-12-28; sustituye la regla del 2026-12-15, que lo llevaba al Resumen).
                         setClienteAbierto(abierto ? null : c.key);
                       }}
                       leading={<PuntoCliente color={c.color} size={colapsada ? 10 : 8} activo={clienteActivo} />}
