@@ -7,9 +7,9 @@ import * as THREE from 'three';
 const PIEL = { clara: 0xf0c8a4, media: 0xdba67c, morena: 0xb97f58 };
 export const AGENTES_MW = {
   ceo:        { nombre: 'CEO', piel: PIEL.clara, pelo: 0xb9b6b0, peinado: 'lado', lentes: true, traje: 0x2c3a5c, pantalon: 0x2c3a5c, camisa: 0xfaf7f0, corbata: 0xc9992f, chaleco: 0x3d4d75, pose: 'atras' },
-  comercial:  { nombre: 'Director comercial', piel: PIEL.media, pelo: 0x33251f, peinado: 'atras', barba: true, traje: 0x59616e, pantalon: 0x59616e, camisa: 0xfaf7f0, corbata: 0x1f7f7c, pose: 'bolsillo' },
+  comercial:  { nombre: 'Director comercial', piel: PIEL.media, pelo: 0x33251f, peinado: 'atras', traje: 0x59616e, pantalon: 0x59616e, camisa: 0xfaf7f0, corbata: 0x1f7f7c, pose: 'bolsillo' },
   mayoreo:    { nombre: 'Gerente de mayoreo', piel: PIEL.morena, pelo: 0x241d1c, peinado: 'corto', traje: 0x3569a8, pantalon: 0x3569a8, camisa: 0xfaf7f0, corbata: 0x22365c, pose: 'cruzados' },
-  kam:        { nombre: 'KAM', piel: PIEL.clara, pelo: 0x1f1a1b, peinado: 'atras', traje: 0x7a2a36, pantalon: 0x7a2a36, camisa: 0xfaf7f0, corbata: 0x2b2d38, chaleco: 0x8b8d96, pose: 'bolsillo' },
+  kam:        { nombre: 'KAM', piel: PIEL.clara, pelo: 0x1f1a1b, peinado: 'atras', traje: 0x1f2b49, pantalon: 0x1f2b49, raya: 0xb9c2d6, camisa: 0xfaf7f0, corbata: 0x8e2f3e, pose: 'bolsillo' },
   submayoreo: { nombre: 'Coordinador de submayoreo', piel: PIEL.media, pelo: 0x5a3b26, peinado: 'lado', traje: 0xb98a57, pantalon: 0x4a4650, camisa: 0xfaf7f0, corbata: 0xc8641c, pose: 'lados' },
   marketing:  { nombre: 'Gerente de marketing', mujer: true, piel: PIEL.morena, pelo: 0x2e1f1d, peinado: 'chongo', traje: 0x7a4a86, falda: 0x7a4a86, camisa: 0xf6ead9, pose: 'cintura' },
 };
@@ -27,13 +27,19 @@ const BRAZOS = {
 
 const TONOS = (() => { const t = new THREE.DataTexture(new Uint8Array([150, 205, 255]), 3, 1, THREE.RedFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
 const mats = {}; const mat = (c) => (mats[c] ||= new THREE.MeshToonMaterial({ color: c, gradientMap: TONOS, side: THREE.DoubleSide }));
+// raya de gis: líneas verticales finas sobre el color del traje (n = rayas alrededor de la pieza)
+const rayas = {}; const matRaya = (c, raya, n) => (rayas[[c, raya, n]] ||= (() => {
+  const W = 64, a = new THREE.Color(c).convertLinearToSRGB(), b = new THREE.Color(raya).convertLinearToSRGB(), d = new Uint8Array(W * 4);
+  for (let i = 0; i < W; i++) { const k = i < 9 ? b : a; d.set([k.r * 255, k.g * 255, k.b * 255, 255], i * 4); }
+  const t = new THREE.DataTexture(d, W, 1, THREE.RGBAFormat); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(n, 1); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
+  return new THREE.MeshToonMaterial({ map: t, gradientMap: TONOS, side: THREE.DoubleSide }); })());
 const osc = (c, f) => new THREE.Color(c).multiplyScalar(f).getHex(THREE.SRGBColorSpace);
 
 export function agenteMW(raiz, id, { pose, zancada = 1, ry = 0 } = {}) {
   const D = AGENTES_MW[id], M = !!D.mujer, sent = pose === 'sentado', cam = pose === 'camina';
   const g = new THREE.Group(); g.rotation.y = ry; raiz.add(g);
   const sube = sent ? -.36 : 0, cuerpo = new THREE.Group(); cuerpo.position.y = sube; g.add(cuerpo);
-  const malla = (geo, c, x = 0, y = 0, z = 0, p = cuerpo) => { const m = new THREE.Mesh(geo, mat(c)); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; p.add(m); return m; };
+  const malla = (geo, c, x = 0, y = 0, z = 0, p = cuerpo) => { const n = D.raya && (c === D.traje || c === D.pantalon) ? { LatheGeometry: 26, CylinderGeometry: 9 }[geo.type] : 0, m = new THREE.Mesh(geo, n ? matRaya(c, D.raya, n) : mat(c)); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; p.add(m); return m; };
   const esf = (r, c, x, y, z, s = [1, 1, 1], p = cuerpo) => { const m = malla(new THREE.SphereGeometry(r, 28, 20), c, x, y, z, p); m.scale.set(...s); return m; };
   // tramo cónico entre dos puntos, con las puntas redondas
   const tramo = (a, b, r1, r2, c, p = cuerpo) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), m = malla(new THREE.CylinderGeometry(r2, r1, d.length(), 22), c, 0, 0, 0, p); m.position.copy(A).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); esf(r1, c, ...a, undefined, p); esf(r2, c, ...b, undefined, p); };
