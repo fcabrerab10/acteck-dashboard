@@ -190,7 +190,8 @@ export default function SidebarIpad({ arbol, favoritos, toggleFavorito, estado, 
                           }
                           setClienteAbierto(abierto ? null : c.key); return;
                         }
-                        if (colapsada) { onNavegar?.(c.key, c.nodos[0]?.pagina || 'home'); return; }
+                        // Menú en iconos (laptop o tableta): se expande con ese cliente desplegado, sin navegar (2026-12-28).
+                        if (colapsada) { setClienteAbierto(c.key); toggleColapso(); return; }
                         // Con el menú abierto, tocar un cliente SÓLO despliega sus pestañas; la pantalla no cambia hasta
                         // elegir una (Fernando, 2026-12-28; sustituye la regla del 2026-12-15, que lo llevaba al Resumen).
                         setClienteAbierto(abierto ? null : c.key);
