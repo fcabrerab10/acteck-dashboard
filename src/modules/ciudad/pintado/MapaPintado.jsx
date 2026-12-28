@@ -131,10 +131,12 @@ function Visor({ zona, children }) {
     return { z, x: Math.min(0, Math.max(width - zona.ancho * z, v.x)), y: Math.min(0, Math.max(height - zona.alto * z, v.y)) };
   };
   const rueda = (e) => {
+    if (zona.ruedaPagina && !e.ctrlKey && !e.metaKey) return; // pestaña Oficina: la rueda baja la página; el pellizco (ctrlKey) sí acerca
     e.preventDefault(); const r = caja.current.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
     setVista((v) => { const z2 = v.z * Math.exp(-e.deltaY * 0.0015); return limitar({ z: z2, x: px - (px - v.x) * z2 / v.z, y: py - (py - v.y) * z2 / v.z }); });
   };
   useEffect(() => { const el = caja.current; el?.addEventListener('wheel', rueda, { passive: false }); return () => el?.removeEventListener('wheel', rueda); });
+  useEffect(() => { const f = () => setVista((v) => v && limitar(v)); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }); // sin franja vacía al agrandar la ventana
   // Zoom ×f alrededor de un punto de la pantalla (doble toque, botones + / −)
   const zoomEn = (px, py, f) => setVista((v) => { if (!v) return v; const g = limitar({ ...v, z: v.z * f }).z / v.z; return limitar({ z: v.z * g, x: px - (px - v.x) * g, y: py - (py - v.y) * g }); });
   const centro = (f) => { const el = caja.current; if (el) zoomEn(el.offsetWidth / 2, el.offsetHeight / 2, f); };
@@ -415,7 +417,7 @@ const TONO_PUNTO = { rojo: '#d0453a', ambar: '#e39a2c', verde: '#3f9a52' };
 const PERSONA_ROL = { direccion: 'acteck1', finanzas: 'acteck2', comercial: 'acteck0' };
 const rumboRy = (ry) => Math.round(ry / (Math.PI / 4)); // ry del 3D (escritorio) → rumbo del sprite
 // `agentes` (sólo en la oficina) se sientan en los escritorios libres de su área; `elegida` = área marcada desde el panel.
-const ZONA_CON_PANEL = { ...ZONAS.oficina, acerca: 1, inicio: [1080, 957] }; // pestaña Oficina: el edificio completo de entrada
+const ZONA_CON_PANEL = { ...ZONAS.oficina, acerca: 1, ruedaPagina: true, inicio: [1080, 957] }; // pestaña Oficina: el edificio completo de entrada
 function ZonaOficina({ modelo, t, onTag, cual = 'oficina', tienda = null, agentes = AGENTES, onAgente, elegida = null, conPanel = false }) {
   const z = conPanel ? ZONA_CON_PANEL : ZONAS[cual], atlas = useAtlas('gente'), defs = cual === 'cedis' ? AREAS_CEDIS : cual === 'tienda' ? AREAS_TIENDA : AREAS_OFICINA;
   const [datos, setDatos] = useState(cacheInterior[cual] || null);
