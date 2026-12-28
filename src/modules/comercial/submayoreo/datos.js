@@ -77,3 +77,69 @@ export async function quitarNumero(id) {
   await ok(supabase.rpc('submayoreo_refrescar'));
   await invalidarSubmayoreo();
 }
+
+// ── Potenciales (5.0.85): números de cliente de mayoristas sin ligar a un distribuidor ─────────────────────────────
+const KEY_POT = ['submayoreo-potenciales'];
+const invalidarPotenciales = () => queryClient.invalidateQueries({ queryKey: KEY_POT });
+
+export function usePotenciales(anio) {
+  return useQuery({
+    queryKey: [...KEY_POT, anio],
+    staleTime: 60 * 1000,
+    queryFn: () => leer(supabase.from('v_submayoreo_potenciales').select('idcliente,cliente_codigo,nombre,rfc,estado,importe,piezas,skus,ultima,m').eq('anio', anio).order('importe', { ascending: false }).limit(3000)),
+  });
+}
+
+/** Qué compra un potencial (todos sus números), para reconocerlo. Sólo al abrir el renglón. */
+export function usePotencialSkus(numeros, anio, activo) {
+  const llave = (numeros || []).map((x) => `${x.idcliente}|${x.cliente_codigo}`).join(',');
+  return useQuery({
+    queryKey: [...KEY_POT, 'skus', anio, llave],
+    enabled: !!activo && !!llave,
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const partes = await Promise.all(numeros.slice(0, 8).map((x) => leer(supabase.from('v_submayoreo_potencial_sku').select('sku,descripcion,piezas,importe')
+        .eq('idcliente', x.idcliente).eq('cliente_codigo', x.cliente_codigo).eq('anio', anio).order('importe', { ascending: false }).limit(40))));
+      const m = new Map();
+      for (const f of partes.flat()) { const y = m.get(f.sku) || { sku: f.sku, descripcion: f.descripcion, piezas: 0, importe: 0 }; y.piezas += Number(f.piezas) || 0; y.importe += Number(f.importe) || 0; m.set(f.sku, y); }
+      return [...m.values()].sort((a, b) => b.importe - a.importe).slice(0, 12);
+    },
+  });
+}
+
+const filasNumeros = (distribuidor_id, numeros) => numeros.map((x) => ({ distribuidor_id, idcliente: x.idcliente, cliente_codigo: String(x.cliente_codigo).trim() }));
+const trasLigar = async () => { await ok(supabase.rpc('submayoreo_refrescar')); await Promise.all([invalidarSubmayoreo(), invalidarPotenciales()]); };
+
+/** El potencial es de un distribuidor que ya existe: se ligan sus números y su compra empieza a contar para él. */
+export async function asignarPotencial(distribuidor_id, numeros) {
+  await ok(supabase.from('submayoreo_numeros').insert(filasNumeros(distribuidor_id, numeros)));
+  await trasLigar();
+}
+
+/** Seguir un cliente sin convenio («en el radar»). `numeros` puede ir vacío (uno nuevo del que aún no se sabe su número). */
+export async function seguirCliente({ nombre, rfc = null, estado = null, ciudad = null, notas = null, numeros = [] }) {
+  const d = await ok(supabase.from('submayoreo_distribuidores').insert({ nombre: String(nombre).trim(), rfc, estado, ciudad, notas, radar: true, convenio: 'sin convenio', fase: 'En el radar' }).select('id').single());
+  if (numeros.length) {
+    try { await ok(supabase.from('submayoreo_numeros').insert(filasNumeros(d.id, numeros))); }
+    catch (e) { await supabase.from('submayoreo_distribuidores').delete().eq('id', d.id); throw e; }
+    await ok(supabase.rpc('submayoreo_refrescar'));
+  }
+  await Promise.all([invalidarSubmayoreo(), invalidarPotenciales()]);
+  return d.id;
+}
+
+/** No es submayoreo: deja de salir en la lista. */
+export async function descartarPotencial(numeros, nombre) {
+  await ok(supabase.from('submayoreo_descartados').upsert(numeros.map((x) => ({ idcliente: x.idcliente, cliente_codigo: String(x.cliente_codigo), nombre: nombre || null })), { onConflict: 'idcliente,cliente_codigo' }));
+  await invalidarPotenciales();
+}
+export async function restaurarPotencial(numeros) {
+  for (const x of numeros) await ok(supabase.from('submayoreo_descartados').delete().eq('idcliente', x.idcliente).eq('cliente_codigo', String(x.cliente_codigo)));
+  await invalidarPotenciales();
+}
+
+/** Deja de seguir a un cliente del radar: se borra con sus números (vuelven a Potenciales). */
+export async function dejarDeSeguir(id) {
+  await ok(supabase.from('submayoreo_distribuidores').delete().eq('id', id).eq('radar', true));
+  await trasLigar();
+}

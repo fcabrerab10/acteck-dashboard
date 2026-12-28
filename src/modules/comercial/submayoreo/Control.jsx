@@ -10,8 +10,8 @@ import { guardarDistribuidor, guardarCuota, guardarCuotaAnual, agregarNumero, qu
 import { MESES } from './calculo';
 import { Caja, Titulo, Tabla, Buscador, Pastilla } from './piezas';
 
-const CONVENIOS = ['abierto', 'cerrado CT', 'cerrado CVA', 'cerrado Techsmart', 'cerrado Unicom'];
-const FASES = ['Mapeado', 'Contactado', 'En evaluación', 'Activo', 'Key account', 'Inactivo'];
+const CONVENIOS = ['sin convenio', 'abierto', 'cerrado CT', 'cerrado CVA', 'cerrado Techsmart', 'cerrado Unicom'];
+const FASES = ['En el radar', 'Mapeado', 'Contactado', 'En evaluación', 'Activo', 'Key account', 'Inactivo'];
 
 function Campo({ valor, onGuardar, ancho = 150, numero = false, lista, opciones, placeholder }) {
   const { theme } = useTheme();

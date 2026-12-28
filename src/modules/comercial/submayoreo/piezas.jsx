@@ -50,6 +50,17 @@ export function Tira({ valores = [] }) {
   );
 }
 
+/** Ritmo de compra en palabras (ver `ritmoDe`): últimos 3 meses contra los 3 anteriores. */
+export function PillRitmo({ ritmo }) {
+  const { theme } = useTheme();
+  if (!ritmo) return <span style={{ color: theme.textMuted }}>—</span>;
+  const p = ritmo.pct == null ? '' : ` · ${ritmo.pct >= 0 ? '+' : '−'}${Math.abs(ritmo.pct).toFixed(0)} %`;
+  const [color, txt] = ritmo.t === 'sube' ? [theme.green, `▲ Creciendo${p}`] : ritmo.t === 'baja' ? [theme.red, `▼ Cayendo${p}`]
+    : ritmo.t === 'igual' ? [theme.textMuted, `● Estable${p}`] : ritmo.t === 'nuevo' ? [theme.accent, 'Nuevo']
+      : [theme.orange, `Sin compra${ritmo.dias != null ? ` · ${ritmo.dias} días` : ''}`];
+  return <span title="Últimos 3 meses contra los 3 anteriores" style={{ display: 'inline-block', borderRadius: 999, padding: '2px 9px', fontSize: 12, fontWeight: 600, color, background: ritmo.t === 'igual' ? RELLENO : `color-mix(in srgb, ${color} 15%, transparent)` }}>{txt}</span>;
+}
+
 /** % con barrita. */
 export function PctBarra({ pct, color, ancho = 44 }) {
   const { theme } = useTheme();
@@ -160,7 +171,7 @@ export function Buscador({ valor, onCambio, placeholder = 'Buscar…', ancho = 2
  * Tabla sin líneas. columnas = [{ k, t, izq, render(r), valor(r), ancho, title }]. Con `valor` la columna se ordena
  * (flecha tenue sin orden, azul con orden). Sin orden elegido respeta el orden de `filas`.
  */
-export function Tabla({ columnas, filas, onFila, lote = 60, pie, vacio = 'Sin datos', filaKey = (r, i) => r.id || r.sku || i, expandida, renderExpandida }) {
+export function Tabla({ columnas, filas, onFila, lote = 60, pie, vacio = 'Sin datos', filaKey = (r, i) => r.id || r.sku || i, expandida, renderExpandida, alto }) {
   const { theme } = useTheme();
   const [orden, setOrden] = useState(null); // { k, dir }
   const [n, setN] = useState(lote);
@@ -192,10 +203,12 @@ export function Tabla({ columnas, filas, onFila, lote = 60, pie, vacio = 'Sin da
     });
   }, [filas, orden, todas]);
   const tocar = (c) => setOrden((o) => (!o || o.k !== c.k ? { k: c.k, dir: c.izq ? 'asc' : 'desc' } : o.dir === (c.izq ? 'asc' : 'desc') ? { k: c.k, dir: c.izq ? 'desc' : 'asc' } : null));
-  const th = { fontWeight: 500, color: theme.textMuted, fontSize: 12, padding: '6px 6px', whiteSpace: 'nowrap' };
+  // Con `alto` la tabla es chica y se navega dentro: encabezado y total quedan fijos (lo pidió Fernando; no lleva caja-alta).
+  const fijo = alto ? { position: 'sticky', zIndex: 1, background: theme.surface } : null;
+  const th = { fontWeight: 500, color: theme.textMuted, fontSize: 12, padding: '6px 6px', whiteSpace: 'nowrap', ...(fijo ? { ...fijo, top: 0 } : null) };
   const td = { padding: '7px 6px', whiteSpace: 'nowrap', fontSize: 13 };
   return (
-    <div ref={caja} style={{ overflowX: 'auto' }}>
+    <div ref={caja} style={{ overflowX: 'auto', ...(alto ? { maxHeight: alto, overflowY: 'auto', overscrollBehavior: 'contain', borderRadius: 14 } : null) }}>
       <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 0, fontVariantNumeric: 'tabular-nums', fontFamily: TYPO.fontText }}>
         <thead>
           <tr>
@@ -230,7 +243,7 @@ export function Tabla({ columnas, filas, onFila, lote = 60, pie, vacio = 'Sin da
           {!ordenadas.length ? <tr><td colSpan={columnas.length} style={{ ...td, color: theme.textMuted, textAlign: 'left' }}>{vacio}</td></tr> : null}
           {pie ? (
             <tr>
-              {columnas.map((c, j) => <td key={c.k} style={{ ...td, fontWeight: 600, background: RELLENO, textAlign: c.izq ? 'left' : 'right', borderRadius: j === 0 ? '10px 0 0 10px' : j === columnas.length - 1 ? '0 10px 10px 0' : 0 }}>{pie[c.k] ?? ''}</td>)}
+              {columnas.map((c, j) => <td key={c.k} style={{ ...td, fontWeight: 600, background: RELLENO, ...(fijo ? { ...fijo, bottom: 0, backgroundImage: `linear-gradient(${RELLENO}, ${RELLENO})`, backgroundColor: theme.surface } : null), textAlign: c.izq ? 'left' : 'right', borderRadius: j === 0 ? '10px 0 0 10px' : j === columnas.length - 1 ? '0 10px 10px 0' : 0 }}>{pie[c.k] ?? ''}</td>)}
             </tr>
           ) : null}
         </tbody>

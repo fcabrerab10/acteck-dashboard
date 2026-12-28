@@ -7,7 +7,7 @@ import { Cabecera, TituloGrande } from '../piezas';
 import { Segmented } from '../../components/kit';
 import Submayoreo from '../../modules/comercial/submayoreo/Submayoreo';
 
-const VISTAS = [{ id: 'lista', label: 'Distribuidores' }, { id: 'seguimiento', label: 'Seguimiento' }, { id: 'control', label: 'Control' }];
+const VISTAS = [{ id: 'lista', label: 'Distribuidores' }, { id: 'potenciales', label: 'Potenciales' }, { id: 'seguimiento', label: 'Seguimiento' }, { id: 'control', label: 'Control' }];
 
 export default function SubmayoreoM({ vista: inicial = 'lista' }) {
   const nav = useNav();

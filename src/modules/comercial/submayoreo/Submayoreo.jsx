@@ -9,10 +9,11 @@ import { useRoadmap } from '../../../lib/queries';
 import { moneyCompact } from '../../../lib/format';
 import { useSubmayoreo } from './datos';
 import { armarLista, totales, porEjecutivo, tonoCuota, haceDias, MESES } from './calculo';
-import { Caja, Titulo, Tabla, Tira, PctBarra, FiltrosBoton, Buscador, fmtPct, fmtM, colorTono, NormalYMemorias } from './piezas';
+import { Caja, Titulo, Tabla, PillRitmo, Pastilla, PctBarra, FiltrosBoton, Buscador, fmtPct, fmtM, colorTono, NormalYMemorias } from './piezas';
 import PaginaDistribuidor from './PaginaDistribuidor';
 import Control from './Control';
 import Seguimiento from './Seguimiento';
+import Potenciales from './Potenciales';
 
 const sel = (theme) => ({ border: 0, borderRadius: 999, padding: '0 10px', height: 30, background: RELLENO, color: theme.text, fontSize: 12.5, fontFamily: 'inherit' });
 
@@ -22,6 +23,7 @@ export default function Submayoreo({ vista = 'lista', movil = false }) {
   const [anio, setAnio] = useState(hoy.getFullYear());
   const [mes, setMes] = useState(hoy.getMonth() + 1);
   const [abierto, setAbierto] = useState(null);
+  const [mini, setMini] = useState(null); // renglón con su mini desglose a la vista
   // Al abrir o cerrar un distribuidor la pantalla empieza arriba.
   useEffect(() => { document.querySelector('[data-scroll-principal]')?.scrollTo?.(0, 0); }, [abierto]);
   const [f, setF] = useState({ coordinador: 'todos', ejecutivo: 'todos', mayorista: 'todos', convenio: 'todos', estado: 'todos' });
@@ -29,7 +31,9 @@ export default function Submayoreo({ vista = 'lista', movil = false }) {
   const { data, isLoading, error } = useSubmayoreo(anio);
   const { data: roadmap = [] } = useRoadmap();
 
-  const lista = useMemo(() => (data ? armarLista({ ...data, roadmap, anio, mes, hoy }) : []), [data, roadmap, anio, mes, hoy]);
+  // `todos` incluye a los clientes del radar (se siguen sin convenio: viven en Potenciales); `lista` = los distribuidores.
+  const todos = useMemo(() => (data ? armarLista({ ...data, roadmap, anio, mes, hoy }) : []), [data, roadmap, anio, mes, hoy]);
+  const lista = useMemo(() => todos.filter((r) => !r.radar), [todos]);
   const filtrada = useMemo(() => {
     const t = q.trim().toLowerCase();
     return lista.filter((r) => (f.ejecutivo === 'todos' || r.ejecutivo === f.ejecutivo)
@@ -58,6 +62,7 @@ export default function Submayoreo({ vista = 'lista', movil = false }) {
   if (vista === 'control') return <>{controles}<Control data={data} anio={anio} movil={movil} /></>;
   if (vista === 'seguimiento' && !abierto) return <Seguimiento data={data} onAbrirDist={setAbierto} movil={movil} />;
   if (abierto) return <>{controles}<PaginaDistribuidor id={abierto} data={data} roadmap={roadmap} anio={anio} mes={mes} onVolver={() => setAbierto(null)} lista={lista} movil={movil} /></>;
+  if (vista === 'potenciales') return <>{controles}<Potenciales data={data} lista={todos} anio={anio} mes={mes} hoy={hoy} onAbrirDist={setAbierto} movil={movil} /></>;
 
   const T = totales(lista, mes);
   const TF = totales(filtrada, mes);
@@ -74,17 +79,17 @@ export default function Submayoreo({ vista = 'lista', movil = false }) {
   const tc = (p) => colorTono(theme, tonoCuota(p));
   const columnas = [
     { k: 'nombre', t: 'Distribuidor', izq: true, valor: (r) => r.nombre, max: 185, render: (r) => <span title={r.alias || r.nombre}><b style={{ fontWeight: 600 }}>{r.nombre}</b></span> },
-    { desde: 640, k: 'ejecutivo', t: 'Ejecutivo', izq: true, valor: (r) => r.ejecutivo, render: (r) => <span style={{ color: theme.textMuted }}>{r.ejecutivo}</span> },
-    { desde: 460, k: 'mesV', t: nomMes, valor: (r) => r.mesV, render: (r) => fmtM(r.mesV) },
+    { desde: 820, k: 'ejecutivo', t: 'Ejecutivo', izq: true, valor: (r) => r.ejecutivo, render: (r) => <span style={{ color: theme.textMuted }}>{r.ejecutivo}</span> },
+    { desde: 620, k: 'mesV', t: nomMes, valor: (r) => r.mesV, render: (r) => fmtM(r.mesV) },
     { k: 'ytd', t: mes === 12 ? 'Año' : `Ene–${nomMes}`, valor: (r) => r.ytd, render: (r) => <b style={{ fontWeight: 600 }}>{fmtM(r.ytd)}</b> },
-    { desde: 860, k: 'memYtd', t: 'Memorias', title: 'Memorias USB dentro de su compra (sí cuentan para la cuota)', valor: (r) => r.memYtd, render: (r) => (r.memYtd > 0 ? <span title={`negocio normal ${moneyCompact(r.ytd - r.memYtd)}`} style={{ color: '#FF9F0A' }}>{fmtM(r.memYtd)}</span> : <span style={{ color: theme.textMuted }}>—</span>) },
+    { desde: 1120, k: 'memYtd', t: 'Memorias', title: 'Memorias USB dentro de su compra (sí cuentan para la cuota)', valor: (r) => r.memYtd, render: (r) => (r.memYtd > 0 ? <span title={`negocio normal ${moneyCompact(r.ytd - r.memYtd)}`} style={{ color: '#FF9F0A' }}>{fmtM(r.memYtd)}</span> : <span style={{ color: theme.textMuted }}>—</span>) },
     { desde: 700, k: 'yoy', t: `vs ${anio - 1}`, valor: (r) => r.yoy, render: (r) => (r.yoy == null ? <span style={{ color: theme.textMuted }}>{r.ytd > 0 ? 'nuevo' : '—'}</span> : <span style={{ color: r.yoy >= 0 ? theme.green : theme.red }}>{r.yoy >= 0 ? '+' : '−'}{Math.abs(r.yoy).toFixed(0)} %</span>) },
     { k: 'pctCuota', t: 'Cuota', valor: (r) => r.pctCuota, title: 'Compra ÷ cuota, de enero al mes elegido', render: (r) => (r.cuotaYtd > 0 ? <span title={`${moneyCompact(r.ytd)} de ${moneyCompact(r.cuotaYtd)}`}><PctBarra pct={r.pctCuota} color={tc(r.pctCuota)} /></span> : <span style={{ color: theme.textMuted }}>sin cuota</span>) },
-    { desde: 1000, k: 'mayoristas', t: 'Mayor.', title: 'Mayoristas en los que compra', valor: (r) => r.mayoristas },
-    { desde: 960, k: 'skus', t: 'SKUs', valor: (r) => r.skus },
-    { desde: 1000, k: 'categorias', t: 'Categ.', title: 'Categorías que compra', valor: (r) => r.categorias },
-    { desde: 900, k: 'dias', t: 'Última compra', valor: (r) => (r.dias == null ? null : -r.dias), render: (r) => <span style={{ color: r.dias != null && r.dias > 30 ? theme.orange : theme.textMuted }}>{haceDias(r.dias)}</span> },
-    { desde: 560, k: 'doce', t: '12 meses', render: (r) => <Tira valores={r.doce} /> },
+    { desde: 1200, k: 'mayoristas', t: 'Mayor.', title: 'Mayoristas en los que compra', valor: (r) => r.mayoristas },
+    { desde: 1060, k: 'skus', t: 'SKUs', valor: (r) => r.skus },
+    { desde: 1200, k: 'categorias', t: 'Categ.', title: 'Categorías que compra', valor: (r) => r.categorias },
+    { desde: 820, k: 'dias', t: 'Última compra', valor: (r) => (r.dias == null ? null : -r.dias), render: (r) => <span style={{ color: r.dias != null && r.dias > 30 ? theme.orange : theme.textMuted }}>{haceDias(r.dias)}</span> },
+    { desde: 430, k: 'ritmo', t: 'Ritmo', title: 'Últimos 3 meses contra los 3 anteriores (meses cerrados)', valor: (r) => (r.ritmo ? r.ritmo.pct ?? 1e6 : null), render: (r) => <PillRitmo ritmo={r.ritmo} /> },
   ];
   const pie = filtrada.length > 1 ? { nombre: `${filtrada.length} distribuidores`, mesV: fmtM(TF.mesV), ytd: fmtM(TF.ytd), memYtd: fmtM(TF.memYtd), yoy: TF.yoy == null ? '' : `${TF.yoy >= 0 ? '+' : '−'}${Math.abs(TF.yoy).toFixed(0)} %`, pctCuota: fmtPct(TF.pctCuota) } : null;
 
@@ -126,7 +131,22 @@ export default function Submayoreo({ vista = 'lista', movil = false }) {
               <FiltrosBoton grupos={grupos} onCambio={(id, v) => setF((x) => ({ ...x, [id]: v }))} />
               <span style={{ marginLeft: 'auto', fontSize: 12, color: theme.textMuted }}>cuota <span style={{ color: theme.green }}>●</span> ≥ 100 % <span style={{ color: theme.orange }}>●</span> ≥ 80 % <span style={{ color: theme.red }}>●</span> menos</span>
             </div>
-            <Tabla columnas={columnas} filas={filtrada} onFila={(r) => setAbierto(r.id)} pie={pie} vacio="Ningún distribuidor con esos filtros" />
+            <Tabla columnas={columnas} filas={filtrada} pie={pie} vacio="Ningún distribuidor con esos filtros" alto={movil ? 430 : 400} lote={500}
+              onFila={(r) => setMini((m) => (m === r.id ? null : r.id))} expandida={mini}
+              renderExpandida={(r, { ancho }) => {
+                const may = new Map(data.mayoristas.map((m) => [m.idcliente, m.nombre]));
+                const parte = (xs, nom) => xs.map((x) => `${nom(x.k)} ${x.pct.toFixed(0)} %`).join(' · ');
+                const conteo = ancho != null && ancho < 1200 && r.skus ? `${ancho < 1060 ? `${r.skus} SKUs · ` : ''}${r.categorias} categorías${r.memYtd > 0 && ancho < 1120 ? ` · memorias ${moneyCompact(r.memYtd)}` : ''}` : '';
+                const trozos = [ancho != null && ancho < 820 ? r.ejecutivo : '', conteo, parte(r.mayTop, (k) => may.get(k) || `#${k}`), parte(r.catTop, (k) => k), [r.convenio !== 'sin dato' ? `convenio ${r.convenio}` : '', r.fase, r.d.ciudad].filter(Boolean).join(' · ')].filter(Boolean);
+                return (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0 6px', fontSize: 12, color: theme.textMuted, boxSizing: 'border-box', width: ancho || undefined, position: 'sticky', left: 0, flexWrap: movil ? 'wrap' : 'nowrap' }}>
+                    <span style={{ minWidth: 0, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: movil ? 'normal' : 'nowrap' }} title={trozos.join('   |   ')}>
+                      {trozos.length ? trozos.map((t, i) => <span key={i}>{i ? <span style={{ opacity: 0.5 }}>{'   |   '}</span> : null}{t}</span>) : 'Sin compra en el período'}
+                    </span>
+                    <span style={{ flex: 'none' }}><Pastilla activo onClick={() => setAbierto(r.id)}>Ir a la página del distribuidor →</Pastilla></span>
+                  </div>
+                );
+              }} />
           </div>
         </div>
       </Recuadro>

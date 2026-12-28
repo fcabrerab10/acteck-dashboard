@@ -52,6 +52,7 @@ const GLOBALES = {
   acteckPcs:         () => ({ tipo: 'push', key: 'acteck-pcs', el: h(ActeckPcsM) }),
   submayoreo:            () => ({ tipo: 'push', key: 'submayoreo', el: h(SubmayoreoM, { vista: 'lista' }) }),
   submayoreoSeguimiento: () => ({ tipo: 'push', key: 'submayoreo-seg', el: h(SubmayoreoM, { vista: 'seguimiento' }) }),
+  submayoreoPotenciales: () => ({ tipo: 'push', key: 'submayoreo-pot', el: h(SubmayoreoM, { vista: 'potenciales' }) }),
   submayoreoControl:     () => ({ tipo: 'push', key: 'submayoreo-ctl', el: h(SubmayoreoM, { vista: 'control' }) }),
   historialCambios:  () => ({ tipo: 'push', key: 'historial', el: h(Historial) }),
   telemetria:        () => ({ tipo: 'push', key: 'equipo', el: h(Equipo) }),   // Actividad del equipo (sólo super admin)

@@ -68,11 +68,53 @@ export function rebateTrimestre({ ventas, cuotas, mes, tramos }) {
  * Lista de distribuidores con sus cifras al mes elegido.
  * filas = v_submayoreo_sku_mes de `anio` y `anio - 1`.
  */
+/**
+ * Ritmo de compra: los últimos 3 meses contra los 3 anteriores (con el mes en curso sin terminar se usan meses
+ * cerrados). `doce` = 12 meses que terminan en el mes elegido. Devuelve { t, pct, dias } o null si nunca compró.
+ * t: 'sin' (más de 45 días sin compra o 3 meses en cero) · 'nuevo' · 'sube' (≥ +10 %) · 'baja' (≤ −10 %) · 'igual'.
+ */
+export function ritmoDe(doce = [], dias = null, enCurso = false) {
+  if (!doce.some((v) => v > 0)) return null;
+  const fin = enCurso ? 11 : 12;
+  const s3 = (a) => doce.slice(a, a + 3).reduce((x, y) => x + (y > 0 ? y : 0), 0);
+  const ult = s3(fin - 3), prev = s3(fin - 6);
+  if ((dias != null && dias > 45) || (ult <= 0 && !(enCurso && doce[11] > 0))) return { t: 'sin', pct: -100, dias };
+  if (prev <= 0) return { t: 'nuevo', pct: null, dias };
+  const pct = (ult - prev) / prev * 100;
+  return { t: pct >= 10 ? 'sube' : pct <= -10 ? 'baja' : 'igual', pct, dias };
+}
+
+/**
+ * Potenciales: números de cliente de mayoristas sin ligar a un distribuidor. `filas` = v_submayoreo_potenciales de un año.
+ * El mismo RFC en varios mayoristas es UN cliente. Devuelve [{ key, nombre, sinNombre, rfc, estado, importe, piezas, meses,
+ * skus, ultima, m[12], numeros:[{ idcliente, cliente_codigo, importe }], mayIds }] de mayor a menor.
+ */
+export function armarPotenciales(filas = []) {
+  const g = new Map();
+  for (const f of filas) {
+    const key = f.rfc ? `rfc:${String(f.rfc).toUpperCase()}` : `${f.idcliente}|${f.cliente_codigo}`;
+    let x = g.get(key);
+    if (!x) { x = { key, nombre: null, rfc: f.rfc || null, estado: null, importe: 0, piezas: 0, skus: 0, ultima: null, m: Array(12).fill(0), numeros: [] }; g.set(key, x); }
+    const imp = n(f.importe);
+    if (f.nombre && (!x.nombre || imp > x.mayorNum)) { x.nombre = f.nombre; x.mayorNum = imp; }
+    x.estado = x.estado || f.estado || null;
+    x.importe += imp; x.piezas += n(f.piezas); x.skus = Math.max(x.skus, n(f.skus));
+    if (f.ultima && (!x.ultima || f.ultima > x.ultima)) x.ultima = f.ultima;
+    (f.m || []).forEach((v, i) => { x.m[i] += n(v); });
+    x.numeros.push({ idcliente: f.idcliente, cliente_codigo: f.cliente_codigo, importe: imp });
+  }
+  return [...g.values()].map((x) => {
+    x.numeros.sort((a, b) => b.importe - a.importe);
+    const sinNombre = !x.nombre;
+    return { ...x, sinNombre, nombre: x.nombre || `sin nombre · ${x.numeros[0].cliente_codigo}`, meses: x.m.filter((v) => v > 0).length, mayIds: [...new Set(x.numeros.map((q) => q.idcliente))] };
+  }).sort((a, b) => b.importe - a.importe);
+}
+
 export function armarLista({ distribuidores = [], filas = [], cuotas = [], roadmap = [], anio, mes, hoy = new Date() }) {
   const dic = diccionario(roadmap);
   const idx = indiceCuotas(cuotas);
   const por = new Map();
-  for (const d of distribuidores) por.set(d.id, { d, act: Array(12).fill(0), ant: Array(12).fill(0), mem: Array(12).fill(0), mays: new Set(), skus: new Set(), cats: new Set(), ultima: null });
+  for (const d of distribuidores) por.set(d.id, { d, act: Array(12).fill(0), ant: Array(12).fill(0), mem: Array(12).fill(0), mays: new Set(), skus: new Set(), cats: new Set(), porMay: new Map(), porCat: new Map(), ultima: null });
   for (const f of filas) {
     const x = por.get(f.distribuidor_id);
     if (!x) continue;
@@ -82,11 +124,14 @@ export function armarLista({ distribuidores = [], filas = [], cuotas = [], roadm
       if (esMemoria(dic, f.sku)) x.mem[f.mes - 1] += imp;
       if (f.mes <= mes && imp > 0) {
         x.mays.add(f.idcliente);
-        if (esDeProducto(f.sku)) { x.skus.add(f.sku); x.cats.add(metaDe(dic, f.sku).categoria); }
+        x.porMay.set(f.idcliente, (x.porMay.get(f.idcliente) || 0) + imp);
+        if (esDeProducto(f.sku)) { const cat = metaDe(dic, f.sku).categoria; x.skus.add(f.sku); x.cats.add(cat); x.porCat.set(cat || 'Sin categoría', (x.porCat.get(cat || 'Sin categoría') || 0) + imp); }
       }
       if (f.ultima && (!x.ultima || f.ultima > x.ultima)) x.ultima = f.ultima;
     } else if (f.anio === anio - 1) x.ant[f.mes - 1] += imp;
   }
+  const enCurso = anio === hoy.getFullYear() && mes === hoy.getMonth() + 1;
+  const top = (mapa, total) => [...mapa.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => ({ k, pct: total > 0 ? v / total * 100 : 0 }));
   const lista = [...por.values()].map((x) => {
     const cu = cuotaDe(idx, x.d.id, anio);
     const ytd = suma(x.act, mes), ytdAnt = suma(x.ant, mes), cuotaYtd = suma(cu, mes);
@@ -98,6 +143,7 @@ export function armarLista({ distribuidores = [], filas = [], cuotas = [], roadm
       estado: x.d.estado || '', meses: x.act, mesV: x.act[mes - 1], cuotaMes: cu[mes - 1], ytd, ytdAnt, memYtd: suma(x.mem, mes), memMes: x.mem[mes - 1],
       yoy: yoyDe(ytd, ytdAnt), cuotaYtd, cuotaAnual: suma(cu, 12), pctCuota: pctDe(ytd, cuotaYtd),
       mayoristas: x.mays.size, mayIds: [...x.mays], skus: x.skus.size, categorias: x.cats.size, ultima: x.ultima, dias, doce,
+      radar: !!x.d.radar, ritmo: ritmoDe(doce, dias, enCurso), mayTop: top(x.porMay, ytd), catTop: top(x.porCat, [...x.porCat.values()].reduce((a, b) => a + b, 0)),
     };
   });
   return lista;

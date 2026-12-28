@@ -176,3 +176,26 @@ test('memorias USB: cuentan para la cuota y se separan del negocio normal', asyn
   const P = armarPagina({ id: 1, filas, cuotas, roadmap, distribuidores, anio: 2026, mes: 12 });
   assert.equal(P.memYtd, 450); assert.equal(P.ytd, 1000);
 });
+
+test('ritmo de compra y potenciales', async () => {
+  const { ritmoDe, armarPotenciales } = await import('../src/modules/comercial/submayoreo/calculo.js');
+  const d = (a) => a;
+  assert.equal(ritmoDe(Array(12).fill(0), null), null);
+  assert.equal(ritmoDe(d([0, 0, 0, 0, 0, 0, 10, 10, 10, 20, 20, 20]), 5).t, 'sube');
+  assert.equal(Math.round(ritmoDe(d([0, 0, 0, 0, 0, 0, 10, 10, 10, 20, 20, 20]), 5).pct), 100);
+  assert.equal(ritmoDe(d([0, 0, 0, 0, 0, 0, 20, 20, 20, 10, 10, 10]), 5).t, 'baja');
+  assert.equal(ritmoDe(d([0, 0, 0, 0, 0, 0, 10, 10, 10, 10, 10, 10.5]), 5).t, 'igual');
+  assert.equal(ritmoDe(d([0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 5]), 3).t, 'nuevo');
+  assert.equal(ritmoDe(d([0, 0, 0, 0, 0, 0, 20, 20, 20, 10, 0, 0]), 62).t, 'sin');
+  // mes en curso sin terminar: compara meses cerrados (sep–nov contra jun–ago) y el mes a medias no cuenta
+  assert.equal(ritmoDe(d([0, 0, 0, 0, 0, 10, 10, 10, 20, 20, 20, 1]), 4, true).t, 'sube');
+  const p = armarPotenciales([
+    { idcliente: 417, cliente_codigo: '1', nombre: 'TIENDA X', rfc: 'AAA010101AAA', estado: 'JALISCO', importe: 200000, piezas: 10, skus: 30, ultima: '2026-12-01', m: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 100000, 100000] },
+    { idcliente: 335, cliente_codigo: '9', nombre: 'TIENDA X SA', rfc: 'aaa010101aaa', estado: null, importe: 50000, piezas: 2, skus: 5, ultima: '2026-10-01', m: [0, 0, 0, 0, 0, 0, 0, 0, 0, 50000, 0, 0] },
+    { idcliente: 183, cliente_codigo: 'GDL1', nombre: null, rfc: null, estado: null, importe: 900000, piezas: 99, skus: 80, ultima: '2026-12-10', m: Array(12).fill(75000) },
+  ]);
+  assert.equal(p.length, 2);
+  assert.equal(p[0].nombre, 'sin nombre · GDL1'); assert.equal(p[0].sinNombre, true); assert.equal(p[0].meses, 12);
+  assert.equal(p[1].nombre, 'TIENDA X'); assert.equal(p[1].importe, 250000); assert.equal(p[1].meses, 3);
+  assert.deepEqual(p[1].mayIds, [417, 335]); assert.equal(p[1].numeros.length, 2); assert.equal(p[1].ultima, '2026-12-01');
+});

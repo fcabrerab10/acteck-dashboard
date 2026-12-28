@@ -11,6 +11,7 @@ import {
   Home, LayoutGrid, Calculator, Activity, PieChart, ShoppingCart, ShoppingBag, Boxes, HandCoins, Target,
   BarChart3, ClipboardList, TrendingUp, FileCheck, Megaphone, Wallet, CreditCard, History, Building2,
   Shield, Users, Briefcase, Landmark, Store, CalendarCheck, MonitorSmartphone, Network, SlidersHorizontal,
+  Radar,
 } from 'lucide-react';
 import { puedeVerPaginaGlobal, puedeVerPestanaGlobal, puedeVerCliente, puedeVerPestanaCliente } from '../../lib/permisos';
 import { MARCAS_CASA_LABEL } from '../../lib/marcas';
@@ -69,6 +70,7 @@ const GRUPOS_BASE = [
     id: 'submayoreo', label: 'Submayoreo', icon: Network, color: '#FF9F0A',
     nodos: [
       { pagina: 'submayoreo',        label: 'Distribuidores', icon: Network,           ver: (p) => !!p?.es_super_admin },
+      { pagina: 'submayoreoPotenciales', label: 'Potenciales', icon: Radar,           ver: (p) => !!p?.es_super_admin },
       { pagina: 'submayoreoSeguimiento', label: 'Seguimiento',  icon: ClipboardList,     ver: (p) => !!p?.es_super_admin },
       { pagina: 'submayoreoControl', label: 'Control',        icon: SlidersHorizontal, ver: (p) => !!p?.es_super_admin },
     ],
