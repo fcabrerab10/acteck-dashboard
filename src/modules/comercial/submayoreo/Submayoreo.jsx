@@ -142,6 +142,7 @@ export default function Submayoreo({ vista = 'lista', movil = false }) {
                 return (
                   <div style={{ boxSizing: 'border-box', width: ancho || undefined, position: 'sticky', left: 0, background: RELLENO, borderRadius: 16, padding: 10, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', fontSize: 12, color: theme.textMuted, whiteSpace: 'normal' }}>
                     <TresMeses meses={tres} />
+                    {ancho != null && ancho < 430 && r.ritmo ? <PillRitmo ritmo={r.ritmo} /> : null}
                     <span style={{ minWidth: 180, flex: 1, lineHeight: 1.5 }}>
                       {trozos.length ? trozos.map((t, i) => <span key={i}>{i ? <span style={{ opacity: 0.5 }}>{'   |   '}</span> : null}{t}</span>) : 'Sin compra en el período'}
                     </span>
