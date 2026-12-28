@@ -38,6 +38,8 @@ export function DiaADiaVista({ d, movil = false, vista = 'acum', onVista }) {
     { key: vista === 'acum' ? 'acum' : 'dia', label: la, tipo: 'principal' },
     { key: vista === 'acum' ? 'acumAnt' : 'diaAnt', label: `${lb}, mismo día hábil`, tipo: 'anterior' },
   ];
+  // En el acumulado, un arranque apenas negativo (devoluciones del día 1) estiraba el eje hasta −40M: se pinta desde 0.
+  const datos = vista === 'acum' ? d.datos.map((r) => ({ ...r, acum: r.acum == null ? null : Math.max(0, r.acum), acumAnt: r.acumAnt == null ? null : Math.max(0, r.acumAnt) })) : d.datos;
   const tenue = { fontSize: 11.5, color: theme.textMuted, fontVariantNumeric: 'tabular-nums', lineHeight: 1.35 };
   const dif = a && b && b.promedio ? (a.promedio / b.promedio - 1) * 100 : null;
   const cifras = !a ? [] : [
@@ -56,7 +58,7 @@ export function DiaADiaVista({ d, movil = false, vista = 'acum', onVista }) {
           </span>
           <Segmented value={vista} onChange={onVista} options={VISTAS} />
         </div>
-        {a ? <GraficaLineas datos={d.datos} series={series} alto={movil ? 190 : 230} compacto={movil} mostrarMinMax={false} desdeCero={vista === 'acum'} mesActivo={Math.max(0, A.hasta - 1)} />
+        {a ? <GraficaLineas datos={datos} series={series} alto={movil ? 190 : 230} compacto={movil} mostrarMinMax={false} desdeCero={vista === 'acum'} mesActivo={Math.max(0, A.hasta - 1)} />
           : <div style={{ padding: '28px 0', textAlign: 'center', color: theme.textMuted, fontSize: 13 }}>Este mes todavía no tiene días hábiles.</div>}
         <div style={{ ...tenue, marginTop: 4 }}>El eje son días hábiles (lunes a viernes). Lo facturado en fin de semana se suma al viernes anterior.</div>
       </div>
