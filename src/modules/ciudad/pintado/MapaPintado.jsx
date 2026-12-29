@@ -11,6 +11,7 @@ import MEXICO from '../../comercial/sellout/mexico-estados.json';
 import { CIUDADES, aPx, nombreCiudad, tituloContenedor, plural, pesosCorto, cuotaRitmo, CAPA_TONOS, andenesHoy, faseAnden, entradaBase, faseVisita, faseAtraque, anguloEntre, faseDescarga, zonaPintadaDe, tarjetaDe, nombreTienda } from '../modelo';
 import { ZONAS, puntoEnZona } from './zonas';
 import { areasTocables, tagArea, sentarPersonas, almacenistas, genteTienda, tiendasRecorrido, AREAS_OFICINA, AREAS_CEDIS, AREAS_TIENDA, COLOR_GRUPO, NOMBRE_GRUPO } from './oficina';
+import { AGENTES, ESTADOS, estadoDe, colorDe, colocarAgentes } from '../oficina/agentes';
 import { armarGrafo, paseo, camino, nodoCercano, trazo, movil, alcanzables } from './calles';
 
 // Calles reales de la zona (OSM, 4.28.55): grafo de autos y de peatones; null mientras carga o si falla (sin tráfico).
@@ -119,9 +120,9 @@ function Visor({ zona, children }) {
   useEffect(() => {
     const el = caja.current; if (!el) return;
     const width = el.offsetWidth, height = el.offsetHeight;
-    const z = Math.max(width / zona.ancho, height / zona.alto) * 1.6;
+    const z = Math.max(width / zona.ancho, height / zona.alto) * (zona.acerca || 1.6);
     const [fx, fy] = zona.inicio;
-    setVista({ z, x: width / 2 - fx * z, y: height / 2 - fy * z });
+    setVista(limitar({ z, x: width / 2 - fx * z, y: height / 2 - fy * z })); // sin franja vacía en la orilla
   }, [zona]);
   const limitar = (v) => {
     const el = caja.current; if (!el) return v;
@@ -130,10 +131,12 @@ function Visor({ zona, children }) {
     return { z, x: Math.min(0, Math.max(width - zona.ancho * z, v.x)), y: Math.min(0, Math.max(height - zona.alto * z, v.y)) };
   };
   const rueda = (e) => {
+    if (zona.ruedaPagina && !e.ctrlKey && !e.metaKey) return; // pestaña Oficina: la rueda baja la página; el pellizco (ctrlKey) sí acerca
     e.preventDefault(); const r = caja.current.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
     setVista((v) => { const z2 = v.z * Math.exp(-e.deltaY * 0.0015); return limitar({ z: z2, x: px - (px - v.x) * z2 / v.z, y: py - (py - v.y) * z2 / v.z }); });
   };
   useEffect(() => { const el = caja.current; el?.addEventListener('wheel', rueda, { passive: false }); return () => el?.removeEventListener('wheel', rueda); });
+  useEffect(() => { const f = () => setVista((v) => v && limitar(v)); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }); // sin franja vacía al agrandar la ventana
   // Zoom ×f alrededor de un punto de la pantalla (doble toque, botones + / −)
   const zoomEn = (px, py, f) => setVista((v) => { if (!v) return v; const g = limitar({ ...v, z: v.z * f }).z / v.z; return limitar({ z: v.z * g, x: px - (px - v.x) * g, y: py - (py - v.y) * g }); });
   const centro = (f) => { const el = caja.current; if (el) zoomEn(el.offsetWidth / 2, el.offsetHeight / 2, f); };
@@ -413,8 +416,10 @@ const cacheInterior = {};
 const TONO_PUNTO = { rojo: '#d0453a', ambar: '#e39a2c', verde: '#3f9a52' };
 const PERSONA_ROL = { direccion: 'acteck1', finanzas: 'acteck2', comercial: 'acteck0' };
 const rumboRy = (ry) => Math.round(ry / (Math.PI / 4)); // ry del 3D (escritorio) → rumbo del sprite
-function ZonaOficina({ modelo, t, onTag, cual = 'oficina', tienda = null }) {
-  const z = ZONAS[cual], atlas = useAtlas('gente'), defs = cual === 'cedis' ? AREAS_CEDIS : cual === 'tienda' ? AREAS_TIENDA : AREAS_OFICINA;
+// `agentes` (sólo en la oficina) se sientan en los escritorios libres de su área; `elegida` = área marcada desde el panel.
+const ZONA_CON_PANEL = { ...ZONAS.oficina, acerca: 1, ruedaPagina: true, inicio: [1080, 957] }; // pestaña Oficina: el edificio completo de entrada
+function ZonaOficina({ modelo, t, onTag, cual = 'oficina', tienda = null, agentes = AGENTES, onAgente, elegida = null, conPanel = false }) {
+  const z = conPanel ? ZONA_CON_PANEL : ZONAS[cual], atlas = useAtlas('gente'), defs = cual === 'cedis' ? AREAS_CEDIS : cual === 'tienda' ? AREAS_TIENDA : AREAS_OFICINA;
   const [datos, setDatos] = useState(cacheInterior[cual] || null);
   const [sobre, setSobre] = useState(null);
   useEffect(() => {
@@ -426,24 +431,39 @@ function ZonaOficina({ modelo, t, onTag, cual = 'oficina', tienda = null }) {
   const areas = useMemo(() => areasTocables(datos, defs), [datos, defs]);
   const estados = useMemo(() => Object.fromEntries(areas.map((a) => { try { return [a.id, tarjetaDe(tagArea(a, defs, tienda), modelo)?.estado || null]; } catch { return [a.id, null]; } })), [areas, modelo, tienda]);
   const gente = useMemo(() => { try { return cual === 'cedis' ? almacenistas(datos) : cual === 'tienda' ? genteTienda(datos) : sentarPersonas(modelo?.oficina?.personas, datos); } catch { return []; } }, [modelo, datos, cual]);
+  const enPuesto = useMemo(() => { try { return cual === 'oficina' ? colocarAgentes(agentes, datos, gente) : []; } catch { return []; } }, [agentes, datos, gente, cual]);
   const tocar = (a) => (e) => { e.stopPropagation(); onTag(tagArea(a, defs, tienda), { x: e.clientX, y: e.clientY }); };
   return <Visor zona={z}>{(zoom) => <>
     <svg width={z.ancho} height={z.alto} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible', zIndex: 1 }}>
-      {areas.map((a) => { const c = COLOR_GRUPO[a.grupo] || '#2f5d47', on = sobre === a.id; return <polygon key={a.id} points={a.poligono.map((p) => p.join(',')).join(' ')}
+      {areas.map((a) => { const c = COLOR_GRUPO[a.grupo] || '#2f5d47', on = sobre === a.id || elegida === a.id; return <polygon key={a.id} points={a.poligono.map((p) => p.join(',')).join(' ')}
         fill={on ? `${c}2e` : 'rgba(0,0,0,0)'} stroke={on ? c : 'rgba(0,0,0,0)'} strokeWidth={3 / zoom} strokeLinejoin="round"
         onPointerEnter={() => setSobre(a.id)} onPointerLeave={() => setSobre((s) => (s === a.id ? null : s))} onClick={tocar(a)} style={{ cursor: 'pointer' }}><title>{`${a.titulo} · ${NOMBRE_GRUPO[a.grupo] || ''}`}</title></polygon>; })}
     </svg>
     {gente.map(({ persona, x, y, estado }, i) => estado === 'viaje'
       ? <div key={persona.id || i} title={`${persona.nombre} · de viaje`} style={{ position: 'absolute', left: x, top: y, transform: `translate(-50%, -100%) scale(${1 / zoom})`, transformOrigin: '50% 100%', zIndex: 4000, background: PAPEL.crema, borderRadius: 999, padding: '2px 7px', font: '600 11px -apple-system, sans-serif', color: PAPEL.texto, boxShadow: '0 1px 5px rgba(0,0,0,.2)', pointerEvents: 'none', whiteSpace: 'nowrap' }}>✈ {persona.nombre?.split(' ')[0] || 'De viaje'}</div>
       : <Pieza key={persona.id || i} atlas={atlas} tipo={gente[i].tipo || PERSONA_ROL[persona.rol] || 'acteck0'} x={x} y={y} ang={estado === 'reunion' ? 180 + i * 50 : 60} sentado={gente[i].sentado && estado !== 'reunion'} rumbo={gente[i].sentado && gente[i].ry != null && estado !== 'reunion' ? rumboRy(gente[i].ry) : undefined} paso={Math.floor(t * 0.6 + i) % 6 === 0 ? 1 : 0} pxm={(datos?.pxm || 40) * 1.15} titulo={`${persona.nombre}${estado === 'reunion' ? ' · en reunión' : ''}`} onClick={(e) => { e.stopPropagation(); onTag(cual === 'cedis' ? { tipo: 'cedis', titulo: 'CEDIS', pagina: 'inventarioGlobal' } : { tipo: 'oficina', titulo: 'Cabina', sub: persona.nombre, pagina: 'inicio' }, { x: e.clientX, y: e.clientY }); }} />)}
+    {/* Agentes: misma gente de la oficina, con aro y letrero del color de su estado para distinguirlos de las personas */}
+    {enPuesto.map(({ agente, x, y, sentado, ry }, i) => { const e = { ...ESTADOS[estadoDe(agente)], color: colorDe(agente) }, tocarA = (ev) => { ev.stopPropagation(); if (onAgente) onAgente(agente); else onTag({ tipo: 'area', area: agente.area, titulo: agente.nombre, sub: `Agente · ${e.texto}${agente.tarea ? ` · ${agente.tarea}` : ''}`, pagina: agente.seccion?.pagina || AREAS_OFICINA[agente.area]?.pagina }, { x: ev.clientX, y: ev.clientY }); };
+      return <div key={`ag${agente.id}`}>
+        <div style={{ position: 'absolute', left: x, top: y, width: 62, height: 32, transform: 'translate(-50%, -50%)', borderRadius: '50%', border: `4px solid ${e.color}`, background: `${e.color}33`, pointerEvents: 'none', zIndex: 2 }} />
+        {agente.muneco ? <img src={`/ciudad/agentes/${agente.muneco}.webp`} alt="" draggable={false} title={`${agente.nombre} · ${e.texto}`} onClick={tocarA} style={{ position: 'absolute', left: x, top: y, height: 115 * Math.min(1.35, Math.max(1, 0.6 / zoom)), width: 'auto', maxWidth: 'none', transform: 'translate(-50%, -79.4%)', zIndex: Math.round(y), cursor: 'pointer' }} />
+          : <Pieza atlas={atlas} tipo={`acteck${i % 3}`} x={x} y={y} ang={60} sentado={sentado} rumbo={sentado && ry != null ? rumboRy(ry) : undefined} paso={0} pxm={(datos?.pxm || 40) * 1.15} titulo={`${agente.nombre} · ${e.texto}`} onClick={tocarA} />}
+        <button type="button" onClick={tocarA} title={agente.tarea || e.texto} style={{ position: 'absolute', left: x, top: y + 20, transform: `translate(-50%, 0) scale(${Math.min(2.2, 1 / zoom)})`, transformOrigin: '50% 0', zIndex: 5001, border: 0, borderRadius: 999, padding: '3px 9px', background: e.color, color: '#fff', font: '700 11px -apple-system, BlinkMacSystemFont, sans-serif', whiteSpace: 'nowrap', boxShadow: '0 2px 8px rgba(0,0,0,.28)', cursor: 'pointer' }}>{agente.nombre}</button>
+      </div>; })}
     {/* montacargas por los pasillos (rutas del render 3D) */}
     {(datos?.rutas || []).map((ru, i) => { if (!Array.isArray(ru) || ru.length < 2) return null; const q = aLoLargo(ru, t * 0.012 + i * 0.27); return <Pieza key={`m${i}`} atlas={atlas} tipo="montacargas" x={q.x} y={q.y} ang={q.ang} pxm={(datos?.pxm || 30) * 1.1} titulo="Montacargas" />; })}
     {areas.map((a) => { const c = COLOR_GRUPO[a.grupo] || '#2f5d47', est = estados[a.id], [x, y] = a.etiqueta;
       return <button key={`e${a.id}`} type="button" onClick={tocar(a)} onPointerEnter={() => setSobre(a.id)} onPointerLeave={() => setSobre((s) => (s === a.id ? null : s))}
-        style={{ position: 'absolute', left: x, top: y, transform: `translate(-50%, -100%) scale(${Math.min(2.2, 1 / zoom)})`, transformOrigin: '50% 100%', zIndex: 5000, display: 'flex', alignItems: 'center', gap: 6, border: 0, borderLeft: `4px solid ${c}`, borderRadius: 10, padding: '5px 10px 5px 8px', background: sobre === a.id ? '#fff' : PAPEL.crema, color: PAPEL.texto, font: '700 12.5px -apple-system, BlinkMacSystemFont, sans-serif', whiteSpace: 'nowrap', boxShadow: sobre === a.id ? `0 4px 16px ${c}66` : '0 3px 10px rgba(0,0,0,.22)', cursor: 'pointer' }}>
+        style={{ position: 'absolute', left: x, top: y, transform: `translate(-50%, -100%) scale(${Math.min(2.2, 1 / zoom)})`, transformOrigin: '50% 100%', zIndex: 5000, display: 'flex', alignItems: 'center', gap: 6, border: 0, borderLeft: `4px solid ${c}`, borderRadius: 10, padding: '5px 10px 5px 8px', background: sobre === a.id || elegida === a.id ? '#fff' : PAPEL.crema, color: PAPEL.texto, font: '700 12.5px -apple-system, BlinkMacSystemFont, sans-serif', whiteSpace: 'nowrap', boxShadow: sobre === a.id ? `0 4px 16px ${c}66` : '0 3px 10px rgba(0,0,0,.22)', cursor: 'pointer' }}>
         {est && <i style={{ width: 8, height: 8, borderRadius: 4, background: TONO_PUNTO[est] || '#c9bfa6', flex: 'none' }} />}{a.titulo}</button>; })}
     {!datos && <div style={{ position: 'absolute', left: z.ancho / 2, top: z.alto / 2, transform: 'translate(-50%, -50%)', background: PAPEL.crema, borderRadius: 12, padding: '10px 14px', font: '600 14px -apple-system, sans-serif', color: PAPEL.texto }}>{cual === 'cedis' ? 'Abriendo el CEDIS…' : cual === 'tienda' ? 'Abriendo la tienda…' : 'Abriendo la oficina…'}</div>}
   </>}</Visor>;
+}
+
+// La misma oficina de la Ciudad, sola: la usa la pestaña Oficina (oficina/Oficina.jsx) al lado de su panel de control.
+export function OficinaPorDentro(props) {
+  const t = useReloj();
+  return <ZonaOficina {...props} t={t} conPanel />;
 }
 
 function ZonaManzanillo({ modelo, t, onTag }) {

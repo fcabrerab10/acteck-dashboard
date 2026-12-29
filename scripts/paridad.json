@@ -2,6 +2,7 @@
   "_nota": "Congruencia web ↔ celular (2026-11-11). Cada bloque que existe en un solo lado se anota aquí con su motivo. `decision` = Fernando lo excluyó a propósito; `pendiente` = falta llevarlo al otro lado. La prueba scripts/test-paridad.mjs falla si una página del menú no tiene ruta en el celular sin estar aquí, o si aparece un import nuevo de modules → movil.",
   "paginasSoloWeb": {
     "estadoResultados": "decision · Fernando: no relevante en el celular",
+    "oficina": "decision · oficina de los agentes: sólo web y sólo Fernando mientras se define; es la misma oficina de la Ciudad.",
     "ciudad": "decision · visor 3D sólo en computadora",
     "axonMexico": "pendiente · sin pantalla móvil"
   },
