@@ -199,6 +199,7 @@ export default function AnalisisClientesGlobal({ inicial = null }) {
       ? <span style={{ color: theme.textMuted }} title="Este cliente no tiene cuota cargada">—</span>
       : <span><CuotaCelda cuota={r.cuota} pct={r.pctCuota} periodo={periodoLbl} /></span>),
       renderTotal: (v) => (v == null ? '—' : <CuotaCelda cuota={totales.cuota} pct={v} periodo={periodoLbl} />) },
+    ...(verSensible ? [{ key: 'utilidad', fmt: moneyFull, label: 'UC', title: 'Utilidad comercial del cliente = venta neta − costo de la venta neta (medida [Utilidad Comercial]). El Margen de al lado es su % sobre la venta neta.', sort: true, sum: true, desde: 1000, render: (r) => <span style={{ color: r.utilidad < 0 ? theme.red : theme.text }}>{moneyFull(r.utilidad)}</span> }] : []),
     ...(verSensible ? [{ key: 'margen', label: 'Margen', title: `Margen real = utilidad comercial ÷ venta neta (${tooltip('pct_muc')}). Antes de notas de crédito y bonificaciones es el % MC.`, width: 62, sort: true, render: (r) => <span title={r.mc == null ? undefined : `antes de NC y bonificaciones: ${pct(r.mc)}`} style={{ color: r.margen == null ? theme.textMuted : r.margen < 0 ? theme.red : theme.text }}>{pct(r.margen)}</span>, renderTotal: (v) => pct(v) }] : []),
   ];
   const totalesFila = { ...totales, margen: totales.margen, yoy: totales.yoy, pctCuota: totales.pctCuota };
@@ -218,13 +219,13 @@ export default function AnalisisClientesGlobal({ inicial = null }) {
           ...(pf.conectado ? [{ label: 'Por facturar (órdenes de surtido)', key: 'porFacturar', tipo: 'moneda', ancho: 16 }] : []),
           { label: 'Piezas', key: 'piezas', tipo: 'numero', ancho: 10 }, { label: `Facturación ${anio - 1}`, key: 'prevFn', tipo: 'moneda', ancho: 15 }, { label: 'Δ YoY', key: 'yoy', tipo: 'pct', ancho: 9 },
           { label: 'Cuota del periodo', key: 'cuota', tipo: 'moneda', ancho: 15 }, { label: '% de cuota (facturación)', key: 'pctCuota', tipo: 'pct', ancho: 12 },
-          ...(verSensible ? [{ label: 'Margen real %', key: 'margen', tipo: 'pct', ancho: 10 }, { label: 'MC % (antes de NC y bonif.)', key: 'mc', tipo: 'pct', ancho: 12 }] : []),
+          ...(verSensible ? [{ label: 'Utilidad comercial (UC)', key: 'utilidad', tipo: 'moneda', ancho: 16 }, { label: 'Margen real % (UC ÷ venta neta)', key: 'margen', tipo: 'pct', ancho: 12 }, { label: 'MC % (antes de NC y bonif.)', key: 'mc', tipo: 'pct', ancho: 12 }] : []),
         ],
         filas: todos.map((c) => {
           const cuota = cuotaPeriodo(cuotas, c.cliente, anio, mesMax, modo);
           return { ...c, propioTxt: c.propio ? 'Sí' : '', ocasTxt: c.ocasional ? 'Sí' : '', cuota, pctCuota: cuota == null ? null : alcanceCuota(c.fact_neta, cuota), porFacturar: pf.conectado ? (pf.porCliente.get(String(c.cliente))?.monto || 0) : null };
         }),
-        totales: { nombre: 'TOTAL', cuota: totales.cuota, pctCuota: totales.pctCuota, fact_bruta: totales.fact_bruta, devoluciones: totales.devoluciones, rmas: totales.rmas, bonificaciones: totales.bonificaciones, fact_neta: totales.fact_neta, venta_neta: totales.venta_neta, piezas: totales.piezas, prevFn: totales.prevFn, porFacturar: totales.porFacturar, yoy: totales.yoy, ...(verSensible ? { margen: totales.margen, mc: totales.mc } : {}) },
+        totales: { nombre: 'TOTAL', cuota: totales.cuota, pctCuota: totales.pctCuota, fact_bruta: totales.fact_bruta, devoluciones: totales.devoluciones, rmas: totales.rmas, bonificaciones: totales.bonificaciones, fact_neta: totales.fact_neta, venta_neta: totales.venta_neta, piezas: totales.piezas, prevFn: totales.prevFn, porFacturar: totales.porFacturar, yoy: totales.yoy, ...(verSensible ? { utilidad: totales.utilidad, margen: totales.margen, mc: totales.mc } : {}) },
       }],
     };
   };
