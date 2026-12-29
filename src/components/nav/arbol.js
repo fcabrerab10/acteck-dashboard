@@ -11,7 +11,7 @@ import {
   Home, LayoutGrid, Calculator, Activity, PieChart, ShoppingCart, ShoppingBag, Boxes, HandCoins, Target,
   BarChart3, ClipboardList, TrendingUp, FileCheck, Megaphone, Wallet, CreditCard, History, Building2,
   Shield, Users, Briefcase, Landmark, Store, CalendarCheck, MonitorSmartphone, Network, SlidersHorizontal,
-  Radar,
+  Radar, Bot,
 } from 'lucide-react';
 import { puedeVerPaginaGlobal, puedeVerPestanaGlobal, puedeVerCliente, puedeVerPestanaCliente } from '../../lib/permisos';
 import { MARCAS_CASA_LABEL } from '../../lib/marcas';
@@ -43,6 +43,19 @@ const GRUPOS_BASE = [
       // Cabina (5.0.0 · 2026-12-08): el negocio en seis cifras + la Agenda. El id sigue siendo `inicio`; `agenda` ya no es nodo
       // (cualquier enlace a `agenda` abre Cabina con su `extra`).
       { pagina: 'inicio', label: 'Cabina', icon: LayoutGrid },
+    ],
+  },
+  // Pestañas sueltas (`suelta`): van solas en el menú, sin título de grupo ni «Cabina» en su cabecera. Fernando, 2026-12-28:
+  // «lo de oficina no va en Cabina, va en una pestaña separada abajo de la pestaña de Cabina».
+  {
+    id: 'oficina', label: 'Oficina', icon: Bot, color: '#30B0C7', suelta: true,
+    nodos: [
+      { pagina: 'oficina', label: 'Oficina', icon: Bot, soloWeb: true, ver: (p) => !!p?.es_super_admin }, // Oficina de los agentes (2026-12-28): la misma de la Ciudad + panel de control; sólo Fernando
+    ],
+  },
+  {
+    id: 'ciudad', label: 'Ciudad', icon: Building2, color: '#007AFF', suelta: true,
+    nodos: [
       { pagina: 'ciudad', label: 'Ciudad', icon: Building2, soloWeb: true, ver: (p) => !!p?.es_super_admin }, // Acteck Ciudad (etapa 1 · 2026-10-05): sólo Fernando mientras se construye
     ],
   },
@@ -116,7 +129,7 @@ export function seccionDe(pagina, clienteKey) {
   }
   for (const g of GRUPOS_BASE) {
     const n = g.nodos.find((x) => x.pagina === pagina);
-    if (n) return { titulo: n.label, grupo: g.label, color: g.color };
+    if (n) return { titulo: n.label, grupo: g.suelta ? '' : g.label, color: g.color };
   }
   const OTRAS = { visionGeneral: 'Detalle del año', resumenClientes: 'Resumen de clientes', actualizacion: 'Actualización de datos', pagos: 'Pagos' };
   return OTRAS[pagina] ? { titulo: OTRAS[pagina], grupo: '', color: '#007AFF' } : null;

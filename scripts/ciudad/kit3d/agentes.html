@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Agentes de la Oficina: hoja de revisión</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head>
+<body><p id="estado">renderizando…</p>
+<script type="module">
+// Guarda .ciudad-proto/ia/render/agente_<id>_<vista>.png (fondo transparente). Vistas: retrato, mapa (cámara del mapa),
+// cara, frente, lado, espalda, camina y sentado. Todas con el pie en la misma altura y la misma escala.
+import * as THREE from 'three';
+import { liberar, AZ } from './motor.js'; import { AGENTES_MW, agenteMW } from './agentes.js';
+const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+const dir = (az, el) => new THREE.Vector3(-Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)), G = Math.PI / 180;
+const V = { retrato: { el: 12, giro: .36, W: 1040, H: 1400, v: 1.06 }, cara: { el: 10, giro: .3, W: 900, H: 900, v: .3, cy: 1.63 }, mapa: { el: 45, giro: .3, W: 720, H: 840, v: 1.12 } };
+for (const [n, k] of [['frente', 0], ['lado', 1], ['espalda', 2]]) V[n] = { el: 24, giro: k * Math.PI / 2 + (k ? .2 : 0), W: 600, H: 760, v: 1.12 };
+V.camina = { el: 24, giro: .85, W: 600, H: 760, v: 1.12, pose: 'camina' }; V.sentado = { el: 24, giro: .65, W: 600, H: 760, v: 1.12, pose: 'sentado' };
+try {
+  for (const id of Object.keys(AGENTES_MW)) for (const [n, o] of Object.entries(V)) {
+    if (new URLSearchParams(location.search).get('v') && !new URLSearchParams(location.search).get('v').split(',').includes(n)) continue;
+    const s = new THREE.Scene(); agenteMW(s, id, { pose: o.pose, ry: -AZ + o.giro });
+    s.add(new THREE.HemisphereLight(0xfff6ea, 0xc9b9a4, 1.25)); const sol = new THREE.DirectionalLight(0xfff2de, 2.1); sol.position.copy(dir(AZ + .75, 42 * G)).multiplyScalar(12); sol.castShadow = true; Object.assign(sol.shadow.camera, { left: -1.5, right: 1.5, top: 2.2, bottom: -1.5, near: 1, far: 30 }); sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -.0006; sol.shadow.normalBias = .03; s.add(sol);
+    s.background = null; const a = o.W / o.H, c = new THREE.OrthographicCamera(-o.v * a, o.v * a, o.v, -o.v, .1, 100), t = new THREE.Vector3(0, o.cy || .93, 0);
+    c.position.copy(t).addScaledVector(dir(AZ, o.el * G), 20); c.lookAt(t); R.setSize(o.W, o.H, false); R.setClearColor(0, 0); R.render(s, c);
+    const b = await new Promise((ok) => R.domElement.toBlob(ok, 'image/png')); await fetch(`/guardar?nombre=agente_${id}_${n}.png`, { method: 'POST', body: b }); liberar(s);
+  }
+  document.getElementById('estado').textContent = 'listo';
+} catch (e) { document.getElementById('estado').textContent = 'ERROR ' + e.stack; }
+</script></body></html>

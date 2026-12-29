@@ -129,6 +129,7 @@ export const PAGINA_A_PERMISO_GLOBAL = {
   acteckPcs:        "acteck_pcs",        // Acteck PCs (2026-11-11)
   ordenesCompra:    "ordenes_compra",
   agenda:           "agenda",         // Agenda (V3) · migrado de admin_interna
+  oficina:          "__super_admin_only__", // Oficina de los agentes (2026-12-28): sólo Fernando
   ciudad:           "__super_admin_only__", // Acteck Ciudad (2026-10-05): en construcción, sólo super admin
   adminInterna:     "agenda",         // página vieja → mismo permiso
   telemetria:       "__super_admin_only__",
